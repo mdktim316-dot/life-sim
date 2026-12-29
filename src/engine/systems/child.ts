@@ -1,5 +1,5 @@
 // Growing up: school from kindergarten to graduation, allowance, a first car and the choice at eighteen.
-import { FAMILY, NAMES, balance, carModel, cityById } from '../data'
+import { FAMILY, NAMES, SPORTS, balance, carModel, cityById } from '../data'
 import { newCar } from './cars'
 import { factoryColors } from './dealers'
 import type { Life, PendingOption, Stage } from '../types'
@@ -12,6 +12,7 @@ import { careerById } from '../data'
 import { entryStanding } from '../standing'
 import { meetSomeone } from './events'
 import { newScene } from './social'
+import { aidName, signingDay } from './sport'
 
 const GRADE = ['Kindergarten', 'First grade', 'Second grade', 'Third grade', 'Fourth grade', 'Fifth grade', 'Sixth grade', 'Seventh grade', 'Eighth grade', 'Freshman year', 'Sophomore year', 'Junior year', 'Senior year']
 export const gradeName = (age: number) => GRADE[clamp(age - 5, 0, 12)]
@@ -212,9 +213,12 @@ export function pathCard(life: Life) {
   const yes = offersOpen(life)
   const list = colleges(life)
   const ready = list.filter(c => c.programId !== 'community' && !yes.some(o => o.id === c.id) && schoolStanding(life, c).status === 'ready').sort((a, b) => b.gpa - a.gpa)
+  // Coaches come first. A scholarship is the best price anybody will offer you
+  const signing = signingDay(life)
+  for (const o of signing) options.push({ id: `sign:${o.school.name}`, label: `Play ${SPORTS.sports[o.sport].word} at ${o.school.name}`, detail: `${life.sport.commit === o.school.name ? 'You committed here. ' : ''}${aidName(o)}. ${o.play}. ${o.you < 100 ? 'Costs you nothing' : `About ${money(o.you)} a year on you`}` })
   for (const o of yes) options.push({ id: `enroll:${o.id}`, label: o.schoolName, detail: `Accepted. ${cost(o.programId, o.schoolName)}` })
   // Meet the bar and a seat is there, even if you never got around to applying
-  const spare = [...ready.filter(c => c.programId === 'in_state'), ...ready.filter(c => c.programId !== 'in_state')].slice(0, Math.max(0, 4 - yes.length))
+  const spare = [...ready.filter(c => c.programId === 'in_state'), ...ready.filter(c => c.programId !== 'in_state')].slice(0, Math.max(0, 4 - yes.length - signing.length))
   for (const c of spare) options.push({ id: `enroll:${c.id}`, label: c.name, detail: `You meet what they ask for. ${cost(c.programId, c.name)}` })
   if (edu.level !== 'none') options.push({ id: `enroll:${list[0].id}`, label: list[0].name, detail: `Community college, two years. ${cost('community', list[0].name)}` })
   if (edu.level !== 'none') options.push({ id: 'trade', label: 'Learn a trade', detail: 'Electrical apprentice. Paid from day one, no tuition' })

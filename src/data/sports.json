@@ -1,0 +1,255 @@
+{
+  "source": "tuning",
+  "note": "School teams, recruiting and college ball. skill runs 0 to 100 on one scale from middle school to the pros, so a 40 stars in high school and sits in college. A year moves you toward what your work adds up to, and age decides how much of it has arrived.",
+  "women": ["basketball"],
+  "men": ["football", "basketball"],
+  "athletic": {
+    "note": "The Athletic rating: natural talent, health and training, then age. talent is set at birth and never moves.",
+    "talent": 0.4, "health": 0.25, "fit": 0.35, "mid": 50, "spread": 20,
+    "ages": [[5, 0.6], [12, 0.78], [18, 0.97], [21, 1], [29, 1], [35, 0.92], [45, 0.8], [60, 0.6], [80, 0.4]],
+    "words": [{ "at": 0, "name": "Not an athlete" }, { "at": 30, "name": "Average" }, { "at": 45, "name": "Athletic" }, { "at": 60, "name": "Very athletic" }, { "at": 75, "name": "Rare" }]
+  },
+  "fit": { "note": "Training you have put in. It drifts toward what you do all year.", "pace": 0.4, "rest": 30, "gym": 60, "drill": 8, "drillSkill": 3 },
+  "ages": [[10, 0.26], [11, 0.3], [12, 0.36], [13, 0.43], [14, 0.51], [15, 0.59], [16, 0.67], [17, 0.75], [18, 0.81], [19, 0.86], [20, 0.9], [21, 0.94], [22, 0.97], [23, 0.99], [24, 1]],
+  "pace": 0.55, "fade": 0.12, "talentPull": 0.2, "sick": 45, "sickPull": 0.15,
+  "work": [
+    { "id": "coast", "name": "Coast", "detail": "Show up, do the drills, go home.", "base": 32, "hours": 7, "stress": 0, "health": 1, "happy": 1, "grades": -0.02, "hurt": 0.7, "fit": 50 },
+    { "id": "practice", "name": "Practice", "detail": "Every practice, start to finish.", "base": 51, "hours": 10, "stress": 2, "health": 1.6, "happy": 1.5, "grades": -0.07, "hurt": 1, "fit": 66 },
+    { "id": "hard", "name": "Practice Harder", "detail": "First one there, last one out.", "base": 68, "hours": 14, "stress": 4.5, "health": 1.2, "happy": 0.5, "grades": -0.14, "hurt": 1.35, "fit": 80 }
+  ],
+  "extras": [
+    { "id": "weights", "name": "Weight room", "detail": "Before school, four days a week", "skill": 3.5, "hours": 3, "cost": 0, "stress": 0.5, "fit": 8, "hurt": 0.95 },
+    { "id": "film", "name": "Film study", "detail": "Watch every snap twice", "skill": 3.5, "hours": 2, "cost": 0, "stress": 0.5, "fit": 0, "hurt": 1 },
+    { "id": "camp", "name": "Summer camp", "detail": "Two weeks, the best kids in the state, and scouts", "skill": 3.5, "hours": 1, "cost": 700, "stress": 0.5, "fit": 3, "hurt": 1.05 }
+  ],
+  "money": { "note": "Your family pays for camp while you are at home, as far as it can. In college the team pays." },
+  "roles": [
+    { "id": "bench", "name": "Bench", "pop": 3, "happy": -1.5, "share": 0.08 },
+    { "id": "rotation", "name": "Rotation", "pop": 6, "happy": 0.5, "share": 0.4 },
+    { "id": "starter", "name": "Starter", "pop": 12, "happy": 2.5, "share": 0.9 },
+    { "id": "captain", "name": "Captain", "pop": 16, "happy": 3.5, "share": 0.95 },
+    { "id": "star", "name": "Star", "pop": 20, "happy": 5, "share": 1 }
+  ],
+  "captain": { "note": "Captains are voted in. The skill gets you considered, and people have to follow you.", "discipline": 50 },
+  "levels": {
+    "note": "bars is the skill for rotation, starter, captain and star. try is what a tryout asks for.",
+    "middle": { "bars": [12, 18, 23, 30], "try": { "athletic": 24, "skill": 0, "gpa": 1.5 }, "gpa": 1.5, "games": { "football": 8, "basketball": 14 }, "scale": 0.5, "power": 50 },
+    "high": { "bars": [25, 35, 44, 55], "try": { "athletic": 30, "skill": 5, "gpa": 2 }, "gpa": 2, "games": { "football": 11, "basketball": 26 }, "scale": 0.75, "power": 50 },
+    "juco": { "bars": [40, 48, 54, 62], "try": { "athletic": 40, "skill": 36, "gpa": 2 }, "gpa": 2, "games": { "football": 11, "basketball": 30 }, "scale": 0.9, "power": 50 }
+  },
+  "tiers": [
+    { "tier": 1, "name": "Powerhouse", "bars": [66, 74, 79, 86], "power": 80, "win": 0.72, "reach": { "football": 0, "basketball": 0 }, "try": 62, "full": 4, "part": 3, "walk": 2, "nil": 1, "stock": 1 },
+    { "tier": 2, "name": "Power conference", "bars": [60, 68, 73, 80], "power": 64, "win": 0.58, "reach": { "football": 0.03, "basketball": 0.03 }, "try": 56, "full": 3, "part": 2, "walk": 1, "nil": 0.55, "stock": 0.5 },
+    { "tier": 3, "name": "Mid-major", "bars": [53, 61, 66, 73], "power": 56, "win": 0.56, "reach": { "football": 0.12, "basketball": 0.1 }, "try": 49, "full": 2, "part": 1, "walk": 0, "nil": 0.1, "stock": -0.5 },
+    { "tier": 4, "name": "Small Division I", "bars": [46, 54, 59, 66], "power": 52, "win": 0.52, "reach": { "football": -0.04, "basketball": 0.18 }, "try": 42, "full": 1.5, "part": 1, "walk": 0, "nil": 0.02, "stock": -1.5 },
+    { "tier": 5, "name": "Division II", "bars": [40, 48, 53, 60], "power": 50, "win": 0.52, "reach": { "football": -0.04, "basketball": -0.04 }, "try": 36, "full": 9, "part": 0.5, "walk": 0, "nil": 0.005, "stock": -2.5 }
+  ],
+  "eligible": {
+    "source": "https://www.ncaa.org/news/division-i-adopts-age-based-eligibility-model/",
+    "check": "Division I moved to an age-based model in June 2026: up to five years, with the clock starting the school year after you turn 19 or when you enroll full time, whichever comes first. Court cases about older classes were still open. The grade floors are the ones Division I has used for years (2.3 to enter, then 1.8, 1.9 and 2.0), and we did not find a 2026 page that confirms them.",
+    "years": 5, "age": 19, "entry": 2.3, "floors": [1.8, 1.9, 2, 2, 2]
+  },
+  "schoolYears": {
+    "note": "What the NCAA counts: about 7.5% of high school football players, 3.6% of boys in basketball and 4.5% of girls go on to play in college. We use it to keep ordinary lives ordinary, not as a roll.",
+    "source": "https://www.ncaa.org/student-athletes/probability-of-competing-beyond"
+  },
+  "recruit": {
+    "note": "Stars are what your skill projects to once you are grown, plus what scouts saw. steps is where each star starts.",
+    "steps": [57, 66, 75, 84, 90], "role": { "bench": -2, "rotation": 0, "starter": 1, "captain": 2, "star": 3 }, "camp": 2, "hurt": -4, "sat": -8,
+    "from": 14, "offers": 16, "last": 19, "seen": { "1": 2, "2": 2, "3": 2, "4": 1, "5": 1 }, "share": { "full": 1, "part": 0.5, "walk": 0 }, "book": 0.02
+  },
+  "styles": [
+    { "id": "builder", "name": "Develops players", "detail": "You get better here", "skill": 2, "power": -3, "stress": 0, "happy": 0 },
+    { "id": "winner", "name": "Wins now", "detail": "More wins, more pressure", "skill": 0, "power": 7, "stress": 2.5, "happy": 0 },
+    { "id": "friend", "name": "Players' coach", "detail": "Practice is the good part of the day", "skill": 0.5, "power": 0, "stress": -1.5, "happy": 2.5 }
+  ],
+  "nil": {
+    "note": "Name-and-likeness and revenue-share pay in a year, for a starter at a powerhouse. The tier and your role move it. Quarterbacks get the most.",
+    "source": "https://frontofficesports.com/article/the-year-schools-paid-their-players/",
+    "check": "Published 2025-26 figures: half of power-conference quarterbacks on revenue share made at least $230,000, and the 90th percentile was $1.61 million. Linemen at the 90th percentile made $512,000. We found no clear averages for basketball, so those are our own.",
+    "football": 260000, "men": 420000, "women": 90000, "role": { "bench": 0.05, "rotation": 0.35, "starter": 1, "captain": 1.4, "star": 4 }, "pos": { "QB": 2.1, "K": 0.15, "OL": 0.8, "TE": 0.8 }
+  },
+  "stock": {
+    "note": "Where a team would take you today. It is your skill, a little more for being young, and what you did on the field. picks turns it into a spot.",
+    "young": 2.5, "youngFootball": 1.5, "at": 22, "role": { "bench": -3, "rotation": -1, "starter": 0.5, "captain": 1.5, "star": 3 },
+    "nfl": [[98, 1], [94, 6], [91, 18], [88, 32], [85, 64], [82, 100], [79, 150], [76, 205], [73, 257]],
+    "nba": [[97, 1], [93, 5], [90, 12], [87, 22], [84, 32], [81, 45], [78, 60]],
+    "wnba": [[96, 1], [92, 5], [88, 14], [84, 27], [80, 45]],
+    "rank": [92, 6.5]
+  },
+  "draft": {
+    "note": "The youngest you can be drafted, by the year you turn that age.",
+    "nfl": { "age": 21, "rule": "Three years out of high school", "source": "https://operations.nfl.com/journey-to-the-nfl/the-nfl-draft/the-rules-of-the-draft/" },
+    "nba": { "age": 19, "rule": "19, and a year out of high school", "source": "https://www.nba.com/news/report-adam-silver-michele-roberts-discuss-one-and-done-rule-cba", "check": "We found no 2026 report of a change to the 19-year-old rule in the 2023 agreement." },
+    "wnba": { "age": 22, "rule": "The year you turn 22", "source": "https://www.cbssports.com/wnba/news/2025-wnba-draft-explaining-the-current-eligibility-rules-for-domestic-and-international-players", "check": "Reported as unchanged in the 2026 agreement. We did not read the new text itself." }
+  },
+  "hurt": {
+    "note": "The chance of getting hurt in a year of practice, before how hard you work and how healthy you are. miss is the share of the season, skill is what it takes off. Bad ones wait until 16.",
+    "football": 0.17, "basketball": 0.12, "health": 0.006,
+    "list": [
+      { "name": "a sprained ankle", "miss": 0.2, "skill": 0.5, "health": 1, "odds": 5 },
+      { "name": "a pulled hamstring", "miss": 0.25, "skill": 0.5, "health": 1, "odds": 4 },
+      { "name": "a concussion", "miss": 0.25, "skill": 0.5, "health": 3, "odds": 3 },
+      { "name": "a broken hand", "miss": 0.4, "skill": 1, "health": 2, "odds": 2 },
+      { "name": "a separated shoulder", "miss": 0.45, "skill": 1.5, "health": 3, "odds": 2 },
+      { "name": "a stress fracture", "miss": 0.6, "skill": 2, "health": 3, "odds": 1.5, "from": 14 },
+      { "name": "a torn meniscus", "miss": 0.7, "skill": 3, "health": 4, "odds": 1, "from": 16 },
+      { "name": "a torn ACL", "miss": 1, "skill": 5, "health": 6, "odds": 1, "from": 16 }
+    ]
+  },
+  "season": {
+    "note": "How a season turns out. you is how much one player moves the record for each step past the rotation. marks is the win rate it takes to make the postseason, go deep and win it all. win and reach on a tier are its usual record and how much harder the last step is from there.",
+    "swing": 0.011, "noise": 0.1, "you": { "football": 0.05, "basketball": 0.075 }, "marks": { "school": [0.58, 0.77, 0.86], "college": [0.5, 0.92, 1] }
+  },
+  "sports": {
+    "football": {
+      "name": "Football", "season": "fall", "word": "football",
+      "positions": [
+        { "id": "QB", "name": "Quarterback", "detail": "Every play starts with you", "needs": { "athletic": 2, "smarts": 45 }, "stats": [["passing yards", 90, 295, 0], ["touchdowns", 0.5, 2.7, 0], ["interceptions", 1.1, 0.4, 0]] },
+        { "id": "RB", "name": "Running back", "detail": "Speed, balance and a lot of hits", "needs": { "athletic": 6 }, "stats": [["rushing yards", 25, 112, 0], ["touchdowns", 0.15, 1.2, 0]] },
+        { "id": "WR", "name": "Wide receiver", "detail": "Get open, then hold on to it", "needs": { "athletic": 6 }, "stats": [["catches", 1.6, 6.4, 0], ["receiving yards", 20, 95, 0], ["touchdowns", 0.1, 0.85, 0]] },
+        { "id": "TE", "name": "Tight end", "detail": "Half blocker, half receiver", "needs": { "athletic": 2, "health": 45 }, "stats": [["catches", 1, 5, 0], ["receiving yards", 10, 62, 0], ["touchdowns", 0.08, 0.6, 0]] },
+        { "id": "OL", "name": "Offensive line", "detail": "Nobody sees you until you miss one", "needs": { "athletic": -4, "health": 50 }, "stats": [["starts", 1, 1, 0], ["sacks allowed", 0.55, 0.08, 0]] },
+        { "id": "DL", "name": "Defensive line", "detail": "Win a yard at a time", "needs": { "athletic": 0, "health": 50 }, "stats": [["tackles", 1.4, 4.2, 0], ["sacks", 0.1, 0.85, 1]] },
+        { "id": "LB", "name": "Linebacker", "detail": "Read it, then run through it", "needs": { "athletic": 2 }, "stats": [["tackles", 2.8, 8.4, 0], ["sacks", 0.05, 0.4, 1]] },
+        { "id": "DB", "name": "Defensive back", "detail": "Alone out there, on purpose", "needs": { "athletic": 5 }, "stats": [["tackles", 2.2, 5.2, 0], ["interceptions", 0.05, 0.42, 0]] },
+        { "id": "K", "name": "Kicker", "detail": "Six seconds of work, all of it watched", "needs": { "athletic": -8, "discipline": 45 }, "stats": [["field goals", 0.6, 1.9, 0], ["percent made", 62, 90, -1]] }
+      ]
+    },
+    "basketball": {
+      "name": "Basketball", "season": "winter", "word": "basketball",
+      "positions": [
+        { "id": "PG", "name": "Point guard", "detail": "You run the whole thing", "needs": { "athletic": 2, "smarts": 45 }, "stats": [["points", 4, 21, -2], ["assists", 2, 9, -2]] },
+        { "id": "SG", "name": "Shooting guard", "detail": "You are there to score", "needs": { "athletic": 3 }, "stats": [["points", 5, 25, -2], ["rebounds", 1.8, 5, -2]] },
+        { "id": "SF", "name": "Small forward", "detail": "A little of everything", "needs": { "athletic": 4 }, "stats": [["points", 5, 23, -2], ["rebounds", 2.6, 7.6, -2]] },
+        { "id": "PF", "name": "Power forward", "detail": "Rebounds, screens and elbows", "needs": { "athletic": 2, "health": 45 }, "stats": [["points", 4, 20, -2], ["rebounds", 3.6, 10.4, -2]] },
+        { "id": "C", "name": "Center", "detail": "The paint belongs to you", "needs": { "athletic": 0, "health": 50 }, "stats": [["points", 4, 20, -2], ["rebounds", 4.4, 12, -2], ["blocks", 0.5, 2.8, -2]] }
+      ]
+    }
+  },
+  "awards": {
+    "middle": { "star": "Team MVP" },
+    "high": { "starter": "All-conference", "captain": "All-district", "star": "All-state", "best": "State player of the year", "bestAt": 72 },
+    "juco": { "captain": "All-region", "star": "Junior college All-American" },
+    "college": { "starter": "", "captain": "All-conference", "star": "All-American", "best": "National player of the year", "bestAt": 91 }
+  },
+  "lines": {
+    "made": ["You made the {team} {sport} team. Your name was on the list by the door.", "You made the {team} {sport} team at {pos}. The coach shook your hand and said see you Monday.", "They called your name last, and it counted. You are on the {team} {sport} team."],
+    "miss": ["You were cut from the {team} {sport} team. {missing}. You can train and try out again next year.", "Your name was not on the {sport} list. {missing}. Tryouts come back next year."],
+    "drill": ["You spent the year running the hill behind the school.", "You put up shots until the lights went off, three nights a week.", "You trained alone before breakfast until it stopped feeling strange.", "You found an older player who would work out with you, and kept up by spring.", "You ran the same drill four hundred times and got it right about ninety."],
+    "moved": ["You made the {sport} team at {team} too. The gym is bigger and so is everybody else."],
+    "stayed": "You did not make the {sport} team at {team}. {missing}. You can train and try out again next year.",
+    "sat": ["Your grades fell under the {need} they ask for, so you watched the season in a tie.", "You were ineligible. A {gpa} GPA kept you on the sideline all year."],
+    "up": { "rotation": "You are in the rotation now.", "starter": "You won the starting job.", "captain": "Your teammates voted you captain.", "star": "You are the best player on the team, and everybody plays you like it." },
+    "down": { "bench": "You are back on the bench.", "rotation": "You lost the starting job.", "starter": "Somebody else is captain now.", "captain": "You are not the first name on the scouting report anymore." },
+    "title": { "middle": "You won the city title.", "high": "You won the state title.", "juco": "You won the junior college title.", "football": "You won the national title.", "basketball": "You won the national title." },
+    "deep": { "middle": "You lost in the city final.", "high": "You lost in the state semifinal.", "juco": "You lost in the region final.", "football": "You lost in the playoff.", "basketball": "You reached the Final Four." },
+    "in": { "middle": "You made the playoffs.", "high": "You made the playoffs and lost early.", "juco": "You made the region tournament.", "football": ["You won your bowl game.", "You lost your bowl game."], "basketball": ["You won a game in the March tournament.", "You were out of the March tournament in a day."] }
+  },
+  "colleges": {
+    "note": "Real schools and how strong each team is: 1 is a powerhouse, 2 a power conference, 3 a mid-major, 4 a small Division I school, 5 Division II, 0 no team. gpa is what a picky school wants, everyone else takes the NCAA floor.",
+    "source": "tuning",
+    "check": "Tiers are our own read of recent seasons, not a ranking, and programs move.",
+    "list": [
+      {"name": "University of Alabama", "state": "AL", "kind": "public", "football": 1, "men": 1, "women": 2},
+      {"name": "Auburn University", "state": "AL", "kind": "public", "football": 2, "men": 1, "women": 3},
+      {"name": "University of Arizona", "state": "AZ", "kind": "public", "football": 2, "men": 1, "women": 2},
+      {"name": "Arizona State University", "state": "AZ", "kind": "public", "football": 2, "men": 2, "women": 2},
+      {"name": "University of Arkansas", "state": "AR", "kind": "public", "football": 2, "men": 1, "women": 3},
+      {"name": "UCLA", "state": "CA", "kind": "public", "football": 2, "men": 2, "women": 1, "gpa": 3.0},
+      {"name": "UC Berkeley", "state": "CA", "kind": "public", "football": 2, "men": 2, "women": 2, "gpa": 3.0},
+      {"name": "Fresno State", "state": "CA", "kind": "public", "football": 3, "men": 3, "women": 3},
+      {"name": "San Diego State University", "state": "CA", "kind": "public", "football": 3, "men": 2, "women": 3},
+      {"name": "University of Colorado Boulder", "state": "CO", "kind": "public", "football": 2, "men": 2, "women": 2},
+      {"name": "Colorado State University", "state": "CO", "kind": "public", "football": 3, "men": 3, "women": 3},
+      {"name": "University of Connecticut", "state": "CT", "kind": "public", "football": 3, "men": 1, "women": 1},
+      {"name": "University of Florida", "state": "FL", "kind": "public", "football": 1, "men": 1, "women": 2},
+      {"name": "Florida State University", "state": "FL", "kind": "public", "football": 1, "men": 2, "women": 2},
+      {"name": "University of Central Florida", "state": "FL", "kind": "public", "football": 2, "men": 2, "women": 3},
+      {"name": "Florida A&M University", "state": "FL", "kind": "public", "football": 4, "men": 4, "women": 4},
+      {"name": "University of Georgia", "state": "GA", "kind": "public", "football": 1, "men": 2, "women": 2},
+      {"name": "Georgia Tech", "state": "GA", "kind": "public", "football": 2, "men": 2, "women": 2, "gpa": 3.0},
+      {"name": "Boise State University", "state": "ID", "kind": "public", "football": 3, "men": 3, "women": 4},
+      {"name": "University of Illinois", "state": "IL", "kind": "public", "football": 2, "men": 1, "women": 2},
+      {"name": "Illinois State University", "state": "IL", "kind": "public", "football": 4, "men": 4, "women": 4},
+      {"name": "Indiana University", "state": "IN", "kind": "public", "football": 1, "men": 2, "women": 2},
+      {"name": "Purdue University", "state": "IN", "kind": "public", "football": 2, "men": 1, "women": 3},
+      {"name": "Ball State University", "state": "IN", "kind": "public", "football": 3, "men": 4, "women": 3},
+      {"name": "University of Iowa", "state": "IA", "kind": "public", "football": 2, "men": 2, "women": 1},
+      {"name": "Iowa State University", "state": "IA", "kind": "public", "football": 2, "men": 1, "women": 2},
+      {"name": "University of Kansas", "state": "KS", "kind": "public", "football": 2, "men": 1, "women": 2},
+      {"name": "Kansas State University", "state": "KS", "kind": "public", "football": 2, "men": 2, "women": 2},
+      {"name": "Pittsburg State University", "state": "KS", "kind": "public", "football": 5, "men": 5, "women": 5},
+      {"name": "University of Kentucky", "state": "KY", "kind": "public", "football": 2, "men": 1, "women": 2},
+      {"name": "University of Louisville", "state": "KY", "kind": "public", "football": 2, "men": 2, "women": 1},
+      {"name": "LSU", "state": "LA", "kind": "public", "football": 1, "men": 2, "women": 1},
+      {"name": "Grambling State University", "state": "LA", "kind": "public", "football": 4, "men": 4, "women": 4},
+      {"name": "University of Maryland", "state": "MD", "kind": "public", "football": 2, "men": 2, "women": 1},
+      {"name": "UMass Amherst", "state": "MA", "kind": "public", "football": 3, "men": 3, "women": 4},
+      {"name": "University of Michigan", "state": "MI", "kind": "public", "football": 1, "men": 1, "women": 2, "gpa": 3.0},
+      {"name": "Michigan State University", "state": "MI", "kind": "public", "football": 2, "men": 1, "women": 2},
+      {"name": "Grand Valley State University", "state": "MI", "kind": "public", "football": 5, "men": 5, "women": 5},
+      {"name": "University of Minnesota", "state": "MN", "kind": "public", "football": 2, "men": 2, "women": 2},
+      {"name": "Minnesota State University, Mankato", "state": "MN", "kind": "public", "football": 5, "men": 5, "women": 5},
+      {"name": "Ole Miss", "state": "MS", "kind": "public", "football": 1, "men": 2, "women": 2},
+      {"name": "Jackson State University", "state": "MS", "kind": "public", "football": 4, "men": 4, "women": 4},
+      {"name": "Mizzou", "state": "MO", "kind": "public", "football": 2, "men": 2, "women": 3},
+      {"name": "Northwest Missouri State University", "state": "MO", "kind": "public", "football": 5, "men": 5, "women": 5},
+      {"name": "University of Montana", "state": "MT", "kind": "public", "football": 4, "men": 4, "women": 4},
+      {"name": "University of Nebraska-Lincoln", "state": "NE", "kind": "public", "football": 2, "men": 2, "women": 2},
+      {"name": "UNLV", "state": "NV", "kind": "public", "football": 3, "men": 3, "women": 3},
+      {"name": "Rutgers University", "state": "NJ", "kind": "public", "football": 2, "men": 2, "women": 3},
+      {"name": "University of New Mexico", "state": "NM", "kind": "public", "football": 3, "men": 3, "women": 3},
+      {"name": "University at Buffalo", "state": "NY", "kind": "public", "football": 3, "men": 4, "women": 3},
+      {"name": "UNC Chapel Hill", "state": "NC", "kind": "public", "football": 2, "men": 1, "women": 2, "gpa": 3.0},
+      {"name": "NC State University", "state": "NC", "kind": "public", "football": 2, "men": 2, "women": 1},
+      {"name": "Appalachian State University", "state": "NC", "kind": "public", "football": 3, "men": 4, "women": 4},
+      {"name": "North Dakota State University", "state": "ND", "kind": "public", "football": 4, "men": 4, "women": 4},
+      {"name": "Ohio State University", "state": "OH", "kind": "public", "football": 1, "men": 2, "women": 2},
+      {"name": "University of Cincinnati", "state": "OH", "kind": "public", "football": 2, "men": 2, "women": 3},
+      {"name": "Ohio University", "state": "OH", "kind": "public", "football": 3, "men": 4, "women": 4},
+      {"name": "University of Oklahoma", "state": "OK", "kind": "public", "football": 1, "men": 2, "women": 1},
+      {"name": "Oklahoma State University", "state": "OK", "kind": "public", "football": 2, "men": 2, "women": 3},
+      {"name": "University of Oregon", "state": "OR", "kind": "public", "football": 1, "men": 2, "women": 2},
+      {"name": "Penn State", "state": "PA", "kind": "public", "football": 1, "men": 2, "women": 3},
+      {"name": "University of Pittsburgh", "state": "PA", "kind": "public", "football": 2, "men": 2, "women": 3},
+      {"name": "Slippery Rock University", "state": "PA", "kind": "public", "football": 5, "men": 5, "women": 5},
+      {"name": "University of South Carolina", "state": "SC", "kind": "public", "football": 2, "men": 2, "women": 1},
+      {"name": "Clemson University", "state": "SC", "kind": "public", "football": 1, "men": 2, "women": 3},
+      {"name": "South Dakota State University", "state": "SD", "kind": "public", "football": 4, "men": 4, "women": 3},
+      {"name": "University of Tennessee", "state": "TN", "kind": "public", "football": 1, "men": 1, "women": 1},
+      {"name": "University of Memphis", "state": "TN", "kind": "public", "football": 3, "men": 2, "women": 4},
+      {"name": "University of Texas at Austin", "state": "TX", "kind": "public", "football": 1, "men": 2, "women": 1},
+      {"name": "Texas A&M University", "state": "TX", "kind": "public", "football": 1, "men": 2, "women": 3},
+      {"name": "Texas Tech University", "state": "TX", "kind": "public", "football": 1, "men": 1, "women": 2},
+      {"name": "University of Houston", "state": "TX", "kind": "public", "football": 2, "men": 1, "women": 3},
+      {"name": "Texas State University", "state": "TX", "kind": "public", "football": 3, "men": 4, "women": 4},
+      {"name": "University of Utah", "state": "UT", "kind": "public", "football": 2, "men": 2, "women": 2},
+      {"name": "Utah State University", "state": "UT", "kind": "public", "football": 3, "men": 3, "women": 4},
+      {"name": "Virginia Tech", "state": "VA", "kind": "public", "football": 2, "men": 2, "women": 2},
+      {"name": "University of Virginia", "state": "VA", "kind": "public", "football": 2, "men": 2, "women": 2, "gpa": 3.0},
+      {"name": "James Madison University", "state": "VA", "kind": "public", "football": 3, "men": 3, "women": 3},
+      {"name": "University of Washington", "state": "WA", "kind": "public", "football": 1, "men": 2, "women": 2},
+      {"name": "Washington State University", "state": "WA", "kind": "public", "football": 3, "men": 3, "women": 3},
+      {"name": "West Virginia University", "state": "WV", "kind": "public", "football": 2, "men": 2, "women": 2},
+      {"name": "University of Wisconsin-Madison", "state": "WI", "kind": "public", "football": 2, "men": 1, "women": 3},
+      {"name": "Notre Dame", "state": "IN", "kind": "private", "football": 1, "men": 2, "women": 1, "gpa": 3.4},
+      {"name": "USC", "state": "CA", "kind": "private", "football": 1, "men": 2, "women": 1},
+      {"name": "Miami", "state": "FL", "kind": "private", "football": 1, "men": 2, "women": 3},
+      {"name": "Stanford", "state": "CA", "kind": "private", "football": 2, "men": 3, "women": 1, "gpa": 3.6},
+      {"name": "Duke", "state": "NC", "kind": "private", "football": 2, "men": 1, "women": 1, "gpa": 3.5},
+      {"name": "Vanderbilt", "state": "TN", "kind": "private", "football": 2, "men": 2, "women": 2, "gpa": 3.4},
+      {"name": "Northwestern", "state": "IL", "kind": "private", "football": 2, "men": 2, "women": 3, "gpa": 3.4},
+      {"name": "TCU", "state": "TX", "kind": "private", "football": 2, "men": 2, "women": 1},
+      {"name": "Baylor", "state": "TX", "kind": "private", "football": 2, "men": 1, "women": 1},
+      {"name": "BYU", "state": "UT", "kind": "private", "football": 1, "men": 1, "women": 3},
+      {"name": "Boston College", "state": "MA", "kind": "private", "football": 2, "men": 3, "women": 3},
+      {"name": "Syracuse", "state": "NY", "kind": "private", "football": 2, "men": 2, "women": 3},
+      {"name": "Villanova", "state": "PA", "kind": "private", "football": 4, "men": 1, "women": 3},
+      {"name": "Gonzaga", "state": "WA", "kind": "private", "football": 0, "men": 1, "women": 2},
+      {"name": "Creighton", "state": "NE", "kind": "private", "football": 0, "men": 2, "women": 2},
+      {"name": "Marquette", "state": "WI", "kind": "private", "football": 0, "men": 2, "women": 3},
+      {"name": "Butler", "state": "IN", "kind": "private", "football": 4, "men": 3, "women": 4}
+    ]
+  }
+}

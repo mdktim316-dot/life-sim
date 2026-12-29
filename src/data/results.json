@@ -80,6 +80,17 @@
       "no": { "stamp": "Not passed", "title": "You missed the math section", "why": "Every try teaches you what is on it, so the next one goes better.", "stay": "Stay here" }
     },
     "changeMajor": { "yes": { "stamp": "Changed", "title": "You study {major} now", "why": "{reason}" } },
+    "tryout": {
+      "yes": { "stamp": "Made it", "title": "You made the {sport} team", "why": "You met everything they ask of a {pos}. Now pick how hard you practice.", "next": ["team", "See the team page"] },
+      "no": { "stamp": "Cut", "title": "You did not make the {sport} team", "why": "It was a close call at {odds}. Train this year and come back for the next one.", "stay": "Back to the team page" }
+    },
+    "drill": { "yes": { "stamp": "Trained", "title": "You put in a year of work", "why": "Your skill is {skill} now and your Athletic is {athletic}. Tryouts come back every year.", "stay": "Back to the team page" } },
+    "quitTeam": { "yes": { "stamp": "You quit", "title": "You turned in your jersey", "why": "{reason}" } },
+    "sign": {
+      "commit": { "stamp": "Committed", "title": "You committed to {school}", "why": "{reason}", "stay": "Look at the other offers" },
+      "yes": { "stamp": "Signed", "title": "You play for {school} now", "why": "{reason}", "next": ["team", "See the team page"] },
+      "no": { "stamp": "Not yet", "title": "{school} can't take you yet", "stay": "Keep looking" }
+    },
     "leaveSchool": { "yes": { "stamp": "You left", "title": "No more classes", "why": "The credits and grades you earned stay on your record." } },
     "moreClasses": { "yes": { "stamp": "Passed", "title": "Your GPA is {gpa} now", "why": "Schools count the new classes together with the old ones." } },
     "premed": {
@@ -251,6 +262,11 @@
     "clubOn": "You joined {label}. It takes {hours} hours a week.",
     "crowd": "You spend your time with {label} now. Popularity is heading for {pop}.",
     "clubOff": "You left the club and got your afternoons back.",
+    "teamWork": "{label}: {hours} hours a week. Your skill is heading for {skill} and your grades for about {gpa}.",
+    "teamExtraOn": "You added {label}. Your skill is heading for {skill} next year.",
+    "teamExtraOff": "You dropped {label}. Your skill is heading for {skill} next year.",
+    "stayOn": "You will come back for another season when the credits are done.",
+    "stayOff": "You will graduate when the credits are done.",
     "internTarget": "You will look for {label} this summer.",
     "raise": "{who} grows up with {label} from here on.",
     "studyTestOn": "You are studying for the {label} this year. It takes five hours a week.",

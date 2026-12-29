@@ -3,6 +3,7 @@ import { HEIRS, careerById, carModel, homeType } from './data'
 import { commute, where } from './systems/rentals'
 import type { Cond, Life, Range, StatKey } from './types'
 import { invested, netWorth } from './util'
+import { athletic, starsOf } from './systems/sport'
 
 const inRange = (n: number, range?: Range) => !range || (n >= range[0] && (range[1] === null || n <= range[1]))
 const has = (list: string[] | undefined, value: string) => !list || list.includes(value)
@@ -113,6 +114,12 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.prof && !(campusYear(life) && inRange(edu.prof, c.prof))) return false
   if (c.crowd && !c.crowd.includes(edu.crowd ?? '')) return false
   if (c.campus && !(campusYear(life) && inRange(campusYear(life), c.campus))) return false
+  if (c.team || c.teamAt || c.role || c.teamWork || c.tier || c.scholar !== undefined) {
+    const t = life.sport.team
+    if (!t || (c.team && !c.team.includes(t.sport)) || (c.teamAt && !c.teamAt.includes(t.at)) || (c.role && !c.role.includes(t.role)) || (c.teamWork && !c.teamWork.includes(life.sport.work)) || (c.tier && !(t.at === 'college' && inRange(t.tier, c.tier))) || (c.scholar !== undefined && c.scholar !== t.share > 0)) return false
+  }
+  if (c.stars && !(life.sport.team && inRange(starsOf(life.sport.rating), c.stars))) return false
+  if (c.athletic && !inRange(athletic(life), c.athletic)) return false
   if (c.roomie) {
     const mate = edu.current && edu.mate ? life.people.find(p => p.alive && p.id === edu.mate) : null
     if (!mate || !inRange(mate.rel, c.roomie)) return false

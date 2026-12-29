@@ -4,6 +4,7 @@ import type { Cond, Life, StatKey } from './types'
 import { clamp, inline, money } from './util'
 import { collegeDegree, currentGpa, hardYears, latestDegree } from './cond'
 import { exitsInto } from './systems/tracks'
+import { athletic } from './systems/sport'
 import { atLeast, gpaText, judge, must, whole, type Need, type Standing } from './req'
 
 const EDU: Record<string, string> = { none: 'No diploma', ged: 'GED', hs: 'High school', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Professional degree' }
@@ -34,6 +35,7 @@ export function condNeeds(life: Life, c: Cond): Need[] {
   if (c.gpa) out.push(atLeast('GPA', c.gpa[0], currentGpa(life), 0.12, gpaText, STUDENT_TIP))
   if (c.internship) out.push(must(INTERN[c.internship[0]] ?? 'Internship', c.internship.some(i => edu.internships.includes(i)), c.internship.some(i => edu.internships.includes(i)) ? 'Yes' : 'No', 'Aim for one from sophomore year on.'))
   if (c.pop) out.push(atLeast('Popularity', c.pop[0], edu.pop, 10, whole, 'Things to do at school, a club and how you look all raise it.'))
+  if (c.athletic) out.push(atLeast('Athletic', c.athletic[0], athletic(life), 4, whole, 'Training and health raise it.'))
   if (c.club) out.push(must('Club', !!edu.club && c.club.includes(edu.club), edu.club ? clubById(edu.club).name : 'None', undefined, c.club.map(x => clubById(x).name).join(' or ')))
   if (c.network) out.push(atLeast('Network', c.network[0], edu.network, 6, whole, 'Clubs, better-known schools and years at work build it.'))
   for (const [group, n] of Object.entries(c.exp ?? {})) out.push(atLeast(`Years in ${GROUPS[group]}`, n, career.exp[group] ?? 0, 0, whole))

@@ -1,5 +1,5 @@
 import { decideCare } from './systems/careTalk'
-import { HEIRS, LOANS, PART_TIME, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
+import { HEIRS, LOANS, PART_TIME, SCHOOLS, SPORTS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
 import type { Action, Life, Opening, Job } from './types'
 import { advanceYear, clean, retire } from './advance'
 import { bump, clamp, inline, invested, money, say, uid, tell } from './util'
@@ -29,6 +29,7 @@ import { sellBrokerage } from './systems/wallet'
 import { resolveEvent } from './systems/events'
 import { doActivity, doWith } from './systems/activities'
 import { clubStanding, setCrowd } from './systems/social'
+import { drill, quitTeam, sign, tryOut, yearsOfBall } from './systems/sport'
 import { askOut, askPrenup, breakUp, divorce, matchmaker, moveInWith, propose, resolveLove, setHopes, wed } from './systems/love'
 import { resolveFirm, resolveKeepsake } from './heir'
 import { adopt, clinic, fundKid, raiseKid, resolveBaby, resolveCollege } from './systems/kids'
@@ -92,6 +93,29 @@ function run(life: Life, action: Action): string | null {
       return null
     case 'crowd':
       return setCrowd(life, action.value)
+    case 'tryout':
+      return tryOut(life, action.sport, action.pos)
+    case 'drill':
+      return drill(life, action.sport)
+    case 'teamWork':
+      if (!life.sport.team) return 'You are not on a team.'
+      life.sport.work = action.value
+      return null
+    case 'teamExtra': {
+      if (!life.sport.team) return 'You are not on a team.'
+      const rest = life.sport.extras.filter(x => x !== action.id)
+      life.sport.extras = action.on && SPORTS.extras.some(e => e.id === action.id) ? [...rest, action.id] : rest
+      return null
+    }
+    case 'quitTeam':
+      return quitTeam(life)
+    case 'sign':
+      return sign(life, action.school)
+    case 'stayOn':
+      if (life.sport.team?.at !== 'college') return 'That is for college players.'
+      if (action.value && yearsOfBall(life) < 2) return 'This is the last season the rules give you.'
+      life.sport.stay = action.value
+      return null
     case 'hours':
       if (action.value !== 'none' && life.age < 14) return 'You can work part time from 14.'
       // Older saves and quick picks don't name a job, so take the best paid one you can get
@@ -595,6 +619,7 @@ function takeSeat(life: Life, id: string): string | null {
   return beginSchool(life, id)
 }
 function choosePath(life: Life, option: string): string | null {
+  if (option.startsWith('sign:')) return sign(life, option.slice(5))
   if (option.startsWith('enroll:')) return takeSeat(life, option.slice(7))
   if (option === 'trade' || option === 'military') takeJob(life, startCareer(life, option === 'trade' ? 'electrician' : 'military'))
   else if (option === 'work') graduationCard(life)

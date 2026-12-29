@@ -1,5 +1,6 @@
 import { kinMoney } from './systems/firm'
 import { careTalk } from './systems/careTalk'
+import { fitYear, fixTeam } from './systems/sport'
 import type { Life } from './types'
 import { big, carsValue, clamp, money, homesValue, invested, netWorth, relAverage, totalDebt, tell } from './util'
 import { economyYear } from './systems/economy'
@@ -61,7 +62,7 @@ export function advanceYear(life: Life) {
     const stipend = researchYear(life)
     const startedNow = inSchool && !life.edu.current // graduated this year: work starts next year
     const work = startedNow && life.career.job && life.career.job.years === 0 && school.paid > 0 && life.career.job.startAge === life.age ? { salary: 0, bonus: 0, other: 0 } : workYear(life)
-    work.other += stipend + (inSchool ? 0 : side) + kinMoney(life)
+    work.other += stipend + (inSchool ? 0 : side) + kinMoney(life) + life.sport.nil
     cpaYear(life)
     examsYear(life)
 
@@ -72,6 +73,7 @@ export function advanceYear(life: Life) {
     creditYear(life)
   }
 
+  fitYear(life)
   bodyYear(life)
   peopleYear(life)
   kidsYear(life)
@@ -121,7 +123,10 @@ export function clean(life: Life) {
     m.cash = 0
   }
   m.basis = Math.min(m.basis, m.brokerage)
-  if (!life.dead) fixPlace(life)
+  if (!life.dead) {
+    fixPlace(life)
+    fixTeam(life)
+  }
 }
 /** Remembers when you started doing something, for as long as you keep it up. */
 function habitsYear(life: Life) {

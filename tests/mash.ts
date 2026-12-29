@@ -1,15 +1,27 @@
 import { tracksFor } from '../src/engine/systems/tracks'
 import { rentals } from '../src/engine/systems/rentals'
 import { expect } from 'vitest'
-import { ACTIVITIES, AGENTS, CAREERS, CROWDS, DEALERS, GRAD_PROGRAMS, HOMES, LOVE, MAJORS, PART_TIME, UPGRADES } from '../src/engine/data'
+import { ACTIVITIES, AGENTS, CAREERS, CROWDS, DEALERS, GRAD_PROGRAMS, HOMES, LOVE, MAJORS, PART_TIME, SPORTS, UPGRADES } from '../src/engine/data'
 import { homeListings } from '../src/engine/systems/homes'
 import { around } from '../src/engine/systems/love'
 import { listings } from '../src/engine/systems/dealers'
 import { newLife, perform, randomSetup, type Action, type Life } from '../src/engine'
 import { colleges, gradSchools } from '../src/engine/systems/school'
 import { hash, Rng } from '../src/engine/rng'
+import { offers } from '../src/engine/systems/sport'
 import { check } from '../sim/bots'
 
+/** Trying out, training, quitting and signing, whether or not it makes sense */
+function ball(life: Life, rng: Rng): Action[] {
+  // Nobody over 25 can do any of it, and the buttons would only crowd out houses and cars
+  if (life.age > 25) return []
+  const sport = rng.pick(['football', 'basketball'] as const)
+  const calls = offers(life)
+  return [
+    { t: 'tryout', sport, pos: rng.pick(SPORTS.sports[sport].positions).id }, { t: 'drill', sport }, { t: 'teamWork', value: rng.pick(['coast', 'practice', 'hard']) }, { t: 'teamExtra', id: rng.pick(SPORTS.extras).id, on: rng.chance(0.7) },
+    ...(calls.length ? [{ t: 'sign' as const, school: rng.pick(calls).school.name }] : []), { t: 'stayOn', value: rng.chance(0.5) }, ...(rng.chance(0.05) ? [{ t: 'quitTeam' as const }] : []),
+  ]
+}
 /** Every kind of thing a player can tap this year, sensible or not. The first list is most of it, the second is people, paths and errands. */
 export function moves(life: Life, rng: Rng, all = true): Action[] {
   const o = life.career.openings
@@ -19,7 +31,7 @@ export function moves(life: Life, rng: Rng, all = true): Action[] {
     { t: 'effort', value: rng.pick(['low', 'mid', 'high']) }, { t: 'lifestyle', value: rng.pick(['frugal', 'normal', 'comfortable', 'lavish']) }, { t: 'housing', value: rng.pick(['parents', 'roommates', 'alone']) },
     { t: 'freeTime', value: rng.pick(['people', 'fitness', 'learning', 'rest']) }, { t: 'move', city: rng.pick(['denver', 'toledo', 'new_york']) }, { t: 'save', key: rng.pick(['k401', 'roth', 'brokerage']), value: rng.next() }, { t: 'mix', value: rng.pick(['growth', 'balanced', 'cautious']) },
     { t: 'invest', amount: rng.range(-50000, 50000) }, { t: 'withdraw401k', amount: rng.range(0, 30000) }, { t: 'withdrawRoth', amount: rng.range(0, 30000) }, { t: 'premed', value: true }, { t: 'studyMcat', value: true }, { t: 'cpaPlan', sections: ['FAR', 'REG', 'TCP'], study: rng.pick(['light', 'steady', 'all_in']) },
-    { t: 'applyCollege', id: rng.pick([...colleges(life), ...gradSchools(life)]).id }, { t: 'enroll', id: rng.pick(colleges(life)).id }, { t: 'study', value: rng.pick(['hard', 'coast', 'slack']) }, { t: 'tutor', value: rng.chance(0.5) }, { t: 'club', value: rng.pick(['sports', 'career', 'research', 'greek', 'council', null]) }, { t: 'crowd', value: rng.pick(CROWDS).id }, { t: 'hours', value: rng.pick(['none', 'few', 'lots']) }, { t: 'sat' }, { t: 'askRaise' }, { t: 'askPromotion' }, { t: 'track', id: rng.pick([...tracksFor(life).map(t => t.id), null]) }, { t: 'line', careerId: rng.pick(['public_tax', 'public_audit', 'public_advisory']) }, { t: 'moreClasses' }, { t: 'ged' }, { t: 'leaveSchool' }, { t: 'quitJob' }, { t: 'bankruptcy' }, { t: 'retire' }, { t: 'extraCover', value: rng.chance(0.5) }, { t: 'insured', value: rng.chance(0.5) },
+    { t: 'applyCollege', id: rng.pick([...colleges(life), ...gradSchools(life)]).id }, { t: 'enroll', id: rng.pick(colleges(life)).id }, { t: 'study', value: rng.pick(['hard', 'coast', 'slack']) }, { t: 'tutor', value: rng.chance(0.5) }, { t: 'club', value: rng.pick(['robotics', 'career', 'research', 'greek', 'council', null]) }, { t: 'crowd', value: rng.pick(CROWDS).id }, ...ball(life, rng), { t: 'hours', value: rng.pick(['none', 'few', 'lots']) }, { t: 'sat' }, { t: 'askRaise' }, { t: 'askPromotion' }, { t: 'track', id: rng.pick([...tracksFor(life).map(t => t.id), null]) }, { t: 'line', careerId: rng.pick(['public_tax', 'public_audit', 'public_advisory']) }, { t: 'moreClasses' }, { t: 'ged' }, { t: 'leaveSchool' }, { t: 'quitJob' }, { t: 'bankruptcy' }, { t: 'retire' }, { t: 'extraCover', value: rng.chance(0.5) }, { t: 'insured', value: rng.chance(0.5) },
     { t: 'buyCar', listing: rng.pick(lot).id, pay: rng.pick(['cash', 'loan']), down: rng.range(0, 20000), months: rng.pick([24, 48, 72, 84]), tradeIn: rng.pick([life.garage[0]?.id ?? null, null]) }, { t: 'inspect', listing: rng.pick(lot).id }, { t: 'haggle', listing: rng.pick(lot).id, ask: rng.pick(['polite', 'firm', 'low']) },
     { t: 'addGoal', kind: rng.pick(['networth', 'debtfree', 'maxroth', 'retire', 'cash', 'salary']), target: 100000, byAge: life.age + 8 }, { t: 'studentPlan', value: rng.pick(['auto', 'standard', 'income']) },
   ]

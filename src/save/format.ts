@@ -8,6 +8,7 @@ import { firmFrom, levelFor, takeOf, titleFor } from '../engine/firms'
 import { refreshOpenings } from '../engine/systems/career'
 import { hash } from '../engine/rng'
 import { noLove } from '../engine/create'
+import { adoptTeam, newAthlete } from '../engine/systems/sport'
 import { nameFamily, settle } from '../engine/systems/people'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
@@ -135,6 +136,14 @@ export const migrations: Record<number, (life: any) => any> = {
     const { k12, current } = life.edu
     const campus = !!current && ['associate', 'bachelor'].includes(current.level)
     life.edu = { ...life.edu, pop: (k12 && k12.stage !== 'elementary') || campus ? 45 : 0, crowd: null, mate: null, prof: campus ? 25 : 0 }
+    return life
+  },
+  // Version 20: football and basketball instead of one team with no name. Anyone on the old one is on one of these now.
+  19: life => {
+    life.sport = newAthlete()
+    if (life.edu.club !== 'sports') return life
+    life.edu.club = null
+    if (!life.dead) adoptTeam(life as unknown as Life)
     return life
   },
 }

@@ -1,4 +1,4 @@
-import { EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, SOCIAL, balance, careerById, carModel, carName, cityById, eventById } from '../data'
+import { EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
 import { big, bump, clamp, fresh, inline, isMinor, lerp, money, regret, round, say, tell, uid, win, news } from '../util'
@@ -61,6 +61,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const firm = firmOf(life)
   const ctx: Ctx = {
     ...(firm ? { firm: firm.name, place: kindOf(firm.careerId).place, places: placesWord(firm), staff: `${teamOf(firm)} people` } : {}),
+    ...(life.sport.team ? { coach: `Coach ${life.sport.team.coach.split(' ').at(-1)}`, team: life.sport.team.name, sport: SPORTS.sports[life.sport.team.sport].word, position: sportPos(life.sport.team.sport, life.sport.team.pos).name.toLowerCase(), teammate: set.pick(PEOPLE.first[life.pronoun === 'she' ? 'she' : 'he'].filter(n => !taken.has(n) && n !== foundFirst)) } : {}),
     partner: mate ? firstName(mate) : 'your ex', kid: kid ? firstName(kid) : 'your kid', kidId: kid?.id ?? '', kidPay: String(kid?.work?.pay ?? 0), partnerPay: String(mate?.work?.pay ?? 0),
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
@@ -132,6 +133,10 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   if (fx.pop && life.edu.pop > 0) life.edu.pop = clamp(life.edu.pop + fx.pop, 1, 100)
   if (fx.club && hasScene(life)) life.edu.club = fx.club
   if (fx.prof && campusYear(life)) life.edu.prof = clamp(life.edu.prof + fx.prof, 0, 100)
+  const sport = life.sport.team?.sport
+  if (fx.skill && sport) life.sport.skill[sport] = clamp((life.sport.skill[sport] ?? 0) + fx.skill, 0, 99)
+  if (fx.fit) life.sport.fit = clamp(life.sport.fit + fx.fit, 0, 100)
+  if (fx.scout && life.sport.rating > 0) life.sport.rating = clamp(life.sport.rating + fx.scout, 0, 100)
   if (fx.payPct && life.career.job) {
     repay(life, life.career.job.pay * (1 + fx.payPct))
     life.career.peakPay = Math.max(life.career.peakPay, life.career.job.pay)
@@ -218,10 +223,10 @@ function measure(life: Life) {
     money: life.money.cash + life.money.brokerage + life.money.k401 + life.money.roth - life.money.card - life.money.loans.reduce((a, l) => a + l.balance, 0),
     pay: life.career.job?.pay ?? 0, perf: life.career.job ? life.career.perf : 0, gpa: books && (life.edu.current || life.edu.k12?.stage !== 'elementary') && books.gpaYears ? books.gpaSum / books.gpaYears : 0,
     partner: rel(['partner', 'fiance', 'spouse']), kids: rel(['child']), parents: rel(['mother', 'father']), sibling: rel(['sibling']), friends: rel(['friend']), health: s.health, smarts: s.smarts, looks: s.looks, happiness: s.happiness, stress: s.stress, discipline: s.discipline, reputation: s.reputation, credit: life.credit, network: life.edu.network, people: life.people.length,
-    pop: life.edu.pop, prof: life.edu.prof, home: life.homes[0]?.condition ?? 0, car: life.garage[0]?.condition ?? 0, rent: life.place?.rent ?? 0,
+    pop: life.edu.pop, prof: life.edu.prof, skill: life.sport.team ? (life.sport.skill[life.sport.team.sport] ?? 0) : 0, scouts: life.edu.k12 ? life.sport.rating : 0, home: life.homes[0]?.condition ?? 0, car: life.garage[0]?.condition ?? 0, rent: life.place?.rent ?? 0,
   }
 }
-const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['rent', 'Rent', 5], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['pop', 'Popularity', 1], ['prof', 'Professors', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['partner', 'Your relationship', 1], ['kids', 'Kids', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
+const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['rent', 'Rent', 5], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['pop', 'Popularity', 1], ['prof', 'Professors', 1], ['skill', 'Skill', 0.5], ['scouts', 'Scouts', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['partner', 'Your relationship', 1], ['kids', 'Kids', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
 function changes(a: ReturnType<typeof measure>, b: ReturnType<typeof measure>): string[] {
   const out: string[] = []
   const cash = Math.round(b.money - a.money)

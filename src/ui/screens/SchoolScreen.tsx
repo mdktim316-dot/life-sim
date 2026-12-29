@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import type { Hours, Life, Study } from '../../engine'
-import { EDUCATION, LICENSES, MAJORS, SCHOOLS, SPECIALTIES, balance, clubById, gradProgram, majorById, programName } from '../../engine/data'
+import { EDUCATION, LICENSES, MAJORS, SCHOOLS, SPECIALTIES, SPORTS, sportPos, balance, clubById, gradProgram, majorById, programName } from '../../engine/data'
 import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsOpen, costQuote, gedStanding, gradeTarget, internStanding, mcatEstimate, offersOpen, satEstimate, schoolBlock, schoolChoices, schoolsFor, testAhead, testEstimate, testInfo, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
 import { gradeName, letter } from '../../engine/systems/child'
 import { freeHours, type Plan } from '../../engine/systems/time'
 import { boardsEstimate, specialtyStanding } from '../../engine/careers/medicine'
 import { campusYear, collegeDegree, currentGpa } from '../../engine/cond'
 import { clubStanding, crowdOf, hasScene, popWord, roomieOf } from '../../engine/systems/social'
+import { canPlay, roleName, sportsFor, triedThisYear } from '../../engine/systems/sport'
 import { timeLeft } from '../../engine/systems/activities'
 import { examAhead, examScore, examStanding } from '../../engine/careers/license'
 import { aim, onPath } from '../../engine/paths'
@@ -65,6 +66,7 @@ export function SchoolScreen({ life }: { life: Life }) {
       {(scene || clubs.length > 0 || choices.length > 0 || offers.length > 0 || now) && (
         <nav className="menulist flat hub">
           {scene && <MenuRow icon={icons.people} title={campus ? 'Campus life' : 'Popularity'} note={`${popWord(edu.pop)}. ${crowdOf(life)?.name ?? ''}`} onClick={() => open('social')} />}
+          {canPlay(life) && <MenuRow icon={icons.ball} title={life.sport.team ? SPORTS.sports[life.sport.team.sport].name : 'Teams'} note={life.sport.team ? `${roleName(life.sport.team.role)}, ${sportPos(life.sport.team.sport, life.sport.team.pos).name.toLowerCase()}` : triedThisYear(life) ? 'Tryouts are over for this year' : sportsFor(life).length > 1 ? 'Football and basketball tryouts' : 'Basketball tryouts'} onClick={() => open('team')} />}
           {clubs.length > 0 && <MenuRow icon={icons.star} title="Clubs" note={edu.club ? clubById(edu.club).name : 'None yet. They make applications stronger'} onClick={() => setPanel('clubs')} />}
           {mate && <MenuRow icon={icons.home} title={`Roommate: ${mate.name.split(' ')[0]}`} note={mate.rel >= 70 ? 'You two get along' : mate.rel >= 45 ? 'It is fine most days' : 'It is tense in there'} onClick={() => open('person', mate.id)} />}
           {k?.stage === 'high' && life.age >= 15 && <MenuRow icon={icons.book} title="SAT" note={edu.sat ? `Best score ${edu.sat}` : `Heading for about ${satEstimate(life)}`} tag={canTakeSat(life) ? undefined : 'Open now'} onClick={() => setPanel('sat')} />}

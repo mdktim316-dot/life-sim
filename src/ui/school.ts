@@ -1,11 +1,12 @@
 // What the School page says first: what you are part of, and the one thing most worth doing next.
 import type { Action, Life } from '../engine'
-import { clubById } from '../engine/data'
+import { SPORTS, clubById } from '../engine/data'
 import { partTime } from '../engine/systems/hiring'
 import { campusYear, currentGpa } from '../engine/cond'
 import { canChooseStudy, canStudyMcat, canTakeSat, clubsOpen, internStanding, offersOpen, testAhead, testInfo } from '../engine/systems/school'
 import { crowdOf, hasScene } from '../engine/systems/social'
 import { doneThisYear } from '../engine/systems/activities'
+import { gradeStanding, offers } from '../engine/systems/sport'
 import type { PageId } from './store'
 
 export interface Step { title: string; note: string; act?: Action; page?: PageId; arg?: string; panel?: 'clubs' | 'sat' | 'major' | 'intern' }
@@ -14,7 +15,8 @@ export function partOf(life: Life): string[] {
   const { edu } = life
   const crowd = crowdOf(life)
   const job = life.career.part ? partTime(life.career.part) : null
-  return [...(edu.club ? [clubById(edu.club).name] : []), ...(crowd ? [crowd.name] : []), ...(job ? [job.title] : []), ...(edu.tutor ? ['Tutoring'] : [])]
+  const team = life.sport.team
+  return [...(team ? [`${SPORTS.sports[team.sport].name} team`] : []), ...(edu.club ? [clubById(edu.club).name] : []), ...(crowd ? [crowd.name] : []), ...(job ? [job.title] : []), ...(edu.tutor ? ['Tutoring'] : [])]
 }
 
 /** One thing, never a list. The first of these that is true wins. */
@@ -25,8 +27,10 @@ export function nextStep(life: Life): Step | null {
   if (!canChooseStudy(life)) return null
   const gpa = currentGpa(life)
   const graded = !!(now ?? k)!.gpaYears
+  if (life.sport.team && graded && !gradeStanding(life).ok) return { title: 'Get eligible again', note: `You sit until your GPA is back to ${gradeStanding(life).need}. Tap to Study Harder.`, act: { t: 'study', value: 'hard' } }
   if (graded && gpa < 2 && edu.study !== 'hard') return { title: 'Pull your grades up', note: 'Under a 2.0 closes most doors. Tap to Study Harder.', act: { t: 'study', value: 'hard' } }
   if (k) {
+    if (life.age >= 16 && !life.sport.commit && offers(life).some(o => o.share > 0 && o.standing.status === 'ready')) return { title: 'Look at your college offers', note: 'Schools want you on their team, and some would pay for it.', page: 'recruit' }
     if (life.age === 17 && !offersOpen(life).length) return { title: 'Apply to colleges', note: 'Applications are open until you graduate.', page: 'colleges', arg: 'university' }
     if (life.age >= 16 && edu.sat === null && !canTakeSat(life)) return { title: 'Take the SAT', note: 'Most four-year colleges ask for a score.', panel: 'sat' }
   }
@@ -34,7 +38,7 @@ export function nextStep(life: Life): Step | null {
   if (canStudyMcat(life) && edu.mcat === null && !edu.studyMcat) return { title: 'Study for the MCAT', note: 'Medical schools ask for it. It takes five hours a week.', act: { t: 'studyMcat', value: true } }
   const test = testAhead(life)?.test
   if (test && !edu.tests[test] && edu.studyTest !== test) return { title: `Study for the ${testInfo(test).name}`, note: 'The schools you want ask for it.', act: { t: 'studyTest', value: test } }
-  if (!edu.club && clubsOpen(life).length) return { title: 'Join something', note: 'Clubs bring friends and make applications stronger.', panel: 'clubs' }
+  if (!edu.club && !life.sport.team && clubsOpen(life).length) return { title: 'Join something', note: 'Clubs bring friends and make applications stronger.', panel: 'clubs' }
   if (now?.level === 'bachelor' && !edu.internships.length && now.credits >= 30) {
     const s = internStanding(life)
     if (s.status !== 'ready') return { title: 'Get ready for an internship', note: `${s.needs.filter(n => !n.ok).map(n => `${n.label} ${n.need} needed, you have ${n.have}`).join('. ')}.`, panel: 'intern' }

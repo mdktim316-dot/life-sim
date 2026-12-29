@@ -1,5 +1,6 @@
 // School is more than grades: how well known you are, who you sit with, your roommate and your professors.
-import { CLUBS, CROWDS, PEOPLE, SOCIAL, clubById, crowdById, type Club, type Crowd } from '../data'
+import { CLUBS, CROWDS, PEOPLE, SOCIAL, SPORTS, clubById, crowdById, type Club, type Crowd } from '../data'
+import { teamPop } from './sport'
 import type { Life, Person } from '../types'
 import { bump, clamp, fresh, inline, say } from '../util'
 import { hash, Rng, stream } from '../rng'
@@ -35,6 +36,7 @@ export function popParts(life: Life): Part[] {
     { label: 'How you look', by: (stats.looks - 50) * P.looks },
     { label: crowd?.name ?? 'Your crowd', by: crowd?.pop ?? 0 },
     ...(club ? [{ label: club.name, by: club.pop ?? 0 }] : []),
+    ...(life.sport.team ? [{ label: `${SPORTS.sports[life.sport.team.sport].name} team`, by: teamPop(life) }] : []),
     { label: 'Friends', by: friends * P.friend },
     { label: 'Your mood', by: (stats.happiness - 50) * P.mood },
     { label: 'Reputation', by: (stats.reputation - 50) * P.reputation },

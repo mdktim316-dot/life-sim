@@ -1,5 +1,5 @@
 import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, SCHOOL_EDGE, SCHOOL_TIERS, STATE_SCHOOLS, balance, cityById, clubById, gradProgram, knownFor, majorById, programName, schoolType, type GradProgram, type StateSchool, type TestId } from '../data'
-import type { Enrollment, Hours, Life, SchoolOffer, Study } from '../types'
+import type { Enrollment, Hours, Life, SchoolOffer, Study, TeamWork } from '../types'
 import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win, tell, news } from '../util'
 import { hash, Rng, stream } from '../rng'
 import { campusYear, collegeDegree, currentGpa } from '../cond'
@@ -11,6 +11,7 @@ import { charge } from './wallet'
 import { landOn } from './homes'
 import { partPay } from './hiring'
 import { goodbyeCampus, meetRoommate, newScene, socialGrades, socialYear } from './social'
+import { staying, teamGrades, teamSeason } from './sport'
 import { schoolFits } from '../paths'
 import { condNeeds } from '../standing'
 import { examsAfter } from '../careers/license'
@@ -25,7 +26,7 @@ export const highSchoolGpa = (life: Life) => {
 }
 
 /** Where your grades are heading this year with the choices you have made. Effort sets the level, smarts shades it. */
-export function gradeTarget(life: Life, over: { study?: Study; tutor?: boolean; hours?: Hours } = {}): number {
+export function gradeTarget(life: Life, over: { study?: Study; tutor?: boolean; hours?: Hours; work?: TeamWork } = {}): number {
   const c = balance(life).school
   const { edu } = life
   const plan = c.study[over.study ?? edu.study]
@@ -37,7 +38,7 @@ export function gradeTarget(life: Life, over: { study?: Study; tutor?: boolean; 
   let g = plan.base + life.stats.smarts * plan.smarts + place - load * plan.hardness - Math.max(0, life.stats.stress - 70) * c.stressDrag * (hard ? 0.4 : 1)
   if (over.tutor ?? edu.tutor) g += c.tutor * tutorDeal(life).strength
   if ((over.hours ?? edu.hours) === 'lots') g += c.manyHours * (hard ? 0.5 : 1)
-  g += socialGrades(life)
+  g += socialGrades(life) + teamGrades(life, { work: over.work })
   return clamp(g, 0.3, 4)
 }
 /** Families with less get the free program after school. It helps, just not as much. */
@@ -71,6 +72,10 @@ export function effortYear(life: Life) {
     edu.research += club.research ?? 0
     edu.clubYears++
     charge(life, Math.min(life.money.cash, clubCost(life, edu.club)))
+  }
+  if (life.sport.team) {
+    teamSeason(life)
+    if (!edu.club) edu.clubYears++
   }
   if (!clubsOpen(life).some(c => c.id === edu.club)) edu.club = null
   socialYear(life, stream(life, 'social'))
@@ -307,17 +312,28 @@ export function startAt(life: Life, id: string): string | null {
   enroll(life, offer.programId, offer.schoolName)
   return null
 }
-export function enroll(life: Life, programId: string, schoolName: string, major: string | null = null) {
+/** What the school costs now, after whatever the team pays. */
+export function reprice(life: Life) {
+  const now = life.edu.current
+  if (!now) return
+  const q = costQuote(life, now.programId, now.schoolName)
+  const left = 1 - (life.sport.team?.share ?? 0)
+  now.yearlyCost = Math.round(q.yearly * left)
+  now.familyShare = Math.round(q.family * left)
+}
+export function enroll(life: Life, programId: string, schoolName: string, major: string | null = null, aid = { share: 0, words: '' }) {
   const { edu } = life
   const grad = gradProgram(programId)
   const type = grad ? null : schoolType(programId)
   const before = edu.current
   const carriedMajor = major ?? before?.major ?? edu.degrees.find(d => d.major)?.major ?? null
   const cost = costQuote(life, programId, schoolName)
+  const left = 1 - aid.share
   const level = (grad ? grad.level : programId === 'community' ? 'associate' : 'bachelor') as Enrollment['level']
+  const carried = level === 'bachelor' ? Math.min(edu.credits, 90) : 0
   edu.current = {
-    programId, level, schoolName, major: grad?.major ?? carriedMajor, year: 1, credits: level === 'bachelor' ? Math.min(edu.credits, 90) : 0,
-    needed: level === 'associate' ? 60 : level === 'bachelor' ? 120 : grad!.years * 30, gpaSum: 0, gpaYears: 0, probation: 0, yearlyCost: cost.yearly, familyShare: cost.family, tuition: cost.tuition,
+    programId, level, schoolName, major: grad?.major ?? carriedMajor, year: 1 + Math.floor(carried / 30), credits: carried,
+    needed: level === 'associate' ? 60 : level === 'bachelor' ? 120 : grad!.years * 30, gpaSum: 0, gpaYears: 0, probation: 0, yearlyCost: Math.round(cost.yearly * left), familyShare: Math.round(cost.family * left), tuition: Math.round(cost.tuition * left),
   }
   edu.offers = []
   edu.club = null
@@ -331,7 +347,7 @@ export function enroll(life: Life, programId: string, schoolName: string, major:
   // Loans and aid cover a bed while you study, which is one real way off a couch or out of a shelter
   if (['barracks', 'couch', 'homeless'].includes(life.housing)) life.housing = 'roommates'
   for (const loan of life.money.loans) if (['federal', 'grad', 'private'].includes(loan.kind)) loan.status = 'school'
-  say(life, 'school', `You started at ${schoolName}${grad ? `: ${grad.name.toLowerCase()}` : ''}. ${cost.you > 100 ? `About ${money(cost.you)} a year is on you` : 'It costs you almost nothing'}${cost.gi ? ' after the GI Bill' : cost.grants > 0 ? ' after aid' : ''}${cost.family > 500 ? `, and your family pays ${money(cost.family)}` : ''}.`)
+  say(life, 'school', `You started at ${schoolName}${grad ? `: ${grad.name.toLowerCase()}` : ''}. ${aid.words ? `You are there on a ${aid.words}. ` : ''}${cost.you * left > 100 ? `About ${money(cost.you * left)} a year is on you` : 'It costs you almost nothing'}${cost.gi ? ' after the GI Bill' : cost.grants > 0 && left > 0 ? ' after aid' : ''}${cost.family * left > 500 ? `, and your family pays ${money(cost.family * left)}` : ''}.`)
   if (type) {
     // Two years at a community college and then somewhere new is a fresh start
     newScene(life)
@@ -400,9 +416,7 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
     life.memory.flags.gi_years = left
     if (left <= 0) {
       delete life.memory.flags.gi_bill
-      const q = costQuote(life, now.programId, now.schoolName)
-      now.yearlyCost = q.yearly
-      now.familyShare = q.family
+      reprice(life)
     }
   }
 
@@ -433,7 +447,12 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
     }
   }
   now.year++
-  if (now.credits >= now.needed) graduate(life, total)
+  if (now.credits >= now.needed) {
+    if (staying(life)) {
+      life.sport.stay = false
+      say(life, 'choice', 'You had the credits to graduate and came back for one more season.')
+    } else graduate(life, total)
+  }
   return { earned: wages, borrowed, paid: now.yearlyCost }
 }
 

@@ -10,6 +10,9 @@ const stat = z.enum(['health', 'happiness', 'smarts', 'looks', 'discipline', 're
 const byStat = <T extends z.ZodType>(t: T) => z.partialRecord(stat, t)
 const strings = z.array(z.string()).min(1)
 
+const sport = z.enum(['football', 'basketball'])
+const role = z.enum(['bench', 'rotation', 'starter', 'captain', 'star'])
+
 export const cond = z.strictObject({
   degree: strings, clean: z.boolean(), age: range, edu: strings, major: strings, gpa: range, network: range, internship: strings, exp: z.record(z.string(), z.number()), hard: z.record(z.string(), z.number()), expYears: z.number(), expYearsMax: z.number(),
   license: strings, notLicense: strings, cash: range, perf: range, group: strings, career: strings, level: range, jobYears: range, employed: z.boolean(), retired: z.boolean(), inSchool: z.boolean(),
@@ -20,6 +23,7 @@ export const cond = z.strictObject({
   stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, trend: strings, parentAge: range, grandkids: z.boolean(), coverage: strings, ownsHome: z.boolean(), livesInHome: z.boolean(), landlord: z.boolean(), yard: z.boolean(), idle: z.boolean(), homeCondition: range,
   track: strings, trackYears: z.record(z.string(), z.number()), places: range, kin: z.boolean(),
   pop: range, crowd: strings, prof: range, roomie: range, campus: range,
+  team: z.array(sport), teamAt: z.array(z.enum(['middle', 'high', 'juco', 'college'])), role: z.array(role), teamWork: z.array(z.enum(['coast', 'practice', 'hard'])), stars: range, athletic: range, tier: range, scholar: z.boolean(),
   safety: range, commute: range, placeCondition: range, landlordCare: range, mates: range, carCare: strings, homeCare: strings, habit: z.record(z.string(), range), last: z.record(z.string(), range),
 }).partial()
 const kidStats = z.partialRecord(z.enum(['health', 'happiness', 'smarts', 'looks', 'discipline']), z.number())
@@ -28,7 +32,7 @@ const fx = z.strictObject({
   stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'sibling', 'all', 'partner', 'kid', 'kids', 'ex', 'inlaws', 'found', 'roomie']), z.number()), kid: kidStats, flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
   network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), homeCondition: z.number(), homeValuePct: z.number(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
   regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), bankruptcy: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(), trouble: z.number(),
-  family: z.union([z.literal(-1), z.literal(1)]), baby: z.boolean(), newSchool: z.boolean(), pop: z.number(), prof: z.number(), club: z.string(),
+  family: z.union([z.literal(-1), z.literal(1)]), baby: z.boolean(), newSchool: z.boolean(), pop: z.number(), prof: z.number(), club: z.string(), skill: z.number(), fit: z.number(), scout: z.number(),
   car: z.strictObject({ condition: z.number().min(20).max(100), note: z.string() }), found: z.boolean(),
   poach: z.number().min(0).max(0.6), track: z.string(),
   firm: z.strictObject({ rep: z.number(), places: z.number().int(), base: z.number(), fund: amount }).partial(),
@@ -220,6 +224,17 @@ export const socialFile = z.strictObject({
     id: z.string(), name: z.string().max(30), where: z.array(scene).min(1), detail: z.string().max(90), start: z.boolean().optional(), needs: cond.optional(), pop: z.number(), grades: z.number(), joy: z.number(), stress: z.number(),
     network: z.number().optional(), discipline: z.number().optional(), health: z.number().optional(), risk: share.optional(), joined: z.string(),
   })), prof: z.looseObject({ note: z.string() }), roomie: z.looseObject({ note: z.string() }), trouble: strings,
+})
+const four = z.tuple([z.number(), z.number(), z.number(), z.number()]).refine(b => b[0] < b[1] && b[1] < b[2] && b[2] < b[3], 'bars go up')
+const teamLevel = z.strictObject({ bars: four, try: z.strictObject({ athletic: z.number(), skill: z.number(), gpa: z.number() }), gpa: z.number(), games: z.record(sport, z.number().int()), scale: share, power: z.number() })
+const teamStat = z.tuple([z.string(), z.number(), z.number(), z.union([z.literal(0), z.literal(1), z.literal(-1), z.literal(-2)])])
+export const sportsFile = z.looseObject({
+  source: src, women: z.array(sport), men: z.array(sport), work: z.array(z.looseObject({ id: z.enum(['coast', 'practice', 'hard']), name: z.string(), detail: z.string(), base: z.number() })).length(3),
+  extras: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), skill: z.number(), hours: z.number(), cost: z.number(), stress: z.number(), fit: z.number(), hurt: z.number() })), roles: z.array(z.strictObject({ id: role, name: z.string(), pop: z.number(), happy: z.number(), share })).length(5),
+  levels: z.strictObject({ note: z.string(), middle: teamLevel, high: teamLevel, juco: teamLevel }), tiers: z.array(z.looseObject({ tier: z.number().int(), name: z.string(), bars: four, try: z.number() })).length(5),
+  styles: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), skill: z.number(), power: z.number(), stress: z.number(), happy: z.number() })).min(3),
+  sports: z.record(sport, z.strictObject({ name: z.string(), season: z.string(), word: z.string(), positions: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string().max(60), needs: z.partialRecord(z.union([stat, z.literal('athletic')]), z.number()), stats: z.array(teamStat).min(2) })).min(5) })),
+  colleges: z.looseObject({ list: z.array(z.strictObject({ name: z.string(), state: z.string().length(2), kind: z.enum(['public', 'private']), football: z.number().int().min(0).max(5), men: z.number().int().min(0).max(5), women: z.number().int().min(0).max(5), gpa: z.number().optional() })).min(60) }),
 })
 export const taxesFile = z.looseObject({ federal: z.looseObject({ single: z.unknown() }) })
 export { bracket, src }

@@ -587,6 +587,16 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | ged | GED test fees vary by state. | tuning |
 | exams | SAT, MCAT, LSAT, GMAT and DAT scores are our own formulas from smarts, grades and study. Test fees are estimates. | tuning |
 
+## sports.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| eligible | Division I moved to an age-based model in June 2026: up to five years, with the clock starting the school year after you turn 19 or when you enroll full time, whichever comes first. Court cases about older classes were still open. The grade floors are the ones Division I has used for years (2.3 to enter, then 1.8, 1.9 and 2.0), and we did not find a 2026 page that confirms them. | [link](https://www.ncaa.org/news/division-i-adopts-age-based-eligibility-model/) |
+| nil | Published 2025-26 figures: half of power-conference quarterbacks on revenue share made at least $230,000, and the 90th percentile was $1.61 million. Linemen at the 90th percentile made $512,000. We found no clear averages for basketball, so those are our own. | [link](https://frontofficesports.com/article/the-year-schools-paid-their-players/) |
+| draft.nba | We found no 2026 report of a change to the 19-year-old rule in the 2023 agreement. | [link](https://www.nba.com/news/report-adam-silver-michele-roberts-discuss-one-and-done-rule-cba) |
+| draft.wnba | Reported as unchanged in the 2026 agreement. We did not read the new text itself. | [link](https://www.cbssports.com/wnba/news/2025-wnba-draft-explaining-the-current-eligibility-rules-for-domestic-and-international-players) |
+| colleges | Tiers are our own read of recent seasons, not a ranking, and programs move. | tuning |
+
 ## taxes.json
 
 | Where | What to check | Source |

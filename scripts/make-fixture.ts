@@ -29,6 +29,8 @@ while (life.age < 45 && !life.dead) {
     if (life.homes.length < 2) for (const l of homeListings(life, 'starter').sort((a, b) => a.price - b.price).slice(0, 3)) if (life.homes.length < 2) act({ t: 'buyHome', listing: l.id, pay: 'loan', down: l.price * (life.homes.length ? 0.2 : 0.05), years: 30, use: life.homes.length ? 'rent' : 'live' })
     if (life.homes.length && life.age % 6 === 0) act({ t: 'renovate', homeId: life.homes[0].id, work: 'yard' })
   }
+  // School teams, so the save covers seasons too
+  if (!life.pending.length && life.edu.k12 && life.age >= 15) for (const a of [{ t: 'tryout', sport: 'basketball', pos: 'SF' }, { t: 'teamWork', value: 'coast' }] as Action[]) act(a)
   // A business, run for a while, so the save covers one of those too
   const firm = life.career.job?.firm
   if (!life.pending.length && life.age >= 33 && !firm) act({ t: 'startCareer', careerId: 'cleaning' })

@@ -16,6 +16,7 @@ import loveFile from '../data/love.json'
 import economyFile from '../data/economy.json'
 import clubsFile from '../data/clubs.json'
 import socialFile from '../data/social.json'
+import sportsFile from '../data/sports.json'
 import rentalsFile from '../data/rentals.json'
 import habitsFile from '../data/habits.json'
 import tracksFile from '../data/tracks.json'
@@ -50,7 +51,7 @@ import newsFile from '../data/news.json'
 import heirsFile from '../data/heirs.json'
 import firmsFile from '../data/firms.json'
 import phrasesFile from '../data/phrases.json'
-import type { Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, Life, Phase, StatKey, Wealth, Pronoun } from './types'
+import type { Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, Life, Phase, SportId, StatKey, TeamRole, TeamWork, Wealth, Pronoun } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
 export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean }
@@ -124,6 +125,15 @@ export const PICKABLE = CITIES.filter(c => !c.old)
 export const FAMILY = family
 export const CLUBS = clubsFile.clubs as unknown as Club[]
 export const SOCIAL = socialFile
+export interface SportsCollege { name: string; state: string; kind: string; football: number; men: number; women: number; gpa?: number }
+export interface Tier5 { tier: number; name: string; bars: number[]; power: number; win: number; reach: Record<SportId, number>; try: number; full: number; part: number; walk: number; nil: number; stock: number }
+export interface Position { id: string; name: string; detail: string; needs: { athletic?: number } & Partial<Record<StatKey, number>>; stats: [string, number, number, number][] }
+export const SPORTS = sportsFile as unknown as Omit<typeof sportsFile, 'sports' | 'tiers' | 'work' | 'roles' | 'hurt'> & {
+  tiers: Tier5[]; sports: Record<SportId, { name: string; season: string; word: string; positions: Position[] }>; roles: { id: TeamRole; name: string; pop: number; happy: number; share: number }[]
+  work: { id: TeamWork; name: string; detail: string; base: number; hours: number; stress: number; health: number; happy: number; grades: number; hurt: number; fit: number }[]
+  hurt: { football: number; basketball: number; health: number; list: { name: string; miss: number; skill: number; health: number; odds: number; from?: number }[] }
+}
+export const sportPos = (sport: SportId, id: string) => SPORTS.sports[sport].positions.find(p => p.id === id) ?? SPORTS.sports[sport].positions[0]
 export const CROWDS = socialFile.crowds as unknown as Crowd[]
 export const RENTALS = rentalsFile
 export const HABITS = habitsFile.habits as { id: string; when: Cond }[]

@@ -7,6 +7,7 @@ import { GENDER, plural } from '../format'
 import { PLATES } from '../../engine/plates'
 import { ChallengeCard, platesFrom } from '../Plates'
 import { FamilyLine, Will } from '../Family'
+import { AthleticMeter } from './TeamScreen'
 import { abandon, go, importLife, open, toast, useGame, visit } from '../store'
 
 const MAIN: [keyof Stats, string, string][] = [['happiness', 'Happiness', 'People, money worries, work and small joys'], ['health', 'Health', 'Food, sleep, stress and luck'], ['smarts', 'Smarts', 'School, study and curiosity'], ['looks', 'Looks', 'Genes, sleep and the gym']]
@@ -21,7 +22,7 @@ export function ProfileScreen({ life }: { life: Life }) {
       <ChallengeCard life={life} />
       <Will life={life} />
       <Section title="Stats">{rows(MAIN)}</Section>
-      <Section title="Character">{rows(MORE)}</Section>
+      <Section title="Character">{rows(MORE)}{life.age >= 5 && <AthleticMeter life={life} />}</Section>
       <Section title="Where you come from">
         <Row label={life.setup.from ? 'Home' : 'Born in'} value={cityById(life.setup.city).name} />
         <Row label="Family wealth" note={FAMILY.levels[life.wealth].detail} value={FAMILY.levels[life.wealth].name} />

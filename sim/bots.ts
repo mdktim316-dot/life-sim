@@ -131,7 +131,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     const { edu } = life
     act({ t: 'study', value: plan(path).study === 'hard' || edu.current?.programId === school ? 'hard' : (path === 'teaching' || early) && life.age % 2 ? 'hard' : 'coast' })
     if (college && !edu.tutor && (tutorDeal(life).cost === 0 || life.money.cash > 4000)) act({ t: 'tutor', value: true })
-    const wish = edu.k12 ? ['debate', 'sports'] : path === 'medicine' ? ['research'] : ['career', 'debate']
+    const wish = edu.k12 ? ['debate', 'volunteer'] : path === 'medicine' ? ['research'] : ['career', 'debate']
     if (!edu.club) { const club = clubsOpen(life).find(c => wish.includes(c.id)); if (club) act({ t: 'club', value: club.id }) }
     if (life.age >= 15 && edu.hours === 'none') act({ t: 'hours', value: currentPlace(life) === 'med' ? 'none' : 'few' })
     if (edu.k12 && life.age >= 16 && college) act({ t: 'sat' })

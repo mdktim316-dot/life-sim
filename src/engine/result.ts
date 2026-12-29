@@ -1,6 +1,6 @@
 // What came of a decision: the answer, what it changed and why. Worked out from the life before and after, so nothing extra is saved.
 import text from '../data/results.json'
-import { NEWS, ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
+import { NEWS, SPORTS, sportPos, ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
 import type { Action, Big, Life, Person, Place, StatKey } from './types'
 import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from './util'
 import { currentGpa } from './cond'
@@ -20,6 +20,7 @@ import { rentCost } from './systems/money'
 import { budget, freeCash, ownsBudget } from './systems/budget'
 import { activityCost } from './systems/activities'
 import { crowdOf, popTarget } from './systems/social'
+import { aidName, athletic, offers, skillNext, skillOf, teamHours, tryStanding } from './systems/sport'
 import { firstName, kidsBill, mateOf, spousePay } from './systems/people'
 import { backStanding, couches } from './systems/nest'
 import { rentalStanding, rentals } from './systems/rentals'
@@ -112,6 +113,8 @@ export function checklist(life: Life, action: Action): Need[] {
     case 'askPromotion': return of(promotionStanding(life)?.standing)
     case 'applyCollege': { const c = findSchool(life, action.id); return c ? of(schoolStanding(life, c)) : [] }
     case 'ged': return of(gedStanding(life))
+    case 'tryout': return of(tryStanding(life, action.sport, action.pos))
+    case 'sign': return of(offers(life).find(o => o.school.name === action.school)?.standing)
     case 'buyCar': { const l = findListing(life, action.listing); return l ? carQuote(life, l, action.pay, action.down, action.months, action.tradeIn).needs : [] }
     case 'buyHome': { const l = findHome(life, action.listing); return l ? homeQuote(life, l, action.pay, action.down, action.years, action.use).needs : [] }
     case 'askOut': { const p = around(life).find(x => x.id === action.who); return p ? wantsOf(life, p) : [] }
@@ -177,6 +180,18 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
     case 'ged': return b.edu.level === 'ged' ? yes() : no()
     case 'changeMajor': return yes({ major: inline(majorById(action.major).name), reason: b.edu.current!.credits < a.edu.current!.credits ? 'Some of what you already took does not count toward it, so graduation moves back.' : 'It is early enough that everything you took still counts.' })
     case 'leaveSchool': return yes({}, 'plain')
+    case 'tryout': {
+      const sport = SPORTS.sports[action.sport].word
+      return b.sport.team ? yes({ sport, pos: sportPos(action.sport, action.pos).name.toLowerCase() }) : no({ sport, ...odds(tryStanding(a, action.sport, action.pos)) })
+    }
+    case 'drill': return yes({ skill: whole(skillOf(b, action.sport)), athletic: whole(athletic(b)) })
+    case 'quitTeam': return yes({ reason: a.sport.team!.share > 0 ? `The scholarship ends with it, so school costs ${money(b.edu.current?.yearlyCost ?? 0)} a year from here.` : 'You get the hours back. What you learned fades slowly if you ever want to try again.' }, 'plain')
+    case 'sign': {
+      const o = offers(a).find(x => x.school.name === action.school)
+      if (!o) return no({ school: action.school })
+      const deal = `${aidName(o)}. ${o.play}. ${o.you < 100 ? 'It costs you nothing' : `About ${money(o.you)} a year is on you`}.`
+      return b.edu.k12 ? { key: 'commit', tone: 'good', words: { school: o.school.name, reason: `${o.you < 100 ? 'It would cost you nothing.' : `About ${money(o.you)} a year would be on you.`} You sign for real when you graduate, and you can still change your mind.` } } : yes({ school: o.school.name, reason: deal })
+    }
     case 'moreClasses': return yes({ gpa: currentGpa(b).toFixed(2) })
     case 'premed': return action.value ? yes() : { key: 'no', tone: 'plain' }
     case 'path': return action.value ? yes({ goal: gradProgram(action.value)!.goal! }) : { key: 'no', tone: 'plain' }
@@ -380,6 +395,9 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'lifestyle': { const free = freeCash(b); return say(free < 0 ? 'lifestyleShort' : 'lifestyle', { label: cap(action.value), free: money(Math.abs(free)) }) }
     case 'club': return action.value ? say('clubOn', { label: inline(clubById(action.value).name), hours: String(clubById(action.value).hours) }) : say('clubOff')
     case 'crowd': return say('crowd', { label: inline(crowdOf(b)?.name ?? ''), pop: whole(popTarget(b)) })
+    case 'teamWork': return say('teamWork', { label: SPORTS.work.find(w => w.id === action.value)!.name, hours: String(teamHours(b)), skill: whole(skillNext(b)), gpa: gpa() })
+    case 'teamExtra': return say(action.on ? 'teamExtraOn' : 'teamExtraOff', { label: inline(SPORTS.extras.find(e => e.id === action.id)?.name ?? ''), skill: whole(skillNext(b)) })
+    case 'stayOn': return say(action.value ? 'stayOn' : 'stayOff')
     case 'internTarget': return say('internTarget', { label: { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in' }[action.value] ?? 'an internship in your field' })
     case 'raise': { const p = b.people.find(x => x.id === action.who); return p ? say('raise', { who: firstName(p), label: { easy: 'an easygoing hand', steady: 'a steady hand', push: 'a push' }[action.value] }) : null }
     case 'studyTest': return action.value ? say('studyTestOn', { label: testInfo(action.value as 'lsat').name }) : say('studyTestOff')

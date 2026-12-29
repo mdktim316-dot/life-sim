@@ -1,8 +1,7 @@
 {
   "source": "tuning",
-  "note": "One club or sport at a time. hours is per week in season. fx are added each year you stay in. years in any club count toward selective colleges. pop is what it does for how well known you are, and needs is what it takes to get in.",
+  "note": "One club at a time. Football and basketball are teams with their own page, in sports.json. hours is per week in season. fx are added each year you stay in. years in any club count toward selective colleges. pop is what it does for how well known you are, and needs is what it takes to get in.",
   "clubs": [
-    { "id": "sports", "name": "A school team", "where": ["middle", "high"], "hours": 9, "cost": 350, "detail": "Practice every day, games on Fridays.", "pop": 8, "fx": { "health": 2.2, "looks": 1, "discipline": 1.4, "happiness": 1 } },
     { "id": "band", "name": "Band or choir", "where": ["middle", "high"], "hours": 6, "cost": 300, "detail": "Early rehearsals and one uniform that never fits.", "pop": -1, "fx": { "smarts": 0.6, "happiness": 1.6, "discipline": 0.9 } },
     { "id": "robotics", "name": "Robotics", "where": ["middle", "high"], "hours": 6, "cost": 150, "detail": "Weekends in the shop classroom.", "pop": -3, "fx": { "smarts": 1.8, "discipline": 0.4 } },
     { "id": "debate", "name": "Debate", "where": ["middle", "high", "college"], "hours": 6, "cost": 200, "detail": "Learn to argue either side in a borrowed blazer.", "pop": 1, "fx": { "smarts": 1.2, "reputation": 1 }, "network": 2 },

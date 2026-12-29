@@ -43,6 +43,26 @@ The request is in `docs/PHASE4.md`, word for word. Each step went out on its own
 - A four-year college now always means a dorm, unless you own a home, because the price already covered a room. That is what gives you a roommate. Community college keeps you where you live.
 - Professors know you 0 to 100. A full 100 adds 0.12 to your GPA, and 60 at graduation gets a strong letter and 9 points of network.
 
+### Step 5: school teams, recruiting and college ball
+
+- Boys can try out for football or basketball, girls for basketball. The generic school team is gone. Anyone who was on it in an old save is now on one of these two, with the skill those years would have built.
+- **One scale.** Skill runs 0 to 100 from middle school to the pros, so a 55 stars in high school and sits at a powerhouse. Every year it moves 55% of the way toward what your work, natural talent and extras add up to. Age decides how much of that has arrived (30% at 11, 81% at 18, all of it at 24).
+- **Effort is the big part.** The gap between coasting and practicing harder is 36 points, and each extra (weight room, film, camp) is 3.5. The whole range of talent, from none to the most there is, is worth 20.
+- **Athletic** is 40% natural talent (set at birth, worked out from the seed and never stored), 25% health and 35% training, then age. It decides tryouts. It sits on the profile and the team page.
+- Tryouts are once a year. Meet every line and you are on the team. Close calls show the odds. Miss, and you can train on your own and come back. Middle school players keep their spot in high school if they meet the high school bar.
+- You need a 1.5 GPA in middle school, a 2.0 in high school and junior college, and 1.8 rising to 2.0 in college. Under it you sit the season and scouts hold it against you.
+- **Roles** go bench, rotation, starter, captain, star. The bars are on the page. Captain also needs 50 discipline, because teammates vote.
+- Playing on a team and joining a club can both happen. The hours add up, and team years count as club years for college applications.
+- **Injuries** are the only bad luck: about 1 in 6 football seasons and 1 in 8 in basketball at a normal pace, more if you practice harder or your health is poor. The serious ones wait until 16. None of them ends a career in school.
+- **Stars** are what your skill projects to once you are grown, plus your role and camp. They move once a year and the log says why. Offers open at 16. A powerhouse pays in full at four stars, a power conference at three, a mid-major at two. Below that it is partial scholarships and walk-on spots.
+- An offer shows the deal, playing time if you keep working the way you do now, the coach, how good the school is and what it costs. You can commit at 16, change your mind, and you sign at graduation. If your stars fall far enough, the school stops calling.
+- **College:** five tiers from Division II to powerhouses, 99 real schools. How strong each team is is our own read, not a ranking. Coaches are made up. Each one develops players, wins now, or keeps it fun.
+- The transfer portal goes by how you play now. Credits come with you, and you start over on the depth chart. Junior college players can move up the same way.
+- **Eligibility** follows the model Division I adopted in June 2026: five years, with the clock starting at 19 or when you enroll. You can come back for another season after your credits are done if you have one left.
+- Name-and-likeness money is taxed like any other pay. The team page shows a projected pick, where you rank at your position and the first year you can enter the draft (NFL at 21, NBA at 19, WNBA at 22). Entering it comes with step 6.
+- Quitting a team ends the scholarship that year, and the bill goes back to normal.
+- Save version 20.
+
 ## Phase 4A: owning a business
 
 The request: income from your own business should have no cap, more locations should push it higher, and seven, eight and nine figures should stay rare. Also hiring, expansion, handing it to your kids, and a car dealership. It should be realistic, fun and simple.

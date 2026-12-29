@@ -244,6 +244,22 @@ export interface Summary {
   /** Everyone who inherits, whole, so a grown kid could be picked up as a life of their own */
   heirs?: { person: Person; share: number; firm?: number }[]
 }
+export type SportId = 'football' | 'basketball'
+export type TeamWork = 'coast' | 'practice' | 'hard'
+export type TeamRole = 'bench' | 'rotation' | 'starter' | 'captain' | 'star'
+export interface Team {
+  sport: SportId; pos: string; at: 'middle' | 'high' | 'juco' | 'college'; name: string; /** 1 to 5 in college, 0 before it */ tier: number
+  role: TeamRole; years: number; coach: string; style: string; /** How much of the bill the scholarship pays, 0 to 1 */ share: number
+}
+export interface Season { age: number; at: Team['at']; team: string; sport: SportId; pos: string; role: TeamRole; line: string; record: string; awards: string[]; title?: true }
+/** Everything about playing. What you were born with is worked out from the seed, so it is not in here. */
+export interface Athlete {
+  /** Training you have put in, 0 to 100 */ fit: number; work: TeamWork; extras: string[]; skill: Partial<Record<SportId, number>>
+  team: Team | null; seasons: Season[]; /** What scouts think, 0 to 100, and why it last moved */ rating: number; why: string; commit: string | null
+  /** The turn of the last tryout and the last year of training alone */ tried: number | null; drilled: number | null
+  /** College seasons used */ used: number; stay: boolean; /** Name-and-likeness pay this year */ nil: number
+}
+
 export interface Life {
   spousePercent: number; saveVersion: number; id: string; seed: number; difficulty: string; setup: Setup
   turn: number; startAge: number; age: number; city: string; wealth: Wealth
@@ -251,7 +267,7 @@ export interface Life {
   housing: Housing; lifestyle: Lifestyle; freeTime: FreeTime
   edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; homes: Home[]; pastHomes: HomeRecord[]; lot: LotState; place: Place | null; nest: Nest | null
   people: Person[]; love: Love; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
-  tally: Tally; dead: Summary | null; count: number; history: Action[]
+  sport: Athlete; tally: Tally; dead: Summary | null; count: number; history: Action[]
 }
 
 export type Action =
@@ -264,6 +280,13 @@ export type Action =
   | { t: 'tutor'; value: boolean }
   | { t: 'club'; value: string | null }
   | { t: 'crowd'; value: string }
+  | { t: 'tryout'; sport: SportId; pos: string }
+  | { t: 'drill'; sport: SportId }
+  | { t: 'teamWork'; value: TeamWork }
+  | { t: 'teamExtra'; id: string; on: boolean }
+  | { t: 'quitTeam' }
+  | { t: 'sign'; school: string }
+  | { t: 'stayOn'; value: boolean }
   | { t: 'hours'; value: Hours }
   | { t: 'partJob'; id: string | null; hours: Hours }
   | { t: 'startCareer'; careerId: string }
@@ -370,6 +393,8 @@ export interface Cond {
   track?: string[]; trackYears?: Record<string, number>
   /** School: how well known you are, who you sit with, how well professors know you, how it is going with your roommate, and which year of college */
   pop?: Range; crowd?: string[]; prof?: Range; roomie?: Range; campus?: Range
+  /** On a team in one of these sports, and where, in what role, with which plan */
+  team?: SportId[]; teamAt?: Team['at'][]; role?: TeamRole[]; teamWork?: TeamWork[]; stars?: Range; athletic?: Range; tier?: Range; scholar?: boolean
   /** Your own business: how many places it has, and whether a grown child works in it */
   places?: Range; kin?: boolean
 }
@@ -383,7 +408,7 @@ export interface Fx {
   /** Growing up: your family's money moves a level, a baby arrives, or you change schools */
   family?: number; baby?: boolean; newSchool?: boolean
   /** How well known you are at school, how well your professors know you, and a club that takes you in */
-  pop?: number; prof?: number; club?: string
+  pop?: number; prof?: number; club?: string; /** On a team: skill, training and what scouts think */ skill?: number; fit?: number; scout?: number
   /** The car or the person a storyline has been about becomes yours */
   car?: { condition: number; note: string }; found?: boolean
   /** The place you rent: what it costs, what shape it is in, how safe the block is. out means you have to leave it, neighbor turns the one next door into a friend */
