@@ -73,6 +73,9 @@ const bankrupt = all.filter(l => l.money.bankruptAge !== null).length
 const events: Record<string, number> = {}
 for (const l of all) for (const id of l.seen) events[id] = (events[id] ?? 0) + 1
 const rare = Object.entries(events).sort((a, b) => a[1] - b[1]).slice(0, 6)
+const million = results[GROUPS.findIndex(g => g.path === 'accounting' && g.style === 'saver')].map(l => l.snapshots.find(s => s.netWorth >= 1e6)?.age ?? 999)
+const firstPay = GROUPS.filter(g => g.style === 'saver').map(g => { const l = results[GROUPS.indexOf(g)]; return `${g.path} ${short(median(l.map(x => x.snapshots.find(s => s.income > 20000 && s.age >= (g.path === 'medicine' ? 26 : 19))?.income ?? 0)))}` })
+const at40 = GROUPS.filter(g => g.style === 'saver').map(g => `${g.path} ${short(median(results[GROUPS.indexOf(g)].map(x => x.snapshots.find(s => s.age === 40)?.income ?? 0)))}`)
 const byAge = [30, 45, 60, 75].map(a => { const y = years.filter(s => s.age === a); return `${a}: health ${median(y.map(s => s.health))}, happiness ${median(y.map(s => s.happiness))}, stress ${median(y.map(s => s.stress))}` })
 const parts = all[0].dead.parts.map((p, i) => `${p.label} ${Math.round(avg(all.map(l => l.dead.parts[i].points)))} of ${p.max}`)
 const scores = all.map(l => l.dead.score)
@@ -83,11 +86,12 @@ const report = [
   '## How often it works out', '', ...extra, '',
   '## Checks', '',
   `- Died before 40: ${pct(young, all.length)}`, `- Went bankrupt: ${pct(bankrupt, all.length)}`, `- Years in a recession: ${pct(years.filter(y => y.phase === 'recession').length, years.length)}`,
+  `- First full year of pay: ${firstPay.join(', ')}`, `- Income at 40: ${at40.join(', ')}`, `- A steady accountant saver passes $1 million at ${median(million)} (middle), and ${pct(million.filter(a => a <= 60).length, million.length)} get there by 60`,
   `- Middle life at ${byAge.join('. ')}`, `- Average points: ${parts.join(', ')}`,
   `- Best score: ${Math.max(...scores)}. Worst: ${Math.min(...scores)}. Over 900: ${pct(scores.filter(s => s > 900).length, scores.length)}`,
   `- Events seen at least once: ${Object.keys(events).length}. Least seen: ${rare.map(([id, n]) => `${id} (${n})`).join(', ')}`, '',
   '## Who the bots are', '',
-  'Savers live cheaply until 30, take the full 401(k) match, max the Roth, pay cash for a used Corolla and retire once they can afford it. Spenders pick the comfortable or lavish lifestyle, save almost nothing and finance the nicest car a lender will approve every six years. Both answer events at random. Banking starts from an Ivy or private school with a 3.75 GPA. Medicine starts pre-med with a 3.75. Trade and retail start at 18.', '',
+  'Savers live cheaply until 25, then normally, then comfortably past $150,000. They put 8% in the 401(k), half the limit in a Roth, pay cash for a used Corolla and retire once they can afford it. Spenders pick the comfortable or lavish lifestyle, save almost nothing and finance the nicest car a lender will approve every six years. Both answer events at random. Banking starts from an Ivy or private school with a 3.75 GPA. Medicine starts pre-med with a 3.75. Trade and retail start at 18.', '',
 ].join('\n')
 writeFileSync(join(import.meta.dirname, N === 1000 ? 'REPORT.md' : 'report-quick.md'), report)
 console.log(report, `\n${((Date.now() - started) / 1000).toFixed(1)}s`)

@@ -97,6 +97,7 @@ export function partnerCard(life: Life) {
   })
 }
 export function resolvePartner(life: Life, option: string, cost: number) {
+  if (!life.career.job) return say(life, 'bad', 'You lost the job before the partnership papers were signed.')
   if (option === 'no') {
     say(life, 'choice', 'You turned down the partnership. The room got quiet, and then the meeting moved on.')
     life.career.job!.yearsAtLevel += 3

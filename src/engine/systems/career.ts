@@ -109,6 +109,11 @@ export function refreshOpenings(life: Life) {
       if (job?.careerId === def.id && entry.level < job.level) {
         if (!def.levels[job.level].special) out.push(makeOpening(life, def, { ...entry, level: job.level, odds: 0.4 }, rng, job.specialty ?? null))
       } else out.push(makeOpening(life, def, entry, rng, def.id === 'medicine' ? life.edu.specialty : null))
+      // Out of work: a step down is always on the table, and a store is always hiring
+      if (!job && entry.level > 0) {
+        const lower = def.entries.filter(e => e.level < entry.level && meets(life, e.when)).sort((a, b) => b.level - a.level || b.odds - a.odds)[0]
+        if (lower && (def.id === 'retail' || (life.career.exp[def.group] ?? 0) > 0)) out.push(makeOpening(life, def, lower, rng))
+      }
       if (def.group !== 'banking' && def.pools.length > 1 && rng.chance(0.45) && !(job?.careerId === def.id && entry.level < job.level)) out.push(makeOpening(life, def, entry, rng))
     }
   }

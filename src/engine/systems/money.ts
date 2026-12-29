@@ -189,6 +189,10 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   available -= roth
   const brokerage = Math.min(gross * m.save.brokerage, Math.max(0, available))
   available -= brokerage
+  // Money without a job to do tends to get spent. Automatic saving is out of reach of this.
+  const l = balance(life).leak
+  const leak = life.edu.current ? 0 : available * clamp(l.base - life.stats.discipline * l.perDiscipline, l.min, 1)
+  available -= leak
   m.cash += available
   if (m.card > 0 && m.cash > 2500) {
     const pay = Math.min(m.card, m.cash - 2500)
@@ -212,7 +216,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   const sheet: YearSheet = {
     age: life.age, salary: Math.round(work.salary + (inSchool ? school.earned : 0)), bonus: work.bonus, other: Math.round(other), k401: Math.round(k401), match: Math.round(matched), matchMissed: Math.round(matchMissed),
     fedTax: Math.round(fedTax), payroll: Math.round(payroll), stateTax: Math.round(stTax), housing: Math.round(housing), living: Math.round(living), health: Math.round(health), cars: Math.round(cars),
-    school: Math.round(school.paid), debt: Math.round(paidDebt), interest: Math.round(interest), roth: Math.round(roth), brokerage: Math.round(brokerage), cardPaid: Math.round(cardPaid), left: Math.round(m.cash - startCash), growth: Math.round(growth), borrowed: Math.round(borrowed),
+    school: Math.round(school.paid), debt: Math.round(paidDebt), interest: Math.round(interest), roth: Math.round(roth), brokerage: Math.round(brokerage), leak: Math.round(leak), cardPaid: Math.round(cardPaid), left: Math.round(m.cash - startCash), growth: Math.round(growth), borrowed: Math.round(borrowed),
   }
   m.sheet = sheet
   if (matchMissed > 400 && life.career.job && life.career.job.years === 2) {

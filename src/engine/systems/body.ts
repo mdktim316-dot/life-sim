@@ -37,7 +37,7 @@ export function bodyYear(life: Life) {
 
   // Health
   let health = life.age < 30 ? 0.1 : life.age < 45 ? -0.25 : life.age < 60 ? -0.55 : life.age < 75 ? -0.95 : -1.6
-  health -= Math.max(0, s.stress - 62) * 0.075
+  health -= Math.max(0, s.stress - 62) * 0.055
   if (life.freeTime === 'fitness') health += cfg.fitness
   if (life.freeTime === 'rest') health += 0.5
   if (life.lifestyle === 'frugal') health -= 0.15
@@ -72,7 +72,7 @@ export function bodyYear(life: Life) {
   else if (flags.hot_years) flags.hot_years = Math.max(0, flags.hot_years - 1)
   if ((flags.hot_years ?? 0) >= 3) {
     flags.hot_years = 0
-    bump(life, 'health', -6)
+    bump(life, 'health', -5)
     bump(life, 'happiness', -8)
     life.career.perf = clamp(life.career.perf - 8, 0, 100)
     say(life, 'bad', 'Three years of running hot caught up with you. You stopped sleeping, your work slipped, and your doctor used the word burnout.')

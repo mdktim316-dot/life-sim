@@ -78,7 +78,7 @@ export type GoalKind = 'networth' | 'maxroth' | 'cash' | 'debtfree' | 'carcash' 
 export interface YearSheet {
   age: number; salary: number; bonus: number; other: number; k401: number; match: number; matchMissed: number
   fedTax: number; payroll: number; stateTax: number; housing: number; living: number; health: number; cars: number; school: number
-  debt: number; interest: number; roth: number; brokerage: number; cardPaid: number; left: number; growth: number; borrowed: number
+  debt: number; interest: number; roth: number; brokerage: number; leak: number; cardPaid: number; left: number; growth: number; borrowed: number
 }
 export interface Money {
   cash: number; brokerage: number; basis: number; k401: number; roth: number; rothBasis: number

@@ -50,6 +50,7 @@ export function advanceYear(life: Life) {
   bodyYear(life)
   peopleYear(life)
   eventsYear(life)
+  if (!life.career.job) life.pending = life.pending.filter(p => p.kind !== 'partner')
   goalsYear(life)
 
   const cause = deathCheck(life)

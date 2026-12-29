@@ -10,7 +10,7 @@
     ],
     "terms": [24, 36, 48, 60, 72, 84]
   },
-  "autoRules": { "source": "tuning", "maxPaymentToIncome": 0.2, "maxDebtToIncome": 0.5, "minCredit": 480, "lowCreditDownPct": 0.15, "lowCredit": 600, "salesTax": 0.06, "warnPaymentToIncome": 0.1 },
+  "autoRules": { "source": "tuning", "maxPaymentToIncome": 0.2, "maxLoanToValue": 1.25, "maxDebtToIncome": 0.5, "minCredit": 480, "lowCreditDownPct": 0.15, "lowCredit": 600, "salesTax": 0.06, "warnPaymentToIncome": 0.1 },
   "student": {
     "source": "https://www.usu.edu/financial-support/loan-limits.php",
     "undergradRate": 0.0652, "gradRate": 0.0807,

@@ -72,19 +72,18 @@ export function playLife(path: PathId, style: Style, seed: number, onYear?: (lif
   while (!life.dead && life.age < 121) {
     const m = life.money
     if (saver) {
-      act({ t: 'lifestyle', value: life.age < 27 ? 'frugal' : (job()?.pay ?? 0) > 190000 ? 'comfortable' : 'normal' })
-      act({ t: 'save', key: 'k401', value: Math.max(matchTerms(life).upTo, life.age < 28 ? 0.08 : 0.14) })
-      act({ t: 'save', key: 'roth', value: 1 })
-      act({ t: 'save', key: 'brokerage', value: life.age > 30 ? 0.1 : 0 })
-      if (m.cash > 60000) act({ t: 'invest', amount: m.cash - 40000 })
+      act({ t: 'lifestyle', value: life.age < 25 ? 'frugal' : (job()?.pay ?? 0) > 150000 ? 'comfortable' : 'normal' })
+      act({ t: 'save', key: 'k401', value: Math.max(matchTerms(life).upTo, 0.08) })
+      act({ t: 'save', key: 'roth', value: 0.5 })
+      if (life.age % 5 === 0 && m.cash > 80000) act({ t: 'invest', amount: m.cash - 50000 })
       for (const l of m.loans) if (l.rate > 0.075 && m.cash > 15000) { act({ t: 'prepay', loanId: l.id, amount: m.cash - 12000 }); break }
     } else {
       const pay = job()?.pay ?? 0
-      act({ t: 'lifestyle', value: life.age > 26 && pay > 160000 ? 'lavish' : 'comfortable' })
+      act({ t: 'lifestyle', value: life.age > 26 && pay > 160000 ? 'lavish' : pay > 62000 ? 'comfortable' : 'normal' })
       act({ t: 'save', key: 'k401', value: life.age > 45 ? 0.05 : 0.02 })
       act({ t: 'save', key: 'roth', value: 0 })
       act({ t: 'save', key: 'brokerage', value: 0 })
-      if (life.age > 25) act({ t: 'housing', value: 'alone' })
+      if (life.age > 25 && pay > 50000) act({ t: 'housing', value: 'alone' })
     }
     if (life.housing === 'parents' && life.age > 23) act({ t: 'housing', value: 'roommates' })
     if (saver && life.age > 28) act({ t: 'housing', value: 'alone' })
@@ -105,6 +104,11 @@ export function playLife(path: PathId, style: Style, seed: number, onYear?: (lif
     } else if (job() && life.career.passedOver > 1) {
       const o = life.career.openings.find(x => rank(path, x.careerId) < 9 && x.pay > job()!.pay * 1.08)
       if (o) { act({ t: 'applyJob', openingId: o.id }); answer() }
+    }
+    // Half of the electricians try their own shop once they have the license and a cushion
+    if (path === 'trade' && seed % 2 === 0 && life.age >= 32 && m.cash > 60000 && job()?.careerId === 'electrician') {
+      const o = life.career.openings.find(x => x.careerId === 'electrical_contractor')
+      if (o) act({ t: 'applyJob', openingId: o.id })
     }
     if (path === 'accounting' && canSitCpa(life)) {
       const left = CPA.sections.filter(s => !(s.id in life.career.cpa.passed) && (s.core || (!choicePassed(life) && s.id === 'TCP'))).map(s => s.id)

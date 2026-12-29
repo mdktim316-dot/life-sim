@@ -10,16 +10,17 @@
   "living": {
     "source": "https://fred.stlouisfed.org/data/CXUTOTALEXPLB0502M",
     "check": "One person spent $48,794 in 2024 including rent. The split across lifestyle levels is our own.",
-    "frugal": { "base": 14500, "pct": 0.02, "happy": -5, "stress": 2 },
-    "normal": { "base": 21500, "pct": 0.05, "happy": 0, "stress": 0 },
-    "comfortable": { "base": 29000, "pct": 0.09, "happy": 5, "stress": -2 },
-    "lavish": { "base": 48000, "pct": 0.18, "happy": 8, "stress": -2 }
+    "frugal": { "base": 14500, "pct": 0.04, "happy": -5, "stress": 2 },
+    "normal": { "base": 21000, "pct": 0.11, "happy": 0, "stress": 0 },
+    "comfortable": { "base": 27500, "pct": 0.16, "happy": 5, "stress": -2 },
+    "lavish": { "base": 42000, "pct": 0.26, "happy": 8, "stress": -2 }
   },
   "housing": {
     "source": "https://www.credaily.com/?p=223535", "check": "The national one-bedroom average was $1,665 a month. The other shares are our own.",
     "aloneRent": 19980, "roommatesShare": 0.55, "parentsCost": 2400, "parentsMaxAge": 29,
     "alone": { "happy": 2, "rel": 0 }, "roommates": { "happy": 0, "rel": 2 }, "parents": { "happy": -3, "rel": 1 }, "campus": { "happy": 2, "rel": 3 }
   },
+  "leak": { "source": "tuning", "base": 0.62, "perDiscipline": 0.005, "min": 0.1 },
   "transit": { "source": "tuning", "cityCost": 1400, "noCarCost": 2600, "noCarHappy": -5, "noCarPerf": -4 },
   "healthInsurance": { "source": "tuning", "check": "Premiums and the out-of-pocket cap are estimates.", "employer": 1900, "market": 6200, "marketMaxPct": 0.085, "parentsUntil": 26, "outOfPocketMax": 7500, "medicareAge": 65, "medicare": 3200 },
   "carInsurance": {

@@ -113,7 +113,7 @@ describe('investment growth', () => {
     moneyYear(life, { salary: 95000, bonus: 4000, other: 0 }, { earned: 0, borrowed: 0, paid: 0 }, 3000)
     const s = life.money.sheet!
     const interestOnCash = (life.money.cash / 1.005) * 0.005
-    const expected = 95000 + 4000 + s.match - s.fedTax - s.payroll - s.stateTax - s.housing - s.living - s.health - s.cars - s.interest
+    const expected = 95000 + 4000 + s.match - s.fedTax - s.payroll - s.stateTax - s.housing - s.living - s.health - s.cars - s.interest - s.leak
     expect(netWorth(life) - before).toBeCloseTo(expected + interestOnCash, -1)
   })
 })

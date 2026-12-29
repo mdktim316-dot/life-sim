@@ -63,6 +63,7 @@ export function carQuote(life: Life, modelId: string, pay: 'cash' | 'loan', down
   else if (life.credit < rules.lowCredit && put < total * rules.lowCreditDownPct) reason = `With a ${Math.round(life.credit)} score they want at least ${money(total * rules.lowCreditDownPct)} down.`
   else if (share > rules.maxPaymentToIncome) reason = `The payment is ${Math.round(share * 100)}% of your income. Lenders stop at ${Math.round(rules.maxPaymentToIncome * 100)}%.`
   else if ((others + monthly) / (income / 12) > rules.maxDebtToIncome) reason = 'Your other debt payments leave no room for this one.'
+  else if (financed > model.price * rules.maxLoanToValue) reason = `They will not lend ${money(financed)} on a ${money(model.price)} car. Pay down what you owe on the old one first.`
   const interest = totalInterest(financed, rate, months)
   if (share > rules.warnPaymentToIncome) warnings.push(`The payment is ${Math.round(share * 100)}% of your income before taxes. With insurance, gas and upkeep it is ${Math.round(((monthly * 12 + running) / Math.max(1, income)) * 100)}%.`)
   if (months >= 72) warnings.push(`At ${months} months you will likely owe more than it is worth for years.`)
