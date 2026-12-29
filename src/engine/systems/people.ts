@@ -124,6 +124,7 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
     return
   }
   if (p.work === null) {
+    if (p.kid?.retiredAt) return
     if (p.was && p.age < 64 && rng.chance(0.7)) {
       p.work = { ...p.was, pay: round(p.was.pay * rng.range(0.88, 1.02), 100) }
       delete p.was
@@ -133,6 +134,10 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
   }
   const def = careerById(p.work.careerId)
   if (p.age >= 66 || (p.age >= 62 && rng.chance(0.2))) {
+    if (p.kid) {
+      p.was = p.work
+      p.kid.retiredAt = p.age
+    }
     p.work = null
     if (home) tell(life, 2, 'info', `${name} retired. The first Monday was strange for both of us.`)
     else if (['mother', 'father'].includes(p.role)) say(life, 'people', `Your ${p.role} retired after a cake in a conference room.`)

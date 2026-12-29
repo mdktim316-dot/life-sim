@@ -107,6 +107,10 @@
       "shelter": { "stamp": "Moved", "title": "You have a bed at the shelter", "why": "It is free. Everything you save goes toward a room." }
     },
     "move": { "yes": { "stamp": "Moved", "title": "Welcome to {city}", "why": "Pay, rent, taxes and prices all follow the city. People you left behind drift a little." } },
+    "will": {
+      "yes": { "stamp": "Signed", "title": "Your will is up to date", "why": "Debts are paid first. Children split the rest, with money held in trust until 18." },
+      "no": { "stamp": "Unchanged", "title": "Your old will stands" }
+    },
     "invest": {
       "yes": { "stamp": "Invested", "title": "{amount} is in the market", "why": "It has averaged about 6.5% a year after inflation, with bad years mixed in. You can sell any time." },
       "no": { "stamp": "Sold", "title": "{amount} is back in cash", "why": "Tax only comes out of what it had grown." }
@@ -179,6 +183,7 @@
     "exam": { "yes": { "stamp": "Passed", "title": "You passed the exam", "why": "The hours and the practice tests did it." }, "no": { "stamp": "Not passed", "title": "You did not pass", "why": "Every try counts toward the next one." } },
     "car": { "stamp": "Yours", "title": "Your first car", "why": "Your grades, your record and how close you are to your parents decided what they offered." },
     "keepsake": {
+      "invest": { "stamp": "Kept", "title": "{amount} stays invested", "why": "The rest of your share is in the bank." },
       "car": { "stamp": "Kept", "title": "The {name} stays in the family", "why": "Everything else from the estate is being sold." },
       "home": { "stamp": "Kept", "title": "You live in {name} now", "why": "It is paid off. Taxes, insurance and repairs are yours." },
       "sell": { "stamp": "Settled", "title": "Everything goes to sale" }

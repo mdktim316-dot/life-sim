@@ -6,7 +6,7 @@ import { Bar, Page, Row, Section, Sure } from '../parts'
 import { GENDER, plural } from '../format'
 import { PLATES } from '../../engine/plates'
 import { ChallengeCard, platesFrom } from '../Plates'
-import { FamilyLine } from '../Family'
+import { FamilyLine, Will } from '../Family'
 import { abandon, go, importLife, open, toast, useGame } from '../store'
 
 const MAIN: [keyof Stats, string, string][] = [['happiness', 'Happiness', 'People, money worries, work and small joys'], ['health', 'Health', 'Food, sleep, stress and luck'], ['smarts', 'Smarts', 'School, study and curiosity'], ['looks', 'Looks', 'Genes, sleep and the gym']]
@@ -19,6 +19,7 @@ export function ProfileScreen({ life }: { life: Life }) {
   return (
     <Page title={`${life.first} ${life.last}, ${life.age}`} aside={cityById(life.city).name}>
       <ChallengeCard life={life} />
+      <Will life={life} />
       <Section title="Stats">{rows(MAIN)}</Section>
       <Section title="Character">{rows(MORE)}</Section>
       <Section title="Where you come from">

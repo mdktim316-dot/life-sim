@@ -37,7 +37,7 @@ export interface Setup {
   from?: Heir
 }
 /** Everyone who came before in the family, oldest first. */
-export interface Ancestor { name: string; pronoun: Pronoun; age: number; score: number; title: string }
+export interface Ancestor { id?: string; net?: number; plate?: string; name: string; pronoun: Pronoun; age: number; score: number; title: string }
 /** What a child or grandchild takes along when their life becomes the one you play. */
 export interface Heir {
   gen: number; line: Ancestor[]
@@ -45,7 +45,7 @@ export interface Heir {
   me: Person
   /** Family, already in the roles they have to you. The one who died is in here too */
   people: Person[]
-  share: number; estate: number
+  share: number; estate: number; portfolio?: number
   cars: Car[]; home: Home | null // what you could keep in place of money
   world: World
 }
@@ -160,6 +160,7 @@ export interface PersonWork { careerId: string; level: number; pay: number; titl
 export type Habit = 'saver' | 'even' | 'spender'
 /** Someone you raised. The stats are the same ones you have, so a grown kid could be a life of their own. */
 export interface Kid {
+  childhoodBond?: number; retiredAt?: number
   other: string | null; from: 'birth' | 'adopted'; raise: 'easy' | 'steady' | 'push'; custody: 'full' | 'mine' | 'half' | 'theirs'; split?: number
   stats: { health: number; happiness: number; smarts: number; looks: number; discipline: number }
   fund: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; college?: string; short?: boolean; debt?: number; saved?: number
@@ -217,7 +218,7 @@ export interface Summary {
   heirs?: { person: Person; share: number }[]
 }
 export interface Life {
-  saveVersion: number; id: string; seed: number; difficulty: string; setup: Setup
+  spousePercent: number; saveVersion: number; id: string; seed: number; difficulty: string; setup: Setup
   turn: number; startAge: number; age: number; city: string; wealth: Wealth
   first: string; last: string; pronoun: Pronoun; stats: Stats; credit: number
   housing: Housing; lifestyle: Lifestyle; freeTime: FreeTime
@@ -287,6 +288,7 @@ export type Action =
   | { t: 'prepay'; loanId: string; amount: number }
   | { t: 'payCard'; amount: number }
   | { t: 'refinance'; loanId: string }
+  | { t: 'will'; percent: number }
   | { t: 'invest'; amount: number } // cash to brokerage, negative sells
   | { t: 'withdraw401k'; amount: number }
   | { t: 'withdrawRoth'; amount: number }
@@ -324,7 +326,7 @@ export interface Cond {
   netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
   /** Who you are with: any of partner, fiance, spouse, or none. kids is how many you have, kidAge that one of them is in this range */
   partner?: string[]; partnerRel?: Range; together?: boolean; kids?: Range; kidAge?: Range; hasEx?: boolean
-  hasParent?: boolean; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; trend?: string[]; parentAge?: Range; grandkids?: boolean; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; yard?: boolean; idle?: boolean; homeCondition?: Range
+  hasParent?: boolean; legacy?: 'any' | 'close' | 'distant' | 'spoiled' | 'home'; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; trend?: string[]; parentAge?: Range; grandkids?: boolean; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; yard?: boolean; idle?: boolean; homeCondition?: Range
   /** Where you live, whoever owns it: 0 to 100, and minutes each way to work */
   safety?: Range; commute?: Range; placeCondition?: Range; landlordCare?: Range; mates?: Range; carCare?: string[]; homeCare?: string[]
   /** Years you have kept a habit from habits.json, and years since you last did something */

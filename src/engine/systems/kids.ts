@@ -168,6 +168,7 @@ export function reportCard(p: Person): string {
 }
 function grow(life: Life, p: Person, rng: Rng) {
   const k = p.kid!
+  k.childhoodBond = p.rel
   const s = k.stats
   const how = LOVE.raise.find(r => r.id === k.raise)!
   // Time is what is left after work and everyone else

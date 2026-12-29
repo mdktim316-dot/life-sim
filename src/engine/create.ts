@@ -7,7 +7,7 @@ import { settle } from './systems/people'
 import { snapshot } from './advance'
 import { pickUp } from './heir'
 
-export const SAVE_VERSION = 14
+export const SAVE_VERSION = 15
 
 export const noLove = (): Love => ({ hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
@@ -39,7 +39,7 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
   const f = FAMILY.levels[setup.wealth]
   const s = setup.stats
   const life: Life = {
-    saveVersion: SAVE_VERSION, id: `${seed.toString(36)}-0`, seed, difficulty, setup: structuredClone(setup), turn: 0, startAge: 0, age: 0, city: setup.city, wealth: setup.wealth,
+    spousePercent: 50, saveVersion: SAVE_VERSION, id: `${seed.toString(36)}-0`, seed, difficulty, setup: structuredClone(setup), turn: 0, startAge: 0, age: 0, city: setup.city, wealth: setup.wealth,
     first: setup.first, last: setup.last, pronoun: setup.pronoun,
     stats: { health: clamp(s.health, 0, 100), happiness: clamp(s.happiness, 0, 100), smarts: clamp(s.smarts, 0, 100), looks: clamp(s.looks, 0, 100), discipline: rng.int(b.start.discipline[0], b.start.discipline[1]), reputation: 50, stress: 8 },
     credit: b.credit.start, housing: 'parents', lifestyle: 'normal', freeTime: 'people',

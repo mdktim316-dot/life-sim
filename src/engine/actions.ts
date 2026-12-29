@@ -1,4 +1,4 @@
-import { LOANS, PART_TIME, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
+import { HEIRS, LOANS, PART_TIME, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
 import type { Action, Life, Opening, Job } from './types'
 import { advanceYear, clean, retire } from './advance'
 import { bump, clamp, inline, invested, money, say, uid, tell } from './util'
@@ -349,6 +349,11 @@ function run(life: Life, action: Action): string | null {
       say(life, 'money', `You refinanced ${money(loan.balance)} from ${(old * 100).toFixed(2)}% to ${(rate * 100).toFixed(2)}%.`)
       return null
     }
+    case 'will':
+      if (!HEIRS.will.includes(action.percent)) return 'Pick a share from the list.'
+      life.spousePercent = action.percent
+      say(life, 'money', HEIRS.changed.replace('{percent}', String(action.percent)))
+      return null
     case 'invest':
       if (action.amount > 0) {
         const n = Math.min(action.amount, m.cash)
