@@ -8,6 +8,7 @@ import majorsFile from '../data/majors.json'
 import jobs from '../data/jobs.json'
 import carsFile from '../data/cars.json'
 import dealersFile from '../data/dealers.json'
+import homesFile from '../data/homes.json'
 import people from '../data/people.json'
 import family from '../data/family.json'
 import clubsFile from '../data/clubs.json'
@@ -90,6 +91,16 @@ export interface Upgrade { id: string; name: string; detail: string; base: numbe
 export const DEALERS = dealersFile.dealers as unknown as Dealer[]
 export const DEALING = dealersFile
 export const UPGRADES = dealersFile.upgrades.list as Upgrade[]
+export type AgentId = 'starter' | 'city' | 'family' | 'luxury' | 'ultra'
+export interface HomeType {
+  id: string; name: string; art: string; price: [number, number]; beds: number[]; baths: number[]; size: number[]; garage: number[]; age: number[]; happy: number; looks: number
+  flat?: boolean; pull: number; lot?: number; hoa?: number; most: number; drive: number; grow: boolean; barn?: boolean; area: string
+}
+export interface Agent { id: AgentId; icon: string; tagline: string; detail: string; stock: { n: number; types: string[]; top?: boolean }[]; asks: number[]; condition: number[]; flex: number }
+export interface Renovation { id: string; name: string; detail: string; cost: number; share?: number; back: number; condition: number; joy: number; beds?: number; baths?: number; garage?: number; house?: boolean; land?: boolean; every?: boolean; below?: number }
+export const HOMES = homesFile as Omit<typeof homesFile, 'types' | 'agents' | 'renovations' | 'issues'> & { renovations: Renovation[]; issues: { odds: number; list: { id: string; name: string; line: string; share: number; house?: boolean }[] } }
+export const HOME_TYPES = homesFile.types as unknown as HomeType[]
+export const AGENTS = homesFile.agents as unknown as Agent[]
 export const PEOPLE = people
 const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents] as unknown as { events: GameEvent[] }[]
 export const EVENTS = eventFiles.flatMap(file => file.events)
@@ -118,6 +129,9 @@ export const clubById = index(CLUBS)
 export const dealerById = index(DEALERS)
 export const dealerName = (id: DealerId) => names.carDealers[id]
 export const upgradeById = index(UPGRADES)
+export const homeType = index(HOME_TYPES)
+export const agentById = index(AGENTS)
+export const renovationById = index(HOMES.renovations)
 export const specialtyById = index(SPECIALTIES)
 export const eventById = index(EVENTS)
 export const gradProgram = (id: string) => GRAD_PROGRAMS.find(p => p.id === id)

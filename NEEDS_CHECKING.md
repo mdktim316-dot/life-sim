@@ -259,6 +259,22 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | --- | --- | --- |
 | teen | Part-time pay is based on about $13 to $15 an hour. | tuning |
 
+## homes.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| types[mobile] | A new double-wide averaged $162,100. The low end and the lot rent are estimates. | [link](https://fred.stlouisfed.org/series/SPDNSAUS) |
+| mortgageRules | The 580 score with 3.5% down and the 500 score with 10% down are the FHA rules. The rate steps by credit, the 43% debt limit, the 15-year discount and the extra for a second home are estimates. | [link](https://www.bankrate.com/mortgages/what-credit-score-do-you-need-to-buy-a-house/) |
+| jumbo | The $832,750 limit is the 2026 number for most of the country. The 2027 number was not confirmed. | tuning |
+| costs | Closing costs, selling costs, upkeep and mortgage insurance are common rules of thumb, not one source. | tuning |
+| insurance | Averages for $300,000 of coverage. Only Oklahoma and Kansas have their own number here. | [link](https://www.bankrate.com/insurance/homeowners-insurance/homeowners-insurance-cost/?pr=1) |
+| issues | Shares of the home price, based on common repair quotes. | tuning |
+| renovations[kitchen_small] | JLC says a minor kitchen remodel earns back about 113%. The cost is our estimate. | tuning |
+| renovations[suite] | The cost is from the source. The share you get back is an estimate. | [link](https://www.jlconline.com/cost-vs-value/2025/national/) |
+| renovations[bay] | Our estimate for one attached bay. | tuning |
+| renovations[barn] | Our estimate for a six-car outbuilding. | tuning |
+| renovations[pool] | Our estimate for an in-ground pool. | tuning |
+
 ## jobs.json
 
 | Where | What to check | Source |

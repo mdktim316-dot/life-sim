@@ -1,4 +1,4 @@
-import { balance } from '../data'
+import { HOMES, balance } from '../data'
 import type { Life, Phase } from '../types'
 import { bump, clamp, say } from '../util'
 import { stream } from '../rng'
@@ -17,6 +17,11 @@ export function economyYear(life: Life) {
   const rebound = before === 'recession' && world.phase !== 'recession' ? eco.rebound : 0
   world.stock = clamp(rng.normal(phase.stock[0] + rebound, phase.stock[1]), -0.4, 0.38)
   world.bond = clamp(rng.normal(phase.bond[0], phase.bond[1]), -0.14, 0.14)
+  // Home prices follow the economy at a distance and drift back toward normal
+  const h = HOMES.market
+  const usual = Math.pow(1 + h.trend, life.turn)
+  world.homeGrowth = clamp(rng.normal(h[world.phase], h.noise) + (usual / world.homes - 1) * h.pull, -0.16, 0.14)
+  world.homes = clamp(world.homes * (1 + world.homeGrowth), 0.5, 2.4)
   const kid = life.age < 18
   if (world.phase === 'recession' && before !== 'recession') {
     world.recessions++

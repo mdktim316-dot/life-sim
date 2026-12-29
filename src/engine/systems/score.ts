@@ -2,6 +2,7 @@ import { balance, careerById, carModel, carName, cityById, majorById } from '../
 import type { Life, ScorePart, Summary } from '../types'
 import { clamp, inline, money, netWorth, sum } from '../util'
 import { goalName } from './goals'
+import { theHome } from './homes'
 
 const average = (list: number[]) => (list.length ? sum(list) / list.length : 0)
 
@@ -62,6 +63,9 @@ export function summarize(life: Life, cause: string): Summary {
   const longCar = [...allCars].sort((a, b) => b.to - b.from - (a.to - a.from))[0]
   if (bestCar && carModel(bestCar.modelId).level >= 5) lines.push(`People who knew ${life.pronoun === 'they' ? 'them' : life.pronoun === 'he' ? 'him' : 'her'} remember the ${carName(bestCar.modelId)}.`)
   else if (longCar && longCar.to - longCar.from >= 12) lines.push(`${They} drove the same ${carName(longCar.modelId)} for ${longCar.to - longCar.from} years.`)
+  const allHomes = [...life.pastHomes, ...life.homes.map(h => ({ name: h.name, typeId: h.typeId, city: h.city, from: h.boughtAge, to: life.age, paid: h.paid, sold: h.value, why: 'Kept to the end', lived: h.lived }))].sort((a, b) => a.from - b.from)
+  const longHome = [...allHomes].sort((a, b) => b.lived - a.lived)[0]
+  if (longHome && longHome.lived >= 15) lines.push(`${They} lived in ${theHome(longHome.name)} for ${longHome.lived} years.`)
   const friends = life.people.filter(p => p.alive && p.rel >= 45)
   const close = life.people.filter(p => p.rel >= 60)
   if (friends.length) lines.push(`${They} ${verb('is', 'are')} survived by ${friends.slice(0, 3).map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`)
@@ -74,6 +78,6 @@ export function summarize(life: Life, cause: string): Summary {
   const metGoals = life.money.goals.filter(g => g.status === 'met').map(goalName)
   return {
     age: life.age, cause, obituary: lines, score: total, parts, peakNet: Math.round(peakSnap?.netWorth ?? 0), peakAge: peakSnap?.age ?? life.age, finalNet: Math.round(net),
-    estate: Math.max(0, Math.round(net)), wins: [...new Set([...uniq(wins), ...metGoals.map(g => `Met a goal: ${g}`)])].slice(0, 6), regrets: uniq(regrets).slice(0, 5), careerPath: jobs, carsOwned: allCars, topTitle: top?.title ?? 'Never held a job',
+    estate: Math.max(0, Math.round(net)), wins: [...new Set([...uniq(wins), ...metGoals.map(g => `Met a goal: ${g}`)])].slice(0, 6), regrets: uniq(regrets).slice(0, 5), careerPath: jobs, carsOwned: allCars, homesOwned: allHomes, topTitle: top?.title ?? 'Never held a job',
   }
 }

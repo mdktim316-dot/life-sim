@@ -13,6 +13,7 @@ import { resolveMaster } from './careers/trade'
 import { resolveRank } from './careers/medicine'
 import { buyCar, giveCar, sellCar, upgradeCar } from './systems/cars'
 import { haggle, inspect } from './systems/dealers'
+import { buyHome, fixHome, giveHome, haggleHome, inspectHome, leaveTown, moveOut, refiHome, renovate, sellHome, setUse } from './systems/homes'
 import { bankruptcy, loanDone } from './systems/money'
 import { federalTax, stateOf, stateTax } from './systems/taxes'
 import { autoRate, isFederal, monthlyPayment, privateStudentRate } from './systems/loans'
@@ -193,12 +194,13 @@ export function perform(life: Life, action: Action): string | null {
       if (life.age < 18) return 'You live with your family until you are 18.'
       if (life.housing === 'barracks') return 'Your housing comes with the uniform.'
       if (action.value === 'barracks' || action.value === 'own') return 'That is not something you can pick here.'
+      if (action.value === life.housing) return null
       if (action.value === 'campus') return 'Campus housing comes with being a student.'
       if (action.value === 'parents') {
         if (!parentsOf(life).length) return 'That is not an option anymore.'
         if (life.age > balance(life).housing.parentsMaxAge) return 'Your parents turned your room into something else years ago.'
       }
-      life.housing = action.value
+      moveOut(life, action.value)
       return null
     case 'freeTime':
       life.freeTime = action.value
@@ -214,7 +216,7 @@ export function perform(life: Life, action: Action): string | null {
       if (job && !careerById(job.careerId).selfEmployed) endJob(life, 'Moved away')
       m.cash -= cost
       life.city = action.city
-      if (life.housing === 'parents') life.housing = 'roommates'
+      leaveTown(life)
       for (const p of life.people) if (p.alive) p.rel = clamp(p.rel - 7, 0, 100)
       say(life, 'choice', `You packed up and moved to ${cityById(action.city).name}. It cost ${money(cost)}${job ? ', and you left your job behind' : ''}.`)
       refreshOpenings(life)
@@ -323,9 +325,28 @@ export function perform(life: Life, action: Action): string | null {
     case 'buyCar':
       return buyCar(life, action.listing, action.pay, action.down, action.months, action.tradeIn)
     case 'inspect':
-      return inspect(life, action.listing)
+      return action.listing.startsWith('h:') ? inspectHome(life, action.listing) : inspect(life, action.listing)
     case 'haggle':
-      return haggle(life, action.listing, action.ask)
+      return action.listing.startsWith('h:') ? haggleHome(life, action.listing, action.ask) : haggle(life, action.listing, action.ask)
+    case 'buyHome':
+      return buyHome(life, action.listing, action.pay, action.down, action.years, action.use)
+    case 'homeUse':
+      return setUse(life, action.homeId, action.value)
+    case 'homeCare': {
+      const home = life.homes.find(h => h.id === action.homeId)
+      if (home) home.care = action.value
+      return null
+    }
+    case 'renovate':
+      return renovate(life, action.homeId, action.work)
+    case 'fixHome':
+      return fixHome(life, action.homeId)
+    case 'refiHome':
+      return refiHome(life, action.homeId, action.years, action.cashOut)
+    case 'sellHome':
+      return sellHome(life, action.homeId)
+    case 'giveHome':
+      return giveHome(life, action.homeId, action.personId)
     case 'upgradeCar':
       return upgradeCar(life, action.carId, action.upgrade)
     case 'giveCar':

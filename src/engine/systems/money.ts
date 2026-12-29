@@ -1,4 +1,4 @@
-import { LOANS, MALPRACTICE, TAXES, balance, careerById, cityById } from '../data'
+import { HOMES, LOANS, MALPRACTICE, TAXES, balance, careerById, cityById } from '../data'
 import type { Life, Loan, YearSheet } from '../types'
 import { bump, cityCost, clamp, money, parentsOf, regret, say, sum, win } from '../util'
 import { family } from './school'
@@ -8,16 +8,20 @@ import { addLoan, addStudentLoan, incomePlanYearly, isFederal, payYear } from '.
 import { cardLimit, sellBrokerage } from './wallet'
 import { portfolioReturn } from './economy'
 import { removeCar } from './cars'
+import { foreclose, homesCost, sellOffHomes, theHome } from './homes'
 import type { WorkYear } from './career'
 
-export function housingCost(life: Life): number {
+/** Rent, or your share of it. A home you own is counted separately, because you may own several. */
+export function rentCost(life: Life): number {
   const h = balance(life).housing
-  if (life.housing === 'campus' || life.housing === 'barracks') return 0
+  if (life.housing === 'campus' || life.housing === 'barracks' || life.housing === 'own') return 0
   if (life.housing === 'parents') return h.parentsCost
   const rent = cityById(life.city).rent * 12 * (life.housing === 'roommates' ? h.roommatesShare : 1)
   const taste = { frugal: 0.9, normal: 1, comfortable: 1.2, lavish: 1.6 }[life.lifestyle]
   return rent * taste
 }
+/** Rent plus taxes, insurance, dues and upkeep on whatever you own. Mortgages are counted with your debts. */
+export const housingCost = (life: Life) => rentCost(life) + homesCost(life)
 export function livingCost(life: Life, gross: number): number {
   const l = balance(life).living[life.lifestyle]
   const home = life.housing === 'parents' ? 0.72 : life.housing === 'barracks' ? 0.6 : 1
@@ -60,7 +64,7 @@ export function childMoney(life: Life, carCosts: number) {
 }
 
 /** The yearly money screen: in, taxes, living, debt, savings, what's left. */
-export function moneyYear(life: Life, work: WorkYear, school: { earned: number; borrowed: number; paid: number }, carCosts: number) {
+export function moneyYear(life: Life, work: WorkYear, school: { earned: number; borrowed: number; paid: number }, carCosts: number, homes = { cost: 0, rent: 0 }) {
   const m = life.money
   const def = life.career.job ? careerById(life.career.job.careerId) : null
   const wages = work.salary + work.bonus
@@ -75,8 +79,8 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   }
   const benefit = life.age >= TAXES.socialSecurity.claimAge ? m.benefit : 0
   const pension = life.career.retired && life.age >= 60 ? m.pension : 0
-  const other = work.other + benefit + pension
-  const taxedOther = work.other + benefit * TAXES.socialSecurity.taxableShare + pension
+  const other = work.other + benefit + pension + homes.rent
+  const taxedOther = work.other + benefit * TAXES.socialSecurity.taxableShare + pension + homes.rent * HOMES.costs.rentTaxed
   const gross = wages + other
 
   // Saving at work comes out before tax
@@ -92,7 +96,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   const payroll = payrollTax(wages, !!def?.selfEmployed)
   let stTax = stateTax(taxable, state)
 
-  const housing = inSchool && life.edu.current?.level !== 'associate' && life.housing === 'campus' ? 0 : inSchool ? 0 : housingCost(life)
+  const housing = (inSchool ? 0 : rentCost(life)) + homes.cost
   // With no paycheck and little in the bank, people cut back whether they planned to or not
   const broke = !life.career.job && !life.career.retired && m.cash + m.brokerage < 25000
   let living = inSchool ? 0 : livingCost(life, gross) * (broke ? 0.62 : 1)
@@ -196,6 +200,15 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
     if (inSchool) {
       if (!old) say(life, 'bad', 'Loans covered school and a place to sleep. They did not cover the bills from before, and those went unpaid.')
       bump(life, 'stress', 5)
+    } else if (life.housing === 'own') {
+      const behind = (life.memory.flags.house_behind ?? 0) + 1
+      life.memory.flags.house_behind = behind
+      const home = life.homes.find(h => h.use === 'live')!
+      if (behind >= 3) {
+        delete life.memory.flags.house_behind
+        foreclose(life, home, true)
+      } else say(life, 'bad', behind === 1 ? `You fell behind on taxes and bills for ${theHome(home.name)}. Sell something, or the county will.` : `Two years behind on ${theHome(home.name)}. The county set a date.`)
+      bump(life, 'stress', 6)
     } else if (life.housing !== 'parents' && life.age <= balance(life).housing.parentsMaxAge && life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) {
       life.housing = 'parents'
       say(life, 'bad', 'You could not make rent. You moved back in with your parents.')
@@ -207,6 +220,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
       bump(life, 'stress', 6)
     }
   }
+  if (available >= -1 && life.memory.flags.house_behind) delete life.memory.flags.house_behind
   available = Math.max(0, available)
 
   // What is left: card first, then the saving you set up, then the bank
@@ -253,7 +267,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   }
 }
 
-const ORDER: Loan['kind'][] = ['federal', 'grad', 'auto', 'practice', 'private', 'personal', 'medical']
+const ORDER: Loan['kind'][] = ['home', 'federal', 'grad', 'auto', 'practice', 'private', 'personal', 'medical']
 
 function payDebts(life: Life, bill: { plan: 'standard' | 'income'; yearly: number }, cardMin: number, budget: number): { paid: number; interest: number } {
   const m = life.money
@@ -316,7 +330,14 @@ export function loanDone(life: Life, loan: Loan) {
   const m = life.money
   m.loans = m.loans.filter(l => l !== loan)
   const years = Math.round(loan.months / 12)
-  if (loan.kind === 'auto') {
+  if (loan.kind === 'home') {
+    const home = life.homes.find(h => h.loanId === loan.id)
+    if (home) home.loanId = null
+    say(life, 'good', `You made the last payment on ${home ? theHome(home.name) : 'the house'}. No bank has a claim on it anymore. It cost ${money(loan.interestPaid)} in interest.`)
+    win(life, `Paid off ${home ? theHome(home.name) : 'a mortgage'}`, 48)
+    bump(life, 'happiness', 8)
+    bump(life, 'stress', -6)
+  } else if (loan.kind === 'auto') {
     const car = life.garage.find(c => c.loanId === loan.id)
     if (car) car.loanId = null
     say(life, 'money', `You made the last payment on the ${loan.name.replace(' loan', '')}. That ${loan.months}-month loan cost you ${money(loan.interestPaid)} in interest${loan.months > 36 && loan.bestCase && loan.interestPaid > loan.bestCase * 1.25 ? `. A 36-month loan would have cost about ${money(loan.bestCase)}` : ''}.`)
@@ -342,6 +363,13 @@ function missPayments(life: Life, missed: Loan[]) {
   for (const loan of missed) {
     loan.missed++
     if (loan.missed <= 3) loan.balance *= 1 + loan.rate
+    const home = loan.kind === 'home' ? life.homes.find(h => h.loanId === loan.id) : undefined
+    if (home) {
+      named = true
+      if (loan.missed >= HOMES.costs.missesToLose) foreclose(life, home)
+      else say(life, 'bad', `You missed payments on ${theHome(home.name)}. The bank's letter used the word foreclosure. Miss another year and they take it. You could still sell it or refinance first.`)
+      continue
+    }
     const car = loan.kind === 'auto' ? life.garage.find(c => c.loanId === loan.id) : undefined
     if (car) {
       const auction = car.value * 0.6
@@ -365,9 +393,10 @@ function missPayments(life: Life, missed: Loan[]) {
 
 export function bankruptcy(life: Life) {
   const m = life.money
-  const wiped = m.card + sum(m.loans.filter(l => !['federal', 'grad', 'private', 'auto'].includes(l.kind)).map(l => l.balance))
+  sellOffHomes(life)
+  const wiped = m.card + sum(m.loans.filter(l => !['federal', 'grad', 'private', 'auto', 'home'].includes(l.kind)).map(l => l.balance))
   m.card = 0
-  m.loans = m.loans.filter(l => ['federal', 'grad', 'private', 'auto'].includes(l.kind))
+  m.loans = m.loans.filter(l => ['federal', 'grad', 'private', 'auto', 'home'].includes(l.kind))
   m.cash = Math.min(m.cash, 5000)
   m.brokerage = 0
   m.basis = 0

@@ -1,5 +1,5 @@
 import { isCatalog, marketValue, yearlyMiles } from '../catalog'
-import { DEALING, LOANS, UPGRADES, balance, carModel, carName, cityById, dealerById, type CarModel, type DealerId, type Upgrade } from '../data'
+import { DEALING, LOANS, UPGRADES, balance, carModel, carName, cityById, dealerById, homeType, type CarModel, type DealerId, type Upgrade } from '../data'
 import type { Car, Life } from '../types'
 import { bump, clamp, money, regret, round, say, uid, win } from '../util'
 import { stream } from '../rng'
@@ -97,7 +97,9 @@ export function removeCar(life: Life, car: Car, sold: number, why: string) {
 /** How many cars fit where you live. More than that has to go into paid storage. */
 export function garageSpots(life: Life): number {
   const spots = balance(life).carLife.spots
-  return life.housing === 'parents' ? spots.parents[life.wealth] : spots[life.housing as 'alone'] ?? 2
+  const base = life.housing === 'own' ? 0 : life.housing === 'parents' ? spots.parents[life.wealth] : spots[life.housing as 'alone'] ?? 2
+  // Tenants keep their garage to themselves
+  return base + life.homes.filter(h => h.use !== 'rent').reduce((n, h) => n + h.garage + homeType(h.typeId).drive, 0)
 }
 export const inStorage = (life: Life) => Math.max(0, life.garage.length - garageSpots(life))
 export const newCar = (life: Life, modelId: string, patch: Partial<Car>): Car => {

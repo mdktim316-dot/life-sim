@@ -1,0 +1,95 @@
+{
+  "note": "Homes for sale and what owning one costs. price is a multiple of the typical home value in the city, or dollars when flat is true. pull says how much the city moves it: 1 follows the city all the way, lower means expensive homes are closer to the same price everywhere.",
+  "typical": {"source": "https://www.zillow.com/home-values/102001/united-states/", "value": 368697},
+  "types": [
+    {"id": "mobile", "name": "Mobile home", "art": "mobile", "price": [48000, 162000], "beds": [1, 3], "baths": [1, 2], "size": [600, 1700], "garage": [1, 2], "age": [0, 40], "happy": 0, "looks": 0, "flat": true, "pull": 0.35, "lot": 6200, "most": 2, "drive": 1, "grow": false, "area": "modest", "source": "https://fred.stlouisfed.org/series/SPDNSAUS", "check": "A new double-wide averaged $162,100. The low end and the lot rent are estimates."},
+    {"id": "studio", "name": "Studio", "art": "tower", "price": [0.36, 0.62], "beds": [0, 0], "baths": [1, 1], "size": [350, 600], "garage": [0, 1], "age": [0, 90], "happy": 1, "looks": 0, "pull": 1, "hoa": 0.012, "most": 1, "drive": 0, "grow": false, "area": "modest", "source": "tuning"},
+    {"id": "condo", "name": "Condo", "art": "tower", "price": [0.52, 1.05], "beds": [1, 3], "baths": [1, 2.5], "size": [650, 1700], "garage": [1, 2], "age": [0, 70], "happy": 2, "looks": 1, "pull": 1, "hoa": 0.011, "most": 2, "drive": 0, "grow": false, "area": "nice", "source": "tuning"},
+    {"id": "loft", "name": "Loft", "art": "loft", "price": [0.8, 1.7], "beds": [1, 2], "baths": [1, 2], "size": [900, 2200], "garage": [1, 2], "age": [20, 110], "happy": 4, "looks": 2, "pull": 1, "hoa": 0.01, "most": 2, "drive": 0, "grow": false, "area": "nice", "source": "tuning"},
+    {"id": "starter", "name": "Starter house", "art": "house", "price": [0.55, 0.95], "beds": [2, 3], "baths": [1, 2], "size": [850, 1500], "garage": [0, 2], "age": [20, 95], "happy": 3, "looks": 0, "pull": 1, "most": 3, "drive": 1, "grow": true, "area": "modest", "source": "tuning"},
+    {"id": "townhouse", "name": "Townhouse", "art": "townhouse", "price": [0.75, 1.3], "beds": [2, 4], "baths": [1.5, 3.5], "size": [1200, 2300], "garage": [1, 2], "age": [0, 80], "happy": 3, "looks": 1, "pull": 1, "hoa": 0.005, "most": 2, "drive": 1, "grow": false, "area": "nice", "source": "tuning"},
+    {"id": "suburban", "name": "Suburban house", "art": "suburban", "price": [1.0, 2.1], "beds": [3, 5], "baths": [2, 4], "size": [1700, 3600], "garage": [2, 3], "age": [0, 55], "happy": 5, "looks": 2, "pull": 1, "most": 5, "drive": 2, "grow": true, "area": "nice", "source": "tuning"},
+    {"id": "farmhouse", "name": "Farmhouse", "art": "farmhouse", "price": [1.0, 2.8], "beds": [3, 5], "baths": [2, 3.5], "size": [1800, 3800], "garage": [2, 6], "age": [15, 130], "happy": 6, "looks": 2, "pull": 0.9, "most": 12, "drive": 2, "grow": true, "barn": true, "area": "country", "source": "tuning"},
+    {"id": "lake", "name": "Lake house", "art": "lake", "price": [1.6, 4.2], "beds": [2, 5], "baths": [2, 4.5], "size": [1500, 4200], "garage": [2, 4], "age": [0, 70], "happy": 8, "looks": 4, "pull": 0.85, "most": 6, "drive": 2, "grow": true, "barn": true, "area": "water", "source": "tuning"},
+    {"id": "penthouse", "name": "Penthouse", "art": "penthouse", "price": [4, 16], "beds": [2, 5], "baths": [2.5, 6.5], "size": [2200, 7500], "garage": [2, 6], "age": [0, 60], "happy": 9, "looks": 8, "pull": 0.8, "hoa": 0.011, "most": 8, "drive": 0, "grow": false, "area": "lux", "source": "tuning"},
+    {"id": "mansion", "name": "Mansion", "art": "mansion", "price": [5, 17], "beds": [5, 8], "baths": [5, 10.5], "size": [5500, 14000], "garage": [4, 12], "age": [0, 100], "happy": 10, "looks": 9, "pull": 0.72, "most": 24, "drive": 2, "grow": true, "barn": true, "area": "lux", "source": "tuning"},
+    {"id": "estate", "name": "Estate", "art": "estate", "price": [16, 70], "beds": [7, 14], "baths": [9, 22], "size": [12000, 38000], "garage": [10, 40], "age": [0, 130], "happy": 12, "looks": 12, "pull": 0.66, "most": 80, "drive": 4, "grow": true, "barn": true, "area": "ultra", "source": "tuning"}
+  ],
+  "agents": [
+    {"id": "starter", "icon": "key", "tagline": "Fluorescent lights, a bowl of mints, and an agent who drives you there in her own car.", "detail": "Mobile homes, studios and first houses. The most house for the least money.", "stock": [{"n": 2, "types": ["mobile"]}, {"n": 2, "types": ["studio"]}, {"n": 2, "types": ["condo"]}, {"n": 4, "types": ["starter"]}], "asks": [1.0, 0.07], "condition": [62, 15, 24, 95], "flex": 0.55, "source": "tuning"},
+    {"id": "city", "icon": "tower", "tagline": "Everything is walking distance, including the bar downstairs.", "detail": "Condos, lofts and townhouses close to everything.", "stock": [{"n": 1, "types": ["studio"]}, {"n": 4, "types": ["condo"]}, {"n": 2, "types": ["loft"]}, {"n": 3, "types": ["townhouse"]}], "asks": [1.02, 0.06], "condition": [74, 12, 38, 100], "flex": 0.45, "source": "tuning"},
+    {"id": "family", "icon": "home", "tagline": "Good schools, quiet streets, and a basketball hoop on every third driveway.", "detail": "Houses with yards, garages and room to grow.", "stock": [{"n": 2, "types": ["townhouse"]}, {"n": 1, "types": ["starter"]}, {"n": 5, "types": ["suburban"]}, {"n": 2, "types": ["farmhouse"]}], "asks": [1.0, 0.06], "condition": [74, 12, 36, 100], "flex": 0.5, "source": "tuning"},
+    {"id": "luxury", "icon": "gem", "tagline": "The brochure is heavier than your last lease.", "detail": "Lake houses, penthouses and mansions.", "stock": [{"n": 3, "types": ["lake"]}, {"n": 1, "types": ["farmhouse"]}, {"n": 2, "types": ["penthouse"]}, {"n": 3, "types": ["mansion"]}], "asks": [1.04, 0.07], "condition": [84, 8, 55, 100], "flex": 0.42, "source": "tuning"},
+    {"id": "ultra", "icon": "crown", "tagline": "No sign out front. The gate opened before you rang.", "detail": "Estates, landmark penthouses and houses with names.", "stock": [{"n": 2, "types": ["penthouse"], "top": true}, {"n": 2, "types": ["mansion"], "top": true}, {"n": 4, "types": ["estate"]}], "asks": [1.05, 0.09], "condition": [88, 7, 60, 100], "flex": 0.4, "source": "tuning"}
+  ],
+  "mortgage": {"source": "https://globenewswire.com/news-release/2026/12/24/3427322/0/en/mortgage-rates-average-7-21.html", "rate": 0.0721},
+  "mortgageRules": {
+    "source": "https://www.bankrate.com/mortgages/what-credit-score-do-you-need-to-buy-a-house/",
+    "check": "The 580 score with 3.5% down and the 500 score with 10% down are the FHA rules. The rate steps by credit, the 43% debt limit, the 15-year discount and the extra for a second home are estimates.",
+    "tiers": [{"min": 760, "add": -0.0025}, {"min": 700, "add": 0}, {"min": 660, "add": 0.004}, {"min": 620, "add": 0.009}, {"min": 580, "add": 0.014}, {"min": 500, "add": 0.021}, {"min": 300, "add": 0.03}],
+    "minCredit": 500,
+    "lowCredit": 580,
+    "downPct": 0.035,
+    "lowDownPct": 0.1,
+    "secondDownPct": 0.2,
+    "secondAdd": 0.006,
+    "shortAdd": -0.0065,
+    "years": [15, 30],
+    "maxDebtToIncome": 0.43,
+    "phase": {"boom": 0.004, "normal": 0, "recession": -0.011},
+    "swing": 0.004
+  },
+  "jumbo": {"source": "tuning", "check": "The $832,750 limit is the 2026 number for most of the country. The 2027 number was not confirmed.", "over": 832750, "minCredit": 700, "downPct": 0.1},
+  "costs": {"source": "tuning", "check": "Closing costs, selling costs, upkeep and mortgage insurance are common rules of thumb, not one source.", "closing": 0.03, "selling": 0.06, "upkeep": 0.01, "pmi": 0.007, "pmiUnder": 0.8, "taxFree": 250000, "taxFreeYears": 2, "gainsRate": 0.15, "refinance": 0.02, "cashOut": 0.75, "equityLine": 0.8, "vacancy": 0.16, "rentTaxed": 0.5, "auction": 0.74, "missesToLose": 2, "flipShare": 0.9, "extraFade": 0.97, "tenantTrouble": 0.1, "problem": 0.055, "mostHomes": 12},
+  "insurance": {"source": "https://www.bankrate.com/insurance/homeowners-insurance/homeowners-insurance-cost/?pr=1", "base": 2424, "dwelling": 300000, "states": {"OK": 4695, "KS": 4444}, "check": "Averages for $300,000 of coverage. Only Oklahoma and Kansas have their own number here."},
+  "market": {"source": "tuning", "boom": 0.034, "normal": 0.006, "recession": -0.075, "noise": 0.015, "trend": 0.003, "pull": 0.09},
+  "care": {"source": "tuning", "full": {"name": "Keep it up", "cost": 1, "condition": -1.1}, "basic": {"name": "Fix what breaks", "cost": 0.5, "condition": -2.6}, "skip": {"name": "Ignore it", "cost": 0.1, "condition": -5.5}},
+  "pricing": {"source": "tuning", "conditionLow": 0.7, "conditionHigh": 1.07, "steal": [0.82, 0.91], "ripoff": [1.09, 1.18], "stealOdds": 0.09, "ripoffOdds": 0.1},
+  "inspection": {"source": "tuning", "cost": 450},
+  "offers": {
+    "source": "tuning",
+    "asks": [{"id": "polite", "name": "Offer a little under", "off": 0.03, "odds": 0.9}, {"id": "firm", "name": "Make a firm offer", "off": 0.06, "odds": 0.55}, {"id": "low", "name": "Lowball it", "off": 0.12, "odds": 0.22}]
+  },
+  "issues": {
+    "source": "tuning",
+    "check": "Shares of the home price, based on common repair quotes.",
+    "odds": 0.24,
+    "list": [{"id": "roof", "house": true, "name": "Bad roof", "line": "The roof is on its last two winters.", "share": 0.035}, {"id": "foundation", "house": true, "name": "Foundation crack", "line": "The foundation has moved. A marble rolls from the kitchen to the front door by itself.", "share": 0.06}, {"id": "wiring", "name": "Old wiring", "line": "Half the outlets are on wiring nobody will insure.", "share": 0.028}, {"id": "mold", "name": "Mold in the walls", "line": "There is mold behind the bathroom wall.", "share": 0.025}, {"id": "furnace", "name": "Dead furnace", "line": "The furnace is older than the listing agent.", "share": 0.018}, {"id": "sewer", "house": true, "name": "Broken sewer line", "line": "Tree roots own the sewer line.", "share": 0.022}]
+  },
+  "renovations": [
+    {"id": "kitchen_small", "name": "Kitchen refresh", "detail": "New counters, new fronts, same layout.", "cost": 28500, "back": 1.05, "condition": 6, "joy": 0.8, "source": "tuning", "check": "JLC says a minor kitchen remodel earns back about 113%. The cost is our estimate."},
+    {"id": "kitchen", "name": "New kitchen", "detail": "Walls move. You eat takeout on the floor for four months.", "cost": 82793, "back": 0.51, "condition": 10, "joy": 1.8, "source": "https://www.jlconline.com/cost-vs-value/2025/national/"},
+    {"id": "bath", "name": "Bathroom remodel", "detail": "Tile, a real shower, a fan that works.", "cost": 26138, "back": 0.8, "condition": 5, "joy": 0.7, "source": "https://www.jlconline.com/cost-vs-value/2025/national/"},
+    {"id": "addbath", "name": "Add a bathroom", "detail": "No more waiting in the hall.", "cost": 60645, "back": 0.53, "condition": 2, "joy": 0.8, "baths": 1, "house": true, "every": true, "source": "https://www.jlconline.com/cost-vs-value/2025/national/"},
+    {"id": "suite", "name": "Add a bedroom suite", "detail": "One more bedroom and one more bath.", "cost": 170517, "back": 0.36, "condition": 3, "joy": 1.4, "beds": 1, "baths": 1, "house": true, "every": true, "source": "https://www.jlconline.com/cost-vs-value/2025/national/", "check": "The cost is from the source. The share you get back is an estimate."},
+    {"id": "roof", "name": "New roof", "detail": "Metal, and rated for fifty years.", "cost": 51865, "back": 0.5, "condition": 14, "joy": 0.2, "house": true, "source": "https://www.jlconline.com/cost-vs-value/2025/national/"},
+    {"id": "bay", "name": "Garage bay", "detail": "Room for one more car.", "cost": 38000, "back": 0.6, "condition": 0, "joy": 0.4, "garage": 1, "house": true, "every": true, "source": "tuning", "check": "Our estimate for one attached bay."},
+    {"id": "barn", "name": "Car barn", "detail": "Heated floor, good light, room for six.", "cost": 175000, "back": 0.55, "condition": 0, "joy": 1.6, "garage": 6, "house": true, "land": true, "every": true, "source": "tuning", "check": "Our estimate for a six-car outbuilding."},
+    {"id": "pool", "name": "Pool", "detail": "You use it more than you expected to, for one summer.", "cost": 72000, "back": 0.45, "condition": 0, "joy": 1.6, "house": true, "source": "tuning", "check": "Our estimate for an in-ground pool."},
+    {"id": "yard", "name": "Landscaping", "detail": "Trees that will look right in ten years.", "cost": 14500, "back": 0.7, "condition": 3, "joy": 0.5, "house": true, "source": "tuning"},
+    {"id": "gut", "name": "Gut renovation", "detail": "Down to the studs and back. Only for a place that needs it.", "cost": 0, "share": 0.24, "back": 0, "condition": 60, "joy": 1.5, "below": 48, "source": "tuning"}
+  ],
+  "areas": {
+    "source": "tuning",
+    "modest": {"factor": [0.82, 1.05], "names": ["Eastgate", "Millbrook", "Railside", "Cedar Court", "Fairground", "Lower Mill", "Ash Street", "Sunnyfield"]},
+    "nice": {"factor": [0.9, 1.18], "names": ["Maple Heights", "Riverside", "Briar Hill", "Orchard Park", "Stonebridge", "Willow Creek", "Kingsley", "Old Town"]},
+    "country": {"factor": [0.8, 1.15], "names": ["Route 9", "Harlan Road", "County Line", "Pine Hollow", "Barrow Creek", "Quarry Road"]},
+    "water": {"factor": [0.9, 1.25], "names": ["Crescent Bay", "Otter Cove", "North Shore", "Heron Bay", "Marion Landing", "Pebble Point", "Birch Harbor", "South Shore"]},
+    "lux": {"factor": [0.88, 1.25], "names": ["Harbor Point", "The Overlook", "Foxhall", "Belmont Ridge", "Linden Square", "Garnet Hill"]},
+    "ultra": {"factor": [0.85, 1.35], "names": ["Highgate", "The Preserve", "Ravenwood", "Stone Harbor", "Alder Crest", "Bishop Landing"]}
+  },
+  "stories": {
+    "mobile": ["The lot rent is month to month. So is the neighbor.", "New skirting, new steps, old carpet.", "It has been moved once and will not be moved again.", "Tidy, dry and paid for by the last owner in tips."],
+    "studio": ["You can reach the fridge from the bed.", "North light, one closet, a radiator with opinions.", "The bathroom door opens or the front door opens. Not both.", "Small, clean and yours."],
+    "condo": ["The gym has one working treadmill.", "Corner unit. The elevator is right outside.", "The board votes on everything, including your curtains.", "The last owner repainted twice and never moved in.", "A balcony big enough for two chairs and one argument."],
+    "loft": ["It used to be a button factory.", "Sixteen foot ceilings and nowhere to hide a mess.", "The freight elevator still has the old sign.", "Brick, beams and a heating bill."],
+    "starter": ["Pencil marks on the kitchen door frame, up to five feet.", "The yard needs a weekend. The kitchen needs a year.", "One owner since it was built.", "The porch light is on in every photo.", "A good street and a tired house.", "The basement is dry, they said twice."],
+    "townhouse": ["You share a wall with a retired piano teacher.", "Three floors, and the laundry is on the wrong one.", "The patio gets sun until four.", "End unit, more windows, one more tree."],
+    "suburban": ["The school is a six minute walk.", "The neighbors bring something over the first week.", "Two and a half baths and a story about the half.", "The previous owners raised three kids here and left the swing.", "Finished basement, finished badly.", "Every house on the street has the same mailbox."],
+    "farmhouse": ["Four acres, a barn, and a well that was tested last spring.", "The nearest store knows what you buy.", "You can hear a car coming from a mile away.", "The old barn holds more than it looks like it should."],
+    "lake": ["The dock is newer than the kitchen, and that is correct.", "You can see the water from the shower.", "Quiet nine months a year.", "The same family swam here for sixty summers."],
+    "penthouse": ["The elevator opens inside.", "The terrace has its own weather.", "You can see the whole city and none of it can see you.", "The last owner had a piano craned in, and left it."],
+    "mansion": ["There is a room nobody could name.", "A staircase built for making entrances.", "The wine cellar has a guest book.", "Two kitchens. One is for show.", "The driveway needs its own snow plow."],
+    "estate": ["It has a name, a gatehouse and its own page in a history book.", "The gardens open to the public one day a year.", "It takes a full time person to change the light bulbs.", "Built by a railroad family. Sold by their lawyers.", "A carriage house, a pool house and a house for the person who runs them."]
+  }
+}

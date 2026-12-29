@@ -1,10 +1,11 @@
 import { FAMILY, PEOPLE, balance, careerById, cityById } from '../data'
 import deaths from '../../data/deaths.json'
 import type { Life, Pronoun } from '../types'
-import { clamp, isMinor, lerp, parentsOf, relAverage, say, totalDebt, bump, money, uid } from '../util'
+import { clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, uid } from '../util'
 import { stream, type Rng } from '../rng'
 import { effortOf } from './career'
 import { garageJoy, garageLooks } from './cars'
+import { homeJoy, homeLooks } from './homes'
 import { hasHealthCover } from '../cond'
 import { CPA } from '../data'
 
@@ -23,7 +24,8 @@ export function bodyYear(life: Life) {
   const f = FAMILY.levels[life.wealth]
   const studying = life.edu.current || (life.edu.k12 && life.edu.k12.stage !== 'elementary')
   const plan = b.school.study[life.edu.study]
-  const debtWeight = clamp((totalDebt(life) / income) * 5, 0, 14) + clamp((life.money.card / income) * 40, 0, 12)
+  // A mortgage weighs less than other debt, because there is a house behind it
+  const debtWeight = clamp(((totalDebt(life) - homeDebt(life) * 0.85) / income) * 5, 0, 14) + clamp((life.money.card / income) * 40, 0, 12)
 
   // Stress is pulled toward what your life demands this year
   let target = 26 + debtWeight + b.living[life.lifestyle].stress
@@ -54,7 +56,7 @@ export function bodyYear(life: Life) {
 
   // Happiness drifts toward how life actually is
   const rel = relAverage(life)
-  let joy = cfg.happyBase + (rel - 50) * 0.28 + (s.health - 65) * 0.16 - Math.max(0, s.stress - 45) * 0.42 + garageJoy(life)
+  let joy = cfg.happyBase + (rel - 50) * 0.28 + (s.health - 65) * 0.16 - Math.max(0, s.stress - 45) * 0.42 + garageJoy(life) + homeJoy(life)
   joy += b.living[life.lifestyle].happy + (minor ? 0 : b.housing[life.housing].happy) + (def?.joy ?? 0) + (effort?.happy ?? 0)
   if (studying) joy += plan.happy
   if (minor) joy += f.joy + 4
@@ -73,7 +75,7 @@ export function bodyYear(life: Life) {
   if (life.freeTime === 'learning') bump(life, 'discipline', 0.4)
   if (life.age > 60) bump(life, 'smarts', -0.25)
   bump(life, 'looks', (life.age < 28 ? 0.1 : life.age < 50 ? -0.45 : -0.8) + (life.freeTime === 'fitness' ? 0.7 : 0))
-  if (job) bump(life, 'reputation', (life.career.perf - 50) * 0.028 + (garageLooks(life) > 8 ? 0.15 : 0))
+  if (job) bump(life, 'reputation', (life.career.perf - 50) * 0.028 + (garageLooks(life) > 8 ? 0.15 : 0) + (homeLooks(life) >= 8 ? 0.15 : 0))
   s.reputation = clamp(lerp(s.reputation, 50, 0.02), 0, 100)
   if (life.career.effort === 'high') bump(life, 'discipline', 0.25)
 

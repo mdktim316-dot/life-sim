@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, jobsFile, majorsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, homesFile, jobsFile, majorsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -26,6 +26,18 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('cars.json', carsFile, files['cars.json'])
   shape('catalog.json', catalogFile, files['catalog.json'])
   shape('dealers.json', dealersFile, files['dealers.json'])
+  shape('homes.json', homesFile, files['homes.json'])
+  const h = files['homes.json']
+  for (const t of h.types) {
+    if (!h.areas[t.area]) errors.push(`homes.json ${t.id}: unknown area ${t.area}`)
+    if (!h.stories[t.id]?.length) errors.push(`homes.json ${t.id}: no stories`)
+  }
+  for (const a of h.agents) {
+    const n = a.stock.reduce((x: number, s: any) => x + s.n, 0)
+    if (n < 8 || n > 15) errors.push(`homes.json ${a.id}: lists ${n} homes, needs 8 to 15`)
+    if (!files['names.json'].realEstate[a.id]) errors.push(`names.json: no name for the ${a.id} agent`)
+    for (const t of a.stock.flatMap((s: any) => s.types)) if (!h.types.some((x: any) => x.id === t)) errors.push(`homes.json ${a.id}: unknown home type ${t}`)
+  }
   const rows = files['catalog.json'].models as any[]
   if (new Set(rows.map(r => r.id)).size !== rows.length) errors.push('catalog.json: two cars share an id')
   for (const r of rows) {
@@ -82,7 +94,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
       if (!c.levels[e.level]) errors.push(`jobs.json ${c.id}: no level ${e.level}`)
     }
   }
-  const words = new Set(['friend', 'parent', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'fictionalHospital', 'coworker', 'title', 'sibling'])
+  const words = new Set(['friend', 'parent', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home'])
   const parents = new Map<string, any>()
   for (const e of events) for (const c of e.choices ?? []) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
   for (const e of events) {

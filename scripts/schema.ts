@@ -16,15 +16,15 @@ export const cond = z.strictObject({
   program: strings, resident: z.boolean(), attending: z.boolean(), housing: strings, lifestyle: strings, freeTime: strings, flag: strings, notFlag: strings, economy: z.array(z.enum(['boom', 'normal', 'recession'])),
   netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
   hasSibling: z.boolean(), stage: z.array(z.enum(['elementary', 'middle', 'high'])), club: strings, study: z.array(z.enum(['hard', 'coast', 'slack'])), hours: z.array(z.enum(['none', 'few', 'lots'])), trouble: range,
-  stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, coverage: strings,
+  stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, coverage: strings, ownsHome: z.boolean(), livesInHome: z.boolean(), landlord: z.boolean(), homeCondition: range,
 }).partial()
 const amount = z.union([z.number(), z.string().regex(/^-?\w+(\*[\d.]+)?$/), range, z.strictObject({ income: z.number(), cash: z.number(), brokerage: z.number(), min: z.number(), max: z.number() }).partial()])
 const fx = z.strictObject({
   stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'sibling', 'all']), z.number()), flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
-  network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
+  network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), homeCondition: z.number(), homeValuePct: z.number(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
   regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), bankruptcy: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(), trouble: z.number(),
 }).partial()
-const kind = z.enum(['good', 'bad', 'info', 'money', 'work', 'school', 'car', 'choice', 'people'])
+const kind = z.enum(['good', 'bad', 'info', 'money', 'work', 'school', 'car', 'home', 'choice', 'people'])
 const outcomes = z.array(z.strictObject({ p: share.optional(), text: z.string().min(8), fx: fx.optional(), kind: kind.optional(), follow: z.strictObject({ event: z.string(), in: z.tuple([z.number().int().min(1), z.number().int()]) }).optional() })).min(1)
   .refine(list => list.length === 1 || Math.abs(list.reduce((a, o) => a + (o.p ?? 0), 0) - 1) < 0.011, 'outcome odds must add up to 1')
 export const eventFile = z.strictObject({
@@ -72,6 +72,21 @@ export const dealersFile = z.looseObject({
     stock: z.array(z.strictObject({ n: z.number().int().positive(), price: pair, kinds: z.array(KINDS).min(1), isNew: z.boolean().optional(), lux: z.boolean().optional(), maxAge: z.number().optional(), miles: pair.optional() })).min(1),
     limit: pair, asks: z.strictObject({ middle: pay, spread: pay, steal: share, ripoff: share }), condition: z.tuple([z.number(), z.number(), z.number(), z.number()]), miles: pair,
     accident: share, hides: share, issue: share, flex: share, inspect: pay, trade: z.boolean(), rateAdd: z.number(), certified: z.number(), ...cited,
+  })).min(6),
+})
+const spread = z.tuple([z.number().min(0), z.number().min(0)]).refine(p => p[0] <= p[1], 'low before high')
+export const homesFile = z.looseObject({
+  types: z.array(z.strictObject({
+    id: z.string(), name: z.string(), art: z.string(), price: spread, beds: spread, baths: spread, size: spread, garage: spread, age: spread, happy: z.number(), looks: z.number(), flat: z.boolean().optional(), pull: share,
+    lot: pay.optional(), hoa: share.optional(), most: z.number(), drive: z.number(), grow: z.boolean(), barn: z.boolean().optional(), area: z.string(), ...cited,
+  })).min(9),
+  agents: z.array(z.strictObject({
+    id: z.enum(['starter', 'city', 'family', 'luxury', 'ultra']), icon: z.string(), tagline: z.string(), detail: z.string(), stock: z.array(z.strictObject({ n: z.number().int().positive(), types: strings, top: z.boolean().optional() })).min(1),
+    asks: z.tuple([pay, share]), condition: z.tuple([z.number(), z.number(), z.number(), z.number()]), flex: share, ...cited,
+  })).min(4),
+  renovations: z.array(z.strictObject({
+    id: z.string(), name: z.string(), detail: z.string(), cost: z.number().min(0), share: share.optional(), back: z.number(), condition: z.number(), joy: z.number(), beds: z.number().optional(), baths: z.number().optional(), garage: z.number().optional(),
+    house: z.boolean().optional(), land: z.boolean().optional(), every: z.boolean().optional(), below: z.number().optional(), ...cited,
   })).min(6),
 })
 export const majorsFile = z.looseObject({ majors: z.array(z.strictObject({ id: z.string(), name: z.string(), early: pay, mid: pay, hard: share, field: z.string(), jobs: z.array(z.string()).length(4), ...cited })).min(10) })

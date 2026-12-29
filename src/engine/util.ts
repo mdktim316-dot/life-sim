@@ -37,7 +37,9 @@ export const uid = (life: Life, prefix: string) => `${prefix}${++life.count}`
 export const invested = (life: Life) => life.money.brokerage + life.money.k401 + life.money.roth + life.money.firmCapital
 export const totalDebt = (life: Life) => life.money.card + sum(life.money.loans.map(l => l.balance))
 export const carsValue = (life: Life) => sum(life.garage.map(c => c.value))
-export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) - totalDebt(life)
+export const homesValue = (life: Life) => sum(life.homes.map(h => h.value))
+export const homeDebt = (life: Life) => sum(life.money.loans.filter(l => l.kind === 'home').map(l => l.balance))
+export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) - totalDebt(life)
 export const relAverage = (life: Life) => {
   const alive = life.people.filter(p => p.alive)
   return alive.length ? sum(alive.map(p => p.rel)) / alive.length : 30

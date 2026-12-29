@@ -1,5 +1,5 @@
 import type { Life } from './types'
-import { carsValue, clamp, invested, netWorth, relAverage, say, totalDebt } from './util'
+import { carsValue, clamp, homesValue, invested, netWorth, relAverage, say, totalDebt } from './util'
 import { economyYear } from './systems/economy'
 import { schoolYear, takeMcat } from './systems/school'
 import { childYear } from './systems/child'
@@ -7,6 +7,7 @@ import { refreshOpenings, workYear } from './systems/career'
 import { cpaYear } from './careers/accounting'
 import { researchYear } from './careers/medicine'
 import { carsYear } from './systems/cars'
+import { homesYear } from './systems/homes'
 import { childMoney, creditYear, moneyYear } from './systems/money'
 import { bodyYear, deathCheck, peopleYear } from './systems/body'
 import { eventsYear } from './systems/events'
@@ -18,7 +19,7 @@ export function snapshot(life: Life) {
   const s = life.money.sheet
   const round = Math.round
   life.snapshots.push({
-    age: life.age, netWorth: round(netWorth(life)), cash: round(life.money.cash), invested: round(invested(life)), debt: round(totalDebt(life)), cars: round(carsValue(life)),
+    age: life.age, netWorth: round(netWorth(life)), cash: round(life.money.cash), invested: round(invested(life)), debt: round(totalDebt(life)), cars: round(carsValue(life)), homes: round(homesValue(life)),
     income: s ? round(s.salary + s.bonus + s.other) : 0, happiness: round(life.stats.happiness), health: round(life.stats.health), stress: round(life.stats.stress), rel: round(relAverage(life)), phase: life.world.phase,
   })
 }
@@ -50,7 +51,7 @@ export function advanceYear(life: Life) {
 
     let carCosts = carsYear(life)
     if (!life.garage.length && !life.edu.current) carCosts += cityById(life.city).transit ? balance(life).transit.cityCost : balance(life).transit.noCarCost
-    moneyYear(life, work, school, carCosts)
+    moneyYear(life, work, school, carCosts, homesYear(life))
     clean(life)
     creditYear(life)
   }

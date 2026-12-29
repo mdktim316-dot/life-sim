@@ -72,6 +72,10 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.study && !((edu.current || edu.k12) && c.study.includes(edu.study))) return false
   if (c.hours && !c.hours.includes(edu.hours)) return false
   if (!inRange(life.tally.trouble, c.trouble)) return false
+  if (c.ownsHome !== undefined && c.ownsHome !== life.homes.length > 0) return false
+  if (c.livesInHome !== undefined && c.livesInHome !== (life.housing === 'own')) return false
+  if (c.landlord !== undefined && c.landlord !== life.homes.some(h => h.use === 'rent')) return false
+  if (c.homeCondition && !(life.homes[0] && inRange(life.homes[0].condition, c.homeCondition))) return false
   if (c.stats) for (const [key, range] of Object.entries(c.stats)) if (!inRange(life.stats[key as StatKey], range as Range)) return false
   return true
 }

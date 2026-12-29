@@ -1,4 +1,4 @@
-import { LOANS, balance, carModel } from '../data'
+import { HOMES, LOANS, balance, carModel } from '../data'
 import type { Goal, GoalKind, Life } from '../types'
 import { bump, clamp, invested, money, netWorth, say, totalDebt, win } from '../util'
 import { rothLimit } from './taxes'
@@ -9,6 +9,7 @@ export const GOAL_KINDS: { kind: GoalKind; label: string; hint: string; money: b
   { kind: 'cash', label: 'Build a cash cushion', hint: 'Money in the bank, not invested', money: true },
   { kind: 'debtfree', label: 'Be debt free', hint: 'Every loan and card at zero', money: false },
   { kind: 'carcash', label: 'Buy a car in cash', hint: 'No loan, all yours', money: true },
+  { kind: 'home', label: 'Own a home', hint: 'Worth at least this much', money: true },
   { kind: 'salary', label: 'Reach a salary', hint: 'Base pay at one job', money: true },
   { kind: 'retire', label: 'Retire early', hint: 'Stop working by the age you pick', money: false },
 ]
@@ -19,6 +20,7 @@ export function goalName(g: Goal): string {
     case 'cash': return `${money(g.target)} in cash by ${g.byAge}`
     case 'debtfree': return `Debt free by ${g.byAge}`
     case 'carcash': return g.carId ? `Buy a ${carModel(g.carId).name} in cash by ${g.byAge}` : `Pay cash for a ${money(g.target)} car by ${g.byAge}`
+    case 'home': return `Own a ${money(g.target)} home by ${g.byAge}`
     case 'salary': return `${money(g.target)} salary by ${g.byAge}`
     case 'retire': return `Retire by ${g.byAge}`
   }
@@ -50,6 +52,7 @@ export function goalsYear(life: Life) {
     const done = g.kind === 'networth' ? netWorth(life) >= g.target
       : g.kind === 'cash' ? life.money.cash >= g.target
       : g.kind === 'debtfree' ? totalDebt(life) < 1
+      : g.kind === 'home' ? life.homes.some(h => h.value >= g.target)
       : g.kind === 'salary' ? (life.career.job?.pay ?? 0) >= g.target
       : g.kind === 'retire' ? life.career.retired : false
     if (done && life.age > g.setAge) meet(life, g)
@@ -90,6 +93,11 @@ export function goalOutlook(life: Life, g: Goal): { progress: number; word: stri
     const price = (g.carId ? carModel(g.carId).price : g.target) * (1 + LOANS.autoRules.salesTax)
     const projected = life.money.cash + (s?.left ?? 0) * years
     return { progress: clamp(life.money.cash / price, 0, 1), word: word(projected / price), detail: `${money(price)} with tax. You have ${money(life.money.cash)}` }
+  }
+  if (g.kind === 'home') {
+    const need = g.target * (0.2 + HOMES.costs.closing)
+    const projected = life.money.cash + life.money.brokerage + (s?.left ?? 0) * years
+    return { progress: clamp((life.money.cash + life.money.brokerage) / need, 0, 0.99), word: word(projected / need), detail: `20% down and closing is about ${money(need)}. You have ${money(life.money.cash)}` }
   }
   if (g.kind === 'salary') {
     const pay = life.career.job?.pay ?? 0

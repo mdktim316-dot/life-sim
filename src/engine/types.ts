@@ -14,7 +14,7 @@ export type Mix = 'growth' | 'balanced' | 'cautious'
 export type Phase = 'boom' | 'normal' | 'recession'
 export type EduLevel = 'none' | 'ged' | 'hs' | 'some' | 'associate' | 'bachelor' | 'master' | 'professional'
 export type Effort = 'low' | 'mid' | 'high'
-export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'car' | 'choice' | 'people' | 'death'
+export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'car' | 'home' | 'choice' | 'people' | 'death'
 
 export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string }
 
@@ -66,14 +66,14 @@ export interface Career {
   peakPay: number; masterTries: number; passedOver: number; earnings: number[] // yearly wages for Social Security
 }
 
-export type LoanKind = 'federal' | 'grad' | 'private' | 'auto' | 'personal' | 'medical' | 'practice'
+export type LoanKind = 'federal' | 'grad' | 'private' | 'auto' | 'home' | 'personal' | 'medical' | 'practice'
 export interface Loan {
   id: string; kind: LoanKind; name: string; original: number; balance: number; rate: number
   months: number; monthsLeft: number; payment: number; interestPaid: number
   status: 'school' | 'repay'; missed: number; carId?: string; years?: number; bestCase?: number
 }
 export interface Goal { id: string; kind: GoalKind; target: number; byAge: number; status: 'open' | 'met' | 'missed'; metAge?: number; streak?: number; carId?: string; setAge: number }
-export type GoalKind = 'networth' | 'maxroth' | 'cash' | 'debtfree' | 'carcash' | 'retire' | 'salary'
+export type GoalKind = 'networth' | 'maxroth' | 'cash' | 'debtfree' | 'carcash' | 'home' | 'retire' | 'salary'
 
 export interface YearSheet {
   age: number; salary: number; bonus: number; other: number; k401: number; match: number; matchMissed: number
@@ -94,11 +94,20 @@ export interface Car {
   accidents: number; work: Record<string, number> // upgrade id -> age it was done
   extra: number // what upgrades still add to the price
 }
+export type HomeUse = 'live' | 'rent' | 'empty'
+export interface Home {
+  id: string; typeId: string; name: string; city: string; color: string; beds: number; baths: number; size: number; age: number; garage: number; condition: number
+  core: number // what it would bring in average shape, moved by the market every year
+  extra: number // what renovations still add
+  value: number; issue: string | null; issueCost: number; boughtAge: number; paid: number; put: number; lived: number; loanId: string | null
+  care: 'full' | 'basic' | 'skip'; use: HomeUse; work: Record<string, number>; history: { age: number; text: string }[]
+}
+export interface HomeRecord { name: string; typeId: string; city: string; from: number; to: number; paid: number; sold: number; why: string; lived: number }
 /** What you did on the dealer lots this year. The cars themselves are worked out from the seed. */
 export interface LotState { turn: number; inspected: string[]; haggled: Record<string, number>; gone: string[] }
 export interface CarRecord { modelId: string; color: string; from: number; to: number; paid: number; sold: number; why: string }
 export interface Person { id: string; role: 'mother' | 'father' | 'friend' | 'sibling'; name: string; pronoun: Pronoun; age: number; rel: number; alive: boolean; note?: string }
-export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number }
+export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number; homes: number; homeGrowth: number }
 
 export interface Memory {
   flags: Record<string, number>; seen: Record<string, number>
@@ -110,7 +119,7 @@ export interface Pending {
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
-  age: number; netWorth: number; cash: number; invested: number; debt: number; cars: number; income: number
+  age: number; netWorth: number; cash: number; invested: number; debt: number; cars: number; homes?: number; income: number
   happiness: number; health: number; stress: number; rel: number; phase: Phase
 }
 export interface Tally {
@@ -120,14 +129,14 @@ export interface Tally {
 export interface ScorePart { key: string; label: string; points: number; max: number; why: string }
 export interface Summary {
   age: number; cause: string; obituary: string[]; score: number; parts: ScorePart[]; peakNet: number; peakAge: number; finalNet: number
-  estate: number; wins: string[]; regrets: string[]; careerPath: JobRecord[]; carsOwned: CarRecord[]; topTitle: string
+  estate: number; wins: string[]; regrets: string[]; careerPath: JobRecord[]; carsOwned: CarRecord[]; homesOwned?: HomeRecord[]; topTitle: string
 }
 export interface Life {
   saveVersion: number; id: string; seed: number; difficulty: string; setup: Setup
   turn: number; startAge: number; age: number; city: string; wealth: Wealth
   first: string; last: string; pronoun: Pronoun; stats: Stats; credit: number
   housing: Housing; lifestyle: Lifestyle; freeTime: FreeTime
-  edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; lot: LotState
+  edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; homes: Home[]; pastHomes: HomeRecord[]; lot: LotState
   people: Person[]; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
   tally: Tally; dead: Summary | null; count: number; history: Action[]
 }
@@ -179,6 +188,14 @@ export type Action =
   | { t: 'inspect'; listing: string }
   | { t: 'haggle'; listing: string; ask: string }
   | { t: 'buyCar'; listing: string; pay: 'cash' | 'loan'; down: number; months: number; tradeIn: string | null }
+  | { t: 'buyHome'; listing: string; pay: 'cash' | 'loan'; down: number; years: number; use: HomeUse }
+  | { t: 'homeUse'; homeId: string; value: HomeUse }
+  | { t: 'homeCare'; homeId: string; value: Home['care'] }
+  | { t: 'renovate'; homeId: string; work: string }
+  | { t: 'fixHome'; homeId: string }
+  | { t: 'refiHome'; homeId: string; years: number; cashOut: number }
+  | { t: 'sellHome'; homeId: string }
+  | { t: 'giveHome'; homeId: string; personId: string }
   | { t: 'upgradeCar'; carId: string; upgrade: string }
   | { t: 'giveCar'; carId: string; personId: string }
   | { t: 'sellCar'; carId: string }
@@ -195,14 +212,14 @@ export interface Cond {
   level?: Range; jobYears?: Range; employed?: boolean; retired?: boolean; inSchool?: boolean; program?: string[]; resident?: boolean; attending?: boolean
   housing?: string[]; lifestyle?: string[]; freeTime?: string[]; flag?: string[]; notFlag?: string[]; economy?: string[]
   netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
-  hasParent?: boolean; hasSibling?: boolean; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]
+  hasParent?: boolean; hasSibling?: boolean; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; homeCondition?: Range
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
 export interface Fx {
   stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'sibling' | 'all', number>>
   flag?: string[]; unflag?: string[]; impact?: number; perf?: number; network?: number; credit?: number; payPct?: number; losejob?: string; promote?: boolean
-  carCondition?: number; carNote?: string; brokeragePct?: number; endFriend?: boolean; win?: string; regret?: string; accident?: boolean
+  carCondition?: number; carNote?: string; homeCondition?: number; homeValuePct?: number; brokeragePct?: number; endFriend?: boolean; win?: string; regret?: string; accident?: boolean
   toBrokerage?: Amount; newFriend?: boolean; offer?: boolean; bankruptcy?: boolean; mix?: Mix; gpa?: number; trouble?: number
 }
 export interface Outcome { p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }

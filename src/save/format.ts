@@ -30,6 +30,9 @@ export const migrations: Record<number, (life: any) => any> = {
     life.tally.trouble = 0
     for (const car of life.garage) Object.assign(car, { accidents: 0, work: {}, extra: 0 })
     life.lot = { turn: life.turn, inspected: [], haggled: {}, gone: [] }
+    life.homes = []
+    life.pastHomes = []
+    Object.assign(life.world, { homes: 1, homeGrowth: 0 })
     life.history = []
     for (const card of life.pending) if (card.kind === 'graduate') {
       card.options = card.options.filter((o: any) => /^(job\d+|none)$/.test(o.id))

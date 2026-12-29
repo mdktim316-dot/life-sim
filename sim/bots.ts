@@ -6,6 +6,7 @@ import { clamp, invested, netWorth } from '../src/engine/util'
 import { specialtyStanding } from '../src/engine/careers/medicine'
 import { canSitCpa, choicePassed } from '../src/engine/careers/accounting'
 import { dealWord, listings } from '../src/engine/systems/dealers'
+import { homeDeal, homeListings, homeQuote } from '../src/engine/systems/homes'
 import { matchTerms } from '../src/engine/systems/money'
 import { canStudyMcat, clubsOpen, colleges, currentPlace, gradSchools, schoolStanding, tutorDeal } from '../src/engine/systems/school'
 import { openingStanding } from '../src/engine/systems/career'
@@ -130,10 +131,10 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       act({ t: 'save', key: 'k401', value: life.age > 45 ? 0.05 : 0.02 })
       act({ t: 'save', key: 'roth', value: 0 })
       act({ t: 'save', key: 'brokerage', value: 0 })
-      if (life.age > 25 && pay > 50000) act({ t: 'housing', value: 'alone' })
+      if (life.age > 25 && pay > 50000 && life.housing !== 'own') act({ t: 'housing', value: 'alone' })
     }
     if (life.housing === 'parents' && life.age > 23 && job()) act({ t: 'housing', value: 'roommates' })
-    if (saver && life.age > 28) act({ t: 'housing', value: 'alone' })
+    if (saver && life.age > 28 && life.housing !== 'own') act({ t: 'housing', value: 'alone' })
     act({ t: 'freeTime', value: life.stats.stress > 66 ? 'rest' : life.age % 3 === 0 ? 'fitness' : 'people' })
     act({ t: 'effort', value: life.stats.stress > 84 ? 'mid' : life.age < 50 ? 'high' : 'mid' })
     if (promotionStanding(life)?.standing.status === 'ready') { act({ t: 'askPromotion' }); answer() }
@@ -191,6 +192,21 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       for (const l of all) if (l.price < pay * 3 && buy(l.id, 'loan', Math.max(0, m.cash * 0.4), 72, car?.id ?? null)) break
     }
 
+    // Homes: savers put 20% down on something they can carry, spenders buy as much as the bank allows
+    if (life.age >= 27 && life.age < 62 && job() && !life.homes.length && life.housing !== 'barracks' && m.cash > 9000) {
+      const agents = saver ? (['starter', 'city', 'family'] as const) : (['luxury', 'family', 'city', 'starter'] as const)
+      const all = agents.flatMap(a => homeListings(life, a)).filter(l => l.typeId !== 'mobile' && l.typeId !== 'studio').sort((a, b) => (saver ? homeDeal(b).off / b.price - homeDeal(a).off / a.price : b.price - a.price))
+      for (const l of all) {
+        const down = saver ? l.price * 0.2 : Math.max(l.price * 0.035, m.cash * 0.6)
+        const q = homeQuote(life, l, 'loan', down, 30, 'live')
+        if (!q.approved || (saver && (q.total * 12 > pay * 0.28 || m.cash - q.upfront < 8000))) continue
+        if (saver) act({ t: 'inspect', listing: l.id })
+        if (act({ t: 'buyHome', listing: l.id, pay: 'loan', down, years: 30, use: 'live' }) === null) break
+      }
+    }
+    for (const h of life.homes) if (h.issue && m.cash > h.issueCost + 3000) act({ t: 'fixHome', homeId: h.id })
+    if (life.homes[0] && saver && m.cash > 90000 && life.age % 4 === 0) act({ t: 'renovate', homeId: life.homes[0].id, work: 'kitchen_small' })
+
     // Goals and leaving work
     if (life.age === 25) act({ t: 'addGoal', kind: 'networth', target: saver ? 1000000 : 250000, byAge: 60 })
     if (life.age === 30) act({ t: 'addGoal', kind: 'debtfree', target: 0, byAge: 45 })
@@ -214,6 +230,12 @@ export function check(life: Life) {
   for (const k of ['cash', 'brokerage', 'k401', 'roth', 'card'] as const) if (!Number.isFinite(life.money[k]) || life.money[k] < -0.01) bad(`${k} is ${life.money[k]}`)
   for (const l of life.money.loans) if (!Number.isFinite(l.balance) || l.balance < 0) bad(`${l.name} is ${l.balance}`)
   for (const c of life.garage) if (!(c.value >= 0)) bad(`${c.modelId} is worth ${c.value}`)
+  for (const h of life.homes) {
+    if (!(h.value > 0)) bad(`${h.name} is worth ${h.value}`)
+    if (h.loanId && !life.money.loans.some(l => l.id === h.loanId)) bad(`${h.name} points at a loan that is gone`)
+  }
+  for (const l of life.money.loans) if (l.kind === 'home' && !life.homes.some(h => h.loanId === l.id)) bad(`${l.name} has no home`)
+  if ((life.housing === 'own') !== (life.homes.filter(h => h.use === 'live').length === 1)) bad(`housing is ${life.housing} with ${life.homes.filter(h => h.use === 'live').length} homes lived in`)
   if (!Number.isFinite(netWorth(life))) bad('net worth is not a number')
   if (life.career.job && !(life.career.job.pay > 0)) bad(`pay is ${life.career.job.pay}`)
   const last = life.log[life.log.length - 1]

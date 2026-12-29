@@ -10,6 +10,7 @@ import { missingLine } from '../req'
 import { bestLevel, entryStanding, heldLevel, promotionStanding, raiseStanding } from '../standing'
 import { costQuote, gradSchools, offersOpen, schoolStanding, colleges } from './school'
 import { startRepayment } from './loans'
+import { landOn, leaveTown, moveOut } from './homes'
 import { apprenticeYear, masterCard } from '../careers/trade'
 import { partnerCard } from '../careers/accounting'
 import { attendingCard } from '../careers/medicine'
@@ -115,7 +116,7 @@ export function endJob(life: Life, why: string) {
   life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : job.level)
   life.career.job = null
   if (job.careerId.startsWith('military')) {
-    if (life.housing === 'barracks') life.housing = 'roommates'
+    if (life.housing === 'barracks') landOn(life, 'roommates')
     if (job.years >= 3 && !('gi_bill' in life.memory.flags)) {
       life.memory.flags.gi_bill = life.turn
       life.memory.flags.gi_years = 4
@@ -138,7 +139,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
   const moved = o.city !== life.city
   if (moved) {
     life.city = o.city
-    if (life.housing === 'parents') life.housing = 'roommates'
+    leaveTown(life)
   }
   const who = rng.pick(['she', 'he', 'they'] as const)
   const boss = `${rng.pick(PEOPLE.first[who])} ${rng.pick(PEOPLE.last)}`
@@ -147,7 +148,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
     startAge: life.age, boss, stressShift: o.stressShift, specialty: o.specialty ?? null,
   }
   life.career.job = job
-  if (o.careerId === 'military' && life.housing !== 'own') life.housing = 'barracks'
+  if (o.careerId === 'military') moveOut(life, 'barracks')
   delete life.memory.flags.ready_promo
   life.career.retired = false
   life.career.unemployedYears = 0

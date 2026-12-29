@@ -8,6 +8,7 @@ import { addStudentLoan, startRepayment } from './loans'
 import { boardsAndRank, matchDay } from '../careers/medicine'
 import { graduationCard, refreshOpenings } from './career'
 import { charge } from './wallet'
+import { landOn } from './homes'
 
 export const family = (life: Pick<Life, 'wealth'>) => FAMILY.levels[life.wealth]
 export const inSchoolNow = (life: Life) => !!life.edu.current || !!life.edu.k12
@@ -190,7 +191,7 @@ export function costQuote(life: Life, programId: string, name?: string): CostQuo
   }
   const type = schoolType(programId)
   const budget = type.budget * shift
-  const homeSaves = life.housing === 'parents' && (programId === 'community' || programId === 'in_state') ? (type.budget - type.tuition) * 0.5 : 0
+  const homeSaves = (life.housing === 'parents' || life.housing === 'own') && (programId === 'community' || programId === 'in_state') ? (type.budget - type.tuition) * 0.5 : 0
   const strength = clamp((highSchoolGpa(life) - 3.2) / 0.8, 0, 1) * 0.6 + clamp(((life.edu.sat ?? 900) - 1150) / 400, 0, 1) * 0.4
   const merit = programId === 'ivy' ? 0 : strength * SCHOOLS.aid.meritMax * budget
   const grants = Math.min((type.budget - type.net) * f.grants * shift + merit, budget * 0.97)
@@ -410,7 +411,7 @@ export function finishSchool(life: Life) {
   life.edu.club = null
   life.edu.tutor = false
   life.edu.hours = 'none'
-  if (life.housing === 'campus') life.housing = parentsOf(life).length && life.age < 24 ? 'parents' : 'roommates'
+  if (life.housing === 'campus') landOn(life, parentsOf(life).length && life.age < 24 ? 'parents' : 'roommates')
   if (!seats(life).some(o => gradProgram(o.programId))) startRepayment(life)
 }
 export const ordinal = (n: number) => ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'][n - 1] ?? `Year ${n}`
