@@ -49,6 +49,21 @@ Cars:
 - Your home sets how many cars you can keep. If you move somewhere smaller, the extra cars go into storage for $2,400 a year each.
 - The first car at 16 depends on family wealth, grades, behavior and how close you are to your parents. Rich kids with a strong record can get a brand new one.
 
+Homes:
+
+- Five agents: RE/MIN (mobile homes, studios, first houses), Redfinn (condos, lofts, townhouses), Coldwell Bunker (family houses), Compassed (lake houses, penthouses, mansions) and Southerby's International (estates). Each has 8 to 10 listings, new every year, only for the city you live in.
+- Prices start from the typical home value in the city. Cheap homes follow the city closely. Very expensive homes cost closer to the same everywhere.
+- Mortgages are 15 or 30 years at about 7.2%, moved by your credit score, the year and the economy. The least down is 3.5%, 10% with weak credit, 20% on a home you won't live in, and more past the jumbo line. Lenders stop when all your debts reach 43% of income.
+- Income tax ignores the mortgage deduction, since the game uses the standard deduction.
+- An inspection can find a bad roof, a cracked foundation and similar. If you skip it, the problem is still there after you move in and gets worse each year.
+- With upkeep set to "Keep it up", whatever breaks is fixed and paid for that year. On the other settings it waits for you.
+- Missing a year of payments brings a warning. Missing two in a row means foreclosure. A paid-off house can also be lost after three years of unpaid taxes and bills.
+- Bankruptcy lets you keep the home you live in if you keep paying. Other homes are sold.
+- Each home gives you its garage plus the driveway. A home you rent out gives none. Up to 12 homes at once.
+- Moving to another city does not sell your house. It stays yours and you can rent it out or sell it from anywhere.
+- Home prices follow the economy at a distance: up in a boom, down in a recession, and slowly back to normal.
+- New goal: own a home worth a set amount.
+
 ## From the owner, Phase 1
 
 1. **Doctors.** Five specialties only, all in Phase 1, as a ladder from lowest to highest pay. Each asks for more than the one before.

@@ -24,6 +24,8 @@ export const icons = {
   spark: <Icon><path d="M12 3.500v5M12 15.500v5M3.500 12h5M15.500 12h5M6.500 6.500l2.500 2.500M15 15l2.500 2.500M17.500 6.500 15 9M9 15l-2.500 2.500" /></Icon>,
   gem: <Icon><path d="M7 4.500h10l4 5.500-9 10-9-10ZM3 10h18M9.500 10 12 19.500 14.500 10 12 4.500Z" /></Icon>,
   flag: <Icon><path d="M5 21V4M5 5h14v9H5M9.700 5v9M14.300 5v9M5 9.500h14" /></Icon>,
+  key: <Icon><circle cx="8" cy="8" r="4" /><path d="M10.900 10.900 20 20M16.500 16.500l2.500-2.500M13.500 13.500l2-2" /></Icon>,
+  tower: <Icon><path d="M5 20.500V8.500l6-3v15M11 20.500V3.500l8 4v13M3.500 20.500h17M14.500 10h1M14.500 13.500h1M14.500 17h1M7.500 12h.5M7.500 15.500h.5" /></Icon>,
   crown: <Icon><path d="M4 17.500 3 8l5 3.500L12 5l4 6.500L21 8l-1 9.500ZM4.500 20.500h15" /></Icon>,
   check: <Icon><path d="M5 12.500 10 17.500 19.500 7" strokeWidth="2.400" /></Icon>,
   miss: <Icon><path d="M7 7l10 10M17 7 7 17" strokeWidth="2.200" /></Icon>,

@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import type { Goal, Life, Lifestyle, Loan, YearSheet } from '../../engine'
-import { FAMILY, LOANS, TAXES } from '../../engine/data'
+import { FAMILY, HOMES, LOANS, TAXES } from '../../engine/data'
 import { refinanceRate } from '../../engine/actions'
 import { GOAL_KINDS, goalName, goalOutlook } from '../../engine/systems/goals'
 import { healthCost, housingCost, livingCost, matchTerms, otherBills, studentBill } from '../../engine/systems/money'
 import { federalTax, k401Limit, payrollTax, rothLimit, stateOf, stateTax } from '../../engine/systems/taxes'
 import { isStudent } from '../../engine/systems/loans'
+import { rentIncome } from '../../engine/systems/homes'
 import { cardLimit } from '../../engine/systems/wallet'
 import { careerById } from '../../engine/data'
-import { carsValue, netWorth, sum, totalDebt } from '../../engine/util'
+import { carsValue, homesValue, netWorth, sum, totalDebt } from '../../engine/util'
 import { AmountSheet, Bar, Page, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
 import { NetWorthChart } from '../NetWorthChart'
 import { money, pct, plural, short } from '../format'
-import { act } from '../store'
+import { act, open } from '../store'
 
 type Move = 'invest' | 'sell' | 'k401' | 'roth' | 'card' | { loan: Loan } | 'goal' | 'bankrupt' | null
 
@@ -27,7 +28,7 @@ export function MoneyScreen({ life }: { life: Life }) {
   const debt = totalDebt(life)
   const student = m.loans.some(isStudent)
   const plan = studentBill(life, pay)
-  const own = [['Cash', m.cash], ['401(k)', m.k401], ['Roth IRA', m.roth], ['Brokerage', m.brokerage], ['Firm capital', m.firmCapital], ['Cars', carsValue(life)]].filter(r => Number(r[1]) > 0) as [string, number][]
+  const own = [['Cash', m.cash], ['401(k)', m.k401], ['Roth IRA', m.roth], ['Brokerage', m.brokerage], ['Firm capital', m.firmCapital], ['Homes', homesValue(life)], ['Cars', carsValue(life)]].filter(r => Number(r[1]) > 0) as [string, number][]
   const owe = [...m.loans.map(l => [l.name, l.balance]), ['Credit card', m.card]].filter(r => Number(r[1]) > 0.5) as [string, number][]
   const top = Math.max(1, ...own.map(o => o[1]), ...owe.map(o => o[1]))
   const cost = (l: Lifestyle) => livingCost({ ...life, lifestyle: l }, pay) + housingCost({ ...life, lifestyle: l })
@@ -94,6 +95,7 @@ export function MoneyScreen({ life }: { life: Life }) {
               <small>{money(l.interestPaid)} in interest so far{l.missed ? `. ${plural(l.missed, 'missed year')}` : ''}</small>
               <div className="chips">
                 <button disabled={m.cash < 1} onClick={() => setMove({ loan: l })}>Pay extra</button>
+                {l.kind === 'home' && life.homes.some(h => h.loanId === l.id) && <button onClick={() => open('house', life.homes.find(h => h.loanId === l.id)!.id)}>See the home</button>}
                 {better !== null && better < l.rate - 0.0025 && <button onClick={() => act({ t: 'refinance', loanId: l.id })}>Refinance at {pct(better, 2)}</button>}
               </div>
             </div>
@@ -129,7 +131,7 @@ export function MoneyScreen({ life }: { life: Life }) {
       {move === 'k401' && <AmountSheet title="Take from your 401(k)" verb="Withdraw" max={m.k401} note={n => { const t = federalTax(pay + n) - federalTax(pay) + stateTax(pay + n, stateOf(life.city)) - stateTax(pay, stateOf(life.city)); const p = life.age < TAXES.retirement.penaltyFreeAge ? n * TAXES.retirement.earlyPenalty : 0; return `You keep about ${money(n - t - p)}. ${money(t)} goes to tax${p ? ` and ${money(p)} is penalty` : ''}.` }} onDone={amount => act({ t: 'withdraw401k', amount })} onClose={() => setMove(null)} />}
       {move === 'roth' && <AmountSheet title="Take from your Roth" verb="Withdraw" max={m.roth} note={n => (life.age >= TAXES.retirement.penaltyFreeAge || n <= m.rothBasis ? 'No tax and no penalty.' : `${money(n - m.rothBasis)} of that is growth, and you would owe tax and a penalty on it.`)} onDone={amount => act({ t: 'withdrawRoth', amount })} onClose={() => setMove(null)} />}
       {move === 'card' && <AmountSheet title="Pay your credit card" verb="Pay" max={Math.min(m.card, m.cash)} onDone={amount => act({ t: 'payCard', amount })} onClose={() => setMove(null)} />}
-      {move === 'bankrupt' && <Sure title="File for bankruptcy?" yes="File" text={`It clears ${money(unsecured)} of card, personal and medical debt. Student and car loans stay. Most of your cash and investments go to the people you owe, your credit is wrecked for about seven years, and some employers will ask.`} onYes={() => act({ t: 'bankruptcy' })} onClose={() => setMove(null)} />}
+      {move === 'bankrupt' && <Sure title="File for bankruptcy?" yes="File" text={`It clears ${money(unsecured)} of card, personal and medical debt. Student loans, car loans and the mortgage where you live stay. Most of your cash, investments and any other homes go to the people you owe, your credit is wrecked for about seven years, and some employers will ask.`} onYes={() => act({ t: 'bankruptcy' })} onClose={() => setMove(null)} />}
       {move === 'goal' && <GoalSheet life={life} onClose={() => setMove(null)} />}
       {move && typeof move === 'object' && <AmountSheet title={`Pay extra on your ${move.loan.name.toLowerCase()}`} verb="Pay" max={Math.min(m.cash, move.loan.balance)} note={n => `Saves about ${money(n * move.loan.rate)} in interest in the next year alone. Leaves ${money(m.cash - n)} in the bank.`} onDone={amount => act({ t: 'prepay', loanId: move.loan.id, amount })} onClose={() => setMove(null)} />}
     </Page>
@@ -151,17 +153,20 @@ function KidMoney({ life }: { life: Life }) {
 /** A forecast for the coming year from today's settings. */
 function PlanSection({ life }: { life: Life }) {
   const m = life.money
-  const pay = life.career.job?.pay ?? 0
-  if (!pay || life.edu.current) return null
+  const rents = rentIncome(life)
+  const wage = life.career.job?.pay ?? 0
+  const pay = wage + rents
+  if (!wage || life.edu.current) return null
   const self = !!careerById(life.career.job!.careerId).selfEmployed
-  const k = Math.min(pay * m.save.k401, k401Limit(life.age))
-  const tax = federalTax(pay - k) + payrollTax(pay, self) + stateTax(pay - k, stateOf(life.city))
+  const k = Math.min(wage * m.save.k401, k401Limit(life.age))
+  const taxed = wage + rents * HOMES.costs.rentTaxed - k
+  const tax = federalTax(taxed) + payrollTax(wage, self) + stateTax(taxed, stateOf(life.city))
   const living = livingCost(life, pay) + housingCost(life) + healthCost(life, pay)
   const debts = studentBill(life, pay).yearly + otherBills(life)
   const roth = Math.min(rothLimit(life.age, pay), pay) * m.save.roth
   const save = k + roth + pay * m.save.brokerage
   const left = pay - tax - living - debts - save
-  const parts: [string, number][] = [['Taxes', tax], ['Living', living], ['Debt payments', debts], ['Saving', save]]
+  const parts: [string, number][] = [['Taxes', tax], ['Living', living], [life.homes.some(h => h.loanId) ? 'Debts, mortgage' : 'Debt payments', debts], ['Saving', save]]
   return (
     <Section title="The year ahead" aside={`${money(pay)} coming in`}>
       {parts.map(([k, v]) => <div className="meter" key={k}><span>{k}</span><Bar value={v} max={pay} tone="plain" /><b>{money(v)}</b></div>)}
@@ -198,7 +203,7 @@ function GoalSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   const def = GOAL_KINDS.find(k => k.kind === kind)!
   const [amount, setAmount] = useState(250000)
   const [byAge, setByAge] = useState(Math.min(90, life.age + 10))
-  const steps = { networth: [50000, 100000, 250000, 500000, 1000000, 2000000, 5000000], cash: [5000, 10000, 25000, 50000, 100000], carcash: [10000, 25000, 50000, 80000, 125000, 250000, 1000000], salary: [60000, 80000, 100000, 150000, 250000, 500000] }[kind as 'networth'] ?? []
+  const steps = { networth: [50000, 100000, 250000, 500000, 1000000, 2000000, 5000000], cash: [5000, 10000, 25000, 50000, 100000], carcash: [10000, 25000, 50000, 80000, 125000, 250000, 1000000], home: [100000, 200000, 300000, 500000, 1000000, 3000000, 10000000], salary: [60000, 80000, 100000, 150000, 250000, 500000] }[kind as 'networth'] ?? []
   const g: Goal = { id: 'x', kind, target: def.money ? (steps.includes(amount) ? amount : steps[2]) : 0, byAge, status: 'open', setAge: life.age, streak: 0 }
   return (
     <Sheet title="Set a goal" onClose={onClose} foot={<button className="go" onClick={() => { if (act({ t: 'addGoal', kind, target: g.target, byAge })) onClose() }}>Set this goal</button>}>

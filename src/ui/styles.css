@@ -252,8 +252,8 @@ th, td { padding: 5px 0 5px 8px; text-align: right; } th:first-child, td:first-c
 .lot { display: grid; }
 .lot button { display: grid; grid-template-columns: 112px 1fr auto; gap: 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .lot button:last-child { border-bottom: 0; }
-.lot b { display: block; font-weight: 600; line-height: 1.25; } .lot strong { font-weight: 600; font-variant-numeric: tabular-nums; }
-.toast { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 9; padding: 12px 16px; border-radius: 10px; background: var(--ink); color: #14211c; font-weight: 500; font-size: 15.5px; animation: rise .2s; }
+.lot b { display: block; font-weight: 600; line-height: 1.25; } .lot small { display: block; line-height: 1.35; } .lot strong { font-weight: 600; font-variant-numeric: tabular-nums; }
+.toast { pointer-events: none; position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 9; padding: 12px 16px; border-radius: 10px; background: var(--ink); color: #14211c; font-weight: 500; font-size: 15.5px; animation: rise .2s; }
 
 /* Dealer lots */
 .dealers .range { display: block; margin-top: 3px; color: var(--ink); font-weight: 500; }
@@ -272,6 +272,16 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .hero q { padding-top: 6px; font-size: 16px; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .gapup { margin-top: 10px; }
+
+/* Homes */
+.homeart { display: block; width: 100%; height: auto; }
+.showcase .homeart { max-width: 330px; justify-self: center; margin: 6px 0 8px; }
+.stock.homes button { grid-template-columns: 118px 1fr; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0; border-block: 1px solid var(--line); }
+.facts > div { padding: 10px 4px; text-align: center; } .facts > div + div { border-left: 1px solid var(--line); }
+.facts b { display: block; font: 700 23px/1.1 var(--sign); } .facts small { display: block; font-size: 13px; line-height: 1.2; }
+
+@media (max-width: 360px) { .lot button { grid-template-columns: 84px 1fr auto; gap: 10px; } .stock button, .stock.homes button { grid-template-columns: 98px 1fr; gap: 12px; } }
 
 /* Title */
 .title main { display: flex; flex-direction: column; padding: 0 20px calc(env(safe-area-inset-bottom) + 20px); }

@@ -5,7 +5,7 @@ import { clearCurrent, loadCurrent, loadPast, saveCurrent, savePast } from '../s
 import { toPast, unpack, type PastLife } from '../save/format'
 
 export type Tab = 'life' | 'assets' | 'people' | 'you'
-export type PageId = 'actions' | 'school' | 'colleges' | 'work' | 'jobs' | 'careers' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agent' | 'sell' | 'money' | 'home' | 'mind' | 'give' | 'car' | 'house'
+export type PageId = 'actions' | 'school' | 'colleges' | 'work' | 'jobs' | 'careers' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'money' | 'home' | 'mind' | 'give' | 'car' | 'house'
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past'
 interface State { route: Route; tab: Tab; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean }

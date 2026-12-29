@@ -10,17 +10,22 @@ import { promotionStanding } from '../../engine/standing'
 import { act, open, showTab, useGame, type PageId } from '../store'
 
 /** Things worth a tap before the year goes by. Two at most, most urgent first. */
-function nudges(life: Life): { text: string; page: PageId }[] {
-  const out: { text: string; page: PageId }[] = []
+function nudges(life: Life): { text: string; page: PageId; arg?: string }[] {
+  const out: { text: string; page: PageId; arg?: string }[] = []
   const { career, edu, money: m } = life
   const fresh = (k: string) => !(k in life.memory.flags)
   if (!career.job && !edu.current && !edu.k12 && !career.retired && life.age >= 18) out.push({ text: career.openings.length ? `You have no job. See ${career.openings.length} openings` : 'You have no job', page: career.openings.length ? 'jobs' : 'work' })
+  const late = m.loans.find(l => l.kind === 'home' && l.missed > 0)
+  const lateHome = late && life.homes.find(h => h.loanId === late.id)
+  if (lateHome) out.push({ text: `You could lose the ${lateHome.name.replace(/^The /, '')}. Look at your options`, page: 'house', arg: lateHome.id })
   if (promotionStanding(life)?.standing.status === 'ready') out.push({ text: 'You can ask for a promotion', page: 'work' })
   if (life.age === 17 && edu.k12 && !edu.offers.length) out.push({ text: 'College applications are open', page: 'colleges' })
   if (life.age === 16 && edu.k12 && edu.sat === null) out.push({ text: 'You can take the SAT', page: 'school' })
   if (life.age === 11 && edu.k12 && edu.study === 'coast' && fresh('study_seen')) out.push({ text: 'Decide how hard you work in school', page: 'school' })
   if (edu.premed && edu.mcat === null && canStudyMcat(life) && !edu.studyMcat) out.push({ text: 'You can study for the MCAT this year', page: 'school' })
   if (canSitCpa(life) && !cpaDone(life) && !examsComplete(life) && career.job && ['public_tax', 'public_audit', 'industry_accounting'].includes(career.job.careerId) && (career.cpa.study === 'none' || !career.cpa.sections.length)) out.push({ text: 'Plan your CPA exams', page: 'work' })
+  const broken = life.homes.find(h => h.issue && m.cash >= h.issueCost)
+  if (broken) out.push({ text: `The ${broken.name.replace(/^The /, '')} needs a repair`, page: 'house', arg: broken.id })
   const match = matchTerms(life)
   if (career.job && match.rate > 0 && m.save.k401 < match.upTo - 0.001) out.push({ text: 'You are leaving part of your 401(k) match behind', page: 'money' })
   if (m.card > 2500 && m.cash > m.card) out.push({ text: 'You could pay off your credit card', page: 'money' })
@@ -70,7 +75,7 @@ export function LifeScreen({ life }: { life: Life }) {
         ))}
       </main>
       <div className="dock">
-        {nudges(life).map(n => <button key={n.text} className="nudge" onClick={() => open(n.page)}><span>{n.text}</span>{icons.next}</button>)}
+        {nudges(life).map(n => <button key={n.text} className="nudge" onClick={() => open(n.page, n.arg)}><span>{n.text}</span>{icons.next}</button>)}
         <div className="stats">
           {STATS.map(s => <button key={s.key} onClick={() => showTab('you')} aria-label={`${s.label} ${Math.round(life.stats[s.key])} of 100`}>{icons[s.icon]}<span><small>{s.label}</small><Bar value={life.stats[s.key]} tone={life.stats[s.key] < 30 ? 'low' : ''} /></span></button>)}
         </div>
