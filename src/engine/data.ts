@@ -7,6 +7,7 @@ import schools from '../data/schools.json'
 import majorsFile from '../data/majors.json'
 import jobs from '../data/jobs.json'
 import carsFile from '../data/cars.json'
+import paintsFile from '../data/paints.json'
 import dealersFile from '../data/dealers.json'
 import homesFile from '../data/homes.json'
 import people from '../data/people.json'
@@ -25,7 +26,7 @@ import childhoodEvents from '../data/events/childhood.json'
 import collegesFile from '../data/colleges.json'
 import teenEvents from '../data/events/teen.json'
 import homeEvents from '../data/events/home.json'
-import { catalogModel, isCatalog, type CarKind } from './catalog'
+import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import type { Cond, Effort, Fx, GameEvent, Life, StatKey, Wealth } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
@@ -115,6 +116,15 @@ export const PARTNERSHIP = jobs.partnership
 export const MALPRACTICE = jobs.malpractice
 export const CARS = carsFile.models as CarModel[]
 export const COLORS = carsFile.colors
+export interface Paint { id: string; name: string; hex: string }
+const PAINTS = new Map<string, Paint>([...COLORS, ...Object.values(paintsFile.makes).flat(), ...Object.values(paintsFile.models).flat()].map(p => [p.id, p]))
+export const paintHex = (id: string) => PAINTS.get(id)?.hex ?? (id.startsWith('#') ? id : '#aab4bd')
+export const colorName = (id: string) => PAINTS.get(id)?.name ?? id
+/** What the factory offered: the model's own list if it had one, otherwise the maker's. */
+export function paintsFor(modelId: string): Paint[] {
+  const row = catalogRow(modelId)
+  return (row && ((paintsFile.models as Record<string, Paint[]>)[row.id] ?? (paintsFile.makes as Record<string, Paint[]>)[row.make])) || COLORS
+}
 export interface Stock { n: number; price: [number, number]; kinds: CarKind[]; isNew?: boolean; lux?: boolean; maxAge?: number; miles?: [number, number] }
 export interface Dealer {
   id: DealerId; icon: string; tagline: string; detail: string; stock: Stock[]; limit: [number, number]; asks: { middle: number; spread: number; steal: number; ripoff: number }

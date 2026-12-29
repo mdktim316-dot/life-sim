@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { Car, Life } from '../../engine'
-import { UPGRADES, carModel, carName } from '../../engine/data'
+import { UPGRADES, carModel, carName, colorName } from '../../engine/data'
 import { fuelCost, garageSpots, inStorage, insuranceCost, salePrice, upgradeBlock, upgradeCost, upkeepCost } from '../../engine/systems/cars'
-import { colorName } from '../../engine/systems/dealers'
 import { CarArt } from '../CarArt'
 import { Bar, Page, Pick, Row, Section, Sheet, Sure } from '../parts'
 import { money, pct, plural } from '../format'
@@ -27,13 +26,14 @@ function Owned({ life, car }: { life: Life; car: Car }) {
   return (
     <>
       <div className="hero small showcase">
-        <CarArt body={m.body} color={car.color} title={`${name}, ${colorName(car.color)}`} />
+        <CarArt id={car.modelId} color={car.color} condition={car.condition} accidents={car.accidents} seed={car.id} work={car.work} title={`${name}, ${colorName(car.color)}`} />
         <strong>{name}</strong>
         <span className="muted">{car.age <= 0 ? 'New' : `${plural(car.age, 'year')} old`}{life.age > car.boughtAge ? `, ${plural(life.age - car.boughtAge, 'year')} with you` : ''}. {m.feel}</span>
       </div>
       <Section title="This car">
         <Row label="Worth" note={car.paid ? `You paid ${money(car.paid)}${car.spent ? ` and have put ${money(car.spent)} into it` : ''}` : 'It was a gift'} value={money(car.value)} tone={car.paid && car.value > car.paid * 1.05 ? 'good' : undefined} />
         {loan && <Row label="Owed on it" note={under > 0 ? `${money(under)} more than it is worth` : `${pct(loan.rate, 2)}, ${plural(loan.monthsLeft, 'payment')} left`} value={money(loan.balance)} tone={under > 0 ? 'bad' : undefined} />}
+        <Row label="Paint" value={colorName(car.color)} />
         <div className="meter wide"><span>Condition</span><Bar value={car.condition} tone={car.condition < 35 ? 'low' : 'own'} /><b>{shape(car.condition)}</b></div>
         <Row label="Miles" value={Math.round(car.miles).toLocaleString('en-US')} />
         {car.accidents > 0 && <Row label="Accidents on record" value={car.accidents} tone="bad" />}

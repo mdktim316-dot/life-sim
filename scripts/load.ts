@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -44,6 +44,28 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (!Object.keys(r.used).length && !r.trims.some((t: any) => t.msrp)) errors.push(`catalog.json ${r.id}: no price at all`)
     for (const y of Object.keys(r.used)) if (Number(y) < r.years[0] || Number(y) > r.years[1]) errors.push(`catalog.json ${r.id}: priced in ${y}, when it was not made`)
   }
+  // Every car has its own drawing and a list of factory paints
+  shape('paints.json', paintsFile, files['paints.json'])
+  shape('carart.json', carArtFile, files['carart.json'])
+  const drawn = files['carart.json']
+  const rowIds = new Set(rows.map(r => r.id))
+  for (const r of rows) {
+    if (!drawn.models[r.id]) errors.push(`carart.json: ${r.id} has no drawing`)
+    else {
+      const [first] = drawn.models[r.id]
+      const last = drawn.models[r.id].at(-1)
+      if (!first.b) errors.push(`carart.json ${r.id}: the first shape needs a base`)
+      if (last.to && last.to < r.years[1]) errors.push(`carart.json ${r.id}: nothing drawn after ${last.to}`)
+    }
+    if (!files['paints.json'].makes[r.make]) errors.push(`paints.json: no paints for ${r.make}`)
+  }
+  for (const [id, list] of Object.entries(drawn.models) as [string, any[]][]) {
+    if (!rowIds.has(id)) errors.push(`carart.json: ${id} is not in the catalog`)
+    for (const g of list) if (g.b && !drawn.bases[g.b]) errors.push(`carart.json ${id}: unknown base ${g.b}`)
+  }
+  const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'base'
+  for (const key of Object.keys(drawn.trims)) if (!rows.find(r => r.id === key.split('/')[0])?.trims.some((t: any) => slug(t.name) === key.split('/')[1])) errors.push(`carart.json: ${key} is not a trim`)
+  for (const id of Object.keys(files['paints.json'].models)) if (!rowIds.has(id)) errors.push(`paints.json: ${id} is not in the catalog`)
   for (const d of files['dealers.json'].dealers) {
     const n = d.stock.reduce((a: number, s: any) => a + s.n, 0)
     if (n < 9 || n > 15) errors.push(`dealers.json ${d.id}: stocks ${n} cars, needs 9 to 15`)

@@ -1,6 +1,6 @@
 // Dealer lots. Stock is worked out from the life's seed and the year, so it is never saved. Only what you did there is.
 import { CATALOG, NEWEST, accidentFactor, carId, catalogRow, conditionFactor, fairPrice, isLux, kindOf, milesFactor, normalMiles, slug, trimFits, trimPrice, type CatalogRow, type Trim } from '../catalog'
-import { COLORS, DEALERS, DEALING, carModel, dealerById, dealerName, type Dealer, type DealerId, type Stock } from '../data'
+import { DEALERS, DEALING, carModel, dealerById, dealerName, paintsFor, type Dealer, type DealerId, type Stock } from '../data'
 import type { Life, LotState } from '../types'
 import { hash, stream, type Rng } from '../rng'
 import { clamp, money, round, say } from '../util'
@@ -14,8 +14,12 @@ export interface Listing {
   real: { condition: number; accidents: number; issue: string | null; cost: number }
   price: number; asking: number; story: string; owners: number; inspected: boolean; haggled: boolean; fair: number
 }
-const QUIET = ['white', 'silver', 'gray', 'black', 'blue', 'navy', 'red', 'burgundy', 'beige', 'green']
-const LOUD = ['red', 'yellow', 'orange', 'lime', 'blue', 'black', 'white', 'purple', 'gray', 'green', 'sky', 'gold']
+/** Fast cars come in any color. Most people buy everything else in white, gray, silver or black. */
+const isPlain = (hex: string) => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) < 26 }
+export function factoryColors(modelId: string, loud: boolean): string[] {
+  const all = paintsFor(modelId)
+  return all.concat(loud ? [] : all.filter(p => isPlain(p.hex)), loud ? [] : all.filter(p => isPlain(p.hex))).map(p => p.id)
+}
 
 export const lot = (life: Life): LotState => (life.lot?.turn === life.turn ? life.lot : { turn: life.turn, inspected: [], haggled: {}, gone: [] })
 const openLot = (life: Life) => (life.lot = lot(life))
@@ -72,7 +76,7 @@ function make(dealer: Dealer, stock: Stock, option: Option, rng: Rng, id: string
   const age = NEWEST - year
   return {
     id, dealer: dealer.id, modelId: isNew ? `${carId(row, trim, NEWEST)}n` : carId(row, trim, year), name: carModel(isNew ? `${carId(row, trim, NEWEST)}n` : carId(row, trim, year)).name, make: row.make, year, trim: trim.name,
-    color: rng.pick(loud ? LOUD : QUIET.concat(['white', 'black', 'silver'])), miles, isNew, certified, condition: Math.round(said.condition), accidents: said.accidents,
+    color: rng.pick(factoryColors(carId(row, trim, year), loud)), miles, isNew, certified, condition: Math.round(said.condition), accidents: said.accidents,
     real: { condition: Math.round(condition), accidents, issue: issue?.id ?? null, cost }, price: asking, asking, story: '',
     owners: isNew ? 0 : clamp(1 + Math.floor(rng.next() * (1 + age / 5)), 1, 7), inspected: false, haggled: false, fair: Math.round(fair),
   }
@@ -183,5 +187,4 @@ export function haggle(life: Life, id: string, ask: string): string | null {
   return null
 }
 export const sellerName = (l: Pick<Listing, 'dealer'>) => (l.dealer === 'private' ? 'a private seller' : dealerName(l.dealer))
-export const colorName = (id: string) => COLORS.find(c => c.id === id)?.name ?? id
 export const markGone = (life: Life, id: string) => { openLot(life).gone.push(id) }

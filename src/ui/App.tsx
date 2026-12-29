@@ -8,6 +8,7 @@ import { money, short } from './format'
 import { icons } from './icons'
 import { PendingSheet } from './PendingSheet'
 import { Bar, Sheet, Sure } from './parts'
+import { ArtScreen } from './screens/ArtScreen'
 import { ActivitiesScreen } from './screens/ActivitiesScreen'
 import { AssetsScreen, GarageScreen, HomesScreen } from './screens/AssetsScreen'
 import { CareerScreen } from './screens/CareerScreen'
@@ -40,6 +41,7 @@ export function App() {
     <div className="app" onPointerDownCapture={g.toast ? hush : undefined}>
       {g.route === 'title' && <Title />}
       {g.route === 'setup' && <SetupScreen />}
+      {g.route === 'art' && <ArtScreen />}
       {g.route === 'play' && g.life && <Play />}
       {g.route === 'past' && g.viewing && (
         <div className="screen">
@@ -73,7 +75,7 @@ function Title() {
   return (
     <div className="screen title">
       <main>
-        <div className="poster"><Scene /><CarArt body="mid_engine" color="yellow" /></div>
+        <div className="poster"><Scene /><CarArt id="240z/base/1972" color="dats_orange_918" /></div>
         <h1>Odometer</h1>
         <p>Careers, money and cars, one year at a time.</p>
         <div className="menu">
@@ -81,7 +83,7 @@ function Title() {
           <button className={playing ? 'ghost' : 'go'} onClick={() => (playing ? setAsk(true) : go('setup'))}>New life<small>Start at birth. Everything else is up to you</small></button>
         </div>
         {past.length > 0 && <section className="past"><h2>Past lives</h2><div className="list">{[...past].sort((a, b) => b.score - a.score).map(p => <button key={p.id} onClick={() => viewPast(p)}><span>{p.name}, {p.age}<small>{p.title}, {short(p.netWorth)}</small></span><b>{p.score}</b></button>)}</div></section>}
-        <div className="chips center"><ImportButton /><button onClick={() => setAbout(true)}>About</button></div>
+        <div className="chips center"><ImportButton /><button onClick={() => go('art')}>Name that car</button><button onClick={() => setAbout(true)}>About</button></div>
       </main>
       {ask && <Sure title="Start over?" yes="Start a new life" text={`${life?.first} ${life?.last} is ${life?.age} and still going. Starting a new life replaces this one once you begin.`} onYes={() => go('setup')} onClose={() => setAsk(false)} />}
       {about && <Sheet title="About" onClose={() => setAbout(false)}>

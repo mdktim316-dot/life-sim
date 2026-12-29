@@ -87,6 +87,17 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - **Openings put what you trained for first,** so a new teacher always sees teaching jobs even with this many careers.
 - **The balance report** now plays 24 plans. The newer ones and the easygoing ones get fewer lives each, so it finishes in a few minutes.
 
+## Phase 2, step 7: cars that look like the real car
+
+- Every one of the 263 models has its own drawing, and most have one per generation (467 shapes). A 2005 Civic and a 2027 Civic do not share a shape.
+- One set of tools draws all of them from side: `src/ui/art/carshape.ts` turns measurements into outlines and `src/data/carart.json` holds the measurements. About 40 shared bodies, then each model changes its own roofline, windows, lights, vents, wheels and spoiler. Trims that look different (Raptor, Type R, GT3 RS, convertibles) change it again.
+- Drawn by eye from sizes and known shapes. No photos, no tracing, no logos or badges. Red taillights and round lamps are fine, emblems are not.
+- Paint is the factory's own name for it (Guards Red, Nardo Gray, Rosso Corsa). Lists are per maker, or per model for cars known for certain colors. An F40 only comes in Rosso Corsa. The names are marked to be checked.
+- Everyday cars are mostly white, gray, silver and black, like a real parking lot. Fast ones come in anything.
+- Wear follows condition: dust under 78, scratches under 62, rust around the wheels under 48 and through the doors under 40. A crash that was never fixed leaves a primer front end. New wheels show up on the car.
+- Colors in older saves keep working.
+- The title screen has "Name that car": every car with its name covered, tap to check yourself. This is also the art check page.
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.

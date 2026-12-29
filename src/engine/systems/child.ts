@@ -1,6 +1,7 @@
 // Growing up: school from kindergarten to graduation, allowance, a first car and the choice at eighteen.
 import { FAMILY, NAMES, balance, carModel, cityById } from '../data'
 import { newCar } from './cars'
+import { factoryColors } from './dealers'
 import type { Life, PendingOption, Stage } from '../types'
 import { big, bump, clamp, money, parentsOf, round, say, uid, win, tell } from '../util'
 import { stream } from '../rng'
@@ -148,7 +149,7 @@ export function resolveFirstCar(life: Life, option: string, gifts: Record<string
   if (gift.modelId) {
     const model = carModel(gift.modelId)
     const giver = parentsOf(life)[0]?.role ?? 'family'
-    life.garage.push(newCar(life, model.id, { color: stream(life, 'giftcolor').pick(['silver', 'blue', 'white', 'black', 'gray', 'red']), paid: 0, condition: model.isNew ? 100 : clamp(90 - model.age * 1.6, 50, 92), history: [{ age: life.age, text: `A gift from your ${giver}` }] }))
+    life.garage.push(newCar(life, model.id, { color: stream(life, 'giftcolor').pick(factoryColors(model.id, false)), paid: 0, condition: model.isNew ? 100 : clamp(90 - model.age * 1.6, 50, 92), history: [{ age: life.age, text: `A gift from your ${giver}` }] }))
     tell(life, 4, 'car', `You got your first car, ${/^[aeiou8]/i.test(model.name) ? 'an' : 'a'} ${model.name}. You drove it nowhere in particular for two hours.`)
     big(life, { kind: 'car', head: model.name, sub: 'Your first car', art: model.id, color: life.garage[life.garage.length - 1].color })
     win(life, `Got a first car, ${/^[aeiou8]/i.test(model.name) ? 'an' : 'a'} ${model.name}`, 12)

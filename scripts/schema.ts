@@ -69,6 +69,10 @@ export const catalogFile = z.looseObject({
     rel: z.number().min(0).max(100).optional(), joy: z.number().optional(), looks: z.number().optional(), fuel: pay.optional(), fade: z.number().optional(), lux: z.boolean().optional(), ...cited,
   })).min(120),
 })
+const paint = z.strictObject({ id: z.string().regex(/^[a-z0-9]+(_[a-z0-9]+)+$/), name: z.string(), hex: z.string().regex(/^#[0-9a-f]{6}$/i) })
+export const paintsFile = z.strictObject({ note: z.string(), makes: z.record(z.string(), z.array(paint).min(1)), models: z.record(z.string(), z.array(paint).min(1)), ...cited })
+const spec = z.looseObject({ d: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(), to: z.number().int().optional(), b: z.string().optional() })
+export const carArtFile = z.strictObject({ note: z.string().optional(), bases: z.record(z.string(), spec), trims: z.record(z.string(), spec), older: z.record(z.string(), z.string()), models: z.record(z.string(), z.array(spec).min(1)), ...cited })
 const pair = z.tuple([z.number(), z.number()])
 export const dealersFile = z.looseObject({
   dealers: z.array(z.strictObject({

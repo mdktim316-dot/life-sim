@@ -1,5 +1,5 @@
 import type { Life } from '../../engine'
-import { careerById, carModel, carName, cityById, homeType } from '../../engine/data'
+import { careerById, carName, cityById, homeType } from '../../engine/data'
 import { carsValue, firmValue, homesValue, invested, netWorth, totalDebt } from '../../engine/util'
 import { CarArt } from '../CarArt'
 import { HomeArt } from '../HomeArt'
@@ -37,8 +37,7 @@ export function GarageScreen({ life }: { life: Life }) {
   return (
     <Page title="Cars" aside={life.garage.length ? money(carsValue(life)) : undefined}>
       {life.garage.length > 0 && <div className="lot">{life.garage.map(c => {
-        const model = carModel(c.modelId)
-        return <button key={c.id} onClick={() => open('car', c.id)}><CarArt body={model.body} color={c.color} /><span><b>{carName(c.modelId)}</b><small>{Math.round(c.miles / 1000)}k miles{c.loanId ? ', financed' : ''}</small></span><strong>{money(c.value)}</strong></button>
+        return <button key={c.id} onClick={() => open('car', c.id)}><CarArt id={c.modelId} color={c.color} condition={c.condition} accidents={c.accidents} seed={c.id} work={c.work} /><span><b>{carName(c.modelId)}</b><small>{Math.round(c.miles / 1000)}k miles{c.loanId ? ', financed' : ''}</small></span><strong>{money(c.value)}</strong></button>
       })}</div>}
       <p className="note pad">{life.garage.length ? `${parking(life)}. Tap a car to maintain, upgrade, sell or give it away.` : life.age < 16 ? 'You ride in the back seat for now.' : 'No car. You get around on buses, rides and favors.'}</p>
       {life.age >= 16 && <nav className="menulist flat"><MenuRow icon={icons.shopping} title="Browse cars" note="Every dealer in town" onClick={() => open('dealers')} /></nav>}

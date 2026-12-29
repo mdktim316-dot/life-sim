@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Car, Home, Life } from '../../engine'
-import { AGENTS, DEALERS, carModel, carName, homeType } from '../../engine/data'
+import { AGENTS, DEALERS, carName, homeType } from '../../engine/data'
 import { salePrice } from '../../engine/systems/cars'
 import { saleOf } from '../../engine/systems/homes'
 import { CarArt } from '../CarArt'
@@ -32,7 +32,7 @@ export function SellScreen({ life }: { life: Life }) {
     <Page title="Sell my stuff">
       {life.garage.length > 0 && <Section title="Cars"><div className="lot">{life.garage.map(c => {
         const owed = life.money.loans.find(l => l.id === c.loanId)?.balance ?? 0
-        return <button key={c.id} onClick={() => setCar(c)}><CarArt body={carModel(c.modelId).body} color={c.color} /><span><b>{carName(c.modelId)}</b><small>{owed ? `You owe ${money(owed)} on it` : c.paid ? `You paid ${money(c.paid)}` : 'It was a gift'}</small></span><strong>{money(salePrice(life, c))}</strong></button>
+        return <button key={c.id} onClick={() => setCar(c)}><CarArt id={c.modelId} color={c.color} condition={c.condition} accidents={c.accidents} seed={c.id} work={c.work} /><span><b>{carName(c.modelId)}</b><small>{owed ? `You owe ${money(owed)} on it` : c.paid ? `You paid ${money(c.paid)}` : 'It was a gift'}</small></span><strong>{money(salePrice(life, c))}</strong></button>
       })}</div></Section>}
       {life.homes.length > 0 && <Section title="Homes"><div className="lot">{life.homes.map(h => {
         const s = saleOf(life, h)

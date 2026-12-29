@@ -368,3 +368,14 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (min-width: 560px) { .app { border-inline: 1px solid var(--line); } }
 @media (max-width: 370px) { .compare table { font-size: 13.5px; } .compare th, .compare td { padding-left: 7px; } .compare thead th:first-child { padding-left: 0; } .compare tbody th { min-width: 84px; padding-left: 0; } .compare thead th { font-size: 12px; } .section > header small, .sectionhead small { font-size: 13px; } }
+
+/* Every car, names covered */
+.chips.tight { scrollbar-width: none; }
+.screen > .chips { padding: 10px 14px; flex: none; }
+.top .chip { min-height: 44px; padding: 0 12px; border-radius: 8px; background: var(--raised); font-size: 14px; white-space: nowrap; }
+/* Dark paint needs something lighter behind it */
+.stock .car, .lot .car, .fleet .car, .gallery .car { background: linear-gradient(#2f544a, #24433a 78%, #1a332c 78%); border-radius: 8px; }
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 14px calc(24px + env(safe-area-inset-bottom)); }
+.gallery button { display: grid; gap: 4px; padding: 6px 6px 10px; border-radius: 12px; background: var(--panel); color: inherit; text-align: center; content-visibility: auto; contain-intrinsic-size: auto 130px; }
+.gallery small { display: grid; color: var(--soft); min-height: 2.4em; align-content: center; overflow-wrap: anywhere; }
+.gallery b { color: var(--ink); }

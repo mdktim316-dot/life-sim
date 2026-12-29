@@ -122,8 +122,8 @@ When done or out of time, leave a short summary: what's finished, what isn't, sc
 | 4. Top jobs take real effort | done and published |
 | 5. Real names | done and published |
 | 6. More careers | done and published |
-| 7. Cars that look like the real car | not started |
+| 7. Cars that look like the real car | done and published |
 | 8. Houses | not started |
 | 9. Relationships and kids | not started |
 | 10. Economy and events | not started |
-| Art check pages | not started |
+| Art check pages | cars done (Name that car on the title screen), homes not started |

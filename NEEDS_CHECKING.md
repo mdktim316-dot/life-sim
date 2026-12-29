@@ -506,6 +506,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | majors[fine_arts] | Early pay is from an article quoting the New York Fed. Mid-career pay is an estimate. | [link](https://wisevoter.com/world/us/2026/12/02/ny-fed-flags-11-college-majors-weak-job-outcomes) |
 | majors[education] | The New York Fed elementary education row could not be read. Early childhood education is $45,000 and $52,000. | tuning |
 
+## paints.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | Names are from memory and not every one was sold in every model year. | tuning |
+
 ## paths.json
 
 | Where | What to check | Source |

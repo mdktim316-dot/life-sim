@@ -35,7 +35,7 @@ export function SummaryScreen({ name, summary: s, snapshots, actions }: { name: 
       )}
       {s.careerPath.length > 0 && <Section title="Career">{s.careerPath.map((h, i) => <Row key={i} label={h.title} note={h.employer} value={h.from === h.to ? `${h.from}` : `${h.from} to ${h.to}`} />)}</Section>}
       {!!s.homesOwned?.length && <Section title="Homes"><div className="fleet">{s.homesOwned.map((h, i) => <figure key={i}><HomeArt art={homeType(h.typeId).art} color={['cream', 'brick', 'sage', 'slate'][i % 4]} /><figcaption>{h.name}<small>{h.from === h.to ? `Age ${h.from}` : `Age ${h.from} to ${h.to}`}</small></figcaption></figure>)}</div></Section>}
-      {s.carsOwned.length > 0 && <Section title="Cars"><div className="fleet">{s.carsOwned.map((c, i) => <figure key={i}><CarArt body={carModel(c.modelId).body} color={c.color} /><figcaption>{carModel(c.modelId).name}<small>{c.from === c.to ? `Age ${c.from}` : `Age ${c.from} to ${c.to}`}</small></figcaption></figure>)}</div></Section>}
+      {s.carsOwned.length > 0 && <Section title="Cars"><div className="fleet">{s.carsOwned.map((c, i) => <figure key={i}><CarArt id={c.modelId} color={c.color} /><figcaption>{carModel(c.modelId).name}<small>{c.from === c.to ? `Age ${c.from}` : `Age ${c.from} to ${c.to}`}</small></figcaption></figure>)}</div></Section>}
     </main>
   )
 }
