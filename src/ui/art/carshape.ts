@@ -24,6 +24,10 @@ export interface CarSpec {
   door: number[]; crease: number[][]
   head: [string, number, number, number, number]; tl: [string, number, number, number, number]
   trim: string; clad: number; flr: number; arch: string; gap: number
+  /** Shapes that stay inside the body: bumper intakes, lamp graphics, a grille seen edge-on */
+  xi?: Patch[]
+  /** Trim that follows the roof: fill, from x, to x, how far below the roof, width in millimetres */
+  arc?: [string, number, number, number, number][]
   roof?: string; rails?: string; wing?: (string | number)[]; x?: Patch[]; open?: number[]; seam?: number[]; hip?: number; bar?: string; metal?: number; handles?: number[][]
   /** For shapes nothing else fits: the whole top outline as [x, height, radius], nose to tail */
   pts?: number[][]; win?: number[][]

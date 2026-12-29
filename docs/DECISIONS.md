@@ -96,6 +96,7 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - Everyday cars are mostly white, gray, silver and black, like a real parking lot. Fast ones come in anything.
 - Wear follows condition: dust under 78, scratches under 62, rust around the wheels under 48 and through the doors under 40. A crash that was never fixed leaves a primer front end. New wheels show up on the car.
 - Colors in older saves keep working.
+- A second pass went over about 60 current models after the whole page was checked with names covered. Everyday and luxury sedans, family SUVs and pickups had correct sizes but looked too much alike. They now carry what people know them by: headlight and taillight graphics, the edge of the grille, window kinks, chrome lines, bumpers and body creases. Comparing every pair of drawings in one color, cars with a near twin went from 58 to about 30, and nearly all of those are versions of the same car.
 - The title screen has "Cars and homes": every car with its name covered, tap to check yourself. This is also the art check page.
 
 ## Phase 2, step 8: houses

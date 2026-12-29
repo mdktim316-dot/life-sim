@@ -188,6 +188,8 @@ export const CarArt = memo(function CarArt({ id, color, condition = 90, accident
         {c.clad > 0 && <path d={line([[0, 0], [L, 0], [L, c.clad + 20], [xr + hub, c.clad], [xf - hub, c.clad], [0, c.clad + 30]])} fill="#1e2426" />}
         <path d={line(rounded([[0, c.gc + 26], [L, c.gc + 26], [L, 0], [0, 0]], [0, 0, 0, 0]))} fill="#000" opacity=".3" />
         <Lamp d={d} spec={c.head} L={L} /><Lamp d={d} spec={c.tl} back L={L} />
+        {c.xi?.map((p, i) => <Shape key={i} d={d} p={p} paint={paint} />)}
+        {c.arc?.map(([fill, from, to, drop, w], i) => <path key={i} d={line(Array.from({ length: 41 }, (_, k): Pt => { const x = from + ((to - from) * k) / 40; return [x, d.top(x) - drop] }), false)} fill="none" stroke={FILL[fill] ?? paint} strokeWidth={w * s} strokeLinejoin="round" />)}
         <path d={d.body} fill="none" stroke="#fff" strokeOpacity={light > 200 ? 0.5 : 0.3} strokeWidth="1.500" />
       </g>
       {c.flr > 0 && [xf, xr].map(x => <path key={x} d={c.arch === 'round' ? line(Array.from({ length: 21 }, (_, i): Pt => { const a = (Math.PI * (i - 0.6)) / 18.800; return [x + Math.cos(a) * (hub + c.gap + c.flr / 2), hub + Math.sin(a) * (hub + c.gap + c.flr / 2)] }).filter(p => p[1] > c.gc), false) : line(rounded([[x + (hub + c.gap) * 1.14, c.gc + 20], [x + (hub + c.gap) * 0.68, hub * 2 + c.gap + c.flr / 2], [x - (hub + c.gap) * 0.68, hub * 2 + c.gap + c.flr / 2], [x - (hub + c.gap) * 1.2, c.gc + 20]], [0, 130, 130, 0]), false)} fill="none" stroke={c.clad > 0 || c.bar === 'flares' ? '#1e2426' : tone(paint, -0.22)} strokeWidth={c.flr * s} />)}
