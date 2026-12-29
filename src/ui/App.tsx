@@ -25,12 +25,12 @@ import { SellScreen, ShoppingScreen } from './screens/ShoppingScreen'
 import { SummaryScreen } from './screens/Summary'
 import { CareersScreen, JobsScreen, WorkScreen } from './screens/WorkScreen'
 import { birthSetup } from '../save/format'
-import { begin, go, open, showTab, useGame, viewPast, type Page, type Tab } from './store'
+import { begin, go, hush, open, showTab, useGame, viewPast, type Page, type Tab } from './store'
 
 export function App() {
   const g = useGame()
   return (
-    <div className="app">
+    <div className="app" onPointerDownCapture={g.toast ? hush : undefined}>
       {g.route === 'title' && <Title />}
       {g.route === 'setup' && <SetupScreen />}
       {g.route === 'play' && g.life && <Play />}

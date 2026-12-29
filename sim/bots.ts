@@ -229,7 +229,10 @@ export function check(life: Life) {
   for (const [k, v] of Object.entries(life.stats)) if (!(v >= 0 && v <= 100)) bad(`${k} is ${v}`)
   for (const k of ['cash', 'brokerage', 'k401', 'roth', 'card'] as const) if (!Number.isFinite(life.money[k]) || life.money[k] < -0.01) bad(`${k} is ${life.money[k]}`)
   for (const l of life.money.loans) if (!Number.isFinite(l.balance) || l.balance < 0) bad(`${l.name} is ${l.balance}`)
-  for (const c of life.garage) if (!(c.value >= 0)) bad(`${c.modelId} is worth ${c.value}`)
+  for (const c of life.garage) {
+    if (!(c.value >= 0)) bad(`${c.modelId} is worth ${c.value}`)
+    if (c.loanId && !life.money.loans.some(l => l.id === c.loanId)) bad(`${c.modelId} points at a loan that is gone`)
+  }
   for (const h of life.homes) {
     if (!(h.value > 0)) bad(`${h.name} is worth ${h.value}`)
     if (h.loanId && !life.money.loans.some(l => l.id === h.loanId)) bad(`${h.name} points at a loan that is gone`)

@@ -5,7 +5,7 @@ import { costsOf, homeIssue, loanOf, refiQuote, renovationBlock, renovationCost,
 import { HomeArt } from '../HomeArt'
 import { Bar, Page, Pick, Row, Section, Sheet, Slide, Sure } from '../parts'
 import { money, pct, plural } from '../format'
-import { act, back } from '../store'
+import { act, back, sayLast } from '../store'
 import { beds, homeAge, homeShape } from './AgentScreen'
 
 export const useWord = (h: Home) => (h.use === 'live' ? 'You live here' : h.use === 'rent' ? 'Rented out' : 'Second home')
@@ -78,14 +78,14 @@ function Owned({ life, home }: { life: Life; home: Home }) {
       {home.history.length > 0 && <details><summary>History</summary>{[...home.history].reverse().map((h, i) => <Row key={i} label={h.text} value={`Age ${h.age}`} />)}</details>}
       {asking === 'sell' && <SellHomeSure life={life} home={home} onClose={() => setAsking(null)} onDone={back} />}
       {asking === 'refi' && <RefiSheet life={life} home={home} onClose={() => setAsking(null)} />}
-      {asking === 'give' && <Sheet title="Who gets the house?" onClose={() => setAsking(null)}><div className="list people">{heirs.map(p => <button key={p.id} onClick={() => { if (act({ t: 'giveHome', homeId: home.id, personId: p.id })) back() }}><span>{p.name}<small>Your {p.role}, {p.age}</small><Bar value={p.rel} tone="own" /></span></button>)}</div></Sheet>}
+      {asking === 'give' && <Sheet title="Who gets the house?" onClose={() => setAsking(null)}><div className="list people">{heirs.map(p => <button key={p.id} onClick={() => { if (act({ t: 'giveHome', homeId: home.id, personId: p.id })) { back(); sayLast() } }}><span>{p.name}<small>Your {p.role}, {p.age}</small><Bar value={p.rel} tone="own" /></span></button>)}</div></Sheet>}
     </>
   )
 }
 export function SellHomeSure({ life, home, onClose, onDone }: { life: Life; home: Home; onClose: () => void; onDone?: () => void }) {
   const s = saleOf(life, home)
   const parts = [`${money(s.fees)} goes to agents and fees`, ...(s.tax ? [`${money(s.tax)} to tax on the gain`] : []), ...(s.owed ? [`${money(s.owed)} to the mortgage`] : [])]
-  return <Sure title={`Sell the ${home.name}?`} yes="Sell it" text={`It would sell for about ${money(s.price)}. ${parts.join(', ')}. ${s.net >= 0 ? `You keep ${money(s.net)}.` : `You would have to pay ${money(-s.net)} to walk away.`}${home.use === 'live' ? ' You would move to a rented apartment.' : ''}${home.boughtAge === life.age ? ' Selling the year you bought it brings less.' : ''}`} onYes={() => { if (act({ t: 'sellHome', homeId: home.id })) onDone?.() }} onClose={onClose} />
+  return <Sure title={`Sell the ${home.name}?`} yes="Sell it" text={`It would sell for about ${money(s.price)}. ${parts.join(', ')}. ${s.net >= 0 ? `You keep ${money(s.net)}.` : `You would have to pay ${money(-s.net)} to walk away.`}${home.use === 'live' ? ' You would move to a rented apartment.' : ''}${home.boughtAge === life.age ? ' Selling the year you bought it brings less.' : ''}`} onYes={() => { if (act({ t: 'sellHome', homeId: home.id })) { onDone?.(); sayLast('home') } }} onClose={onClose} />
 }
 function RefiSheet({ life, home, onClose }: { life: Life; home: Home; onClose: () => void }) {
   const [years, setYears] = useState(30)

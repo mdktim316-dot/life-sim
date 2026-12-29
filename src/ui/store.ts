@@ -47,6 +47,9 @@ export function toast(text: string) {
   toastTimer = window.setTimeout(() => set({ toast: null }), 3600)
 }
 
+/** The next tap clears the message, so it never sits on top of a button you want. */
+export const hush = () => set({ toast: null })
+
 export function act(action: Action): boolean {
   if (!state.life) return false
   const before = state.life.log.length

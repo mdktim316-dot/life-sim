@@ -6,28 +6,28 @@ Money is in 2027 dollars and is the middle life in each group. Score is the bott
 
 | Plan | Net worth at 30 | At 45 | At 65 | Top salary | Happiness | Stress | Age at death | Score |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| accounting, saver | $372k | $3.68M | $16.31M | $654k | 63 | 49 | 80 | 603 / 679 / 738 |
-| accounting, spender | $45k | $905k | $4.47M | $664k | 65 | 54 | 74 | 497 / 620 / 719 |
-| banking, saver | $1.42M | $12.48M | $48.28M | $637k | 58 | 53 | 76 | 545 / 612 / 696 |
-| banking, spender | $526k | $5.70M | $17.73M | $649k | 67 | 54 | 75 | 531 / 628 / 692 |
-| medicine, saver | -$412k | $3.76M | $18.66M | $849k | 61 | 52 | 77 | 648 / 741 / 810 |
-| medicine, spender | -$433k | $833k | $6.21M | $886k | 69 | 54 | 75 | 582 / 762 / 820 |
-| trade, saver | $510k | $2.08M | $6.93M | $194k | 67 | 42 | 75 | 650 / 740 / 802 |
-| trade, spender | $81k | $374k | $1.12M | $164k | 63 | 48 | 69 | 493 / 598 / 740 |
-| teaching, saver | $95k | $828k | $3.06M | $142k | 67 | 48 | 81 | 524 / 816 / 876 |
-| teaching, spender | -$3k | $99k | $115k | $145k | 56 | 55 | 70 | 472 / 564 / 682 |
-| retail, saver | $419k | $1.68M | $4.60M | $151k | 63 | 44 | 77 | 555 / 700 / 776 |
-| retail, spender | $63k | $292k | $854k | $153k | 56 | 50 | 69 | 396 / 548 / 698 |
-| military, saver | $333k | $1.73M | $6.11M | $118k | 66 | 44 | 87 | 762 / 826 / 860 |
-| military, spender | $122k | $478k | $1.55M | $124k | 76 | 44 | 88 | 798 / 871 / 906 |
+| accounting, saver | $388k | $3.74M | $16.19M | $651k | 62 | 49 | 81 | 596 / 674 / 734 |
+| accounting, spender | $49k | $865k | $4.38M | $662k | 64 | 54 | 73 | 487 / 613 / 710 |
+| banking, saver | $1.46M | $12.85M | $53.03M | $639k | 57 | 53 | 77 | 539 / 608 / 687 |
+| banking, spender | $552k | $6.12M | $18.65M | $651k | 67 | 55 | 75 | 547 / 627 / 682 |
+| medicine, saver | -$395k | $3.90M | $19.03M | $850k | 60 | 53 | 78 | 646 / 739 / 803 |
+| medicine, spender | -$399k | $926k | $6.22M | $888k | 69 | 55 | 75 | 579 / 760 / 817 |
+| trade, saver | $533k | $2.18M | $7.06M | $196k | 66 | 43 | 75 | 650 / 739 / 800 |
+| trade, spender | $85k | $373k | $1.10M | $164k | 62 | 48 | 67 | 489 / 594 / 738 |
+| teaching, saver | $109k | $859k | $3.24M | $142k | 67 | 48 | 80 | 533 / 820 / 875 |
+| teaching, spender | $2k | $101k | $120k | $146k | 55 | 55 | 68 | 469 / 561 / 689 |
+| retail, saver | $436k | $1.77M | $5.20M | $152k | 62 | 44 | 78 | 562 / 703 / 770 |
+| retail, spender | $63k | $285k | $876k | $153k | 56 | 50 | 69 | 388 / 540 / 701 |
+| military, saver | $344k | $1.79M | $6.23M | $119k | 66 | 44 | 87 | 765 / 825 / 861 |
+| military, spender | $131k | $497k | $1.54M | $125k | 76 | 44 | 88 | 789 / 868 / 904 |
 
 ## How often it works out
 
-- accounting: 99.5% earned the CPA
-- public accounting starters who made partner: 99.3%
-- banking: 93.6% worked in investment banking
-- bankers who made managing director: 89.5%. Private equity: 0.9%
-- best single year of pay in banking: $3.92M
+- accounting: 98.5% earned the CPA
+- public accounting starters who made partner: 97.2%
+- banking: 97.1% worked in investment banking
+- bankers who made managing director: 89.7%. Private equity: 0.7%
+- best single year of pay in banking: $4.02M
 - medicine: 99.2% finished residency
   - pediatrics: 0% of doctors
   - family: 0% of doctors
@@ -35,23 +35,23 @@ Money is in 2027 dollars and is the middle life in each group. Score is the bott
   - anesthesiology: 0% of doctors
   - plastic: 100% of doctors
 - trade: 99.7% became a journeyman
-- trade lives that earned the master license: 99.5%. Ran their own shop: 48.6%
+- trade lives that earned the master license: 99.4%. Ran their own shop: 50.7%
 - teaching: 97.7% taught 20 or more years
-- retail: 58.7% made store manager
-- military: 98.9% served 20 or more years
+- retail: 57.9% made store manager
+- military: 97.6% served 20 or more years
 
 ## Checks
 
 - Died before 40: 1.5%
-- Went bankrupt: 10.2%
+- Went bankrupt: 10.3%
 - Years in a recession: 15.2%
-- First full year of pay: accounting $86k, banking $209k, medicine $68k, trade $54k, teaching $57k, retail $49k, military $32k
-- Income at 40: accounting $576k, banking $2.16M, medicine $798k, trade $197k, teaching $145k, retail $166k, military $113k
-- A steady accountant saver passes $1 million at 36 (middle), and 99% get there by 60
-- Middle life at 30: health 74, happiness 67, stress 68. 45: health 57, happiness 59, stress 67. 60: health 52, happiness 71, stress 44. 75: health 50, happiness 75, stress 24
-- Average points: Happiness 155 of 250, Wealth 169 of 200, Health 118 of 150, Relationships 102 of 150, Impact 96 of 150, Goals 42 of 100
-- Best score: 940. Worst: 261. Over 900: 1%
-- Events seen at least once: 117. Least seen: inventory_count (3), inventory_breaks (3), field_side_project (154), no_friends_left (541), unpaid_invoice (635), model_error (640)
+- First full year of pay: accounting $86k, banking $210k, medicine $68k, trade $54k, teaching $57k, retail $49k, military $33k
+- Income at 40: accounting $569k, banking $2.16M, medicine $798k, trade $197k, teaching $145k, retail $167k, military $113k
+- A steady accountant saver passes $1 million at 36 (middle), and 99.1% get there by 60
+- Middle life at 30: health 74, happiness 67, stress 68. 45: health 57, happiness 58, stress 67. 60: health 53, happiness 70, stress 43. 75: health 52, happiness 74, stress 25
+- Average points: Happiness 153 of 250, Wealth 170 of 200, Health 117 of 150, Relationships 103 of 150, Impact 95 of 150, Goals 42 of 100
+- Best score: 950. Worst: 254. Over 900: 1%
+- Events seen at least once: 203. Least seen: inventory_breaks (7), inventory_count (14), trust_opens (66), trust_opens_small (72), trust_papers (138), field_side_project (201)
 
 ## Who the bots are
 
