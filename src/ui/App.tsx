@@ -57,7 +57,7 @@ function Title() {
     <div className="screen title">
       <main>
         <div className="poster"><Scene /><CarArt body="mid_engine" color="yellow" /></div>
-        <h1>Net Worth<span>A Life</span></h1>
+        <h1>Odometer</h1>
         <p>Careers, money and cars, one year at a time.</p>
         <div className="menu">
           {playing && <button className="go" onClick={() => go('play')}>Continue as {life.first}, {life.age}<small>{life.career.job?.title ?? (life.edu.current ? 'Student' : life.career.retired ? 'Retired' : 'Between jobs')}, {money(netWorth(life))}</small></button>}

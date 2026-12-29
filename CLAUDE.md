@@ -16,7 +16,7 @@ Read `docs/DECISIONS.md` first, then `docs/SPEC.md`. **DECISIONS wins** where th
 ## Adding things
 
 - **Event:** add it to a file in `src/data/events`. Conditions are in `src/engine/cond.ts`, effects in `applyFx` in `src/engine/systems/events.ts`. Give it a `repeat` gap in years, or leave that out if it should happen once in a life. Every choice needs an outcome, and at least one choice must always be open to someone with no money.
-- **Career:** add it to `jobs.json`. Only write code in `src/engine/careers` if it needs its own rules, like the CPA exam or the match.
+- **Career:** add it to `jobs.json`. Entry and promotion rules are requirements a player can see and meet (`src/engine/req.ts`), never a hidden roll. Only write code in `src/engine/careers` if it needs its own rules, like the CPA exam or the match.
 - **Screen:** keep it to one thumb, 320 to 430 px wide, tap targets 44 px or more.
 
 ## Changing the shape of a save
@@ -35,4 +35,4 @@ Commit and push to the working branch after every working step. Leave `main` alo
 npm run check:list && npm run build && npm test
 ```
 
-If balance changed, run `npm run sim` and read `sim/REPORT.md`. Targets: partner under 10% of public accounting starters, a steady saver at $1M in their early to mid 40s on an accountant's pay, deaths before 40 around 2%, scores over 900 very rare.
+If balance changed, run `npm run sim` and read `sim/REPORT.md`. What has to hold: someone who meets a requirement always gets in, a player who picks doctor and always studies hard becomes one unless they die first, deaths before 40 stay rare, and no career is tuned to hit a net worth.

@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Net Worth: A Life',
-        short_name: 'Net Worth',
+        name: 'Odometer',
+        short_name: 'Odometer',
         description: 'A life simulator about careers, money and cars.',
         theme_color: '#0e1f1a',
         background_color: '#0e1f1a',

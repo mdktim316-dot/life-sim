@@ -1,10 +1,34 @@
 # Decisions
 
-These carry through every phase and **override `docs/SPEC.md`** where they differ.
+These carry through every phase and **override `docs/SPEC.md`** where they differ. The newest section wins over older ones.
 
-## From the owner
+## Changes after playing Phase 1 (these win over everything below)
 
-1. **Doctors.** Five specialties only, all in Phase 1, as a ladder from lowest to highest pay. Each is harder to match into than the one before.
+The game is called **Odometer**.
+
+1. **Start at birth.** Every life starts at age 0. No New Grad, no Start at 18, no jump in. The start screen only asks for name, gender, city, family wealth and four stats (Happiness, Health, Smarts, Looks), each 0 to 100, with no point budget and no score penalty. Random Life fills everything in and each field has its own reroll. Discipline, Reputation and Stress live on the profile.
+2. **Any path is attainable.** Effort decides careers, not dice. Every school, job, exam and promotion shows what it needs and where you stand. Meet it and you get in. Luck only decides close calls just below the line, and you can always improve and try again. Random events can slow you down but never end a path on their own. Nobody is steered toward a net worth. Fun comes first.
+3. **Work harder.** Every school year from middle school on: Study Harder, coast or slack off, plus a tutor, clubs or sports, and part-time work. Every job: Work Harder, coast, ask for a raise, ask for a promotion, look for a new job. The effect shows right away and the choice carries over until changed.
+4. **Actions menu.** One big Actions button opens categories, and anything you are too young for stays hidden. Shopping always works the same way: pick a dealer or agent, browse, tap for details, pay cash or finance. Everything owned lives in Assets.
+5. **Cars.** The fixed 11-car ladder is gone. At least six dealers, 8 to 15 random listings each, new every year, built from 120+ real models. The big used lot is the most fun one to browse and names no real person.
+6. **Homes** move up from Phase 2: four or more agents by level, mortgages, renovating, renting out, owning several, foreclosure. Your home sets your garage size.
+7. **Family wealth** has five levels: poor, working class, middle class, upper middle, rich. It shapes childhood, college help, the first car and inheritance. Savings start at zero and student loans only exist if you borrow.
+8. **School choices.** At 17 or 18: college, community college, trade, military or work. You can drop out earlier. Colleges are compared side by side, you pick from your acceptances, then choose a major you can change.
+9. **Ten cities, two per cost tier**, with a compare view.
+10. **Events** have to matter: career, money, family, relationships, health, school, home, cars, or something later. Quiet years get one line.
+11. BitLife is the model for the menu flow only. The look, writing and icons are our own.
+
+### Defaults chosen for this change
+
+- **City tiers.** Checked against the C2ER cost of living index. Oklahoma City (81.0, the cheapest large city in the country in early 2026) and Wichita (88.8) traded places, so Very low is Oklahoma City and Toledo, and Low is Wichita and Indianapolis. The ten cities are the ones asked for.
+- Cities from older saves still work. They just can't be picked anymore.
+- **Close calls** cover a narrow band just under each requirement. Below that the button says what is missing instead of letting you waste a try.
+- Car model years stay fixed for the whole life, because the game never shows a calendar year. A 2016 on the lot is always about eleven years old.
+- Listings come from the seed, the year and the dealer, so they cost nothing to save. Only what you did to a listing is stored.
+
+## From the owner, Phase 1
+
+1. **Doctors.** Five specialties only, all in Phase 1, as a ladder from lowest to highest pay. Each asks for more than the one before.
 
    | Specialty | Average pay | Residency |
    |---|---|---|
@@ -44,7 +68,7 @@ Small calls made without asking. Any of these can change.
 ### Phase 1, work and school
 
 - The CPA license needs 150 credits and one year of experience, or two years without the extra credits, following the newer state rules. Each exam section passes or fails on its own, with a study plan that costs stress and time with people.
-- Three job applications a year. Openings refresh every year.
+- Openings refresh every year.
 - More than a year out of work lowers your odds for career jobs until you are back in one. Retail and office jobs do not care.
 - After a layoff you also see steadier jobs a level down, so there is always a way back to a paycheck.
 - Majors without a full career yet use "Work in your field", with real pay by major.
@@ -60,10 +84,9 @@ Small calls made without asking. Any of these can change.
 
 ### Phase 1, app
 
-- Five tabs: Life, Money, Career, Garage, You.
 - Dark racing green, warm white and road-line yellow, set in Barlow, a typeface based on California highway signs and plates.
 - Past lives are a simple list for now. The full Hall of Lives comes later, as planned in the spec.
 
 ### Left for later phases on purpose
 
-Dating, marriage and kids; homes; HSAs and traditional IRAs; the military; a random start from birth; more careers, cars and long storylines; ribbons and achievements; owning businesses beyond the electrical shop.
+Dating, marriage and kids; HSAs and traditional IRAs; more careers and long storylines; ribbons and achievements; owning businesses beyond the electrical shop.

@@ -1,4 +1,4 @@
-# Net Worth: A Life
+# Odometer
 
 A text-based life simulator about careers, money and cars, made to be played on a phone. Pick a start, make a few choices, tap **Age up**, and live with it.
 

@@ -1,5 +1,7 @@
 # Game spec
 
+> The owner changed a lot after playing Phase 1. Read the first section of `docs/DECISIONS.md` before this file. Start modes, the car ladder, admission odds and the homes phase below are out of date.
+
 This is the working spec for the whole game, condensed from the original brief. Where it disagrees with
 `docs/DECISIONS.md`, **DECISIONS.md wins**.
 
