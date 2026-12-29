@@ -41,7 +41,9 @@ import { Outcome, Pop, useRoll } from './Pop'
 import { Again } from './Family'
 import { newsOf } from '../engine/result'
 import { useScreen } from './screen'
-import { act, back, begin, go, hush, newSeed, open, told, useGame, viewPast, type Page, type PageId } from './store'
+import { TipCard } from './TipCard'
+import { pointsAt } from './tips'
+import { act, back, begin, go, hush, newSeed, open, tipNow, told, useGame, viewPast, type Page, type PageId } from './store'
 
 export function App() {
   const g = useGame()
@@ -105,16 +107,18 @@ function Play() {
   }
   const page = stack[stack.length - 1]
   const away = (!!page && !wide) || !!result
+  const tip = tipNow()
   const student = !!life.edu.k12 || !!life.edu.current
   const spot = (id: PageId, icon: keyof typeof icons, label: string) => <button aria-current={stack[0]?.id === id || undefined} onClick={() => open(id)}>{icons[icon]}<span>{label}</span></button>
   return (
     <div className="screen play">
-      <div className="main" inert={!!page && !wide} onPointerDownCapture={telling ? told : undefined}>
+      <div className="main" data-tip={tip ? pointsAt(tip.id) : undefined} inert={!!page && !wide} onPointerDownCapture={telling ? told : undefined}>
         <header className="who">
           <button aria-label="Open your profile" onClick={() => open('profile')}><strong>{life.first} {life.last}, {life.age}</strong><small>{where(life)}</small><small>{cityById(life.city).name}</small></button>
           <Wallet life={life} away={away} />
         </header>
-        <LifeLog life={life} />
+        <LifeLog life={life} tip={tip?.id} />
+        {tip && <TipCard key={tip.id} tip={tip} />}
         <footer className="deck">
           <nav>
             {student || life.age < 14 ? spot('career', 'school', 'School') : spot('career', 'career', 'Career')}

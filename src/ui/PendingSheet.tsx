@@ -2,12 +2,15 @@ import { useState } from 'react'
 import type { Life } from '../engine'
 import { EVENTS, eventById } from '../engine/data'
 import { Sheet } from './parts'
-import { act } from './store'
+import { TipCard } from './TipCard'
+import { choiceTip } from './tips'
+import { act, useGame } from './store'
 
 /** Decisions the year put in front of you. They have to be answered before anything else. */
 export function PendingSheet({ life }: { life: Life }) {
   const card = life.pending[0]
   const [name, setName] = useState('')
+  const tip = choiceTip(useGame().tips)
   const story = card.eventId ? eventById(card.eventId).story : undefined
   // Some paths skip a part, so this counts the ones you have read
   const part = story && Math.max(1, Object.keys(life.memory.seen).filter(id => EVENTS.find(e => e.id === id)?.story?.name === story.name).length)
@@ -16,6 +19,7 @@ export function PendingSheet({ life }: { life: Life }) {
       {story && <p className="chapter">{story.name}, part {part}</p>}
       {card.why && <p className="because">Because {card.why.replace(/\.$/, '')}.</p>}
       <p className="story">{card.text}</p>
+      {tip && <TipCard tip={tip} inside />}
       <div className="options">
         {card.options.map(o => (
           <button key={o.id} disabled={!!o.disabled} onClick={() => act({ t: 'choose', option: o.id })}>

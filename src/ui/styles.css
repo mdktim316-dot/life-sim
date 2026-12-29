@@ -376,6 +376,23 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .side .title main > p { display: none; } .side .title .menu { gap: 8px; padding-bottom: 8px; }
 .side .title .extras { grid-template-columns: repeat(4, 1fr); } .side .title .extras button { grid-template-columns: 1fr; justify-items: center; gap: 2px; padding: 6px 2px; min-height: 54px; text-align: center; border-top: 0; font-size: 14px; } .side .title .extras button + button { border-left: 1px solid var(--line); } .side .title .extras small { display: none; }
 
+.extras .toggle { grid-column: 1 / -1; grid-template-columns: 1fr auto; min-height: 48px; padding: 0 12px; border: 0; border-top: 1px solid var(--line); border-left: 0 !important; font-weight: 500; }
+
+.side .title .extras .toggle { grid-template-columns: 1fr auto; justify-items: stretch; min-height: 44px; padding: 0 12px; text-align: left; border-top: 1px solid var(--line); border-left: 0; }
+
+/* One tip at a time, between the log and the buttons */
+.pointer { --x: 50%; position: relative; z-index: 1; flex: none; margin: 0 12px 6px; padding: 12px 14px 4px; border-radius: 12px; background: var(--ink); color: #14211c; animation: land .3s both; }
+.pointer p { font-size: 15.5px; line-height: 1.35; } .pointer div { display: flex; justify-content: flex-end; gap: 6px; }
+.pointer button { min-height: 44px; padding: 0 12px; font-weight: 600; font-size: 15px; color: #4d5a50; } .pointer .got { color: #14211c; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: #c79a12; }
+.pointer:not(.inside)::after { content: ''; position: absolute; left: var(--x); bottom: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 3px; background: inherit; transform: rotate(45deg); }
+.pointer.at-log::after { bottom: auto; top: -7px; } .pointer.inside { margin: 0 0 12px; }
+.at-school, .at-career { --x: calc((100% - 76px) / 8); } .at-assets { --x: calc((100% - 76px) * 3 / 8); } .at-people { --x: calc(100% - (100% - 76px) * 3 / 8); } .at-activities { --x: calc(100% - (100% - 76px) / 8); }
+.main[data-tip=career] nav button:nth-child(1), .main[data-tip=assets] nav button:nth-child(2), .main[data-tip=people] nav button:nth-child(4), .main[data-tip=activities] nav button:nth-child(5) { color: var(--road); }
+.main[data-tip=career] nav button:nth-child(1) svg, .main[data-tip=assets] nav button:nth-child(2) svg, .main[data-tip=people] nav button:nth-child(4) svg, .main[data-tip=activities] nav button:nth-child(5) svg { color: var(--road); animation: nudge 1.1s ease-in-out 3; }
+.main[data-tip=age] .age svg { animation: nudge 1.1s ease-in-out 3; } .main[data-tip=stats] .stats { border-radius: 10px; box-shadow: inset 0 0 0 2px var(--road); padding-block: 6px; }
+@keyframes nudge { 50% { transform: scale(1.18); } }
+.side .main { grid-template-rows: auto 1fr auto; } .side .main .deck { grid-area: 2 / 2 / 4 / 3; } .side .main .pointer { grid-area: 3 / 1; } .side .pointer:not(.inside)::after { display: none; }
+
 /* About and Settings */
 .about { text-align: center; padding: 6px 0 4px; } .about .mark { width: min(230px, 62%); margin: 0 auto; }
 .about h2 { font: 700 46px/1 var(--sign); padding: 6px 0; } .about p { font-size: 17px; line-height: 1.4; max-width: 340px; margin: 0 auto 8px; }

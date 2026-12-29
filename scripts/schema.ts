@@ -138,6 +138,7 @@ export const newsFile = z.strictObject({
 const plateRule = z.strictObject({ fact: z.string(), min: z.number().optional(), max: z.number().optional() }).refine(r => r.min !== undefined || r.max !== undefined, 'a rule needs a min or a max')
 export const guideFile = z.strictObject({
   source: src,
+  tips: z.array(z.strictObject({ id: z.string(), from: z.number().int().min(0), when: z.enum(['school', 'career', 'money', 'choice']).optional(), text: z.string().max(120) })),
   about: z.strictObject({
     pitch: z.string().max(110), different: z.array(z.strictObject({ icon: z.string(), title: z.string().max(34), text: z.string().max(130) })).min(3).max(5), how: z.array(z.string().max(110)).length(3),
     sections: z.array(z.strictObject({ id: z.string(), title: z.string().max(34), text: z.array(z.string().max(320)).min(1).max(3) })),

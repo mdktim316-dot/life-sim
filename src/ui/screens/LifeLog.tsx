@@ -87,7 +87,7 @@ const Past = memo(({ y, life }: { y: Year; life: Life }) => (
 /** How long a line gets before the next one lands. A busy year goes a little quicker. */
 const pace = (lines: number) => Math.min(430, Math.max(170, 2600 / Math.max(1, lines)))
 /** Every year of your life, oldest first. A new year is told one line at a time and the page follows it down. Nothing you just did can land out of sight. */
-export function LifeLog({ life }: { life: Life }) {
+export function LifeLog({ life, tip }: { life: Life; tip?: string }) {
   const { telling, from, beat, result, pop, news } = useGame()
   const box = useRef<HTMLElement>(null)
   const now = useRef<HTMLElement>(null)
@@ -150,7 +150,7 @@ export function LifeLog({ life }: { life: Life }) {
   }
   // Opening the game starts at the newest year without the ride down
   useLayoutEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight }, [life.id])
-  useEffect(() => { if (!result) follow() }, [beat, said, telling, life.log.length, !!result])
+  useEffect(() => { if (!result) follow() }, [beat, said, telling, life.log.length, !!result, tip])
   useEffect(() => () => cancelAnimationFrame(slide.current), [])
   // Turning the phone or resizing the window keeps the newest year in view
   const { height, wide, side } = useScreen()
@@ -158,7 +158,7 @@ export function LifeLog({ life }: { life: Life }) {
   const stress = life.stats.stress
   const dare = useMemo(() => challengeLine(life), [life])
   return (
-    <main className="log" aria-live="polite" ref={box} onPointerDown={() => cancelAnimationFrame(slide.current)} onWheel={() => cancelAnimationFrame(slide.current)}>
+    <main className="log" aria-live="polite" ref={box} onTouchMove={() => cancelAnimationFrame(slide.current)} onWheel={() => cancelAnimationFrame(slide.current)}>
       {years.slice(0, -1).map(y => <Past key={y.age} y={y} life={life} />)}
       <section key={year.age} ref={now} className="now">
         <h2>Age {year.age}</h2>

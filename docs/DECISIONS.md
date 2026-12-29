@@ -14,6 +14,14 @@ The request is in `docs/PHASE4.md`, word for word. Each step went out on its own
 - **About** says what the game is, what makes it different, how it works in three lines, and the version. Everything we had to say before is still there under "The fine print", in plainer words. All of it lives in `src/data/guide.json`.
 - The version comes from `package.json`, which is now 0.5.
 
+### Step 2: tips
+
+- Nine tips, about 160 words in all. One shows at a time and at most one a year, the first time the thing it is about matters. The words and ages are `tips` in `guide.json`; when each one shows is `src/ui/tips.ts`.
+- **Never in the way.** A tip sits between the log and the buttons, so it covers nothing and everything still works. Opening the thing it points at, or just tapping Age, counts as read.
+- **On** for somebody with no save and no past life. **Off** for everybody else, until they turn it on.
+- The switch is on the main menu and in Settings. "Show tips again" starts them over. What you have read is kept on the device, next to the saves.
+- Tapping the log to hurry a year along used to stop it from scrolling to the newest line. It scrolls now.
+
 ## Phase 4A: owning a business
 
 The request: income from your own business should have no cap, more locations should push it higher, and seven, eight and nine figures should stay rare. Also hiring, expansion, handing it to your kids, and a car dealership. It should be realistic, fun and simple.

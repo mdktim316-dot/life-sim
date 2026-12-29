@@ -65,7 +65,7 @@ If usage gets low, finish and publish the current step, then stop. When done, te
 ## Progress
 
 - [x] Step 1, title screen and About
-- [ ] Step 2, tutorial
+- [x] Step 2, tutorial
 - [ ] Step 3, best lives
 - [ ] Step 4, high school and college
 - [ ] Step 5, school teams

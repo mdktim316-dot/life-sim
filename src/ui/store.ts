@@ -6,6 +6,7 @@ import { refusal, resultOf, settingLine, type Result } from '../engine/result'
 import { findListing } from '../engine/systems/dealers'
 import { findHome } from '../engine/systems/homes'
 import { clearCurrent, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
+import { TIPS, choiceTip, loadTips, pointsAt, saveTips, tipFor, type Tips } from './tips'
 import { toPast, unpack, type PastLife, renamed } from '../save/format'
 
 /** The four lists behind the bottom row, plus Profile behind your name. */
@@ -16,6 +17,7 @@ export interface Page { id: PageId; arg?: string }
 export type Side = 'about' | 'settings' | 'plates' | 'lives'
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past' | 'art' | Side
 interface State { route: Route; behind: Route[]; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; storage: boolean; pop: Big | null; result: Result | null
+  tips: Tips
   /** The line in the log a card is open for. It waits for a tap */
   news: number | null
   /** Lines worth stopping for that have not had their turn. Tapping ahead never skips one */
@@ -28,7 +30,7 @@ interface State { route: Route; behind: Route[]; stack: Page[]; life: Life | nul
   beat: number
 }
 
-let state: State = { route: 'loading', behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
+let state: State = { route: 'loading', behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, tips: { on: false, seen: [], last: null }, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -53,8 +55,10 @@ export async function boot() {
   } catch (e) {
     problem = e instanceof Error ? e.message : 'Your saves could not be opened.'
   }
+  const tips = loadTips(!life && !past.length && !problem)
+  saveTips(tips)
   // The art page has no button. It opens from the address, for checking drawings
-  set({ route: location.hash === '#art' ? 'art' : 'title', life, past, storage: !problem, from: life?.log.length ?? 0 })
+  set({ route: location.hash === '#art' ? 'art' : 'title', life, past, tips, storage: !problem, from: life?.log.length ?? 0 })
   if (problem) toast(problem)
   navigator.storage?.persist?.().catch(() => {})
 }
@@ -66,6 +70,20 @@ export function toast(text: string) {
   toastTimer = window.setTimeout(() => set({ toast: null }), 3600)
 }
 
+// ---- Tips ----
+const keepTips = (tips: Tips) => { saveTips(tips); set({ tips }) }
+/** Read. The next one waits until next year. */
+export const gotTip = (id: string) => keepTips({ ...state.tips, seen: [...new Set([...state.tips.seen, id])], last: id === 'choice' ? state.tips.last : state.life?.age ?? null })
+/** Turning them on after the last one starts them over, or the switch would do nothing. */
+export const switchTips = (on: boolean) => keepTips({ on, seen: on && !tipsLeft() ? [] : state.tips.seen, last: null })
+export const tipsAgain = () => { keepTips({ on: true, seen: [], last: null }); toast('Tips are back. They show up as you play.') }
+const tipsLeft = () => TIPS.some(t => !state.tips.seen.includes(t.id))
+/** The tip on the main screen right now. Nothing shows while the year is being told or something else is open. */
+export function tipNow() {
+  const { life, tips, telling, result, pop, news } = state
+  return !life || telling || result || pop || news !== null || life.pending.length ? null : tipFor(life, tips)
+}
+
 /** The next tap clears the message, so it never sits on top of a button you want. */
 export const hush = () => set({ toast: null })
 
@@ -74,6 +92,8 @@ const settled = () => !state.result && !state.life?.pending.length && !state.tel
 export function act(action: Action): boolean {
   const was = state.life
   if (!was) return false
+  // A tip you walked past was still read. A choice you made is one you know how to make
+  const tip = action.t === 'choose' ? choiceTip(state.tips) : action.t === 'age' ? tipNow() : null
   if (state.telling) told()
   // The tap that hurried the year along does not start the next one
   if (action.t === 'age' && (state.pop || state.news !== null)) return false
@@ -83,6 +103,7 @@ export function act(action: Action): boolean {
     else set({ result: refusal(was, action, r.error) })
     return false
   }
+  if (tip) gotTip(tip.id)
   const life = r.state
   const from = settled() ? was.log.length : Math.min(state.from, was.log.length)
   const aged = action.t === 'age' && !life.dead
@@ -163,7 +184,11 @@ export const go = (route: Route) => set({ route, behind: [] })
 export const visit = (route: Side) => set({ route, behind: [...state.behind, state.route] })
 export const leave = () => set({ route: state.behind.at(-1) ?? 'title', behind: state.behind.slice(0, -1) })
 /** Open a page on top of whatever is showing. */
-export const open = (id: PageId, arg?: string) => set({ stack: [...state.stack, { id, arg }] })
+export function open(id: PageId, arg?: string) {
+  const tip = tipNow()
+  if (tip && pointsAt(tip.id) === id) gotTip(tip.id)
+  set({ stack: [...state.stack, { id, arg }] })
+}
 export const back = () => set({ stack: state.stack.slice(0, -1) })
 /** The X on every page: straight back to the main screen. */
 export const close = () => set({ stack: [] })

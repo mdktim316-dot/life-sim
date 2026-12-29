@@ -11,9 +11,9 @@ import { Challenges, platesFrom, weekly } from './Plates'
 import { familyName } from './Family'
 import { money, short } from './format'
 import { iconOf, icons } from './icons'
-import { MenuRow, Section, Sure } from './parts'
+import { MenuRow, Section, Sure, Toggle } from './parts'
 import { ImportButton, exportLife } from './screens/ProfileScreen'
-import { go, leave, useGame, viewPast, visit } from './store'
+import { go, leave, switchTips, tipsAgain, useGame, viewPast, visit } from './store'
 
 declare const __VERSION__: string
 
@@ -39,7 +39,7 @@ const Scene = () => (
 )
 
 export function Title() {
-  const { life, past } = useGame()
+  const { life, past, tips } = useGame()
   const [ask, setAsk] = useState(false)
   const [dare, setDare] = useState(false)
   const plates = useMemo(() => platesFrom(past).size, [past])
@@ -57,10 +57,11 @@ export function Title() {
           <button className="ghost" onClick={() => setDare(true)}>This week's challenge<small>{weekly().name}. {weekly().text}</small></button>
         </div>
         <nav className="extras" aria-label="More">
-          <button onClick={() => visit('lives')}>{icons.crown}<span>Best lives<small>{past.length ? `${past.length === 1 ? '1 life' : `${past.length} lives`}, best ${best}` : 'None finished yet'}</small></span></button>
+          <button onClick={() => visit('lives')}>{icons.crown}<span>Best lives<small>{past.length ? `${past.length === 1 ? '1 life' : `${past.length} lives`}, best ${best}` : 'None yet'}</small></span></button>
           <button onClick={() => visit('plates')}>{icons.medal}<span>Plates<small>{plates} of {PLATES.length}</small></span></button>
-          <button onClick={() => visit('settings')}>{icons.gear}<span>Settings<small>Saves and import</small></span></button>
+          <button onClick={() => visit('settings')}>{icons.gear}<span>Settings<small>Saves and tips</small></span></button>
           <button onClick={() => visit('about')}>{icons.book}<span>About<small>Version {__VERSION__}</small></span></button>
+          <Toggle label="Tips while I play" on={tips.on} onSet={switchTips} />
         </nav>
       </main>
       {ask && <Sure title="Start over?" yes="Start a new life" text={`${life?.first} ${life?.last} is ${life?.age} and still going. Starting a new life replaces this one once you begin.`} onYes={() => go('setup')} onClose={() => setAsk(false)} />}
@@ -100,12 +101,16 @@ export function AboutScreen() {
 }
 
 export function SettingsScreen() {
-  const { life, storage } = useGame()
+  const { life, storage, tips } = useGame()
   return (
     <Stand title="Settings">
       <Section title="Saves">
         <p className="note">{storage ? 'Saved on this device after every tap. An export is a copy you can keep, or move to another phone or laptop.' : 'This browser is blocking storage, so nothing is being saved. Export a copy before you close the page.'}</p>
         <div className="actions"><ImportButton />{life && <button className="ghost" onClick={() => exportLife(life)}>Export {life.first}, {life.age}</button>}</div>
+      </Section>
+      <Section title="Tips">
+        <Toggle label="Tips while I play" note="One short tip a year, the first time each thing matters" on={tips.on} onSet={switchTips} />
+        <button className="ghost gapup" onClick={tipsAgain}>Show tips again</button>
       </Section>
       <nav className="menulist"><MenuRow icon={icons.book} title="About" note="What this is, where the numbers come from and the fine print" onClick={() => visit('about')} /></nav>
     </Stand>
