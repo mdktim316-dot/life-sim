@@ -16,6 +16,8 @@ export const currentGpa = (life: Life) => {
   const k = life.edu.k12
   return k ? (k.gpaYears ? k.gpaSum / k.gpaYears : (k.last ?? 0)) : (life.edu.hsGpa ?? 0)
 }
+/** Which year of a two or four-year college you are in. 0 anywhere else. */
+export const campusYear = (life: Life) => (life.edu.current && ['associate', 'bachelor'].includes(life.edu.current.level) ? life.edu.current.year : 0)
 const FINANCE = ['accounting', 'banking', 'finance']
 /** Years on Work Harder in a line of work. The money fields count for each other. */
 export const hardYears = (life: Life, group: string) => (FINANCE.includes(group) ? FINANCE : [group]).reduce((n, g) => n + (life.career.hard[g] ?? 0), 0)
@@ -107,6 +109,14 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.grandkids !== undefined && c.grandkids !== life.people.some(p => p.alive && p.role === 'child' && (p.little?.length ?? 0) > 0)) return false
   if (c.stage && !(edu.k12 && c.stage.includes(edu.k12.stage))) return false
   if (c.club && !(edu.club && c.club.includes(edu.club))) return false
+  if (c.pop && !(edu.pop > 0 && inRange(edu.pop, c.pop))) return false
+  if (c.prof && !(campusYear(life) && inRange(edu.prof, c.prof))) return false
+  if (c.crowd && !c.crowd.includes(edu.crowd ?? '')) return false
+  if (c.campus && !(campusYear(life) && inRange(campusYear(life), c.campus))) return false
+  if (c.roomie) {
+    const mate = edu.current && edu.mate ? life.people.find(p => p.alive && p.id === edu.mate) : null
+    if (!mate || !inRange(mate.rel, c.roomie)) return false
+  }
   if (c.study && !((edu.current || edu.k12) && c.study.includes(edu.study))) return false
   if (c.hours && !c.hours.includes(edu.hours)) return false
   if (!inRange(life.tally.trouble, c.trouble)) return false

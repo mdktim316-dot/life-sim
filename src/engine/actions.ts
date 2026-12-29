@@ -28,6 +28,7 @@ import { autoRate, isFederal, loanWord, monthlyPayment, privateStudentRate } fro
 import { sellBrokerage } from './systems/wallet'
 import { resolveEvent } from './systems/events'
 import { doActivity, doWith } from './systems/activities'
+import { clubStanding, setCrowd } from './systems/social'
 import { askOut, askPrenup, breakUp, divorce, matchmaker, moveInWith, propose, resolveLove, setHopes, wed } from './systems/love'
 import { resolveFirm, resolveKeepsake } from './heir'
 import { adopt, clinic, fundKid, raiseKid, resolveBaby, resolveCollege } from './systems/kids'
@@ -82,9 +83,15 @@ function run(life: Life, action: Action): string | null {
       return null
     case 'club':
       if (action.value && !clubsOpen(life).some(c => c.id === action.value)) return 'That is not offered at your school.'
+      if (action.value && action.value !== life.edu.club) {
+        const s = clubStanding(life, clubById(action.value))
+        if (s.status !== 'ready') return `${clubById(action.value).name} said not yet. ${missingLine(s)}.`
+      }
       life.edu.club = action.value
       if (action.value) say(life, 'choice', `You joined: ${clubById(action.value).name.toLowerCase()}.`)
       return null
+    case 'crowd':
+      return setCrowd(life, action.value)
     case 'hours':
       if (action.value !== 'none' && life.age < 14) return 'You can work part time from 14.'
       // Older saves and quick picks don't name a job, so take the best paid one you can get

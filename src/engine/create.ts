@@ -7,7 +7,7 @@ import { settle } from './systems/people'
 import { snapshot } from './advance'
 import { pickUp } from './heir'
 
-export const SAVE_VERSION = 18
+export const SAVE_VERSION = 19
 
 export const noLove = (): Love => ({ hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
@@ -46,6 +46,7 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
     edu: {
       level: 'none', k12: null, current: null, degrees: [], credits: 0, study: 'coast', tutor: false, club: null, hours: 'none', clubYears: 0, research: 0, hsGpa: null, sat: null, satTries: 0,
       internships: [], internTarget: 'field', network: f.network, premed: false, mcat: null, mcatTries: 0, studyMcat: false, path: null, tests: {}, studyTest: null, offers: [], tried: {}, boards: null, specialty: null,
+      pop: 0, crowd: null, mate: null, prof: 0,
     },
     career: {
       job: null, history: [], exp: {}, expYears: 0, hard: {}, track: null, trackYears: {}, training: null, licenses: [], tries: {}, effort: 'mid', perf: 52, openings: [], applied: 0, cpa: { passed: {}, sections: [], study: 'none', attempts: 0, prep: {} },

@@ -1,0 +1,30 @@
+{
+  "source": "tuning",
+  "note": "Popularity runs from 0 to 100 and only counts from middle school through a four-year college. Each year it moves part of the way toward what your looks, crowd, club, friends and mood add up to. pace is how far. Every new school starts over, and carry is the share of the old number that follows you there.",
+  "pop": { "start": 38, "carry": 0.3, "base": 34, "pace": 0.45, "looks": 0.3, "mood": 0.1, "reputation": 0.16, "friend": 2, "friends": 3, "trouble": 1.5, "joy": 0.045, "network": 0.03, "friendAt": 58, "friendOdds": 0.3, "lonely": 22, "lonelyStress": 4 },
+  "words": [
+    { "at": 0, "name": "Hardly noticed" },
+    { "at": 20, "name": "Under the radar" },
+    { "at": 40, "name": "Known by a few" },
+    { "at": 55, "name": "Well liked" },
+    { "at": 70, "name": "Popular" },
+    { "at": 85, "name": "Everybody knows me" }
+  ],
+  "moments": { "note": "The odds each school year brings one thing that only happens at school, on top of the usual events.", "k12": 0.62, "college": 0.62 },
+  "crowds": [
+    { "id": "float", "name": "A bit of everybody", "where": ["middle", "high"], "detail": "No table is mine, and most of them wave.", "start": true, "pop": 0, "grades": 0, "joy": 0, "stress": 0, "joined": "You eat wherever there is a seat now." },
+    { "id": "popular", "name": "The popular table", "where": ["middle", "high"], "detail": "Every party, every photo, and a lot to keep up with.", "needs": { "pop": [60, null] }, "pop": 12, "grades": -0.06, "joy": 1, "stress": 2, "network": 1, "joined": "You carried your tray to the popular table and they made room." },
+    { "id": "honors", "name": "The honors kids", "where": ["middle", "high"], "detail": "They compare notes at lunch, and it rubs off.", "needs": { "gpa": [3.3, null] }, "pop": -2, "grades": 0.07, "joy": 0, "stress": 1, "joined": "You started eating with the honors kids. Lunch comes with flash cards." },
+    { "id": "stage", "name": "The band and theater kids", "where": ["middle", "high"], "detail": "Loud, loyal, and always singing something.", "needs": { "club": ["band", "drama"] }, "pop": 0, "grades": 0, "joy": 2, "stress": -2, "joined": "You found the band and theater kids. It is never quiet." },
+    { "id": "corner", "name": "One or two close friends", "where": ["middle", "high"], "detail": "A quiet corner of the library and nobody to impress.", "pop": -10, "grades": 0.04, "joy": 0.5, "stress": -3, "joined": "You spend lunch in the library with the same two people." },
+    { "id": "lot", "name": "The kids behind the gym", "where": ["high"], "detail": "They take anybody. Half of them are failing.", "pop": 5, "grades": -0.2, "joy": 1, "stress": -2, "discipline": -1.5, "risk": 0.24, "joined": "You started spending lunch behind the gym." },
+    { "id": "floor", "name": "The people on my floor", "where": ["college"], "detail": "Whoever is awake, whatever is open.", "start": true, "pop": 0, "grades": 0, "joy": 0.5, "stress": 0, "joined": "You leave your door open and see who stops by." },
+    { "id": "library", "name": "The library table", "where": ["college"], "detail": "Six people, one outlet, and everybody passes.", "needs": { "gpa": [3.2, null] }, "pop": -3, "grades": 0.07, "joy": 0, "stress": 1, "network": 1, "joined": "You have a seat at the library table now." },
+    { "id": "nights", "name": "Out most weekends", "where": ["college"], "detail": "The most fun I will not remember clearly.", "pop": 11, "grades": -0.16, "joy": 2, "stress": -1, "health": -1.5, "joined": "You go out most weekends now." },
+    { "id": "row", "name": "Greek row", "where": ["college"], "detail": "The house is always full and somebody always knows somebody.", "needs": { "club": ["greek"] }, "pop": 9, "grades": -0.05, "joy": 1, "stress": 0, "network": 3, "joined": "The house is where you spend your time now." },
+    { "id": "alone", "name": "Mostly on my own", "where": ["college"], "detail": "Headphones, a window seat, and my own schedule.", "pop": -10, "grades": 0.04, "joy": -0.5, "stress": -4, "joined": "You keep your own schedule and your own company." }
+  ],
+  "prof": { "note": "How well your professors know you, 0 to 100. grade is what a full 100 adds to your GPA. letter is where they write you a strong letter when you graduate.", "start": 18, "hard": 7, "coast": 2, "slack": -5, "lab": 10, "grade": 0.12, "letter": 60, "network": 9 },
+  "roomie": { "note": "How a roommate and you turn out, 0 to 100. fit is where the two of you are heading, and it is different for everybody.", "rel": [40, 60], "fit": [26, 82], "pace": 0.3, "joy": 0.06, "even": 52, "bad": 34, "badStress": 4 },
+  "trouble": ["Security walked all of you to the office and made a list. You were on it.", "You got caught out back during third period and sat in detention for a week.", "Somebody lit a trash can. You did not do it, and you were standing next to it."]
+}

@@ -249,6 +249,7 @@
     "tutorOff": "No more tutor. Your grades are heading for about {gpa}.",
     "partHours": "You work {hours} hours a week there now, about {pay} a year.",
     "clubOn": "You joined {label}. It takes {hours} hours a week.",
+    "crowd": "You spend your time with {label} now. Popularity is heading for {pop}.",
     "clubOff": "You left the club and got your afternoons back.",
     "internTarget": "You will look for {label} this summer.",
     "raise": "{who} grows up with {label} from here on.",

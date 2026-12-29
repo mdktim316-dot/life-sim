@@ -7,7 +7,8 @@ import { money } from '../format'
 import { act } from '../store'
 
 const EFFECT: Record<string, string> = { health: 'Health', happiness: 'Happiness', smarts: 'Smarts', looks: 'Looks', discipline: 'Discipline', reputation: 'Reputation', stress: 'Stress' }
-const effects = (a: Activity) => [...Object.entries(a.fx.stats ?? {}).filter(([k, v]) => (k === 'stress' ? (v as number) < 0 : (v as number) > 0)).map(([k]) => (k === 'stress' ? 'Less stress' : EFFECT[k])), ...(a.fx.impact ? ['Impact'] : [])].slice(0, 3).join(', ')
+const schoolish = (a: Activity) => [...(a.fx.pop ? ['Popularity'] : []), ...(a.fx.prof ? ['Professors'] : []), ...(a.fx.network && a.menu === 'school' ? ['Network'] : []), ...(a.fx.rel && a.menu === 'school' ? ['Closer friends'] : [])]
+const effects = (a: Activity) => [...schoolish(a), ...Object.entries(a.fx.stats ?? {}).filter(([k, v]) => (k === 'stress' ? (v as number) < 0 : (v as number) > 0)).map(([k]) => (k === 'stress' ? 'Less stress' : EFFECT[k])), ...(a.fx.impact ? ['Impact'] : [])].slice(0, 3).join(', ')
 
 export function ActivityList({ life, menu }: { life: Life; menu: Activity['menu'] }) {
   return (

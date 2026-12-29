@@ -1,62 +1,95 @@
 import { useState } from 'react'
 import type { Hours, Life, Study } from '../../engine'
 import { EDUCATION, LICENSES, MAJORS, SCHOOLS, SPECIALTIES, balance, clubById, gradProgram, majorById, programName } from '../../engine/data'
-import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsOpen, costQuote, gedStanding, gradeTarget, highSchoolGpa, internStanding, mcatEstimate, offersOpen, satEstimate, schoolBlock, schoolChoices, schoolsFor, testAhead, testEstimate, testInfo, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
+import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsOpen, costQuote, gedStanding, gradeTarget, internStanding, mcatEstimate, offersOpen, satEstimate, schoolBlock, schoolChoices, schoolsFor, testAhead, testEstimate, testInfo, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
 import { gradeName, letter } from '../../engine/systems/child'
 import { freeHours, type Plan } from '../../engine/systems/time'
 import { boardsEstimate, specialtyStanding } from '../../engine/careers/medicine'
-import { collegeDegree, currentGpa } from '../../engine/cond'
+import { campusYear, collegeDegree, currentGpa } from '../../engine/cond'
+import { clubStanding, crowdOf, hasScene, popWord, roomieOf } from '../../engine/systems/social'
+import { timeLeft } from '../../engine/systems/activities'
 import { examAhead, examScore, examStanding } from '../../engine/careers/license'
 import { aim, onPath } from '../../engine/paths'
-import { Bar, Compare, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
+import { Bar, Compare, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle, needText } from '../parts'
+import { icons } from '../icons'
+import { nextStep, partOf, type Step } from '../school'
 import { EDU, money, plural, short, signed } from '../format'
 import { act, open } from '../store'
 
 const anLetter = (gpa: number) => `${/^[AF]/.test(letter(gpa)) ? 'an' : 'a'} ${letter(gpa)}`
+type Panel = 'clubs' | 'sat' | 'paying' | 'major' | 'intern' | null
+/** School as a hub: how it is going, what you are part of and one next step, then a row for everything else. */
 export function SchoolScreen({ life }: { life: Life }) {
   const [leaving, setLeaving] = useState(false)
+  const [panel, setPanel] = useState<Panel>(null)
   const { edu } = life
   const now = edu.current
   const k = edu.k12
+  const scene = hasScene(life)
+  const campus = campusYear(life) > 0
   const choices = schoolChoices(life)
   const offers = offersOpen(life)
+  const clubs = clubsOpen(life)
+  const major = now?.major ? majorById(now.major) : null
+  const step = nextStep(life)
+  const go = (s: Step) => { if (s.act) act(s.act); else if (s.page) open(s.page, s.arg); else if (s.panel) setPanel(s.panel) }
+  const mate = roomieOf(life)
+  const s = now?.level === 'bachelor' ? internStanding(life) : null
   return (
     <Page title="School">
       {k && (
         <div className="hero small">
           <small>{k.name}</small>
           <strong>{gradeName(life.age)}</strong>
-          <span className="muted">{k.stage === 'elementary' ? 'Show up, share, learn to read. Grades start to count in middle school.' : k.gpaYears ? `${highSchoolGpa(life).toFixed(2)} GPA so far. Last year averaged ${anLetter(k.last ?? 0)}.` : 'A clean slate. This year sets the tone.'}</span>
+          <span className="muted">{k.stage === 'elementary' ? 'Show up, share, learn to read. Grades start to count in middle school.' : k.gpaYears ? `Last year averaged ${anLetter(k.last ?? 0)}.` : 'A clean slate. This year sets the tone.'}</span>
         </div>
       )}
       {now && (
         <div className="hero small">
-          <small>{gradProgram(now.programId)?.name ?? (now.major ? majorById(now.major).name : programName(now.programId))}</small>
+          <small>{gradProgram(now.programId)?.name ?? (major ? major.name : programName(now.programId))}</small>
           <strong>{now.schoolName}</strong>
-          <span className="muted">Year {now.year}. {now.credits} of {now.needed} credits{now.gpaYears ? `, ${(now.gpaSum / now.gpaYears).toFixed(2)} GPA` : ''}.{now.probation ? ' On probation.' : ''}</span>
+          <span className="muted">Year {now.year}. {now.credits} of {now.needed} credits.{now.probation ? ' On probation.' : ''}</span>
         </div>
       )}
       {!k && !now && <div className="hero small"><small>Education</small><strong>{EDU[edu.level]}</strong><span className="muted">{edu.degrees.length ? edu.degrees.map(d => d.schoolName).join(', ') : 'You can go back at any age.'}</span></div>}
-      {canChooseStudy(life) && <EffortSection life={life} />}
-      {k?.stage === 'high' && life.age >= 15 && <SatSection life={life} />}
-      {(choices.length > 0 || offers.length > 0) && (
-        <Section title={k ? 'After high school' : now ? 'What comes next' : 'Go to school'}>
-          <nav className="menulist flat">
-            {offers.length > 0 ? <MenuRow title="Pick a school" note={`${plural(offers.length, 'school')} said yes`} onClick={() => open('colleges')} /> : <MenuRow title={k ? 'Colleges, trades and the rest' : 'Look at schools'} note={`${choices.filter(c => c.standing.status === 'ready').length} of ${choices.length} would take you today`} onClick={() => open('education')} tag={life.age === 17 && k ? 'Open now' : undefined} />}
-          </nav>
-        </Section>
+      {canChooseStudy(life) && (
+        <div className={scene ? 'facts three' : 'facts two'}>
+          <div><b>{currentGpa(life) ? currentGpa(life).toFixed(2) : 'New'}</b><small>GPA</small></div>
+          {scene && <button onClick={() => open('social')}><b>{Math.round(edu.pop)}</b><small>Popularity</small></button>}
+          <div><b>{timeLeft(life)}</b><small>Free hours</small></div>
+        </div>
       )}
-      {now?.level === 'bachelor' && <Direction life={life} />}
+      {canChooseStudy(life) && <div className="partof"><small>I'm part of</small>{partOf(life).map(x => <span key={x}>{x}</span>)}</div>}
+      {step && <button className="nextstep" onClick={() => go(step)}><small>Next step</small><b>{step.title}</b><span>{step.note}</span>{icons.next}</button>}
+      {canChooseStudy(life) && <EffortSection life={life} />}
+      {(scene || clubs.length > 0 || choices.length > 0 || offers.length > 0 || now) && (
+        <nav className="menulist flat hub">
+          {scene && <MenuRow icon={icons.people} title={campus ? 'Campus life' : 'Popularity'} note={`${popWord(edu.pop)}. ${crowdOf(life)?.name ?? ''}`} onClick={() => open('social')} />}
+          {clubs.length > 0 && <MenuRow icon={icons.star} title="Clubs" note={edu.club ? clubById(edu.club).name : 'None yet. They make applications stronger'} onClick={() => setPanel('clubs')} />}
+          {mate && <MenuRow icon={icons.home} title={`Roommate: ${mate.name.split(' ')[0]}`} note={mate.rel >= 70 ? 'You two get along' : mate.rel >= 45 ? 'It is fine most days' : 'It is tense in there'} onClick={() => open('person', mate.id)} />}
+          {k?.stage === 'high' && life.age >= 15 && <MenuRow icon={icons.book} title="SAT" note={edu.sat ? `Best score ${edu.sat}` : `Heading for about ${satEstimate(life)}`} tag={canTakeSat(life) ? undefined : 'Open now'} onClick={() => setPanel('sat')} />}
+          {now?.level === 'bachelor' && <MenuRow icon={icons.cap} title={major ? `Major: ${major.name}` : 'Choose a major'} note={major ? `Pays about ${short(major.early)} early on, then ${short(major.mid)}` : 'It decides which jobs open first'} onClick={() => setPanel('major')} />}
+          {s && <MenuRow icon={icons.career} title={`Internship: ${INTERN.find(i => i[0] === edu.internTarget)![1].toLowerCase()}`} note={edu.internships.includes(edu.internTarget) ? 'You have this one' : <Status s={s} word={s.status === 'ready' ? 'On track for this summer' : undefined} />} onClick={() => setPanel('intern')} />}
+          {offers.length > 0
+            ? <MenuRow icon={icons.school} title="Pick a school" note={`${plural(offers.length, 'school')} said yes`} onClick={() => open('colleges')} />
+            : choices.length > 0 && (!k || k.stage === 'high') && <MenuRow icon={icons.school} title={k ? 'After high school' : now ? 'What comes next' : 'Look at schools'} note={`${choices.filter(c => c.standing.status === 'ready').length} of ${choices.length} would take you today`} onClick={() => open('education')} tag={life.age === 17 && k ? 'Open now' : undefined} />}
+          {now && <MenuRow icon={icons.money} title="Paying for it" note={`${money(Math.max(0, now.yearlyCost - now.familyShare))} a year on you`} onClick={() => setPanel('paying')} />}
+        </nav>
+      )}
       {onPath(life, 'medicine') && now?.programId !== 'med' && !edu.degrees.some(d => d.schoolType === 'med') && <MedPath life={life} />}
       {aim(life) && now?.programId !== edu.path && <PathSection life={life} />}
       {now?.programId === 'med' && <MatchSection life={life} />}
       {examAhead(life) && <ExamSection life={life} />}
-      {now && <Paying life={life} />}
       {edu.level === 'none' && !k && life.age >= 16 && (
         <Section title="GED"><p className="note">Four tests, {money(SCHOOLS.ged.cost)}. It opens nearly every door a diploma does.</p><Needs s={gedStanding(life)} /><button className="ghost" onClick={() => act({ t: 'ged' })}>Take the tests</button></Section>
       )}
       {((k && life.age >= 16) || now) && <div className="exits"><button className="link danger" onClick={() => setLeaving(true)}>{k ? 'Drop out of high school' : 'Leave school'}</button></div>}
       {leaving && <Sure title={k ? 'Drop out?' : 'Leave school?'} yes={k ? 'Drop out' : 'Leave'} text={k ? 'Most jobs ask for a diploma. You could take the GED later, but this makes the next few years harder.' : `You keep your ${now?.credits ?? 0} credits and all of the loans. Payments start next year.`} onYes={() => act({ t: 'leaveSchool' })} onClose={() => setLeaving(false)} />}
+      {panel === 'clubs' && <ClubSheet life={life} onClose={() => setPanel(null)} />}
+      {panel === 'sat' && <SatSheet life={life} onClose={() => setPanel(null)} />}
+      {panel === 'paying' && now && <PayingSheet life={life} onClose={() => setPanel(null)} />}
+      {panel === 'major' && now && <MajorSheet life={life} onClose={() => setPanel(null)} />}
+      {panel === 'intern' && now && <InternSheet life={life} onClose={() => setPanel(null)} />}
     </Page>
   )
 }
@@ -68,64 +101,75 @@ function EffortSection({ life }: { life: Life }) {
   const gpa = (over: { study?: Study; tutor?: boolean; hours?: Hours } = {}) => gradeTarget(life, over)
   const free = (over: Plan = {}) => freeHours(life, over)
   const deal = tutorDeal(life)
-  const clubs = clubsOpen(life)
   const strain = c.study[edu.study].stress + c.jobStress[edu.hours]
   const now = gpa()
   return (
-    <>
-      <Section title="How hard you work" aside="Stays until you change it">
-        <Efforts label="How hard you work" value={edu.study} onPick={value => act({ t: 'study', value })} options={(['slack', 'coast', 'hard'] as const).map(id => ({ id, label: { slack: 'Slack off', coast: 'Coast', hard: 'Study Harder' }[id], big: gpa({ study: id }).toFixed(1), under: `${free({ study: id })} free hours` }))} />
-        <Details><div className="readout">
-          <div className="meter wide"><span>Grades</span><Bar value={now} max={4} tone={now < 2 ? 'low' : 'own'} /><b>{now.toFixed(2)}, {letter(now)}</b></div>
-          <div className="meter wide"><span>Stress</span><Bar value={Math.max(0, strain + 10)} max={40} tone={strain > 14 ? 'low' : 'plain'} /><b>{signed(strain)} this year</b></div>
-          <div className="meter wide"><span>Free time</span><Bar value={free()} max={50} tone="own" /><b>{free()} h a week</b></div>
-        </div></Details>
-      </Section>
-      <Section title="Extras">
-        <Toggle label={deal.name} note={`Grades about ${signed(Math.round((gpa({ tutor: true }) - gpa({ tutor: false })) * 100) / 100)}. ${deal.cost ? `${money(deal.cost)} a year` : 'Free'}, ${c.tutorHours} hours a week.`} on={edu.tutor} onSet={value => act({ t: 'tutor', value })} />
-        {clubs.length > 0 && <div className="field"><span id="club-label">Club or sport</span>
-          <select id="club" aria-labelledby="club-label" value={edu.club ?? ''} onChange={e => act({ t: 'club', value: e.target.value || null })}><option value="">None</option>{clubs.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
-          <p className="note">{edu.club ? `${clubById(edu.club).detail} ${clubById(edu.club).hours} hours a week${clubCost(life, edu.club) ? `, ${money(clubCost(life, edu.club))} a year` : ''}. ` : 'Clubs build your network and make applications stronger. '}{edu.clubYears ? `${plural(edu.clubYears, 'year')} so far.` : ''}</p></div>}
-      </Section>
-    </>
+    <Section title="How hard you work" aside="Until you change it">
+      <Efforts label="How hard you work" value={edu.study} onPick={value => act({ t: 'study', value })} options={(['slack', 'coast', 'hard'] as const).map(id => ({ id, label: { slack: 'Slack off', coast: 'Coast', hard: 'Study Harder' }[id], big: gpa({ study: id }).toFixed(1), under: `${free({ study: id })} free hours` }))} />
+      <Toggle label={deal.name} note={`Grades about ${signed(Math.round((gpa({ tutor: true }) - gpa({ tutor: false })) * 100) / 100)}. ${deal.cost ? `${money(deal.cost)} a year` : 'Free'}, ${c.tutorHours} hours a week.`} on={edu.tutor} onSet={value => act({ t: 'tutor', value })} />
+      <Details><div className="readout">
+        <div className="meter wide"><span>Grades</span><Bar value={now} max={4} tone={now < 2 ? 'low' : 'own'} /><b>{now.toFixed(2)}, {letter(now)}</b></div>
+        <div className="meter wide"><span>Stress</span><Bar value={Math.max(0, strain + 10)} max={40} tone={strain > 14 ? 'low' : 'plain'} /><b>{signed(strain)} this year</b></div>
+        <div className="meter wide"><span>Free time</span><Bar value={free()} max={50} tone="own" /><b>{free()} h a week</b></div>
+      </div></Details>
+    </Section>
   )
 }
-function SatSection({ life }: { life: Life }) {
+/** Join, switch or quit. A club that wants something says so. */
+function ClubSheet({ life, onClose }: { life: Life; onClose: () => void }) {
+  const { edu } = life
+  return (
+    <Sheet title="Clubs" onClose={onClose}>
+      <p className="note">One at a time. {edu.clubYears ? `${plural(edu.clubYears, 'year')} so far, and selective colleges count them.` : 'Years in one make applications stronger.'}</p>
+      <div className="list pick1" role="radiogroup" aria-label="Clubs">
+        {clubsOpen(life).map(c => {
+          const s = clubStanding(life, c)
+          const on = edu.club === c.id
+          const cost = clubCost(life, c.id)
+          return (
+            <button key={c.id} role="radio" aria-checked={on} disabled={!on && s.status !== 'ready'} onClick={() => act({ t: 'club', value: on ? null : c.id })}>
+              <span>{c.name}<small>{!on && s.status !== 'ready' ? s.needs.filter(n => !n.ok).map(needText).join('. ') : c.detail}</small></span>
+              <b>{on ? 'Joined' : cost ? money(cost) : 'Free'}<small>{on ? 'Tap to quit' : `${c.hours} h a week`}</small></b>
+            </button>
+          )
+        })}
+      </div>
+    </Sheet>
+  )
+}
+function SatSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   const { edu } = life
   const block = canTakeSat(life)
   const guess = satEstimate(life)
   return (
-    <Section title="SAT" aside={edu.sat ? `Best score ${edu.sat}` : 'Not taken yet'}>
-      <p className="note">You would score around {Math.max(400, guess - 40)} to {Math.min(1600, guess + 40)} today. Grades, smarts, a tutor and practice raise it. You can take it more than once and keep the best one.</p>
-      <button className="ghost" disabled={!!block} onClick={() => act({ t: 'sat' })}>{block ?? (edu.sat ? 'Take it again' : 'Take the SAT')}</button>
-    </Section>
+    <Sheet title="SAT" onClose={onClose} foot={<button className="go" disabled={!!block} onClick={() => { if (act({ t: 'sat' })) onClose() }}>{block ?? (edu.sat ? 'Take it again' : 'Take the SAT')}</button>}>
+      <Row label="You would score around" value={`${Math.max(400, guess - 40)} to ${Math.min(1600, guess + 40)}`} />
+      <Row label="Best score so far" value={edu.sat ?? 'None'} />
+      <p className="note">Grades, smarts and practice raise it. You can take it once a year and keep the best one.</p>
+      <Toggle label={tutorDeal(life).name} note="Raises your score and your grades." on={edu.tutor} onSet={value => act({ t: 'tutor', value })} />
+    </Sheet>
   )
 }
 
 const INTERN = [['field', 'My field', 'Something close to your major.'], ['accounting', 'Accounting', 'A winter at a firm. Most of them turn into offers.'], ['finance', 'Finance', 'A corporate finance team. Real work, normal hours.'], ['banking', 'Banking', 'The door to Wall Street.'], ['teaching', 'Teaching', 'A semester in a real classroom.']] as const
-function Direction({ life }: { life: Life }) {
-  const [sheet, setSheet] = useState<'intern' | 'major' | null>(null)
-  const { edu } = life
-  const now = edu.current!
-  const s = internStanding(life)
-  const has = edu.internships.includes(edu.internTarget)
+function MajorSheet({ life, onClose }: { life: Life; onClose: () => void }) {
+  const now = life.edu.current!
   const major = now.major ? majorById(now.major) : null
   return (
-    <Section title="Where this is going">
-      <nav className="menulist flat">
-        <MenuRow title={major ? `Major: ${major.name}` : 'Choose a major'} note={major ? `Pays about ${short(major.early)} early on, then ${short(major.mid)}` : 'It decides which jobs open first'} onClick={() => setSheet('major')} />
-        <MenuRow title={`Internship: ${INTERN.find(i => i[0] === edu.internTarget)![1].toLowerCase()}`} note={has ? 'You have this one' : <Status s={s} word={s.status === 'ready' ? 'On track for this summer' : undefined} />} onClick={() => setSheet('intern')} />
-      </nav>
-      {sheet === 'major' && <Sheet title="Major" onClose={() => setSheet(null)}>
-        <label className="field"><span>You can change it, but some credits stop counting later on</span><select id="change-major" value={now.major ?? ''} onChange={e => act({ t: 'changeMajor', major: e.target.value })}>{!now.major && <option value="">Undecided</option>}{MAJORS.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
-        {major && <Row label="What it pays" note="Middle pay early on, then mid-career" value={`${short(major.early)}, then ${short(major.mid)}`} />}
-      </Sheet>}
-      {sheet === 'intern' && <Sheet title="Internship to aim for" onClose={() => setSheet(null)}>
-        <p className="note">One try every summer from sophomore year.</p>
-        <Pick label="Internship" value={edu.internTarget as 'field'} onPick={value => act({ t: 'internTarget', value })} options={INTERN.map(([id, label, detail]) => ({ id, label, detail }))} />
-        {!has && <Needs s={s} />}
-      </Sheet>}
-    </Section>
+    <Sheet title="Major" onClose={onClose}>
+      <label className="field"><span>You can change it, but some credits stop counting later on</span><select id="change-major" value={now.major ?? ''} onChange={e => act({ t: 'changeMajor', major: e.target.value })}>{!now.major && <option value="">Undecided</option>}{MAJORS.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+      {major && <Row label="What it pays" note="Middle pay early on, then mid-career" value={`${short(major.early)}, then ${short(major.mid)}`} />}
+    </Sheet>
+  )
+}
+function InternSheet({ life, onClose }: { life: Life; onClose: () => void }) {
+  const { edu } = life
+  return (
+    <Sheet title="Internship to aim for" onClose={onClose}>
+      <p className="note">One try every summer from sophomore year.</p>
+      <Pick label="Internship" value={edu.internTarget as 'field'} onPick={value => act({ t: 'internTarget', value })} options={INTERN.map(([id, label, detail]) => ({ id, label, detail }))} />
+      {!edu.internships.includes(edu.internTarget) && <Needs s={internStanding(life)} />}
+    </Sheet>
   )
 }
 /** Only for someone who has decided on medicine. The way in is the Medical school line in the Education menu. */
@@ -198,14 +242,15 @@ function MatchSection({ life }: { life: Life }) {
     </Section>
   )
 }
-function Paying({ life }: { life: Life }) {
+function PayingSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   const now = life.edu.current!
   const rest = Math.max(0, now.yearlyCost - now.familyShare)
   return (
-    <Section title="Paying for it" aside={`${money(now.yearlyCost)} a year after aid`}>
+    <Sheet title="Paying for it" onClose={onClose}>
+      <Row label="A year, after aid" value={money(now.yearlyCost)} />
       <Row label="Your family covers" value={money(now.familyShare)} />
       <Row label="On you" note="Work and savings first, loans for the rest" value={money(rest)} />
-    </Section>
+    </Sheet>
   )
 }
 

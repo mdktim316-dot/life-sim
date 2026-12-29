@@ -32,6 +32,17 @@ The request is in `docs/PHASE4.md`, word for word. Each step went out on its own
 - Stars and end dates are stored next to the life, not in it, so old and new saves both work and the save version did not change.
 - With 200 lives the page opens in about a twentieth of a second.
 
+### Step 4: high school and college
+
+- School is a hub: grade, GPA, popularity and free hours on top, then what I'm part of, then one next step (never a list). How hard I work and the tutor stay on the page. Everything else is one tap away in a row: popularity, clubs, SAT, after high school, major, internship, roommate, paying for it.
+- Popularity runs 0 to 100 and counts from middle school through a four-year college. Every year it moves 45% of the way toward what looks, crowd, club, friends, mood and reputation add up to, and the page shows each of those. A new school mostly starts it over (30% follows you).
+- It matters: it moves happiness every year, brings friends when high and stress when very low, opens the popular table (60), student government (45) and greek life (40), adds to your network in college, and decides which school moments you get.
+- Who you sit with is a free choice with a price. The honors kids help grades, the kids behind the gym hurt them, the popular table asks for popularity first, and a quiet corner costs popularity and lowers stress. You drift away from a crowd you no longer qualify for.
+- School moments are drawn on their own (62% of school years), so homecoming and prom never crowd out the rest of growing up, and a year still never brings more than two new cards. Each life gets its own share of them.
+- Prom and homecoming are about friends, a group, helping run it or staying home. No romance before 18.
+- A four-year college now always means a dorm, unless you own a home, because the price already covered a room. That is what gives you a roommate. Community college keeps you where you live.
+- Professors know you 0 to 100. A full 100 adds 0.12 to your GPA, and 60 at graduation gets a strong letter and 9 points of network.
+
 ## Phase 4A: owning a business
 
 The request: income from your own business should have no cap, more locations should push it higher, and seven, eight and nine figures should stay rare. Also hiring, expansion, handing it to your kids, and a car dealership. It should be realistic, fun and simple.

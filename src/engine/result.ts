@@ -19,6 +19,7 @@ import { loanWord } from './systems/loans'
 import { rentCost } from './systems/money'
 import { budget, freeCash, ownsBudget } from './systems/budget'
 import { activityCost } from './systems/activities'
+import { crowdOf, popTarget } from './systems/social'
 import { firstName, kidsBill, mateOf, spousePay } from './systems/people'
 import { backStanding, couches } from './systems/nest'
 import { rentalStanding, rentals } from './systems/rentals'
@@ -81,6 +82,8 @@ export function changesOf(a: Life, b: Life): Change[] {
   for (const [key, label] of STATS) num(label, a.stats[key], b.stats[key], key === 'stress' ? 'bad' : 'good')
   if (a.career.job && b.career.job) num('Performance', a.career.perf, b.career.perf)
   num('Network', a.edu.network, b.edu.network)
+  if (a.edu.pop && b.edu.pop) num('Popularity', a.edu.pop, b.edu.pop)
+  if (a.edu.prof && b.edu.prof) num('Professors', a.edu.prof, b.edu.prof)
   if ((a.edu.current || a.edu.k12) && currentGpa(a)) num('GPA', currentGpa(a), currentGpa(b), 'good', n => n.toFixed(2), 0.005)
   const moved = b.people.flatMap(p => { const was = a.people.find(x => x.id === p.id); return was && p.alive && Math.abs(p.rel - was.rel) >= 1 ? [{ p, was: was.rel }] : [] })
   if (moved.length < 4) for (const { p, was } of moved) num(firstName(p), was, p.rel)
@@ -321,7 +324,7 @@ function choiceResult(a: Life, b: Life, option: string): Result {
 }
 
 /** Tapping what is already true changes nothing, so there is nothing to answer. */
-const same = (a: Life, b: Life, action: Action) => (action.t === 'move' && a.city === b.city) || (action.t === 'housing' && a.housing === action.value) || (action.t === 'premed' && !!a.edu.premed === !!b.edu.premed) || (action.t === 'path' && a.edu.path === b.edu.path) || (action.t === 'hopes' && a.love.hopes === action.value)
+const same = (a: Life, b: Life, action: Action) => (action.t === 'move' && a.city === b.city) || (action.t === 'housing' && a.housing === action.value) || (action.t === 'premed' && !!a.edu.premed === !!b.edu.premed) || (action.t === 'path' && a.edu.path === b.edu.path) || (action.t === 'changeMajor' && a.edu.current?.major === b.edu.current?.major) || (action.t === 'hopes' && a.love.hopes === action.value)
 /** What to show after a decision. Null when the next card already is the answer, or when it was only a setting. */
 export function resultOf(a: Life, b: Life, action: Action): Result | null {
   if (action.t === 'age' || b.dead) return null
@@ -376,6 +379,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'partJob': case 'hours': return b.career.part ? say('partHours', { hours: String(balance(b).school.jobHours[b.edu.hours]), pay: money(partPay(b)) }) : say('partNone')
     case 'lifestyle': { const free = freeCash(b); return say(free < 0 ? 'lifestyleShort' : 'lifestyle', { label: cap(action.value), free: money(Math.abs(free)) }) }
     case 'club': return action.value ? say('clubOn', { label: inline(clubById(action.value).name), hours: String(clubById(action.value).hours) }) : say('clubOff')
+    case 'crowd': return say('crowd', { label: inline(crowdOf(b)?.name ?? ''), pop: whole(popTarget(b)) })
     case 'internTarget': return say('internTarget', { label: { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in' }[action.value] ?? 'an internship in your field' })
     case 'raise': { const p = b.people.find(x => x.id === action.who); return p ? say('raise', { who: firstName(p), label: { easy: 'an easygoing hand', steady: 'a steady hand', push: 'a push' }[action.value] }) : null }
     case 'studyTest': return action.value ? say('studyTestOn', { label: testInfo(action.value as 'lsat').name }) : say('studyTestOff')

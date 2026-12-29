@@ -27,6 +27,7 @@ import { BankScreen, GoalsScreen, InvestScreen, LoansScreen, NetWorthScreen } fr
 import { ChildrenScreen, DatingScreen, PeopleScreen, PersonPage, WeddingScreen } from './screens/PeopleScreen'
 import { ProfileScreen, exportLife } from './screens/ProfileScreen'
 import { CollegesScreen, SchoolScreen } from './screens/SchoolScreen'
+import { SocialScreen } from './screens/SocialScreen'
 import { SetupScreen } from './screens/Setup'
 import { SellScreen, ShoppingScreen } from './screens/ShoppingScreen'
 import { SummaryScreen } from './screens/Summary'
@@ -170,6 +171,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'plates': return <PlatesPage />
     case 'profile': return <ProfileScreen life={life} />
     case 'school': return <SchoolScreen life={life} />
+    case 'social': return <SocialScreen life={life} />
     case 'education': return <EducationScreen life={life} />
     case 'colleges': return <CollegesScreen life={life} kind={page.arg} />
     case 'work': return <WorkScreen life={life} />

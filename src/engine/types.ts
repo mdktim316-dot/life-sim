@@ -78,6 +78,10 @@ export interface Education {
   tried: Record<string, number> // school id -> turn of last application
   boards: number | null // medical licensing exam score
   specialty: string | null
+  /** 0 to 100, how well known you are at this school. crowd is who you sit with, null for whoever is around */
+  pop: number; crowd: string | null
+  /** College: your roommate's id, and how well your professors know you */
+  mate: string | null; prof: number
 }
 
 export interface Job {
@@ -259,6 +263,7 @@ export type Action =
   | { t: 'study'; value: Study }
   | { t: 'tutor'; value: boolean }
   | { t: 'club'; value: string | null }
+  | { t: 'crowd'; value: string }
   | { t: 'hours'; value: Hours }
   | { t: 'partJob'; id: string | null; hours: Hours }
   | { t: 'startCareer'; careerId: string }
@@ -363,18 +368,22 @@ export interface Cond {
   habit?: Record<string, Range>; last?: Record<string, Range>
   /** What you specialize in now, and years put into specialties */
   track?: string[]; trackYears?: Record<string, number>
+  /** School: how well known you are, who you sit with, how well professors know you, how it is going with your roommate, and which year of college */
+  pop?: Range; crowd?: string[]; prof?: Range; roomie?: Range; campus?: Range
   /** Your own business: how many places it has, and whether a grown child works in it */
   places?: Range; kin?: boolean
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
 export interface Fx {
-  stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'sibling' | 'all' | 'partner' | 'kid' | 'kids' | 'ex' | 'inlaws' | 'found', number>>; kid?: Partial<Kid['stats']>
+  stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'sibling' | 'all' | 'partner' | 'kid' | 'kids' | 'ex' | 'inlaws' | 'found' | 'roomie', number>>; kid?: Partial<Kid['stats']>
   flag?: string[]; unflag?: string[]; impact?: number; perf?: number; network?: number; credit?: number; payPct?: number; losejob?: string; promote?: boolean
   carCondition?: number; carNote?: string; homeCondition?: number; homeValuePct?: number; brokeragePct?: number; endFriend?: boolean; win?: string; regret?: string; accident?: boolean
   toBrokerage?: Amount; newFriend?: boolean; offer?: boolean; bankruptcy?: boolean; mix?: Mix; gpa?: number; trouble?: number
   /** Growing up: your family's money moves a level, a baby arrives, or you change schools */
   family?: number; baby?: boolean; newSchool?: boolean
+  /** How well known you are at school, how well your professors know you, and a club that takes you in */
+  pop?: number; prof?: number; club?: string
   /** The car or the person a storyline has been about becomes yours */
   car?: { condition: number; note: string }; found?: boolean
   /** The place you rent: what it costs, what shape it is in, how safe the block is. out means you have to leave it, neighbor turns the one next door into a friend */

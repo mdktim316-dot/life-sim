@@ -2,7 +2,7 @@ import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, SCHOOL_EDG
 import type { Enrollment, Hours, Life, SchoolOffer, Study } from '../types'
 import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win, tell, news } from '../util'
 import { hash, Rng, stream } from '../rng'
-import { collegeDegree, currentGpa } from '../cond'
+import { campusYear, collegeDegree, currentGpa } from '../cond'
 import { atLeast, gpaText, judge, missingLine, must, whole, type Need, type Standing } from '../req'
 import { addStudentLoan, startRepayment } from './loans'
 import { boardsAndRank, matchDay } from '../careers/medicine'
@@ -10,6 +10,7 @@ import { employerName, graduationCard, refreshOpenings } from './career'
 import { charge } from './wallet'
 import { landOn } from './homes'
 import { partPay } from './hiring'
+import { goodbyeCampus, meetRoommate, newScene, socialGrades, socialYear } from './social'
 import { schoolFits } from '../paths'
 import { condNeeds } from '../standing'
 import { examsAfter } from '../careers/license'
@@ -36,6 +37,7 @@ export function gradeTarget(life: Life, over: { study?: Study; tutor?: boolean; 
   let g = plan.base + life.stats.smarts * plan.smarts + place - load * plan.hardness - Math.max(0, life.stats.stress - 70) * c.stressDrag * (hard ? 0.4 : 1)
   if (over.tutor ?? edu.tutor) g += c.tutor * tutorDeal(life).strength
   if ((over.hours ?? edu.hours) === 'lots') g += c.manyHours * (hard ? 0.5 : 1)
+  g += socialGrades(life)
   return clamp(g, 0.3, 4)
 }
 /** Families with less get the free program after school. It helps, just not as much. */
@@ -49,7 +51,8 @@ export function tutorDeal(life: Life): { cost: number; strength: number; name: s
 export const currentPlace = (life: Life) => (life.edu.k12 ? life.edu.k12.stage : life.edu.current ? (life.edu.current.programId === 'med' ? 'med' : 'college') : '')
 export const clubsOpen = (life: Life) => {
   const where = currentPlace(life)
-  return CLUBS.filter(c => c.where.includes(where))
+  // Greek life is for undergrads
+  return CLUBS.filter(c => c.where.includes(where) && (c.id !== 'greek' || campusYear(life) > 0))
 }
 export const clubCost = (life: Life, id: string) => Math.round(clubById(id).cost * (life.edu.k12 ? 1 - Math.max(family(life).covers, family(life).covers < 0.5 ? 1 : 0) : 1))
 
@@ -70,6 +73,7 @@ export function effortYear(life: Life) {
     charge(life, Math.min(life.money.cash, clubCost(life, edu.club)))
   }
   if (!clubsOpen(life).some(c => c.id === edu.club)) edu.club = null
+  socialYear(life, stream(life, 'social'))
 }
 
 // ---- Tests ----
@@ -318,7 +322,8 @@ export function enroll(life: Life, programId: string, schoolName: string, major:
   edu.offers = []
   edu.club = null
   if (type) {
-    if (life.housing === 'own') { /* keep your house */ } else if (life.housing !== 'parents' || !['community', 'in_state'].includes(programId)) life.housing = programId === 'community' ? life.housing : 'campus'
+    // The price already covers a room, so a four-year college means a dorm
+    if (life.housing !== 'own' && programId !== 'community') life.housing = 'campus'
     edu.network = clamp(edu.network + type.tuning.network, 0, 100)
     if (level === 'bachelor') edu.internTarget = defaultIntern(edu.current.major)
   }
@@ -327,6 +332,11 @@ export function enroll(life: Life, programId: string, schoolName: string, major:
   if (['barracks', 'couch', 'homeless'].includes(life.housing)) life.housing = 'roommates'
   for (const loan of life.money.loans) if (['federal', 'grad', 'private'].includes(loan.kind)) loan.status = 'school'
   say(life, 'school', `You started at ${schoolName}${grad ? `: ${grad.name.toLowerCase()}` : ''}. ${cost.you > 100 ? `About ${money(cost.you)} a year is on you` : 'It costs you almost nothing'}${cost.gi ? ' after the GI Bill' : cost.grants > 0 ? ' after aid' : ''}${cost.family > 500 ? `, and your family pays ${money(cost.family)}` : ''}.`)
+  if (type) {
+    // Two years at a community college and then somewhere new is a fresh start
+    newScene(life)
+    meetRoommate(life)
+  }
   if (!grad && !carriedMajor) majorCard(life)
 }
 export function majorCard(life: Life) {
@@ -467,6 +477,7 @@ function graduate(life: Life, gpa: number) {
   bump(life, 'happiness', 8)
   bump(life, 'reputation', now.level === 'associate' ? 2 : 4)
   const program = now.programId
+  if (now.level === 'bachelor') goodbyeCampus(life)
   finishSchool(life)
   if (life.dead) return
   examsAfter(life, program, now.major)
@@ -475,6 +486,10 @@ function graduate(life: Life, gpa: number) {
 
 export function finishSchool(life: Life) {
   life.edu.current = null
+  life.edu.mate = null
+  life.edu.crowd = null
+  life.edu.pop = 0
+  life.edu.prof = 0
   life.edu.club = null
   life.edu.tutor = false
   if (life.housing === 'campus') landOn(life, parentsOf(life).length && life.age < 24 ? 'parents' : 'roommates')

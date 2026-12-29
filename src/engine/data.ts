@@ -15,6 +15,7 @@ import family from '../data/family.json'
 import loveFile from '../data/love.json'
 import economyFile from '../data/economy.json'
 import clubsFile from '../data/clubs.json'
+import socialFile from '../data/social.json'
 import rentalsFile from '../data/rentals.json'
 import habitsFile from '../data/habits.json'
 import tracksFile from '../data/tracks.json'
@@ -30,6 +31,7 @@ import everydayEvents from '../data/events/everyday.json'
 import childhoodEvents from '../data/events/childhood.json'
 import collegesFile from '../data/colleges.json'
 import teenEvents from '../data/events/teen.json'
+import schoolEvents from '../data/events/school.json'
 import homeEvents from '../data/events/home.json'
 import familyEvents from '../data/events/family.json'
 import fieldEvents from '../data/events/fields.json'
@@ -52,7 +54,16 @@ import type { Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, Life, Phase, StatKe
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
 export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean }
-export interface Club { id: string; name: string; where: string[]; hours: number; cost: number; detail: string; fx: Partial<Record<StatKey, number>>; network?: number; impact?: number; research?: number }
+export interface Club {
+  id: string; name: string; where: string[]; hours: number; cost: number; detail: string; fx: Partial<Record<StatKey, number>>; network?: number; impact?: number; research?: number
+  /** What it does for how well known you are, and what it takes to get in */
+  pop?: number; needs?: Cond
+}
+/** Who you spend lunch or your weekends with. */
+export interface Crowd {
+  id: string; name: string; where: string[]; detail: string; start?: boolean; needs?: Cond; joined: string
+  pop: number; grades: number; joy: number; stress: number; network?: number; discipline?: number; health?: number; risk?: number
+}
 export interface LevelDef {
   id: string; title: string; pay: [number, number, number]; bonus?: [number, number]; minYears: number; maxYears?: number
   /** Yearly odds at a top job once everything is met, when it is harder to get than most */
@@ -111,10 +122,12 @@ export const CITIES = citiesFile.cities.map(c => ({ ...CITY_LEVELS[c.level as Ti
 /** The ten you can live in. The rest only exist for older saves. */
 export const PICKABLE = CITIES.filter(c => !c.old)
 export const FAMILY = family
-export const CLUBS = clubsFile.clubs as Club[]
+export const CLUBS = clubsFile.clubs as unknown as Club[]
+export const SOCIAL = socialFile
+export const CROWDS = socialFile.crowds as unknown as Crowd[]
 export const RENTALS = rentalsFile
 export const HABITS = habitsFile.habits as { id: string; when: Cond }[]
-export interface Activity { id: string; menu: 'mind' | 'fun' | 'give' | 'gig'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
+export interface Activity { id: string; menu: 'mind' | 'fun' | 'give' | 'gig' | 'school'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
 export interface PersonActivity { id: string; name: string; detail: string; minAge: number; roles?: string[]; kidAge?: [number, number]; kid?: Partial<Kid['stats']>; home?: string[]; small?: string[]; below?: number; hours: number; cost: number; rel: number; fx?: Fx; done: string[] }
 export interface Trait { id: string; name: string; line: string; likes: 'happiness' | 'discipline' | 'smarts' | 'health' | 'reputation' | 'looks'; habit: number[]; kids: number[]; drive: number; calm: number }
 export type KidRaise = Kid['raise']
@@ -216,7 +229,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
 export const HEIRS = heirsFile
@@ -245,6 +258,7 @@ export const carModel = (id: string): CarModel => (isCatalog(id) ? catalogModel(
 export const carName = (id: string) => carModel(id).short ?? carModel(id).name
 export const schoolType = index(SCHOOL_TYPES)
 export const clubById = index(CLUBS)
+export const crowdById = index(CROWDS)
 export const dealerById = index(DEALERS)
 export const dealerName = (id: DealerId) => names.carDealers[id]
 export const upgradeById = index(UPGRADES)

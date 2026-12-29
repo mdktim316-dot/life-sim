@@ -581,3 +581,16 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .moved.proceeds { background: var(--night); padding: 0 12px; border: none; border-radius: 10px; }
 .moved.proceeds div:last-child { border: none; }
 .moved.proceeds dt { color: var(--ink); }
+/* School: a hub with one next step on top */
+.facts.three { grid-template-columns: repeat(3, 1fr); } .facts.two { grid-template-columns: repeat(2, 1fr); } .facts.three, .facts.two { margin: 0 -16px; }
+.facts > button { padding: 10px 4px; text-align: center; min-height: 44px; border-left: 1px solid var(--line); } .facts > button + div { border-left: 1px solid var(--line); }
+.facts > button small { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--road); }
+.partof { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 0 2px; } .partof small { margin-right: 2px; } .partof span { padding: 4px 9px; border-radius: 7px; background: var(--raised); font-size: 14px; font-weight: 500; }
+.nextstep { position: relative; display: grid; gap: 1px; width: 100%; margin-top: 10px; padding: 11px 42px 12px 14px; border-radius: 11px; border-left: 4px solid var(--road); background: var(--raised); text-align: left; }
+.nextstep small { color: var(--road); font-weight: 600; } .nextstep b { font-size: 18px; font-weight: 600; line-height: 1.25; } .nextstep span { color: var(--soft); font-size: 14.5px; line-height: 1.35; } .nextstep svg { position: absolute; right: 13px; top: 50%; width: 18px; margin-top: -9px; color: var(--soft); }
+.menulist.hub { margin-top: 16px; } .menulist.hub .menurow > i { width: 34px; height: 34px; border-radius: 9px; background: rgb(255 255 255 / .06); } .menulist.hub .menurow > i svg { width: 19px; }
+.list.pick1 button { text-align: left; min-height: 58px; } .list.pick1 button > span { flex: 1; } .list.pick1 button::before { content: ''; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--soft); box-sizing: border-box; }
+.list.pick1 button[aria-checked=true]::before { border: 6px solid var(--road); } .list.pick1 button:disabled { opacity: .6; } .list.pick1 b small { font-weight: 400; }
+.page > .menulist.flat:last-child { margin-bottom: 14px; }
+.hero .bar { margin: 6px 0 4px; }
+.side .hero.small { padding: 9px 16px 8px; grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; } .side .hero.small > small, .side .hero.small > .bar { grid-column: 1 / -1; } .side .hero.small strong { font-size: 25px; } .side .facts > * { padding-block: 6px; } .side .facts > button { min-height: 44px; } .side .partof { padding-top: 8px; } .side .nextstep { margin-top: 8px; padding-block: 8px; }

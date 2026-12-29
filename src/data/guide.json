@@ -5,7 +5,7 @@
     { "id": "log", "from": 1, "text": "This is your story, with the newest year at the bottom. Green went well. Red did not." },
     { "id": "stats", "from": 2, "text": "These four bars are you. Keep an eye on health and happiness, because low ones cost you later." },
     { "id": "people", "from": 3, "text": "Everyone you know is in People. Spend time with them, or you drift apart." },
-    { "id": "school", "from": 5, "when": "school", "text": "School is where you pick how hard you work. Good grades open doors, and they cost you free time." },
+    { "id": "school", "from": 5, "when": "school", "text": "School shows one next step at the top. Pick how hard you work, who you sit with and what you join." },
     { "id": "activities", "from": 7, "text": "Activities are what you do with your free time. There are only so many hours, so pick what matters." },
     { "id": "choice", "from": 0, "when": "choice", "text": "Pick what you would really do. Every choice changes something, and you can't take it back." },
     { "id": "assets", "from": 14, "when": "money", "text": "Assets is your money. Free cash is what is left each year once the bills are paid. Keep it above zero." },

@@ -11,6 +11,7 @@ import { partYear, setPart } from './hiring'
 import { careerById } from '../data'
 import { entryStanding } from '../standing'
 import { meetSomeone } from './events'
+import { newScene } from './social'
 
 const GRADE = ['Kindergarten', 'First grade', 'Second grade', 'Third grade', 'Fourth grade', 'Fifth grade', 'Sixth grade', 'Seventh grade', 'Eighth grade', 'Freshman year', 'Sophomore year', 'Junior year', 'Senior year']
 export const gradeName = (age: number) => GRADE[clamp(age - 5, 0, 12)]
@@ -30,6 +31,7 @@ function startStage(life: Life, stage: Stage) {
   if (stage === 'elementary') say(life, 'school', `You started kindergarten at ${name}. ${family(life).school}`)
   if (stage === 'middle') say(life, 'school', `You started middle school at ${name}. Your grades start to follow you now. You decide how hard to work.`)
   if (stage === 'high') say(life, 'school', `You started high school at ${name}. Colleges look at every grade from here on.`)
+  if (stage !== 'elementary') newScene(life)
   // New building, new people
   if (stage !== 'elementary' || !life.people.some(p => p.role === 'friend' && p.alive)) meetSomeone(life, stream(life, 'classmate'))
 }
@@ -166,6 +168,8 @@ export function leaveHighSchool(life: Life) {
   life.edu.hsGpa = Math.round(highSchoolGpa(life) * 100) / 100
   life.edu.k12 = null
   life.edu.level = 'none'
+  life.edu.crowd = null
+  life.edu.pop = 0
   life.edu.club = null
   life.edu.tutor = false
   tell(life, 1, 'choice', `You dropped out of ${k.name} at ${life.age}. A lot of doors just got heavier. None of them locked, and the GED is there when you want it.`)
@@ -190,6 +194,7 @@ function finishHighSchool(life: Life) {
     if (gpa >= 3.7) win(life, `Graduated high school with a ${gpa.toFixed(2)}`, 14)
   }
   life.edu.club = null
+  life.edu.crowd = null
   life.edu.tutor = false
   bump(life, 'happiness', 5)
   pathCard(life)

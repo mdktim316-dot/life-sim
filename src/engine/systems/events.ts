@@ -1,9 +1,9 @@
-import { EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, balance, careerById, carModel, carName, cityById, eventById } from '../data'
+import { EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, SOCIAL, balance, careerById, carModel, carName, cityById, eventById } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
 import { big, bump, clamp, fresh, inline, isMinor, lerp, money, regret, round, say, tell, uid, win, news } from '../util'
 import { hash, Rng, stream } from '../rng'
-import { hasHealthCover, isResident, meets } from '../cond'
+import { campusYear, hasHealthCover, isResident, meets } from '../cond'
 import { addLoan } from './loans'
 import { charge } from './wallet'
 import { firstName, kidsOf, mateOf, meetPerson } from './people'
@@ -18,6 +18,7 @@ import { schoolFor } from './child'
 import { bankruptcy } from './money'
 import { monthlyRent, short } from './rentals'
 import { outCard } from './nest'
+import { hasScene, newScene } from './social'
 
 type Ctx = Record<string, string>
 
@@ -63,7 +64,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
     partner: mate ? firstName(mate) : 'your ex', kid: kid ? firstName(kid) : 'your kid', kidId: kid?.id ?? '', kidPay: String(kid?.work?.pay ?? 0), partnerPay: String(mate?.work?.pay ?? 0),
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
-    school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carName(car.modelId) : 'car', home: house ? theHome(house.name).slice(4) : 'house', homeId: house?.id ?? '', fictional, client: rng.pick(NAMES.fictional.filter(n => n !== fictional)), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
+    school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', roomie: life.people.find(p => p.alive && p.id === life.edu.mate)?.name.split(' ')[0] ?? 'your roommate', car: car ? carName(car.modelId) : 'car', home: house ? theHome(house.name).slice(4) : 'house', homeId: house?.id ?? '', fictional, client: rng.pick(NAMES.fictional.filter(n => n !== fictional)), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
     coworker: rng.pick([...PEOPLE.first.she, ...PEOPLE.first.he].filter(n => !taken.has(n) && n !== outsider)), title: life.career.job ? inline(life.career.job.title) : '', hood: life.place?.hood || 'the neighborhood', rent: String(Math.round(monthlyRent(life))), who: outsider, man, neighbor: neighborOf(life, 'next').name, upstairs: neighborOf(life, 'upstairs').name,
     found: foundFirst, foundName: `${foundFirst} ${set.pick(PEOPLE.last)}`, foundPronoun, ...(oldCar ? { oldCarId: oldCar, oldCar: carName(oldCar), oldCarValue: String(Math.round(carModel(oldCar).price)) } : {}), ...carried,
   }
@@ -115,7 +116,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   }
   for (const [who, by] of Object.entries(fx.rel ?? {})) {
     const list = life.people.filter(p => p.alive && (who === 'all' || (who === 'friend' ? p.role === 'friend' : who === 'sibling' ? p.role === 'sibling' : who === 'partner' ? ['partner', 'fiance', 'spouse'].includes(p.role) : who === 'kid' ? p.id === ctx.kidId : who === 'found' ? p.name === ctx.foundName : who === 'kids' ? p.role === 'child' : who === 'ex' ? p.role === 'ex' : who === 'inlaws' ? p.role === 'inlaw' : p.role === 'mother' || p.role === 'father')))
-    const targets = who === 'friend' ? list.filter(p => firstName(p) === ctx.friend).slice(0, 1) : list
+    const targets = who === 'roomie' ? life.people.filter(p => p.alive && firstName(p) === ctx.roomie) : who === 'friend' ? list.filter(p => firstName(p) === ctx.friend).slice(0, 1) : list
     for (const p of targets) p.rel = clamp(p.rel + (by as number), 0, 100)
   }
   if (fx.kid) {
@@ -128,6 +129,9 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   life.career.perf = clamp(life.career.perf + (fx.perf ?? 0), 0, 100)
   life.edu.network = clamp(life.edu.network + (fx.network ?? 0), 0, 100)
   life.credit = clamp(life.credit + (fx.credit ?? 0), 300, 850)
+  if (fx.pop && life.edu.pop > 0) life.edu.pop = clamp(life.edu.pop + fx.pop, 1, 100)
+  if (fx.club && hasScene(life)) life.edu.club = fx.club
+  if (fx.prof && campusYear(life)) life.edu.prof = clamp(life.edu.prof + fx.prof, 0, 100)
   if (fx.payPct && life.career.job) {
     repay(life, life.career.job.pay * (1 + fx.payPct))
     life.career.peakPay = Math.max(life.career.peakPay, life.career.job.pay)
@@ -154,6 +158,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     const name = schoolFor(life, life.edu.k12.stage, life.edu.k12.name)
     life.edu.k12.name = name
     say(life, 'school', `Your new school is ${name}.`)
+    if (life.edu.k12.stage !== 'elementary') newScene(life)
   }
   if (fx.newFriend) meetSomeone(life, rng)
   if (fx.found) meetPerson(life, 'sibling', ctx.foundPronoun as 'she' | 'he', ctx.foundName, life.age + 4, 58)
@@ -213,10 +218,10 @@ function measure(life: Life) {
     money: life.money.cash + life.money.brokerage + life.money.k401 + life.money.roth - life.money.card - life.money.loans.reduce((a, l) => a + l.balance, 0),
     pay: life.career.job?.pay ?? 0, perf: life.career.job ? life.career.perf : 0, gpa: books && (life.edu.current || life.edu.k12?.stage !== 'elementary') && books.gpaYears ? books.gpaSum / books.gpaYears : 0,
     partner: rel(['partner', 'fiance', 'spouse']), kids: rel(['child']), parents: rel(['mother', 'father']), sibling: rel(['sibling']), friends: rel(['friend']), health: s.health, smarts: s.smarts, looks: s.looks, happiness: s.happiness, stress: s.stress, discipline: s.discipline, reputation: s.reputation, credit: life.credit, network: life.edu.network, people: life.people.length,
-    home: life.homes[0]?.condition ?? 0, car: life.garage[0]?.condition ?? 0, rent: life.place?.rent ?? 0,
+    pop: life.edu.pop, prof: life.edu.prof, home: life.homes[0]?.condition ?? 0, car: life.garage[0]?.condition ?? 0, rent: life.place?.rent ?? 0,
   }
 }
-const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['rent', 'Rent', 5], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['partner', 'Your relationship', 1], ['kids', 'Kids', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
+const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['rent', 'Rent', 5], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['pop', 'Popularity', 1], ['prof', 'Professors', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['partner', 'Your relationship', 1], ['kids', 'Kids', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
 function changes(a: ReturnType<typeof measure>, b: ReturnType<typeof measure>): string[] {
   const out: string[] = []
   const cash = Math.round(b.money - a.money)
@@ -367,6 +372,20 @@ function burnedOut(life: Life, before: Map<string, number>, rng: Rng) {
   if (card && !card.why) card.why = 'you ran hot for three years, and your health and your work both slipped'
 }
 
+/** Some things only ever happen in a share of lives, and which ones is settled at birth. */
+const inThisLife = (life: Life, e: GameEvent) => e.lives === undefined || (hash(`${life.seed}|lives|${e.id}`) % 1000) / 1000 < e.lives
+/** One more thing that only happens at school. Kept apart, so homecoming never crowds out the rest of growing up. */
+const MOMENT = 'school'
+function schoolMoment(life: Life, before: Map<string, number>): boolean {
+  if (!hasScene(life)) return false
+  const rng = stream(life, 'moment')
+  if (!rng.chance(life.edu.k12 ? SOCIAL.moments.k12 : SOCIAL.moments.college)) return false
+  const open = EVENTS.filter(e => e.topic === MOMENT && !e.scheduled && inThisLife(life, e) && life.memory.seen[e.id] === undefined && meets(life, e.when))
+  if (!open.length) return false
+  fire(life, rng.weighted(open, e => e.weight * unread(before, e.id)))
+  return true
+}
+
 /** Old choices come back first, then up to two new events that fit your life. */
 export function eventsYear(life: Life) {
   const due = life.memory.scheduled.filter(s => s.turn <= life.turn)
@@ -392,11 +411,12 @@ export function eventsYear(life: Life) {
   // The same kind of trouble waits a while before it comes back in a new form
   const busy = new Set(EVENTS.filter(e => e.topic && life.turn - (life.memory.seen[e.id] ?? -99) < ((cfg.gap as Record<string, number>)[e.topic] ?? cfg.gap.other)).map(e => e.topic!))
   if (life.memory.flags.burned === life.turn) burnedOut(life, before, rng)
+  if (count + shown + life.pending.length < cfg.maxPerYear + 1 && schoolMoment(life, before)) count = Math.min(count, cfg.maxPerYear - 1)
   for (let i = 0; i < count; i++) {
     const open = EVENTS.filter(e => {
-      if (e.scheduled || (e.story && !stories.includes(e.id))) return false
+      if (e.scheduled || e.topic === MOMENT || (e.story && !stories.includes(e.id))) return false
       // Not every life gets the same bad luck, or the same good luck
-      if (e.lives !== undefined && (hash(`${life.seed}|lives|${e.id}`) % 1000) / 1000 >= e.lives) return false
+      if (!inThisLife(life, e)) return false
       // Grown-up events never reach a kid unless they say so
       if (life.age < 18 && !(e.when.age && e.when.age[0] < 18)) return false
       if (life.memory.seen[e.id] !== undefined || (e.topic && busy.has(e.topic)) || !fits(life, e)) return false

@@ -130,6 +130,13 @@ export const migrations: Record<number, (life: any) => any> = {
     }
     return life
   },
+  // Version 19: school has a social side. Anybody in school already is about as well known as most people.
+  18: life => {
+    const { k12, current } = life.edu
+    const campus = !!current && ['associate', 'bachelor'].includes(current.level)
+    life.edu = { ...life.edu, pop: (k12 && k12.stage !== 'elementary') || campus ? 45 : 0, crowd: null, mate: null, prof: campus ? 25 : 0 }
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

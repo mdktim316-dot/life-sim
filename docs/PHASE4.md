@@ -67,7 +67,7 @@ If usage gets low, finish and publish the current step, then stop. When done, te
 - [x] Step 1, title screen and About
 - [x] Step 2, tutorial
 - [x] Step 3, best lives
-- [ ] Step 4, high school and college
+- [x] Step 4, high school and college
 - [ ] Step 5, school teams
 - [ ] Step 6, pro athlete
 - [ ] Step 7, events and checks
