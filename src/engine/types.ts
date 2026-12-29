@@ -16,7 +16,7 @@ export type EduLevel = 'none' | 'ged' | 'hs' | 'some' | 'associate' | 'bachelor'
 export type Effort = 'low' | 'mid' | 'high'
 export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'car' | 'home' | 'choice' | 'people' | 'death'
 
-export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string }
+export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[] }
 
 export interface Setup {
   first: string; last: string; pronoun: Pronoun; city: string; wealth: Wealth
@@ -212,7 +212,7 @@ export interface Cond {
   level?: Range; jobYears?: Range; employed?: boolean; retired?: boolean; inSchool?: boolean; program?: string[]; resident?: boolean; attending?: boolean
   housing?: string[]; lifestyle?: string[]; freeTime?: string[]; flag?: string[]; notFlag?: string[]; economy?: string[]
   netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
-  hasParent?: boolean; hasSibling?: boolean; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; homeCondition?: Range
+  hasParent?: boolean; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; homeCondition?: Range
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
@@ -221,6 +221,8 @@ export interface Fx {
   flag?: string[]; unflag?: string[]; impact?: number; perf?: number; network?: number; credit?: number; payPct?: number; losejob?: string; promote?: boolean
   carCondition?: number; carNote?: string; homeCondition?: number; homeValuePct?: number; brokeragePct?: number; endFriend?: boolean; win?: string; regret?: string; accident?: boolean
   toBrokerage?: Amount; newFriend?: boolean; offer?: boolean; bankruptcy?: boolean; mix?: Mix; gpa?: number; trouble?: number
+  /** Growing up: your family's money moves a level, a baby arrives, or you change schools */
+  family?: number; baby?: boolean; newSchool?: boolean
 }
 export interface Outcome { p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }
 export interface EventChoice { id?: string; label: string; detail?: string; when?: Cond; cost?: Amount; boost?: Partial<Record<StatKey, number>>; outcomes: Outcome[] }

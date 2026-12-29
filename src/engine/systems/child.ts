@@ -14,17 +14,18 @@ const GRADE = ['Kindergarten', 'First grade', 'Second grade', 'Third grade', 'Fo
 export const gradeName = (age: number) => GRADE[clamp(age - 5, 0, 12)]
 export const letter = (gpa: number) => (gpa >= 3.85 ? 'A' : gpa >= 3.5 ? 'A-' : gpa >= 3.15 ? 'B+' : gpa >= 2.85 ? 'B' : gpa >= 2.5 ? 'B-' : gpa >= 2.15 ? 'C+' : gpa >= 1.85 ? 'C' : gpa >= 1.4 ? 'C-' : gpa >= 0.9 ? 'D' : 'F')
 
-function schoolFor(life: Life, stage: Stage): string {
-  const rng = stream(life, `school-${stage}`)
+export function schoolFor(life: Life, stage: Stage, not = ''): string {
+  const rng = stream(life, `school-${stage}${not}`)
   const list = NAMES.schools.k12
-  if (life.wealth === 'rich' && stage !== 'elementary') return rng.pick(list.prep)
-  return `${rng.pick(list[stage])} ${stage === 'elementary' ? 'Elementary' : stage === 'middle' ? 'Middle School' : 'High'}`
+  if (life.wealth === 'rich') return rng.pick(list.prep.filter(n => n !== not))
+  const kind = stage === 'elementary' ? 'Elementary' : stage === 'middle' ? 'Middle School' : 'High'
+  return `${rng.pick(list[stage].filter(n => `${n} ${kind}` !== not))} ${kind}`
 }
 function startStage(life: Life, stage: Stage) {
   const { edu } = life
   const name = schoolFor(life, stage)
   edu.k12 = { stage, name, last: edu.k12?.last ?? null, gpaSum: 0, gpaYears: 0 }
-  if (stage === 'elementary') say(life, 'school', `You started kindergarten at ${name}.`)
+  if (stage === 'elementary') say(life, 'school', `You started kindergarten at ${name}. ${family(life).school}`)
   if (stage === 'middle') say(life, 'school', `You started middle school at ${name}. Your grades start to follow you now. You decide how hard to work.`)
   if (stage === 'high') say(life, 'school', `You started high school at ${name}. Colleges look at every grade from here on.`)
   // New building, new people

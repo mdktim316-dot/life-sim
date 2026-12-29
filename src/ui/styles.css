@@ -82,6 +82,7 @@ main { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow
 .log li p { color: #dfe3d8; } .log section:not(.now) li p { color: #c0cbc3; }
 .log li.good p { color: var(--good); } .log li.bad p { color: var(--bad); }
 .log .chose { display: block; color: var(--soft); font-size: 14.5px; margin-bottom: 2px; }
+.log .effects { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; } .log .effects i { font-style: normal; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .log .recap { font-size: 14.5px; color: var(--soft); }
 .log .recap b { display: inline; font-size: inherit; }
 .dock { padding: 10px 16px 12px; border-top: 1px solid var(--line); background: var(--panel); display: grid; gap: 10px; }

@@ -197,7 +197,7 @@ export function costQuote(life: Life, programId: string, name?: string): CostQuo
   const grants = Math.min((type.budget - type.net) * f.grants * shift + merit, budget * 0.97)
   const service = gi(type.tuition)
   const yearly = Math.max(giLeft > 0 ? 0 : budget * 0.03, budget - grants - homeSaves - service)
-  const pays = yearly * f.collegePays * warmth
+  const pays = yearly * f.collegePays * warmth * ('fund_low' in life.memory.flags ? 0.5 : 1)
   return { budget: Math.round(budget), grants: Math.round(grants), yearly: Math.round(yearly), family: Math.round(pays), you: Math.round(yearly - pays), tuition: Math.round(type.tuition * shift), gi: Math.round(service) }
 }
 

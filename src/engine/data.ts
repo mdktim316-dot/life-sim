@@ -20,6 +20,9 @@ import careerEvents from '../data/events/careers.json'
 import moneyEvents from '../data/events/money.json'
 import carEvents from '../data/events/cars.json'
 import everydayEvents from '../data/events/everyday.json'
+import childhoodEvents from '../data/events/childhood.json'
+import teenEvents from '../data/events/teen.json'
+import homeEvents from '../data/events/home.json'
 import { catalogModel, isCatalog, type CarKind } from './catalog'
 import type { Cond, Effort, Fx, GameEvent, Life, StatKey, Wealth } from './types'
 
@@ -102,7 +105,7 @@ export const HOMES = homesFile as Omit<typeof homesFile, 'types' | 'agents' | 'r
 export const HOME_TYPES = homesFile.types as unknown as HomeType[]
 export const AGENTS = homesFile.agents as unknown as Agent[]
 export const PEOPLE = people
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents] as unknown as { events: GameEvent[] }[]
 export const EVENTS = eventFiles.flatMap(file => file.events)
 
 const PROFILES: Record<string, typeof normal> = { normal }

@@ -67,6 +67,7 @@ export function meets(life: Life, c: Cond): boolean {
   if (!inRange(life.credit, c.credit)) return false
   if (c.insured !== undefined && c.insured !== hasHealthCover(life)) return false
   if (c.hasSibling !== undefined && c.hasSibling !== life.people.some(p => p.role === 'sibling' && p.alive)) return false
+  if (c.parents && !inRange(life.people.filter(p => (p.role === 'mother' || p.role === 'father') && p.alive).length, c.parents)) return false
   if (c.stage && !(edu.k12 && c.stage.includes(edu.k12.stage))) return false
   if (c.club && !(edu.club && c.club.includes(edu.club))) return false
   if (c.study && !((edu.current || edu.k12) && c.study.includes(edu.study))) return false

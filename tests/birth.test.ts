@@ -53,7 +53,8 @@ describe('school', () => {
   it('keeps your choice until you change it', () => {
     const life = newLife(babySetup(), 6)
     while (life.age < 12) { life.pending = []; perform(life, { t: 'age' }) }
-    perform(life, { t: 'study', value: 'hard' })
+    life.pending = []
+    expect(perform(life, { t: 'study', value: 'hard' })).toBeFalsy()
     for (let i = 0; i < 3; i++) { life.pending = []; perform(life, { t: 'age' }) }
     expect(life.edu.study).toBe('hard')
   })
@@ -93,6 +94,7 @@ describe('the first car', () => {
     const life = newLife(babySetup({ wealth }), 11)
     while (life.age < 16 && !life.dead) {
       life.pending = []
+      life.wealth = wealth // a parent's new job can change this, and that is not what is being tested
       perform(life, { t: 'study', value: study })
       perform(life, { t: 'age' })
     }

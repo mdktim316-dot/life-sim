@@ -1,58 +1,57 @@
 {
   "source": "tuning",
   "events": [
-    { "id": "speeding", "title": "Lights in the mirror", "tone": "bad", "weight": 1.2, "repeat": 12, "when": { "car": true, "age": [18, 75] },
+    {"id": "speeding", "title": "Lights in the mirror", "tone": "bad", "weight": 1.2, "repeat": 12, "when": {"car": true, "age": [18, 75]},
       "text": "You were doing 81, and you know it. The officer asks if you know why you were stopped. The ticket is {fine}, and your insurance company will hear about it.",
-      "amounts": { "fine": [220, 460] },
+      "amounts": {"fine": [220, 460]},
       "choices": [
-        { "label": "Say you were speeding", "outcomes": [ { "p": 0.35, "text": "The officer looked at you, then at the {car}, and wrote a warning.", "fx": { "stats": { "happiness": 2 } } }, { "p": 0.65, "text": "The officer thanked you for being honest and wrote it for the full amount.", "fx": { "cash": "-fine", "stats": { "stress": 2 } } } ] },
-        { "label": "Take it to court", "boost": { "discipline": 0.004, "smarts": 0.003 }, "outcomes": [ { "p": 0.45, "text": "You took a morning off and wore a tie. The officer did not show up. Dismissed.", "fx": { "stats": { "happiness": 3 }, "perf": -1 } }, { "p": 0.55, "text": "The officer showed up with photographs. The judge added court costs.", "fx": { "cash": "-fine*1.6", "stats": { "stress": 3 }, "perf": -1 } } ] }
+        {"label": "Say you were speeding", "outcomes": [{"p": 0.35, "text": "The officer looked at you, then at the {car}, and wrote a warning.", "fx": {"stats": {"happiness": 2}}}, {"p": 0.65, "text": "The officer thanked you for being honest and wrote it for the full amount.", "fx": {"cash": "-fine", "stats": {"stress": 2}}}]},
+        {"label": "Take it to court", "boost": {"discipline": 0.004, "smarts": 0.003}, "outcomes": [{"p": 0.45, "text": "You took a morning off and wore a tie. The officer did not show up. Dismissed.", "fx": {"stats": {"happiness": 3}, "perf": -1}}, {"p": 0.55, "text": "The officer showed up with photographs. The judge added court costs.", "fx": {"cash": "-fine*1.6", "stats": {"stress": 3}, "perf": -1}}]}
       ] },
-    { "id": "check_engine", "title": "The little orange light", "tone": "bad", "weight": 1.7, "repeat": 14, "when": { "car": true, "carCondition": [0, 72] },
+    {"id": "check_engine", "title": "The little orange light", "tone": "bad", "weight": 1.7, "repeat": 14, "when": {"car": true, "carCondition": [0, 72]},
       "text": "The check engine light on the {car} came on in the car wash and has not gone off. The shop can look at it for {cost}. It is driving fine. Mostly fine.",
-      "amounts": { "cost": [380, 1150] },
+      "amounts": {"cost": [380, 1150]},
       "choices": [
-        { "label": "Take it in", "cost": "cost", "outcomes": [ { "text": "It was a cracked hose, a week away from being an engine. The mechanic showed you the old one so you would believe him.", "fx": { "cash": "-cost", "carCondition": 6, "carNote": "Caught a bad coolant hose early, {cost}" } } ] },
-        { "label": "Put tape over the light", "outcomes": [ { "p": 0.4, "text": "It went off by itself in March. You will never know.", "fx": { "stats": { "stress": 1 } } }, { "p": 0.6, "text": "It quit on the highway in the rain with a sound like a drawer of knives. The tow alone was two hundred dollars.", "fx": { "cash": "-cost*3.6", "carCondition": -14, "carNote": "Broke down on the highway", "stats": { "stress": 6 } } } ] }
+        {"label": "Take it in", "cost": "cost", "outcomes": [{"text": "It was a cracked hose, a week away from being an engine. The mechanic showed you the old one so you would believe him.", "fx": {"cash": "-cost", "carCondition": 6, "carNote": "Caught a bad coolant hose early, {cost}"}}]},
+        {"label": "Put tape over the light", "outcomes": [{"p": 0.4, "text": "It went off by itself in March. You will never know.", "fx": {"stats": {"stress": 1}}}, {"p": 0.6, "text": "It quit on the highway in the rain with a sound like a drawer of knives. The tow alone was two hundred dollars.", "fx": {"cash": "-cost*3.6", "carCondition": -14, "carNote": "Broke down on the highway", "stats": {"stress": 6}}}]}
       ] },
-    { "id": "road_trip", "title": "Two days of road", "tone": "good", "weight": 1.2, "repeat": 16, "when": { "car": true, "hasFriend": true, "age": [19, 65] },
+    {"id": "road_trip", "title": "Two days of road", "tone": "good", "weight": 1.2, "repeat": 16, "when": {"car": true, "hasFriend": true, "age": [19, 65]},
       "text": "{friend} is moving across the country and does not want to do the drive alone. It is nineteen hundred miles in the {car}, with gas station dinners and a cooler that leaks.",
       "choices": [
-        { "label": "Drive with them", "detail": "About $420", "cost": 420, "outcomes": [ { "text": "Somewhere in Nebraska you stopped talking for two hours, and it was the best part. {friend} still has the motel key.", "fx": { "cash": -420, "rel": { "friend": 16 }, "stats": { "happiness": 7, "stress": -5 }, "carNote": "Drove across the country with {friend}" } } ] },
-        { "label": "Help load the truck", "outcomes": [ { "text": "You carried the couch down three flights and waved until the truck turned. You both said you would visit.", "fx": { "rel": { "friend": -3 } } } ] }
+        {"label": "Drive with them", "detail": "About $420", "cost": 420, "outcomes": [{"text": "Somewhere in Nebraska you stopped talking for two hours, and it was the best part. {friend} still has the motel key.", "fx": {"cash": -420, "rel": {"friend": 16}, "stats": {"happiness": 7, "stress": -5}, "carNote": "Drove across the country with {friend}"}}]},
+        {"label": "Help load the truck", "outcomes": [{"text": "You carried the couch down three flights and waved until the truck turned. You both said you would visit.", "fx": {"rel": {"friend": -3}}}]}
       ] },
-    { "id": "parking_lot", "title": "A long scratch", "tone": "bad", "weight": 1, "repeat": 15, "when": { "car": true, "carLevel": [3, null] },
+    {"id": "parking_lot", "title": "A long scratch", "tone": "bad", "weight": 1, "repeat": 15, "when": {"car": true, "carLevel": [3, null]},
       "text": "You come out with your groceries and there is a scratch down the whole side of the {car}. No note. There is a shopping cart nearby that looks guilty.",
-      "amounts": { "cost": [650, 2100] },
+      "amounts": {"cost": [650, 2100]},
       "choices": [
-        { "label": "Have it fixed", "cost": "cost", "outcomes": [ { "text": "You cannot tell where it was. You can, but nobody else can.", "fx": { "cash": "-cost", "carNote": "Repainted after a parking lot scratch, {cost}" } } ] },
-        { "label": "Live with it", "outcomes": [ { "text": "The first scratch is the worst one. After that it is just a car, and there is some freedom in that.", "fx": { "carCondition": -5, "stats": { "happiness": -2 }, "carNote": "Scratched in a parking lot. Never fixed" } } ] }
+        {"label": "Have it fixed", "cost": "cost", "outcomes": [{"text": "You cannot tell where it was. You can, but nobody else can.", "fx": {"cash": "-cost", "carNote": "Repainted after a parking lot scratch, {cost}"}}]},
+        {"label": "Live with it", "outcomes": [{"text": "The first scratch is the worst one. After that it is just a car, and there is some freedom in that.", "fx": {"carCondition": -5, "stats": {"happiness": -2}, "carNote": "Scratched in a parking lot. Never fixed"}}]}
       ] },
-    { "id": "red_light", "title": "The car in the next lane", "tone": "mixed", "weight": 2, "repeat": 12, "when": { "car": true, "carLevel": [5, null], "age": [18, 55] },
+    {"id": "red_light", "title": "The car in the next lane", "tone": "mixed", "weight": 2, "repeat": 12, "when": {"car": true, "carLevel": [5, null], "age": [18, 55]},
       "text": "It is midnight, the light is red, and the car next to you revs twice. The driver is grinning. The road ahead is empty as far as you can see, which is not very far.",
       "choices": [
-        { "label": "Let him go", "outcomes": [ { "text": "The light changed and he disappeared, and it was quiet. You found out a mile later that there had been a man walking a dog.", "fx": { "stats": { "discipline": 2 } } } ] },
-        { "label": "Go", "outcomes": [ { "p": 0.45, "text": "Four seconds of the best noise in the world. Your hands shook for an hour. You did not tell anyone.", "fx": { "stats": { "happiness": 5, "stress": 3, "discipline": -2 } } }, { "p": 0.33, "text": "There was a patrol car behind the car wash. Reckless driving, a night in a cell, and a lawyer who charges by the quarter hour.", "fx": { "cash": -6400, "stats": { "reputation": -9, "stress": 10, "happiness": -5 }, "perf": -4, "regret": "Got arrested for street racing" } }, { "p": 0.22, "text": "The back end came around before you knew it was going to. There was a pole, and then there was glass. You were alone in the car, and you have never been so grateful for anything.", "fx": { "accident": true, "medical": 27000, "stats": { "health": -11, "stress": 12, "happiness": -8 }, "regret": "Crashed racing a stranger from a red light" } } ] }
+        {"label": "Let him go", "outcomes": [{"text": "The light changed and he disappeared, and it was quiet. You found out a mile later that there had been a man walking a dog.", "fx": {"stats": {"discipline": 2}}}]},
+        {"label": "Go", "outcomes": [{"p": 0.45, "text": "Four seconds of the best noise in the world. Your hands shook for an hour. You did not tell anyone.", "fx": {"stats": {"happiness": 5, "stress": 3, "discipline": -2}}}, {"p": 0.33, "text": "There was a patrol car behind the car wash. Reckless driving, a night in a cell, and a lawyer who charges by the quarter hour.", "fx": {"cash": -6400, "stats": {"reputation": -9, "stress": 10, "happiness": -5}, "perf": -4, "regret": "Got arrested for street racing"}}, {"p": 0.22, "text": "The back end came around before you knew it was going to. There was a pole, and then there was glass. You were alone in the car, and you have never been so grateful for anything.", "fx": {"accident": true, "medical": 27000, "stats": {"health": -11, "stress": 12, "happiness": -8}, "regret": "Crashed racing a stranger from a red light"}}]}
       ] },
-    { "id": "kid_points", "title": "Is that yours?", "tone": "good", "weight": 1.6, "repeat": 16, "when": { "car": true, "carLevel": [5, null] },
-      "text": "", "outcomes": [ { "text": "A kid at the gas station stopped so hard his father walked into him. He asked if the {car} was yours and what it did. You let him sit in it. You remember being that kid.", "fx": { "stats": { "happiness": 6 }, "impact": 1, "carNote": "Let a kid at a gas station sit in it" } } ] },
-    { "id": "cars_coffee", "title": "Sunday, 7 a.m.", "tone": "good", "weight": 1.6, "repeat": 18, "when": { "car": true, "carLevel": [4, null] },
-      "text": "", "outcomes": [ { "text": "There is a parking lot across town where people bring their cars on Sundays and stand around with coffee. You went to look for ten minutes and left at noon. Nobody asked what you did for a living.", "fx": { "newFriend": true, "stats": { "happiness": 6, "stress": -4 }, "network": 4, "carNote": "First Sunday meet" } } ] },
-    { "id": "track_day", "title": "Turn six", "tone": "good", "weight": 1.7, "repeat": 12, "when": { "car": true, "carLevel": [5, null], "age": [20, 70] },
+    {"id": "cars_coffee", "title": "Sunday, 7 a.m.", "tone": "good", "weight": 1.6, "repeat": 18, "when": {"car": true, "carLevel": [4, null]},
+      "text": "",
+      "outcomes": [
+        {"text": "There is a parking lot across town where people bring their cars on Sundays and stand around with coffee. You went to look for ten minutes and left at noon. Nobody asked what you did for a living.", "fx": {"newFriend": true, "stats": {"happiness": 6, "stress": -4}, "network": 4, "carNote": "First Sunday meet"}}
+      ] },
+    {"id": "track_day", "title": "Turn six", "tone": "good", "weight": 1.7, "repeat": 12, "when": {"car": true, "carLevel": [5, null], "age": [20, 70]},
       "text": "There is an open track day two hours away, with instructors, helmets and an ambulance parked by the fence. It is {cost} with tires and brakes. The {car} has never been past half of what it can do, and neither have you.",
-      "amounts": { "cost": [1200, 2600] },
+      "amounts": {"cost": [1200, 2600]},
       "choices": [
-        { "label": "Sign up", "cost": "cost", "outcomes": [ { "p": 0.88, "text": "The instructor said brake later, and you did, and then turn six opened up like a door. You drove home at exactly the speed limit with your ears ringing.", "fx": { "cash": "-cost", "stats": { "happiness": 10, "stress": -7 }, "carCondition": -2, "carNote": "First track day", "newFriend": true } }, { "p": 0.12, "text": "You went off at turn six, slowly, into the gravel. No one was hurt. The front bumper was, and track damage is not covered.", "fx": { "cash": "-cost*3.2", "stats": { "happiness": 2, "stress": 4 }, "carCondition": -9, "carNote": "Went into the gravel at a track day" } } ] },
-        { "label": "Watch videos of it instead", "outcomes": [ { "text": "You watched eleven of them. The sound is not the same.", "fx": { "stats": { "happiness": -1 } } } ] }
+        {"label": "Sign up", "cost": "cost", "outcomes": [{"p": 0.88, "text": "The instructor said brake later, and you did, and then turn six opened up like a door. You drove home at exactly the speed limit with your ears ringing.", "fx": {"cash": "-cost", "stats": {"happiness": 10, "stress": -7}, "carCondition": -2, "carNote": "First track day", "newFriend": true}}, {"p": 0.12, "text": "You went off at turn six, slowly, into the gravel. No one was hurt. The front bumper was, and track damage is not covered.", "fx": {"cash": "-cost*3.2", "stats": {"happiness": 2, "stress": 4}, "carCondition": -9, "carNote": "Went into the gravel at a track day"}}]},
+        {"label": "Watch videos of it instead", "outcomes": [{"text": "You watched eleven of them. The sound is not the same.", "fx": {"stats": {"happiness": -1}}}]}
       ] },
-    { "id": "borrow_car", "title": "Can I borrow the {car}?", "tone": "mixed", "weight": 1, "when": { "car": true, "hasFriend": true, "age": [19, 60] },
+    {"id": "borrow_car", "title": "Can I borrow the {car}?", "tone": "mixed", "weight": 1, "when": {"car": true, "hasFriend": true, "age": [19, 60]},
       "text": "{friend} has a job interview in the next town, and their car is dead. They ask for yours for one afternoon. They say they will be careful, like a person who has not always been careful.",
       "choices": [
-        { "label": "Hand over the keys", "outcomes": [ { "p": 0.75, "text": "It came back with a full tank and a coffee in the cup holder. {friend} got the job.", "fx": { "rel": { "friend": 13 }, "stats": { "happiness": 3 } } }, { "p": 0.25, "text": "It came back with a different front end. {friend} got the job and has been paying you fifty dollars a month ever since.", "fx": { "accident": true, "rel": { "friend": -3 }, "carNote": "{friend} borrowed it and hit a mailbox" } } ] },
-        { "label": "Drive them there yourself", "outcomes": [ { "text": "You sat in the lot with a book for two hours. {friend} came out with both thumbs up.", "fx": { "rel": { "friend": 9 }, "stats": { "happiness": 2 }, "perf": -1 } } ] },
-        { "label": "Say no", "outcomes": [ { "text": "They took three buses. They got there. They mention the buses sometimes.", "fx": { "rel": { "friend": -9 } } } ] }
-      ] },
-    { "id": "first_car_memory", "title": "Two hundred thousand miles", "tone": "good", "weight": 2, "when": { "car": true, "carLevel": [1, 2], "carCondition": [30, 100], "age": [24, 70], "jobYears": [1, null] },
-      "text": "", "outcomes": [ { "text": "You watched the {car} roll over to a big round number on the way home and took a picture of the dash. Everything on it squeaks. It has never once left you anywhere.", "fx": { "stats": { "happiness": 5 }, "carNote": "Rolled past a big round number" } } ] }
+        {"label": "Hand over the keys", "outcomes": [{"p": 0.75, "text": "It came back with a full tank and a coffee in the cup holder. {friend} got the job.", "fx": {"rel": {"friend": 13}, "stats": {"happiness": 3}}}, {"p": 0.25, "text": "It came back with a different front end. {friend} got the job and has been paying you fifty dollars a month ever since.", "fx": {"accident": true, "rel": {"friend": -3}, "carNote": "{friend} borrowed it and hit a mailbox"}}]},
+        {"label": "Drive them there yourself", "outcomes": [{"text": "You sat in the lot with a book for two hours. {friend} came out with both thumbs up.", "fx": {"rel": {"friend": 9}, "stats": {"happiness": 2}, "perf": -1}}]},
+        {"label": "Say no", "outcomes": [{"text": "They took three buses. They got there. They mention the buses sometimes.", "fx": {"rel": {"friend": -9}}}]}
+      ] }
   ]
 }

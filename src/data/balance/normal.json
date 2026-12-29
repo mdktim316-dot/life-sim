@@ -60,7 +60,7 @@
     "source": "tuning",
     "milesPerYear": 11500,
     "sellShare": 0.94,
-    "tradeShare": 0.86,
+    "tradeShare": 0.86, "wrench": 0.75,
     "care": {
       "full": { "cost": 1.0, "condition": -2.2, "name": "By the book" },
       "basic": { "cost": 0.55, "condition": -5, "name": "Oil changes only" },
@@ -133,7 +133,7 @@
     "rest": 9
   },
   "credit": { "source": "tuning", "start": 660, "pull": 0.3, "recoverScale": 1, "missHit": 70, "newLoanHit": 9, "bankruptcy": 470, "bankruptcyYears": 7 },
-  "events": { "source": "tuning", "count": [0.24, 0.46, 0.3], "badWeight": 1, "goodWeight": 1, "maxPerYear": 2 },
+  "events": { "source": "tuning", "count": [0.24, 0.46, 0.3], "toddler": [0.5, 0.5, 0], "childhood": [0.12, 0.5, 0.38], "homeWeight": 1.7, "badWeight": 1, "goodWeight": 1, "maxPerYear": 2 },
   "death": {
     "source": "https://www.ssa.gov/oact/STATS/table4c6.html",
     "check": "Ages 18, 25, 35, 45, 55, 65, 75, 80 and 100+ are filled in between confirmed rows.",

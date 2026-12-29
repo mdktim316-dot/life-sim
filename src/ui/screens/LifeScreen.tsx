@@ -6,6 +6,7 @@ import { canStudyMcat } from '../../engine/systems/school'
 import { icons } from '../icons'
 import { Bar } from '../parts'
 import { money, short } from '../format'
+import { gradeName } from '../../engine/systems/child'
 import { promotionStanding } from '../../engine/standing'
 import { act, open, showTab, useGame, type PageId } from '../store'
 
@@ -35,19 +36,22 @@ const STATS: { key: keyof Stats; label: string; icon: keyof typeof icons }[] = [
   { key: 'happiness', label: 'Happiness', icon: 'happiness' }, { key: 'health', label: 'Health', icon: 'health' }, { key: 'smarts', label: 'Smarts', icon: 'smarts' }, { key: 'looks', label: 'Looks', icon: 'looks' },
 ]
 /** One line under each year: what came in and which way you moved. */
-function Recap({ life, age }: { life: Life; age: number }) {
+function Recap({ life, age, quiet }: { life: Life; age: number; quiet: boolean }) {
   const i = life.snapshots.findIndex(s => s.age === age)
-  if (i < 1) return null
+  if (i < 1) return quiet ? <li className="recap">{age < 5 ? 'A quiet year at home.' : 'A quiet year.'}</li> : null
+  // Nobody tracks a ten year old's net worth
+  if (age < 18) return quiet ? <li className="recap">{age < 5 ? 'A quiet year at home.' : `${gradeName(age)}. A quiet year.`}</li> : null
   const [now, prev] = [life.snapshots[i], life.snapshots[i - 1]]
   const change = now.netWorth - prev.netWorth
   const size = Math.abs(change)
-  return <li className="recap">{now.income > 0 && <>Earned {short(now.income)}. </>}Net worth <b className={change < 0 ? 'bad' : 'good'}>{change < 0 ? 'down' : 'up'} {size < 1e5 ? money(size) : short(size)}</b>{now.phase === 'recession' ? ' in a recession' : ''}.</li>
+  return <li className="recap">{quiet && 'A quiet year. '}{now.income > 0 && <>Earned {short(now.income)}. </>}Net worth <b className={change < 0 ? 'bad' : 'good'}>{change < 0 ? 'down' : 'up'} {size < 1e5 ? money(size) : short(size)}</b>{now.phase === 'recession' ? ' in a recession' : ''}.</li>
 }
 const Entry = ({ e }: { e: LogEntry }) => (
   <li className={e.kind}>
     {e.title && <b>{e.title}</b>}
     {e.pick && <span className="chose">You chose: {e.pick}</span>}
     <p>{e.text}</p>
+    {e.fx && <span className="effects">{e.fx.map(f => <i key={f}>{f}</i>)}</span>}
   </li>
 )
 export function LifeScreen({ life }: { life: Life }) {
@@ -70,7 +74,7 @@ export function LifeScreen({ life }: { life: Life }) {
         {years.map((y, i) => (
           <section key={y.age} ref={i === years.length - 1 ? end : undefined} className={i === years.length - 1 ? 'now' : ''}>
             <h2><span>{y.age}</span></h2>
-            <ul>{y.list.length ? y.list.map((e, j) => <Entry key={j} e={e} />) : <li className="info"><p>A quiet year. Nothing you would tell a story about.</p></li>}<Recap life={life} age={y.age} /></ul>
+            <ul>{y.list.map((e, j) => <Entry key={j} e={e} />)}<Recap life={life} age={y.age} quiet={!y.list.length} /></ul>
           </section>
         ))}
       </main>

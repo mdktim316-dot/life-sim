@@ -34,7 +34,7 @@ export const fuelCost = (life: Life, model: CarModel) => model.fuel * (cityById(
 export function upkeepCost(life: Life, car: Car): number {
   const model = carModel(car.modelId)
   const older = 1 + Math.max(0, car.age - model.age) * 0.035
-  return model.maintain * older * balance(life).carLife.care[car.care].cost
+  return model.maintain * older * balance(life).carLife.care[car.care].cost * ('wrench' in life.memory.flags ? balance(life).carLife.wrench : 1)
 }
 
 export const carTerms = (price: number) => (price >= DEALING.longLoans.over ? DEALING.longLoans.terms : LOANS.auto.terms)

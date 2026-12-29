@@ -94,11 +94,19 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
       if (!c.levels[e.level]) errors.push(`jobs.json ${c.id}: no level ${e.level}`)
     }
   }
-  const words = new Set(['friend', 'parent', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home'])
+  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home'])
   const parents = new Map<string, any>()
-  for (const e of events) for (const c of e.choices ?? []) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
+  for (const e of events) for (const c of e.choices ?? [e]) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
+  // Nothing trivial: an event has to move something that matters, or lead somewhere
+  const real = (o: any) => {
+    const f = o.fx ?? {}
+    const big = (a: unknown) => (typeof a === 'number' ? Math.abs(a) >= 50 : a !== undefined)
+    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
+  }
   for (const e of events) {
     checkCond(`event ${e.id}`, e.when)
+    if (e.outcomes && !(e.scheduled ? e.outcomes.some(real) : e.outcomes.every(real))) errors.push(`event ${e.id}: happens to you and changes nothing`)
+    if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)
     const known = new Set([...words, ...Object.keys(e.amounts ?? {}), ...Object.keys(parents.get(e.id)?.amounts ?? {})])
     for (const m of JSON.stringify(e).matchAll(/\{(\w+)\}/g)) if (!known.has(m[1])) errors.push(`event ${e.id}: unknown word {${m[1]}}`)
     const named = (a: unknown) => typeof a === 'string' && !known.has(a.replace(/^-/, '').split('*')[0]) && errors.push(`event ${e.id}: unknown amount ${a}`)

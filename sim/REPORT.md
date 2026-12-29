@@ -1,54 +1,57 @@
 # Balance report
 
-1,000 lives per row, 12,000 in all. Same luck for the saver and the spender in each career. Run `npm run sim` to rebuild this.
+1,000 lives per row, 14,000 in all. Same luck for the saver and the spender in each career. Run `npm run sim` to rebuild this.
 
 Money is in 2027 dollars and is the middle life in each group. Score is the bottom 10% / middle / top 10%.
 
 | Plan | Net worth at 30 | At 45 | At 65 | Top salary | Happiness | Stress | Age at death | Score |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| accounting, saver | $236k | $1.26M | $4.82M | $183k | 60 | 58 | 81 | 570 / 680 / 729 |
-| accounting, spender | $12k | $167k | $632k | $178k | 48 | 71 | 71 | 282 / 409 / 606 |
-| banking, saver | $304k | $1.49M | $5.60M | $274k | 69 | 48 | 81 | 660 / 748 / 786 |
-| banking, spender | $7k | $204k | $587k | $282k | 59 | 62 | 77 | 419 / 509 / 684 |
-| medicine, saver | -$344k | $2.53M | $11.89M | $696k | 60 | 60 | 75 | 560 / 689 / 750 |
-| medicine, spender | -$361k | $614k | $4.63M | $633k | 63 | 65 | 74 | 370 / 670 / 812 |
-| trade, saver | $396k | $1.34M | $4.23M | $128k | 66 | 47 | 79 | 653 / 757 / 805 |
-| trade, spender | $56k | $145k | $530k | $113k | 60 | 58 | 75 | 434 / 564 / 696 |
-| teaching, saver | $50k | $319k | $1.44M | $95k | 67 | 56 | 82 | 593 / 794 / 861 |
-| teaching, spender | -$22k | $52k | $102k | $95k | 51 | 69 | 75 | 380 / 527 / 665 |
-| retail, saver | $64k | $138k | $576k | $77k | 48 | 59 | 79 | 331 / 499 / 697 |
-| retail, spender | $10k | $67k | $258k | $77k | 37 | 66 | 76 | 275 / 393 / 534 |
+| accounting, saver | $372k | $3.68M | $16.31M | $654k | 63 | 49 | 80 | 603 / 679 / 738 |
+| accounting, spender | $45k | $905k | $4.47M | $664k | 65 | 54 | 74 | 497 / 620 / 719 |
+| banking, saver | $1.42M | $12.48M | $48.28M | $637k | 58 | 53 | 76 | 545 / 612 / 696 |
+| banking, spender | $526k | $5.70M | $17.73M | $649k | 67 | 54 | 75 | 531 / 628 / 692 |
+| medicine, saver | -$412k | $3.76M | $18.66M | $849k | 61 | 52 | 77 | 648 / 741 / 810 |
+| medicine, spender | -$433k | $833k | $6.21M | $886k | 69 | 54 | 75 | 582 / 762 / 820 |
+| trade, saver | $510k | $2.08M | $6.93M | $194k | 67 | 42 | 75 | 650 / 740 / 802 |
+| trade, spender | $81k | $374k | $1.12M | $164k | 63 | 48 | 69 | 493 / 598 / 740 |
+| teaching, saver | $95k | $828k | $3.06M | $142k | 67 | 48 | 81 | 524 / 816 / 876 |
+| teaching, spender | -$3k | $99k | $115k | $145k | 56 | 55 | 70 | 472 / 564 / 682 |
+| retail, saver | $419k | $1.68M | $4.60M | $151k | 63 | 44 | 77 | 555 / 700 / 776 |
+| retail, spender | $63k | $292k | $854k | $153k | 56 | 50 | 69 | 396 / 548 / 698 |
+| military, saver | $333k | $1.73M | $6.11M | $118k | 66 | 44 | 87 | 762 / 826 / 860 |
+| military, spender | $122k | $478k | $1.55M | $124k | 76 | 44 | 88 | 798 / 871 / 906 |
 
 ## How often it works out
 
-- accounting: 99.6% earned the CPA
-- public accounting starters who made partner: 4.4%
-- banking: 22.1% worked in investment banking
-- bankers who made managing director: 10.4%. Private equity: 2.3%
-- best single year of pay in banking: $2.38M
-- medicine: 90.1% finished residency
-  - pediatrics: 9.3% of doctors
-  - family: 12.2% of doctors
-  - obgyn: 3.3% of doctors
-  - anesthesiology: 52.8% of doctors
-  - plastic: 22.3% of doctors
-- trade: 99.9% became a journeyman
-- trade lives that earned the master license: 99.6%. Ran their own shop: 58.4%
-- teaching: 97.2% taught 20 or more years
-- retail: 66.6% made store manager
+- accounting: 99.5% earned the CPA
+- public accounting starters who made partner: 99.3%
+- banking: 93.6% worked in investment banking
+- bankers who made managing director: 89.5%. Private equity: 0.9%
+- best single year of pay in banking: $3.92M
+- medicine: 99.2% finished residency
+  - pediatrics: 0% of doctors
+  - family: 0% of doctors
+  - obgyn: 0% of doctors
+  - anesthesiology: 0% of doctors
+  - plastic: 100% of doctors
+- trade: 99.7% became a journeyman
+- trade lives that earned the master license: 99.5%. Ran their own shop: 48.6%
+- teaching: 97.7% taught 20 or more years
+- retail: 58.7% made store manager
+- military: 98.9% served 20 or more years
 
 ## Checks
 
-- Died before 40: 1.7%
-- Went bankrupt: 21.9%
-- Years in a recession: 15.1%
-- First full year of pay: accounting $79k, banking $120k, medicine $77k, trade $53k, teaching $55k, retail $29k
-- Income at 40: accounting $147k, banking $203k, medicine $551k, trade $112k, teaching $86k, retail $57k
-- A steady accountant saver passes $1 million at 42 (middle), and 96.1% get there by 60
-- Middle life at 30: health 66, happiness 51, stress 69. 45: health 60, happiness 58, stress 59. 60: health 54, happiness 65, stress 52. 75: health 46, happiness 69, stress 29
-- Average points: Happiness 128 of 250, Wealth 145 of 200, Health 109 of 150, Relationships 91 of 150, Impact 82 of 150, Goals 39 of 100
-- Best score: 897. Worst: 125. Over 900: 0%
-- Events seen at least once: 114. Least seen: no_friends_left (65), insider_inquiry (127), inventory_breaks (168), closing_dinner (198), cancel_trip (220), model_error (221)
+- Died before 40: 1.5%
+- Went bankrupt: 10.2%
+- Years in a recession: 15.2%
+- First full year of pay: accounting $86k, banking $209k, medicine $68k, trade $54k, teaching $57k, retail $49k, military $32k
+- Income at 40: accounting $576k, banking $2.16M, medicine $798k, trade $197k, teaching $145k, retail $166k, military $113k
+- A steady accountant saver passes $1 million at 36 (middle), and 99% get there by 60
+- Middle life at 30: health 74, happiness 67, stress 68. 45: health 57, happiness 59, stress 67. 60: health 52, happiness 71, stress 44. 75: health 50, happiness 75, stress 24
+- Average points: Happiness 155 of 250, Wealth 169 of 200, Health 118 of 150, Relationships 102 of 150, Impact 96 of 150, Goals 42 of 100
+- Best score: 940. Worst: 261. Over 900: 1%
+- Events seen at least once: 117. Least seen: inventory_count (3), inventory_breaks (3), field_side_project (154), no_friends_left (541), unpaid_invoice (635), model_error (640)
 
 ## Who the bots are
 
