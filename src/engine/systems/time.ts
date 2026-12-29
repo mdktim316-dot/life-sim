@@ -19,7 +19,8 @@ export function freeHours(life: Life, over: Plan = {}): number {
     free -= c.study[study].hours + ((over.tutor ?? edu.tutor) ? c.tutorHours : 0) + (club ? clubById(club).hours : 0) + c.jobHours[over.hours ?? edu.hours]
     if (edu.current && edu.premed && edu.current.level === 'bachelor') free -= 3
   }
-  if (career.job) free -= effortOptions(career.job.careerId).options.find(o => o.id === (over.effort ?? career.effort))!.hours - (edu.current ? 0 : 0)
+  else free -= c.jobHours[over.hours ?? edu.hours]
+  if (career.job) free -= effortOptions(career.job.careerId).options.find(o => o.id === (over.effort ?? career.effort))!.hours
   if (edu.studyMcat) free -= 5
   if (career.cpa.sections.length && career.job) free -= CPA.study.find(s => s.id === career.cpa.study)!.hours * 0.5
   return Math.round(clamp(free, 0, 80))

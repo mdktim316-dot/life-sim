@@ -1,6 +1,6 @@
 import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, balance, cityById, clubById, gradProgram, majorById, programName, schoolType } from '../data'
 import type { Enrollment, Hours, Life, SchoolOffer, Study } from '../types'
-import { bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win } from '../util'
+import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win } from '../util'
 import { hash, Rng, stream } from '../rng'
 import { collegeDegree, currentGpa } from '../cond'
 import { atLeast, gpaText, judge, missingLine, must, whole, type Need, type Standing } from '../req'
@@ -9,6 +9,7 @@ import { boardsAndRank, matchDay } from '../careers/medicine'
 import { graduationCard, refreshOpenings } from './career'
 import { charge } from './wallet'
 import { landOn } from './homes'
+import { partPay } from './hiring'
 
 export const family = (life: Pick<Life, 'wealth'>) => FAMILY.levels[life.wealth]
 export const inSchoolNow = (life: Life) => !!life.edu.current || !!life.edu.k12
@@ -306,7 +307,7 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
   if (eduRank[edu.level] < 2) edu.level = 'some'
 
   // Paying for it: student work, then savings above a small cushion, then loans
-  const wages = edu.hours === 'none' ? 0 : SCHOOLS.studentJob[edu.hours] * (grad ? 0.6 : 1)
+  const wages = partPay(life) * (now.programId === 'med' ? 0.6 : 1)
   let owed = Math.max(0, now.yearlyCost - now.familyShare - wages * 0.9)
   let borrowed = 0
   if (owed > 0) {
@@ -398,6 +399,7 @@ function graduate(life: Life, gpa: number) {
   if (eduRank[now.level] > eduRank[life.edu.level]) life.edu.level = now.level
   const what = grad ? (now.programId === 'med' ? 'your MD' : `a ${grad.name.toLowerCase()}`) : now.level === 'associate' ? 'an associate degree' : `a degree in ${inline(majorById(now.major ?? 'english').name)}`
   say(life, 'good', `You graduated from ${now.schoolName} with ${what} and a ${gpa.toFixed(2)} GPA.`)
+  big(life, { kind: 'graduation', head: now.schoolName, sub: grad ? grad.name : now.level === 'associate' ? 'Associate degree' : `${majorById(now.major ?? 'english').name}, ${gpa.toFixed(2)} GPA` })
   win(life, `Earned ${what} from ${now.schoolName}`, grad ? 60 : 35)
   bump(life, 'happiness', 8)
   bump(life, 'reputation', now.level === 'associate' ? 2 : 4)
@@ -410,11 +412,29 @@ export function finishSchool(life: Life) {
   life.edu.current = null
   life.edu.club = null
   life.edu.tutor = false
-  life.edu.hours = 'none'
   if (life.housing === 'campus') landOn(life, parentsOf(life).length && life.age < 24 ? 'parents' : 'roommates')
   if (!seats(life).some(o => gradProgram(o.programId))) startRepayment(life)
 }
 export const ordinal = (n: number) => ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'][n - 1] ?? `Year ${n}`
+
+/** Every school of these kinds on your list, whatever your age, with where you stand. */
+export const schoolsFor = (life: Life, programs: string[]) =>
+  [...colleges(life), ...gradSchools(life)].filter(c => programs.includes(c.programId)).map(school => ({ school, standing: schoolStanding(life, school), grad: !!gradProgram(school.programId) }))
+/** Why you can't apply there now, apart from what the school asks for. */
+export function schoolBlock(life: Life, c: College): string | null {
+  const { edu } = life
+  const now = edu.current
+  if (now && now.programId === c.programId && now.schoolName === c.name) return 'You go here now'
+  if (gradProgram(c.programId)) {
+    if (edu.degrees.some(d => d.schoolType === c.programId)) return 'You already have this degree'
+    return now && now.level !== 'bachelor' ? 'Finish what you started first' : edu.k12 ? 'College comes first' : null
+  }
+  if (eduRank[edu.level] >= 4) return 'You already have a degree'
+  if (c.programId === 'community' && (eduRank[edu.level] >= 3 || now)) return now ? 'You are already in school' : 'You already have this degree'
+  if (now?.level === 'bachelor' && (now.year < 2 || now.credits >= 90)) return now.credits >= 90 ? 'You are almost done here' : 'You can transfer after your first year'
+  if (life.age < 17) return 'Applications open senior year'
+  return null
+}
 
 /** Schools worth showing right now, with where you stand at each. */
 export function schoolChoices(life: Life): { school: College; standing: Standing; grad: boolean }[] {

@@ -44,5 +44,5 @@
     },
     "match": { "poor": 0, "working": 0.5, "middle": 1, "upper": 1, "rich": 1 }
   },
-  "teen": { "source": "tuning", "check": "Part-time pay is based on about $13 to $15 an hour.", "minWorkAge": 14, "few": 4200, "lots": 9800, "keep": 0.55, "tutorCost": 1600, "satFee": 70, "applyFee": 80 }
+  "teen": { "source": "tuning", "minWorkAge": 14, "keep": 0.55, "tutorCost": 1600, "satFee": 70, "applyFee": 80 }
 }

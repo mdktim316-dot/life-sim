@@ -1,5 +1,5 @@
 import type { Life } from './types'
-import { carsValue, clamp, homesValue, invested, netWorth, relAverage, say, totalDebt } from './util'
+import { big, carsValue, clamp, money, homesValue, invested, netWorth, relAverage, say, totalDebt } from './util'
 import { economyYear } from './systems/economy'
 import { schoolYear, takeMcat } from './systems/school'
 import { childYear } from './systems/child'
@@ -12,6 +12,7 @@ import { childMoney, creditYear, moneyYear } from './systems/money'
 import { bodyYear, deathCheck, peopleYear } from './systems/body'
 import { eventsYear } from './systems/events'
 import { goalsYear } from './systems/goals'
+import { partYear } from './systems/hiring'
 import { summarize } from './systems/score'
 import { TAXES, balance, careerById, cityById } from './data'
 
@@ -42,11 +43,12 @@ export function advanceYear(life: Life) {
   } else {
     const inSchool = !!life.edu.current
     takeMcat(life)
+    const side = partYear(life)
     const school = schoolYear(life)
     const stipend = researchYear(life)
     const startedNow = inSchool && !life.edu.current // graduated this year: work starts next year
     const work = startedNow && life.career.job && life.career.job.years === 0 && school.paid > 0 && life.career.job.startAge === life.age ? { salary: 0, bonus: 0, other: 0 } : workYear(life)
-    work.other += stipend
+    work.other += stipend + (inSchool ? 0 : side)
     cpaYear(life)
 
     let carCosts = carsYear(life)
@@ -66,6 +68,7 @@ export function advanceYear(life: Life) {
   if (life.career.retired && life.age === TAXES.retirement.penaltyFreeAge && life.money.pension > 0) say(life, 'money', `Your pension started: $${Math.round(life.money.pension).toLocaleString('en-US')} a year.`)
   snapshot(life)
   clean(life)
+  if (!cause) milestone(life)
   if (cause) {
     life.pending = []
     life.dead = summarize(life, cause)
@@ -73,6 +76,18 @@ export function advanceYear(life: Life) {
     return
   }
   refreshOpenings(life)
+}
+
+/** The first time your net worth rolls past a round number. */
+function milestone(life: Life) {
+  const [now, last] = [life.snapshots.at(-1)!, life.snapshots.at(-2)]
+  if (life.age < 18 || !last) return
+  const passed = balance(life).milestones.net.filter(n => now.netWorth >= n && !(`net_${n}` in life.memory.flags))
+  for (const n of passed) life.memory.flags[`net_${n}`] = life.turn
+  const top = passed.at(-1)
+  if (!top || last.netWorth >= top) return
+  say(life, 'good', `Your net worth passed ${money(top)}. A year ago it was ${money(last.netWorth)}.`)
+  big(life, { kind: 'milestone', head: money(top), sub: 'Net worth', from: Math.max(0, last.netWorth), to: now.netWorth })
 }
 
 /** Keeps every number finite and in range, whatever happened above. */

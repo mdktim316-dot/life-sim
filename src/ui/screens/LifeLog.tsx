@@ -19,7 +19,7 @@ function nudges(life: Life): { text: string; page: PageId; arg?: string }[] {
   const lateHome = late && life.homes.find(h => h.loanId === late.id)
   if (lateHome) out.push({ text: `You could lose the ${lateHome.name.replace(/^The /, '')}. Look at your options`, page: 'house', arg: lateHome.id })
   if (promotionStanding(life)?.standing.status === 'ready') out.push({ text: 'You can ask for a promotion', page: 'work' })
-  if (life.age === 17 && edu.k12 && !edu.offers.length) out.push({ text: 'College applications are open', page: 'colleges' })
+  if (life.age === 17 && edu.k12 && !edu.offers.length) out.push({ text: 'College applications are open', page: 'colleges', arg: 'university' })
   if (life.age === 16 && edu.k12 && edu.sat === null) out.push({ text: 'You can take the SAT', page: 'school' })
   if (life.age === 11 && edu.k12 && edu.study === 'coast' && fresh('study_seen')) out.push({ text: 'Decide how hard you work in school', page: 'school' })
   if (edu.premed && edu.mcat === null && canStudyMcat(life) && !edu.studyMcat) out.push({ text: 'You can study for the MCAT this year', page: 'school' })

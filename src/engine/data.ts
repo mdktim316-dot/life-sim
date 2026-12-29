@@ -13,6 +13,7 @@ import people from '../data/people.json'
 import family from '../data/family.json'
 import clubsFile from '../data/clubs.json'
 import activitiesFile from '../data/activities.json'
+import paths from '../data/paths.json'
 import normal from '../data/balance/normal.json'
 import lifeEvents from '../data/events/life.json'
 import workEvents from '../data/events/work.json'
@@ -63,7 +64,7 @@ export const CITIES = citiesFile.cities.map(c => ({ ...CITY_LEVELS[c.level as Ti
 export const PICKABLE = CITIES.filter(c => !c.old)
 export const FAMILY = family
 export const CLUBS = clubsFile.clubs as Club[]
-export interface Activity { id: string; menu: 'mind' | 'fun' | 'give'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
+export interface Activity { id: string; menu: 'mind' | 'fun' | 'give' | 'gig'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
 export interface PersonActivity { id: string; name: string; detail: string; minAge: number; roles?: string[]; below?: number; hours: number; cost: number; rel: number; fx?: Fx; done: string[] }
 export const ACTIVITIES = activitiesFile as unknown as { list: Activity[]; people: PersonActivity[]; ask: Record<Wealth, number> }
 export const TAXES = taxes
@@ -105,6 +106,18 @@ export const HOMES = homesFile as Omit<typeof homesFile, 'types' | 'agents' | 'r
 export const HOME_TYPES = homesFile.types as unknown as HomeType[]
 export const AGENTS = homesFile.agents as unknown as Agent[]
 export const PEOPLE = people
+export interface LadderInfo {
+  field: string; icon: string; direct?: boolean; stages?: string[]
+  before?: { title: string; years: number; here: Cond; done: Cond }[]
+  branches?: { from: number; to: string; level: number; why: string }[]
+}
+export interface EducationKind { id: string; name: string; icon: string; programs: string[]; careers: string[]; detail: string; start?: string; later?: boolean }
+export interface PartTime { id: string; title: string; icon: string; places: string[]; rate: number; when: Cond; detail: string; fx?: Fx }
+export const PATHS = paths
+export const FIELDS = paths.fields as { id: string; name: string; icon: string }[]
+export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
+export const EDUCATION = paths.education as EducationKind[]
+export const PART_TIME = paths.partTime.list as unknown as PartTime[]
 const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents] as unknown as { events: GameEvent[] }[]
 export const EVENTS = eventFiles.flatMap(file => file.events)
 

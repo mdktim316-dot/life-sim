@@ -42,6 +42,13 @@ export const migrations: Record<number, (life: any) => any> = {
     for (const [id, level] of Object.entries(bestLevels(life))) life.memory.flags[`held_${id}`] = level
     return life
   },
+  // Version 3: part-time jobs have names, and residents are interns first.
+  2: life => {
+    life.career.part = life.edu.hours === 'none' ? null : life.age < 16 ? 'crew' : 'store'
+    // Whatever you have already passed is not news
+    for (const n of [100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000, 25000000, 50000000, 100000000]) if (life.snapshots.some((s: Snapshot) => s.netWorth >= n)) life.memory.flags[`net_${n}`] = life.turn
+    return life
+  },
 }
 const WEALTH: Record<string, Wealth> = { low: 'poor', modest: 'working', middle: 'middle', comfortable: 'upper', wealthy: 'rich' }
 /** The old records keep titles, not levels, so the safest reading is that every past job was the entry level. */
@@ -76,7 +83,7 @@ export function upgrade(life: any): Life {
   life.memory.scheduled = life.memory.scheduled.filter((x: any) => known.has(x.event))
   cityById(life.city)
   clean(life)
-  if (first < 2 && !life.dead) refreshOpenings(life)
+  if (first < 3 && !life.dead) refreshOpenings(life)
   return life
 }
 

@@ -1,0 +1,134 @@
+// Ways to earn besides the openings list: a recruiter's call, a part-time job, and careers you can walk straight into.
+import { CAREERS, LADDERS, PART_TIME, PATHS, PICKABLE, balance, careerById, cityById, type PartTime } from '../data'
+import type { Hours, Life, Opening } from '../types'
+import { bump, money, round, say, uid, withArticle } from '../util'
+import { stream } from '../rng'
+import { isResident } from '../cond'
+import { condNeeds, entryStanding } from '../standing'
+import { judge, missingLine, must, type Need, type Standing } from '../req'
+import { contractLeft, makeOpening, payBand, takeJob } from './career'
+import { applyFx } from './events'
+
+// ---- Part-time jobs ----
+export const partTime = (id: string | null): PartTime | null => PART_TIME.find(p => p.id === id) ?? null
+export const partStanding = (life: Life, p: PartTime): Standing => {
+  const needs = condNeeds(life, p.when)
+  if (p.when.program) needs.push(must('College student', !!life.edu.current && p.when.program.includes(life.edu.current.programId), life.edu.current ? 'Yes' : 'No', 'This one is on campus.'))
+  return judge(needs)
+}
+const weeks = (life: Life) => PATHS.partTime.weeks[life.edu.k12 ? 'k12' : life.edu.current ? 'college' : 'adult']
+/** What a part-time job pays in a year at these hours, before tax. */
+export function partPay(life: Life, id: string | null = life.career.part, hours: Hours = life.edu.hours): number {
+  const p = partTime(id)
+  return p && hours !== 'none' ? round(p.rate * balance(life).school.jobHours[hours] * weeks(life), 50) : 0
+}
+export function setPart(life: Life, id: string | null, hours: Hours): string | null {
+  const p = partTime(id)
+  if (!p || hours === 'none') {
+    const had = partTime(life.career.part)
+    life.career.part = null
+    life.edu.hours = 'none'
+    if (had) say(life, 'choice', `You gave notice at your part-time job as ${withArticle(had.title)}.`)
+    return null
+  }
+  if (life.career.job && contractLeft(life)) return 'The military keeps you busy enough.'
+  if (isResident(life)) return 'You are a resident. There are no spare hours.'
+  const s = partStanding(life, p)
+  if (s.status === 'no') return `${missingLine(s)}.`
+  const fresh = life.career.part !== p.id
+  life.career.part = p.id
+  life.edu.hours = hours
+  if (fresh) say(life, 'work', `You started part time as ${withArticle(p.title)} at ${stream(life, `part-${p.id}`).pick(p.places)}. $${p.rate.toFixed(2)} an hour.`)
+  return null
+}
+/** What the year of part-time work does besides pay. */
+export function partYear(life: Life): number {
+  const p = partTime(life.career.part)
+  if (!p || life.edu.hours === 'none') return 0
+  const s = partStanding(life, p)
+  // Aged out, graduated off campus or sold the car
+  if (s.needs.some(n => !n.ok && ['Age', 'College student', 'Car'].includes(n.label))) {
+    life.career.part = null
+    life.edu.hours = 'none'
+    return 0
+  }
+  if (p.fx) applyFx(life, p.fx, stream(life, 'part'), {})
+  bump(life, 'discipline', life.age < 22 ? 0.8 : 0.2)
+  return partPay(life)
+}
+
+// ---- Straight in ----
+/** Apprenticeships and the military take you the day you qualify, all year round. */
+export function startNow(life: Life, careerId: string): string | null {
+  if (!LADDERS[careerId]?.direct) return 'You have to apply for that one.'
+  if (life.edu.k12) return 'Finish high school first, or leave it.'
+  if (life.career.job?.careerId === careerId) return 'You already do this.'
+  const left = contractLeft(life)
+  if (left) return `You signed a four-year contract. ${left} year${left === 1 ? '' : 's'} to go.`
+  const def = careerById(careerId)
+  const s = entryStanding(life, def, 0)
+  if (s.status !== 'ready') return `${missingLine(s)}.`
+  takeJob(life, makeOpening(life, def, 0, stream(life, `start-${careerId}`)))
+  return null
+}
+
+// ---- Recruiter ----
+export type Want = Extract<import('../types').Action, { t: 'recruiter' }>['want']
+export function recruiterStanding(life: Life): Standing {
+  const r = PATHS.recruiter
+  const needs: Need[] = [must('Work experience', life.career.expYears >= r.years, `${life.career.expYears} year${life.career.expYears === 1 ? '' : 's'}`, 'Full-time work, in any field.', `${r.years} years`)]
+  if (life.edu.k12 || (life.edu.current && life.edu.current.level !== 'associate')) needs.push(must('Done with school', false, 'Still a student'))
+  if (isResident(life)) needs.push(must('Residency', false, 'Still in it', undefined, 'Finished'))
+  if (contractLeft(life)) needs.push(must('Military contract', false, `${contractLeft(life)} to go`, undefined, 'Finished'))
+  return judge(needs)
+}
+/** One call a year. They only bring you jobs you would get. */
+export function callRecruiter(life: Life, want: Want): string | null {
+  const s = recruiterStanding(life)
+  if (s.status !== 'ready') return `${missingLine(s)}.`
+  if (life.memory.flags.recruiter === life.turn) return 'You already talked to a recruiter this year.'
+  if (life.career.retired) return 'You are retired. They stopped calling.'
+  life.memory.flags.recruiter = life.turn
+  const cfg = PATHS.recruiter
+  const rng = stream(life, 'recruiter')
+  const job = life.career.job
+  const out: Opening[] = []
+  const ready = CAREERS.filter(d => !d.selfEmployed && !d.contract).flatMap(d => [...new Set(d.entries.map(e => e.level))].filter(l => entryStanding(life, d, l).status === 'ready').map(level => ({ def: d, level })))
+  // What you do now, or the last thing you did
+  const line = job?.careerId ?? life.career.history.at(-1)?.careerId ?? 'retail'
+  const now = job?.pay ?? life.career.history.at(-1)?.lastPay ?? 0
+  const group = careerById(line).group
+  const add = (def: typeof ready[number]['def'], level: number, city: string, times: [number, number]) => {
+    const top = payBand(life, def.id, level, city, job?.specialty ?? life.edu.specialty)
+    const o = makeOpening({ ...life, city }, def, level, rng, job?.specialty ?? life.edu.specialty)
+    const base = Math.max(o.pay, def.group === group ? Math.min(now, top[2]) : 0)
+    out.push({ ...o, id: uid(life, 'o'), pay: round(Math.min(base * rng.range(times[0], times[1]), top[2] * 1.12), 250), via: 'recruiter' })
+  }
+  const same = job && !careerById(job.careerId).selfEmployed && !['partner', 'apprentice'].includes(careerById(job.careerId).levels[job.level].special ?? '') ? { def: careerById(job.careerId), level: job.level } : null
+  const near = ready.filter(x => x.def.group === group).sort((a, b) => b.def.levels[b.level].pay[1] - a.def.levels[a.level].pay[1])
+  if (want === 'pay') {
+    if (same) for (let i = 0; i < 2; i++) add(same.def, same.level, life.city, cfg.pay as [number, number])
+    for (const x of near.slice(0, 3 - out.length)) add(x.def, x.level, life.city, cfg.pay as [number, number])
+  }
+  if (want === 'step') {
+    const up = same && same.def.levels[same.level + 1] && entryStanding(life, same.def, same.level + 1).status !== 'no' ? [{ def: same.def, level: same.level + 1 }] : []
+    for (const x of [...up, ...ready.filter(x => (payBand(life, x.def.id, x.level, life.city, life.edu.specialty)[1]) > now * cfg.step)].slice(0, 3)) add(x.def, x.level, life.city, [1, 1.05])
+  }
+  if (want === 'hours') {
+    const calm = ready.filter(x => x.def.levels[x.level].stress < (job ? careerById(job.careerId).levels[job.level].stress + job.stressShift : 60) - 3).map(x => ({ ...x, pay: payBand(life, x.def.id, x.level, life.city, life.edu.specialty)[1] })).filter(x => x.pay > now * 0.5).sort((a, b) => b.pay - a.pay)
+    for (const x of calm.slice(0, 3)) add(x.def, x.level, life.city, [cfg.hours, 1])
+  }
+  if (want === 'city') {
+    const x = same ?? near[0]
+    if (x) for (const c of rng.shuffle(PICKABLE.filter(c => c.id !== life.city && (!x.def.onlyCities || x.def.onlyCities.includes(c.id)))).slice(0, 3)) add(x.def, x.level, c.id, cfg.city as [number, number])
+  }
+  life.career.openings = life.career.openings.filter(o => o.via !== 'recruiter')
+  if (!out.length) {
+    say(life, 'work', want === 'step' ? 'A recruiter looked at your record and said to call back after a stronger year or two. Nobody would skip you ahead yet.' : want === 'hours' ? 'A recruiter told you that your hours were already about as good as they get for the pay.' : 'A recruiter took your call and had nothing for you this year.')
+    return null
+  }
+  life.career.openings.push(...out)
+  const best = [...out].sort((a, b) => b.pay - a.pay)[0]
+  say(life, 'work', `A recruiter came back with ${out.length === 1 ? 'one job' : `${out.length} jobs`}. The best one pays ${money(best.pay)}${best.city !== life.city ? ` in ${cityById(best.city).name}` : ''}.`)
+  return null
+}

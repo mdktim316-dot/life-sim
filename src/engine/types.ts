@@ -16,7 +16,9 @@ export type EduLevel = 'none' | 'ged' | 'hs' | 'some' | 'associate' | 'bachelor'
 export type Effort = 'low' | 'mid' | 'high'
 export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'car' | 'home' | 'choice' | 'people' | 'death'
 
-export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[] }
+/** A moment big enough to stop for: it pops up first, then stays in the log. */
+export interface Big { kind: 'promotion' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license'; head: string; sub?: string; art?: string; color?: string; from?: number; to?: number }
+export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big }
 
 export interface Setup {
   first: string; last: string; pronoun: Pronoun; city: string; wealth: Wealth
@@ -56,7 +58,7 @@ export interface Job {
 export interface JobRecord { title: string; employer: string; careerId: string; from: number; to: number; lastPay: number; why: string }
 export interface Opening {
   id: string; careerId: string; level: number; title: string; employer: string; pool: string
-  pay: number; city: string; stressShift: number; status: 'open' | 'rejected'; specialty?: string | null
+  pay: number; city: string; stressShift: number; status: 'open' | 'rejected'; specialty?: string | null; via?: 'recruiter'
 }
 export interface Career {
   job: Job | null; history: JobRecord[]; exp: Record<string, number>; expYears: number
@@ -64,6 +66,7 @@ export interface Career {
   cpa: { passed: Record<string, number>; sections: string[]; study: string; attempts: number; prep: Record<string, number> }
   extraCover: boolean; retired: boolean; retiredAge: number | null; unemployedYears: number
   peakPay: number; masterTries: number; passedOver: number; earnings: number[] // yearly wages for Social Security
+  part: string | null // part-time job. edu.hours says how many hours, student or not
 }
 
 export type LoanKind = 'federal' | 'grad' | 'private' | 'auto' | 'home' | 'personal' | 'medical' | 'practice'
@@ -149,6 +152,9 @@ export type Action =
   | { t: 'tutor'; value: boolean }
   | { t: 'club'; value: string | null }
   | { t: 'hours'; value: Hours }
+  | { t: 'partJob'; id: string | null; hours: Hours }
+  | { t: 'startCareer'; careerId: string }
+  | { t: 'recruiter'; want: 'pay' | 'step' | 'hours' | 'city' }
   | { t: 'sat' }
   | { t: 'do'; id: string }
   | { t: 'with'; id: string; who: string }

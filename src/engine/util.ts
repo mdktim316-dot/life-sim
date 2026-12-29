@@ -1,5 +1,5 @@
 import { cityById } from './data'
-import type { Life, LogKind, StatKey } from './types'
+import type { Big, Life, LogKind, StatKey } from './types'
 
 export const clamp = (n: number, lo: number, hi: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo)
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
@@ -12,6 +12,8 @@ export function say(life: Life, kind: LogKind, text: string, title?: string, pic
   // "Crow & Co." at the end of a sentence already brings its own period
   life.log.push({ age: life.age, kind, text: text.replace(/([^.])\.\.(?!\.)/g, '$1.'), ...(title ? { title } : {}), ...(pick ? { pick } : {}) })
 }
+/** Marks the line just written as a big moment. */
+export function big(life: Life, b: Big) { life.log[life.log.length - 1].big = b }
 const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU|English)$/
 /** Job titles mid-sentence: lowercase, except the parts that are always capitals. */
 export const inline = (title: string) => title.split(' ').map(w => (KEEP.test(w.replace(/,$/, '')) ? w : w.toLowerCase())).join(' ')

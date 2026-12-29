@@ -253,12 +253,6 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | issues | Repair costs scale with what the car costs to keep up. | tuning |
 | upgrades | Prices are typical shop quotes, not researched one by one. | tuning |
 
-## family.json
-
-| Where | What to check | Source |
-| --- | --- | --- |
-| teen | Part-time pay is based on about $13 to $15 an hour. | tuning |
-
 ## homes.json
 
 | Where | What to check | Source |
@@ -347,6 +341,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | majors[psychology] | Early pay is from an article quoting the New York Fed. Mid-career pay is an estimate. | [link](https://thecollegeinvestor.com/93172/highest-paying-college-degrees/) |
 | majors[fine_arts] | Early pay is from an article quoting the New York Fed. Mid-career pay is an estimate. | [link](https://wisevoter.com/world/us/2026/12/02/ny-fed-flags-11-college-majors-weak-job-outcomes) |
 | majors[education] | The New York Fed elementary education row could not be read. Early childhood education is $45,000 and $52,000. | tuning |
+
+## paths.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| partTime | Hourly pay for part-time jobs is our estimate of typical listings, not a published figure. | tuning |
 
 ## schools.json
 

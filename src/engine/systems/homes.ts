@@ -2,7 +2,7 @@
 import { AGENTS, HOMES, NAMES, agentById, balance, cityById, homeType, renovationById, type Agent, type AgentId, type HomeType, type Renovation } from '../data'
 import type { Home, HomeUse, Life, Loan } from '../types'
 import { hash, stream, type Rng } from '../rng'
-import { bump, clamp, lerp, money, parentsOf, regret, round, say, sum, uid, win } from '../util'
+import { big, bump, clamp, lerp, money, parentsOf, regret, round, say, sum, uid, win } from '../util'
 import { addLoan, isFederal, monthlyPayment, tierRate, totalInterest } from './loans'
 import { charge } from './wallet'
 import { incomeForLender } from './cars'
@@ -273,6 +273,7 @@ export function buyHome(life: Life, id: string, pay: 'cash' | 'loan', down: numb
   ;(life.lot = lot(life)).gone.push(id)
   home.history.push({ age: life.age, text: `Bought through ${agentName(l.agent)} for ${money(l.price)}` })
   say(life, 'home', `You bought ${theHome(l.name)} for ${money(l.price)}: ${q.financed > 0 ? `${money(q.down)} down and ${money(q.total)} a month with taxes and insurance, for ${years} years at ${(q.rate * 100).toFixed(2)}%` : 'paid in full'}.`)
+  big(life, { kind: 'home', head: cap(l.name), sub: `${money(l.price)}, ${cityById(l.city).name}`, art: l.typeId, color: l.color })
   if (use === 'live') moveIn(life, home, true)
   else if (use === 'rent') {
     home.use = 'rent'

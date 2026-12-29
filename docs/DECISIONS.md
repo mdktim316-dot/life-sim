@@ -17,6 +17,20 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - The old Money page is now Bank, Investments, Loans, Net worth and Goals under Assets. The full yearly budget is behind a Details tap on Net worth.
 - Activities holds Shopping, Mind and Body, Fun, Home and city, and Give back. Fun is new and has its own list.
 
+### Career menu and quick play
+
+- The rows never move. Something you can't use yet is grayed with the reason ("From 14") instead of hidden, so your thumb learns the list.
+- **Jobs** has 13 to 20 openings a year from age 16. Every kind of job you qualify for is always there, then close ones, then a spread you can't get yet. Students see them all grayed until they finish or leave.
+- Applying is two taps: the row, then Apply. The filters stay how you left them.
+- **Career Ladders** is a separate row with every career by field, open from birth. Every rung shows title, pay, years and rules.
+- **Part-time jobs** are 19 named jobs by the hour, on top of school or a full-time job. Two sizes, 10 or 20 hours. A full-time job ends the part-time one, and you can take one again after.
+- **Gigs** can each be done once a year if you have the free hours, from age 6.
+- **Recruiter** takes one call a year after two years of full-time work. You say whether you want pay, a bigger job, better hours or a new city, and they only bring jobs you would get. It does not use up an application.
+- **Military** and the electrician apprenticeship start straight from their own page.
+- Special careers (acting, music, sports, content, writing, politics) are marked as coming later. So are the schools whose careers come with step 6.
+- Big moments (promotion, new license, graduation, car, home, net worth milestones from $100k) stop for about two seconds and go away on a tap. At most three in a row. They hold still for anyone with reduced motion on.
+- **Pace.** Fewer decisions a year than before. By our own estimate (reading at four words a second plus taps), the middle life takes about 23 minutes and a year with no decision takes about 4 seconds. This is an estimate, not a stopwatch.
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.

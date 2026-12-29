@@ -1,4 +1,4 @@
-import { LOANS, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, majorById } from './data'
+import { LOANS, PART_TIME, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, majorById } from './data'
 import type { Action, Life, Opening } from './types'
 import { advanceYear, clean, retire } from './advance'
 import { bump, clamp, inline, invested, money, parentsOf, say, uid } from './util'
@@ -7,7 +7,8 @@ import { collegeDegree } from './cond'
 import { missingLine } from './req'
 import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSchool, gedStanding, pickMajor, schoolStanding, startAt, takeSat } from './systems/school'
 import { leaveHighSchool, resolveFirstCar, startCareer } from './systems/child'
-import { askPromotion, askRaise, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveOffer, takeJob } from './systems/career'
+import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring'
+import { askPromotion, askRaise, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveOffer, takeJob } from './systems/career'
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
 import { resolveRank } from './careers/medicine'
@@ -50,9 +51,14 @@ export function perform(life: Life, action: Action): string | null {
       return null
     case 'hours':
       if (action.value !== 'none' && life.age < 14) return 'You can work part time from 14.'
-      if (!life.edu.k12 && !life.edu.current) return 'Part-time hours go with being a student. Look for a job instead.'
-      life.edu.hours = action.value
-      return null
+      // Older saves and quick picks don't name a job, so take the best paid one you can get
+      return setPart(life, life.career.part ?? [...PART_TIME].sort((a, b) => b.rate - a.rate).find(p => partStanding(life, p).status === 'ready')?.id ?? null, action.value)
+    case 'partJob':
+      return setPart(life, action.id, action.hours)
+    case 'startCareer':
+      return startNow(life, action.careerId)
+    case 'recruiter':
+      return callRecruiter(life, action.want)
     case 'do':
       return doActivity(life, action.id)
     case 'with':
@@ -145,12 +151,12 @@ export function perform(life: Life, action: Action): string | null {
     case 'applyJob': {
       const o = life.career.openings.find(x => x.id === action.openingId)
       if (!o || o.status === 'rejected') return 'That opening is closed.'
-      if (life.career.applied >= balance(life).work.maxApplications) return 'You have sent out all the applications you have time for this year.'
-      if (life.career.job && careerById(life.career.job.careerId).contract && life.career.job.years < 4) return contractLine(life)
+      if (o.via !== 'recruiter' && life.career.applied >= balance(life).work.maxApplications) return 'You have sent out all the applications you have time for this year.'
+      if (contractLeft(life)) return contractLine(life)
       const standing = openingStanding(life, o)
       if (standing.status === 'no') return `${missingLine(standing)}.`
-      life.career.applied++
-      if (o.careerId === 'electrical_contractor') {
+      if (o.via !== 'recruiter') life.career.applied++
+      if (careerById(o.careerId).selfEmployed) {
         takeJob(life, o)
         return null
       }
@@ -167,7 +173,7 @@ export function perform(life: Life, action: Action): string | null {
       return askPromotion(life)
     case 'quitJob':
       if (!life.career.job) return 'You are not working.'
-      if (careerById(life.career.job.careerId).contract && life.career.job.years < 4) return contractLine(life)
+      if (contractLeft(life)) return contractLine(life)
       say(life, 'choice', `You quit your job at ${life.career.job.employer}.`)
       endJob(life, 'Quit')
       refreshOpenings(life)
@@ -425,7 +431,7 @@ function choose(life: Life, option: string): string | null {
 }
 
 const contractLine = (life: Life) => {
-  const left = 4 - life.career.job!.years
+  const left = contractLeft(life)
   return `You signed a four-year contract. ${left} year${left === 1 ? '' : 's'} to go.`
 }
 /** Start at a school, stepping out of a full-time job if it can't run alongside. */

@@ -100,12 +100,12 @@ export function Page({ title, aside, children, foot }: { title: string; aside?: 
   )
 }
 /** One row of a menu: icon, name, one line of what is going on in there. */
-export const MenuRow = ({ icon, title, note, onClick, tag }: { icon?: ReactNode; title: string; note?: ReactNode; onClick: () => void; tag?: string }) => (
-  <button className="menurow" onClick={onClick}>{icon && <i>{icon}</i>}<span><b>{title}</b>{note && <small>{note}</small>}</span>{tag && <em>{tag}</em>}{icons.next}</button>
+export const MenuRow = ({ icon, title, note, onClick, tag, right, dim }: { icon?: ReactNode; title: ReactNode; note?: ReactNode; onClick: () => void; tag?: string; right?: ReactNode; dim?: boolean }) => (
+  <button className={dim ? 'menurow dim' : 'menurow'} onClick={onClick}>{icon && <i>{icon}</i>}<span><b>{title}</b>{note && <small>{note}</small>}</span>{tag && <em>{tag}</em>}{right && <strong>{right}</strong>}{dim ? icons.lock : icons.next}</button>
 )
 export const statusWord = (s: Standing) => (s.status === 'ready' ? 'You qualify' : s.status === 'close' ? `Close call, ${Math.round(s.odds * 100)}%` : `${s.needs.filter(n => !n.ok).length} to go`)
 export const Status = ({ s, word }: { s: Standing; word?: string }) => <em className={`status ${s.status}`}>{word ?? statusWord(s)}</em>
-const haveText = (have: string) => (have === 'Yes' ? 'you have it' : have === 'No' ? 'you don\'t have it yet' : /^you /i.test(have) ? have.replace(/^You/, 'you') : `you have ${/^[A-Z][a-z]/.test(have) && !/^(New|San|Medical)/.test(have) ? have[0].toLowerCase() + have.slice(1) : have}`)
+const haveText = (have: string) => (have === 'Yes' ? 'you have it' : have === 'No' ? 'you don\'t have it yet' : /^Still/.test(have) ? `you are ${have.toLowerCase()}` : /^you /i.test(have) ? have.replace(/^You/, 'you') : `you have ${/^[A-Z][a-z]/.test(have) && !/^(New|San|Medical)/.test(have) ? have[0].toLowerCase() + have.slice(1) : have}`)
 /** What something asks for and where you stand on each part of it. */
 export function Needs({ s, children }: { s: Standing; children?: ReactNode }) {
   return (
@@ -113,7 +113,7 @@ export function Needs({ s, children }: { s: Standing; children?: ReactNode }) {
       {s.needs.map(n => (
         <li key={n.label} className={n.ok ? 'ok' : n.close ? 'near' : 'miss'}>
           <i>{n.ok ? icons.check : n.close ? icons.near : icons.miss}</i>
-          <span><b>{n.label}</b><small>{n.need === 'Yes' ? '' : `${n.need} needed, `}{haveText(n.have)}{!n.ok && n.tip ? `. ${n.tip}` : ''}</small></span>
+          <span><b>{n.label}</b><small>{n.need === 'Yes' || n.need === 'Finished' ? '' : `${n.need} needed, `}{haveText(n.have)}{!n.ok && n.tip ? `. ${n.tip}` : ''}</small></span>
         </li>
       ))}
       {children}

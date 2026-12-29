@@ -128,7 +128,16 @@ export function walkSources(file: string, node: unknown): { missing: string[]; n
 
 const activity = { id: z.string(), name: z.string(), detail: z.string(), hours: z.number().min(0), cost: z.number().min(0), done: z.array(z.string()) }
 export const activitiesFile = z.looseObject({
-  list: z.array(z.strictObject({ ...activity, menu: z.enum(['mind', 'fun', 'give']), when: cond, fx, done: strings })).min(10),
+  list: z.array(z.strictObject({ ...activity, menu: z.enum(['mind', 'fun', 'give', 'gig']), when: cond, fx, done: strings })).min(10),
   people: z.array(z.strictObject({ ...activity, minAge: z.number(), roles: strings.optional(), below: z.number().optional(), rel: z.number(), fx: fx.optional() })).min(4),
   ask: z.record(z.string(), z.number()),
+})
+
+const step = z.strictObject({ title: z.string(), years: z.number(), here: cond, done: cond })
+export const pathsFile = z.looseObject({
+  source: src, fields: z.array(z.strictObject({ id: z.string(), name: z.string(), icon: z.string() })),
+  ladders: z.record(z.string(), z.strictObject({ field: z.string(), icon: z.string(), direct: z.boolean().optional(), stages: strings.optional(), before: z.array(step).optional(), branches: z.array(z.strictObject({ from: z.number().int(), to: z.string(), level: z.number().int(), why: z.string() })).optional() })),
+  education: z.array(z.strictObject({ id: z.string(), name: z.string(), icon: z.string(), programs: z.array(z.string()), careers: z.array(z.string()), detail: z.string(), start: z.string().optional(), later: z.boolean().optional() })),
+  special: z.array(z.strictObject({ name: z.string(), icon: z.string(), detail: z.string() })),
+  partTime: z.looseObject({ list: z.array(z.strictObject({ id: z.string(), title: z.string(), icon: z.string(), places: strings, rate: pay, when: cond, detail: z.string(), fx: fx.optional() })).min(10) }),
 })

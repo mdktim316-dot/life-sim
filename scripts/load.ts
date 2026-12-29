@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, homesFile, jobsFile, majorsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -94,6 +94,27 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
       if (!c.levels[e.level]) errors.push(`jobs.json ${c.id}: no level ${e.level}`)
     }
   }
+  shape('paths.json', pathsFile, files['paths.json'])
+  const ways = files['paths.json']
+  const fields = ids(ways.fields)
+  const programs = new Set([...files['schools.json'].types, ...files['schools.json'].graduate].map((x: any) => x.id))
+  for (const c of careers) if (!ways.ladders[c.id]) errors.push(`paths.json: no ladder for ${c.id}`)
+  for (const [id, l] of Object.entries(ways.ladders) as [string, any][]) {
+    if (!careerIds.has(id)) errors.push(`paths.json: ladder for unknown career ${id}`)
+    if (!fields.has(l.field)) errors.push(`paths.json ${id}: unknown field ${l.field}`)
+    for (const b of l.branches ?? []) {
+      const to = careers.find(c => c.id === b.to)
+      if (!to?.entries.some((e: any) => e.level === b.level)) errors.push(`paths.json ${id}: nobody is hired into ${b.to} at level ${b.level}`)
+      if (!careers.find(c => c.id === id)?.levels[b.from]) errors.push(`paths.json ${id}: no level ${b.from}`)
+    }
+    for (const b of l.before ?? []) checkCond(`paths.json ${id}`, b.here), checkCond(`paths.json ${id}`, b.done)
+  }
+  for (const e of ways.education) {
+    for (const c of e.careers) if (!careerIds.has(c)) errors.push(`paths.json ${e.id}: unknown career ${c}`)
+    for (const x of e.programs) if (!programs.has(x)) errors.push(`paths.json ${e.id}: unknown program ${x}`)
+    if (!e.later && !e.careers.length) errors.push(`paths.json ${e.id}: opens no jobs`)
+  }
+  for (const j of ways.partTime.list) checkCond(`paths.json ${j.id}`, j.when)
   const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home'])
   const parents = new Map<string, any>()
   for (const e of events) for (const c of e.choices ?? [e]) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)

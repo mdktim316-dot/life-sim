@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Hours, Life, Study } from '../../engine'
-import { MAJORS, SCHOOLS, SPECIALTIES, balance, clubById, gradProgram, majorById, programName } from '../../engine/data'
-import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsOpen, costQuote, gedStanding, gradeTarget, highSchoolGpa, internStanding, mcatEstimate, offersOpen, satEstimate, schoolChoices, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
+import { EDUCATION, MAJORS, SCHOOLS, SPECIALTIES, balance, clubById, gradProgram, majorById, programName } from '../../engine/data'
+import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsOpen, costQuote, gedStanding, gradeTarget, highSchoolGpa, internStanding, mcatEstimate, offersOpen, satEstimate, schoolBlock, schoolChoices, schoolsFor, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
 import { gradeName, letter } from '../../engine/systems/child'
 import { freeHours, type Plan } from '../../engine/systems/time'
 import { boardsEstimate, specialtyStanding } from '../../engine/careers/medicine'
@@ -11,6 +11,7 @@ import { EDU, money, plural, short, signed } from '../format'
 import { icons } from '../icons'
 import { act, open } from '../store'
 
+const anLetter = (gpa: number) => `${/^[AF]/.test(letter(gpa)) ? 'an' : 'a'} ${letter(gpa)}`
 export function SchoolScreen({ life }: { life: Life }) {
   const [leaving, setLeaving] = useState(false)
   const { edu } = life
@@ -24,7 +25,7 @@ export function SchoolScreen({ life }: { life: Life }) {
         <div className="hero small">
           <small>{k.name}</small>
           <strong>{gradeName(life.age)}</strong>
-          <span className="muted">{k.stage === 'elementary' ? 'Show up, share, learn to read. Grades start to count in middle school.' : k.gpaYears ? `${highSchoolGpa(life).toFixed(2)} GPA so far. Last year was mostly ${letter(k.last ?? 0)}s.` : 'A clean slate. This year sets the tone.'}</span>
+          <span className="muted">{k.stage === 'elementary' ? 'Show up, share, learn to read. Grades start to count in middle school.' : k.gpaYears ? `${highSchoolGpa(life).toFixed(2)} GPA so far. Last year averaged ${anLetter(k.last ?? 0)}.` : 'A clean slate. This year sets the tone.'}</span>
         </div>
       )}
       {now && (
@@ -67,8 +68,6 @@ function EffortSection({ life }: { life: Life }) {
   const clubs = clubsOpen(life)
   const strain = c.study[edu.study].stress + c.jobStress[edu.hours]
   const now = gpa()
-  const child = !!edu.k12
-  const pay = { few: child ? 4200 : (SCHOOLS.studentJob as { few: number }).few, lots: child ? 9800 : (SCHOOLS.studentJob as { lots: number }).lots }
   return (
     <>
       <Section title="How hard you work" aside="Stays until you change it">
@@ -84,11 +83,6 @@ function EffortSection({ life }: { life: Life }) {
         {clubs.length > 0 && <div className="field"><span id="club-label">Club or sport</span>
           <select id="club" aria-labelledby="club-label" value={edu.club ?? ''} onChange={e => act({ t: 'club', value: e.target.value || null })}><option value="">None</option>{clubs.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
           <p className="note">{edu.club ? `${clubById(edu.club).detail} ${clubById(edu.club).hours} hours a week${clubCost(life, edu.club) ? `, ${money(clubCost(life, edu.club))} a year` : ''}. ` : 'Clubs build your network and make applications stronger. '}{edu.clubYears ? `${plural(edu.clubYears, 'year')} so far.` : ''}</p></div>}
-        {life.age >= 14 && <><h3>Part-time job</h3><Pick label="Part-time job" value={edu.hours} onPick={value => act({ t: 'hours', value })} options={[
-          { id: 'none', label: 'None', detail: 'Your weeks are for school.' },
-          { id: 'few', label: `${c.jobHours.few} hours`, detail: `About ${money(pay.few)} a year. Small dent in your free time.` },
-          { id: 'lots', label: `${c.jobHours.lots} hours`, detail: `About ${money(pay.lots)} a year. Grades drop to ${gpa({ hours: 'lots' }).toFixed(2)}, stress ${signed(c.jobStress.lots)}.` },
-        ]} /></>}
       </Section>
     </>
   )
@@ -175,21 +169,23 @@ function Paying({ life }: { life: Life }) {
 }
 
 /** Every school you could go to next: what it asks for, what it costs, where you stand. */
-export function CollegesScreen({ life }: { life: Life }) {
+export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
   const [pick, setPick] = useState<string | null>(null)
   const [table, setTable] = useState(false)
   const { edu } = life
   const offers = offersOpen(life)
-  const list = schoolChoices(life)
+  const info = EDUCATION.find(k => k.id === kind)
+  const list = info ? schoolsFor(life, info.programs) : schoolChoices(life)
   const quote = (c: College) => costQuote(life, c.programId, c.name)
   const chosen = list.find(x => x.school.id === pick)
   const accepted = (id: string) => offers.some(o => o.id === id)
   const extra = offers.filter(o => !list.some(x => x.school.id === o.id))
   const canStart = !edu.k12 && !(edu.current && edu.current.level !== 'associate')
   const word = (id: string) => (accepted(id) ? 'Accepted' : edu.tried[id] === life.turn ? 'Said no' : undefined)
+  const block = (c: College) => (edu.tried[c.id] === life.turn ? 'They said no this year' : schoolBlock(life, c))
   const groups: [string, typeof list][] = [['College', list.filter(x => !x.grad)], ['After college', list.filter(x => x.grad)]]
   return (
-    <Page title="Schools" aside={offers.length ? `${plural(offers.length, 'yes', )}`.replace('yess', 'yeses') : undefined}>
+    <Page title={info?.name ?? 'Schools'}>
       <div className="chips"><button aria-pressed={!table} onClick={() => setTable(false)}>List</button><button aria-pressed={table} onClick={() => setTable(true)}>Side by side</button></div>
       <p className="note">Meet every requirement and you are in. {edu.k12 && life.age < 17 ? 'Applications open senior year.' : 'Just under is a close call, and you can always improve and try again next year.'}</p>
       {extra.map(o => <Row key={o.id} label={o.schoolName} value="Accepted" tone="good" />)}
@@ -214,11 +210,10 @@ export function CollegesScreen({ life }: { life: Life }) {
         const c = chosen.school
         const q = quote(c)
         const yes = accepted(c.id)
-        const open18 = !edu.k12 || life.age >= 17
         return (
           <Sheet title={c.name} onClose={() => setPick(null)} foot={yes || (c.programId === 'community' && canStart)
             ? <button className="go" disabled={!canStart} onClick={() => { if (act({ t: 'enroll', id: c.id })) setPick(null) }}>{canStart ? 'Start here' : 'Accepted. You start after graduation'}</button>
-            : <button className="go" disabled={!open18 || chosen.standing.status === 'no' || edu.tried[c.id] === life.turn} onClick={() => act({ t: 'applyCollege', id: c.id })}>{!open18 ? 'Applications open senior year' : edu.tried[c.id] === life.turn ? 'They said no this year' : chosen.standing.status === 'no' ? 'Not yet' : 'Apply'}</button>}>
+            : <button className="go" disabled={!!block(c) || chosen.standing.status === 'no'} onClick={() => act({ t: 'applyCollege', id: c.id })}>{block(c) ?? (chosen.standing.status === 'no' ? 'Not yet' : 'Apply')}</button>}>
             <Status s={chosen.standing} word={yes ? 'Accepted' : undefined} />
             <Needs s={chosen.standing} />
             <h3>What a year costs</h3>

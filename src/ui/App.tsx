@@ -25,7 +25,12 @@ import { CollegesScreen, SchoolScreen } from './screens/SchoolScreen'
 import { SetupScreen } from './screens/Setup'
 import { SellScreen, ShoppingScreen } from './screens/ShoppingScreen'
 import { SummaryScreen } from './screens/Summary'
-import { CareersScreen, JobsScreen, WorkScreen } from './screens/WorkScreen'
+import { WorkScreen } from './screens/WorkScreen'
+import { JobsScreen } from './screens/JobsScreen'
+import { LadderScreen, LaddersScreen } from './screens/LadderScreen'
+import { EducationScreen } from './screens/EducationScreen'
+import { GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterScreen, SpecialScreen } from './screens/EarnScreens'
+import { Pop } from './Pop'
 import { birthSetup } from '../save/format'
 import { act, begin, go, hush, open, useGame, viewPast, type Page, type PageId } from './store'
 
@@ -93,7 +98,7 @@ const STATS: { key: keyof Stats; label: string; icon: keyof typeof icons }[] = [
 ]
 /** The main screen: who you are, the log, five things to tap and four bars. Everything else opens on top of it. */
 function Play() {
-  const { life: maybe, stack } = useGame()
+  const { life: maybe, stack, pops } = useGame()
   const life = maybe!
   if (life.dead) {
     return (
@@ -132,7 +137,7 @@ function Play() {
         </footer>
       </div>
       {page && <div className="cover" key={stack.length === 1 ? page.id : 'deep'}><Opened life={life} page={page} /></div>}
-      {life.pending.length > 0 && <PendingSheet life={life} />}
+      {pops.length > 0 ? <Pop key={`${life.log.length}-${pops.length}`} big={pops[0]} /> : life.pending.length > 0 && <PendingSheet life={life} />}
     </div>
   )
 }
@@ -153,10 +158,17 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'activities': return <ActivitiesScreen life={life} />
     case 'profile': return <ProfileScreen life={life} />
     case 'school': return <SchoolScreen life={life} />
-    case 'colleges': return <CollegesScreen life={life} />
+    case 'education': return <EducationScreen life={life} />
+    case 'colleges': return <CollegesScreen life={life} kind={page.arg} />
     case 'work': return <WorkScreen life={life} />
     case 'jobs': return <JobsScreen life={life} />
-    case 'careers': return <CareersScreen life={life} />
+    case 'ladders': return <LaddersScreen life={life} />
+    case 'ladder': return <LadderScreen life={life} id={page.arg!} />
+    case 'parttime': return <PartTimeScreen life={life} />
+    case 'gigs': return <GigsScreen life={life} />
+    case 'recruiter': return <RecruiterScreen life={life} />
+    case 'military': return <MilitaryScreen life={life} />
+    case 'special': return <SpecialScreen />
     case 'garage': return <GarageScreen life={life} />
     case 'homes': return <HomesScreen life={life} />
     case 'networth': return <NetWorthScreen life={life} />

@@ -1,12 +1,13 @@
 import {
-  CAREERS, EFFORTS, NAMES, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, balance, careerById, cityById, majorById, schoolType, specialtyById,
+  CAREERS, EFFORTS, LADDERS, NAMES, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
   type CareerDef, type LevelDef,
 } from '../data'
 import type { Effort, Job, Life, Opening, PendingOption } from '../types'
-import { band, bandPosition, bump, clamp, cityPay, inline, lerp, money, regret, round, say, uid, win, withArticle } from '../util'
+import { band, bandPosition, big, bump, clamp, cityPay, inline, lerp, money, regret, round, say, uid, win, withArticle } from '../util'
 import { stream, type Rng } from '../rng'
 import { collegeDegree, currentGpa, isResident } from '../cond'
-import { missingLine } from '../req'
+import { judge, missingLine, must, type Need, type Standing } from '../req'
+import { stageOf } from '../ladder'
 import { bestLevel, entryStanding, heldLevel, promotionStanding, raiseStanding } from '../standing'
 import { costQuote, gradSchools, offersOpen, schoolStanding, colleges } from './school'
 import { startRepayment } from './loans'
@@ -42,12 +43,12 @@ export function payBand(life: Life, careerId: string, level: number, city: strin
   return base.map(p => p * place * school) as [number, number, number]
 }
 
-export function jobTitle(life: Life, careerId: string, level: number, specialty?: string | null): string {
+export function jobTitle(life: Life, careerId: string, level: number, specialty?: string | null, years = 0): string {
   const def = careerById(careerId)
   if (def.payFromMajor) return majorById(collegeDegree(life)?.major ?? 'english').jobs[level]
   if (careerId === 'medicine' && specialty) {
     const s = specialtyById(specialty)
-    return level === 0 ? `Resident, ${inline(s.name)}` : level === 1 ? s.title : `Chief of ${inline(s.name)}`
+    return level === 0 ? `${LADDERS.medicine.stages![stageOf(years, s.years)]}, ${inline(s.name)}` : level === 1 ? s.title : `Chief of ${inline(s.name)}`
   }
   return def.levels[level].title
 }
@@ -75,38 +76,68 @@ export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng,
     pool: pool.pool, pay: round(amount, 250), city, stressShift: pool.stress, status: 'open', specialty,
   }
 }
-export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level'>) => entryStanding(life, careerById(o.careerId), o.level)
+/** Years left on a military contract. */
+export const contractLeft = (life: Life) => (life.career.job && careerById(life.career.job.careerId).contract ? Math.max(0, 4 - life.career.job.years) : 0)
+/** What stands between you and any full-time job, whatever the job asks for. */
+function tied(life: Life): Need | null {
+  if (life.edu.k12) return must('High school', false, 'Still in class', 'Full-time work opens when you finish or leave.', 'Finished')
+  if (life.edu.current && life.edu.current.level !== 'associate') return must('School', false, 'Still a full-time student', 'You can take this job once you finish or leave.', 'Finished')
+  if (isResident(life)) return must('Residency', false, 'Still in it', 'Residency is a contract.', 'Finished')
+  const left = contractLeft(life)
+  return left ? must('Military contract', false, `${left} year${left === 1 ? '' : 's'} to go`, undefined, 'Finished') : null
+}
+export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level'>): Standing => {
+  const s = entryStanding(life, careerById(o.careerId), o.level)
+  const stop = tied(life)
+  return stop ? judge([stop, ...s.needs]) : s
+}
 
-/** This year's openings: every job whose requirements you meet, plus the ones you are just short of. */
+/** This year's openings: every job you qualify for, the ones you are just short of, and a spread of ones you can't get yet, so you can see what is out there. */
 export function refreshOpenings(life: Life) {
   const rng = stream(life, 'openings', life.edu.degrees.length)
   const job = life.career.job
+  life.career.applied = 0
+  if (life.career.retired || life.age < 16) {
+    life.career.openings = []
+    return
+  }
+  const cfg = PATHS.openings
   const out: Opening[] = []
-  const busy = life.edu.k12 || life.age < 16 || (life.edu.current && life.edu.current.level !== 'associate')
-  if (!life.career.retired && !busy && !isResident(life)) {
-    for (const def of CAREERS) {
-      const best = bestLevel(life, def)
-      if (best.standing.status === 'no') continue
-      const specialty = def.id === 'medicine' ? life.edu.specialty : null
-      const same = job?.careerId === def.id
-      // Same line of work: a move at your level or higher. Partners and one-of-a-kind roles don't get those.
-      if (same && best.level < job!.level) {
-        if (!def.levels[job!.level].special) out.push(makeOpening(life, def, job!.level, rng, job!.specialty ?? null))
-        continue
-      }
-      if (def.selfEmployed && same) continue
-      out.push(makeOpening(life, def, best.level, rng, specialty))
-      if (best.standing.status === 'close') {
-        const lower = def.entries.map(e => e.level).filter(l => l < best.level && (!same || l >= job!.level) && entryStanding(life, def, l).status === 'ready').sort((a, b) => b - a)[0]
-        if (lower !== undefined) out.push(makeOpening(life, def, lower, rng, specialty))
-      }
-      if (def.group !== 'banking' && def.pools.length > 1 && rng.chance(0.4)) out.push(makeOpening(life, def, best.level, rng, specialty))
+  const extra: Opening[] = []
+  for (const def of CAREERS) {
+    const best = bestLevel(life, def)
+    if (best.standing.status === 'no') continue
+    const specialty = def.id === 'medicine' ? life.edu.specialty : null
+    const same = job?.careerId === def.id
+    // Same line of work: a move at your level or higher. Partners and one-of-a-kind roles don't get those.
+    if (same && best.level < job!.level) {
+      if (!def.levels[job!.level].special) out.push(makeOpening(life, def, job!.level, rng, job!.specialty ?? null))
+      continue
     }
+    if (def.selfEmployed && same) continue
+    out.push(makeOpening(life, def, best.level, rng, specialty))
+    if (best.standing.status === 'close') {
+      const lower = def.entries.map(e => e.level).filter(l => l < best.level && (!same || l >= job!.level) && entryStanding(life, def, l).status === 'ready').sort((a, b) => b - a)[0]
+      if (lower !== undefined) out.push(makeOpening(life, def, lower, rng, specialty))
+    }
+    if (def.group !== 'banking' && def.pools.length > 1 && rng.chance(0.4)) extra.push(makeOpening(life, def, best.level, rng, specialty))
   }
   // Nobody with a career wants to scroll past every cashier job in town
   const floor = job ? job.pay * 0.5 : 0
-  life.career.openings = out.filter(o => o.pay >= floor || o.careerId === 'electrical_contractor').sort((a, b) => b.pay - a.pay)
-  life.career.applied = 0
+  const worth = (o: Opening) => o.pay >= floor || !!careerById(o.careerId).selfEmployed
+  const list = out.filter(worth).sort((a, b) => b.pay - a.pay).slice(0, cfg.most)
+  const want = rng.int(cfg.least, cfg.most - 2)
+  for (const o of extra.filter(worth)) if (list.length < want - 5) list.push(o)
+  // The rest of the market, closest to reach first, and never five from the same field
+  const seen = new Set(list.map(o => `${o.careerId}:${o.level}`))
+  const rest = CAREERS.filter(d => !d.selfEmployed && !(d.payFromMajor && !collegeDegree(life))).flatMap(def => [...new Set(def.entries.map(e => e.level))].filter(level => !seen.has(`${def.id}:${level}`) && !(job?.careerId === def.id && level <= job.level)).map(level => ({ def, level, miss: entryStanding(life, def, level).needs.filter(n => !n.ok).length }))).filter(x => x.miss > 0)
+  while (list.length < want && rest.length) {
+    const count = (id: string) => list.filter(o => LADDERS[o.careerId].field === LADDERS[id].field).length
+    const x = rng.weighted(rest, r => 1 / (r.miss + 0.6) / (1 + count(r.def.id) ** 2))
+    rest.splice(rest.indexOf(x), 1)
+    list.push(makeOpening(life, x.def, x.level, rng, x.def.id === 'medicine' ? rng.pick(SPECIALTIES).id : null))
+  }
+  life.career.openings = list
 }
 
 export function endJob(life: Life, why: string) {
@@ -155,7 +186,10 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
   life.career.passedOver = 0
   life.career.perf = clamp(lerp(life.career.perf, 54, life.career.history.length ? 0.35 : 1), 30, 82)
   life.career.peakPay = Math.max(life.career.peakPay, o.pay)
-  life.career.openings = []
+  // A full-time job ends the part-time one. The other openings stay up until next year
+  life.career.part = null
+  life.edu.hours = 'none'
+  life.career.openings = life.career.openings.filter(x => !(x.careerId === o.careerId && x.employer === o.employer && x.level === o.level))
   if (!quiet) say(life, 'work', `${def.selfEmployed ? `You went out on your own as ${withArticle(o.title)}` : `You started as ${withArticle(o.title)} at ${o.employer}`} for ${money(o.pay)}${moved ? `, and moved to ${cityById(o.city).name}` : ''}.`)
 }
 
@@ -219,7 +253,7 @@ export function workYear(life: Life): WorkYear {
   const eco = balance(life).economy.phases[life.world.phase]
   const job = career.job
   if (!job) {
-    if (!life.edu.current && !career.retired) career.unemployedYears++
+    if (!life.edu.current && !career.retired && !career.part) career.unemployedYears++
     return { salary: 0, bonus: 0, other: 0 }
   }
   const def = careerById(job.careerId)
@@ -256,12 +290,14 @@ export function workYear(life: Life): WorkYear {
   if (isResident(life)) {
     job.pay = RESIDENT_PAY[Math.min(job.years, RESIDENT_PAY.length - 1)]
     const years = specialtyById(job.specialty!).years
+    job.title = jobTitle(life, 'medicine', 0, job.specialty, job.years)
     if (job.years >= years) {
       career.licenses.push('physician')
       job.level = 1
       startRepayment(life)
       job.level = 0
       say(life, 'good', `You finished residency. ${years} years of ${inline(specialtyById(job.specialty!).name)} training, and you are finally the one who signs the chart.`)
+      big(life, { kind: 'license', head: specialtyById(job.specialty!).title, sub: `${years} years of residency, done` })
       win(life, `Became ${withArticle(specialtyById(job.specialty!).title)}`, 95)
       bump(life, 'reputation', 8)
       attendingCard(life)
@@ -345,6 +381,7 @@ export function promote(life: Life) {
   life.career.peakPay = Math.max(life.career.peakPay, job.pay)
   life.career.passedOver = 0
   say(life, 'good', `${careerById(job.careerId).selfEmployed ? `Your own business grew: ${inline(job.title)}` : `Promoted to ${inline(job.title)} at ${job.employer}`}. Your pay goes from ${money(before)} to ${money(job.pay)}.`)
+  big(life, { kind: 'promotion', head: job.title, sub: def.selfEmployed ? 'Your own business' : job.employer, from: Math.round(before), to: Math.round(job.pay) })
   win(life, `Made ${inline(job.title)}`, 25 + job.level * 9)
   bump(life, 'happiness', 6)
   bump(life, 'reputation', 4)

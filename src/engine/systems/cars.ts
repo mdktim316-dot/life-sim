@@ -1,7 +1,7 @@
 import { isCatalog, marketValue, yearlyMiles } from '../catalog'
 import { DEALING, LOANS, UPGRADES, balance, carModel, carName, cityById, dealerById, homeType, type CarModel, type DealerId, type Upgrade } from '../data'
 import type { Car, Life } from '../types'
-import { bump, clamp, money, regret, round, say, uid, win } from '../util'
+import { big, bump, clamp, money, regret, round, say, uid, win } from '../util'
 import { stream } from '../rng'
 import { addLoan, autoRate, monthlyPayment, totalInterest } from './loans'
 import { charge } from './wallet'
@@ -141,6 +141,7 @@ export function buyCar(life: Life, listingId: string, pay: 'cash' | 'loan', down
   const how = q.financed > 0 ? `${money(q.down)} down and ${money(q.monthly)} a month for ${months} months at ${(q.rate * 100).toFixed(2)}%` : q.back > 0 ? `the trade covered it, and they wrote you a check for ${money(q.back)}` : `${money(q.down)} in cash`
   car.history.push({ age: life.age, text: `Bought from ${seller} for ${money(l.price)}` })
   say(life, 'car', `You bought a ${model.name} from ${seller}: ${how}.${trade ? ` Your ${carName(trade.modelId)} went in on trade.` : ''}`)
+  big(life, { kind: 'car', head: model.name, sub: how, art: model.id, color: l.color })
   if (l.real.issue) {
     const issue = issueById(l.real.issue)
     if (!l.inspected) say(life, 'bad', `Two weeks later you found out why it was for sale. ${issue.line} ${money(l.real.cost)} to fix.`)

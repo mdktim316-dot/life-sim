@@ -88,7 +88,6 @@
     }
   ],
   "ged": { "source": "tuning", "check": "GED test fees vary by state.", "cost": 180 },
-  "studentJob": { "source": "tuning", "few": 6000, "lots": 14000 },
   "medSchool": { "source": "tuning", "note": "Cost of one application cycle.", "applyCost": 3500 },
   "spread": {
     "source": "tuning",

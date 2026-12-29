@@ -1,31 +1,41 @@
 import type { Life } from '../../engine'
+import { PATHS } from '../../engine/data'
 import { gradeName } from '../../engine/systems/child'
 import { highSchoolGpa, offersOpen } from '../../engine/systems/school'
+import { gigs } from '../../engine/systems/activities'
+import { partTime, recruiterStanding } from '../../engine/systems/hiring'
 import { currentGpa } from '../../engine/cond'
-import { isResident } from '../../engine/cond'
-import { reviewWord } from '../../engine/systems/career'
+import { openingStanding, reviewWord } from '../../engine/systems/career'
 import { MenuRow, Page } from '../parts'
 import { icons } from '../icons'
-import { EDU, plural } from '../format'
+import { EDU } from '../format'
 import { open } from '../store'
 
-/** School while you are a student, Career after. */
+/** Everything to do with learning and earning, one line each. The rows never move, so your thumb learns them. */
 export function CareerScreen({ life }: { life: Life }) {
   const { edu, career, age } = life
   const job = career.job
   const k = edu.k12
   const now = edu.current
   const student = !!k || !!now
-  const looking = !k && !career.retired && !isResident(life) && age >= 16
+  const part = partTime(career.part)
+  const ready = career.openings.filter(o => openingStanding(life, o).status === 'ready').length
+  const rec = recruiterStanding(life)
+  const military = job?.careerId.startsWith('military')
   return (
     <Page title={student || age < 14 ? 'School' : 'Career'}>
       <nav className="menulist">
-        {student && <MenuRow icon={icons.school} title="My School" note={k ? `${gradeName(age)}${k.gpaYears && k.stage !== 'elementary' ? `, ${highSchoolGpa(life).toFixed(2)} GPA` : ''}` : `${now!.schoolName}${now!.gpaYears ? `, ${currentGpa(life).toFixed(2)} GPA` : ''}`} onClick={() => open('school')} />}
+        {student && <MenuRow icon={icons.book} title="My School" note={k ? `${gradeName(age)}${k.gpaYears && k.stage !== 'elementary' ? `, ${highSchoolGpa(life).toFixed(2)} GPA` : ''}` : `${now!.schoolName}${now!.gpaYears ? `, ${currentGpa(life).toFixed(2)} GPA` : ''}`} onClick={() => open('school')} />}
         {(job || !student) && age >= 16 && <MenuRow icon={icons.career} title="My Job" note={job ? `${job.title}. ${reviewWord(career.perf)}` : career.retired ? 'Retired' : 'Out of work'} onClick={() => open('work')} />}
-        {student && !job && age >= 14 && <MenuRow icon={icons.career} title="Part-time job" note={edu.hours === 'none' ? 'None right now' : edu.hours === 'few' ? 'A few hours a week' : 'Most evenings and weekends'} onClick={() => open('work')} />}
-        <MenuRow icon={icons.key} title="Education" note={k ? 'Colleges and what they ask for' : EDU[edu.level]} tag={offersOpen(life).length ? 'Accepted' : age === 17 && k ? 'Apply' : undefined} onClick={() => open(student ? 'colleges' : 'school')} />
-        {looking && <MenuRow icon={icons.tag} title="Jobs" note={career.openings.length ? `${plural(career.openings.length, 'opening')} this year` : 'Nothing open this year'} tag={!job && !student ? 'Apply' : undefined} onClick={() => open('jobs')} />}
-        <MenuRow icon={icons.tower} title="Career paths" note="What every career asks for" onClick={() => open('careers')} />
+        {!student && age < 16 && <MenuRow dim icon={icons.book} title="My School" note="Kindergarten starts at 5" onClick={() => open('school')} />}
+        <MenuRow icon={icons.cap} title="Education" note={student || age < 5 ? 'College, medical school, trades and the rest' : EDU[edu.level]} tag={offersOpen(life).length ? 'Accepted' : age === 17 && k ? 'Apply' : undefined} onClick={() => open('education')} />
+        <MenuRow dim={age < 16} icon={icons.tag} title="Jobs" note={age < 16 ? 'Openings show up at 16' : career.retired ? 'You are retired' : `${career.openings.length} openings, ${ready === 0 ? 'none you qualify for yet' : `${ready} you qualify for`}`} tag={!job && !student && age >= 18 && !career.retired ? 'Apply' : undefined} onClick={() => open('jobs')} />
+        <MenuRow dim={age < 14} icon={icons.clock} title="Part-Time Jobs" note={part ? `${part.title}, $${part.rate.toFixed(2)} an hour` : age < 14 ? 'From 14' : 'A few hours a week, by the hour'} onClick={() => open('parttime')} />
+        <MenuRow dim={!gigs(life).length} icon={icons.gig} title="Gigs" note={age < 6 ? 'From 6' : 'Quick money, no boss'} onClick={() => open('gigs')} />
+        <MenuRow dim={rec.status !== 'ready'} icon={icons.call} title="Recruiter" note={rec.status === 'ready' ? (life.memory.flags.recruiter === life.turn ? 'Called this year' : 'One call a year. Say what you want') : `After ${PATHS.recruiter.years} years of work`} onClick={() => open('recruiter')} />
+        <MenuRow dim={age < 17 && !military} icon={icons.medal} title="Military" note={military ? job!.title : age < 17 ? 'From 17, with a diploma' : 'Enlist, or go in as an officer'} onClick={() => open('military')} />
+        <MenuRow icon={icons.star} title="Special Careers" note={PATHS.special.slice(0, 3).map((s, i) => (i ? s.name.toLowerCase() : s.name)).join(', ')} tag="Coming later" onClick={() => open('special')} />
+        <MenuRow icon={icons.ladder} title="Career Ladders" note="Every job from first day to the top" onClick={() => open('ladders')} />
       </nav>
     </Page>
   )

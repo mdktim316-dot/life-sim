@@ -6,6 +6,8 @@ import { meets } from '../cond'
 import { stream } from '../rng'
 import { applyFx } from './events'
 import { freeHours } from './time'
+import { condNeeds } from '../standing'
+import { judge } from '../req'
 
 const key = (id: string, who?: string) => `did_${id}${who ? `_${who}` : ''}`
 export const doneThisYear = (life: Life, id: string, who?: string) => life.memory.flags[key(id, who)] === life.turn
@@ -14,6 +16,7 @@ export const activityHours = (life: Life) =>
   [...ACTIVITIES.list, ...ACTIVITIES.people].reduce((a, x) => a + (x.hours ? Object.keys(life.memory.flags).filter(f => (f === key(x.id) || f.startsWith(`${key(x.id)}_`)) && life.memory.flags[f] === life.turn).length * x.hours : 0), 0)
 export const timeLeft = (life: Life) => Math.max(0, freeHours(life) - activityHours(life))
 export const activitiesFor = (life: Life, menu: Activity['menu']) => ACTIVITIES.list.filter(a => a.menu === menu && meets(life, a.when))
+export const gigs = (life: Life) => ACTIVITIES.list.filter(a => a.menu === 'gig' && life.age >= a.when.age![0] && (a.when.age![1] === null || life.age <= a.when.age![1])).map(a => ({ gig: a, standing: judge(condNeeds(life, a.when).filter(n => n.label !== 'Age')) }))
 export const peopleActions = (life: Life, p: Person) => ACTIVITIES.people.filter(a => life.age >= a.minAge && (!a.roles || a.roles.includes(p.role)) && (a.below === undefined || p.rel < a.below))
 /** Kids don't pay for shared gifts and outings out of thin air, so prices scale with age. */
 export const activityCost = (life: Life, a: Pick<Activity, 'cost'>) => (life.age < 18 && a.cost < 1000 ? Math.round((a.cost * 0.25) / 5) * 5 : a.cost)
@@ -37,7 +40,10 @@ export function doActivity(life: Life, id: string): string | null {
   say(life, 'choice', rng.pick(a.done))
   // The higher a stat already is, the less one more year of trying adds
   const stats = Object.fromEntries(Object.entries(a.fx.stats ?? {}).map(([k, by]) => [k, k !== 'stress' && (by as number) > 0 ? (by as number) * clamp((100 - life.stats[k as StatKey]) / 45, 0.1, 1) : by]))
+  const line = life.log[life.log.length - 1]
+  const cash = life.money.cash
   applyFx(life, { ...a.fx, stats }, rng, {})
+  if (a.menu === 'gig') line.fx = [`${life.money.cash >= cash ? '+' : '-'}${money(Math.abs(life.money.cash - cash))}`]
   return null
 }
 export function doWith(life: Life, id: string, who: string): string | null {

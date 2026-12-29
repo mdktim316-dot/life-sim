@@ -1,17 +1,17 @@
 // Holds the one life being played. Every action goes through `act`, which autosaves.
 import { useSyncExternalStore } from 'react'
-import { newLife, step, type Action, type Life, type Setup } from '../engine'
+import { newLife, step, type Action, type Big, type Life, type Setup } from '../engine'
 import { clearCurrent, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
 import { toPast, unpack, type PastLife } from '../save/format'
 
 /** The four lists behind the bottom row, plus Profile behind your name. */
 export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
-export type PageId = TabId | 'school' | 'colleges' | 'work' | 'jobs' | 'careers' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'mind' | 'fun' | 'give' | 'car' | 'house'
+export type PageId = TabId | 'school' | 'education' | 'colleges' | 'work' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'mind' | 'fun' | 'give' | 'car' | 'house'
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past'
-interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean }
+interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean; pops: Big[] }
 
-let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, fresh: 0, storage: true }
+let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, fresh: 0, storage: true, pops: [] }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -60,7 +60,8 @@ export function act(action: Action): boolean {
     return false
   }
   const life = r.state
-  set({ life, fresh: action.t === 'age' ? before : state.fresh, ...(action.t === 'age' || life.dead ? { stack: [] } : {}) })
+  const pops = life.dead ? [] : life.log.slice(before).flatMap(e => (e.big ? [e.big] : []))
+  set({ life, pops: [...state.pops, ...pops].slice(-3), fresh: action.t === 'age' ? before : state.fresh, ...(action.t === 'age' || life.dead ? { stack: [] } : {}) })
   queue(() => saveCurrent(life))
   if (life.dead) {
     const done = toPast(life)
@@ -79,12 +80,14 @@ export function sayLast(kind?: string) {
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
 export function begin(setup: Setup, seed = newSeed()) {
   const life = newLife(setup, seed)
-  set({ life, route: 'play', stack: [], fresh: 0 })
+  set({ life, route: 'play', stack: [], fresh: 0, pops: [] })
   queue(() => saveCurrent(life))
 }
 export const go = (route: Route) => set({ route })
 /** Open a page on top of whatever is showing. */
 export const open = (id: PageId, arg?: string) => set({ stack: [...state.stack, { id, arg }] })
+/** On to the next big moment, or back to the year. */
+export const popped = () => set({ pops: state.pops.slice(1) })
 export const back = () => set({ stack: state.stack.slice(0, -1) })
 /** The X on every page: straight back to the main screen. */
 export const close = () => set({ stack: [] })
@@ -96,7 +99,7 @@ export function abandon() {
 export function importLife(text: string) {
   try {
     const life = unpack(text)
-    set({ life, route: 'play', stack: [], fresh: life.log.length })
+    set({ life, route: 'play', stack: [], fresh: life.log.length, pops: [] })
     queue(() => saveCurrent(life))
     toast(`Loaded ${life.first} ${life.last}, ${life.age}.`)
   } catch (e) {

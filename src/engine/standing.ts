@@ -32,6 +32,8 @@ export function condNeeds(life: Life, c: Cond): Need[] {
   if (c.expYears !== undefined) out.push(atLeast('Years of work', c.expYears, career.expYears, 0, whole))
   for (const l of c.license ?? []) out.push(must(LICENSE[l] ?? l, career.licenses.includes(l), career.licenses.includes(l) ? 'Yes' : 'No', l === 'cpa' ? 'Four exam sections plus a year of accounting work.' : undefined))
   if (c.perf) out.push(atLeast('Performance', c.perf[0], career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'))
+  if (c.car) out.push(must('Car', !!life.garage.length, life.garage.length ? 'Yes' : 'No', 'Cars are under Activities, then Shopping.'))
+  if (c.carCondition && life.garage[0]) out.push(atLeast('Car condition', c.carCondition[0], life.garage[0].condition, 0, whole, 'Fix it up or drive something newer.'))
   if (c.cash) out.push(atLeast('Cash', c.cash[0], life.money.cash, 0, money))
   for (const [key, range] of Object.entries(c.stats ?? {})) out.push(atLeast(STAT[key as StatKey], range![0], life.stats[key as StatKey], 6, whole, key === 'reputation' ? 'Strong reviews and promotions build it.' : key === 'health' ? 'Use your free time for fitness.' : undefined))
   return out
