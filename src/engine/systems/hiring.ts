@@ -60,8 +60,12 @@ export function partYear(life: Life): number {
 // ---- Straight in ----
 /** Apprenticeships and the military take you the day you qualify, all year round. */
 export function startNow(life: Life, careerId: string): string | null {
-  if (!LADDERS[careerId]?.direct) return 'You have to apply for that one.'
+  if (!LADDERS[careerId]?.direct && !careerById(careerId).selfEmployed) return 'You have to apply for that one.'
   if (life.edu.k12) return 'Finish high school first, or leave it.'
+  if (careerById(careerId).selfEmployed) {
+    if (life.edu.current && life.edu.current.level !== 'associate') return 'Finish school first, or leave it.'
+    if (isResident(life)) return 'Residency is a contract. Finish it first.'
+  }
   if (life.career.job?.careerId === careerId) return 'You already do this.'
   const left = contractLeft(life)
   if (left) return `You signed a four-year contract. ${left} year${left === 1 ? '' : 's'} to go.`

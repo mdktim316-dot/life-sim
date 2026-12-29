@@ -1,10 +1,11 @@
 import type { Life } from './types'
 import { big, carsValue, clamp, money, homesValue, invested, netWorth, relAverage, totalDebt, tell } from './util'
 import { economyYear } from './systems/economy'
-import { schoolYear, takeMcat } from './systems/school'
+import { schoolYear, takeMcat, takeTest } from './systems/school'
 import { childYear } from './systems/child'
 import { refreshOpenings, workYear } from './systems/career'
 import { cpaYear } from './careers/accounting'
+import { examsYear } from './careers/license'
 import { researchYear } from './careers/medicine'
 import { carsYear } from './systems/cars'
 import { homesYear } from './systems/homes'
@@ -43,6 +44,7 @@ export function advanceYear(life: Life) {
   } else {
     const inSchool = !!life.edu.current
     takeMcat(life)
+    takeTest(life)
     const side = partYear(life)
     const school = schoolYear(life)
     const stipend = researchYear(life)
@@ -50,6 +52,7 @@ export function advanceYear(life: Life) {
     const work = startedNow && life.career.job && life.career.job.years === 0 && school.paid > 0 && life.career.job.startAge === life.age ? { salary: 0, bonus: 0, other: 0 } : workYear(life)
     work.other += stipend + (inSchool ? 0 : side)
     cpaYear(life)
+    examsYear(life)
 
     let carCosts = carsYear(life)
     if (!life.garage.length && !life.edu.current) carCosts += cityById(life.city).transit ? balance(life).transit.cityCost : balance(life).transit.noCarCost

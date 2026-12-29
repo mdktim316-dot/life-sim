@@ -14,14 +14,14 @@ export function freeHours(life: Life, over: Plan = {}): number {
   if (edu.k12) {
     free = c.free.k12
     if (edu.k12.stage === 'elementary') return free
-  } else if (edu.current) free = edu.current.programId === 'med' ? c.free.med : c.free.college
+  } else if (edu.current) free = edu.current.level === 'professional' ? c.free.med : c.free.college
   if (edu.k12 || edu.current) {
     free -= c.study[study].hours + ((over.tutor ?? edu.tutor) ? c.tutorHours : 0) + (club ? clubById(club).hours : 0) + c.jobHours[over.hours ?? edu.hours]
     if (edu.current && edu.premed && edu.current.level === 'bachelor') free -= 3
   }
   else free -= c.jobHours[over.hours ?? edu.hours]
   if (career.job) free -= effortOptions(career.job.careerId).options.find(o => o.id === (over.effort ?? career.effort))!.hours
-  if (edu.studyMcat) free -= 5
+  if (edu.studyMcat || edu.studyTest) free -= 5
   if (career.cpa.sections.length && career.job) free -= CPA.study.find(s => s.id === career.cpa.study)!.hours * 0.5
   return Math.round(clamp(free, 0, 80))
 }

@@ -1,4 +1,4 @@
-import { cityById } from './data'
+import { careerById, cityById } from './data'
 import type { Big, Life, LogKind, StatKey } from './types'
 
 export const clamp = (n: number, lo: number, hi: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo)
@@ -49,11 +49,19 @@ export const totalDebt = (life: Life) => life.money.card + sum(life.money.loans.
 export const carsValue = (life: Life) => sum(life.garage.map(c => c.value))
 export const homesValue = (life: Life) => sum(life.homes.map(h => h.value))
 export const homeDebt = (life: Life) => sum(life.money.loans.filter(l => l.kind === 'home').map(l => l.balance))
-export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) - totalDebt(life)
+/** What your own business would sell for today. A new one is worth little until it has a few years behind it. */
+export function firmValue(life: Life): number {
+  const job = life.career.job
+  const def = job && careerById(job.careerId)
+  if (!def?.selfEmployed) return 0
+  const times = def.levels[job!.level].sale ?? def.sale ?? 0
+  return round(job!.pay * times * clamp(life.career.perf / 70, 0.5, 1.2) * Math.min(1, job!.years / 3), 100)
+}
+export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) + firmValue(life) - totalDebt(life)
 export const relAverage = (life: Life) => {
   const alive = life.people.filter(p => p.alive)
   return alive.length ? sum(alive.map(p => p.rel)) / alive.length : 30
 }
 export function regret(life: Life, text: string, size: number) { life.tally.regrets.push({ text, size }) }
 export function win(life: Life, text: string, size: number) { life.tally.bestDeal.push({ text, size }) }
-export const eduRank: Record<string, number> = { none: 0, ged: 1, hs: 1, some: 2, associate: 3, bachelor: 4, master: 5, professional: 6 }
+export const eduRank: Record<string, number> = { none: 0, certificate: 0, ged: 1, hs: 1, some: 2, associate: 3, bachelor: 4, master: 5, professional: 6 }

@@ -1,16 +1,18 @@
 // Turns a condition from the data files into a checklist: what is needed, what you have, and how close you are.
-import { PROMOTION, careerById, cityById, majorById, type CareerDef } from './data'
+import { GROUPS, LICENSES, PROMOTION, careerById, cityById, gradProgram, majorById, type CareerDef } from './data'
 import type { Cond, Life, StatKey } from './types'
 import { clamp, inline, money } from './util'
 import { collegeDegree, currentGpa, hardYears, latestDegree } from './cond'
 import { atLeast, gpaText, judge, must, whole, type Need, type Standing } from './req'
 
-const EDU: Record<string, string> = { none: 'No diploma', ged: 'GED', hs: 'High school', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Medical degree' }
-const LICENSE: Record<string, string> = { cpa: 'CPA license', physician: 'Medical license', journeyman: 'Journeyman license', master_electrician: 'Master electrician license' }
+const EDU: Record<string, string> = { none: 'No diploma', ged: 'GED', hs: 'High school', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Professional degree' }
 const INTERN: Record<string, string> = { banking: 'Banking internship', accounting: 'Accounting internship', finance: 'Finance internship', teaching: 'Student teaching', field: 'Internship' }
-const GROUP: Record<string, string> = { accounting: 'accounting', banking: 'banking or deals', finance: 'corporate finance', medicine: 'medicine', trade: 'electrical work', retail: 'retail', office: 'office work', teaching: 'teaching', field: 'your field', military: 'the military' }
 const STAT: Record<StatKey, string> = { health: 'Health', happiness: 'Happiness', smarts: 'Smarts', looks: 'Looks', discipline: 'Discipline', reputation: 'Reputation', stress: 'Stress' }
 const years = (n: number) => `${n} year${n === 1 ? '' : 's'}`
+const HOW: Record<string, string> = {
+  cpa: 'Four exam sections plus a year of accounting work.', attorney: 'Law school, then the bar exam.', nurse: 'Nursing school or a nursing major, then the exam.', nurse_practitioner: 'Two more years of school after a year as a nurse.',
+  dentist: 'Dental school, then the boards.', pharmacist: 'Pharmacy school, then the exam.', veterinarian: 'Vet school, then the boards.', commercial_pilot: 'A year of flight school.', pe: 'You sit for it by yourself after three years as an engineer.',
+}
 const STUDENT_TIP = 'Study Harder in school raises it.'
 
 export function condNeeds(life: Life, c: Cond): Need[] {
@@ -25,17 +27,20 @@ export function condNeeds(life: Life, c: Cond): Need[] {
     const major = edu.current?.major ?? collegeDegree(life)?.major ?? latestDegree(life)?.major ?? null
     out.push(must('Major', !!major && c.major.includes(major), major ? majorById(major).name : 'None', undefined, c.major.slice(0, 3).map(m => majorById(m).name).join(', ').replace(/, ([^,]*)$/, ' or $1')))
   }
+  if (c.degree) out.push(must('Degree', c.degree.some(p => edu.degrees.some(d => d.schoolType === p)), c.degree.some(p => edu.degrees.some(d => d.schoolType === p)) ? 'Yes' : 'No', undefined, c.degree.map(p => gradProgram(p)!.short).join(' or ')))
+  if (c.clean) out.push(must('Clean record', !('record' in life.memory.flags), 'record' in life.memory.flags ? 'No' : 'Yes', 'A conviction closes this door.'))
   if (c.gpa) out.push(atLeast('GPA', c.gpa[0], currentGpa(life), 0.12, gpaText, STUDENT_TIP))
   if (c.internship) out.push(must(INTERN[c.internship[0]] ?? 'Internship', c.internship.some(i => edu.internships.includes(i)), c.internship.some(i => edu.internships.includes(i)) ? 'Yes' : 'No', 'Aim for one from sophomore year on.'))
   if (c.network) out.push(atLeast('Network', c.network[0], edu.network, 6, whole, 'Clubs, better-known schools and years at work build it.'))
-  for (const [group, n] of Object.entries(c.exp ?? {})) out.push(atLeast(`Years in ${GROUP[group] ?? group}`, n, career.exp[group] ?? 0, 0, whole))
+  for (const [group, n] of Object.entries(c.exp ?? {})) out.push(atLeast(`Years in ${GROUPS[group]}`, n, career.exp[group] ?? 0, 0, whole))
   for (const [group, n] of Object.entries(c.hard ?? {})) out.push(atLeast('Years of Work Harder', n, hardYears(life, group), 0, whole, 'Every year on Work Harder counts, and it stays on your record.'))
   if (c.expYears !== undefined) out.push(atLeast('Years of work', c.expYears, career.expYears, 0, whole))
-  for (const l of c.license ?? []) out.push(must(LICENSE[l] ?? l, career.licenses.includes(l), career.licenses.includes(l) ? 'Yes' : 'No', l === 'cpa' ? 'Four exam sections plus a year of accounting work.' : undefined))
+  for (const l of c.license ?? []) out.push(must(LICENSES[l], career.licenses.includes(l), career.licenses.includes(l) ? 'Yes' : 'No', HOW[l]))
   if (c.perf) out.push(atLeast('Performance', c.perf[0], career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'))
   if (c.car) out.push(must('Car', !!life.garage.length, life.garage.length ? 'Yes' : 'No', 'Cars are under Activities, then Shopping.'))
   if (c.carCondition && life.garage[0]) out.push(atLeast('Car condition', c.carCondition[0], life.garage[0].condition, 0, whole, 'Fix it up or drive something newer.'))
   if (c.cash) out.push(atLeast('Cash', c.cash[0], life.money.cash, 0, money))
+  if (c.credit) out.push(atLeast('Credit score', c.credit[0], life.credit, 0, whole, 'Paying everything on time raises it.'))
   for (const [key, range] of Object.entries(c.stats ?? {})) out.push(atLeast(STAT[key as StatKey], range![0], life.stats[key as StatKey], 6, whole, key === 'reputation' ? 'Strong reviews and promotions build it.' : key === 'health' ? 'Use your free time for fitness.' : undefined))
   return out
 }

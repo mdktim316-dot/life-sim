@@ -28,7 +28,7 @@ main { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow
 .menulist.flat .menurow { padding: 8px 10px 8px 14px; min-height: 58px; border: 0; border-radius: 11px; background: var(--raised); }
 .menulist.flat { gap: 8px; }
 .menurow > i { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px; background: var(--raised); color: var(--road); flex: none; }
-.menurow > span { flex: 1; } .menurow b { display: block; font-weight: 600; font-size: 17.5px; line-height: 1.25; } .menurow small { display: block; line-height: 1.35; }
+.menurow > span { flex: 1; min-width: min-content; } @media (max-width: 345px) { .menurow { gap: 10px; } } .menurow b { display: block; font-weight: 600; font-size: 17.5px; line-height: 1.25; } .menurow small { display: block; line-height: 1.35; }
 .menurow > svg { width: 18px; color: var(--soft); flex: none; }
 .menurow > em { font-style: normal; font-weight: 600; font-size: 13px; padding: 3px 8px; border-radius: 6px; background: var(--road); color: #1b1a10; }
 .menurow:active { background: var(--panel); }
@@ -109,9 +109,9 @@ main { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow
 @media (max-height: 640px) { .stats { grid-template-columns: 1fr 1fr; gap: 4px 16px; } .stats .stat { grid-template-columns: 17px 60px 1fr 22px; gap: 6px; font-size: 12.5px; height: 19px; } .stats .stat svg { width: 17px; height: 17px; } }
 @media (max-height: 640px) and (max-width: 350px) { .stats .stat { grid-template-columns: 17px 56px 1fr 20px; gap: 5px; font-size: 12px; } .stats { gap: 4px 12px; padding: 4px 12px 0; } }
 .top { display: flex; align-items: center; gap: 8px; padding: calc(env(safe-area-inset-top) + 8px) 16px 8px 8px; border-bottom: 1px solid var(--line); }
-.top.flush { padding-left: 16px; }
+.top.flush { padding-left: 16px; } .top .aside { min-width: min-content; text-align: right; }
 .top .icon:last-child { margin-right: -8px; }
-.top h1 { flex: 1; font: 600 22px/1.2 var(--sign); }
+.top h1 { flex: 1 1 auto; min-width: min-content; font: 600 22px/1.2 var(--sign); }
 .icon { width: 44px; height: 44px; display: grid; place-items: center; color: var(--soft); flex: none; }
 .surprise { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 8px; background: var(--raised); font-weight: 600; font-size: 14.5px; }
 .surprise svg { width: 19px; height: 19px; }

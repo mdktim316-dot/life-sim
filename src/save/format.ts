@@ -58,6 +58,12 @@ export const migrations: Record<number, (life: any) => any> = {
   },
   // Version 5: the parody names became the real ones, everywhere they were written down.
   4: life => renamed(life),
+  // Version 6: law, dental and the rest of the professional schools, with their own tests and license exams.
+  5: life => {
+    Object.assign(life.edu, { path: null, tests: {}, studyTest: null })
+    life.career.tries = {}
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

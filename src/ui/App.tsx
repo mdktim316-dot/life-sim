@@ -29,7 +29,7 @@ import { WorkScreen } from './screens/WorkScreen'
 import { JobsScreen } from './screens/JobsScreen'
 import { LadderScreen, LaddersScreen } from './screens/LadderScreen'
 import { EducationScreen } from './screens/EducationScreen'
-import { GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterScreen, SpecialScreen } from './screens/EarnScreens'
+import { BusinessScreen, GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterScreen, SpecialScreen } from './screens/EarnScreens'
 import { Pop, Result } from './Pop'
 import { birthSetup } from '../save/format'
 import { act, begin, go, hush, open, useGame, viewPast, type Page, type PageId } from './store'
@@ -168,6 +168,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'gigs': return <GigsScreen life={life} />
     case 'recruiter': return <RecruiterScreen life={life} />
     case 'military': return <MilitaryScreen life={life} />
+    case 'business': return <BusinessScreen life={life} id={page.arg} />
     case 'special': return <SpecialScreen />
     case 'garage': return <GarageScreen life={life} />
     case 'homes': return <HomesScreen life={life} />

@@ -95,9 +95,31 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     for (const g of c?.career ?? []) if (!careerIds.has(g)) errors.push(`${where}: unknown career ${g}`)
     for (const g of c?.major ?? []) if (!majors.has(g)) errors.push(`${where}: unknown major ${g}`)
     for (const g of c?.club ?? []) if (!clubs.has(g)) errors.push(`${where}: unknown club ${g}`)
-    for (const g of Object.keys(c?.exp ?? {})) if (!groups.has(g)) errors.push(`${where}: unknown experience ${g}`)
+    for (const g of [...Object.keys(c?.exp ?? {}), ...Object.keys(c?.hard ?? {})]) if (!groups.has(g)) errors.push(`${where}: unknown experience ${g}`)
+    for (const l of [...(c?.license ?? []), ...(c?.notLicense ?? [])]) if (!files['jobs.json'].licenses[l]) errors.push(`${where}: unknown license ${l}`)
+    for (const p of c?.degree ?? []) if (!files['schools.json'].graduate.some((x: any) => x.id === p)) errors.push(`${where}: unknown program ${p}`)
+  }
+  for (const g of groups) if (!files['jobs.json'].groups[g]) errors.push(`jobs.json: no words for the ${g} field`)
+  for (const x of files['jobs.json'].exams.list) {
+    checkCond(`jobs.json exam ${x.id}`, { ...x.when, license: [x.license], degree: x.after, major: [...(x.majors ?? []), ...(x.when?.major ?? [])] })
+  }
+  for (const p of files['schools.json'].graduate) {
+    checkCond(`schools.json ${p.id}`, p.when)
+    if (p.career && !careerIds.has(p.career)) errors.push(`schools.json ${p.id}: unknown career ${p.career}`)
+    if (p.spread && !names.schools.graduate[p.id]) errors.push(`names.json: no schools for ${p.id}`)
+    if (p.test && !files['schools.json'].exams[p.test]) errors.push(`schools.json ${p.id}: unknown test ${p.test}`)
   }
   for (const c of careers) {
+    if (!files['jobs.json'].efforts[c.effort]) errors.push(`jobs.json ${c.id}: unknown effort ${c.effort}`)
+    if (c.selfEmployed && !c.brand) errors.push(`jobs.json ${c.id}: a business needs a name`)
+    // A real ladder: at least two steps, every step in reach from the one below, and a visible way in
+    if (c.levels.length < 2) errors.push(`jobs.json ${c.id}: needs more than one level`)
+    c.levels.forEach((l: any, i: number) => {
+      checkCond(`jobs.json ${c.id} ${l.id}`, l.needs)
+      if (l.pool && !employers[l.pool]) errors.push(`jobs.json ${c.id}: unknown employer pool ${l.pool}`)
+      if (l.seat && !l.passed) errors.push(`jobs.json ${c.id} ${l.id}: a seat needs a line for when it goes to someone else`)
+      if (i && !l.special && !c.levels[i - 1].special && l.pay[1] <= c.levels[i - 1].pay[1]) errors.push(`jobs.json ${c.id} ${l.id}: pays less than the step below it`)
+    })
     for (const p of c.pools) if (!employers[p.pool]) errors.push(`jobs.json ${c.id}: unknown employer pool ${p.pool}`)
     for (const id of c.onlyCities ?? []) if (!cities.has(id)) errors.push(`jobs.json ${c.id}: unknown city ${id}`)
     for (const e of c.entries) {

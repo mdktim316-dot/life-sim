@@ -121,7 +121,7 @@ When done or out of time, leave a short summary: what's finished, what isn't, sc
 | 3. Yearly recap | done and published |
 | 4. Top jobs take real effort | done and published |
 | 5. Real names | done and published |
-| 6. More careers | not started |
+| 6. More careers | done and published |
 | 7. Cars that look like the real car | not started |
 | 8. Houses | not started |
 | 9. Relationships and kids | not started |

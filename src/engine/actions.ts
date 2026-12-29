@@ -1,11 +1,11 @@
-import { LOANS, PART_TIME, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, majorById } from './data'
+import { LOANS, PART_TIME, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
 import type { Action, Life, Opening, Job } from './types'
 import { advanceYear, clean, retire } from './advance'
 import { bump, clamp, inline, invested, money, parentsOf, say, uid, tell } from './util'
 import { stream } from './rng'
 import { collegeDegree } from './cond'
 import { missingLine } from './req'
-import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSchool, gedStanding, pickMajor, schoolStanding, startAt, takeSat } from './systems/school'
+import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSchool, gedStanding, pickMajor, schoolStanding, startAt, takeSat, testAhead } from './systems/school'
 import { leaveHighSchool, resolveFirstCar, startCareer } from './systems/child'
 import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring'
 import { askPromotion, askRaise, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveOffer, takeJob } from './systems/career'
@@ -102,6 +102,20 @@ function run(life: Life, action: Action): string | null {
       life.edu.premed = action.value
       if (!action.value) life.edu.studyMcat = false
       return null
+    case 'path': {
+      const p = action.value ? gradProgram(action.value) : undefined
+      if (action.value && !p?.goal) return 'That is not a path you can choose here.'
+      if (p && life.age < 14) return 'You can choose this from 14.'
+      if (p && life.edu.degrees.some(d => d.schoolType === p.id)) return 'You already have this degree.'
+      if (p && life.edu.path !== p.id) say(life, 'choice', `You decided to become ${p.goal}.`)
+      life.edu.path = p ? p.id : null
+      life.edu.studyTest = null
+      return null
+    }
+    case 'studyTest':
+      if (action.value && testAhead(life)?.test !== action.value) return 'You can study for it from your junior year on.'
+      life.edu.studyTest = action.value
+      return null
     case 'studyMcat':
       if (action.value && !canStudyMcat(life)) return 'You can study for the MCAT from your junior year on, once you are on the pre-med track.'
       life.edu.studyMcat = action.value
@@ -152,7 +166,7 @@ function run(life: Life, action: Action): string | null {
     }
     case 'changeMajor': {
       const now = life.edu.current
-      if (!now || now.level === 'master' || now.level === 'professional') return 'You are not in an undergraduate program.'
+      if (!now || gradProgram(now.programId)) return 'You are not in an undergraduate program.'
       if (now.major === action.major) return null
       const lost = now.credits >= 60 ? 30 : now.credits >= 30 ? 10 : 0
       now.credits -= lost
@@ -461,11 +475,10 @@ const contractLine = (life: Life) => {
 }
 /** Start at a school, stepping out of a full-time job if it can't run alongside. */
 function beginSchool(life: Life, id: string): string | null {
-  const school = findSchool(life, id)
   const before = life.career.job
   const error = startAt(life, id)
   if (error) return error
-  if (before && school?.programId !== 'community') endJob(life, 'Back to school')
+  if (before && life.edu.current?.level !== 'associate') endJob(life, 'Back to school')
   if (life.edu.current?.level !== 'associate') life.career.openings = []
   return null
 }

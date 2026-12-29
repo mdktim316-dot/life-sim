@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import type { Hours, Life, Opening } from '../../engine'
-import { LADDERS, PART_TIME, PATHS, balance, careerById, type PartTime } from '../../engine/data'
+import { BUSINESSES, LADDERS, LOANS, PART_TIME, PATHS, balance, careerById, type PartTime } from '../../engine/data'
 import { activityBlock, activityCost, doneThisYear, gigs, timeLeft } from '../../engine/systems/activities'
 import { partPay, partStanding, recruiterStanding } from '../../engine/systems/hiring'
 import { gradeTarget } from '../../engine/systems/school'
 import { entryStanding } from '../../engine/standing'
-import { contractLeft } from '../../engine/systems/career'
-import { Efforts, MenuRow, Needs, Page, Sheet, Status } from '../parts'
+import { brandOf, contractLeft, payBand } from '../../engine/systems/career'
+import { Efforts, MenuRow, Needs, Page, Row, Sheet, Status } from '../parts'
 import { money, plural } from '../format'
 import { icons, iconOf } from '../icons'
 import { act, open, sayLast } from '../store'
@@ -97,6 +97,36 @@ export function MilitaryScreen({ life }: { life: Life }) {
           <p className="note">{careerById(pick).blurb}</p>
           <p className="note">You sign for four years and you can't quit early. They pick where you live. After twenty years there is a pension.</p>
           <Status s={s} /><Needs s={s} />
+        </Sheet>
+      )}
+    </Page>
+  )
+}
+
+const RISK = (n: number) => (n < 0.02 ? 'Rarely close' : n < 0.045 ? 'Some close' : n < 0.08 ? 'Many close' : 'Most close')
+/** Your name on the sign. What it takes, what it costs and what it could turn into. */
+export function BusinessScreen({ life, id }: { life: Life; id?: string }) {
+  const [pick, setPick] = useState<string | null>(id ?? null)
+  const job = life.career.job
+  const rows = BUSINESSES.map(def => ({ def, s: entryStanding(life, def, 0), mine: job?.careerId === def.id })).sort((a, b) => Number(b.mine) - Number(a.mine) || a.def.startCost! - b.def.startCost!)
+  const def = pick ? careerById(pick) : null
+  const s = def && entryStanding(life, def, 0)
+  const pay = def && payBand(life, def.id, 0, life.city)
+  const top = def && payBand(life, def.id, def.levels.length - 1, life.city)
+  return (
+    <Page title="Start a Business">
+      <nav className="menulist">
+        {rows.map(({ def, s, mine }) => <MenuRow key={def.id} dim={!mine && s.status !== 'ready'} icon={iconOf(LADDERS[def.id].icon)} title={def.name} note={mine ? job!.employer : def.levels[0].title} tag={mine ? 'Yours' : undefined} right={money(def.startCost!)} onClick={() => (mine ? open('work') : setPick(def.id))} />)}
+      </nav>
+      {def && s && pay && top && (
+        <Sheet title={def.name} onClose={() => setPick(null)} foot={<><button className="ghost" onClick={() => open('ladder', def.id)}>See the ladder</button><button className="go" disabled={s.status !== 'ready' || !!life.edu.k12} onClick={() => { if (act({ t: 'startCareer', careerId: def.id })) setPick(null) }}>{life.edu.k12 ? 'After high school' : s.status === 'ready' ? `Open ${brandOf(life, def)}` : 'Not yet'}</button></>}>
+          <p className="note">{def.blurb}</p>
+          <Row label="To open" note={def.startLoan ? `Plus a ${money(def.startLoan)} loan at ${Math.round(LOANS.practice.rate * 100)}%` : 'Paid up front'} value={money(def.startCost!)} />
+          <Row label="A normal first year" value={`${money(pay[0])} to ${money(pay[2])}`} />
+          <Row label="At its biggest" value={`up to ${money(top[2])}`} />
+          <Row label="Risk" note="Hard work and good years keep the doors open" value={RISK(def.layoff)} />
+          <h3>{s.status === 'ready' ? 'You are ready' : 'What you are missing'}</h3><Needs s={s.status === 'ready' ? s : { ...s, needs: s.needs.filter(n => !n.ok) }} />
+          {job && <p className="warn soft">You would leave your job at {job.employer}.</p>}
         </Sheet>
       )}
     </Page>

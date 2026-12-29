@@ -5,7 +5,7 @@ import { clamp, say, uid } from './util'
 import { birthStory } from './systems/child'
 import { snapshot } from './advance'
 
-export const SAVE_VERSION = 5
+export const SAVE_VERSION = 6
 
 export const setupFields = ['name', 'pronoun', 'city', 'wealth', 'happiness', 'health', 'smarts', 'looks'] as const
 export type SetupField = (typeof setupFields)[number]
@@ -41,10 +41,10 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
     credit: b.credit.start, housing: 'parents', lifestyle: 'normal', freeTime: 'people',
     edu: {
       level: 'none', k12: null, current: null, degrees: [], credits: 0, study: 'coast', tutor: false, club: null, hours: 'none', clubYears: 0, research: 0, hsGpa: null, sat: null, satTries: 0,
-      internships: [], internTarget: 'field', network: f.network, premed: false, mcat: null, mcatTries: 0, studyMcat: false, offers: [], tried: {}, boards: null, specialty: null,
+      internships: [], internTarget: 'field', network: f.network, premed: false, mcat: null, mcatTries: 0, studyMcat: false, path: null, tests: {}, studyTest: null, offers: [], tried: {}, boards: null, specialty: null,
     },
     career: {
-      job: null, history: [], exp: {}, expYears: 0, hard: {}, licenses: [], effort: 'mid', perf: 52, openings: [], applied: 0, cpa: { passed: {}, sections: [], study: 'none', attempts: 0, prep: {} },
+      job: null, history: [], exp: {}, expYears: 0, hard: {}, licenses: [], tries: {}, effort: 'mid', perf: 52, openings: [], applied: 0, cpa: { passed: {}, sections: [], study: 'none', attempts: 0, prep: {} },
       extraCover: false, retired: false, retiredAge: null, unemployedYears: 0, peakPay: 0, masterTries: 0, passedOver: 0, earnings: [], part: null,
     },
     money: {

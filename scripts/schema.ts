@@ -11,7 +11,7 @@ const byStat = <T extends z.ZodType>(t: T) => z.partialRecord(stat, t)
 const strings = z.array(z.string()).min(1)
 
 export const cond = z.strictObject({
-  age: range, edu: strings, major: strings, gpa: range, network: range, internship: strings, exp: z.record(z.string(), z.number()), hard: z.record(z.string(), z.number()), expYears: z.number(), expYearsMax: z.number(),
+  degree: strings, clean: z.boolean(), age: range, edu: strings, major: strings, gpa: range, network: range, internship: strings, exp: z.record(z.string(), z.number()), hard: z.record(z.string(), z.number()), expYears: z.number(), expYearsMax: z.number(),
   license: strings, notLicense: strings, cash: range, perf: range, group: strings, career: strings, level: range, jobYears: range, employed: z.boolean(), retired: z.boolean(), inSchool: z.boolean(),
   program: strings, resident: z.boolean(), attending: z.boolean(), housing: strings, lifestyle: strings, freeTime: strings, flag: strings, notFlag: strings, economy: z.array(z.enum(['boom', 'normal', 'recession'])),
   netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
@@ -41,14 +41,17 @@ const bracket = z.array(z.object({ upTo: z.number().nullable(), rate: share })).
 const effort = z.strictObject({ id: z.enum(['low', 'mid', 'high']), label: z.string(), detail: z.string(), perf: z.number().min(0).max(100), hours: z.number(), stress: z.number(), happy: z.number(), rel: z.number(), pay: z.number(), health: z.number() })
 const level = z.strictObject({
   id: z.string(), title: z.string(), pay: z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high'), bonus: z.tuple([z.number(), z.number()]).optional(), minYears: z.number(), maxYears: z.number().optional(),
-  ready: z.number().min(0).max(80).optional(), stress: z.number().min(0).max(100), needs: cond.optional(), special: z.enum(['apprentice', 'resident', 'specialtyPay', 'partner', 'early', 'between', 'mid']).optional(), seat: z.string().optional(), passed: z.string().optional(), ...cited,
+  pool: z.string().optional(), sale: z.number().optional(), ready: z.number().min(0).max(80).optional(), stress: z.number().min(0).max(100), needs: cond.optional(), special: z.enum(['apprentice', 'resident', 'specialtyPay', 'partner', 'early', 'between', 'mid']).optional(), seat: z.string().optional(), passed: z.string().optional(), ...cited,
 })
 const career = z.strictObject({
   id: z.string(), group: z.string(), name: z.string(), effort: z.string(), blurb: z.string(), pools: z.array(z.strictObject({ pool: z.string(), weight: z.number(), shift: z.number(), stress: z.number() })).min(1),
   cityAdjust: z.number(), onlyCities: strings.optional(), layoff: share, match: z.strictObject({ rate: share, upTo: share }), impact: z.number(), joy: z.number(), pension: z.number().optional(), pensionYears: z.number().optional(), contract: z.number().optional(), selfEmployed: z.boolean().optional(),
-  swing: z.number().optional(), startCost: z.number().optional(), payFromMajor: z.boolean().optional(), entries: z.array(z.strictObject({ level: z.number().int(), when: cond })).min(1), levels: z.array(level).min(1), ...cited,
+  swing: z.number().optional(), startCost: z.number().optional(), startLoan: pay.optional(), sale: z.number().optional(), brand: z.string().optional(), maxAge: z.number().optional(), out: z.string().optional(), payFromMajor: z.boolean().optional(), entries: z.array(z.strictObject({ level: z.number().int(), when: cond })).min(1), levels: z.array(level).min(1), ...cited,
 })
-export const jobsFile = z.looseObject({ efforts: z.record(z.string(), z.unknown()), careers: z.array(career).min(1), specialties: z.array(z.strictObject({ id: z.string(), name: z.string(), title: z.string(), pay, years: z.number().int(), bar: z.number(), research: z.number(), stress: z.number(), ...cited })).length(5) })
+const exam = z.strictObject({
+  id: z.string(), license: z.string(), name: z.string(), word: z.string(), after: strings.optional(), majors: strings.optional(), when: cond.optional(), tip: z.string(), need: pay, close: pay, base: z.number(), smarts: z.number(), gpa: z.number(), perf: z.number(), retake: pay, fee: pay,
+}).refine(e => !!e.after !== !!e.when, 'an exam follows a school or needs experience, not both')
+export const jobsFile = z.looseObject({ exams: z.looseObject({ list: z.array(exam) }), groups: z.record(z.string(), z.string()), licenses: z.record(z.string(), z.string()), efforts: z.record(z.string(), z.unknown()), careers: z.array(career).min(1), specialties: z.array(z.strictObject({ id: z.string(), name: z.string(), title: z.string(), pay, years: z.number().int(), bar: z.number(), research: z.number(), stress: z.number(), ...cited })).length(5) })
 export const effortGroup = z.looseObject({ title: z.string(), options: z.array(effort).length(3) })
 export const carsFile = z.looseObject({
   colors: z.array(z.looseObject({ id: z.string(), hex: z.string().regex(/^#[0-9a-f]{6}$/i) })).min(4),
@@ -102,7 +105,7 @@ export const citiesFile = z.looseObject({
 const names = z.array(z.string()).min(1)
 export const namesFile = z.strictObject({
   note: z.string(), employers: z.record(z.string(), names), local: z.record(z.string(), z.strictObject({ hospital: names, corporate: names })),
-  schools: z.strictObject({ ivy: names, private: names, community: z.record(z.string(), z.string()), medical: names, stateMedical: z.record(z.string(), z.string()), k12: z.record(z.string(), names) }),
+  schools: z.strictObject({ ivy: names, private: names, community: z.record(z.string(), z.string()), medical: names, stateMedical: z.record(z.string(), z.string()), k12: z.record(z.string(), names), graduate: z.record(z.string(), z.strictObject({ state: z.record(z.string(), z.string()), national: names, top: z.array(z.string()) })) }),
   realEstate: z.record(z.string(), z.string()), carDealers: z.record(z.string(), z.string()), fictional: names, fictionalHospitals: names,
 })
 export const collegesFile = z.looseObject({

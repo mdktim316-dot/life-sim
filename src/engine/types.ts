@@ -27,12 +27,12 @@ export interface Setup {
 
 export interface Enrollment {
   programId: string // school type id, or a graduate program id
-  level: 'associate' | 'bachelor' | 'master' | 'professional'
+  level: 'certificate' | 'associate' | 'bachelor' | 'master' | 'professional'
   schoolName: string; major: string | null; year: number; credits: number; needed: number
   gpaSum: number; gpaYears: number; probation: number
   yearlyCost: number; familyShare: number; tuition: number
 }
-export interface Degree { level: EduLevel; schoolName: string; schoolType: string; major: string | null; gpa: number; age: number }
+export interface Degree { level: EduLevel | 'certificate'; schoolName: string; schoolType: string; major: string | null; gpa: number; age: number }
 
 /** Kindergarten through high school. */
 export interface K12 { stage: Stage; name: string; last: number | null; gpaSum: number; gpaYears: number }
@@ -44,6 +44,8 @@ export interface Education {
   hsGpa: number | null; sat: number | null; satTries: number
   internships: string[]; internTarget: string; network: number
   premed: boolean; mcat: number | null; mcatTries: number; studyMcat: boolean
+  path: string | null // the professional school you are working toward, apart from medicine
+  tests: Record<string, { best: number; tries: number }>; studyTest: string | null // LSAT, GMAT and DAT
   offers: SchoolOffer[]
   tried: Record<string, number> // school id -> turn of last application
   boards: number | null // medical licensing exam score
@@ -65,7 +67,7 @@ export interface Opening {
 export interface Career {
   job: Job | null; history: JobRecord[]; exp: Record<string, number>; expYears: number
   hard: Record<string, number> // years spent on Work Harder, by line of work
-  licenses: string[]; effort: Effort; perf: number; openings: Opening[]; applied: number
+  licenses: string[]; tries: Record<string, number>; effort: Effort; perf: number; openings: Opening[]; applied: number
   cpa: { passed: Record<string, number>; sections: string[]; study: string; attempts: number; prep: Record<string, number> }
   extraCover: boolean; retired: boolean; retiredAge: number | null; unemployedYears: number
   peakPay: number; masterTries: number; passedOver: number; earnings: number[] // yearly wages for Social Security
@@ -163,6 +165,8 @@ export type Action =
   | { t: 'with'; id: string; who: string }
   | { t: 'internTarget'; value: string }
   | { t: 'premed'; value: boolean }
+  | { t: 'path'; value: string | null }
+  | { t: 'studyTest'; value: string | null }
   | { t: 'studyMcat'; value: boolean }
   | { t: 'cpaPlan'; sections: string[]; study: string }
   | { t: 'extraCover'; value: boolean }
@@ -216,6 +220,8 @@ export interface StepResult { state: Life; events: LogEntry[]; error?: string }
 // ---- Conditions and effects shared by jobs and events ----
 export type Range = [number, number | null]
 export interface Cond {
+  /** A degree from one of these programs, and no criminal record */
+  degree?: string[]; clean?: boolean
   age?: Range; edu?: string[]; major?: string[]; gpa?: Range; network?: Range; internship?: string[]; exp?: Record<string, number>; hard?: Record<string, number>
   expYears?: number; expYearsMax?: number; license?: string[]; notLicense?: string[]; cash?: Range; perf?: Range; group?: string[]; career?: string[]
   level?: Range; jobYears?: Range; employed?: boolean; retired?: boolean; inSchool?: boolean; program?: string[]; resident?: boolean; attending?: boolean

@@ -42,11 +42,13 @@ export class Rng {
     return out
   }
   weighted<T>(list: readonly T[], weight: (item: T) => number): T {
-    const total = list.reduce((sum, item) => sum + weight(item), 0)
+    const weights = list.map(weight)
+    let total = 0
+    for (const w of weights) total += w
     let roll = this.next() * total
-    for (const item of list) {
-      roll -= weight(item)
-      if (roll < 0) return item
+    for (let i = 0; i < list.length; i++) {
+      roll -= weights[i]
+      if (roll < 0) return list[i]
     }
     return list[list.length - 1]
   }

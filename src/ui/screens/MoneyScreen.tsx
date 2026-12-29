@@ -10,7 +10,7 @@ import { isStudent } from '../../engine/systems/loans'
 import { rentIncome } from '../../engine/systems/homes'
 import { cardLimit } from '../../engine/systems/wallet'
 import { careerById } from '../../engine/data'
-import { carsValue, homesValue, invested, netWorth, sum, totalDebt } from '../../engine/util'
+import { carsValue, firmValue, homesValue, invested, netWorth, sum, totalDebt } from '../../engine/util'
 import { AmountSheet, Bar, Details, Page, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
 import { NetWorthChart } from '../NetWorthChart'
 import { money, pct, plural, short } from '../format'
@@ -22,7 +22,7 @@ export function NetWorthScreen({ life }: { life: Life }) {
   const net = netWorth(life)
   const prev = life.snapshots.at(-2)
   const change = prev && life.snapshots.at(-1)!.age === life.age ? net - prev.netWorth : null
-  const own = [['Cash', m.cash], ['401(k)', m.k401], ['Roth IRA', m.roth], ['Brokerage', m.brokerage], ['Firm capital', m.firmCapital], ['Homes', homesValue(life)], ['Cars', carsValue(life)]].filter(r => Number(r[1]) > 0) as [string, number][]
+  const own = [['Cash', m.cash], ['401(k)', m.k401], ['Roth IRA', m.roth], ['Brokerage', m.brokerage], ['Firm capital', m.firmCapital], ['Your business', firmValue(life)], ['Homes', homesValue(life)], ['Cars', carsValue(life)]].filter(r => Number(r[1]) > 0) as [string, number][]
   const owe = [...m.loans.map(l => [l.name, l.balance]), ['Credit card', m.card]].filter(r => Number(r[1]) > 0.5) as [string, number][]
   const top = Math.max(1, ...own.map(o => o[1]), ...owe.map(o => o[1]))
   return (

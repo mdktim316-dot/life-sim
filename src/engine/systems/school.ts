@@ -1,4 +1,4 @@
-import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, SCHOOL_EDGE, SCHOOL_TIERS, STATE_SCHOOLS, balance, cityById, clubById, gradProgram, knownFor, majorById, programName, schoolType, type StateSchool } from '../data'
+import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, SCHOOL_EDGE, SCHOOL_TIERS, STATE_SCHOOLS, balance, cityById, clubById, gradProgram, knownFor, majorById, programName, schoolType, type GradProgram, type StateSchool, type TestId } from '../data'
 import type { Enrollment, Hours, Life, SchoolOffer, Study } from '../types'
 import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win, tell } from '../util'
 import { hash, Rng, stream } from '../rng'
@@ -11,6 +11,8 @@ import { charge } from './wallet'
 import { landOn } from './homes'
 import { partPay } from './hiring'
 import { schoolFits } from '../paths'
+import { condNeeds } from '../standing'
+import { examsAfter } from '../careers/license'
 
 export const family = (life: Pick<Life, 'wealth'>) => FAMILY.levels[life.wealth]
 export const inSchoolNow = (life: Life) => !!life.edu.current || !!life.edu.k12
@@ -29,7 +31,7 @@ export function gradeTarget(life: Life, over: { study?: Study; tutor?: boolean; 
   const hard = (over.study ?? edu.study) === 'hard'
   const now = edu.current
   const grad = now ? gradProgram(now.programId) : undefined
-  const load = !now ? 0 : grad ? (now.programId === 'med' ? 0.3 : 0.1) : (now.major ? majorById(now.major).hard : 0.1) + (edu.premed ? 0.1 : 0)
+  const load = !now ? 0 : grad ? (now.programId === 'med' ? 0.3 : now.level === 'professional' ? 0.22 : 0.1) : (now.major ? majorById(now.major).hard : 0.1) + (edu.premed ? 0.1 : 0)
   const place = now ? (grad ? 0 : schoolType(now.programId).tuning.gradeEase * 0.5) : family(life).schoolBoost * (hard ? 0.4 : 1)
   let g = plan.base + life.stats.smarts * plan.smarts + place - load * plan.hardness - Math.max(0, life.stats.stress - 70) * c.stressDrag * (hard ? 0.4 : 1)
   if (over.tutor ?? edu.tutor) g += c.tutor * tutorDeal(life).strength
@@ -114,13 +116,42 @@ export function takeMcat(life: Life) {
   say(life, score >= need ? 'good' : 'school', `You sat for the MCAT and scored ${score}.${before && score <= before ? ` Schools will still see your ${before}.` : score >= need + 6 ? ' That is a strong score anywhere.' : score >= need ? ' That is enough for medical school.' : ` Medical schools start at ${need}. Each retake gets easier.`}`)
   bump(life, 'stress', 6)
 }
+// ---- LSAT, GMAT and DAT: one shared set of rules ----
+/** The program your path leads to, if it wants a test you could sit for now. */
+export const testAhead = (life: Life): GradProgram | null => {
+  const p = life.edu.path ? gradProgram(life.edu.path) : undefined
+  const now = life.edu.current
+  if (!p?.test || now?.programId === p.id || life.edu.degrees.some(d => d.schoolType === p.id)) return null
+  return (now?.level === 'bachelor' && now.credits >= 60) || (!now && !!collegeDegree(life)) ? p : null
+}
+export const testInfo = (id: TestId) => SCHOOLS.exams[id]
+export function testEstimate(life: Life, id: TestId, studying = life.edu.studyTest === id): number {
+  const e = testInfo(id)
+  const gpa = collegeDegree(life)?.gpa ?? currentGpa(life)
+  const hard = !life.edu.current || life.edu.study === 'hard'
+  const raw = e.base + life.stats.smarts * e.smarts + (gpa - 3) * e.gpa + (studying ? e.hard * (hard ? 1 : 0.4) : 0) + (life.edu.tutor ? e.tutor : 0) + Math.min(life.edu.tests[id]?.tries ?? 0, e.maxRetakes) * e.retake
+  return Math.round(clamp(raw, e.min, e.max) / e.step) * e.step
+}
+export function takeTest(life: Life) {
+  const id = life.edu.studyTest as TestId | null
+  life.edu.studyTest = null
+  if (!id || testAhead(life)?.test !== id) return
+  const e = testInfo(id)
+  const score = Math.round(clamp(stream(life, id).normal(testEstimate(life, id, true), e.noise), e.min, e.max) / e.step) * e.step
+  const before = life.edu.tests[id]
+  life.edu.tests[id] = { best: Math.max(score, before?.best ?? 0), tries: (before?.tries ?? 0) + 1 }
+  charge(life, e.fee)
+  const need = testAhead(life)!.needs.test!
+  say(life, score >= need ? 'good' : 'school', `You took the ${e.name} and scored ${score}.${before && score <= before.best ? ` Schools will still see your ${before.best}.` : score >= need ? ' That is enough to get in somewhere.' : ` Schools start at ${need}. Each retake gets easier.`}`)
+  bump(life, 'stress', 4)
+}
 export function gedStanding(life: Life): Standing {
   const score = Math.round(clamp(130 + life.stats.smarts * 0.22 + highSchoolGpa(life) * 1.5 + (life.memory.flags.ged_tries ?? 0) * 4, 100, 200))
   return judge([must('Age', life.age >= 16, String(life.age), undefined, '16'), atLeast('Practice score', 145, score, 6, whole, 'Every try teaches you the test.')])
 }
 
 // ---- Choosing a school ----
-export interface College { id: string; programId: string; name: string; gpa: number; sat: number; clubs: number; mcat: number; cost: number; known?: string }
+export interface College { id: string; programId: string; name: string; gpa: number; sat: number; clubs: number; mcat: number; test?: number; cost: number; known?: string }
 /** Where you pay in-state prices: where you live, and where you grew up if you are still young. */
 export const homeStates = (life: Life) => [...new Set([cityById(life.city).state, ...(life.age < 25 ? [cityById(life.setup.city).state] : [])])]
 /** The schools on your list. The same seed and home city always give the same ones. */
@@ -148,7 +179,19 @@ export function gradSchools(life: Life): College[] {
   const out: College[] = names.map((name, i) => ({ id: `med|${name}`, programId: 'med', name, gpa: med.gpa + SCHOOLS.medSpread.gpa[i], sat: 0, clubs: 0, mcat: med.mcat! + SCHOOLS.medSpread.mcat[i], cost: 1 + SCHOOLS.spread.cost[i] }))
   const own = collegeDegree(life)?.schoolName ?? life.edu.current?.schoolName ?? STATE_SCHOOLS.find(x => x.state === state)!.name
   out.push({ id: `macc|${own}`, programId: 'macc', name: own, gpa: gradProgram('macc')!.needs.gpa, sat: 0, clubs: 0, mcat: 0, cost: 1 })
+  for (const p of GRAD_PROGRAMS) if (p.spread) out.push(...programSchools(life, p, state))
   return out
+}
+/** Three schools for a program: the one your state is known for, a private one and a famous one. */
+function programSchools(life: Life, p: GradProgram, state: string): College[] {
+  const rng = new Rng(hash(`${p.id}|${life.seed}`))
+  const lists = (NAMES.schools.graduate as Record<string, { state: Record<string, string>; national: string[]; top: string[] }>)[p.id]
+  const mine = STATE_SCHOOLS.filter(x => x.state === state).sort((a, b) => Number(b.known.includes(p.id === 'mba' ? 'business' : 'medicine')) - Number(a.known.includes(p.id === 'mba' ? 'business' : 'medicine')) || a.tier - b.tier)[0]?.name
+  const own = p.id === 'nursing' ? (NAMES.schools.community as Record<string, string>)[state] : p.id === 'mba' || p.id === 'msn' ? mine : lists.state[state]
+  const rest = [...rng.shuffle([...lists.national]), ...rng.shuffle([...lists.top]).slice(0, 1)].filter(n => n !== own)
+  // Without a public one at home, a private one fills in at private prices
+  const names = lists.top.length ? [own ?? rest[0], rest[own ? 0 : 1], rest[rest.length - 1]] : [...(own ? [own] : []), ...rest].slice(0, 3)
+  return names.map((name, i) => ({ id: `${p.id}|${name}`, programId: p.id, name, gpa: Math.round((p.needs.gpa + p.spread!.gpa[i]) * 100) / 100, sat: 0, clubs: 0, mcat: 0, test: p.needs.test ? p.needs.test + p.spread!.test[i] : 0, cost: i === 0 && !own ? p.spread!.cost[1] : p.spread!.cost[i] }))
 }
 export const findSchool = (life: Life, id: string) => [...colleges(life), ...gradSchools(life)].find(c => c.id === id)
 
@@ -157,6 +200,11 @@ export function schoolStanding(life: Life, c: College): Standing {
   const { edu } = life
   const close = SCHOOLS.close
   const grad = gradProgram(c.programId)
+  if (grad?.after === 'diploma') {
+    const needs: Need[] = [must('Diploma or GED', eduRank[edu.level] >= 1 || (life.age >= 17 && !!edu.k12), eduRank[edu.level] >= 1 ? 'Yes' : life.age >= 17 && edu.k12 ? 'one coming this spring' : 'No', 'The GED counts.')]
+    if (c.gpa) needs.push(atLeast('GPA', c.gpa, currentGpa(life) || highSchoolGpa(life), close.gpa, gpaText, 'Study Harder raises it. A year at community college replaces your high school grades.'))
+    return judge([...needs, ...condNeeds(life, grad.when ?? {})])
+  }
   if (grad) {
     const finishing = edu.current?.level === 'bachelor' && edu.current.credits >= 90
     const degree = collegeDegree(life)
@@ -166,7 +214,12 @@ export function schoolStanding(life: Life, c: College): Standing {
     if (c.programId === 'med') needs.push(must('Pre-med classes', edu.premed, edu.premed ? 'Yes' : 'No', 'Choose medicine under Education, Medical school.'))
     needs.push(atLeast('GPA', c.gpa, degree?.gpa ?? currentGpa(life), close.gpa, gpaText, 'Study Harder raises it every year you are in school.'))
     if (c.mcat) needs.push(edu.mcat === null ? must('MCAT', false, 'no score yet', 'Study for it from junior year on.', whole(c.mcat)) : atLeast('MCAT', c.mcat, edu.mcat, close.mcat, whole, 'You can retake it every year. Each try goes better.'))
-    return judge(needs)
+    if (c.test) {
+      const name = testInfo(grad.test!).name
+      const got = edu.tests[grad.test!]
+      needs.push(got ? atLeast(name, c.test, got.best, close.test[grad.test!], whole, 'You can retake it every year. Each try goes better.') : must(name, false, 'no score yet', 'Study for it from junior year on.', whole(c.test)))
+    }
+    return judge([...needs, ...condNeeds(life, grad.when ?? {})])
   }
   const last = life.age >= 17 && !!edu.k12
   const diploma = must('Diploma or GED', eduRank[edu.level] >= 1 || last, eduRank[edu.level] >= 1 ? 'Yes' : last ? 'one coming this spring' : 'No', edu.k12 ? 'You apply in your last year of high school.' : 'The GED counts.')
@@ -220,6 +273,7 @@ export function applyTo(life: Life, id: string): string | null {
   const s = schoolStanding(life, c)
   if (s.status === 'no') return missingLine(s)
   const med = c.programId === 'med'
+  const grad = gradProgram(c.programId)
   if (med && edu.tried.med !== life.turn) charge(life, SCHOOLS.medSchool.applyCost)
   else if (!med && family(life).covers >= 0.5 && !life.edu.k12) charge(life, Math.min(life.money.cash, FAMILY.teen.applyFee))
   if (med) edu.tried.med = life.turn
@@ -231,8 +285,8 @@ export function applyTo(life: Life, id: string): string | null {
   }
   edu.offers = seats(life)
   edu.offers.push({ id, programId: c.programId, schoolName: c.name, turn: life.turn })
-  tell(life, 2, 'good', `You got into ${med ? 'medical school at ' : ''}${c.name}!`)
-  bump(life, 'happiness', med ? 9 : c.programId === 'ivy' ? 7 : 3)
+  tell(life, 2, 'good', `You got into ${grad && c.programId !== 'macc' && !c.name.toLowerCase().includes('school') && !c.name.includes('Institute') ? `${grad.name.toLowerCase()} at ` : ''}${c.name}!`)
+  bump(life, 'happiness', med ? 9 : grad?.level === 'professional' ? 7 : c.programId === 'ivy' ? 7 : 3)
   return null
 }
 /** Start at a school that accepted you. Community college takes everyone with a diploma. */
@@ -244,7 +298,7 @@ export function startAt(life: Life, id: string): string | null {
   if (edu.k12) return 'Your seat is waiting. Finish high school first.'
   if (offer.programId === 'community' && eduRank[edu.level] < 1) return 'You need a diploma or GED first.'
   const grad = gradProgram(offer.programId)
-  if (grad && !collegeDegree(life)) return 'Your seat is waiting. Finish your degree first.'
+  if (grad && grad.after !== 'diploma' && !collegeDegree(life)) return 'Your seat is waiting. Finish your degree first.'
   if (life.career.job?.careerId === 'military' && life.career.job.years < 4) return 'You signed a four-year contract.'
   enroll(life, offer.programId, offer.schoolName)
   return null
@@ -258,7 +312,7 @@ export function enroll(life: Life, programId: string, schoolName: string, major:
   const cost = costQuote(life, programId, schoolName)
   const level = (grad ? grad.level : programId === 'community' ? 'associate' : 'bachelor') as Enrollment['level']
   edu.current = {
-    programId, level, schoolName, major: grad ? carriedMajor : carriedMajor, year: 1, credits: level === 'bachelor' ? Math.min(edu.credits, 90) : 0,
+    programId, level, schoolName, major: grad?.major ?? carriedMajor, year: 1, credits: level === 'bachelor' ? Math.min(edu.credits, 90) : 0,
     needed: level === 'associate' ? 60 : level === 'bachelor' ? 120 : grad!.years * 30, gpaSum: 0, gpaYears: 0, probation: 0, yearlyCost: cost.yearly, familyShare: cost.family, tuition: cost.tuition,
   }
   edu.offers = []
@@ -268,6 +322,7 @@ export function enroll(life: Life, programId: string, schoolName: string, major:
     edu.network = clamp(edu.network + type.tuning.network, 0, 100)
     if (level === 'bachelor') edu.internTarget = defaultIntern(edu.current.major)
   }
+  if (life.edu.path === programId) life.edu.path = null
   if (life.housing === 'barracks') life.housing = 'roommates'
   for (const loan of life.money.loans) if (['federal', 'grad', 'private'].includes(loan.kind)) loan.status = 'school'
   say(life, 'school', `You started at ${schoolName}${grad ? `: ${grad.name.toLowerCase()}` : ''}. ${cost.you > 100 ? `About ${money(cost.you)} a year is on you` : 'It costs you almost nothing'}${cost.gi ? ' after the GI Bill' : cost.grants > 0 ? ' after aid' : ''}${cost.family > 500 ? `, and your family pays ${money(cost.family)}` : ''}.`)
@@ -306,13 +361,13 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
   const total = now.gpaSum / now.gpaYears
   const earnedCredits = grad ? 30 : gpa < cfg.failGpa ? 12 : gpa < 2 ? 24 : 30
   now.credits += earnedCredits
-  if (!grad || now.programId === 'macc') edu.credits += earnedCredits
+  if (!grad || now.programId === 'macc' || grad.credits) edu.credits += earnedCredits
   effortYear(life)
   edu.network = clamp(edu.network + 2 + (edu.study === 'hard' ? 1.5 : 0) + (knownFor(now.schoolName, now.major) ? SCHOOL_EDGE.network : 0), 0, 100)
-  if (eduRank[edu.level] < 2) edu.level = 'some'
+  if (eduRank[edu.level] < 2 && now.level !== 'certificate') edu.level = 'some'
 
   // Paying for it: student work, then savings above a small cushion, then loans
-  const wages = partPay(life) * (now.programId === 'med' ? 0.6 : 1)
+  const wages = partPay(life) * (now.level === 'professional' ? 0.6 : 1)
   let owed = Math.max(0, now.yearlyCost - now.familyShare - wages * 0.9)
   let borrowed = 0
   if (owed > 0) {
@@ -322,9 +377,10 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
     const limits = LOANS.student
     const prior = (kinds: string[]) => sum(life.money.loans.filter(l => kinds.includes(l.kind)).map(l => l.original))
     const pro = grad?.loan === 'professional'
-    const cap = grad ? Math.min(pro ? limits.professionalYearly : limits.gradYearly, (pro ? limits.professionalTotal : limits.gradTotal) - prior(['grad'])) : Math.min(limits.undergradYearly[Math.min(now.year, 5) - 1], limits.undergradTotal - prior(['federal']))
+    const under = !grad || grad.loan === 'federal'
+    const cap = grad?.loan === 'private' ? 0 : !under ? Math.min(pro ? limits.professionalYearly : limits.gradYearly, (pro ? limits.professionalTotal : limits.gradTotal) - prior(['grad'])) : Math.min(limits.undergradYearly[Math.min(now.year, 5) - 1], limits.undergradTotal - prior(['federal']))
     const take = Math.min(owed, Math.max(0, cap))
-    addStudentLoan(life, grad ? 'grad' : 'federal', take)
+    addStudentLoan(life, under ? 'federal' : 'grad', take)
     addStudentLoan(life, 'private', owed - take)
     borrowed = owed
   } else life.money.cash += Math.max(0, wages * 0.9 - (now.yearlyCost - now.familyShare)) * 0.6
@@ -401,8 +457,8 @@ function graduate(life: Life, gpa: number) {
   const now = life.edu.current!
   const grad = gradProgram(now.programId)
   life.edu.degrees.push({ level: now.level, schoolName: now.schoolName, schoolType: now.programId, major: now.major, gpa: Math.round(gpa * 100) / 100, age: life.age })
-  if (eduRank[now.level] > eduRank[life.edu.level]) life.edu.level = now.level
-  const what = grad ? (now.programId === 'med' ? 'your MD' : `a ${grad.name.toLowerCase()}`) : now.level === 'associate' ? 'an associate degree' : `a degree in ${inline(majorById(now.major ?? 'english').name)}`
+  if (now.level !== 'certificate' && eduRank[now.level] > eduRank[life.edu.level]) life.edu.level = now.level
+  const what = grad ? grad.words : now.level === 'associate' ? 'an associate degree' : `a degree in ${inline(majorById(now.major ?? 'english').name)}`
   tell(life, 1, 'good', `You graduated from ${now.schoolName} with ${what} and a ${gpa.toFixed(2)} GPA.`)
   big(life, { kind: 'graduation', head: now.schoolName, sub: grad ? grad.name : now.level === 'associate' ? 'Associate degree' : `${majorById(now.major ?? 'english').name}, ${gpa.toFixed(2)} GPA` })
   win(life, `Earned ${what} from ${now.schoolName}`, grad ? 60 : 35)
@@ -410,7 +466,9 @@ function graduate(life: Life, gpa: number) {
   bump(life, 'reputation', now.level === 'associate' ? 2 : 4)
   const program = now.programId
   finishSchool(life)
-  if (program !== 'med' && !life.dead) graduationCard(life)
+  if (life.dead) return
+  examsAfter(life, program, now.major)
+  if (program !== 'med') graduationCard(life)
 }
 
 export function finishSchool(life: Life) {
@@ -432,6 +490,8 @@ export function schoolBlock(life: Life, c: College): string | null {
   if (now && now.programId === c.programId && now.schoolName === c.name) return 'You go here now'
   if (gradProgram(c.programId)) {
     if (edu.degrees.some(d => d.schoolType === c.programId)) return 'You already have this degree'
+    if (c.programId === 'nursing' && life.career.licenses.includes('nurse')) return 'You are already a nurse'
+    if (gradProgram(c.programId)!.after === 'diploma') return now ? 'Finish what you started first' : edu.k12 && life.age < 17 ? 'Applications open senior year' : null
     return now && now.level !== 'bachelor' ? 'Finish what you started first' : edu.k12 ? 'College comes first' : null
   }
   if (eduRank[edu.level] >= 4) return 'You already have a degree'
@@ -448,8 +508,9 @@ export function schoolChoices(life: Life): { school: College; standing: Standing
   const add = (c: College, grad: boolean) => out.push({ school: c, standing: schoolStanding(life, c), grad })
   if (life.age >= 16 && eduRank[edu.level] < 4 && edu.current?.level !== 'bachelor') for (const c of colleges(life)) if (!(c.programId === 'community' && (eduRank[edu.level] >= 3 || edu.current))) add(c, false)
   if (edu.current?.level === 'bachelor' && edu.current.year >= 2 && edu.current.credits < 90) for (const c of colleges(life)) if (c.programId !== 'community' && c.name !== edu.current.schoolName) add(c, false)
-  if (collegeDegree(life) || edu.current?.level === 'bachelor') for (const c of gradSchools(life)) {
+  for (const c of gradSchools(life)) {
     const g = GRAD_PROGRAMS.find(p => p.id === c.programId)!
+    if (g.after === 'diploma' ? (edu.k12 && life.age < 17) || !!edu.current : !collegeDegree(life) && edu.current?.level !== 'bachelor') continue
     if (edu.degrees.some(d => d.schoolType === c.programId) || edu.current?.programId === c.programId) continue
     if (!schoolFits(life, c.programId)) continue
     if (g.majors && !g.majors.includes(collegeDegree(life)?.major ?? edu.current?.major ?? '')) continue

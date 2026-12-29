@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Life, LogEntry } from '../../engine'
 import { canSitCpa, cpaDone, examsComplete } from '../../engine/careers/accounting'
 import { matchTerms } from '../../engine/systems/money'
-import { canStudyMcat } from '../../engine/systems/school'
+import { canStudyMcat, testAhead, testInfo } from '../../engine/systems/school'
 import { icons } from '../icons'
 import { money, short } from '../format'
 import { gradeName } from '../../engine/systems/child'
@@ -25,6 +25,8 @@ function nudges(life: Life): { text: string; page: PageId; arg?: string }[] {
   if (life.age === 16 && edu.k12 && edu.sat === null) out.push({ text: 'You can take the SAT', page: 'school' })
   if (life.age === 11 && edu.k12 && edu.study === 'coast' && fresh('study_seen')) out.push({ text: 'Decide how hard you work in school', page: 'school' })
   if (edu.premed && edu.mcat === null && canStudyMcat(life) && !edu.studyMcat) out.push({ text: 'You can study for the MCAT this year', page: 'school' })
+  const test = testAhead(life)?.test
+  if (test && !edu.tests[test] && edu.studyTest !== test) out.push({ text: `You can study for the ${testInfo(test).name} this year`, page: 'school' })
   if (onPath(life, 'accounting') && career.job && canSitCpa(life) && !cpaDone(life) && !examsComplete(life) && (career.cpa.study === 'none' || !career.cpa.sections.length)) out.push({ text: 'Plan your CPA exams', page: 'work' })
   const broken = life.homes.find(h => h.issue && m.cash >= h.issueCost)
   if (broken) out.push({ text: `The ${broken.name.replace(/^The /, '')} needs a repair`, page: 'house', arg: broken.id })
@@ -49,7 +51,7 @@ function Entry({ e }: { e: LogEntry }) {
   const [all, setAll] = useState(false)
   const [line, rest] = headline(firstPerson(e.text), e.title ? 88 : 104)
   const more = !!(rest || e.pick || (e.fx && e.title))
-  const body = <>{e.title && <b>{firstPerson(e.title)}. </b>}{line}</>
+  const body = <>{e.title && <b>{firstPerson(e.title).replace(/\.$/, '')}. </b>}{line}</>
   if (!more) return <li className={e.kind}><p>{body}</p></li>
   return (
     <li className={`${e.kind} opens`}>

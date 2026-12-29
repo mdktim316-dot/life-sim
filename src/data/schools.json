@@ -1,108 +1,29 @@
 {
   "types": [
-    {
-      "id": "community",
-      "name": "Community college",
-      "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
-      "tuition": 4210,
-      "budget": 22000,
-      "net": 16230,
-      "years": 2,
-      "tuning": { "source": "tuning", "payBump": 0, "network": 0, "gradeEase": 0.12, "elite": 0 }
-    },
-    {
-      "id": "in_state",
-      "name": "In-state public",
-      "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
-      "tuition": 12290,
-      "budget": 32030,
-      "net": 21660,
-      "years": 4,
-      "tuning": { "source": "tuning", "payBump": 0, "network": 4, "gradeEase": 0, "elite": 0.25 },
-      "needs": { "source": "tuning", "gpa": 3.0, "sat": 1080, "clubs": 0 }
-    },
-    {
-      "id": "out_state",
-      "name": "Out-of-state public",
-      "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
-      "tuition": 32730,
-      "budget": 52500,
-      "net": 44000,
-      "years": 4,
-      "check": "The 2026-27 full budget was not found. 2025-26 was $50,920; this adds about 3%. Net cost is an estimate.",
-      "tuning": { "source": "tuning", "payBump": 0, "network": 5, "gradeEase": 0, "elite": 0.3 },
-      "needs": { "source": "tuning", "gpa": 3.3, "sat": 1190, "clubs": 0 }
-    },
-    {
-      "id": "private",
-      "name": "Private college",
-      "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
-      "tuition": 46350,
-      "budget": 67610,
-      "net": 38540,
-      "years": 4,
-      "tuning": { "source": "tuning", "payBump": 0.03, "network": 9, "gradeEase": 0.04, "elite": 0.45 },
-      "needs": { "source": "tuning", "gpa": 3.6, "sat": 1300, "clubs": 1 }
-    },
-    {
-      "id": "ivy",
-      "name": "Ivy-level",
-      "source": "https://penntoday.upenn.edu/news/penn-trustees-approve-2026-2027-undergraduate-charges-and-financial-aid-budget",
-      "tuition": 73978,
-      "budget": 99082,
-      "net": 22800,
-      "years": 4,
-      "tuning": { "source": "tuning", "payBump": 0.1, "network": 20, "gradeEase": 0.08, "elite": 1 },
-      "needs": { "source": "tuning", "gpa": 3.9, "sat": 1480, "clubs": 3 },
-      "check": "The GPA and SAT needed at every school are our own round numbers, set so better-known schools ask for more."
-    }
+    { "id": "community", "name": "Community college", "source": "https://research.collegeboard.org/trends/college-pricing/highlights", "tuition": 4210, "budget": 22000, "net": 16230, "years": 2, "tuning": { "source": "tuning", "payBump": 0, "network": 0, "gradeEase": 0.12, "elite": 0 } },
+    { "id": "in_state", "name": "In-state public", "source": "https://research.collegeboard.org/trends/college-pricing/highlights", "tuition": 12290, "budget": 32030, "net": 21660, "years": 4, "tuning": { "source": "tuning", "payBump": 0, "network": 4, "gradeEase": 0, "elite": 0.25 }, "needs": { "source": "tuning", "gpa": 3.0, "sat": 1080, "clubs": 0 } },
+    { "id": "out_state", "name": "Out-of-state public", "source": "https://research.collegeboard.org/trends/college-pricing/highlights", "tuition": 32730, "budget": 52500, "net": 44000, "years": 4, "check": "The 2026-27 full budget was not found. 2025-26 was $50,920; this adds about 3%. Net cost is an estimate.", "tuning": { "source": "tuning", "payBump": 0, "network": 5, "gradeEase": 0, "elite": 0.3 }, "needs": { "source": "tuning", "gpa": 3.3, "sat": 1190, "clubs": 0 } },
+    { "id": "private", "name": "Private college", "source": "https://research.collegeboard.org/trends/college-pricing/highlights", "tuition": 46350, "budget": 67610, "net": 38540, "years": 4, "tuning": { "source": "tuning", "payBump": 0.03, "network": 9, "gradeEase": 0.04, "elite": 0.45 }, "needs": { "source": "tuning", "gpa": 3.6, "sat": 1300, "clubs": 1 } },
+    { "id": "ivy", "name": "Ivy-level", "source": "https://penntoday.upenn.edu/news/penn-trustees-approve-2026-2027-undergraduate-charges-and-financial-aid-budget", "tuition": 73978, "budget": 99082, "net": 22800, "years": 4, "tuning": { "source": "tuning", "payBump": 0.1, "network": 20, "gradeEase": 0.08, "elite": 1 }, "needs": { "source": "tuning", "gpa": 3.9, "sat": 1480, "clubs": 3 }, "check": "The GPA and SAT needed at every school are our own round numbers, set so better-known schools ask for more." }
   ],
   "graduate": [
-    {
-      "id": "macc",
-      "name": "Master's in accounting",
-      "short": "MAcc",
-      "years": 1,
-      "level": "master",
-      "source": "tuning",
-      "check": "One-year master's cost is an estimate.",
-      "tuition": 24000,
-      "budget": 45000,
-      "majors": ["accounting"],
-      "loan": "grad",
-      "needs": { "gpa": 2.8 }
-    },
-    {
-      "id": "med",
-      "name": "Medical school",
-      "short": "MD",
-      "years": 4,
-      "level": "professional",
-      "source": "https://www.kaptest.com/study/mcat/whats-the-real-cost-of-medical-school/",
-      "tuition": 43648,
-      "budget": 75654,
-      "majors": null,
-      "loan": "professional",
-      "needs": { "gpa": 3.6, "mcat": 508 },
-      "check": "Accepted students average about a 3.77 GPA and a 512 MCAT (AAMC). We ask for a little less at the easier schools and more at the famous ones."
-    }
+    { "id": "macc", "name": "Master's in accounting", "short": "MAcc", "years": 1, "level": "master", "source": "tuning", "check": "One-year master's cost is an estimate.", "tuition": 24000, "budget": 45000, "majors": ["accounting"], "loan": "grad", "needs": { "gpa": 2.8 }, "words": "a master's in accounting" },
+    { "id": "med", "name": "Medical school", "short": "MD", "years": 4, "level": "professional", "source": "https://www.kaptest.com/study/mcat/whats-the-real-cost-of-medical-school/", "tuition": 43648, "budget": 75654, "majors": null, "loan": "professional", "needs": { "gpa": 3.6, "mcat": 508 }, "check": "Accepted students average about a 3.77 GPA and a 512 MCAT (AAMC). We ask for a little less at the easier schools and more at the famous ones.", "words": "your MD" },
+    { "id": "law", "name": "Law school", "short": "JD", "years": 3, "level": "professional", "source": "https://lawblog.law.stetson.edu/how-much-does-law-school-cost-in-2025", "check": "Average public in-state tuition is about $30,000. Living costs are our estimate, and so is the GPA and LSAT each school asks for.", "tuition": 30000, "budget": 53000, "majors": null, "loan": "professional", "needs": { "gpa": 3.1, "test": 154 }, "after": "bachelor", "words": "a law degree", "goal": "a lawyer", "career": "law_firm", "test": "lsat", "spread": { "gpa": [0, 0.3, 0.6], "test": [0, 8, 14], "cost": [1, 1.25, 1.3125] } },
+    { "id": "mba", "name": "Business school", "short": "MBA", "years": 2, "level": "master", "source": "tuning", "check": "Cost is our estimate.", "tuition": 42000, "budget": 68000, "majors": null, "loan": "grad", "needs": { "gpa": 3.0, "test": 575 }, "after": "bachelor", "words": "an MBA", "goal": "a business leader", "career": "consulting", "test": "gmat", "when": { "expYears": 2 }, "spread": { "gpa": [0, 0.2, 0.4], "test": [0, 55, 100], "cost": [1, 1.5, 1.5750000000000002] } },
+    { "id": "dental", "name": "Dental school", "short": "DMD", "years": 4, "level": "professional", "source": "https://uab.edu/cost-aid/resources/first-professional/cost-of-attendance-and-disbursement-dates", "check": "Tuition and total cost are one public school in 2024 to 2025. The GPA and DAT needed are our own.", "tuition": 37000, "budget": 73000, "majors": null, "loan": "professional", "needs": { "gpa": 3.3, "test": 410 }, "after": "bachelor", "words": "a dental degree", "goal": "a dentist", "career": "dentist", "test": "dat", "spread": { "gpa": [0, 0.15, 0.3], "test": [0, 15, 30], "cost": [1, 1.25, 1.3125] } },
+    { "id": "pharmacy", "name": "Pharmacy school", "short": "PharmD", "years": 4, "level": "professional", "source": "tuning", "check": "Cost is our estimate.", "tuition": 27000, "budget": 51000, "majors": null, "loan": "professional", "needs": { "gpa": 2.9 }, "after": "bachelor", "words": "a pharmacy degree", "goal": "a pharmacist", "career": "pharmacist", "spread": { "gpa": [0, 0.1, 0.3], "test": [0, 0, 0], "cost": [1, 1.25, 1.3125] } },
+    { "id": "vet", "name": "Veterinary school", "short": "DVM", "years": 4, "level": "professional", "source": "https://education.vetmed.ufl.edu/admissions/financial-aid-information/budgets-cost-of-attendance-dvm", "check": "Tuition is one public school in 2025 to 2026. Living costs and the GPA needed are our estimates.", "tuition": 28790, "budget": 55000, "majors": null, "loan": "professional", "needs": { "gpa": 3.4 }, "after": "bachelor", "words": "a veterinary degree", "goal": "a veterinarian", "career": "veterinarian", "spread": { "gpa": [0, 0.1, 0.2], "test": [0, 0, 0], "cost": [1, 1.4, 1.47] } },
+    { "id": "msn", "name": "Nurse practitioner school", "short": "MSN", "years": 2, "level": "master", "source": "tuning", "check": "Cost is our estimate.", "tuition": 21000, "budget": 44000, "majors": null, "loan": "grad", "needs": { "gpa": 3.0 }, "after": "bachelor", "words": "a nurse practitioner degree", "goal": "a nurse practitioner", "career": "nurse_practitioner", "when": { "license": ["nurse"], "exp": { "nursing": 1 } }, "spread": { "gpa": [0, 0.1, 0.3], "test": [0, 0, 0], "cost": [1, 1.25, 1.3125] } },
+    { "id": "nursing", "name": "Nursing school", "short": "Nursing", "years": 2, "level": "associate", "source": "tuning", "check": "Cost is our estimate.", "tuition": 6500, "budget": 24500, "majors": null, "loan": "federal", "needs": { "gpa": 2.6 }, "after": "diploma", "words": "a nursing degree", "goal": "a nurse", "career": "nursing", "major": "nursing", "spread": { "gpa": [0, 0.1, 0.2], "test": [0, 0, 0], "cost": [1, 1, 1] }, "credits": true },
+    { "id": "flight", "name": "Flight school", "short": "Flight training", "years": 1, "level": "certificate", "source": "https://atpflightschool.com/airline-career-pilot-program/cost/", "check": "Tuition is one national school starting from zero hours. Living costs are our estimate.", "tuition": 123995, "budget": 140000, "majors": null, "loan": "private", "needs": { "gpa": 0 }, "after": "diploma", "words": "your ratings", "goal": "a pilot", "career": "pilot", "when": { "age": [18, 55], "stats": { "health": [50, null] } }, "spread": { "gpa": [0, 0, 0], "test": [0, 0, 0], "cost": [1, 1, 1] } },
+    { "id": "culinary", "name": "Culinary school", "short": "Culinary arts", "years": 1, "level": "certificate", "source": "tuning", "check": "Cost is our estimate.", "tuition": 19500, "budget": 37000, "majors": null, "loan": "federal", "needs": { "gpa": 0 }, "after": "diploma", "words": "a culinary certificate", "goal": "a chef", "career": "chef", "spread": { "gpa": [0, 0, 0], "test": [0, 0, 0], "cost": [1, 1.2, 1.26] } }
   ],
   "ged": { "source": "tuning", "check": "GED test fees vary by state.", "cost": 180 },
   "medSchool": { "source": "tuning", "note": "Cost of one application cycle.", "applyCost": 3500 },
-  "spread": {
-    "source": "tuning",
-    "note": "How much the second and third school of a type differ from the first: GPA, SAT and yearly cost.",
-    "gpa": [0, -0.1, 0.05],
-    "sat": [0, -60, 40],
-    "cost": [0, -0.07, 0.06]
-  },
+  "spread": { "source": "tuning", "note": "How much the second and third school of a type differ from the first: GPA, SAT and yearly cost.", "gpa": [0, -0.1, 0.05], "sat": [0, -60, 40], "cost": [0, -0.07, 0.06] },
   "medSpread": { "source": "tuning", "gpa": [0, 0.08, 0.2], "mcat": [0, 3, 8] },
   "aid": { "source": "tuning", "meritMax": 0.18 },
-  "close": { "source": "tuning", "note": "How far below a requirement still counts as a close call.", "gpa": 0.12, "sat": 50, "mcat": 3 },
-  "exams": {
-    "source": "tuning",
-    "check": "SAT and MCAT scores are our own formula from smarts, grades and study.",
-    "sat": { "base": 760, "smarts": 5, "gpa": 110, "hard": 45, "tutor": 45, "retake": 30, "maxRetakes": 4, "noise": 14, "fee": 70 },
-    "mcat": { "base": 489, "smarts": 0.13, "gpa": 9, "hard": 8, "tutor": 3, "retake": 3, "maxRetakes": 3, "noise": 1.2, "fee": 355 }
-  }
+  "close": { "source": "tuning", "note": "How far below a requirement still counts as a close call.", "gpa": 0.12, "sat": 50, "mcat": 3, "test": { "lsat": 3, "gmat": 20, "dat": 10 } },
+  "exams": { "source": "tuning", "check": "SAT, MCAT, LSAT, GMAT and DAT scores are our own formulas from smarts, grades and study. Test fees are estimates.", "sat": { "base": 760, "smarts": 5, "gpa": 110, "hard": 45, "tutor": 45, "retake": 30, "maxRetakes": 4, "noise": 14, "fee": 70 }, "mcat": { "base": 489, "smarts": 0.13, "gpa": 9, "hard": 8, "tutor": 3, "retake": 3, "maxRetakes": 3, "noise": 1.2, "fee": 355 }, "lsat": { "name": "LSAT", "base": 137, "smarts": 0.14, "gpa": 8, "hard": 8, "tutor": 2, "retake": 2, "maxRetakes": 4, "noise": 1.2, "fee": 248, "min": 120, "max": 180, "step": 1 }, "gmat": { "name": "GMAT", "base": 470, "smarts": 1.2, "gpa": 45, "hard": 45, "tutor": 12, "retake": 12, "maxRetakes": 4, "noise": 7, "fee": 300, "min": 205, "max": 805, "step": 10 }, "dat": { "name": "DAT", "base": 342, "smarts": 0.7, "gpa": 36, "hard": 25, "tutor": 8, "retake": 9, "maxRetakes": 4, "noise": 4, "fee": 560, "min": 200, "max": 600, "step": 10 } }
 }

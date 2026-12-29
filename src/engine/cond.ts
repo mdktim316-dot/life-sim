@@ -31,6 +31,8 @@ export function meets(life: Life, c: Cond): boolean {
     const major = edu.current?.major ?? collegeDegree(life)?.major ?? latestDegree(life)?.major ?? ''
     if (!major || !c.major.includes(major)) return false
   }
+  if (c.degree && !edu.degrees.some(d => c.degree!.includes(d.schoolType))) return false
+  if (c.clean !== undefined && c.clean === 'record' in life.memory.flags) return false
   if (c.gpa && !inRange(currentGpa(life), c.gpa)) return false
   if (!inRange(edu.network, c.network)) return false
   if (c.internship && !c.internship.some(i => edu.internships.includes(i))) return false

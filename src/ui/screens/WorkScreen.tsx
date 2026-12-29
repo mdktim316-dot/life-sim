@@ -1,19 +1,19 @@
 import { useState } from 'react'
 import type { Life } from '../../engine'
-import { CPA, MALPRACTICE, careerById, majorById, programName, specialtyById } from '../../engine/data'
+import { CPA, EXAMS, LICENSES, MALPRACTICE, careerById, majorById, programName, specialtyById } from '../../engine/data'
 import { effortOf, effortOptions, payBand, payTop, perfTarget, reviewWord } from '../../engine/systems/career'
 import { promotionStanding, raiseStanding } from '../../engine/standing'
 import { canSitCpa, choicePassed, cpaDone, cpaStanding, cpaStatus, examsComplete } from '../../engine/careers/accounting'
+import { canSit, examStanding } from '../../engine/careers/license'
 import { onPath } from '../../engine/paths'
 import { tradeStanding } from '../../engine/careers/trade'
 import { freeHours } from '../../engine/systems/time'
-import { bandPosition } from '../../engine/util'
+import { bandPosition, firmValue } from '../../engine/util'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { EDU, money, plural, signed } from '../format'
 import { icons } from '../icons'
 import { act, open, sayLast } from '../store'
 
-const LICENSE: Record<string, string> = { cpa: 'CPA', physician: 'Physician', teaching: 'Teaching license', journeyman: 'Journeyman electrician', master_electrician: 'Master electrician' }
 const resident = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level === 0
 
 export function WorkScreen({ life }: { life: Life }) {
@@ -26,6 +26,7 @@ export function WorkScreen({ life }: { life: Life }) {
   const askedUp = life.memory.flags.asked_promo === life.turn
   const raise = job ? raiseStanding(life, payTop(life)) : null
   const level = job ? careerById(job.careerId).levels[job.level] : null
+  const firm = !!job && !!careerById(job.careerId).selfEmployed
   const setPay = !job || !!level?.special && level.special !== 'partner' && level.special !== 'specialtyPay' && !['early', 'between', 'mid'].includes(level.special) || careerById(job.careerId).selfEmployed || careerById(job.careerId).group === 'military'
   return (
     <Page title="My Job">
@@ -38,23 +39,27 @@ export function WorkScreen({ life }: { life: Life }) {
         {job && <MenuRow icon={icons.tower} title="Where this can go" note="The whole ladder, pay and what each step asks for" onClick={() => open('ladder', job.careerId)} />}
       </nav>
       {onPath(life, 'accounting') && canSitCpa(life) && !cpaDone(life) && <CpaPanel life={life} />}
+      {!career.retired && !student && EXAMS.filter(e => canSit(life, e)).map(e => <Section key={e.id} title={e.name.replace(/^[a-z]/, c => c.toUpperCase())} aside={<Status s={examStanding(life, e)} />}>
+        <p className="note">You sit for {e.name} again when you age up. {career.tries[e.id] ? `You have failed it ${career.tries[e.id] === 1 ? 'once' : `${career.tries[e.id]} times`}, and each try goes better.` : ''} {e.tip}</p>
+        <Needs s={examStanding(life, e)} />
+      </Section>)}
       <Details label="Your record">
         <Row label="Education" value={edu.k12 ? 'In school' : EDU[edu.level]} />
         {edu.degrees.map((d, i) => <Row key={i} label={d.schoolName} note={`${d.major ? majorById(d.major).name : programName(d.schoolType)}, ${d.gpa.toFixed(2)} GPA`} value={`Age ${d.age}`} />)}
-        {career.licenses.map(l => <Row key={l} label="License" value={LICENSE[l] ?? l} />)}
+        {career.licenses.map(l => <Row key={l} label="License" value={LICENSES[l]} />)}
         {edu.internships.map(i => <Row key={i} label="Internship" value={{ banking: 'Investment banking', accounting: 'Accounting', finance: 'Corporate finance', teaching: 'Student teaching', field: 'Your field' }[i] ?? i} />)}
         {[...career.history].reverse().map((h, i) => <Row key={i} label={h.title} note={`${h.employer}. ${h.why}`} value={h.from === h.to ? `${h.from}` : `${h.from} to ${h.to}`} />)}
       </Details>
       <div className="exits">
         {canRetire && <button className="ghost" onClick={() => setAsk('retire')}>Retire</button>}
-        {job && !resident(life) && <button className="link danger" onClick={() => setAsk('quit')}>Quit this job</button>}
+        {job && !resident(life) && <button className="link danger" onClick={() => setAsk('quit')}>{firm ? 'Sell the business' : 'Quit this job'}</button>}
       </div>
       {ask === 'promotion' && up && <Sheet title={`Promotion to ${up.title}`} onClose={() => setAsk(null)} foot={<button className="go" disabled={up.standing.status === 'no' || askedUp} onClick={() => { if (act({ t: 'askPromotion' })) sayLast(); setAsk(null) }}>{askedUp ? 'You asked this year' : up.standing.status === 'no' ? 'Not ready yet' : up.standing.status === 'ready' ? 'Put your name in' : 'Ask anyway'}</button>}>
         {up.seat && <p className="note">{up.seat.line} {up.standing.status === 'ready' ? (up.seat.odds >= 1 ? 'They already said yes.' : `You have a ${Math.round(up.seat.odds * 100)}% chance this year.${up.seat.left < 3 ? ` ${up.seat.left === 1 ? 'This is your last try here.' : `${up.seat.left} tries left here.`}` : ''}`) : 'Meet all of this and you are in the running every year.'}</p>}
         <Needs s={up.standing} />
       </Sheet>}
       {ask === 'raise' && raise && <Sheet title="Ask for a raise" onClose={() => setAsk(null)} foot={<button className="go" disabled={raise.status === 'no'} onClick={() => { act({ t: 'askRaise' }); setAsk(null) }}>{raise.status === 'no' ? 'Not ready yet' : 'Ask anyway'}</button>}><Needs s={raise} /></Sheet>}
-      {ask === 'quit' && <Sure title="Quit your job?" yes="Quit" text={`You walk away from ${money(job?.pay ?? 0)} a year with nothing lined up. If you want something better, you can apply while you still have this one.`} onYes={() => act({ t: 'quitJob' })} onClose={() => setAsk(null)} />}
+      {ask === 'quit' && <Sure title={firm ? `Sell ${job!.employer}?` : 'Quit your job?'} yes={firm ? 'Sell it' : 'Quit'} text={firm ? (firmValue(life) > 0 ? `It would sell for about ${money(firmValue(life))} before taxes and fees. Any business loan gets paid off first. After that you need something else to do.` : 'It is too new to be worth anything to a buyer, so you would just be closing the doors. Give it a few years.') : `You walk away from ${money(job?.pay ?? 0)} a year with nothing lined up. If you want something better, you can apply while you still have this one.`} onYes={() => act({ t: 'quitJob' })} onClose={() => setAsk(null)} />}
       {ask === 'retire' && <Sure title={`Retire at ${life.age}?`} yes="Retire" text={`Your savings and any Social Security or pension have to carry you from here. You spent about ${money((life.money.sheet?.living ?? 0) + (life.money.sheet?.housing ?? 0) + (life.money.sheet?.cars ?? 0))} last year.`} onYes={() => act({ t: 'retire' })} onClose={() => setAsk(null)} />}
     </Page>
   )
@@ -72,7 +77,7 @@ function JobNow({ life }: { life: Life }) {
   return (
     <>
       <div className="hero small">
-        <small>{def.selfEmployed ? 'Your own business' : job.employer}</small>
+        <small>{job.employer.replace(/^[a-z]/, c => c.toUpperCase())}{def.selfEmployed && job.employer !== 'your own business' ? ', your own business' : ''}</small>
         <strong>{job.title}</strong>
         <span className="muted">{money(job.pay)} a year. {job.years ? `${plural(job.years, 'year')} here.` : 'Just started.'}</span>
         <div className="meter wide"><span>Performance</span><Bar value={life.career.perf} tone={life.career.perf < 30 ? 'low' : 'own'} /><b>{reviewWord(life.career.perf)}</b></div>
@@ -91,6 +96,7 @@ function JobNow({ life }: { life: Life }) {
         </Details>
         {job.careerId === 'medicine' && !resident(life) && <Toggle label="Extra malpractice cover" note={`${money(MALPRACTICE.extraCover)} a year. Most careers go by without needing it. Some don't.`} on={life.career.extraCover} onSet={value => act({ t: 'extraCover', value })} />}
       </Section>
+      {def.selfEmployed && <Row label="What the business is worth" note={job.years < 3 ? 'New ones are hard to sell. It grows for the first three years' : 'What a buyer would pay today, before taxes and fees'} value={money(firmValue(life))} />}
       {exam && <Section title="Journeyman license" aside={<Status s={exam} />}><Needs s={exam} /></Section>}
       {level.special === 'resident' && <Section title="Residency"><p className="note">{specialtyById(job.specialty!).name}. {plural(Math.max(0, specialtyById(job.specialty!).years - job.years), 'year')} to go, then {money(specialtyById(job.specialty!).pay)} on average.</p></Section>}
     </>

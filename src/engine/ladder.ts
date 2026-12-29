@@ -35,7 +35,7 @@ export function ladder(life: Life, careerId: string): Rung[] {
   for (const [i, b] of (info.before ?? []).entries()) {
     const done = !!job || start >= 0 || meets(life, b.done)
     const here = !done && meets(life, b.here)
-    rungs.push({ key: `b${i}`, title: b.title, state: done ? 'done' : here ? 'here' : 'ahead', years: `${b.years} years`, level: null, pay: null, rules: [], standing: null, outside: [] })
+    rungs.push({ key: `b${i}`, title: b.title, state: done ? 'done' : here ? 'here' : 'ahead', years: `${b.years} year${b.years === 1 ? '' : 's'}`, level: null, pay: null, rules: [], standing: null, outside: [] })
   }
   const push = (r: Partial<Rung> & Pick<Rung, 'key' | 'title' | 'state' | 'years'>) => rungs.push({ level: null, pay: null, rules: [], standing: null, outside: [], ...r })
   for (const [i, lv] of def.levels.entries()) {
@@ -59,7 +59,7 @@ export function ladder(life: Life, careerId: string): Rung[] {
     }
     if (prev?.special === 'resident') rules.push('Finish residency')
     for (const n of condNeeds(life, lv.needs ?? {})) rules.push(n.need === 'Yes' ? n.label : `${n.label}: ${n.need}`)
-    if (lv.seat) rules.push(lv.seat)
+    if (lv.seat) rules.push(lv.seat.replace(/\.$/, ''))
     const up = job && i === job.level + 1 ? promotionStanding(life) : null
     push({
       key: `l${i}`, title: jobTitle(life, careerId, i, job?.specialty ?? life.edu.specialty), level: i, state, pay: payOf(life, def, i), years: lv.special === 'apprentice' ? `${APPRENTICE.years} years` : span(lv.minYears, lv.maxYears), rules,

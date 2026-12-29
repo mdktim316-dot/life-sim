@@ -71,6 +71,22 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - Part-time jobs and gigs name real places too.
 - Saves moved to version 5. Old parody names are swapped for the real ones, in past lives as well (`src/data/oldnames.json`).
 
+### Step 6: more careers (defaults chosen while building)
+
+- **21 new career ladders and 16 kinds of business.** Law is four ladders (big law, a regular firm, prosecutor, company lawyer). Tech is three (software, management, IT). Nursing has its own nurse practitioner ladder. Dentist, pharmacist, veterinarian, airline pilot, police, firefighter, sales, real estate agent, chef, engineer and management consulting have one each. Every one has visible requirements and a top seat, with the same rules as step 4.
+- **You choose the school, then the game shows it.** Law, business, dental, pharmacy, veterinary, nursing, flight and culinary school are one line each in Education until you tap "I want to be a lawyer". Only then does My School show the LSAT, the schools and the road ahead. "I changed my mind" takes it all away again.
+- **Three schools per program:** the public one your state has (cheapest), a private one and a famous one.
+- **License exams work like the CPA, but on their own.** You sit for the bar, the nursing exam or the boards the day you graduate. Grades, smarts and earlier tries set the score, and the score and the line you need are on screen the whole time. Miss it and you retake it every year. Engineers sit for the PE after three years of work.
+- **Nursing, flight and culinary school do not need college.** Two-year nurses top out as charge nurse. The manager jobs ask for a bachelor's degree.
+- **Pilots move employers as they move up:** flight school, regional airline, major airline. Airlines retire pilots at 65, which is the real rule.
+- **Police and firefighters** have age limits, a health bar and need a clean record. The pension follows years of service.
+- **Businesses are not job openings.** They have their own screen, Start a Business, with what it costs to open, a normal year, how big it can get and how often they close. Half of the money can come from a loan.
+- **A business is worth something.** A buyer pays a multiple of a normal year once it has three years behind it. That value counts in net worth and in Assets. Selling pays the bank first, and about 20% goes to taxes and fees.
+- **Businesses can fail.** Slow years, coasting and recessions raise the odds. You lose the business and keep the loan. Nobody can fire you.
+- **The business is named after you** ("{last} Fitness", "The Law Office of {first} {last}"), so no real company is ever shown failing.
+- **Openings put what you trained for first,** so a new teacher always sees teaching jobs even with this many careers.
+- **The balance report** now plays 24 plans. The newer ones and the easygoing ones get fewer lives each, so it finishes in a few minutes.
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.

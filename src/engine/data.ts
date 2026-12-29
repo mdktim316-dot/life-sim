@@ -34,12 +34,16 @@ export interface Club { id: string; name: string; where: string[]; hours: number
 export interface LevelDef {
   id: string; title: string; pay: [number, number, number]; bonus?: [number, number]; minYears: number; maxYears?: number
   ready?: number; stress: number; needs?: Cond; special?: string; seat?: string; passed?: string; source: string
+  /** Employers for this step only, when moving up means moving on */
+  pool?: string
+  /** What a buyer pays for a business at this size, as a multiple of a normal year */
+  sale?: number
 }
 export interface CareerDef {
   id: string; group: string; name: string; effort: string; blurb: string
   pools: { pool: string; weight: number; shift: number; stress: number }[]
   cityAdjust: number; onlyCities?: string[]; layoff: number; match: { rate: number; upTo: number }; impact: number; joy: number
-  pension?: number; pensionYears?: number; contract?: number; selfEmployed?: boolean; swing?: number; startCost?: number; payFromMajor?: boolean
+  pension?: number; pensionYears?: number; contract?: number; selfEmployed?: boolean; swing?: number; startCost?: number; startLoan?: number; sale?: number; brand?: string; maxAge?: number; out?: string; payFromMajor?: boolean
   entries: { level: number; when: Cond }[]; levels: LevelDef[]
 }
 export interface EffortOption { id: Effort; label: string; detail: string; perf: number; hours: number; stress: number; happy: number; rel: number; pay: number; health: number }
@@ -54,7 +58,18 @@ export interface SchoolType {
   needs?: { gpa: number; sat: number; clubs: number }
   tuning: { payBump: number; network: number; gradeEase: number; elite: number }
 }
-export interface GradProgram { id: string; name: string; short: string; years: number; level: string; tuition: number; budget: number; needs: { gpa: number; mcat?: number }; majors: string[] | null; loan: string }
+export interface GradProgram {
+  id: string; name: string; short: string; years: number; level: string; tuition: number; budget: number; needs: { gpa: number; mcat?: number; test?: number }; majors: string[] | null; loan: string
+  /** How it reads in a sentence: "a law degree", "a lawyer" */
+  words: string; goal?: string; career?: string
+  after?: 'diploma' | 'bachelor'; test?: TestId; when?: Cond; major?: string; credits?: boolean; spread?: { gpa: number[]; test: number[]; cost: number[] }
+}
+export type TestId = 'lsat' | 'gmat' | 'dat'
+/** A license exam you sit for once the schooling or the experience is there, and again every year until you pass. */
+export interface Exam {
+  id: string; license: string; name: string; word: string; after?: string[]; majors?: string[]; when?: Cond; tip: string
+  need: number; close: number; base: number; smarts: number; gpa: number; perf: number; retake: number; fee: number
+}
 
 export const NAMES = names
 /** Public universities, what they are known for and how hard they are to get into. */
@@ -83,11 +98,17 @@ export const SCHOOL_TYPES = schools.types as SchoolType[]
 export const GRAD_PROGRAMS = schools.graduate as GradProgram[]
 export const MAJORS = majorsFile.majors as Major[]
 export const CAREERS = jobs.careers as unknown as CareerDef[]
+export const BUSINESSES = CAREERS.filter(c => c.selfEmployed)
 export const EFFORTS = jobs.efforts as unknown as Record<string, { title: string; options: EffortOption[] }>
 export const SPECIALTIES = jobs.specialties as Specialty[]
 export const RESIDENT_PAY = jobs.residentPay.byYear
 export const APPRENTICE = jobs.apprenticeship
 export const CPA = jobs.cpa
+export const BUSINESS = jobs.business
+export const EXAMS = jobs.exams.list as unknown as Exam[]
+/** What a line of work and a license are called in a sentence. */
+export const GROUPS = jobs.groups as Record<string, string>
+export const LICENSES = jobs.licenses as Record<string, string>
 export const BOARDS = jobs.boards
 export const PROMOTION = jobs.promotion
 export const PARTNERSHIP = jobs.partnership

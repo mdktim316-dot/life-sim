@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import type { Hours, Life, Study } from '../../engine'
-import { EDUCATION, MAJORS, SCHOOLS, SPECIALTIES, balance, clubById, gradProgram, majorById, programName } from '../../engine/data'
-import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsOpen, costQuote, gedStanding, gradeTarget, highSchoolGpa, internStanding, mcatEstimate, offersOpen, satEstimate, schoolBlock, schoolChoices, schoolsFor, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
+import { EDUCATION, LICENSES, MAJORS, SCHOOLS, SPECIALTIES, balance, clubById, gradProgram, majorById, programName } from '../../engine/data'
+import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsOpen, costQuote, gedStanding, gradeTarget, highSchoolGpa, internStanding, mcatEstimate, offersOpen, satEstimate, schoolBlock, schoolChoices, schoolsFor, testAhead, testEstimate, testInfo, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
 import { gradeName, letter } from '../../engine/systems/child'
 import { freeHours, type Plan } from '../../engine/systems/time'
 import { boardsEstimate, specialtyStanding } from '../../engine/careers/medicine'
 import { collegeDegree, currentGpa } from '../../engine/cond'
-import { onPath } from '../../engine/paths'
+import { examAhead, examScore, examStanding } from '../../engine/careers/license'
+import { aim, onPath } from '../../engine/paths'
 import { Bar, Compare, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { EDU, money, plural, short, signed } from '../format'
 import { act, open } from '../store'
@@ -47,7 +48,9 @@ export function SchoolScreen({ life }: { life: Life }) {
       )}
       {now?.level === 'bachelor' && <Direction life={life} />}
       {onPath(life, 'medicine') && now?.programId !== 'med' && !edu.degrees.some(d => d.schoolType === 'med') && <MedPath life={life} />}
+      {aim(life) && now?.programId !== edu.path && <PathSection life={life} />}
       {now?.programId === 'med' && <MatchSection life={life} />}
+      {examAhead(life) && <ExamSection life={life} />}
       {now && <Paying life={life} />}
       {edu.level === 'none' && !k && life.age >= 16 && (
         <Section title="GED"><p className="note">Four tests, {money(SCHOOLS.ged.cost)}. It opens nearly every door a diploma does.</p><Needs s={gedStanding(life)} /><button className="ghost" onClick={() => act({ t: 'ged' })}>Take the tests</button></Section>
@@ -145,6 +148,41 @@ function MedPath({ life }: { life: Life }) {
     </Section>
   )
 }
+/** Law, business, dental and the rest. Only on screen once you have said this is what you want. */
+function PathSection({ life }: { life: Life }) {
+  const { edu } = life
+  const p = aim(life)!
+  const [quit, setQuit] = useState(false)
+  const test = testAhead(life)
+  const info = p.test ? testInfo(p.test) : null
+  const got = p.test ? edu.tests[p.test] : undefined
+  const degree = edu.current ? null : collegeDegree(life)
+  const kind = EDUCATION.find(k => k.programs.includes(p.id))!
+  const later = p.after !== 'diploma' && !degree && edu.current?.level !== 'bachelor'
+  return (
+    <Section title={`On the way to ${p.name.toLowerCase()}`} aside={got && info ? `Best ${info.name} ${got.best}` : undefined}>
+      <p className="note">{later ? `${p.name} comes after a four-year degree. Keep your grades up and get into a college first. Any major works.` : p.id === 'mba' ? 'Business schools want two years of work, your college GPA and one test.' : info ? `Schools look at your GPA and the ${info.name}.` : p.after === 'diploma' ? 'You can go straight from high school.' : 'Schools look at your college GPA.'}</p>
+      {test && info && <Toggle label={got ? `Retake the ${info.name} this year` : `Study for the ${info.name} this year`} note={`Heading for about ${testEstimate(life, p.test!, true)}. Schools start at ${p.needs.test}. Takes five hours a week.`} on={edu.studyTest === p.test} onSet={on => act({ t: 'studyTest', value: on ? p.test! : null })} />}
+      {degree && p.after !== 'diploma' && degree.gpa < 3.9 && <button className="ghost" onClick={() => act({ t: 'moreClasses' })}>Take a year of classes to raise your {degree.gpa.toFixed(2)} GPA, $6,000</button>}
+      <nav className="menulist flat">
+        <MenuRow title="The schools" note="What each one asks for and where you stand" onClick={() => open('colleges', kind.id)} />
+        {p.career && <MenuRow title="The road from here" note="Every step from here to the top" onClick={() => open('ladder', p.career)} />}
+      </nav>
+      <button className="link danger" onClick={() => setQuit(true)}>I changed my mind</button>
+      {quit && <Sure title={`Give up on ${p.name.toLowerCase()}?`} yes="Yes, something else" text="You keep your grades and any test score. You can come back to it from the Education menu." onYes={() => act({ t: 'path', value: null })} onClose={() => setQuit(false)} />}
+    </Section>
+  )
+}
+/** The license exam waiting at the end of this program. */
+function ExamSection({ life }: { life: Life }) {
+  const e = examAhead(life)!
+  return (
+    <Section title={e.name.replace(/^[a-z]/, c => c.toUpperCase())} aside={`Heading for ${examScore(life, e)}, need ${e.need}`}>
+      <p className="note">You sit for {e.name} right after you graduate. Pass and you have your {LICENSES[e.license].toLowerCase()}. Miss and you try again the next year. {e.tip}</p>
+      <Needs s={examStanding(life, e)} />
+    </Section>
+  )
+}
 function MatchSection({ life }: { life: Life }) {
   const { edu } = life
   const boards = edu.boards
@@ -186,7 +224,9 @@ export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
   const canStart = !edu.k12 && !(edu.current && edu.current.level !== 'associate')
   const word = (id: string) => (accepted(id) ? 'Accepted' : edu.tried[id] === life.turn ? 'Said no' : undefined)
   const block = (c: College) => (edu.tried[c.id] === life.turn ? 'They said no this year' : schoolBlock(life, c))
-  const groups: [string, typeof list][] = [['College', list.filter(x => !x.grad)], ['After college', list.filter(x => x.grad)]]
+  const test = gradProgram(list.find(x => x.grad && x.school.test)?.school.programId ?? '')?.test
+  const testName = test ? testInfo(test).name : list.some(x => x.grad && x.school.mcat) ? 'MCAT' : 'Test'
+  const groups: [string, typeof list][] = [['College', list.filter(x => !x.grad)], [info && gradProgram(info.programs[0])?.after === 'diploma' ? 'Schools' : 'After college', list.filter(x => x.grad)]]
   return (
     <Page title={info?.name ?? 'Schools'}>
       <div className="chips"><button aria-pressed={!table} onClick={() => setTable(false)}>List</button><button aria-pressed={table} onClick={() => setTable(true)}>Side by side</button></div>
@@ -195,14 +235,14 @@ export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
       {groups.filter(g => g[1].length).map(([title, rows]) => (
         <Section key={title} title={title}>
           {table ? (
-            <Compare head={['School', 'GPA', title === 'College' ? 'SAT' : 'MCAT', 'On you', 'Years', 'You']} rows={rows.map(({ school: c, standing }) => ({
+            <Compare head={['School', 'GPA', title === 'College' ? 'SAT' : testName, 'On you', 'Years', 'You']} rows={rows.map(({ school: c, standing }) => ({
               key: c.id, name: c.name, onClick: () => setPick(c.id), on: accepted(c.id),
-              cells: [c.gpa ? c.gpa.toFixed(2) : 'Any', (title === 'College' ? c.sat : c.mcat) || 'None', short(quote(c).you), yearsLeft(life, c.programId), <Status key="s" s={standing} word={word(c.id) ?? (standing.status === 'ready' ? 'Yes' : standing.status === 'close' ? 'Close' : 'Not yet')} />],
+              cells: [c.gpa ? c.gpa.toFixed(2) : 'Any', (title === 'College' ? c.sat : c.mcat || c.test) || 'None', short(quote(c).you), yearsLeft(life, c.programId), <Status key="s" s={standing} word={word(c.id) ?? (standing.status === 'ready' ? 'Yes' : standing.status === 'close' ? 'Close' : 'Not yet')} />],
             }))} />
           ) : (
             <div className="list">{rows.map(({ school: c, standing }) => (
               <button key={c.id} onClick={() => setPick(c.id)}>
-                <span>{c.name}<small>{programName(c.programId)}. {c.gpa ? `GPA ${c.gpa.toFixed(2)}` : 'Open to all'}{c.sat ? `, SAT ${c.sat}` : ''}{c.mcat ? `, MCAT ${c.mcat}` : ''}{c.known && <em>Known for {c.known}</em>}</small></span>
+                <span>{c.name}<small>{programName(c.programId)}. {c.gpa ? `GPA ${c.gpa.toFixed(2)}` : 'Open to all'}{c.sat ? `, SAT ${c.sat}` : ''}{c.mcat ? `, MCAT ${c.mcat}` : ''}{c.test ? `, ${testInfo(gradProgram(c.programId)!.test!).name} ${c.test}` : ''}{c.known && <em>Known for {c.known}</em>}</small></span>
                 <b>{short(quote(c).you)} a year<small><Status s={standing} word={word(c.id)} /></small></b>
               </button>
             ))}</div>
@@ -227,7 +267,7 @@ export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
             {q.family > 0 && <Row label="Your family pays" value={`-${money(q.family)}`} tone="good" />}
             <Row label="On you" note="From work, savings and loans" value={money(q.you)} />
             <Row label="Length" value={plural(yearsLeft(life, c.programId), 'year')} />
-            {life.career.job && c.programId !== 'community' && <p className="warn soft">Going full time means leaving your job.</p>}
+            {life.career.job && c.programId !== 'community' && c.programId !== 'nursing' && <p className="warn soft">Going full time means leaving your job.</p>}
           </Sheet>
         )
       })()}

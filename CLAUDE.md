@@ -16,7 +16,9 @@ Read `docs/DECISIONS.md` first, then `docs/SPEC.md`. **DECISIONS wins** where th
 ## Adding things
 
 - **Event:** add it to a file in `src/data/events`. Conditions are in `src/engine/cond.ts`, effects in `applyFx` in `src/engine/systems/events.ts`. Give it a `repeat` gap in years, or leave that out if it should happen once in a life. Every choice needs an outcome, and at least one choice must always be open to someone with no money.
-- **Career:** add it to `jobs.json`. Entry and promotion rules are requirements a player can see and meet (`src/engine/req.ts`), never a hidden roll. Only write code in `src/engine/careers` if it needs its own rules, like the CPA exam or the match.
+- **Career:** add it to `jobs.json`. Entry and promotion rules are requirements a player can see and meet (`src/engine/req.ts`), never a hidden roll. Only write code in `src/engine/careers` if it needs its own rules, like the CPA exam or the match. Every career also needs a ladder entry in `paths.json`.
+- **School or license exam:** programs are `graduate` in `schools.json` and exams are `exams` in `jobs.json`. Give a program a `goal` and it stays hidden until the player chooses it.
+- **Business:** a career with `selfEmployed`, `startCost`, `brand` and `sale`. It shows up on the Start a Business screen by itself.
 - **Screen:** keep it to one thumb, 320 to 430 px wide, tap targets 44 px or more.
 
 ## Changing the shape of a save

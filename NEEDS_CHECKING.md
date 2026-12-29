@@ -298,8 +298,8 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[electrician].levels[apprentice] | First-year pay matches one union local ($20.86 an hour) and the BLS 10th percentile. | [link](https://hirevets.shrm.org/jobs/63f39a26932fba001d600797) |
 | careers[electrician].levels[journeyman] | Built around the $63,190 median and $83,940 75th percentile. | [link](https://www.bls.gov/OOH/construction-and-extraction/electricians.htm) |
 | careers[electrician].levels[superintendent] | Superintendent pay is an estimate. | tuning |
-| careers[electrical_contractor].levels[owner] | Self-employed electrician income is an estimate. Phase 4 adds full business ownership. | tuning |
-| careers[electrical_contractor].levels[crew] | Self-employed electrician income is an estimate. Phase 4 adds full business ownership. | tuning |
+| careers[electrical_contractor].levels[owner] | Self-employed electrician income is our estimate. | tuning |
+| careers[electrical_contractor].levels[crew] | Self-employed electrician income is our estimate. | tuning |
 | careers[retail].levels[district] | District manager pay is an estimate. | tuning |
 | careers[office].levels[assistant] | Office pay is an estimate until Phase 2. | tuning |
 | careers[office].levels[administrator] | Office pay is an estimate until Phase 2. | tuning |
@@ -315,6 +315,162 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[military_officer].levels[major] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
 | careers[military_officer].levels[lt_colonel] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
 | careers[military_officer].levels[colonel] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[big_law].levels[associate] | First-year pay of $235,000 is the 2027 scale. The rest of the range is our estimate. | [link](https://taxprofblog.aals.org/2026/12/05/bonus-season-is-underway-for-biglaw-associates-in-2026/) |
+| careers[big_law].levels[midlevel] | Set between the first-year and eighth-year figures on the 2026 to 2027 scale. | [link](https://taxprofblog.aals.org/2026/12/05/bonus-season-is-underway-for-biglaw-associates-in-2026/) |
+| careers[big_law].levels[senior] | The $455,000 top is the eighth-year figure. | [link](https://taxprofblog.aals.org/2026/12/05/bonus-season-is-underway-for-biglaw-associates-in-2026/) |
+| careers[big_law].levels[counsel] | Pay for this step is our estimate. | tuning |
+| careers[big_law].levels[partner] | Pay for this step is our estimate. | tuning |
+| careers[law_firm].levels[associate] | Entry pay is our estimate. The BLS median for all lawyers is $151,160. | tuning |
+| careers[law_firm].levels[senior] | Built around the $151,160 median for all lawyers. | [link](https://www.bls.gov/ooh/legal/lawyers.htm) |
+| careers[law_firm].levels[junior_partner] | Pay for this step is our estimate. | tuning |
+| careers[law_firm].levels[partner] | Pay for this step is our estimate. | tuning |
+| careers[law_firm].levels[managing] | Pay for this step is our estimate. | tuning |
+| careers[public_law].levels[assistant] | Pay for this step is our estimate. | tuning |
+| careers[public_law].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[public_law].levels[chief_deputy] | Pay for this step is our estimate. | tuning |
+| careers[public_law].levels[district] | Pay for this step is our estimate. | tuning |
+| careers[in_house].levels[counsel] | Built around the $151,160 median for all lawyers. | [link](https://www.bls.gov/ooh/legal/lawyers.htm) |
+| careers[in_house].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[in_house].levels[deputy] | Pay for this step is our estimate. | tuning |
+| careers[in_house].levels[general] | Pay for this step is our estimate. | tuning |
+| careers[software].levels[junior] | Entry pay is set near the $87,000 the New York Fed gives new computer science graduates. | tuning |
+| careers[software].levels[engineer] | Built around the $135,980 median. | [link](https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm) |
+| careers[software].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[software].levels[staff] | Pay for this step is our estimate. | tuning |
+| careers[software].levels[principal] | Pay for this step is our estimate. | tuning |
+| careers[software].levels[distinguished] | Pay for this step is our estimate. | tuning |
+| careers[tech_management].levels[manager] | Built around the $175,140 median for computer and information systems managers. | [link](https://www.bls.gov/ooh/management/computer-and-information-systems-managers.htm) |
+| careers[tech_management].levels[director] | The top tenth of these managers earn more than $297,510. | [link](https://www.bls.gov/ooh/management/computer-and-information-systems-managers.htm) |
+| careers[tech_management].levels[vp] | Pay for this step is our estimate. | tuning |
+| careers[tech_management].levels[cto] | Pay for this step is our estimate. | tuning |
+| careers[it_support].levels[help] | Pay for this step is our estimate. | tuning |
+| careers[it_support].levels[sysadmin] | Pay for this step is our estimate. | tuning |
+| careers[it_support].levels[network] | Pay for this step is our estimate. | tuning |
+| careers[it_support].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[it_support].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[nursing].levels[nurse] | Built around the $93,600 median. | [link](https://www.bls.gov/ooh/healthcare/registered-nurses.htm) |
+| careers[nursing].levels[charge] | Pay for this step is our estimate. | tuning |
+| careers[nursing].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[nursing].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[nursing].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[nurse_practitioner].levels[np] | Pay for this step is our estimate. | tuning |
+| careers[nurse_practitioner].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[nurse_practitioner].levels[lead] | Pay for this step is our estimate. | tuning |
+| careers[nurse_practitioner].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[dentist].levels[associate] | Built around the $170,950 median for general dentists. | [link](https://www.bls.gov/ooh/healthcare/dentists.htm) |
+| careers[dentist].levels[senior] | Built around the $170,950 median for general dentists. | [link](https://www.bls.gov/ooh/healthcare/dentists.htm) |
+| careers[dentist].levels[lead] | Pay for this step is our estimate. | tuning |
+| careers[dentist].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[pharmacist].levels[staff] | BLS lists $140,910 for pharmacists. We could not confirm which year that covers. | [link](https://www.bls.gov/ooh/healthcare/) |
+| careers[pharmacist].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[pharmacist].levels[district] | Pay for this step is our estimate. | tuning |
+| careers[pharmacist].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[veterinarian].levels[associate] | Built around the $125,510 median. | [link](https://www.bls.gov/ooh/healthcare/veterinarians.htm) |
+| careers[veterinarian].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[veterinarian].levels[lead] | Pay for this step is our estimate. | tuning |
+| careers[veterinarian].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[pilot].levels[instructor] | Pay for this step is our estimate. | tuning |
+| careers[pilot].levels[regional_fo] | One regional airline pays $102 an hour with 75 hours guaranteed each month. That is the middle of this range. | [link](https://psaairlines.com/how-much-does-a-first-officer-pilot-make/) |
+| careers[pilot].levels[regional_captain] | Pay for this step is our estimate. | tuning |
+| careers[pilot].levels[major_fo] | Built around the BLS airline pilot figures of $198,100 and $226,600. | [link](https://www.bls.gov/ooh/transportation-and-material-moving/airline-and-commercial-pilots.htm) |
+| careers[pilot].levels[captain] | Pay for this step is our estimate. | tuning |
+| careers[pilot].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[police].levels[officer] | Set a little under the $77,270 median for police and detectives. | [link](https://www.bls.gov/ooh/protective-service/police-and-detectives.htm) |
+| careers[police].levels[detective] | Set above the $77,270 median for police and detectives. | [link](https://www.bls.gov/ooh/protective-service/police-and-detectives.htm) |
+| careers[police].levels[sergeant] | Pay for this step is our estimate. | tuning |
+| careers[police].levels[lieutenant] | Pay for this step is our estimate. | tuning |
+| careers[police].levels[captain] | Pay for this step is our estimate. | tuning |
+| careers[police].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[firefighter].levels[probationary] | Pay for this step is our estimate. | tuning |
+| careers[firefighter].levels[firefighter] | Built around the $59,530 median. | [link](https://www.bls.gov/ooh/protective-service/firefighters.htm) |
+| careers[firefighter].levels[engineer] | Pay for this step is our estimate. | tuning |
+| careers[firefighter].levels[captain] | Pay for this step is our estimate. | tuning |
+| careers[firefighter].levels[battalion] | Pay for this step is our estimate. | tuning |
+| careers[firefighter].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[sales].levels[rep] | Pay for this step is our estimate. | tuning |
+| careers[sales].levels[account] | Pay for this step is our estimate. | tuning |
+| careers[sales].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[sales].levels[manager] | Pay plus a normal bonus lands near the $148,270 median. | [link](https://www.bls.gov/ooh/management/sales-managers.htm) |
+| careers[sales].levels[director] | The top tenth of sales managers earn more than $290,540. | [link](https://www.bls.gov/ooh/management/sales-managers.htm) |
+| careers[sales].levels[vp] | Pay for this step is our estimate. | tuning |
+| careers[real_estate].levels[agent] | Built around the $52,830 median. | [link](https://www.bls.gov/ooh/sales/real-estate-brokers-and-sales-agents.htm) |
+| careers[real_estate].levels[top] | Pay for this step is our estimate. | tuning |
+| careers[real_estate].levels[team] | Pay for this step is our estimate. | tuning |
+| careers[real_estate].levels[broker] | Pay for this step is our estimate. | tuning |
+| careers[chef].levels[prep] | Pay for this step is our estimate. | tuning |
+| careers[chef].levels[line] | Pay for this step is our estimate. | tuning |
+| careers[chef].levels[sous] | Pay for this step is our estimate. | tuning |
+| careers[chef].levels[head] | Built around the $60,990 median for chefs and head cooks. | [link](https://www.bls.gov/ooh/food-preparation-and-serving/chefs-and-head-cooks.htm) |
+| careers[chef].levels[executive] | Pay for this step is our estimate. | tuning |
+| careers[engineering].levels[junior] | Entry pay is set near the New York Fed figures for new engineering graduates. | tuning |
+| careers[engineering].levels[project] | Built around the $97,310 median for the whole field. | [link](https://www.bls.gov/ooh/architecture-and-engineering/) |
+| careers[engineering].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[engineering].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[engineering].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[engineering].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[consulting].levels[analyst] | Pay for this step is our estimate. | tuning |
+| careers[consulting].levels[consultant] | Pay for this step is our estimate. | tuning |
+| careers[consulting].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[consulting].levels[associate_partner] | Pay for this step is our estimate. | tuning |
+| careers[consulting].levels[partner] | Pay for this step is our estimate. | tuning |
+| careers[cleaning] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[cleaning].levels[solo] | Pay for this step is our estimate. | tuning |
+| careers[cleaning].levels[crew] | Pay for this step is our estimate. | tuning |
+| careers[cleaning].levels[regional] | Pay for this step is our estimate. | tuning |
+| careers[landscaping] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[landscaping].levels[solo] | Pay for this step is our estimate. | tuning |
+| careers[landscaping].levels[crew] | Pay for this step is our estimate. | tuning |
+| careers[landscaping].levels[regional] | Pay for this step is our estimate. | tuning |
+| careers[online_store] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[online_store].levels[solo] | Pay for this step is our estimate. | tuning |
+| careers[online_store].levels[brand] | Pay for this step is our estimate. | tuning |
+| careers[online_store].levels[national] | Pay for this step is our estimate. | tuning |
+| careers[coffee_shop] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[coffee_shop].levels[one] | Pay for this step is our estimate. | tuning |
+| careers[coffee_shop].levels[three] | Pay for this step is our estimate. | tuning |
+| careers[coffee_shop].levels[chain] | Pay for this step is our estimate. | tuning |
+| careers[gym] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[gym].levels[one] | Pay for this step is our estimate. | tuning |
+| careers[gym].levels[two] | Pay for this step is our estimate. | tuning |
+| careers[gym].levels[chain] | Pay for this step is our estimate. | tuning |
+| careers[auto_shop] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[auto_shop].levels[one] | Pay for this step is our estimate. | tuning |
+| careers[auto_shop].levels[two] | Pay for this step is our estimate. | tuning |
+| careers[auto_shop].levels[chain] | Pay for this step is our estimate. | tuning |
+| careers[car_dealership] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[car_dealership].levels[one] | Pay for this step is our estimate. | tuning |
+| careers[car_dealership].levels[group] | Pay for this step is our estimate. | tuning |
+| careers[car_dealership].levels[empire] | Pay for this step is our estimate. | tuning |
+| careers[food_truck] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[food_truck].levels[one] | Pay for this step is our estimate. | tuning |
+| careers[food_truck].levels[two] | Pay for this step is our estimate. | tuning |
+| careers[restaurant] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[restaurant].levels[one] | Pay for this step is our estimate. | tuning |
+| careers[restaurant].levels[two] | Pay for this step is our estimate. | tuning |
+| careers[restaurant].levels[group] | Pay for this step is our estimate. | tuning |
+| careers[startup] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[startup].levels[founder] | Pay for this step is our estimate. | tuning |
+| careers[startup].levels[funded] | Pay for this step is our estimate. | tuning |
+| careers[startup].levels[growth] | Pay for this step is our estimate. | tuning |
+| careers[startup].levels[public] | Pay for this step is our estimate. | tuning |
+| careers[cpa_firm] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[cpa_firm].levels[solo] | Pay for this step is our estimate. | tuning |
+| careers[cpa_firm].levels[firm] | Pay for this step is our estimate. | tuning |
+| careers[cpa_firm].levels[partners] | Pay for this step is our estimate. | tuning |
+| careers[law_practice] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[law_practice].levels[solo] | Pay for this step is our estimate. | tuning |
+| careers[law_practice].levels[firm] | Pay for this step is our estimate. | tuning |
+| careers[law_practice].levels[partners] | Pay for this step is our estimate. | tuning |
+| careers[dental_practice] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[dental_practice].levels[one] | Set above the $170,950 median for general dentists. | [link](https://www.bls.gov/ooh/healthcare/dentists.htm) |
+| careers[dental_practice].levels[two] | Pay for this step is our estimate. | tuning |
+| careers[dental_practice].levels[group] | Pay for this step is our estimate. | tuning |
+| careers[vet_practice] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[vet_practice].levels[one] | Pay for this step is our estimate. | tuning |
+| careers[vet_practice].levels[two] | Pay for this step is our estimate. | tuning |
+| careers[brokerage] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[brokerage].levels[one] | Pay for this step is our estimate. | tuning |
+| careers[brokerage].levels[regional] | Pay for this step is our estimate. | tuning |
 | specialties[pediatrics] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
 | specialties[family] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
 | specialties[obgyn] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
@@ -325,6 +481,8 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | cpa | Pass rates are the 2026 AICPA figures from the brief. The section fee is an estimate. The 30-month credit window is what most states use. | tuning |
 | partnership | Buy-in amounts are estimates. | tuning |
 | malpractice | Extra cover cost is an estimate. | tuning |
+| exams | The bar passing score of 266 is what many states use. The other exams report pass or fail, so 70 is our own practice score. Fees are estimates. | tuning |
+| business | Taxes and fees on a sale are our estimate. | tuning |
 
 ## loans.json
 
@@ -362,8 +520,17 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | types[ivy] | The GPA and SAT needed at every school are our own round numbers, set so better-known schools ask for more. | [link](https://penntoday.upenn.edu/news/penn-trustees-approve-2026-2027-undergraduate-charges-and-financial-aid-budget) |
 | graduate[macc] | One-year master's cost is an estimate. | tuning |
 | graduate[med] | Accepted students average about a 3.77 GPA and a 512 MCAT (AAMC). We ask for a little less at the easier schools and more at the famous ones. | [link](https://www.kaptest.com/study/mcat/whats-the-real-cost-of-medical-school/) |
+| graduate[law] | Average public in-state tuition is about $30,000. Living costs are our estimate, and so is the GPA and LSAT each school asks for. | [link](https://lawblog.law.stetson.edu/how-much-does-law-school-cost-in-2025) |
+| graduate[mba] | Cost is our estimate. | tuning |
+| graduate[dental] | Tuition and total cost are one public school in 2024 to 2025. The GPA and DAT needed are our own. | [link](https://uab.edu/cost-aid/resources/first-professional/cost-of-attendance-and-disbursement-dates) |
+| graduate[pharmacy] | Cost is our estimate. | tuning |
+| graduate[vet] | Tuition is one public school in 2025 to 2026. Living costs and the GPA needed are our estimates. | [link](https://education.vetmed.ufl.edu/admissions/financial-aid-information/budgets-cost-of-attendance-dvm) |
+| graduate[msn] | Cost is our estimate. | tuning |
+| graduate[nursing] | Cost is our estimate. | tuning |
+| graduate[flight] | Tuition is one national school starting from zero hours. Living costs are our estimate. | [link](https://atpflightschool.com/airline-career-pilot-program/cost/) |
+| graduate[culinary] | Cost is our estimate. | tuning |
 | ged | GED test fees vary by state. | tuning |
-| exams | SAT and MCAT scores are our own formula from smarts, grades and study. | tuning |
+| exams | SAT, MCAT, LSAT, GMAT and DAT scores are our own formulas from smarts, grades and study. Test fees are estimates. | tuning |
 
 ## taxes.json
 

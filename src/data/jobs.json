@@ -72,6 +72,87 @@
         { "id": "mid", "label": "Steady", "detail": "Do the job and pass the fitness test.", "perf": 60, "hours": 52, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0.4 },
         { "id": "high", "label": "Work Harder", "detail": "Every school, every course, every extra duty.", "perf": 84, "hours": 62, "stress": 12, "happy": -2, "rel": -3, "pay": 0, "health": 0.6 }
       ]
+    },
+    "law": {
+      "title": "Billable hours",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Hit the minimum and no more.", "perf": 42, "hours": 46, "stress": -9, "happy": 2, "rel": 2, "pay": 0, "health": 0 },
+        { "id": "mid", "label": "Steady", "detail": "A normal load, with a late night before a filing.", "perf": 60, "hours": 54, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Work Harder", "detail": "Every weekend, every brief, every partner who asks.", "perf": 84, "hours": 68, "stress": 14, "happy": -3, "rel": -5, "pay": 0, "health": -0.6 }
+      ]
+    },
+    "tech": {
+      "title": "Effort at work",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Close your tickets, close the laptop.", "perf": 42, "hours": 37, "stress": -9, "happy": 3, "rel": 2, "pay": 0, "health": 0 },
+        { "id": "mid", "label": "Steady", "detail": "Solid work and the odd on-call week.", "perf": 60, "hours": 43, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Work Harder", "detail": "Take the hardest project and the pager with it.", "perf": 84, "hours": 56, "stress": 13, "happy": -2, "rel": -4, "pay": 0, "health": -0.4 }
+      ]
+    },
+    "shifts": {
+      "title": "Shifts",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Three days a week, no extras.", "perf": 42, "hours": 36, "stress": -9, "happy": 3, "rel": 3, "pay": 0, "health": 0.1 },
+        { "id": "mid", "label": "Steady", "detail": "Your shifts plus one a month.", "perf": 60, "hours": 42, "stress": 0, "happy": 0, "rel": 0, "pay": 0.05, "health": 0 },
+        { "id": "high", "label": "Work Harder", "detail": "Extra shifts, nights, and training the new hires.", "perf": 84, "hours": 56, "stress": 13, "happy": -2, "rel": -4, "pay": 0.18, "health": -0.6 }
+      ]
+    },
+    "clinic": {
+      "title": "Patients",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "A light schedule.", "perf": 42, "hours": 34, "stress": -9, "happy": 2, "rel": 2, "pay": -0.05, "health": 0 },
+        { "id": "mid", "label": "Steady", "detail": "A full schedule.", "perf": 60, "hours": 41, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Work Harder", "detail": "Early, late and Saturdays.", "perf": 84, "hours": 54, "stress": 12, "happy": -2, "rel": -4, "pay": 0.09, "health": -0.4 }
+      ]
+    },
+    "flying": {
+      "title": "Schedule",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Bid for the short trips.", "perf": 42, "hours": 34, "stress": -8, "happy": 3, "rel": 4, "pay": -0.06, "health": 0.1 },
+        { "id": "mid", "label": "Steady", "detail": "The line you get.", "perf": 60, "hours": 42, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Work Harder", "detail": "Pick up trips and holidays, and train for the next seat.", "perf": 84, "hours": 54, "stress": 12, "happy": -2, "rel": -6, "pay": 0.12, "health": -0.4 }
+      ]
+    },
+    "safety": {
+      "title": "Shifts and overtime",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Your shifts and nothing else.", "perf": 42, "hours": 42, "stress": -8, "happy": 2, "rel": 2, "pay": 0, "health": 0 },
+        { "id": "mid", "label": "Steady", "detail": "Some overtime and the yearly training.", "perf": 60, "hours": 48, "stress": 0, "happy": 0, "rel": 0, "pay": 0.08, "health": 0 },
+        { "id": "high", "label": "Work Harder", "detail": "Overtime, every course, and the exam book at night.", "perf": 84, "hours": 60, "stress": 13, "happy": -2, "rel": -4, "pay": 0.2, "health": -0.4 }
+      ]
+    },
+    "sales": {
+      "title": "Hustle",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Work the leads you are given.", "perf": 42, "hours": 38, "stress": -9, "happy": 2, "rel": 2, "pay": -0.05, "health": 0 },
+        { "id": "mid", "label": "Steady", "detail": "Make your calls and hit your number.", "perf": 60, "hours": 46, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Work Harder", "detail": "First call at seven, last one at eight.", "perf": 84, "hours": 58, "stress": 14, "happy": -2, "rel": -4, "pay": 0.06, "health": -0.4 }
+      ]
+    },
+    "kitchen": {
+      "title": "In the kitchen",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Clock in, cook, clock out.", "perf": 42, "hours": 40, "stress": -8, "happy": 2, "rel": 2, "pay": 0, "health": 0 },
+        { "id": "mid", "label": "Steady", "detail": "Five nights a week.", "perf": 60, "hours": 48, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": -0.1 },
+        { "id": "high", "label": "Work Harder", "detail": "Six nights, and in early to learn every station.", "perf": 84, "hours": 62, "stress": 13, "happy": -2, "rel": -6, "pay": 0.07, "health": -0.7 }
+      ]
+    },
+    "owner": {
+      "title": "Hours in the business",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Let it run itself, mostly.", "perf": 42, "hours": 36, "stress": -9, "happy": 3, "rel": 3, "pay": -0.08, "health": 0.1 },
+        { "id": "mid", "label": "Steady", "detail": "A long but normal week.", "perf": 60, "hours": 50, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Work Harder", "detail": "You are there when it opens and when it closes.", "perf": 84, "hours": 66, "stress": 14, "happy": -1, "rel": -5, "pay": 0.08, "health": -0.5 }
+      ]
     }
   },
   "careers": [
@@ -197,7 +278,8 @@
         { "level": 0, "when": { "edu": ["bachelor", "master"], "exp": { "finance": 2 }, "perf": [72, null], "network": [55, null] } },
         { "level": 0, "when": { "edu": ["bachelor", "master"], "exp": { "accounting": 2 }, "perf": [74, null], "network": [60, null] } },
         { "level": 1, "when": { "exp": { "banking": 2 }, "perf": [58, null] } },
-        { "level": 2, "when": { "exp": { "banking": 6 }, "perf": [62, null] } }
+        { "level": 2, "when": { "exp": { "banking": 6 }, "perf": [62, null] } },
+        { "level": 1, "when": { "degree": ["mba"], "gpa": [3.5, null], "network": [45, null] } }
       ],
       "levels": [
         { "id": "analyst", "title": "Investment banking analyst", "pay": [100000, 112500, 125000], "bonus": [0.55, 0.88], "minYears": 2, "maxYears": 3, "stress": 78, "source": "https://mergersandinquisitions.com/investment-banker-salary/", "ready": 50 },
@@ -232,7 +314,8 @@
         { "level": 2, "when": { "exp": { "finance": 6 }, "perf": [50, null] } },
         { "level": 2, "when": { "exp": { "banking": 4 } } },
         { "level": 3, "when": { "exp": { "banking": 7 }, "perf": [64, null], "hard": { "banking": 4 } } },
-        { "level": 3, "when": { "exp": { "finance": 11 }, "perf": [64, null], "hard": { "finance": 4 } } }
+        { "level": 3, "when": { "exp": { "finance": 11 }, "perf": [64, null], "hard": { "finance": 4 } } },
+        { "level": 2, "when": { "degree": ["mba"] } }
       ],
       "levels": [
         { "id": "analyst", "title": "Financial analyst", "pay": [68000, 83000, 97000], "minYears": 2, "stress": 46, "source": "https://www.roberthalf.com/us/en/insights/research/finance-and-accounting-salary-trends", "check": "Only the $83,000 midpoint is confirmed. The low and high ends are estimates.", "ready": 42 },
@@ -355,7 +438,7 @@
         { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
       ],
       "cityAdjust": 1,
-      "layoff": 0,
+      "layoff": 0.012,
       "match": { "rate": 0, "upTo": 0 },
       "impact": 1.3,
       "joy": 8,
@@ -367,9 +450,11 @@
         { "level": 0, "when": { "license": ["master_electrician"], "cash": [28000, null] } }
       ],
       "levels": [
-        { "id": "owner", "title": "Electrical contractor", "pay": [68000, 94000, 128000], "minYears": 5, "stress": 55, "source": "tuning", "check": "Self-employed electrician income is an estimate. Phase 4 adds full business ownership.", "ready": 70 },
-        { "id": "crew", "title": "Electrical contractor with a crew", "pay": [115000, 158000, 220000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Self-employed electrician income is an estimate. Phase 4 adds full business ownership.", "needs": { "hard": { "trade": 5 } } }
-      ]
+        { "id": "owner", "title": "Electrical contractor", "pay": [68000, 94000, 128000], "minYears": 5, "stress": 55, "source": "tuning", "check": "Self-employed electrician income is our estimate.", "ready": 70 },
+        { "id": "crew", "title": "Electrical contractor with a crew", "pay": [115000, 158000, 220000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Self-employed electrician income is our estimate.", "needs": { "hard": { "trade": 5 } } }
+      ],
+      "sale": 0.8,
+      "brand": "{last} Electric"
     },
     {
       "id": "retail",
@@ -462,7 +547,7 @@
       "group": "field",
       "name": "Work in your field",
       "effort": "general",
-      "blurb": "A professional job that uses your degree. Pay follows your major. Phase 2 splits this into full careers.",
+      "blurb": "A professional job that uses your degree. Pay follows your major.",
       "pools": [
         { "pool": "big_corporate", "weight": 3, "shift": 0.08, "stress": 2 },
         { "pool": "mid_corporate", "weight": 4, "shift": 0, "stress": 0 }
@@ -475,9 +560,15 @@
       "payFromMajor": true,
       "source": "tuning",
       "entries": [
-        { "level": 0, "when": { "edu": ["bachelor", "master"] } },
-        { "level": 1, "when": { "exp": { "field": 4 } } },
-        { "level": 2, "when": { "exp": { "field": 9 }, "perf": [52, null] } }
+        { "level": 0, "when": { "edu": ["bachelor", "master"], "major": ["economics", "finance", "accounting", "information_systems", "marketing", "communications", "biology", "criminal_justice", "english", "psychology", "fine_arts", "education"] } },
+        {
+          "level": 1,
+          "when": { "exp": { "field": 4 }, "major": ["economics", "finance", "accounting", "information_systems", "marketing", "communications", "biology", "criminal_justice", "english", "psychology", "fine_arts", "education"] }
+        },
+        {
+          "level": 2,
+          "when": { "exp": { "field": 9 }, "perf": [52, null], "major": ["economics", "finance", "accounting", "information_systems", "marketing", "communications", "biology", "criminal_justice", "english", "psychology", "fine_arts", "education"] }
+        }
       ],
       "levels": [
         { "id": "junior", "title": "Junior", "pay": [0.86, 1.0, 1.16], "minYears": 2, "stress": 45, "special": "early", "source": "tuning", "ready": 42 },
@@ -542,6 +633,1042 @@
       "entries": [
         { "level": 0, "when": { "age": [18, 34], "edu": ["bachelor", "master"], "gpa": [2.5, null], "stats": { "health": [50, null] } } }
       ]
+    },
+    {
+      "id": "big_law",
+      "group": "law",
+      "name": "Big law",
+      "effort": "law",
+      "blurb": "The largest firms, the largest paychecks and the longest weeks in the profession.",
+      "pools": [
+        { "pool": "big_law", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 0,
+      "layoff": 0.025,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.3,
+      "joy": -2,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["attorney"], "gpa": [3.5, null], "network": [35, null] } },
+        { "level": 1, "when": { "license": ["attorney"], "exp": { "law": 3 }, "perf": [68, null] } },
+        { "level": 2, "when": { "license": ["attorney"], "exp": { "law": 5 }, "perf": [72, null], "hard": { "law": 3 } } },
+        { "level": 3, "when": { "license": ["attorney"], "exp": { "law": 7 }, "perf": [74, null], "hard": { "law": 5 } } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Associate attorney", "pay": [235000, 240000, 250000], "bonus": [0.04, 0.13], "minYears": 3, "stress": 68, "source": "https://taxprofblog.aals.org/2026/12/05/bonus-season-is-underway-for-biglaw-associates-in-2026/", "check": "First-year pay of $235,000 is the 2027 scale. The rest of the range is our estimate.", "ready": 60 },
+        { "id": "midlevel", "title": "Midlevel associate", "pay": [265000, 315000, 350000], "bonus": [0.08, 0.25], "minYears": 2, "stress": 69, "source": "https://taxprofblog.aals.org/2026/12/05/bonus-season-is-underway-for-biglaw-associates-in-2026/", "check": "Set between the first-year and eighth-year figures on the 2026 to 2027 scale.", "ready": 66 },
+        { "id": "senior", "title": "Senior associate", "pay": [375000, 415000, 455000], "bonus": [0.12, 0.33], "minYears": 2, "stress": 70, "source": "https://taxprofblog.aals.org/2026/12/05/bonus-season-is-underway-for-biglaw-associates-in-2026/", "check": "The $455,000 top is the eighth-year figure.", "ready": 72, "needs": { "hard": { "law": 3 } } },
+        { "id": "counsel", "title": "Counsel", "pay": [400000, 450000, 520000], "bonus": [0.05, 0.2], "minYears": 2, "stress": 66, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": { "hard": { "law": 5 } } },
+        { "id": "partner", "title": "Partner", "pay": [750000, 1100000, 2100000], "minYears": 99, "stress": 69, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "law": 7 } }, "seat": "The partners vote once a year.", "passed": "The partners voted, and it was not your year." }
+      ]
+    },
+    {
+      "id": "law_firm",
+      "group": "law",
+      "name": "Law firm",
+      "effort": "law",
+      "blurb": "Wills, contracts, divorces and the odd trial. Regular clients and mostly regular hours.",
+      "pools": [
+        { "pool": "law_firm", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.018,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.9,
+      "joy": 2,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["attorney"] } },
+        { "level": 1, "when": { "license": ["attorney"], "exp": { "law": 3 } } },
+        { "level": 2, "when": { "license": ["attorney"], "exp": { "law": 6 }, "perf": [64, null], "hard": { "law": 3 } } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Associate lawyer", "pay": [74000, 92000, 118000], "minYears": 3, "stress": 56, "source": "tuning", "check": "Entry pay is our estimate. The BLS median for all lawyers is $151,160.", "ready": 52 },
+        { "id": "senior", "title": "Senior lawyer", "pay": [110000, 135000, 165000], "minYears": 3, "stress": 57, "source": "https://www.bls.gov/ooh/legal/lawyers.htm", "check": "Built around the $151,160 median for all lawyers.", "ready": 64 },
+        { "id": "junior_partner", "title": "Junior partner", "pay": [155000, 190000, 235000], "minYears": 3, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 72, "needs": { "hard": { "law": 3 } } },
+        { "id": "partner", "title": "Senior partner", "pay": [220000, 285000, 380000], "minYears": 3, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "law": 5 } } },
+        { "id": "managing", "title": "Managing partner", "pay": [310000, 410000, 580000], "minYears": 99, "stress": 64, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "law": 8 } }, "seat": "The partners choose one person to run the firm.", "passed": "The partners chose somebody else to run the firm." }
+      ]
+    },
+    {
+      "id": "public_law",
+      "group": "law",
+      "name": "Prosecutor",
+      "effort": "law",
+      "blurb": "You represent the public in court. The pay is modest and the trial experience is not.",
+      "pools": [
+        { "pool": "district_attorney", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.006,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 1.9,
+      "joy": 4,
+      "pension": 0.018,
+      "pensionYears": 10,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["attorney"] } },
+        { "level": 1, "when": { "license": ["attorney"], "exp": { "law": 3 } } }
+      ],
+      "levels": [
+        { "id": "assistant", "title": "Assistant district attorney", "pay": [62000, 74000, 90000], "minYears": 3, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 52 },
+        { "id": "senior", "title": "Senior assistant district attorney", "pay": [86000, 102000, 122000], "minYears": 4, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64 },
+        { "id": "chief_deputy", "title": "Chief deputy district attorney", "pay": [118000, 138000, 162000], "minYears": 4, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 73, "needs": { "hard": { "law": 3 } } },
+        { "id": "district", "title": "District attorney", "pay": [158000, 188000, 225000], "minYears": 99, "stress": 66, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "law": 7 } }, "seat": "Voters decide this one.", "passed": "The voters went with the other name on the ballot." }
+      ]
+    },
+    {
+      "id": "in_house",
+      "group": "law",
+      "name": "Company lawyer",
+      "effort": "general",
+      "blurb": "One client, and it is the company you work for. Fewer hours than a firm.",
+      "pools": [
+        { "pool": "big_corporate", "weight": 3, "shift": 0.08, "stress": 2 },
+        { "pool": "mid_corporate", "weight": 4, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.025,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.4,
+      "joy": 2,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["attorney"], "exp": { "law": 3 } } },
+        { "level": 1, "when": { "license": ["attorney"], "exp": { "law": 6 }, "perf": [62, null] } },
+        { "level": 2, "when": { "license": ["attorney"], "exp": { "law": 9 }, "perf": [70, null], "hard": { "law": 5 } } }
+      ],
+      "levels": [
+        { "id": "counsel", "title": "Corporate counsel", "pay": [128000, 160000, 195000], "minYears": 3, "stress": 53, "source": "https://www.bls.gov/ooh/legal/lawyers.htm", "check": "Built around the $151,160 median for all lawyers.", "ready": 56 },
+        { "id": "senior", "title": "Senior counsel", "pay": [175000, 212000, 255000], "minYears": 4, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 67 },
+        { "id": "deputy", "title": "Deputy general counsel", "pay": [240000, 290000, 355000], "minYears": 3, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 75, "needs": { "hard": { "law": 5 } } },
+        { "id": "general", "title": "General counsel", "pay": [320000, 415000, 580000], "minYears": 99, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "law": 8 } }, "seat": "The CEO and the board pick one person.", "passed": "The board hired a general counsel from outside." }
+      ]
+    },
+    {
+      "id": "software",
+      "group": "tech",
+      "name": "Software engineering",
+      "effort": "tech",
+      "blurb": "You build the things people tap all day. Strong pay, fast changes and the occasional 2 a.m. outage.",
+      "pools": [
+        { "pool": "big_tech", "weight": 2, "shift": 0.3, "stress": 5 },
+        { "pool": "mid_tech", "weight": 3, "shift": 0.05, "stress": 1 },
+        { "pool": "mid_corporate", "weight": 4, "shift": -0.1, "stress": -2 }
+      ],
+      "cityAdjust": 0.7,
+      "layoff": 0.04,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.6,
+      "joy": 2,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "edu": ["bachelor", "master", "professional"], "major": ["computer_science", "computer_engineering", "information_systems"] } },
+        { "level": 0, "when": { "edu": ["bachelor", "master", "professional"], "gpa": [3, null], "stats": { "smarts": [65, null] } } },
+        { "level": 0, "when": { "exp": { "tech": 2 }, "stats": { "smarts": [55, null] } } },
+        { "level": 1, "when": { "exp": { "tech": 2 }, "edu": ["bachelor", "master", "professional"] } },
+        { "level": 2, "when": { "exp": { "tech": 5 }, "perf": [60, null] } },
+        { "level": 3, "when": { "exp": { "tech": 8 }, "perf": [70, null], "hard": { "tech": 3 } } }
+      ],
+      "levels": [
+        { "id": "junior", "title": "Junior software engineer", "pay": [78000, 94000, 118000], "minYears": 1, "stress": 49, "source": "tuning", "check": "Entry pay is set near the $87,000 the New York Fed gives new computer science graduates.", "ready": 48 },
+        { "id": "engineer", "title": "Software engineer", "pay": [104000, 134000, 165000], "bonus": [0.02, 0.15], "minYears": 3, "stress": 51, "source": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm", "check": "Built around the $135,980 median.", "ready": 56 },
+        { "id": "senior", "title": "Senior software engineer", "pay": [145000, 178000, 215000], "bonus": [0.05, 0.25], "minYears": 3, "stress": 54, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 67 },
+        { "id": "staff", "title": "Staff engineer", "pay": [195000, 238000, 290000], "bonus": [0.08, 0.35], "minYears": 3, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 73, "needs": { "hard": { "tech": 3 } } },
+        { "id": "principal", "title": "Principal engineer", "pay": [250000, 310000, 380000], "bonus": [0.1, 0.45], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": { "hard": { "tech": 6 } } },
+        { "id": "distinguished", "title": "Distinguished engineer", "pay": [340000, 430000, 560000], "bonus": [0.15, 0.6], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "tech": 9 } }, "seat": "A company names one or two of these a year.", "passed": "They named somebody else this year." }
+      ]
+    },
+    {
+      "id": "tech_management",
+      "group": "tech",
+      "name": "Tech management",
+      "effort": "tech",
+      "blurb": "You stop writing code and start being responsible for everybody else who does.",
+      "pools": [
+        { "pool": "big_tech", "weight": 2, "shift": 0.25, "stress": 4 },
+        { "pool": "mid_tech", "weight": 4, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 0.7,
+      "layoff": 0.04,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.5,
+      "joy": 0,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "exp": { "tech": 6 }, "perf": [62, null] } },
+        { "level": 1, "when": { "exp": { "tech": 10 }, "perf": [70, null], "hard": { "tech": 4 } } }
+      ],
+      "levels": [
+        { "id": "manager", "title": "Engineering manager", "pay": [165000, 200000, 240000], "bonus": [0.08, 0.3], "minYears": 3, "stress": 58, "source": "https://www.bls.gov/ooh/management/computer-and-information-systems-managers.htm", "check": "Built around the $175,140 median for computer and information systems managers.", "ready": 66 },
+        { "id": "director", "title": "Director of engineering", "pay": [225000, 275000, 335000], "bonus": [0.12, 0.4], "minYears": 3, "stress": 61, "source": "https://www.bls.gov/ooh/management/computer-and-information-systems-managers.htm", "check": "The top tenth of these managers earn more than $297,510.", "ready": 73, "needs": { "hard": { "tech": 4 } } },
+        { "id": "vp", "title": "Vice president of engineering", "pay": [300000, 370000, 470000], "bonus": [0.2, 0.55], "minYears": 4, "stress": 64, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": { "hard": { "tech": 6 } } },
+        { "id": "cto", "title": "Chief technology officer", "pay": [390000, 510000, 740000], "bonus": [0.25, 0.8], "minYears": 99, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "tech": 9 } }, "seat": "The CEO picks one person.", "passed": "The CEO brought in a chief technology officer from outside." }
+      ]
+    },
+    {
+      "id": "it_support",
+      "group": "tech",
+      "name": "IT and networks",
+      "effort": "general",
+      "blurb": "You keep the network up and the laptops working. No four-year degree needed to start.",
+      "pools": [
+        { "pool": "mid_corporate", "weight": 3, "shift": 0, "stress": 0 },
+        { "pool": "big_corporate", "weight": 2, "shift": 0.05, "stress": 0 },
+        { "pool": "hospital", "weight": 2, "shift": 0, "stress": 0 },
+        { "pool": "school_district", "weight": 1, "shift": -0.1, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.024,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.5,
+      "joy": 2,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "edu": ["associate", "bachelor", "master", "professional"] } },
+        { "level": 0, "when": { "edu": ["ged", "hs", "some", "associate", "bachelor", "master", "professional"], "stats": { "smarts": [50, null] } } },
+        { "level": 1, "when": { "edu": ["bachelor", "master", "professional"], "major": ["computer_science", "computer_engineering", "information_systems"] } },
+        { "level": 1, "when": { "exp": { "tech": 2 } } },
+        { "level": 2, "when": { "exp": { "tech": 5 } } }
+      ],
+      "levels": [
+        { "id": "help", "title": "Help desk technician", "pay": [41000, 49000, 60000], "minYears": 2, "stress": 43, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 45 },
+        { "id": "sysadmin", "title": "Systems administrator", "pay": [66000, 82000, 100000], "minYears": 3, "stress": 47, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 55 },
+        { "id": "network", "title": "Network engineer", "pay": [90000, 110000, 135000], "minYears": 3, "stress": 50, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 66 },
+        { "id": "manager", "title": "IT manager", "pay": [124000, 152000, 185000], "minYears": 4, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "tech": 3 } } },
+        { "id": "director", "title": "IT director", "pay": [160000, 195000, 245000], "minYears": 99, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "tech": 7 } }, "seat": "There is one of these at a company.", "passed": "The IT director job went to someone else." }
+      ]
+    },
+    {
+      "id": "nursing",
+      "group": "nursing",
+      "name": "Nursing",
+      "effort": "shifts",
+      "blurb": "Twelve-hour shifts, three or four a week, with people on the worst day of their year.",
+      "pools": [
+        { "pool": "hospital", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.004,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 2,
+      "joy": 6,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["nurse"] } },
+        { "level": 1, "when": { "license": ["nurse"], "exp": { "nursing": 4 } } },
+        { "level": 2, "when": { "license": ["nurse"], "edu": ["bachelor", "master", "professional"], "exp": { "nursing": 7 }, "hard": { "nursing": 2 } } }
+      ],
+      "levels": [
+        { "id": "nurse", "title": "Registered nurse", "pay": [72000, 88000, 108000], "minYears": 3, "stress": 59, "source": "https://www.bls.gov/ooh/healthcare/registered-nurses.htm", "check": "Built around the $93,600 median.", "ready": 50 },
+        { "id": "charge", "title": "Charge nurse", "pay": [90000, 103000, 122000], "minYears": 3, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64 },
+        { "id": "manager", "title": "Nurse manager", "pay": [108000, 125000, 148000], "minYears": 4, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 72, "needs": { "edu": ["bachelor", "master", "professional"], "hard": { "nursing": 2 } } },
+        { "id": "director", "title": "Director of nursing", "pay": [138000, 162000, 195000], "minYears": 4, "stress": 64, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "nursing": 5 } } },
+        { "id": "chief", "title": "Chief nursing officer", "pay": [190000, 235000, 300000], "minYears": 99, "stress": 65, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "nursing": 8 } }, "seat": "A hospital has one.", "passed": "The hospital picked another chief nursing officer." }
+      ]
+    },
+    {
+      "id": "nurse_practitioner",
+      "group": "nursing",
+      "name": "Nurse practitioner",
+      "effort": "shifts",
+      "blurb": "You see patients, diagnose and prescribe. Two more years of school after nursing.",
+      "pools": [
+        { "pool": "hospital", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.003,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 2.1,
+      "joy": 6,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["nurse_practitioner"] } },
+        { "level": 1, "when": { "license": ["nurse_practitioner"], "exp": { "nursing": 7 } } }
+      ],
+      "levels": [
+        { "id": "np", "title": "Nurse practitioner", "pay": [112000, 128000, 148000], "minYears": 4, "stress": 56, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 55 },
+        { "id": "senior", "title": "Senior nurse practitioner", "pay": [132000, 148000, 170000], "minYears": 4, "stress": 56, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 67 },
+        { "id": "lead", "title": "Lead nurse practitioner", "pay": [152000, 170000, 195000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 75, "needs": { "hard": { "nursing": 4 } } },
+        { "id": "director", "title": "Director of advanced practice", "pay": [175000, 198000, 235000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "nursing": 8 } }, "seat": "One person runs the whole group.", "passed": "Someone else was picked to run the group." }
+      ]
+    },
+    {
+      "id": "dentist",
+      "group": "dental",
+      "name": "Dentistry",
+      "effort": "clinic",
+      "blurb": "Good hours, steady hands and a room full of people who would rather be elsewhere.",
+      "pools": [
+        { "pool": "dental", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 0.4,
+      "layoff": 0.006,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 1.5,
+      "joy": 5,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["dentist"] } },
+        { "level": 1, "when": { "license": ["dentist"], "exp": { "dental": 4 } } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Associate dentist", "pay": [125000, 152000, 182000], "minYears": 3, "stress": 53, "source": "https://www.bls.gov/ooh/healthcare/dentists.htm", "check": "Built around the $170,950 median for general dentists.", "ready": 54 },
+        { "id": "senior", "title": "Senior associate dentist", "pay": [165000, 192000, 225000], "minYears": 4, "stress": 54, "source": "https://www.bls.gov/ooh/healthcare/dentists.htm", "check": "Built around the $170,950 median for general dentists.", "ready": 66 },
+        { "id": "lead", "title": "Lead dentist", "pay": [200000, 232000, 275000], "minYears": 4, "stress": 56, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "dental": 3 } } },
+        { "id": "director", "title": "Regional dental director", "pay": [245000, 290000, 360000], "minYears": 99, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "dental": 7 } }, "seat": "One dentist runs each region.", "passed": "The regional job went to another dentist." }
+      ]
+    },
+    {
+      "id": "pharmacist",
+      "group": "pharmacy",
+      "name": "Pharmacy",
+      "effort": "clinic",
+      "blurb": "You are the last check between a prescription and a patient.",
+      "pools": [
+        { "pool": "pharmacy", "weight": 3, "shift": 0, "stress": 0 },
+        { "pool": "hospital", "weight": 2, "shift": 0.05, "stress": 0 }
+      ],
+      "cityAdjust": 0.4,
+      "layoff": 0.012,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 1.3,
+      "joy": 2,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["pharmacist"] } },
+        { "level": 1, "when": { "license": ["pharmacist"], "exp": { "pharmacy": 4 } } }
+      ],
+      "levels": [
+        { "id": "staff", "title": "Staff pharmacist", "pay": [118000, 135000, 150000], "minYears": 3, "stress": 55, "source": "https://www.bls.gov/ooh/healthcare/", "check": "BLS lists $140,910 for pharmacists. We could not confirm which year that covers.", "ready": 54 },
+        { "id": "manager", "title": "Pharmacy manager", "pay": [142000, 155000, 172000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 66 },
+        { "id": "district", "title": "District pharmacy manager", "pay": [160000, 180000, 208000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "pharmacy": 3 } } },
+        { "id": "director", "title": "Director of pharmacy", "pay": [190000, 220000, 268000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "pharmacy": 7 } }, "seat": "One person runs the whole department.", "passed": "Another pharmacist got the director job." }
+      ]
+    },
+    {
+      "id": "veterinarian",
+      "group": "vet",
+      "name": "Veterinary medicine",
+      "effort": "clinic",
+      "blurb": "Your patients can't tell you where it hurts. Their owners will tell you everything else.",
+      "pools": [
+        { "pool": "vet_clinic", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 0.4,
+      "layoff": 0.005,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 1.6,
+      "joy": 7,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["veterinarian"] } },
+        { "level": 1, "when": { "license": ["veterinarian"], "exp": { "vet": 4 } } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Associate veterinarian", "pay": [102000, 120000, 142000], "minYears": 3, "stress": 57, "source": "https://www.bls.gov/ooh/healthcare/veterinarians.htm", "check": "Built around the $125,510 median.", "ready": 54 },
+        { "id": "senior", "title": "Senior veterinarian", "pay": [135000, 152000, 178000], "minYears": 4, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 66 },
+        { "id": "lead", "title": "Lead veterinarian", "pay": [160000, 182000, 212000], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "vet": 3 } } },
+        { "id": "director", "title": "Medical director", "pay": [190000, 222000, 268000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "vet": 7 } }, "seat": "Each hospital has one.", "passed": "The hospital picked another medical director." }
+      ]
+    },
+    {
+      "id": "pilot",
+      "group": "flying",
+      "name": "Airline pilot",
+      "effort": "flying",
+      "blurb": "You start by teaching other people to fly. It ends in the left seat of an airliner, if you stay with it.",
+      "pools": [
+        { "pool": "flight_school", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 0,
+      "layoff": 0.018,
+      "match": { "rate": 1, "upTo": 0.08 },
+      "impact": 0.8,
+      "joy": 7,
+      "maxAge": 65,
+      "out": "You turned 65, and federal rules say that is the last year an airline pilot can fly passengers. They met your last flight with a water salute.",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["commercial_pilot"], "stats": { "health": [50, null] } } },
+        { "level": 1, "when": { "license": ["commercial_pilot"], "exp": { "flying": 2 }, "stats": { "health": [50, null] } } },
+        { "level": 3, "when": { "license": ["commercial_pilot"], "exp": { "flying": 6 }, "stats": { "health": [50, null] } } }
+      ],
+      "levels": [
+        { "id": "instructor", "title": "Flight instructor", "pay": [38000, 48000, 62000], "minYears": 2, "stress": 46, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 45, "pool": "flight_school" },
+        { "id": "regional_fo", "title": "Regional first officer", "pay": [84000, 94000, 112000], "minYears": 2, "stress": 54, "source": "https://psaairlines.com/how-much-does-a-first-officer-pilot-make/", "check": "One regional airline pays $102 an hour with 75 hours guaranteed each month. That is the middle of this range.", "ready": 50, "pool": "regional_airline" },
+        { "id": "regional_captain", "title": "Regional captain", "pay": [130000, 152000, 180000], "minYears": 2, "stress": 56, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 55, "pool": "regional_airline" },
+        { "id": "major_fo", "title": "First officer at a major airline", "pay": [150000, 205000, 265000], "minYears": 5, "stress": 56, "source": "https://www.bls.gov/ooh/transportation-and-material-moving/airline-and-commercial-pilots.htm", "check": "Built around the BLS airline pilot figures of $198,100 and $226,600.", "ready": 64, "pool": "major_airline" },
+        { "id": "captain", "title": "Airline captain", "pay": [290000, 345000, 410000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 73, "pool": "major_airline", "needs": { "hard": { "flying": 4 } } },
+        { "id": "chief", "title": "Chief pilot", "pay": [370000, 430000, 510000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "pool": "major_airline", "needs": { "hard": { "flying": 8 } }, "seat": "One pilot runs each base.", "passed": "The base went with another chief pilot." }
+      ]
+    },
+    {
+      "id": "police",
+      "group": "police",
+      "name": "Police",
+      "effort": "safety",
+      "blurb": "Nights, weekends and calls nobody else wants. A pension at the end of it.",
+      "pools": [
+        { "pool": "police", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.003,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 1.6,
+      "joy": 1,
+      "pension": 0.025,
+      "pensionYears": 20,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [21, 37], "edu": ["ged", "hs", "some", "associate", "bachelor", "master", "professional"], "clean": true, "stats": { "health": [55, null] } } },
+        { "level": 1, "when": { "exp": { "police": 4 }, "clean": true } }
+      ],
+      "levels": [
+        { "id": "officer", "title": "Police officer", "pay": [56000, 67000, 82000], "minYears": 4, "stress": 60, "source": "https://www.bls.gov/ooh/protective-service/police-and-detectives.htm", "check": "Set a little under the $77,270 median for police and detectives.", "ready": 52 },
+        { "id": "detective", "title": "Detective", "pay": [76000, 91000, 112000], "minYears": 3, "stress": 61, "source": "https://www.bls.gov/ooh/protective-service/police-and-detectives.htm", "check": "Set above the $77,270 median for police and detectives.", "ready": 60 },
+        { "id": "sergeant", "title": "Police sergeant", "pay": [90000, 106000, 126000], "minYears": 3, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 66 },
+        { "id": "lieutenant", "title": "Police lieutenant", "pay": [110000, 127000, 148000], "minYears": 3, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 73, "needs": { "hard": { "police": 3 } } },
+        { "id": "captain", "title": "Police captain", "pay": [128000, 148000, 174000], "minYears": 4, "stress": 64, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "police": 5 } } },
+        { "id": "chief", "title": "Chief of police", "pay": [152000, 185000, 235000], "minYears": 99, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "police": 9 } }, "seat": "The mayor picks the chief.", "passed": "The mayor picked another chief." }
+      ]
+    },
+    {
+      "id": "firefighter",
+      "group": "fire",
+      "name": "Firefighting",
+      "effort": "safety",
+      "blurb": "A day on, two days off, and a second family at the station.",
+      "pools": [
+        { "pool": "fire", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.002,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 2,
+      "joy": 7,
+      "pension": 0.025,
+      "pensionYears": 20,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, 35], "edu": ["ged", "hs", "some", "associate", "bachelor", "master", "professional"], "clean": true, "stats": { "health": [65, null] } } },
+        { "level": 1, "when": { "exp": { "fire": 2 }, "clean": true } }
+      ],
+      "levels": [
+        { "id": "probationary", "title": "Probationary firefighter", "pay": [44000, 51000, 60000], "minYears": 1, "stress": 52, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 40 },
+        { "id": "firefighter", "title": "Firefighter", "pay": [52000, 61000, 76000], "minYears": 4, "stress": 54, "source": "https://www.bls.gov/ooh/protective-service/firefighters.htm", "check": "Built around the $59,530 median.", "ready": 54 },
+        { "id": "engineer", "title": "Fire engine driver", "pay": [70000, 81000, 96000], "minYears": 3, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64 },
+        { "id": "captain", "title": "Fire captain", "pay": [90000, 105000, 125000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 72, "needs": { "hard": { "fire": 2 } } },
+        { "id": "battalion", "title": "Battalion chief", "pay": [115000, 133000, 158000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "fire": 5 } } },
+        { "id": "chief", "title": "Fire chief", "pay": [142000, 172000, 220000], "minYears": 99, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "fire": 9 } }, "seat": "The city picks one chief.", "passed": "The city picked another fire chief." }
+      ]
+    },
+    {
+      "id": "sales",
+      "group": "sales",
+      "name": "Sales",
+      "effort": "sales",
+      "blurb": "A small salary, a big commission and a number to hit every quarter.",
+      "pools": [
+        { "pool": "sales", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "layoff": 0.04,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.3,
+      "joy": 0,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "edu": ["ged", "hs", "some", "associate", "bachelor", "master", "professional"] } },
+        { "level": 1, "when": { "edu": ["bachelor", "master", "professional"], "internship": ["field", "finance", "banking", "accounting"] } },
+        { "level": 1, "when": { "exp": { "sales": 1 } } },
+        { "level": 2, "when": { "exp": { "sales": 4 }, "perf": [62, null] } },
+        { "level": 3, "when": { "exp": { "sales": 6 }, "perf": [66, null], "hard": { "sales": 2 } } }
+      ],
+      "levels": [
+        { "id": "rep", "title": "Sales development representative", "pay": [46000, 54000, 64000], "bonus": [0.08, 0.4], "minYears": 1, "stress": 52, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 45 },
+        { "id": "account", "title": "Account executive", "pay": [66000, 80000, 98000], "bonus": [0.15, 0.9], "minYears": 3, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 54 },
+        { "id": "senior", "title": "Senior account executive", "pay": [95000, 112000, 135000], "bonus": [0.2, 1.05], "minYears": 3, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 66 },
+        { "id": "manager", "title": "Sales manager", "pay": [112000, 132000, 160000], "bonus": [0.1, 0.4], "minYears": 3, "stress": 59, "source": "https://www.bls.gov/ooh/management/sales-managers.htm", "check": "Pay plus a normal bonus lands near the $148,270 median.", "ready": 71, "needs": { "hard": { "sales": 2 } } },
+        { "id": "director", "title": "Regional sales director", "pay": [160000, 188000, 225000], "bonus": [0.15, 0.6], "minYears": 3, "stress": 62, "source": "https://www.bls.gov/ooh/management/sales-managers.htm", "check": "The top tenth of sales managers earn more than $290,540.", "ready": 76, "needs": { "hard": { "sales": 5 } } },
+        { "id": "vp", "title": "Vice president of sales", "pay": [225000, 280000, 360000], "bonus": [0.25, 0.9], "minYears": 99, "stress": 65, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "sales": 8 } }, "seat": "The CEO picks one person.", "passed": "The CEO hired a sales chief from another company." }
+      ],
+      "cityAdjust": 1
+    },
+    {
+      "id": "real_estate",
+      "group": "property",
+      "name": "Real estate agent",
+      "effort": "sales",
+      "blurb": "No salary. You get paid when a house closes, and nothing when it doesn't.",
+      "pools": [
+        { "pool": "brokerage", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.01,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.5,
+      "joy": 2,
+      "swing": 0.24,
+      "startCost": 1800,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "edu": ["ged", "hs", "some", "associate", "bachelor", "master", "professional"], "cash": [1800, null] } },
+        { "level": 1, "when": { "exp": { "property": 3 }, "cash": [1800, null] } }
+      ],
+      "levels": [
+        { "id": "agent", "title": "Real estate agent", "pay": [34000, 50000, 74000], "minYears": 2, "stress": 52, "source": "https://www.bls.gov/ooh/sales/real-estate-brokers-and-sales-agents.htm", "check": "Built around the $52,830 median.", "ready": 48 },
+        { "id": "top", "title": "Senior real estate agent", "pay": [70000, 94000, 130000], "minYears": 3, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64 },
+        { "id": "team", "title": "Real estate team leader", "pay": [115000, 150000, 205000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 72, "needs": { "hard": { "property": 3 } } },
+        { "id": "broker", "title": "Managing broker", "pay": [150000, 198000, 280000], "minYears": 99, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "property": 7 } }, "seat": "Every office has one managing broker.", "passed": "The office picked another managing broker." }
+      ]
+    },
+    {
+      "id": "chef",
+      "group": "food",
+      "name": "Chef",
+      "effort": "kitchen",
+      "blurb": "Hot, loud and on your feet. Some people never want to do anything else.",
+      "pools": [
+        { "pool": "restaurant", "weight": 3, "shift": 0, "stress": 0 },
+        { "pool": "hotel", "weight": 2, "shift": 0.1, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.04,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.6,
+      "joy": 3,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [16, null] } },
+        { "level": 1, "when": { "degree": ["culinary"] } },
+        { "level": 1, "when": { "exp": { "food": 1 } } },
+        { "level": 2, "when": { "exp": { "food": 4 } } }
+      ],
+      "levels": [
+        { "id": "prep", "title": "Prep cook", "pay": [29000, 33000, 38000], "minYears": 1, "stress": 50, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 42 },
+        { "id": "line", "title": "Line cook", "pay": [35000, 41000, 49000], "minYears": 2, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 52 },
+        { "id": "sous", "title": "Sous chef", "pay": [47000, 56000, 67000], "minYears": 3, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 65 },
+        { "id": "head", "title": "Head chef", "pay": [60000, 73000, 90000], "minYears": 4, "stress": 62, "source": "https://www.bls.gov/ooh/food-preparation-and-serving/chefs-and-head-cooks.htm", "check": "Built around the $60,990 median for chefs and head cooks.", "ready": 73, "needs": { "hard": { "food": 2 } } },
+        { "id": "executive", "title": "Executive chef", "pay": [88000, 110000, 150000], "minYears": 99, "stress": 64, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "food": 7 } }, "seat": "One person runs all the kitchens.", "passed": "They hired an executive chef from another kitchen." }
+      ]
+    },
+    {
+      "id": "engineering",
+      "group": "engineering",
+      "name": "Engineering",
+      "effort": "general",
+      "blurb": "Bridges, engines, water, power. If it has to hold, an engineer signed for it.",
+      "pools": [
+        { "pool": "engineering", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.022,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 1.2,
+      "joy": 3,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "computer_engineering"] } },
+        { "level": 1, "when": { "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "computer_engineering"], "exp": { "engineering": 2 } } },
+        { "level": 2, "when": { "license": ["pe"], "exp": { "engineering": 5 } } },
+        { "level": 3, "when": { "license": ["pe"], "exp": { "engineering": 9 }, "perf": [70, null], "hard": { "engineering": 4 } } }
+      ],
+      "levels": [
+        { "id": "junior", "title": "Junior engineer", "pay": [70000, 80000, 94000], "minYears": 2, "stress": 46, "source": "tuning", "check": "Entry pay is set near the New York Fed figures for new engineering graduates.", "ready": 46 },
+        { "id": "project", "title": "Project engineer", "pay": [86000, 99000, 118000], "minYears": 3, "stress": 48, "source": "https://www.bls.gov/ooh/architecture-and-engineering/", "check": "Built around the $97,310 median for the whole field.", "ready": 55 },
+        { "id": "senior", "title": "Senior engineer", "pay": [112000, 130000, 152000], "minYears": 4, "stress": 51, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 67, "needs": { "license": ["pe"] } },
+        { "id": "manager", "title": "Principal engineer", "pay": [145000, 166000, 192000], "minYears": 4, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "engineering": 4 } } },
+        { "id": "director", "title": "Director of engineering", "pay": [180000, 212000, 255000], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": { "hard": { "engineering": 6 } } },
+        { "id": "chief", "title": "Chief engineer", "pay": [225000, 275000, 350000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "engineering": 9 } }, "seat": "One person signs for everything.", "passed": "Another engineer was named chief." }
+      ]
+    },
+    {
+      "id": "consulting",
+      "group": "consulting",
+      "name": "Management consulting",
+      "effort": "banking",
+      "blurb": "You fly in on Monday, tell a company what it already suspects, and fly home on Thursday.",
+      "pools": [
+        { "pool": "consulting", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 0,
+      "layoff": 0.03,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.3,
+      "joy": -1,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "edu": ["bachelor", "master", "professional"], "gpa": [3.6, null], "network": [25, null] } },
+        { "level": 1, "when": { "degree": ["mba"], "gpa": [3.3, null] } },
+        { "level": 1, "when": { "exp": { "consulting": 2 } } },
+        { "level": 2, "when": { "exp": { "consulting": 5 }, "perf": [70, null], "hard": { "consulting": 2 } } }
+      ],
+      "levels": [
+        { "id": "analyst", "title": "Business analyst", "pay": [86000, 102000, 116000], "bonus": [0.04, 0.18], "minYears": 2, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 58 },
+        { "id": "consultant", "title": "Consultant", "pay": [135000, 165000, 192000], "bonus": [0.08, 0.28], "minYears": 2, "stress": 65, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 66 },
+        { "id": "manager", "title": "Engagement manager", "pay": [190000, 222000, 258000], "bonus": [0.12, 0.4], "minYears": 3, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 73, "needs": { "hard": { "consulting": 2 } } },
+        { "id": "associate_partner", "title": "Associate partner", "pay": [270000, 320000, 390000], "bonus": [0.2, 0.6], "minYears": 3, "stress": 68, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": { "hard": { "consulting": 4 } } },
+        { "id": "partner", "title": "Senior partner", "pay": [480000, 650000, 980000], "bonus": [0.2, 1], "minYears": 99, "stress": 68, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "consulting": 7 } }, "seat": "The partners vote.", "passed": "The partners voted, and it was not your year." }
+      ]
+    },
+    {
+      "id": "cleaning",
+      "group": "business",
+      "name": "Cleaning company",
+      "effort": "owner",
+      "blurb": "A van, supplies and a phone that has to keep ringing.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.03,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.24,
+      "startCost": 4000,
+      "sale": 0.9,
+      "brand": "{last} Cleaning Co.",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "cash": [4000, null] } }
+      ],
+      "levels": [
+        { "id": "solo", "title": "Cleaning business owner", "pay": [30000, 42000, 58000], "minYears": 3, "stress": 50, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 55 },
+        { "id": "crew", "title": "Cleaning company owner", "pay": [58000, 78000, 108000], "minYears": 4, "stress": 54, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 72, "needs": { "hard": { "business": 2 } } },
+        { "id": "regional", "title": "Regional cleaning company owner", "pay": [110000, 155000, 225000], "minYears": 99, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "business": 6 } } }
+      ],
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "landscaping",
+      "group": "business",
+      "name": "Landscaping company",
+      "effort": "owner",
+      "blurb": "Mowers in the summer, plows in the winter and a truck that never cools down.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.03,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.24,
+      "startCost": 14000,
+      "sale": 1,
+      "brand": "{last} Landscaping",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "cash": [14000, null] } }
+      ],
+      "levels": [
+        { "id": "solo", "title": "Landscaping business owner", "pay": [36000, 50000, 70000], "minYears": 3, "stress": 50, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 55 },
+        { "id": "crew", "title": "Landscaping company owner", "pay": [66000, 92000, 130000], "minYears": 4, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 72, "needs": { "hard": { "business": 2 } } },
+        { "id": "regional", "title": "Regional landscaping company owner", "pay": [120000, 172000, 255000], "minYears": 99, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "business": 6 } } }
+      ],
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "online_store",
+      "group": "business",
+      "name": "Online store",
+      "effort": "owner",
+      "blurb": "You find a product, take the photos and pack the boxes on your kitchen table.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.08,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.4,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.34,
+      "startCost": 6000,
+      "sale": 1.8,
+      "brand": "{last} Goods",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "cash": [6000, null] } }
+      ],
+      "levels": [
+        { "id": "solo", "title": "Online store owner", "pay": [18000, 38000, 68000], "minYears": 2, "stress": 48, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 58 },
+        { "id": "brand", "title": "Online brand owner", "pay": [62000, 100000, 165000], "minYears": 4, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "business": 2 } } },
+        { "id": "national", "title": "National brand owner", "pay": [140000, 235000, 460000], "minYears": 99, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.6, "needs": { "hard": { "business": 6 } } }
+      ],
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "coffee_shop",
+      "group": "business",
+      "name": "Coffee shop",
+      "effort": "owner",
+      "blurb": "Up at 4:30 so everybody else can wake up at 7.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.06,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.24,
+      "startCost": 40000,
+      "sale": 1.6,
+      "brand": "{last} Coffee",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "expYears": 2, "cash": [40000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Coffee shop owner", "pay": [34000, 54000, 82000], "minYears": 4, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 62 },
+        { "id": "three", "title": "Owner of three coffee shops", "pay": [78000, 118000, 180000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "business": 3 } } },
+        { "id": "chain", "title": "Regional coffee chain owner", "pay": [150000, 230000, 390000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.4, "needs": { "hard": { "business": 7 } } }
+      ],
+      "startLoan": 110000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "gym",
+      "group": "business",
+      "name": "Gym",
+      "effort": "owner",
+      "blurb": "Everybody joins in January. The trick is February.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.055,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.24,
+      "startCost": 50000,
+      "sale": 1.6,
+      "brand": "{last} Fitness",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "expYears": 2, "stats": { "health": [65, null] }, "cash": [50000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Gym owner", "pay": [38000, 62000, 98000], "minYears": 4, "stress": 54, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 62 },
+        { "id": "two", "title": "Owner of two gyms", "pay": [86000, 132000, 200000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "business": 3 } } },
+        { "id": "chain", "title": "Regional gym chain owner", "pay": [160000, 240000, 400000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.4, "needs": { "hard": { "business": 7 } } }
+      ],
+      "startLoan": 150000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "auto_shop",
+      "group": "business",
+      "name": "Auto detailing and repair shop",
+      "effort": "owner",
+      "blurb": "Paint correction up front, brakes and oil in the back.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.04,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.24,
+      "startCost": 35000,
+      "sale": 1.4,
+      "brand": "{last} Auto",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "expYears": 2, "cash": [35000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Auto shop owner", "pay": [46000, 70000, 104000], "minYears": 4, "stress": 54, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 60 },
+        { "id": "two", "title": "Owner of two auto shops", "pay": [92000, 134000, 196000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 73, "needs": { "hard": { "business": 3 } } },
+        { "id": "chain", "title": "Regional auto shop owner", "pay": [155000, 230000, 350000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "business": 7 } } }
+      ],
+      "startLoan": 75000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "car_dealership",
+      "group": "sales",
+      "name": "Car dealership",
+      "effort": "owner",
+      "blurb": "The lot, the floor plan loan and a sales team that wants better coffee.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.03,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.28,
+      "startCost": 350000,
+      "sale": 2.2,
+      "brand": "{last} Motors",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [25, null], "exp": { "sales": 6 }, "perf": [60, null], "cash": [350000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Car dealership owner", "pay": [150000, 240000, 390000], "minYears": 4, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 70 },
+        { "id": "group", "title": "Owner of three dealerships", "pay": [320000, 500000, 800000], "minYears": 5, "stress": 64, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "sales": 5 } } },
+        { "id": "empire", "title": "Dealer group owner", "pay": [700000, 1150000, 2200000], "minYears": 99, "stress": 66, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 3, "needs": { "hard": { "sales": 9 } } }
+      ],
+      "startLoan": 1100000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "food_truck",
+      "group": "food",
+      "name": "Food truck",
+      "effort": "owner",
+      "blurb": "One menu, one grill and whatever corner has a line.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.06,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.24,
+      "startCost": 22000,
+      "sale": 0.8,
+      "brand": "{last} Street Food",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "exp": { "food": 1 }, "cash": [22000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Food truck owner", "pay": [34000, 49000, 70000], "minYears": 3, "stress": 56, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 60 },
+        { "id": "two", "title": "Owner of two food trucks", "pay": [58000, 80000, 114000], "minYears": 99, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "food": 2 } } }
+      ],
+      "startLoan": 48000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "restaurant",
+      "group": "food",
+      "name": "Restaurant",
+      "effort": "owner",
+      "blurb": "Your name on the door and your phone number on every problem.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.075,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.32,
+      "startCost": 75000,
+      "sale": 1.5,
+      "brand": "{last}'s",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "exp": { "food": 4 }, "cash": [75000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Restaurant owner", "pay": [42000, 74000, 120000], "minYears": 4, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64 },
+        { "id": "two", "title": "Owner of two restaurants", "pay": [92000, 144000, 225000], "minYears": 4, "stress": 65, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 75, "needs": { "hard": { "food": 4 } } },
+        { "id": "group", "title": "Restaurant group owner", "pay": [180000, 290000, 500000], "minYears": 99, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.4, "needs": { "hard": { "food": 8 } } }
+      ],
+      "startLoan": 225000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "startup",
+      "group": "tech",
+      "name": "Tech startup",
+      "effort": "owner",
+      "blurb": "Almost no salary, a small team and a very small chance of something very big.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.2,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 1,
+      "joy": 5,
+      "selfEmployed": true,
+      "swing": 0.12,
+      "startCost": 20000,
+      "sale": 2,
+      "brand": "{last} Labs",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [18, null], "exp": { "tech": 3 }, "cash": [20000, null] } }
+      ],
+      "levels": [
+        { "id": "founder", "title": "Startup founder", "pay": [16000, 28000, 44000], "minYears": 2, "stress": 66, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 70 },
+        { "id": "funded", "title": "Funded startup founder", "pay": [105000, 135000, 165000], "minYears": 3, "stress": 68, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "sale": 9, "needs": { "hard": { "tech": 4 } } },
+        { "id": "growth", "title": "Chief executive of a growing startup", "pay": [185000, 235000, 300000], "minYears": 3, "stress": 69, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 78, "sale": 30, "needs": { "hard": { "tech": 7 } } },
+        { "id": "public", "title": "Chief executive of a public company", "pay": [420000, 640000, 1300000], "minYears": 99, "stress": 70, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 28, "needs": { "hard": { "tech": 9 } }, "seat": "The market has to want it. Most companies get a year or two when it does.", "passed": "You were ready to go public, and the market was not. The filing went back in the drawer." }
+      ],
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "cpa_firm",
+      "group": "accounting",
+      "name": "Your own CPA firm",
+      "effort": "owner",
+      "blurb": "Your own clients, your own letterhead and your own busy season.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.012,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.14,
+      "startCost": 25000,
+      "sale": 1.1,
+      "brand": "{last} CPA",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["cpa"], "exp": { "accounting": 5 }, "cash": [25000, null] } }
+      ],
+      "levels": [
+        { "id": "solo", "title": "Solo CPA", "pay": [68000, 98000, 140000], "minYears": 3, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64 },
+        { "id": "firm", "title": "CPA firm owner", "pay": [125000, 180000, 262000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "accounting": 4 } } },
+        { "id": "partners", "title": "Founding partner of a CPA firm", "pay": [220000, 315000, 480000], "minYears": 99, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "accounting": 8 } } }
+      ],
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "law_practice",
+      "group": "law",
+      "name": "Your own law practice",
+      "effort": "owner",
+      "blurb": "Your name on the door, and you sweep the floor behind it.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.018,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.24,
+      "startCost": 30000,
+      "sale": 0.8,
+      "brand": "The Law Office of {first} {last}",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["attorney"], "exp": { "law": 4 }, "cash": [30000, null] } }
+      ],
+      "levels": [
+        { "id": "solo", "title": "Solo lawyer", "pay": [66000, 104000, 160000], "minYears": 3, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64 },
+        { "id": "firm", "title": "Law practice owner", "pay": [135000, 200000, 310000], "minYears": 4, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "law": 4 } } },
+        { "id": "partners", "title": "Founding partner of a law firm", "pay": [250000, 370000, 600000], "minYears": 99, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "law": 8 } } }
+      ],
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "dental_practice",
+      "group": "dental",
+      "name": "Your own dental practice",
+      "effort": "owner",
+      "blurb": "The chair is yours. So is the loan.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.008,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.12,
+      "startCost": 80000,
+      "sale": 1.9,
+      "brand": "{last} Family Dental",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["dentist"], "exp": { "dental": 3 }, "cash": [80000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Dental practice owner", "pay": [185000, 245000, 325000], "minYears": 4, "stress": 57, "source": "https://www.bls.gov/ooh/healthcare/dentists.htm", "check": "Set above the $170,950 median for general dentists.", "ready": 68 },
+        { "id": "two", "title": "Owner of two dental practices", "pay": [280000, 370000, 500000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "dental": 3 } } },
+        { "id": "group", "title": "Dental group owner", "pay": [420000, 580000, 880000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.6, "needs": { "hard": { "dental": 7 } } }
+      ],
+      "startLoan": 600000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "vet_practice",
+      "group": "vet",
+      "name": "Your own veterinary practice",
+      "effort": "owner",
+      "blurb": "Half medicine, half small business, all day on your feet.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.008,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.13,
+      "startCost": 60000,
+      "sale": 2,
+      "brand": "{last} Animal Hospital",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "license": ["veterinarian"], "exp": { "vet": 3 }, "cash": [60000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Veterinary practice owner", "pay": [145000, 190000, 255000], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 68 },
+        { "id": "two", "title": "Owner of two veterinary practices", "pay": [225000, 300000, 410000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.6, "needs": { "hard": { "vet": 4 } } }
+      ],
+      "startLoan": 500000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "brokerage",
+      "group": "property",
+      "name": "Your own real estate brokerage",
+      "effort": "owner",
+      "blurb": "The agents work for themselves. You get a piece of every closing.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.03,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.8,
+      "joy": 6,
+      "selfEmployed": true,
+      "swing": 0.28,
+      "startCost": 45000,
+      "sale": 1.4,
+      "brand": "{last} Realty",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "exp": { "property": 5 }, "perf": [60, null], "cash": [45000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Real estate broker and owner", "pay": [95000, 145000, 220000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 70 },
+        { "id": "regional", "title": "Regional brokerage owner", "pay": [190000, 290000, 460000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2, "needs": { "hard": { "property": 7 } } }
+      ],
+      "startLoan": 60000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
     }
   ],
   "specialties": [
@@ -583,5 +1710,23 @@
   "partnership": { "source": "tuning", "check": "Buy-in amounts are estimates.", "buyIn": [180000, 380000] },
   "malpractice": { "source": "tuning", "check": "Extra cover cost is an estimate.", "extraCover": 6500 },
   "boards": { "source": "tuning", "note": "Board score = base + smarts + med school GPA above 3 + tutor + research. close is how far under a bar still counts as a close call.", "base": 227, "smarts": 0.13, "gpa": 22, "tutor": 3, "research": 1.5, "noise": 2, "close": 6, "researchYear": 4, "researchPay": 38000 },
-  "promotion": { "source": "tuning", "note": "close is how far under the performance bar still counts as a close call. seat is the yearly chance at a top job once everything is met: odds, plus perPoint for each point of performance over the bar, up to best. After tries losses that employer is done with you, and a new one starts you over.", "close": 7, "raiseNeed": 55, "raiseClose": 8, "raise": [0.03, 0.08], "seat": { "odds": 0.4, "perPoint": 0.012, "best": 0.5, "tries": 3 } }
+  "promotion": { "source": "tuning", "note": "close is how far under the performance bar still counts as a close call. seat is the yearly chance at a top job once everything is met: odds, plus perPoint for each point of performance over the bar, up to best. After tries losses that employer is done with you, and a new one starts you over.", "close": 7, "raiseNeed": 55, "raiseClose": 8, "raise": [0.03, 0.08], "seat": { "odds": 0.4, "perPoint": 0.012, "best": 0.5, "tries": 3 } },
+  "groups": { "accounting": "accounting", "banking": "banking or deals", "finance": "corporate finance", "medicine": "medicine", "trade": "electrical work", "retail": "retail", "office": "office work", "teaching": "teaching", "field": "your field", "military": "the military", "law": "law", "tech": "tech", "nursing": "nursing", "dental": "dentistry", "pharmacy": "pharmacy", "vet": "veterinary medicine", "flying": "flying", "police": "police work", "fire": "the fire service", "sales": "sales", "property": "real estate", "food": "kitchens", "engineering": "engineering", "consulting": "consulting", "business": "running a business" },
+  "licenses": { "cpa": "CPA license", "physician": "Medical license", "journeyman": "Journeyman license", "master_electrician": "Master electrician license", "attorney": "Law license", "nurse": "Nursing license", "nurse_practitioner": "Nurse practitioner license", "dentist": "Dental license", "pharmacist": "Pharmacist license", "veterinarian": "Veterinary license", "commercial_pilot": "Commercial pilot license", "pe": "Professional Engineer license" },
+  "exams": {
+    "source": "tuning",
+    "note": "License exams. Score = base + smarts + school GPA above 3 + job performance + a bonus for every earlier try. after lists the school programs that lead to it, major a college major that does, and when any other way in. You sit for it as soon as you can, then once a year until you pass.",
+    "check": "The bar passing score of 266 is what many states use. The other exams report pass or fail, so 70 is our own practice score. Fees are estimates.",
+    "list": [
+      { "id": "bar", "license": "attorney", "name": "the bar exam", "word": "Lawyer", "after": ["law"], "need": 266, "close": 8, "base": 240, "smarts": 0.25, "gpa": 22, "perf": 0, "retake": 9, "fee": 1300, "tip": "Law school grades count most. Every try teaches you the test." },
+      { "id": "nclex", "license": "nurse", "name": "the nursing exam", "word": "Registered nurse", "after": ["nursing"], "need": 70, "close": 6, "base": 54, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 350, "majors": ["nursing"], "tip": "Study Harder in nursing school raises it." },
+      { "id": "np", "license": "nurse_practitioner", "name": "the nurse practitioner boards", "word": "Nurse practitioner", "after": ["msn"], "need": 70, "close": 6, "base": 56, "smarts": 0.2, "gpa": 12, "perf": 0, "retake": 8, "fee": 400, "tip": "Study Harder in school raises it." },
+      { "id": "dental_boards", "license": "dentist", "name": "the dental boards", "word": "Dentist", "after": ["dental"], "need": 70, "close": 6, "base": 55, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 900, "tip": "Study Harder in dental school raises it." },
+      { "id": "naplex", "license": "pharmacist", "name": "the pharmacist exam", "word": "Pharmacist", "after": ["pharmacy"], "need": 70, "close": 6, "base": 53, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 620, "tip": "Study Harder in pharmacy school raises it." },
+      { "id": "navle", "license": "veterinarian", "name": "the veterinary boards", "word": "Veterinarian", "after": ["vet"], "need": 70, "close": 6, "base": 54, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 800, "tip": "Study Harder in vet school raises it." },
+      { "id": "checkride", "license": "commercial_pilot", "name": "your commercial checkride", "word": "Commercial pilot", "after": ["flight"], "need": 70, "close": 6, "base": 57, "smarts": 0.2, "gpa": 8, "perf": 0, "retake": 9, "fee": 900, "tip": "More hours in the air make it easier." },
+      { "id": "pe", "license": "pe", "name": "the Professional Engineer exam", "word": "Professional Engineer", "need": 70, "close": 6, "base": 46, "smarts": 0.2, "gpa": 0, "perf": 0.17, "retake": 8, "fee": 400, "when": { "exp": { "engineering": 3 }, "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "computer_engineering"] }, "tip": "Work Harder and every earlier try raise it." }
+    ]
+  },
+  "business": { "source": "tuning", "check": "Taxes and fees on a sale are our estimate.", "note": "saleCost is the share of a sale that goes to taxes and the broker. loanYears is how long a business loan runs.", "saleCost": 0.2, "loanYears": 10 }
 }

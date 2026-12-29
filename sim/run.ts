@@ -1,16 +1,19 @@
-// Plays 400 lives per plan and writes sim/REPORT.md. Run: npm run sim, or npm run sim -- 60 for a quick look.
+// Plays up to 150 lives per plan and writes sim/REPORT.md. Run: npm run sim, or npm run sim -- 40 for a quick look.
 import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { cpus, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { PATHS, median, playLife, quantile, type Drive, type PathId, type Style } from './bots'
+import { MORE, PATHS, median, playLife, quantile, type Drive, type PathId, type Style } from './bots'
 import type { Life } from '../src/engine'
 import { careerById } from '../src/engine/data'
 
 const started = Date.now()
-const N = Number(process.argv[2] ?? 400)
+const N = Number(process.argv[2] ?? 150)
 type Group = { path: PathId; style: Style; drive: Drive }
-const GROUPS: Group[] = PATHS.flatMap(path => [...(['saver', 'spender'] as Style[]).map(style => ({ path, style, drive: 'hard' as Drive })), ...(['steady', 'coast'] as Drive[]).map(drive => ({ path, style: 'saver' as Style, drive }))])
+/** The newer careers get savers only and fewer lives, and so do people who take it easy, so the whole report stays quick. */
+const FEW = Math.ceil(N * 0.4)
+const size = (g: Group) => Math.ceil((MORE.includes(g.path) ? FEW : N) * (g.drive === 'hard' ? 1 : 0.5))
+const GROUPS: Group[] = [...PATHS.flatMap(path => [...(['saver', 'spender'] as Style[]).map(style => ({ path, style, drive: 'hard' as Drive })), ...(['steady', 'coast'] as Drive[]).map(drive => ({ path, style: 'saver' as Style, drive }))]), ...MORE.flatMap(path => (['hard', 'steady', 'coast'] as Drive[]).map(drive => ({ path, style: 'saver' as Style, drive })))]
 const groupOf = (path: PathId, style: Style, drive: Drive = 'hard') => GROUPS.findIndex(g => g.path === path && g.style === style && g.drive === drive)
 
 /** Only what the report needs, so workers can hand it back as JSON. */
@@ -27,7 +30,7 @@ const watch = (l: Life) => {
 }
 const slim = (l: Life) => ({ age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, hard: l.career.hard, peakPay: l.career.peakPay }, top: false, step: 0, ...best.get(l), rel: relOf.get(l) ?? 50, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), dead: l.dead! })
 type Slim = ReturnType<typeof slim>
-const play = (g: Group) => Array.from({ length: N }, (_, i) => slim(playLife(g.path, g.style, i * 7919 + PATHS.indexOf(g.path) * 13 + 1, { drive: g.drive, onYear: watch })))
+const play = (g: Group) => Array.from({ length: size(g) }, (_, i) => slim(playLife(g.path, g.style, i * 7919 + [...PATHS, ...MORE].indexOf(g.path) * 13 + 1, { drive: g.drive, onYear: watch })))
 
 if (process.argv[3]) {
   // A worker: play one group and write it down
@@ -49,7 +52,7 @@ rmSync(dir, { recursive: true })
 const short = (n: number) => (Math.abs(n) >= 1e6 ? `${n < 0 ? '-' : ''}$${(Math.abs(n) / 1e6).toFixed(2)}M` : `${n < 0 ? '-' : ''}$${Math.round(Math.abs(n) / 1000)}k`)
 const pct = (n: number, of: number) => `${of ? Math.round((n / of) * 1000) / 10 : 0}%`
 const avg = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length)
-const reached: Record<PathId, [string, (l: Slim) => boolean]> = {
+const reached: Partial<Record<PathId, [string, (l: Slim) => boolean]>> = {
   accounting: ['earned the CPA', l => l.career.licenses.includes('cpa')], banking: ['worked in investment banking', l => l.career.history.some(h => h.careerId === 'investment_banking') || l.career.job?.careerId === 'investment_banking'],
   medicine: ['finished residency', l => l.career.licenses.includes('physician')], trade: ['became a journeyman', l => l.career.licenses.includes('journeyman')],
   teaching: ['taught 20 or more years', l => (l.career.exp.teaching ?? 0) >= 20], military: ['served 20 or more years', l => (l.career.exp.military ?? 0) >= 20], retail: ['made store manager', l => l.career.history.some(h => h.careerId === 'retail' && /Store manager|District/.test(h.title))],
@@ -64,30 +67,37 @@ for (const path of PATHS) for (const style of ['saver', 'spender'] as Style[]) {
   const top = lives.map(l => l.career.peakPay)
   rows.push(`| ${path}, ${style} | ${short(nw(30))} | ${short(nw(45))} | ${short(nw(65))} | ${short(median(top))} | ${Math.round(avg(lives.map(l => avg(l.snapshots.map(s => s.happiness)))))} | ${Math.round(avg(lives.map(l => avg(l.snapshots.filter(s => s.age < 60).map(s => s.stress)))))} | ${median(lives.map(l => l.age))} | ${quantile(lives.map(l => l.dead.score), 0.1)} / ${median(lives.map(l => l.dead.score))} / ${quantile(lives.map(l => l.dead.score), 0.9)} |`)
   if (style === 'saver') {
-    const [label, test] = reached[path]
+    const [label, test] = reached[path]!
     extra.push(`- ${path}: ${pct(lives.filter(test).length, N)} ${label}`)
     if (path === 'accounting') {
       const pub = lives.filter(l => (l.career.history[0] ?? l.career.job)?.careerId.startsWith('public'))
       extra.push(`- public accounting starters who made partner: ${pct(pub.filter(l => titles(l).some(t => /partner/i.test(t))).length, pub.length)}`)
     }
     if (path === 'banking') {
-      const ib = lives.filter(reached.banking[1])
+      const ib = lives.filter(reached.banking![1])
       extra.push(`- bankers who made managing director: ${pct(ib.filter(l => titles(l).includes('Managing director')).length, ib.length)}. Private equity: ${pct(ib.filter(l => titles(l).some(t => /private equity/i.test(t))).length, ib.length)}`)
       const best = ib.flatMap(l => l.snapshots.map(s => s.income))
       extra.push(`- best single year of pay in banking: ${short(Math.max(...best))}`)
     }
-    if (path === 'medicine') for (const s of ['pediatrics', 'family', 'obgyn', 'anesthesiology', 'plastic']) extra.push(`  - ${s}: ${pct(lives.filter(l => l.edu.specialty === s && l.career.licenses.includes('physician')).length, lives.filter(reached.medicine[1]).length)} of doctors`)
+    if (path === 'medicine') for (const s of ['pediatrics', 'family', 'obgyn', 'anesthesiology', 'plastic']) extra.push(`  - ${s}: ${pct(lives.filter(l => l.edu.specialty === s && l.career.licenses.includes('physician')).length, lives.filter(reached.medicine![1]).length)} of doctors`)
     if (path === 'trade') extra.push(`- trade lives that earned the master license: ${pct(lives.filter(l => l.career.licenses.includes('master_electrician')).length, N)}. Ran their own shop: ${pct(lives.filter(l => titles(l).some(t => /contractor/.test(t))).length, N)}`)
   }
 }
-const TOP: Record<PathId, string> = { accounting: 'partner or CFO', banking: 'managing director or PE partner', medicine: 'department chief', trade: 'superintendent', teaching: 'principal', retail: 'district manager', military: 'master sergeant or colonel' }
+const TOP: Partial<Record<PathId, string>> = { law: 'partner, general counsel or district attorney', tech: 'CTO or distinguished engineer', nursing: 'chief nursing officer', dental: 'regional dental director', pharmacy: 'director of pharmacy', vet: 'medical director', pilot: 'chief pilot', police: 'chief of police', fire: 'fire chief', sales: 'vice president of sales', property: 'managing broker', chef: 'executive chef', engineer: 'chief engineer', mba: 'senior partner or MD', startup: 'public company', restaurant: 'no top seat', cleaning: 'no top seat', accounting: 'partner or CFO', banking: 'managing director or PE partner', medicine: 'department chief', trade: 'superintendent', teaching: 'principal', retail: 'district manager', military: 'master sergeant or colonel' }
 const drives: string[] = []
-for (const path of PATHS) for (const drive of ['hard', 'steady', 'coast'] as Drive[]) {
+const licensed = (l: string) => (x: Slim) => x.career.licenses.includes(l)
+const ran = (id: string) => (x: Slim) => x.career.history.some(h => h.careerId === id) || x.career.job?.careerId === id
+const schools: Partial<Record<PathId, [string, (l: Slim) => boolean]>> = {
+  law: ['passed the bar', licensed('attorney')], nursing: ['became a nurse', licensed('nurse')], dental: ['became a dentist', licensed('dentist')], pharmacy: ['became a pharmacist', licensed('pharmacist')], vet: ['became a vet', licensed('veterinarian')], pilot: ['got the commercial license', licensed('commercial_pilot')], engineer: ['became a professional engineer', licensed('pe')],
+  mba: ['worked in consulting', ran('consulting')], police: ['joined the police', ran('police')], fire: ['joined the fire department', ran('firefighter')], restaurant: ['opened a restaurant', ran('restaurant')], cleaning: ['opened a cleaning business', ran('cleaning')], startup: ['started a company', ran('startup')], chef: ['worked in a kitchen', ran('chef')], tech: ['worked in software', ran('software')], sales: ['worked in sales', ran('sales')], property: ['sold real estate', ran('real_estate')],
+}
+for (const path of [...PATHS, ...MORE]) for (const drive of ['hard', 'steady', 'coast'] as Drive[]) {
   const lives = results[groupOf(path, 'saver', drive)]
   // Only people who actually worked in the field and lived to 50. The rest say nothing about the job.
-  const fields: Record<PathId, string[]> = { accounting: ['accounting'], banking: ['banking'], medicine: ['medicine'], trade: ['trade'], teaching: ['teaching'], retail: ['retail'], military: ['military'] }
+  const fields: Record<PathId, string[]> = { accounting: ['accounting'], banking: ['banking'], medicine: ['medicine'], trade: ['trade'], teaching: ['teaching'], retail: ['retail'], military: ['military'], law: ['law'], tech: ['tech'], nursing: ['nursing'], dental: ['dental'], pharmacy: ['pharmacy'], vet: ['vet'], pilot: ['flying'], police: ['police'], fire: ['fire'], sales: ['sales'], property: ['property'], chef: ['food'], engineer: ['engineering'], mba: ['consulting', 'finance', 'banking'], restaurant: ['food'], cleaning: ['business'], startup: ['tech'] }
   const in_ = lives.filter(l => fields[path].some(f => (l.career.exp[f] ?? 0) >= 3) && l.age >= 50)
   const mid = (f: (s: Life['snapshots'][number]) => number) => Math.round(avg(in_.map(l => avg(l.snapshots.filter(s => s.age >= 25 && s.age < 55).map(f)))))
+  if (path in schools && drive === 'hard') extra.push(`- ${path}: ${pct(lives.filter(schools[path]![1]).length, lives.length)} ${schools[path]![0]}`)
   drives.push(`| ${path}, ${drive === 'hard' ? 'works hard' : drive === 'steady' ? 'steady' : 'coasts'} | ${pct(in_.filter(l => l.top).length, in_.length)} ${drive === 'hard' ? TOP[path] : ''} | ${Math.round(avg(in_.map(l => l.step)) * 100)}% | ${short(median(in_.map(l => l.career.peakPay)))} | ${mid(s => s.stress)} | ${mid(s => s.happiness)} | ${Math.round(avg(in_.map(l => l.rel)))} | ${median(in_.map(l => l.age))} |`)
 }
 const years = all.flatMap(l => l.snapshots)
@@ -103,7 +113,7 @@ const byAge = [30, 45, 60, 75].map(a => { const y = years.filter(s => s.age === 
 const parts = all[0].dead.parts.map((p, i) => `${p.label} ${Math.round(avg(all.map(l => l.dead.parts[i].points)))} of ${p.max}`)
 const scores = all.map(l => l.dead.score)
 const report = [
-  '# Balance report', '', `${N.toLocaleString('en-US')} lives per row, ${all.length.toLocaleString('en-US')} in all. Same luck for the saver and the spender in each career. Run \`npm run sim\` to rebuild this.`, '',
+  '# Balance report', '', `${N.toLocaleString('en-US')} lives per row in the first table (${FEW} for the careers added in Phase 2), ${all.length.toLocaleString('en-US')} in all. Same luck for the saver and the spender in each career. Run \`npm run sim\` to rebuild this.`, '',
   'Money is in 2027 dollars and is the middle life in each group. Score is the bottom 10% / middle / top 10%.', '',
   '| Plan | Net worth at 30 | At 45 | At 65 | Top salary | Happiness | Stress | Age at death | Score |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |', ...rows, '',
   '## Who reaches the top', '',
@@ -119,5 +129,5 @@ const report = [
   '## Who the bots are', '',
   'Savers live cheaply until 25, then normally, then comfortably past $150,000. They put 8% in the 401(k), half the limit in a Roth, pay cash for a used Corolla and retire once they can afford it. Unless a row says steady or coasts, everyone works harder until 55 and eases off when stress gets dangerous. Savers live at home until 24 if they start at 18, and share an apartment until 28, so their numbers are what discipline can do, not what is typical. Spenders pick the comfortable or lavish lifestyle, save almost nothing and finance the nicest car a lender will approve every six years. Both answer events at random. Banking starts from an Ivy or private school with a 3.75 GPA. Medicine starts pre-med with a 3.75. Trade and retail start at 18.', '',
 ].join('\n')
-writeFileSync(join(import.meta.dirname, N === 400 ? 'REPORT.md' : 'report-quick.md'), report)
+writeFileSync(join(import.meta.dirname, N === 150 ? 'REPORT.md' : 'report-quick.md'), report)
 console.log(report, `\n${((Date.now() - started) / 1000).toFixed(1)}s`)

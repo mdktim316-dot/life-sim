@@ -19,7 +19,7 @@ export function JobSheet({ life, o, onClose }: { life: Life; o: Opening; onClose
   const job = life.career.job
   const can = st.status !== 'no' && (left > 0 || o.via === 'recruiter')
   return (
-    <Sheet title={o.title} onClose={onClose} foot={st.status === 'no' ? <button className="ghost" onClick={() => open('ladder', o.careerId)}>See the whole ladder</button> : <button className="go" disabled={!can} onClick={() => { act({ t: 'applyJob', openingId: o.id }); onClose() }}>{def.selfEmployed ? `Go out on your own (${money(def.startCost ?? 0)})` : can ? 'Apply' : 'No applications left this year'}</button>}>
+    <Sheet title={o.title} onClose={onClose} foot={st.status === 'no' ? <button className="ghost" onClick={() => open('ladder', o.careerId)}>See the whole ladder</button> : <button className="go" disabled={!can} onClick={() => { act({ t: 'applyJob', openingId: o.id }); onClose() }}>{can ? (def.startCost ? `Apply, ${money(def.startCost)} for the license and dues` : 'Apply') : 'No applications left this year'}</button>}>
       <Row label={o.employer.replace(/^[a-z]/, c => c.toUpperCase())} note={cityById(o.city).name + (o.city !== life.city ? '. You would have to move' : '')} value={money(o.pay)} />
       {job && <Row label="Compared with now" value={`${o.pay >= job.pay ? '+' : '-'}${money(Math.abs(o.pay - job.pay))}`} tone={o.pay >= job.pay ? 'good' : 'bad'} />}
       <h3>{st.status === 'ready' ? 'You have everything they ask for' : st.status === 'close' ? 'You are just short' : 'What you are missing'}</h3>
