@@ -15,6 +15,8 @@ import family from '../data/family.json'
 import loveFile from '../data/love.json'
 import economyFile from '../data/economy.json'
 import clubsFile from '../data/clubs.json'
+import rentalsFile from '../data/rentals.json'
+import habitsFile from '../data/habits.json'
 import activitiesFile from '../data/activities.json'
 import paths from '../data/paths.json'
 import normal from '../data/balance/normal.json'
@@ -32,6 +34,8 @@ import familyEvents from '../data/events/family.json'
 import fieldEvents from '../data/events/fields.json'
 import economyEvents from '../data/events/economy.json'
 import storyEvents from '../data/events/stories.json'
+import placeEvents from '../data/events/place.json'
+import causeEvents from '../data/events/cause.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import type { Cond, Effort, Fx, GameEvent, Habit, Kid, Life, Phase, StatKey, Wealth } from './types'
 
@@ -95,6 +99,8 @@ export const CITIES = citiesFile.cities.map(c => ({ ...CITY_LEVELS[c.level as Ti
 export const PICKABLE = CITIES.filter(c => !c.old)
 export const FAMILY = family
 export const CLUBS = clubsFile.clubs as Club[]
+export const RENTALS = rentalsFile
+export const HABITS = habitsFile.habits as { id: string; when: Cond }[]
 export interface Activity { id: string; menu: 'mind' | 'fun' | 'give' | 'gig'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
 export interface PersonActivity { id: string; name: string; detail: string; minAge: number; roles?: string[]; kidAge?: [number, number]; kid?: Partial<Kid['stats']>; home?: string[]; small?: string[]; below?: number; hours: number; cost: number; rel: number; fx?: Fx; done: string[] }
 export interface Trait { id: string; name: string; line: string; likes: 'happiness' | 'discipline' | 'smarts' | 'health' | 'reputation' | 'looks'; habit: number[]; kids: number[]; drive: number; calm: number }
@@ -180,7 +186,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents] as unknown as { events: GameEvent[] }[]
 export const EVENTS = eventFiles.flatMap(file => file.events)
 
 const PROFILES: Record<string, typeof normal> = { normal }

@@ -58,7 +58,7 @@ When done, tell me what changed, and also try to think of and research how other
 |---|---|
 | 1. Make it feel smooth | done |
 | 2. Money I can understand | done |
-| 3. Housing and real consequences | in progress |
+| 3. Housing and real consequences | done |
 | 4. Specialties | not started |
 | 5. More variety | not started |
 | 6. Car art | not started |

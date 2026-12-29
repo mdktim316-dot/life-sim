@@ -2,7 +2,8 @@
 import { newLife, perform, type Action, type Life, type Opening, type Setup, type Wealth } from '../src/engine'
 import { careerById, CPA, PICKABLE, SPECIALTIES, gradProgram } from '../src/engine/data'
 import { hash, Rng } from '../src/engine/rng'
-import { clamp, invested, netWorth } from '../src/engine/util'
+import { clamp, invested, netWorth, parentsOf } from '../src/engine/util'
+import { backStanding, mustLeave } from '../src/engine/systems/nest'
 import { specialtyStanding } from '../src/engine/careers/medicine'
 import { canSitCpa, choicePassed } from '../src/engine/careers/accounting'
 import { dealWord, listings } from '../src/engine/systems/dealers'
@@ -109,6 +110,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       } else if (card.kind === 'meet') pick = o.family ? 'ask' : 'pass'
       else if (card.kind === 'commit') pick = open.find(x => x.id === 'yes' || x.id === 'marry')!.id
       else if (card.kind === 'warn') pick = open[0].id
+      else if (card.kind === 'nest') pick = (open.find(x => /^(us|rent:|pay|leave)/.test(x.id)) ?? open.find(x => x.id.startsWith('couch:')) ?? open[0]).id
       else if (card.kind === 'kids') pick = 'yes'
       else if (card.kind === 'split') pick = 'mediate'
       else if (card.kind === 'college') pick = life.money.cash > 60000 ? 'all' : (open.find(x => x.id === 'half') ?? open[0]).id
@@ -213,7 +215,9 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       act({ t: 'save', key: 'brokerage', value: 0 })
       if (life.age > 25 && pay > 50000 && life.housing !== 'own') act({ t: 'housing', value: 'alone' })
     }
-    if (life.housing === 'parents' && life.age > 23 && job()) act({ t: 'housing', value: 'roommates' })
+    if (life.housing === 'homeless' || life.housing === 'couch') act({ t: 'housing', value: life.age < 40 && parentsOf(life).length && backStanding(life).status === 'ready' ? 'parents' : 'roommates' })
+    // Told to be out by a date, everyone but the dreamers starts looking
+    else if (life.housing === 'parents' && ((life.age > 23 && job()) || mustLeave(life))) act({ t: 'housing', value: 'roommates' })
     if (saver && life.age > 28 && life.housing !== 'own') act({ t: 'housing', value: 'alone' })
     act({ t: 'freeTime', value: life.stats.stress > 66 ? 'rest' : life.age % 3 === 0 ? 'fitness' : 'people' })
     act({ t: 'effort', value: o.drive === 'coast' ? 'low' : o.drive === 'steady' || life.stats.stress > 84 || life.age >= 55 ? 'mid' : 'high' })

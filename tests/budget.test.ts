@@ -8,6 +8,7 @@ import { effortOf } from '../src/engine/systems/career'
 import { listings } from '../src/engine/systems/dealers'
 import { homeListings } from '../src/engine/systems/homes'
 import { sum } from '../src/engine/util'
+import { fixPlace } from '../src/engine/systems/rentals'
 import { grad, worker } from './helpers'
 
 /** Runs the money for one year with no surprises, the way the budget says it will go. */
@@ -20,6 +21,7 @@ const rich = (pay = 140000) => {
   const life = worker({ pay })
   life.age = life.turn = 32
   life.housing = 'alone'
+  fixPlace(life)
   life.money.cash = 60000
   life.credit = 780
   life.money.save = { k401: 0.06, roth: 0.5, brokerage: 0.04 }

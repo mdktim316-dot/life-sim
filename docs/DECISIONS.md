@@ -6,6 +6,24 @@ These carry through every phase and **override `docs/SPEC.md`** where they diffe
 
 The full request is in `docs/PHASE3.md`. These are the defaults chosen while building it.
 
+### Where you live
+
+- Parents have a style that is set for the whole life: strict, firm, easy or open. Each has an age when they start to mean it. Being close, being in school, working, paying rent and helping out all push it later. Being home with no job or school pulls it closer. About one in ten never ask.
+- It always goes in order: sometimes rent first, then a talk, then a date, then the boxes by the door. You are never put out in the middle of a degree.
+- Apartments are a yearly list of eight per city. Neighborhood names are made up and each city keeps the same six for a whole life. Rent, block, commute, building, landlord and roommates are all real numbers behind the listing. The listing shows block, commute and building, and only hints at the landlord and the roommates.
+- Moving in takes the first month and a deposit. Decent landlords give the deposit back. Bad ones keep it.
+- Rent is now the place you picked. Lifestyle no longer changes it.
+- A long commute costs free hours, adds stress, lowers performance a little and wears on whoever you live with. A rough block adds stress and makes car theft several times likelier. A bad building costs health.
+- Two years behind on rent is an eviction. If your parents are close enough they take you in for two years. Otherwise you pick between a room you can pay for, a friend's couch, your car or a shelter.
+- Homelessness is serious, not a joke and not a dead end. It hits health, mood, stress, work and the people you know. Ways back: saving a deposit, a housing program that pays it, a friend, family, starting school, or a job in another city.
+- Homes you own have a block and a commute too, shown on the listing.
+
+### Old choices come back
+
+- `src/data/habits.json` lists things you can keep doing for years, such as skipping car service, never seeing a doctor or always working late. The game remembers the year each one started.
+- Events can have a `cause`. The card, the pop-up and the log then say it: "Because I stopped servicing the car at 31". Car repairs, car theft and evictions say it too.
+- `lives` on an event is the share of lives it can happen in, so the big ones do not find everybody.
+
 ### Every tap gets an answer
 
 - A **decision** (loan, job, school, raise, exam, investment, sale, date, event choice) answers with a pop-up: a stamp, what happened, what changed, what was missing if it was a no, and why. Done closes every menu and goes back to the log. A no also has Keep looking, which goes back to the list you were shopping from.

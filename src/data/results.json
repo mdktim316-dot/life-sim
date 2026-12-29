@@ -77,7 +77,24 @@
     },
     "sellHome": { "yes": { "stamp": "Sold", "title": "{home} is sold", "why": "{reason}" } },
     "giveHome": { "yes": { "stamp": "Given", "title": "{who} has a home", "why": "People remember who showed up for them." } },
-    "housing": { "yes": { "stamp": "Moved", "title": "{place}", "why": "{reason}" } },
+    "housing": {
+      "yes": { "stamp": "Keys", "title": "You live in {hood} now", "why": "{reason}" },
+      "no": { "stamp": "Turned down", "title": "Somebody else got the place in {hood}", "why": "Nothing was charged.", "stay": "Keep looking" },
+      "home": { "stamp": "Back home", "title": "You are back with your parents", "why": "It costs almost nothing, and it is not your place." },
+      "homeNo": { "stamp": "Not this time", "title": "They said no", "why": "A place to stay runs on how things have been between you. Calling and showing up move that.", "stay": "Keep looking" }
+    },
+    "rent": {
+      "yes": { "stamp": "Keys", "title": "You live in {hood} now", "why": "{reason}" },
+      "no": { "stamp": "Turned down", "title": "The place in {hood} went to someone else", "why": "Nothing was charged.", "stay": "Keep looking" }
+    },
+    "couch": {
+      "yes": { "stamp": "A couch", "title": "{who} said yes", "why": "It is free, and it lasts a year at most. It also costs you a little of the friendship every month." },
+      "no": { "stamp": "Not this time", "title": "{who} said no", "why": "A couch is a favor, and favors run on how close you are.", "stay": "Keep looking" }
+    },
+    "sleep": {
+      "car": { "stamp": "Moved", "title": "You sleep in the car now", "why": "Everything you save goes toward a room." },
+      "shelter": { "stamp": "Moved", "title": "You have a bed at the shelter", "why": "It is free. Everything you save goes toward a room." }
+    },
     "move": { "yes": { "stamp": "Moved", "title": "Welcome to {city}", "why": "Pay, rent, taxes and prices all follow the city. People you left behind drift a little." } },
     "invest": {
       "yes": { "stamp": "Invested", "title": "{amount} is in the market", "why": "It has averaged about 6.5% a year after inflation, with bad years mixed in. You can sell any time." },

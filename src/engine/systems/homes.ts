@@ -2,7 +2,7 @@
 import { AGENTS, HOMES, NAMES, agentById, balance, cityById, homeNoun, homeType, regionOf, renovationById, type Agent, type AgentId, type HomeType, type Renovation } from '../data'
 import type { Home, HomeUse, Life, Loan } from '../types'
 import { Rng, hash, stream } from '../rng'
-import { big, bump, clamp, lerp, money, parentsOf, regret, round, say, sum, uid, win, tell } from '../util'
+import { big, bump, clamp, lerp, money, regret, round, say, sum, uid, win, tell } from '../util'
 import { addLoan, isFederal, monthlyPayment, tierRate, totalInterest, turnedDown } from './loans'
 import { atLeast, must, whole, type Need } from '../req'
 import { charge } from './wallet'
@@ -11,6 +11,7 @@ import { incomeForLender } from './cars'
 import { mateReacts } from './people'
 import { lot } from './dealers'
 import { studentBill } from './money'
+import { nowhere } from './nest'
 
 export interface HomeListing {
   id: string; agent: AgentId; typeId: string; name: string; city: string; color: string; look: number[]; beds: number; baths: number; size: number; age: number; garage: number
@@ -281,7 +282,7 @@ export function landOn(life: Life, otherwise: Life['housing']) {
 }
 /** Moving to another city. Nobody lives with their parents from two states away, and a house stays where it is. */
 export function leaveTown(life: Life) {
-  if (life.housing === 'parents') life.housing = 'roommates'
+  if (['parents', 'couch', 'homeless'].includes(life.housing)) life.housing = 'roommates'
   if (life.housing === 'own') moveOut(life)
 }
 export function buyHome(life: Life, id: string, pay: 'cash' | 'loan', down: number, years: number, use: HomeUse): string | null {
@@ -343,7 +344,7 @@ export function moveIn(life: Life, home: Home, quiet = false): string | null {
 export function setUse(life: Life, id: string, use: HomeUse): string | null {
   const home = life.homes.find(h => h.id === id)
   if (!home) return 'You don\'t own that one anymore.'
-  if (home.use === use) return null
+  if (home.use === use) return use === 'live' ? 'You already live there.' : 'That is already how you use it.'
   if (use === 'live') return moveIn(life, home)
   if (home.use === 'live') moveOut(life)
   home.use = use
@@ -513,7 +514,7 @@ export function foreclose(life: Life, home: Home, taxes = false) {
   else life.money.cash += -left
   life.credit = clamp(life.credit - 90, 300, 850)
   tell(life, 4, 'bad', `${taxes ? `The county took ${theHome(home.name)} over unpaid taxes and bills` : `The bank foreclosed on ${theHome(home.name)}`}. ${lived ? 'A deputy taped the notice to your front door, and you had two weeks to be out. ' : ''}It sold at auction for ${money(auction)}${left > 0 ? `, and you still owe ${money(left)}` : owed > 0 ? `. ${money(-left)} was left for you` : ''}.`)
-  if (lived) life.housing = parentsOf(life).length && life.age <= balance(life).housing.parentsMaxAge ? 'parents' : 'roommates'
+  if (lived) nowhere(life, 'Two weeks to be out', 'The deputy was polite about it. You have two weeks, and most of what you own will not fit wherever you go next.', 'the house was taken')
   regret(life, `Lost ${theHome(home.name)}`, 72)
   bump(life, 'happiness', lived ? -14 : -6)
   bump(life, 'stress', 10)

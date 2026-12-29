@@ -4,6 +4,7 @@ import { AGENTS, HOMES, agentById, cityById, homeType, type AgentId } from '../.
 import { agentName, lookKey, findHome, homeCosts, homeDeal, homeInspection, homeListings, homeQuote, homeReport, listingMonthly, yearlyRent, type HomeListing } from '../../engine/systems/homes'
 import { freeCash } from '../../engine/systems/budget'
 import { rentCost } from '../../engine/systems/money'
+import { ownedSpot, safetyWord, where } from '../../engine/systems/rentals'
 import { FreeAfter } from '../Budget'
 import { HomePic } from '../HomeArt'
 import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Slide } from '../parts'
@@ -85,6 +86,7 @@ export function HomeListingPage({ life, id }: { life: Life; id?: string }) {
   const bad = found.length > 0 && !found[0].startsWith('Nothing')
   const shown = l.inspected ? l.real.condition : l.condition
   const c = homeCosts({ ...l, value: l.price, care: 'full' })
+  const spot = ownedSpot(life, l)
   return (
     <Page title={agentName(l.agent)} aside={`${money(life.money.cash)} cash`} foot={
       <div className="pair">
@@ -103,6 +105,8 @@ export function HomeListingPage({ life, id }: { life: Life; id?: string }) {
         <div className="facts"><div><b>{l.beds || 'Studio'}</b><small>{l.beds ? 'beds' : 'one room'}</small></div><div><b>{l.baths}</b><small>baths</small></div><div><b>{l.size.toLocaleString('en-US')}</b><small>sq ft</small></div><div><b>{l.garage}</b><small>{l.garage === 1 ? 'garage space' : 'garage spaces'}</small></div></div>
         <Row label="Age" value={homeAge(l.age)} />
         <div className="meter wide"><span>Condition</span><Bar value={shown} tone={shown < 45 ? 'low' : 'own'} /><b>{homeShape(shown)}</b></div>
+        <div className="meter wide"><span>Block</span><Bar value={spot.safety} tone={spot.safety < 45 ? 'low' : 'own'} /><b>{safetyWord(spot.safety)}</b></div>
+        <Row label="Trip to work" note={life.career.job ? `${where(life).commute} minutes from where you live now` : undefined} value={`${spot.commute} min each way`} />
         <Row label="Room for cars" note={type.drive ? `Counting ${type.drive === 1 ? 'one' : type.drive} in the driveway` : undefined} value={l.garage + type.drive} />
       </Section>
       <Section title="What it costs">

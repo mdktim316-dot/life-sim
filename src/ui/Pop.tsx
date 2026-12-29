@@ -84,6 +84,7 @@ export function Outcome({ r }: { r: Result }) {
           {r.stamp && <span className="stamp">{r.stamp}</span>}
           <h2>{r.title}</h2>
           {r.pick && <p className="chose">{r.pick}</p>}
+          {r.because && <p className="because">Because {r.because.replace(/\.$/, '')}.</p>}
           {r.story.map((t, i) => <p key={i} className="story">{t}</p>)}
           {r.needs.length > 0 && <><h3>{RESULT_WORDS.missing}</h3><Needs s={{ needs: r.needs, status: 'no', odds: 0 }} /></>}
           {cash.length > 0 && <dl className="moved">{cash.map(c => <div key={c.label}><dt>{c.label}</dt><dd><small>{c.from}</small> <b className={c.tone}>{c.to}</b></dd></div>)}</dl>}

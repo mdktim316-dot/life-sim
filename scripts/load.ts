@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -95,6 +95,8 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     for (const n of Object.keys(t.next ?? {})) if (!trends.has(n)) errors.push(`economy.json ${t.id}: no trend called ${n}`)
   }
   shape('clubs.json', clubsFile, files['clubs.json'])
+  shape('rentals.json', rentalsFile, files['rentals.json'])
+  shape('habits.json', habitsFile, files['habits.json'])
   shape('activities.json', activitiesFile, files['activities.json'])
   shape('results.json', resultsFile, files['results.json'])
   shape('names.json', namesFile, files['names.json'])
@@ -189,7 +191,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (!e.later && !e.careers.length) errors.push(`paths.json ${e.id}: opens no jobs`)
   }
   for (const j of ways.partTime.list) checkCond(`paths.json ${j.id}`, j.when)
-  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'client', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home', 'partner', 'kid', 'kidPay', 'partnerPay', 'found', 'foundName'])
+  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'client', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home', 'partner', 'kid', 'kidPay', 'partnerPay', 'found', 'foundName', 'hood', 'rent', 'neighbor', 'upstairs', 'then'])
   const love = files['love.json']
   for (const jobs of [...love.work.map((w: any) => w.careers), love.kidJobs.degree, love.kidJobs.trade, love.kidJobs.none]) for (const c of Object.keys(jobs)) if (!careerIds.has(c)) errors.push(`love.json: unknown career ${c}`)
   const parents = new Map<string, any>()
@@ -199,9 +201,16 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   const real = (o: any) => {
     const f = o.fx ?? {}
     const big = (a: unknown) => (typeof a === 'number' ? Math.abs(a) >= 50 : a !== undefined)
-    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
+    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found', 'rentPct', 'placeCondition', 'placeSafety', 'out', 'neighbor'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
   }
+  // A cause has to be something the player really did: a flag another event set, a habit, or an activity
+  const flags = new Set<string>([...files['habits.json'].habits.map((x: any) => `h_${x.id}`), ...files['activities.json'].list.map((x: any) => `did_${x.id}`), 'helped_home', 'homeless_since', 'inherited', 'cut_back', 'missed_last'])
+  for (const e of events) for (const c of e.choices ?? [e]) for (const o of c.outcomes) for (const f of o.fx?.flag ?? []) flags.add(f)
+  for (const x of files['habits.json'].habits) checkCond(`habits.json ${x.id}`, x.when)
   for (const e of events) {
+    if (e.cause?.flag && !flags.has(e.cause.flag)) errors.push(`event ${e.id}: nothing ever sets ${e.cause.flag}`)
+    for (const h of Object.keys(e.when.habit ?? {})) if (!flags.has(`h_${h}`)) errors.push(`event ${e.id}: no habit called ${h}`)
+    for (const f of [...(e.when.flag ?? []), ...Object.keys(e.when.last ?? {})]) if (!flags.has(f)) errors.push(`event ${e.id}: nothing ever sets ${f}`)
     checkCond(`event ${e.id}`, e.when)
     if (e.outcomes && !(e.scheduled ? e.outcomes.some(real) : e.outcomes.every(real))) errors.push(`event ${e.id}: happens to you and changes nothing`)
     if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)

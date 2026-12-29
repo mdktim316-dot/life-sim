@@ -31,7 +31,7 @@ const watch = (l: Life) => {
   best.set(l, { step: Math.max(was.step, levels.length > 1 ? job.level / (levels.length - 1) : 0), top: was.top || !!levels[job.level].seat })
 }
 const familyOf = (l: Life) => ({ wed: l.love.weddings > 0, ex: l.people.some(p => p.role === 'ex'), kids: l.people.filter(p => p.role === 'child').length, grown: l.people.filter(p => p.role === 'child' && p.age >= 24).length, degrees: l.people.filter(p => p.role === 'child' && p.age >= 24 && p.kid?.degree).length })
-const slim = (l: Life) => ({ fam: familyOf(l), age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, hard: l.career.hard, peakPay: l.career.peakPay }, top: false, step: 0, ...best.get(l), rel: relOf.get(l) ?? 50, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), dead: l.dead! })
+const slim = (l: Life) => ({ fam: familyOf(l), age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, hard: l.career.hard, peakPay: l.career.peakPay }, top: false, step: 0, ...best.get(l), rel: relOf.get(l) ?? 50, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), rough: l.log.some(e => /You sleep (at a shelter|in the )/.test(e.text)), couch: l.log.some(e => /cleared a shelf for you/.test(e.text)), evicted: l.log.some(e => /You were evicted/.test(e.text)), why: l.log.filter(e => e.why).length, dead: l.dead! })
 type Slim = ReturnType<typeof slim>
 const play = (g: Group) => Array.from({ length: size(g) }, (_, i) => slim(playLife(g.path, g.style, i * 7919 + [...PATHS, ...MORE].indexOf(g.path) * 13 + 1, { drive: g.drive, family: g.family, onYear: watch })))
 
@@ -134,7 +134,7 @@ const report = [
   '| Plan | Married | Later divorced | Kids | Kids with a degree | Net worth at 45 | At 65 | Happiness, 25 to 54 | Score |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |', ...homes, '',
   '## How often it works out', '', ...extra, '',
   '## Checks', '',
-  `- Died before 40: ${pct(young, all.length)}`, `- Went bankrupt: ${pct(bankrupt, all.length)}`, `- Years in a recession: ${pct(years.filter(y => y.phase === 'recession').length, years.length)}`,
+  `- Died before 40: ${pct(young, all.length)}`, `- Went bankrupt: ${pct(bankrupt, all.length)}`, `- Were homeless at some point: ${pct(all.filter(l => l.rough).length, all.length)}`, `- Slept on a friend's couch: ${pct(all.filter(l => l.couch).length, all.length)}`, `- Were evicted: ${pct(all.filter(l => l.evicted).length, all.length)}`, `- Lines a life that name the old choice behind them: ${avg(all.map(l => l.why)).toFixed(1)}`, `- Years in a recession: ${pct(years.filter(y => y.phase === 'recession').length, years.length)}`,
   `- First full year of pay: ${firstPay.join(', ')}`, `- Income at 40: ${at40.join(', ')}`, `- A steady accountant saver passes $1 million at ${median(million)} (middle), and ${pct(million.filter(a => a <= 60).length, million.length)} get there by 60`,
   `- Middle life at ${byAge.join('. ')}`, `- Average points: ${parts.join(', ')}`,
   `- Best score: ${Math.max(...scores)}. Worst: ${Math.min(...scores)}. Over 900: ${pct(scores.filter(s => s > 900).length, scores.length)}`,

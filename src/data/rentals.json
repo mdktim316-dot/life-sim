@@ -1,0 +1,75 @@
+{
+  "source": "tuning",
+  "note": "Apartments. Neighborhood names are made up and every city gets six of them, the same six for a whole life. rent is a share of the city's one-bedroom rent, commute is minutes each way to a job downtown.",
+  "hoods": [
+    "Tanner Flats", "Lower Quay", "Millrace", "Fenwick Yards", "Sable Hill", "Gaslight Row", "Orchard Bend", "Cinder Park", "Northgate Terrace", "Pilot Square", "Harrow Green", "Copper Hollow", "The Narrows", "Saint Ansel", "Vesper Heights", "Dry Dock", "Larkmoor", "Foundry End", "Ivy Cross", "Eastwick Commons",
+    "Magnolia Reach", "Stillwater", "Kestrel Point", "Union Slip", "Barrow Heights", "Penny Lane Flats", "Quarry Side", "Linden Gate", "Marrow Street", "Whitcomb", "Old Ferry", "Sutter's Rise", "Bellwether", "Trestle", "Cannery Point", "Maple Crossing", "Rookery", "Hollis Park", "Brightwater", "Signal Hill Lofts", "Dunmore", "Westerly", "Carver Bluff", "Tidewell", "Ashgrove", "Prospect Mews"
+  ],
+  "areas": [
+    { "id": "rough", "word": "Rough", "rent": 0.72, "safety": 24, "commute": 18, "line": "Close to everything, including the sirens." },
+    { "id": "edge", "word": "Rough around the edges", "rent": 0.8, "safety": 40, "commute": 27, "line": "Two good blocks, then two that are not." },
+    { "id": "far", "word": "Quiet and far out", "rent": 0.76, "safety": 70, "commute": 64, "line": "Nice and quiet, and nowhere near your job." },
+    { "id": "middle", "word": "Ordinary", "rent": 1.0, "safety": 63, "commute": 32, "line": "A grocery store, a bus and people who mow." },
+    { "id": "lively", "word": "Busy and central", "rent": 1.24, "safety": 58, "commute": 13, "line": "You can walk to work, and to four kinds of noodles." },
+    { "id": "best", "word": "Safe and close", "rent": 1.52, "safety": 90, "commute": 19, "line": "Trees, good schools and porch lights that work." }
+  ],
+  "sizes": [
+    { "id": "room", "housing": "roommates", "name": "A room in a house", "rent": 0.46, "mates": 3 },
+    { "id": "share", "housing": "roommates", "name": "Half of a two-bedroom", "rent": 0.6, "mates": 1 },
+    { "id": "studio", "housing": "alone", "name": "Studio apartment", "rent": 0.82, "mates": 0 },
+    { "id": "one", "housing": "alone", "name": "One-bedroom apartment", "rent": 1.0, "mates": 0 },
+    { "id": "two", "housing": "alone", "name": "Two-bedroom apartment", "rent": 1.34, "mates": 0 }
+  ],
+  "listing": [["rough", "room"], ["rough", "one"], ["edge", "share"], ["edge", "studio"], ["far", "one"], ["far", "two"], ["middle", "share"], ["middle", "one"], ["lively", "studio"], ["best", "one"], ["best", "two"]],
+  "shown": 8,
+  "commuteBySize": { "very_low": 0.72, "low": 0.76, "medium": 1.0, "high": 1.05, "very_high": 1.22 },
+  "rules": { "deposit": 1, "incomeTimes": 2.5, "cosign": 48, "roomFree": true, "couchMonths": 100, "shelterCost": 0 },
+  "pricing": { "worn": 0.88, "fine": 1.0, "nice": 1.1, "badLandlord": 0.92, "noise": 0.05 },
+  "effects": {
+    "commuteFrom": 28, "stress": 0.11, "happy": 0.05, "partner": 0.045, "hoursPer": 11, "safetyFrom": 48, "fear": 0.07, "comfort": 0.05,
+    "homeless": { "happy": -20, "stress": 20, "health": -3.4, "perf": -13, "rel": -1.6 },
+    "couch": { "happy": -6, "stress": 6, "health": 0, "perf": -3, "rel": 0 },
+    "theftSafe": 0.35, "theftRough": 3.4
+  },
+  "other": {
+    "parents": { "safety": 74, "commute": 31, "condition": 72, "landlord": 80 },
+    "campus": { "safety": 82, "commute": 8, "condition": 60, "landlord": 60 },
+    "barracks": { "safety": 95, "commute": 5, "condition": 62, "landlord": 60 },
+    "couch": { "safety": 60, "commute": 34, "condition": 60, "landlord": 70 },
+    "shelter": { "safety": 42, "commute": 46, "condition": 40, "landlord": 50 },
+    "car": { "safety": 28, "commute": 16, "condition": 25, "landlord": 50 }
+  },
+  "owned": {
+    "city": { "types": ["studio", "walkup", "condo", "loft", "highrise", "coop", "brownstone", "penthouse"], "safety": [48, 86], "commute": [10, 24] },
+    "cheap": { "types": ["mobile", "tiny", "duplex"], "safety": [38, 72], "commute": [24, 56] },
+    "family": { "types": [], "safety": [58, 92], "commute": [20, 58] },
+    "country": { "types": ["cabin", "aframe", "lake", "farmhouse", "modernfarm", "ranchestate"], "safety": [80, 97], "commute": [48, 82] }
+  },
+  "words": {
+    "safety": [[30, "Rough"], [48, "Take care at night"], [66, "Mostly fine"], [82, "Safe"], [101, "Very safe"]],
+    "condition": [[30, "Falling apart"], [50, "Worn"], [70, "Fine"], [86, "Good"], [101, "Like new"]]
+  },
+  "hints": {
+    "unsafe": ["Every first floor window has bars on it.", "The listing calls the block \"vibrant\" three times.", "There is glass in the gutter where the cars park.", "The last tenant left the bat behind the door.", "The agent waited in the car with the engine on."],
+    "safe": ["Bikes on the lawns, none of them locked.", "A neighbor waved before you had parked.", "The street lights all work."],
+    "far": ["The bus stop is a pole in some grass.", "It is lovely, and the highway to town is one lane each way.", "The agent said \"traffic isn't bad\" and then looked away."],
+    "close": ["You could walk to work in the rain and not mind.", "Two train lines cross at the corner."],
+    "worn": ["Fresh paint on one part of the bathroom ceiling only.", "The windows are painted shut.", "It smells of lemon cleaner, a lot of it.", "The kitchen floor slopes enough to roll a pen."],
+    "nice": ["Everything in the kitchen still has its manual.", "Big windows that open."],
+    "badLandlord": ["Cash only, and he will \"get you a lease later.\"", "Three tenants in two years. Nobody will say why.", "The owner has not returned a call from the woman in 2B since June.", "The ad says \"no complainers.\""],
+    "goodLandlord": ["The owner lives upstairs and fixed the step while you were looking at it.", "The last tenant stayed eleven years and left a card.", "The super wrote his own number on the lease."],
+    "mates": ["Three people, one bathroom and a whiteboard about dishes.", "Your room is the one next to the drum kit.", "They asked what time you go to bed, and wrote it down."],
+    "matesGood": ["They cook together on Sundays, and there was a plate for you.", "Everyone pays by the first. There is a spreadsheet."]
+  },
+  "nest": {
+    "source": "tuning",
+    "styles": {
+      "strict": { "leave": 18.2, "weight": 0.18, "rent": false },
+      "firm": { "leave": 20.6, "weight": 0.34, "rent": true },
+      "easy": { "leave": 23.8, "weight": 0.36, "rent": false },
+      "open": { "leave": 99, "weight": 0.12, "rent": false }
+    },
+    "spread": 1.5, "relFrom": 58, "relPer": 13, "relMost": 2.4, "calm": 1.1, "working": 0.6, "idle": -0.9, "studying": 1.5, "helping": 1.3, "payingRent": 1.1, "poor": -0.5, "rich": 0.6,
+    "rentShare": 0.3, "askAgain": 46, "takeBack": 52, "backYears": 2
+  }
+}

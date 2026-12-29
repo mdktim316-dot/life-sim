@@ -16,8 +16,11 @@ import { kidsYear } from './systems/kids'
 import { loveYear } from './systems/love'
 import { goalsYear } from './systems/goals'
 import { partYear } from './systems/hiring'
+import { nestYear } from './systems/nest'
+import { fixPlace } from './systems/rentals'
+import { meets } from './cond'
 import { summarize } from './systems/score'
-import { TAXES, balance, careerById, cityById } from './data'
+import { HABITS, TAXES, balance, careerById, cityById } from './data'
 
 export function snapshot(life: Life) {
   const s = life.money.sheet
@@ -36,6 +39,7 @@ export function snapshot(life: Life) {
 export function advanceYear(life: Life) {
   life.turn++
   life.age++
+  habitsYear(life)
   economyYear(life)
 
   if (life.age <= 18 && !life.career.job && !life.edu.current && life.edu.level !== 'ged') {
@@ -67,6 +71,7 @@ export function advanceYear(life: Life) {
   peopleYear(life)
   kidsYear(life)
   loveYear(life)
+  nestYear(life)
   eventsYear(life)
   if (!life.career.job) life.pending = life.pending.filter(p => p.kind !== 'partner')
   goalsYear(life)
@@ -108,6 +113,12 @@ export function clean(life: Life) {
     m.cash = 0
   }
   m.basis = Math.min(m.basis, m.brokerage)
+  if (!life.dead) fixPlace(life)
+}
+/** Remembers when you started doing something, for as long as you keep it up. */
+function habitsYear(life: Life) {
+  const flags = life.memory.flags
+  for (const h of HABITS) if (!meets(life, h.when)) delete flags[`h_${h.id}`]; else flags[`h_${h.id}`] ??= life.turn - 1
 }
 
 export function retire(life: Life) {

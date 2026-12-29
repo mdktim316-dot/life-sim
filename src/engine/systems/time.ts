@@ -3,6 +3,7 @@ import type { Effort, Hours, Life, Study } from '../types'
 import { clamp } from '../util'
 import { effortOptions } from './career'
 import { kidHours } from './people'
+import { commuteHours } from './rentals'
 
 export interface Plan { study?: Study; tutor?: boolean; club?: string | null; hours?: Hours; effort?: Effort }
 /** Hours a week that are really yours, after school, work, sleep and chores. */
@@ -24,7 +25,7 @@ export function freeHours(life: Life, over: Plan = {}): number {
   if (career.job) free -= effortOptions(career.job.careerId).options.find(o => o.id === (over.effort ?? career.effort))!.hours
   if (edu.studyMcat || edu.studyTest) free -= 5
   if (career.cpa.sections.length && career.job) free -= CPA.study.find(s => s.id === career.cpa.study)!.hours * 0.5
-  return Math.round(clamp(free - kidHours(life), 0, 80))
+  return Math.round(clamp(free - kidHours(life) - commuteHours(life), 0, 80))
 }
 /** How much of your free time plan really happens. Long weeks leave less of it. */
 export const timeRoom = (life: Life) => (life.career.job && !life.edu.current ? clamp(freeHours(life) / balance(life).work.fullHours, balance(life).work.leastRoom, 1) : 1)

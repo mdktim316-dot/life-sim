@@ -5,9 +5,8 @@ import { babySetup, nextAction, worker } from './helpers'
 
 describe('the yearly recap', () => {
   it('gives every raise and pay cut its own line with the old and the new pay', () => {
-    let life = worker({ perf: 70 })
     let raises = 0
-    for (let i = 0; i < 25 && !life.dead; i++) {
+    for (const seed of [2, 3, 4]) for (let i = 0, life = worker({ perf: 70, seed }); i < 25 && !life.dead; i++) {
       const was = life.career.job
       const from = life.log.length
       life = step(life, nextAction(life)).state
@@ -21,7 +20,7 @@ describe('the yearly recap', () => {
       expect(lines[0].kind).toBe(now.pay > was.pay ? 'good' : 'bad')
       expect(lines[0].rank).toBe(aged ? 3 : undefined)
     }
-    expect(raises).toBeGreaterThan(8)
+    expect(raises).toBeGreaterThan(20)
   })
   it('says nothing when pay did not change, and puts a cut in red', () => {
     const life = worker()

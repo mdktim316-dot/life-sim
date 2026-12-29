@@ -18,6 +18,7 @@ import { DealersScreen, ListingPage, LotScreen } from './screens/LotScreen'
 import { AgentScreen, AgentsScreen, HomeListingPage } from './screens/AgentScreen'
 import { HousePage } from './screens/HouseScreen'
 import { HomeScreen } from './screens/HomeScreen'
+import { RentScreen } from './screens/RentScreen'
 import { LifeLog } from './screens/LifeLog'
 import { FunScreen, GiveScreen, MindScreen } from './screens/MindScreen'
 import { BankScreen, GoalsScreen, InvestScreen, LoansScreen, NetWorthScreen } from './screens/MoneyScreen'
@@ -201,6 +202,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'dealers': return <DealersScreen life={life} />
     case 'dealer': return <LotScreen life={life} id={page.arg} />
     case 'listing': return <ListingPage life={life} id={page.arg} />
+    case 'rent': return <RentScreen life={life} />
     case 'agents': return <AgentsScreen life={life} />
     case 'agent': return <AgentScreen life={life} id={page.arg} />
     case 'homelisting': return <HomeListingPage life={life} id={page.arg} />

@@ -2,13 +2,14 @@ import { isCatalog, marketValue, yearlyMiles } from '../catalog'
 import { mateReacts, spousePay } from './people'
 import { DEALING, LOANS, UPGRADES, balance, carModel, carName, cityById, dealerById, homeType, type CarModel, type DealerId, type Upgrade } from '../data'
 import type { Car, Life } from '../types'
-import { big, bump, clamp, money, regret, round, say, uid, win, tell } from '../util'
+import { because, big, bump, clamp, money, regret, round, say, uid, win, tell } from '../util'
 import { stream } from '../rng'
 import { atLeast, must, whole, type Need } from '../req'
 import { addLoan, autoRate, monthlyPayment, totalInterest, turnedDown } from './loans'
 import { charge } from './wallet'
 import { fuelPrice } from './economy'
 import { findListing, issueById, markGone, sellerName } from './dealers'
+import { theftOdds, where } from './rentals'
 
 /** The parts of a listing a lender cares about. */
 export interface ForSale { modelId: string; dealer: DealerId; price: number; isNew: boolean }
@@ -289,7 +290,11 @@ export function carsYear(life: Life): number {
       const fixed = model.level >= 6 && part === 'turbo' ? 'cooling system' : part
       car.history.push({ age: life.age, text: `${fixed[0].toUpperCase()}${fixed.slice(1)} repair, ${money(cost)}` })
       // Small repairs live in the car's own history. Only the ones you would remember make the story of the year
-      if (cost >= cfg.notable || cost > (life.money.sheet?.salary ?? 0) * 0.04 || car.care === 'skip') say(life, 'car', `The ${carName(car.modelId)} needed ${fixed} work, ${money(cost)}.${car.care === 'skip' ? ' The mechanic asked when it was last serviced.' : ''}`)
+      if (cost >= cfg.notable || cost > (life.money.sheet?.salary ?? 0) * 0.04 || car.care === 'skip') {
+        say(life, 'car', `The ${carName(car.modelId)} needed ${fixed} work, ${money(cost)}.${car.care === 'skip' ? ' The mechanic asked when it was last serviced.' : ''}`)
+        const since = life.memory.flags.h_skip_car
+        if (car.care === 'skip' && since !== undefined) because(life, `you stopped servicing it at ${life.age - (life.turn - since)}`)
+      }
       if (car.condition < 25 && rng.chance(0.4)) {
         say(life, 'bad', `You sent the ${carName(car.modelId)} to the scrapyard at ${Math.round(car.miles / 1000)},000 miles.`)
         const owed = dropCarLoan(life, car)
@@ -304,8 +309,9 @@ export function carsYear(life: Life): number {
     const model = carModel(main.modelId)
     const odds = (life.age < 25 ? cfg.youngAccident : cfg.accident) * (1 + (55 - life.stats.discipline) / 160) * (model.hp > 380 ? 1.25 : 1) * (main.work.tires !== undefined ? 0.8 : 1)
     if (rng.chance(odds)) accident(life, main, rng.chance(0.55), rng.next())
-    else if (rng.chance(cfg.theft * (cityById(life.city).level === 'very_high' ? 1.8 : cityById(life.city).level === 'high' ? 1.4 : 1))) {
+    else if (rng.chance(cfg.theft * theftOdds(life) * (cityById(life.city).level === 'very_high' ? 1.8 : cityById(life.city).level === 'high' ? 1.4 : 1))) {
       tell(life, 4, 'bad', `Somebody stole the ${carName(main.modelId)}. The police took a report and wished you luck.`)
+      if (life.place && where(life).safety < 45) because(life, `you park on the street in ${life.place.hood}`)
       totalCar(life, main, 'Stolen')
     }
   }

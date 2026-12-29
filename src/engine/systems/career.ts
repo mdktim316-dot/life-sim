@@ -2,6 +2,7 @@ import {
   CAREERS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
   BUSINESS, LOANS, gradProgram, type CareerDef, type LevelDef,
 } from '../data'
+import { placeMood } from './rentals'
 import type { Effort, Job, Life, Opening, PendingOption } from '../types'
 import { band, bandPosition, big, bump, clamp, cityPay, firmValue, inline, lerp, money, regret, round, say, uid, win, withArticle, tell } from '../util'
 import { stream, type Rng } from '../rng'
@@ -489,7 +490,7 @@ export function perfTarget(life: Life, effortId: Effort = life.career.effort): n
   const eff = effortOptions(job.careerId).options.find(o => o.id === effortId)!
   const s = life.stats
   const carless = !life.garage.length && !cityById(life.city).transit && !job.careerId.startsWith('military') ? balance(life).transit.noCarPerf : 0
-  return clamp(eff.perf + (s.smarts - 55) * 0.1 + (s.discipline - 50) * 0.08 - Math.max(0, s.stress - 80) * 0.25 + carless, 5, 99)
+  return clamp(eff.perf + (s.smarts - 55) * 0.1 + (s.discipline - 50) * 0.08 - Math.max(0, s.stress - 80) * 0.25 + carless + placeMood(life).perf, 5, 99)
 }
 export function askPromotion(life: Life): string | null {
   const step = promotionStanding(life)

@@ -13,6 +13,8 @@ import { accident, carWorth, newCar } from './cars'
 import { factoryColors } from './dealers'
 import { schoolFor } from './child'
 import { bankruptcy } from './money'
+import { monthlyRent, short } from './rentals'
+import { outCard } from './nest'
 
 type Ctx = Record<string, string>
 
@@ -55,11 +57,20 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
     school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carName(car.modelId) : 'car', home: house ? theHome(house.name).slice(4) : 'house', homeId: house?.id ?? '', fictional, client: rng.pick(NAMES.fictional.filter(n => n !== fictional)), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
-    coworker: rng.pick(['Dana', 'Marcus', 'Priya', 'Owen', 'Teresa', 'Kenji', 'Renee', 'Andre', 'Nora', 'Felix']), title: life.career.job ? inline(life.career.job.title) : '',
+    coworker: rng.pick(['Dana', 'Marcus', 'Priya', 'Owen', 'Teresa', 'Kenji', 'Renee', 'Andre', 'Nora', 'Felix']), title: life.career.job ? inline(life.career.job.title) : '', hood: life.place?.hood || 'the neighborhood', rent: String(Math.round(monthlyRent(life))), neighbor: neighborOf(life, 'next').name, upstairs: neighborOf(life, 'upstairs').name,
     found: foundFirst, foundName: `${foundFirst} ${set.pick(PEOPLE.last)}`, foundPronoun, ...(oldCar ? { oldCarId: oldCar, oldCar: carName(oldCar), oldCarValue: String(Math.round(carModel(oldCar).price)) } : {}), ...carried,
   }
   for (const [key, amount] of Object.entries(event.amounts ?? {})) if (!(key in carried)) ctx[key] = String(amountOf(life, amount, rng, ctx))
   return ctx
+}
+/** The same person lives next door for as long as you live there. */
+function neighborOf(life: Life, who: 'next' | 'upstairs') {
+  const rng = new Rng(hash(`${life.seed}|${who}|${life.place?.id ?? liveHome(life)?.id ?? life.city}`))
+  const taken = new Set(life.people.map(p => firstName(p)).concat(life.first))
+  const pronoun = who === 'upstairs' ? 'she' : rng.pick(['she', 'he'] as const)
+  // The one upstairs is old enough to have a name from another time
+  const names = who === 'upstairs' ? PEOPLE.parents.she : PEOPLE.first[pronoun]
+  return { name: rng.pick(names.filter(n => !taken.has(n))), pronoun, last: rng.pick(PEOPLE.last), age: who === 'upstairs' ? rng.int(66, 80) : rng.int(24, 58) }
 }
 export const fill = (text: string, ctx: Ctx) =>
   text.replace(/\{(\w+)\}/g, (_, key: string) => (key in ctx ? (/^-?\d+(\.\d+)?$/.test(ctx[key]) ? money(Number(ctx[key])) : ctx[key]) : key)).replace(/(^|[.!?]\s+|\."\s+)(your|an) /g, (_, a: string, b: string) => `${a}${b[0].toUpperCase()}${b.slice(1)} `)
@@ -144,6 +155,18 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     life.garage.push(c)
     big(life, { kind: 'car', head: ctx.oldCar, sub: 'Running again', art: c.modelId, color: c.color })
   }
+  if (life.place) {
+    const p = life.place
+    if (fx.rentPct) p.rent = Math.round((p.rent * (1 + fx.rentPct)) / 5) * 5
+    if (fx.placeCondition) p.condition = clamp(p.condition + fx.placeCondition, 5, 98)
+    if (fx.placeSafety) p.safety = clamp(p.safety + fx.placeSafety, 5, 98)
+    if (fx.out) outCard(life, 'Somewhere else by the first', `You have to be out of the ${short(p)} in ${p.hood} by the first of the month. The boxes are free behind the grocery store.`)
+  }
+  if (fx.neighbor) {
+    const n = neighborOf(life, fx.neighbor)
+    const first = fx.neighbor === 'next' ? ctx.neighbor : ctx.upstairs
+    if (!life.people.some(p => firstName(p) === first)) meetPerson(life, 'friend', n.pronoun, `${first} ${n.last}`, n.age, 56)
+  }
   if (fx.baby) babyAtHome(life, rng)
   if (fx.family) familyMoney(life, fx.family)
   if (fx.offer) someoneKnewSomeone(life)
@@ -180,10 +203,10 @@ function measure(life: Life) {
     money: life.money.cash + life.money.brokerage + life.money.k401 + life.money.roth - life.money.card - life.money.loans.reduce((a, l) => a + l.balance, 0),
     pay: life.career.job?.pay ?? 0, perf: life.career.job ? life.career.perf : 0, gpa: books && (life.edu.current || life.edu.k12?.stage !== 'elementary') && books.gpaYears ? books.gpaSum / books.gpaYears : 0,
     partner: rel(['partner', 'fiance', 'spouse']), kids: rel(['child']), parents: rel(['mother', 'father']), sibling: rel(['sibling']), friends: rel(['friend']), health: s.health, smarts: s.smarts, looks: s.looks, happiness: s.happiness, stress: s.stress, discipline: s.discipline, reputation: s.reputation, credit: life.credit, network: life.edu.network, people: life.people.length,
-    home: life.homes[0]?.condition ?? 0, car: life.garage[0]?.condition ?? 0,
+    home: life.homes[0]?.condition ?? 0, car: life.garage[0]?.condition ?? 0, rent: life.place?.rent ?? 0,
   }
 }
-const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['partner', 'Your relationship', 1], ['kids', 'Kids', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
+const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['rent', 'Rent', 5], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['partner', 'Your relationship', 1], ['kids', 'Kids', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
 function changes(a: ReturnType<typeof measure>, b: ReturnType<typeof measure>): string[] {
   const out: string[] = []
   const cash = Math.round(b.money - a.money)
@@ -192,8 +215,8 @@ function changes(a: ReturnType<typeof measure>, b: ReturnType<typeof measure>): 
     const by = b[key] - a[key]
     // Averages jump when somebody joins or leaves the group. That is not the same as getting closer
     if (['friends', 'sibling', 'partner', 'kids'].includes(key) && a.people !== b.people) continue
-    if (Math.abs(by) < min - 1e-9 || (['pay', 'perf'].includes(key) && (!a[key] || !b[key]))) continue
-    out.push(`${label} ${by < 0 ? '-' : '+'}${key === 'pay' ? money(Math.abs(by)) : key === 'gpa' ? Math.abs(by).toFixed(2) : Math.round(Math.abs(by))}`)
+    if (Math.abs(by) < min - 1e-9 || (['pay', 'perf', 'rent'].includes(key) && (!a[key] || !b[key]))) continue
+    out.push(`${label} ${by < 0 ? '-' : '+'}${key === 'pay' || key === 'rent' ? money(Math.abs(by)) : key === 'gpa' ? Math.abs(by).toFixed(2) : Math.round(Math.abs(by))}`)
   }
   return out.slice(0, 5)
 }
@@ -228,6 +251,8 @@ const toneKind: Record<string, LogKind> = { good: 'good', bad: 'bad', mixed: 'in
 function runOutcome(life: Life, event: GameEvent, o: Outcome, ctx: Ctx, rng: Rng, pick = '') {
   say(life, o.kind ?? (pick ? 'choice' : toneKind[event.tone]), fill(o.text, ctx), fill(event.title, ctx), pick)
   const entry = life.log[life.log.length - 1]
+  const why = causeOf(life, event, ctx)
+  if (why) entry.why = why
   if (event.news) entry.rank = event.news
   const before = measure(life)
   if (o.fx) applyFx(life, o.fx, rng, ctx)
@@ -235,11 +260,19 @@ function runOutcome(life: Life, event: GameEvent, o: Outcome, ctx: Ctx, rng: Rng
   if (fx.length) entry.fx = fx
   // Green when everything about it went your way, red when nothing did
   if (pick && fx.length && !o.kind) {
-    const good = fx.filter(f => (/^(Stress|-)/.test(f) ? / -\d/.test(f) : /\+/.test(f))).length
+    const good = fx.filter(f => (/^(Stress|Rent|-)/.test(f) ? / -\d/.test(f) : /\+/.test(f))).length
     if (good === fx.length) entry.kind = 'good'
     if (good === 0) entry.kind = 'bad'
   }
-  if (o.follow) life.memory.scheduled.push({ event: o.follow.event, turn: life.turn + rng.int(o.follow.in[0], o.follow.in[1]), ctx })
+  if (o.follow) life.memory.scheduled.push({ event: o.follow.event, turn: life.turn + rng.int(o.follow.in[0], o.follow.in[1]), ctx: { ...ctx, then: String(life.age) } })
+}
+/** "you stopped servicing the car at 31". Nothing to say when the choice was never made. */
+function causeOf(life: Life, event: GameEvent, ctx: Ctx): string | undefined {
+  if (!event.cause) return
+  const at = event.cause.flag ? life.memory.flags[event.cause.flag] : undefined
+  const then = at !== undefined ? String(life.age - (life.turn - at)) : ctx.then
+  if (then === undefined && event.cause.text.includes('{then}')) return
+  return fill(event.cause.text.replaceAll('{then}', then ?? ''), ctx)
 }
 
 function fire(life: Life, event: GameEvent, carried: Ctx = {}) {
@@ -253,7 +286,8 @@ function fire(life: Life, event: GameEvent, carried: Ctx = {}) {
     const blocked = c.when && !meets(life, c.when)
     return { id: String(i), label: fill(c.label, ctx), detail: c.detail ? fill(c.detail, ctx) : cost ? money(cost) : undefined, ...(broke ? { disabled: `You need ${money(cost)}` } : blocked ? { disabled: 'Not open to you' } : {}) }
   })
-  life.pending.push({ id: uid(life, 'p'), kind: 'event', eventId: event.id, title: fill(event.title, ctx), text: fill(event.text, ctx), options, ctx })
+  const why = causeOf(life, event, ctx)
+  life.pending.push({ id: uid(life, 'p'), kind: 'event', eventId: event.id, title: fill(event.title, ctx), text: fill(event.text, ctx), options, ctx, ...(why ? { why } : {}) })
 }
 
 export function resolveEvent(life: Life, eventId: string, option: string, ctx: Ctx) {
@@ -305,6 +339,8 @@ export function eventsYear(life: Life) {
   for (let i = 0; i < count; i++) {
     const open = EVENTS.filter(e => {
       if (e.scheduled || (e.story && !stories.includes(e.id))) return false
+      // Not every life gets the same bad luck, or the same good luck
+      if (e.lives !== undefined && (hash(`${life.seed}|lives|${e.id}`) % 1000) / 1000 >= e.lives) return false
       // Grown-up events never reach a kid unless they say so
       if (life.age < 18 && !(e.when.age && e.when.age[0] < 18)) return false
       const last = life.memory.seen[e.id]
@@ -312,7 +348,7 @@ export function eventsYear(life: Life) {
       return meets(life, e.when)
     })
     if (!open.length) return
-    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.story || e.when.trend || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1) * (before.has(e.id) ? cfg.again : 1)
+    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.story || e.when.trend || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1) * (before.has(e.id) ? cfg.again : 1) * (e.cause && !e.story ? cfg.cause : 1)
     fire(life, rng.weighted(open, weight))
   }
 }

@@ -16,15 +16,13 @@
     "check": "The national one-bedroom average was $1,665 a month. The other shares are our own.",
     "aloneRent": 19980,
     "roommatesShare": 0.55,
-    "parentsCost": 2400,
     "moveCost": 3500,
-    "parentsMaxAge": 29,
     "alone": { "happy": 2, "rel": 0 },
     "roommates": { "happy": 0, "rel": 2 },
     "parents": { "happy": -3, "rel": 1 },
     "campus": { "happy": 2, "rel": 3 },
     "barracks": { "happy": -2, "rel": 0 },
-    "own": { "happy": 2, "rel": 1 }
+    "own": { "happy": 2, "rel": 1 }, "couch": { "happy": 0, "rel": 0 }, "homeless": { "happy": 0, "rel": 0 }
   },
   "leak": { "source": "tuning", "base": 0.42, "perDiscipline": 0.004, "min": 0.03 },
   "cushion": { "source": "tuning", "none": 1, "thin": 3 },
@@ -135,7 +133,7 @@
     "rest": 9
   },
   "credit": { "source": "tuning", "start": 660, "pull": 0.3, "recoverScale": 1, "missHit": 70, "newLoanHit": 9, "bankruptcy": 470, "bankruptcyYears": 7 },
-  "events": { "source": "tuning", "count": [0.42, 0.44, 0.14], "toddler": [0.6, 0.4, 0], "childhood": [0.24, 0.54, 0.22], "homeWeight": 1.7, "badWeight": 1, "goodWeight": 1, "maxPerYear": 2, "stories": 2, "again": 0.3 },
+  "events": { "source": "tuning", "count": [0.42, 0.44, 0.14], "toddler": [0.6, 0.4, 0], "childhood": [0.24, 0.54, 0.22], "homeWeight": 1.7, "badWeight": 1, "goodWeight": 1, "maxPerYear": 2, "stories": 2, "again": 0.3, "cause": 2.2 },
   "death": {
     "source": "https://www.ssa.gov/oact/STATS/table4c6.html",
     "check": "Ages 18, 25, 35, 45, 55, 65, 75, 80 and 100+ are filled in between confirmed rows.",

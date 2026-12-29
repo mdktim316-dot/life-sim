@@ -1,6 +1,6 @@
 import { HOMES, LOANS, LOVE, MALPRACTICE, TAXES, balance, careerById, cityById } from '../data'
 import type { Life, Loan, YearSheet } from '../types'
-import { bump, cityCost, clamp, money, parentsOf, regret, say, sum, win, tell } from '../util'
+import { because, bump, cityCost, clamp, money, parentsOf, regret, say, sum, win, tell } from '../util'
 import { family } from './school'
 import { isAttending } from '../cond'
 import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateOf, stateTax } from './taxes'
@@ -11,22 +11,23 @@ import { removeCar } from './cars'
 import { foreclose, homesCost, sellOffHomes, theHome } from './homes'
 import { childCredit, kidsBill, payOf, spouseOf } from './people'
 import type { WorkYear } from './career'
+import { monthlyRent, short } from './rentals'
+import { nowhere } from './nest'
 
 /** Rent, or your share of it. A home you own is counted separately, because you may own several. */
 export function rentCost(life: Life): number {
   const h = balance(life).housing
-  if (life.housing === 'campus' || life.housing === 'barracks' || life.housing === 'own') return 0
-  if (life.housing === 'parents') return h.parentsCost
-  const rent = cityById(life.city).rent * 12 * (life.housing === 'roommates' ? h.roommatesShare : 1)
-  const taste = { frugal: 0.9, normal: 1, comfortable: 1.2, lavish: 1.6 }[life.lifestyle]
-  // Living together before a wedding means each of you pays half. After one it all comes out of the same account
-  return rent * taste * (life.love.together && !spouseOf(life) && life.housing === 'alone' ? 0.5 : 1)
+  if (['campus', 'barracks', 'own', 'couch', 'homeless'].includes(life.housing)) return 0
+  if (life.housing === 'parents') return life.age < 18 ? 0 : (life.nest?.rent ?? 0) * 12
+  if (life.place?.kind === life.housing) return monthlyRent(life) * 12
+  // Nobody has picked a place yet, so an ordinary one
+  return cityById(life.city).rent * 12 * (life.housing === 'roommates' ? h.roommatesShare : 1) * (life.love.together && !spouseOf(life) && life.housing === 'alone' ? 0.5 : 1)
 }
 /** Rent plus taxes, insurance, dues and upkeep on whatever you own. Mortgages are counted with your debts. */
 export const housingCost = (life: Life) => rentCost(life) + homesCost(life)
 export function livingCost(life: Life, gross: number): number {
   const l = balance(life).living[life.lifestyle]
-  const home = life.housing === 'parents' ? 0.72 : life.housing === 'barracks' ? 0.6 : 1
+  const home = life.housing === 'parents' ? 0.72 : life.housing === 'barracks' ? 0.6 : life.housing === 'homeless' ? 0.5 : life.housing === 'couch' ? 0.8 : 1
   const spouse = life.love.together ? spouseOf(life) : undefined
   return ((l.base * cityCost(life.city)) * home * (spouse ? 1.5 : 1) + gross * l.pct) * (spouse?.own ? LOVE.habits[spouse.own.habit].spend : 1)
 }
@@ -239,18 +240,22 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
         foreclose(life, home, true)
       } else tell(life, 4, 'bad', behind === 1 ? `You fell behind on taxes and bills for ${theHome(home.name)}. Sell something, or the county will.` : `Two years behind on ${theHome(home.name)}. The county set a date.`)
       bump(life, 'stress', 6)
-    } else if (life.housing !== 'parents' && life.age <= balance(life).housing.parentsMaxAge && life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) {
-      life.housing = 'parents'
-      tell(life, 4, 'bad', 'You could not make rent and moved back in with your parents.')
-      bump(life, 'happiness', -8)
     } else {
-      if (life.housing === 'alone') life.housing = 'roommates'
-      if (!old) tell(life, 4, 'bad', 'You fell behind on rent and bills, and collectors have your number now.')
+      const renting = life.housing === 'roommates' || life.housing === 'alone'
+      const behind = renting ? (life.memory.flags.rent_behind ?? 0) + 1 : 0
+      if (renting) life.memory.flags.rent_behind = behind
+      if (behind >= 2) {
+        delete life.memory.flags.rent_behind
+        tell(life, 1, 'bad', `You were evicted from ${life.place ? `the ${short(life.place)} in ${life.place.hood}` : 'your apartment'}. The notice was yellow and the locksmith was on time.`)
+        because(life, 'you were two years behind on rent')
+        life.credit = clamp(life.credit - 45, 300, 850)
+        nowhere(life, 'Everything on the sidewalk', 'Your things are on the sidewalk and it is going to rain. You have until dark to work out where you are sleeping.', 'you were two years behind on rent')
+      } else if (!old || renting) tell(life, 4, 'bad', renting ? 'You fell behind on rent. The landlord will not wait another year like this one.' : 'You fell behind on bills, and collectors have your number now.')
       bump(life, 'happiness', -4)
       bump(life, 'stress', 6)
     }
   }
-  if (available >= -1 && life.memory.flags.house_behind) delete life.memory.flags.house_behind
+  if (available >= -1) for (const f of ['house_behind', 'rent_behind']) delete life.memory.flags[f]
   available = Math.max(0, available)
 
   // What is left: card first, then the saving you set up, then the bank

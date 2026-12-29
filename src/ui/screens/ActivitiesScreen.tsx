@@ -5,7 +5,7 @@ import { MenuRow, Page } from '../parts'
 import { icons } from '../icons'
 import { open } from '../store'
 
-export const HOUSING = { parents: 'With your family', campus: 'On campus', roommates: 'With roommates', alone: 'Your own apartment', barracks: 'On base', own: 'Your own place' }
+export const HOUSING = { parents: 'With your family', campus: 'On campus', roommates: 'With roommates', alone: 'Your own apartment', barracks: 'On base', own: 'Your own place', couch: 'On a couch', homeless: 'Nowhere to live' }
 
 /** Shopping, looking after yourself, fun and everything else. Rows appear as you get old enough for them. */
 export function ActivitiesScreen({ life }: { life: Life }) {

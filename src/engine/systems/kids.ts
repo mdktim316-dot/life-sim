@@ -20,7 +20,7 @@ export function fertile(life: Life, p: Person): number {
   return read(LOVE.birth.odds, age)
 }
 export const kidRoom = (life: Life) => kidsOf(life).length < LOVE.kids.most
-const homeFor = (life: Life) => !['campus', 'barracks', 'parents'].includes(life.housing)
+const homeFor = (life: Life) => !['campus', 'barracks', 'parents', 'couch', 'homeless'].includes(life.housing)
 
 /** This year's chance that trying works out. */
 export const babyOdds = (life: Life, p: Person) => fertile(life, p) * (life.love.hopes === 'open' ? LOVE.birth.open : 1)

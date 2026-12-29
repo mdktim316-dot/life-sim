@@ -4,6 +4,7 @@ import { hash, Rng, stream } from '../rng'
 import type { Life, Person, PersonWork, Pronoun, Role } from '../types'
 import { band, bump, cityCost, cityPay, clamp, inline, money, netWorth, round, say, sum, tell, uid } from '../util'
 import { addLoan } from './loans'
+import { placeMood } from './rentals'
 import { fieldMood } from './economy'
 
 export const firstName = (p: Pick<Person, 'name'>) => p.name.split(' ')[0]
@@ -98,7 +99,7 @@ export function closeness(life: Life, p: Person, effortRel = 0): number {
   const t = traitOf(p)
   if (MATES.includes(p.role) && p.own) {
     const o = p.own
-    let by = t.calm + (life.love.together ? 2.2 : 1) + (p.role === 'spouse' ? 0.5 : 0) + effortRel * 0.5
+    let by = placeMood(life).partner * (life.love.together ? 1 : 0.4) + t.calm + (life.love.together ? 2.2 : 1) + (p.role === 'spouse' ? 0.5 : 0) + effortRel * 0.5
     by += life.stats[t.likes] >= o.bar ? 0.8 : -1.1
     if (o.habit === 'saver') by -= life.lifestyle === 'lavish' ? 2.4 : life.lifestyle === 'comfortable' ? 0.8 : 0
     if (o.habit === 'spender' && life.lifestyle === 'frugal') by -= 1.6

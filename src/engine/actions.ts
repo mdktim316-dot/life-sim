@@ -1,7 +1,7 @@
 import { LOANS, PART_TIME, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
 import type { Action, Life, Opening, Job } from './types'
 import { advanceYear, clean, retire } from './advance'
-import { bump, clamp, inline, invested, money, parentsOf, say, uid, tell } from './util'
+import { bump, clamp, inline, invested, money, say, uid, tell } from './util'
 import { stream } from './rng'
 import { collegeDegree } from './cond'
 import { missingLine } from './req'
@@ -14,8 +14,10 @@ import { resolveMaster } from './careers/trade'
 import { resolveRank } from './careers/medicine'
 import { buyCar, giveCar, sellCar, upgradeCar } from './systems/cars'
 import { haggle, inspect } from './systems/dealers'
-import { buyHome, fixHome, giveHome, haggleHome, inspectHome, leaveTown, moveOut, refiHome, renovate, sellHome, setUse } from './systems/homes'
-import { bankruptcy, loanDone, rentCost } from './systems/money'
+import { buyHome, fixHome, giveHome, haggleHome, inspectHome, leaveTown, refiHome, renovate, sellHome, setUse } from './systems/homes'
+import { bankruptcy, loanDone } from './systems/money'
+import { askCouch, goHome, resolveNest, sleep } from './systems/nest'
+import { fixPlace, rent, rentAny } from './systems/rentals'
 import { budget } from './systems/budget'
 import { goalName } from './systems/goals'
 import { federalTax, stateOf, stateTax } from './systems/taxes'
@@ -34,6 +36,8 @@ export function perform(life: Life, action: Action): string | null {
   const was = life.career.job && { ...life.career.job }
   const error = run(life, action)
   if (error) return error
+  // Whatever just happened, where you live and the place you rent have to agree
+  if (!life.dead) fixPlace(life)
   payLine(life, was)
   // Everything the year brings is sorted by how big it is. Anything you do or decide after that stays in the order you did it
   const yearly = action.t === 'age'
@@ -261,16 +265,14 @@ function run(life: Life, action: Action): string | null {
     case 'housing':
       if (life.age < 18) return 'You live with your family until you are 18.'
       if (life.housing === 'barracks') return 'Your housing comes with the uniform.'
-      if (action.value === 'barracks' || action.value === 'own') return 'That is not something you can pick here.'
+      if (!['parents', 'roommates', 'alone'].includes(action.value)) return 'That is not something you can pick here.'
       if (action.value === life.housing) return null
-      if (action.value === 'campus') return 'Campus housing comes with being a student.'
-      if (action.value === 'parents') {
-        if (!parentsOf(life).length) return 'That is not an option anymore.'
-        if (life.age > balance(life).housing.parentsMaxAge) return 'Your parents turned your room into something else years ago.'
-      }
-      moveOut(life, action.value)
-      say(life, 'home', { parents: 'You moved back in with your parents.', roommates: `You moved in with roommates. Your share of the rent is ${money(rentCost(life) / 12)} a month.`, alone: `You moved into your own apartment for ${money(rentCost(life) / 12)} a month.` }[action.value])
-      return null
+      if (action.value === 'parents') return goHome(life)
+      // No place in mind, so the best one of that kind you can get
+      return rentAny(life, action.value as 'alone')
+    case 'rent': return rent(life, action.id)
+    case 'couch': return askCouch(life, action.who)
+    case 'sleep': return sleep(life, action.at)
     case 'freeTime':
       life.freeTime = action.value
       return null
@@ -499,6 +501,9 @@ function choose(life: Life, option: string): string | null {
       takeJob(life, offers[Number(option)])
       break
     }
+    case 'nest':
+      resolveNest(life, option, data)
+      break
     case 'meet':
     case 'commit':
     case 'warn':

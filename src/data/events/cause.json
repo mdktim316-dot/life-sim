@@ -1,0 +1,3325 @@
+{
+ "source": "tuning",
+ "events": [
+  {
+   "id": "big_day_shoulder",
+   "title": "The shoulder of the highway, 8:40",
+   "tone": "bad",
+   "weight": 16,
+   "news": 2,
+   "when": {
+    "habit": {
+     "skip_car": [
+      2,
+      null
+     ]
+    },
+    "employed": false,
+    "age": [
+     18,
+     62
+    ]
+   },
+   "text": "You are in good clothes with a folder on the passenger seat, and the {car} is making a sound like a drawer full of forks. The interview is at nine. Steam comes up through the hood.",
+   "choices": [
+    {
+     "label": "Call them and tell the truth",
+     "boost": {
+      "reputation": 0.007
+     },
+     "outcomes": [
+      {
+       "p": 0.45,
+       "text": "\"Take your time,\" she said. You arrived at ten with oil on your cuff and got the job over somebody with a cleaner shirt.",
+       "fx": {
+        "offer": true,
+        "cash": [
+         -1500,
+         -800
+        ],
+        "stats": {
+         "happiness": 5
+        }
+       }
+      },
+      {
+       "p": 0.55,
+       "text": "They were kind about it. They hired the person who was already in the lobby.",
+       "fx": {
+        "cash": [
+         -1500,
+         -800
+        ],
+        "stats": {
+         "happiness": -7,
+         "stress": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Leave it and run for a ride",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "text": "A man in a bread truck took you most of the way. You walked in at 9:06 smelling of rye, and they remembered you.",
+       "fx": {
+        "offer": true,
+        "cash": [
+         -1900,
+         -1100
+        ],
+        "stats": {
+         "stress": 4
+        }
+       }
+      },
+      {
+       "p": 0.5,
+       "text": "You walked in at 9:40. The chairs were already being stacked.",
+       "fx": {
+        "cash": [
+         -1900,
+         -1100
+        ],
+        "stats": {
+         "happiness": -6,
+         "stress": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Sit there for a minute",
+     "outcomes": [
+      {
+       "text": "You sat there until the tow truck came. The folder is still on the seat.",
+       "fx": {
+        "cash": [
+         -1500,
+         -800
+        ],
+        "stats": {
+         "happiness": -8,
+         "stress": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you stopped servicing the {car} at {then}",
+    "flag": "h_skip_car"
+   }
+  },
+  {
+   "id": "pitch_shoulder",
+   "title": "The client is waiting",
+   "tone": "bad",
+   "weight": 14,
+   "news": 2,
+   "when": {
+    "habit": {
+     "skip_car": [
+      2,
+      null
+     ]
+    },
+    "employed": true
+   },
+   "text": "{boss} gave you the meeting because everyone else was busy, and you have practiced it for a week. The {car} dies at a green light, eleven blocks away.",
+   "choices": [
+    {
+     "label": "Run",
+     "boost": {
+      "health": 0.007
+     },
+     "outcomes": [
+      {
+       "p": 0.5,
+       "text": "Eleven blocks in good shoes. You did the whole thing out of breath, and they bought it.",
+       "fx": {
+        "perf": 9,
+        "cash": [
+         -1400,
+         -700
+        ],
+        "stats": {
+         "health": -1,
+         "reputation": 3
+        }
+       }
+      },
+      {
+       "p": 0.5,
+       "text": "You got there as they were putting their coats on.",
+       "fx": {
+        "perf": -9,
+        "cash": [
+         -1400,
+         -700
+        ],
+        "stats": {
+         "stress": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Do it over the phone from the curb",
+     "boost": {
+      "smarts": 0.006
+     },
+     "outcomes": [
+      {
+       "p": 0.55,
+       "text": "You talked for forty minutes with trucks going by. They signed. {boss} never found out where you were standing.",
+       "fx": {
+        "perf": 6,
+        "cash": [
+         -1400,
+         -700
+        ]
+       }
+      },
+      {
+       "p": 0.45,
+       "text": "They said it was hard to hear you. They said it twice.",
+       "fx": {
+        "perf": -6,
+        "cash": [
+         -1400,
+         -700
+        ],
+        "stats": {
+         "stress": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Call {boss} and ask for a rescue",
+     "outcomes": [
+      {
+       "text": "{boss} did the meeting. {boss} got the account.",
+       "fx": {
+        "perf": -4,
+        "cash": [
+         -1400,
+         -700
+        ],
+        "stats": {
+         "stress": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you stopped servicing the {car} at {then}",
+    "flag": "h_skip_car"
+   }
+  },
+  {
+   "id": "storm_start",
+   "title": "It started on the first try",
+   "tone": "good",
+   "weight": 2.4,
+   "when": {
+    "habit": {
+     "good_car": [
+      4,
+      null
+     ]
+    },
+    "carCondition": [
+     45,
+     null
+    ]
+   },
+   "text": "The storm has the whole county on the road at once. Every shoulder has a dead car on it. Yours starts on the first try, as it has every morning.",
+   "choices": [
+    {
+     "label": "Pick up whoever you can",
+     "outcomes": [
+      {
+       "text": "You made four trips. One of them was a hospital administrator with a dead battery and a long memory.",
+       "fx": {
+        "impact": 16,
+        "network": 9,
+        "stats": {
+         "happiness": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get your parents out first",
+     "when": {
+      "hasParent": true
+     },
+     "outcomes": [
+      {
+       "text": "You pulled into the driveway and they already had their coats on. \"I told your father you would come.\"",
+       "fx": {
+        "stats": {
+         "happiness": 4
+        },
+        "rel": {
+         "parents": 14
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Drive to work, since nobody else can",
+     "when": {
+      "employed": true
+     },
+     "outcomes": [
+      {
+       "text": "It was you and the security guard. You kept the whole place running for two days.",
+       "fx": {
+        "perf": 11,
+        "stats": {
+         "reputation": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Go home and stay there",
+     "outcomes": [
+      {
+       "text": "You watched it from the window with a full tank and a quiet mind.",
+       "fx": {
+        "stats": {
+         "stress": -6
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have looked after the {car} by the book since {then}",
+    "flag": "h_good_car"
+   },
+   "lives": 0.45
+  },
+  {
+   "id": "stack_of_receipts",
+   "title": "A folder an inch thick",
+   "tone": "good",
+   "weight": 2,
+   "when": {
+    "habit": {
+     "good_car": [
+      5,
+      null
+     ]
+    },
+    "carLevel": [
+     3,
+     null
+    ]
+   },
+   "text": "A man offers you a fair price for the {car}. Then you hand him the folder: every oil change, every belt, in order. He sits down on the curb to read it.",
+   "choices": [
+    {
+     "label": "Tell him it is not for sale after all",
+     "outcomes": [
+      {
+       "text": "He left his number in the folder, in case. You felt rich all week.",
+       "fx": {
+        "carCondition": 3,
+        "stats": {
+         "happiness": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask him who taught him to read a car",
+     "outcomes": [
+      {
+       "text": "He runs a shop. He does your brakes for cost and calls you first when something good comes in.",
+       "fx": {
+        "network": 4,
+        "cash": [
+         400,
+         900
+        ],
+        "newFriend": true
+       }
+      }
+     ]
+    },
+    {
+     "label": "Sell him the spare parts you have saved",
+     "outcomes": [
+      {
+       "text": "He paid cash and took the shelf too.",
+       "fx": {
+        "cash": [
+         500,
+         1400
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have looked after the {car} by the book since {then}",
+    "flag": "h_good_car"
+   },
+   "lives": 0.4
+  },
+  {
+   "id": "hit_parked",
+   "title": "Somebody hit it and kept going",
+   "tone": "bad",
+   "weight": 12,
+   "news": 4,
+   "when": {
+    "habit": {
+     "bare_cover": [
+      1,
+      null
+     ]
+    },
+    "coverage": [
+     "liability"
+    ]
+   },
+   "text": "The whole left side of the {car} is folded in. There is red paint on it and no note. Your policy covers what you do to other people.",
+   "choices": [
+    {
+     "label": "Pay for all of it",
+     "outcomes": [
+      {
+       "text": "The shop did beautiful work. You ate rice until spring.",
+       "fx": {
+        "cash": [
+         -6200,
+         -3400
+        ],
+        "stats": {
+         "stress": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Fix what makes it drive",
+     "outcomes": [
+      {
+       "text": "It drives. It looks like it has a story, and it does.",
+       "fx": {
+        "cash": [
+         -1400,
+         -800
+        ],
+        "carCondition": -16,
+        "stats": {
+         "looks": -1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Walk the block looking for red paint",
+     "outcomes": [
+      {
+       "p": 0.35,
+       "text": "Two streets over, under a tarp. The owner cried and wrote you a check.",
+       "fx": {
+        "cash": [
+         600,
+         1500
+        ],
+        "stats": {
+         "happiness": 5
+        }
+       }
+      },
+      {
+       "p": 0.65,
+       "text": "You looked at every red car in the city for a month.",
+       "fx": {
+        "cash": [
+         -1800,
+         -900
+        ],
+        "carCondition": -14,
+        "stats": {
+         "stress": 5
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you dropped full coverage at {then}",
+    "flag": "h_bare_cover"
+   }
+  },
+  {
+   "id": "caught_late",
+   "title": "The doctor sits down first",
+   "tone": "bad",
+   "weight": 2.6,
+   "news": 1,
+   "when": {
+    "habit": {
+     "no_doctor": [
+      8,
+      null
+     ]
+    },
+    "age": [
+     38,
+     85
+    ]
+   },
+   "text": "You went in for a sore shoulder. The doctor came back with a second doctor, and both of them sat down. It has been there for years. It would have been a small thing, years ago.",
+   "choices": [
+    {
+     "label": "Start treatment on Monday",
+     "boost": {
+      "health": 0.006
+     },
+     "outcomes": [
+      {
+       "p": 0.7,
+       "text": "It was a long year of paper gowns. The scan in the spring was clear.",
+       "fx": {
+        "medical": [
+         24000,
+         60000
+        ],
+        "stats": {
+         "happiness": -6,
+         "stress": 9,
+         "health": -13
+        }
+       }
+      },
+      {
+       "p": 0.3,
+       "text": "It came back once, and then it did not. You are thinner and slower, and here.",
+       "fx": {
+        "medical": [
+         40000,
+         95000
+        ],
+        "stats": {
+         "happiness": -9,
+         "stress": 11,
+         "health": -22
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get a second opinion first",
+     "outcomes": [
+      {
+       "text": "The second one said the same thing in a kinder voice, five weeks later.",
+       "fx": {
+        "medical": [
+         22000,
+         52000
+        ],
+        "stats": {
+         "stress": 8,
+         "health": -16
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell nobody and think about it",
+     "outcomes": [
+      {
+       "text": "You thought about it for four months. It did not wait for you.",
+       "fx": {
+        "medical": [
+         36000,
+         90000
+        ],
+        "regret": "Waited to treat something you knew about",
+        "stats": {
+         "happiness": -9,
+         "stress": 8,
+         "health": -24
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you stopped seeing a doctor at {then}",
+    "flag": "h_no_doctor"
+   },
+   "lives": 0.4
+  },
+  {
+   "id": "caught_early",
+   "title": "A spot the size of a lentil",
+   "tone": "good",
+   "weight": 9,
+   "news": 1,
+   "when": {
+    "last": {
+     "did_checkup": [
+      0,
+      3
+     ]
+    },
+    "flag": [
+     "did_checkup"
+    ],
+    "age": [
+     36,
+     85
+    ]
+   },
+   "text": "The doctor finds it at a checkup you nearly canceled. It is the size of a lentil. She says the word nobody likes and then, right after it, the word \"early.\"",
+   "choices": [
+    {
+     "label": "Have it out this week",
+     "outcomes": [
+      {
+       "text": "It took forty minutes. You were home for dinner with a bandage and an appetite.",
+       "fx": {
+        "medical": [
+         3000,
+         7000
+        ],
+        "win": "Caught it early",
+        "stats": {
+         "happiness": 5,
+         "health": -1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask her to explain everything",
+     "outcomes": [
+      {
+       "text": "She drew it on the paper on the table. You kept the drawing. It was gone by Friday.",
+       "fx": {
+        "medical": [
+         3000,
+         7000
+        ],
+        "stats": {
+         "stress": -3,
+         "health": -1,
+         "smarts": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get it done and tell everyone you know to go",
+     "outcomes": [
+      {
+       "text": "Three of them went. One of them had one too.",
+       "fx": {
+        "medical": [
+         3000,
+         7000
+        ],
+        "impact": 22,
+        "rel": {
+         "friend": 6,
+         "all": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you went for the checkup at {then}",
+    "flag": "did_checkup"
+   },
+   "lives": 0.5
+  },
+  {
+   "id": "pressure_silent",
+   "title": "170 over 104",
+   "tone": "bad",
+   "weight": 3,
+   "when": {
+    "habit": {
+     "no_doctor": [
+      5,
+      null
+     ]
+    },
+    "age": [
+     34,
+     80
+    ],
+    "notFlag": [
+     "bp_seen"
+    ]
+   },
+   "text": "The machine at the pharmacy says 170 over 104. You sit down and do it again. It says 172.",
+   "choices": [
+    {
+     "label": "Go to urgent care right now",
+     "outcomes": [
+      {
+       "text": "They gave you two pills and a talking-to. The number has a one and a two in front of it now.",
+       "fx": {
+        "medical": [
+         900,
+         2400
+        ],
+        "flag": [
+         "bp_seen"
+        ],
+        "unflag": [
+         "h_no_doctor"
+        ],
+        "stats": {
+         "health": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Cut the salt and start walking",
+     "outcomes": [
+      {
+       "text": "You did it, mostly. It came down, mostly.",
+       "fx": {
+        "flag": [
+         "bp_seen"
+        ],
+        "stats": {
+         "health": 1,
+         "discipline": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Blame the machine",
+     "outcomes": [
+      {
+       "text": "A year later, in a parking lot, your left hand would not close.",
+       "fx": {
+        "medical": [
+         14000,
+         38000
+        ],
+        "flag": [
+         "bp_seen"
+        ],
+        "stats": {
+         "stress": 6,
+         "health": -15
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have not had a checkup since {then}",
+    "flag": "h_no_doctor"
+   },
+   "lives": 0.4
+  },
+  {
+   "id": "heart_quiet",
+   "title": "The doctor whistled",
+   "tone": "good",
+   "weight": 3.4,
+   "news": 1,
+   "when": {
+    "habit": {
+     "gym": [
+      5,
+      null
+     ]
+    },
+    "age": [
+     40,
+     85
+    ]
+   },
+   "text": "You had chest pain on the stairs and drove yourself in. The doctor looks at the picture of your heart for a long time and then whistles. \"Whatever you do in the mornings,\" she says, \"it saved you.\"",
+   "choices": [
+    {
+     "label": "Ask what would have happened otherwise",
+     "outcomes": [
+      {
+       "text": "She told you. You go every morning now, holidays too.",
+       "fx": {
+        "medical": [
+         1200,
+         3400
+        ],
+        "win": "The mornings at the gym saved your life",
+        "stats": {
+         "health": 4,
+         "discipline": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Bring somebody with you from now on",
+     "when": {
+      "hasFriend": true
+     },
+     "outcomes": [
+      {
+       "text": "{friend} complained for a month and then bought better shoes than yours.",
+       "fx": {
+        "medical": [
+         1200,
+         3400
+        ],
+        "stats": {
+         "health": 3
+        },
+        "rel": {
+         "friend": 13
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Celebrate with a large lunch",
+     "outcomes": [
+      {
+       "text": "You earned it. She said that too, but not about the second plate.",
+       "fx": {
+        "medical": [
+         1200,
+         3400
+        ],
+        "stats": {
+         "happiness": 6,
+         "health": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have worked out since {then}",
+    "flag": "h_gym"
+   },
+   "lives": 0.5
+  },
+  {
+   "id": "no_cover_ambulance",
+   "title": "Do not call the ambulance",
+   "tone": "bad",
+   "weight": 12,
+   "news": 1,
+   "when": {
+    "habit": {
+     "no_cover": [
+      1,
+      null
+     ]
+    },
+    "insured": false
+   },
+   "text": "You are on the kitchen floor, and it is your stomach, and you are holding the phone. You are trying to work out what an ambulance costs.",
+   "choices": [
+    {
+     "label": "Call it anyway",
+     "outcomes": [
+      {
+       "text": "Your appendix had already gone. The surgeon said an hour. The bill came in four envelopes.",
+       "fx": {
+        "medical": [
+         28000,
+         52000
+        ],
+        "stats": {
+         "stress": 9,
+         "health": -4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get a friend to drive you",
+     "when": {
+      "hasFriend": true
+     },
+     "outcomes": [
+      {
+       "text": "{friend} ran every light. You saved the ambulance and nothing else.",
+       "fx": {
+        "medical": [
+         25000,
+         46000
+        ],
+        "stats": {
+         "stress": 8,
+         "health": -5
+        },
+        "rel": {
+         "friend": 9
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Wait until morning",
+     "outcomes": [
+      {
+       "text": "You waited until four. It was a much bigger operation at five.",
+       "fx": {
+        "medical": [
+         52000,
+         98000
+        ],
+        "stats": {
+         "happiness": -6,
+         "stress": 10,
+         "health": -16
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you went without health insurance at {then}",
+    "flag": "h_no_cover"
+   }
+  },
+  {
+   "id": "missed_play",
+   "title": "Row three, on the aisle",
+   "tone": "bad",
+   "weight": 12,
+   "when": {
+    "habit": {
+     "all_work": [
+      3,
+      null
+     ]
+    },
+    "kidAge": [
+     5,
+     17
+    ]
+   },
+   "text": "{kid} saved you a seat for the play. Row three, on the aisle, so you could come in late. At nine you are still at your desk, and there is a photo on your phone of an empty chair with a coat on it.",
+   "choices": [
+    {
+     "label": "Leave right now",
+     "outcomes": [
+      {
+       "text": "You made the last song. {kid} saw you, forgot the words, and grinned through the rest.",
+       "fx": {
+        "perf": -3,
+        "stats": {
+         "happiness": 4
+        },
+        "rel": {
+         "kid": 9
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Go to the second night with flowers",
+     "outcomes": [
+      {
+       "text": "{kid} said it was fine. {kid} had already learned how to say that.",
+       "fx": {
+        "stats": {
+         "stress": 2
+        },
+        "rel": {
+         "kid": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Finish the thing on your desk",
+     "outcomes": [
+      {
+       "text": "It was good work, and nobody remembers what it was. {kid} did not save a seat the next year.",
+       "fx": {
+        "perf": 5,
+        "regret": "Missed the play",
+        "rel": {
+         "kid": -13
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have worked every late night since {then}",
+    "flag": "h_all_work"
+   }
+  },
+  {
+   "id": "hands_shake",
+   "title": "Your hands at the sink",
+   "tone": "bad",
+   "weight": 3.4,
+   "when": {
+    "habit": {
+     "all_work": [
+      6,
+      null
+     ]
+    },
+    "stats": {
+     "stress": [
+      58,
+      null
+     ]
+    }
+   },
+   "text": "It is Sunday and your hands are shaking at the sink. You have not had a weekend in years, and your body has noticed before you did.",
+   "choices": [
+    {
+     "label": "Take three weeks off, all at once",
+     "outcomes": [
+      {
+       "text": "You slept for the first five days. The work was all still there, and it turned out most of it could wait.",
+       "fx": {
+        "perf": -5,
+        "stats": {
+         "happiness": 6,
+         "stress": -22,
+         "health": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Hand half of it to somebody",
+     "outcomes": [
+      {
+       "text": "They did it differently and it was fine. You have a person who can cover for you now.",
+       "fx": {
+        "perf": 2,
+        "stats": {
+         "stress": -12,
+         "reputation": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Drink some water and go back in",
+     "outcomes": [
+      {
+       "text": "You fainted in a meeting in the fall. Somebody caught your laptop.",
+       "fx": {
+        "medical": [
+         2000,
+         5000
+        ],
+        "perf": -3,
+        "stats": {
+         "stress": 6,
+         "health": -9
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have worked at full speed since {then}",
+    "flag": "h_all_work"
+   },
+   "lives": 0.5
+  },
+  {
+   "id": "late_nights_paid",
+   "title": "\"We remember who stayed\"",
+   "tone": "good",
+   "weight": 3,
+   "news": 2,
+   "when": {
+    "habit": {
+     "all_work": [
+      4,
+      null
+     ]
+    },
+    "perf": [
+     66,
+     null
+    ]
+   },
+   "text": "There is a new project, the kind people get known for, and they are choosing one person. {boss} does not look around the room. {boss} looks at you.",
+   "choices": [
+    {
+     "label": "Take it",
+     "outcomes": [
+      {
+       "text": "It nearly ate you. It also has your name on it, in print.",
+       "fx": {
+        "perf": 11,
+        "stats": {
+         "stress": 9,
+         "reputation": 7
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take it, and name your price",
+     "boost": {
+      "reputation": 0.006
+     },
+     "outcomes": [
+      {
+       "p": 0.7,
+       "text": "{boss} laughed, wrote a number, and slid it across.",
+       "fx": {
+        "payPct": 0.08,
+        "perf": 5,
+        "stats": {
+         "stress": 7
+        }
+       }
+      },
+      {
+       "p": 0.3,
+       "text": "{boss} said it was an honor, not an auction. You did it anyway.",
+       "fx": {
+        "perf": 6,
+        "stats": {
+         "stress": 7
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Suggest someone who needs it more",
+     "outcomes": [
+      {
+       "text": "{coworker} has never forgotten it, and runs a department now.",
+       "fx": {
+        "network": 12,
+        "stats": {
+         "stress": -3,
+         "reputation": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have put in the late nights since {then}",
+    "flag": "h_all_work"
+   },
+   "lives": 0.5
+  },
+  {
+   "id": "desk_by_door",
+   "title": "The desk by the door",
+   "tone": "bad",
+   "weight": 5,
+   "news": 2,
+   "when": {
+    "habit": {
+     "easy_work": [
+      4,
+      null
+     ]
+    },
+    "perf": [
+     0,
+     56
+    ],
+    "jobYears": [
+     2,
+     null
+    ]
+   },
+   "text": "The company is \"reshaping.\" They have kept a list of who does what. Your name is on it once, next to a printer.",
+   "choices": [
+    {
+     "label": "Ask what it would take to stay",
+     "boost": {
+      "discipline": 0.008
+     },
+     "outcomes": [
+      {
+       "p": 0.55,
+       "text": "{boss} gave you ninety days and a list. You did all of it.",
+       "fx": {
+        "perf": 14,
+        "stats": {
+         "stress": 9,
+         "discipline": 3
+        }
+       }
+      },
+      {
+       "p": 0.45,
+       "text": "{boss} said the list was already printed.",
+       "fx": {
+        "losejob": "Laid off in a reshaping",
+        "stats": {
+         "stress": 8
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Leave before they ask",
+     "outcomes": [
+      {
+       "text": "You negotiated two months of pay and a decent letter.",
+       "fx": {
+        "cash": {
+         "income": 0.17,
+         "min": 3000
+        },
+        "losejob": "Left before the cuts",
+        "stats": {
+         "happiness": -2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Keep your head down",
+     "outcomes": [
+      {
+       "p": 0.4,
+       "text": "It worked. There are nine of you now, and the printer is yours for good.",
+       "fx": {
+        "perf": -3,
+        "stats": {
+         "stress": 6
+        }
+       }
+      },
+      {
+       "p": 0.6,
+       "text": "A person from human resources came down with a box already folded.",
+       "fx": {
+        "losejob": "Laid off in a reshaping",
+        "stats": {
+         "happiness": -7,
+         "stress": 8
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have coasted at work since {then}",
+    "flag": "h_easy_work"
+   }
+  },
+  {
+   "id": "you_knew",
+   "title": "Somebody in the room knew",
+   "tone": "good",
+   "weight": 6,
+   "when": {
+    "habit": {
+     "books": [
+      4,
+      null
+     ]
+    },
+    "employed": true
+   },
+   "text": "The whole table is stuck. It is a small, odd problem, and you read a book about it two winters ago, on the couch, for no reason.",
+   "choices": [
+    {
+     "label": "Draw it on the board",
+     "outcomes": [
+      {
+       "text": "It took nine minutes. Somebody took a photo of the board. {boss} put your name on the slide.",
+       "fx": {
+        "perf": 10,
+        "stats": {
+         "reputation": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell {boss} quietly afterward",
+     "outcomes": [
+      {
+       "p": 0.7,
+       "text": "{boss} used it, and said where it came from.",
+       "fx": {
+        "perf": 8,
+        "network": 3
+       }
+      },
+      {
+       "p": 0.3,
+       "text": "{boss} used it.",
+       "fx": {
+        "perf": 1,
+        "stats": {
+         "happiness": -4,
+         "stress": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Offer to teach the team",
+     "outcomes": [
+      {
+       "text": "It became a Thursday thing. People from other floors come.",
+       "fx": {
+        "perf": 5,
+        "network": 8,
+        "stats": {
+         "reputation": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have spent your free time reading since {then}",
+    "flag": "h_books"
+   }
+  },
+  {
+   "id": "full_waiting_room",
+   "title": "Eleven people in the waiting room",
+   "tone": "good",
+   "weight": 3,
+   "news": 1,
+   "when": {
+    "habit": {
+     "people": [
+      7,
+      null
+     ]
+    },
+    "age": [
+     30,
+     95
+    ]
+   },
+   "text": "You had a scare and spent a night in the hospital. When they roll you out in the morning there are eleven people in the waiting room, asleep on each other.",
+   "choices": [
+    {
+     "label": "Wake them all up",
+     "outcomes": [
+      {
+       "text": "A nurse asked everyone to keep it down and then sat with you herself.",
+       "fx": {
+        "medical": [
+         1500,
+         4000
+        ],
+        "stats": {
+         "happiness": 11
+        },
+        "rel": {
+         "all": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Stand there and look for a minute",
+     "outcomes": [
+      {
+       "text": "You have the picture in your head. You take it out sometimes.",
+       "fx": {
+        "medical": [
+         1500,
+         4000
+        ],
+        "win": "Woke up to a full waiting room",
+        "stats": {
+         "happiness": 9,
+         "stress": -9
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask who is feeding your dog",
+     "outcomes": [
+      {
+       "text": "Four of them were. The dog has never been happier or heavier.",
+       "fx": {
+        "medical": [
+         1500,
+         4000
+        ],
+        "stats": {
+         "happiness": 8
+        },
+        "rel": {
+         "friend": 6
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have made time for people since {then}",
+    "flag": "h_people"
+   },
+   "lives": 0.5
+  },
+  {
+   "id": "credit_check_job",
+   "title": "\"We run a credit check\"",
+   "tone": "bad",
+   "weight": 5,
+   "when": {
+    "habit": {
+     "card": [
+      2,
+      null
+     ]
+    },
+    "credit": [
+     300,
+     660
+    ],
+    "age": [
+     21,
+     62
+    ],
+    "employed": true
+   },
+   "text": "The offer is on the table and it is good. Then the recruiter says, lightly, that they run a credit check on everyone, and asks if there is anything she should know.",
+   "choices": [
+    {
+     "label": "Tell her before she finds it",
+     "boost": {
+      "reputation": 0.006
+     },
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "\"Thank you for saying so,\" she said. \"Most people let me find it.\" The offer stood.",
+       "fx": {
+        "offer": true,
+        "stats": {
+         "stress": 3
+        }
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "She thanked you, and the call after that did not come.",
+       "fx": {
+        "stats": {
+         "happiness": -6,
+         "stress": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say there is nothing",
+     "outcomes": [
+      {
+       "text": "There was something. There were four pages of something.",
+       "fx": {
+        "stats": {
+         "happiness": -7,
+         "stress": 5,
+         "reputation": -4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Turn it down and pay the cards first",
+     "outcomes": [
+      {
+       "text": "It took a year and a half and a jar on the counter. You will never have that conversation again.",
+       "fx": {
+        "credit": 35,
+        "cash": [
+         -1200,
+         -600
+        ],
+        "stats": {
+         "discipline": 5
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have carried a card balance since {then}",
+    "flag": "h_card"
+   }
+  },
+  {
+   "id": "sleep_well",
+   "title": "Everyone at the table is scared",
+   "tone": "good",
+   "weight": 4,
+   "when": {
+    "habit": {
+     "frugal": [
+      4,
+      null
+     ]
+    },
+    "employed": true,
+    "cash": [
+     8000,
+     null
+    ]
+   },
+   "amounts": {
+    "stake": [
+     4000,
+     7000
+    ]
+   },
+   "text": "They are cutting pay across the whole building. At lunch people are doing sums on napkins. You already know your number. You could live on half of this and have.",
+   "choices": [
+    {
+     "label": "Volunteer to take the shorter week",
+     "outcomes": [
+      {
+       "text": "You got Fridays. {boss} remembered who made it easy.",
+       "fx": {
+        "payPct": -0.08,
+        "perf": 6,
+        "stats": {
+         "happiness": 5,
+         "stress": -12
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Use the moment to look around",
+     "outcomes": [
+      {
+       "text": "Nothing makes you calm in an interview like not needing it.",
+       "fx": {
+        "offer": true,
+        "network": 4
+       }
+      }
+     ]
+    },
+    {
+     "label": "Buy the stocks everyone is selling",
+     "cost": "stake",
+     "outcomes": [
+      {
+       "text": "You put it in on the worst day of the month. It has been a long time since the worst day of that month.",
+       "fx": {
+        "toBrokerage": "stake*1.35",
+        "stats": {
+         "discipline": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have lived on less than you make since {then}",
+    "flag": "h_frugal"
+   }
+  },
+  {
+   "id": "stopped_inviting",
+   "title": "The photo everyone is in",
+   "tone": "bad",
+   "weight": 4,
+   "when": {
+    "habit": {
+     "frugal": [
+      3,
+      null
+     ]
+    },
+    "hasFriend": true,
+    "age": [
+     21,
+     60
+    ]
+   },
+   "text": "It is a nice photo: a cabin, a lake, everyone you know with their arms around each other. You find out about the weekend from the photo.",
+   "choices": [
+    {
+     "label": "Ask {friend} why",
+     "outcomes": [
+      {
+       "text": "\"You always say no,\" said {friend}, not unkindly. \"We thought we were being nice.\"",
+       "fx": {
+        "network": 1,
+        "stats": {
+         "happiness": -2
+        },
+        "rel": {
+         "friend": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Plan the next one yourself",
+     "outcomes": [
+      {
+       "text": "You found a cheap place with a bad roof. It rained on everybody and it is the one they all talk about.",
+       "fx": {
+        "cash": [
+         -420,
+         -220
+        ],
+        "newFriend": true,
+        "stats": {
+         "happiness": 6
+        },
+        "rel": {
+         "friend": 14
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell yourself it was expensive anyway",
+     "outcomes": [
+      {
+       "text": "It was sixty dollars each.",
+       "fx": {
+        "stats": {
+         "happiness": -6,
+         "stress": 2
+        },
+        "rel": {
+         "friend": -10
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have said no to everything that costs money since {then}",
+    "flag": "h_frugal"
+   },
+   "lives": 0.5
+  },
+  {
+   "id": "good_table",
+   "title": "They keep a table for you",
+   "tone": "mixed",
+   "weight": 6,
+   "when": {
+    "habit": {
+     "lavish": [
+      2,
+      null
+     ]
+    },
+    "age": [
+     26,
+     75
+    ]
+   },
+   "text": "The restaurant keeps a table for you now. At the next one is a woman who says she has been meaning to meet you. She is putting something together, and she only talks to people who come here.",
+   "choices": [
+    {
+     "label": "Hear her out",
+     "boost": {
+      "smarts": 0.007
+     },
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "It was real. She introduced you to four people whose names are on buildings.",
+       "fx": {
+        "network": 14,
+        "stats": {
+         "reputation": 4
+        }
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "It was a dinner, then another dinner, all on your card.",
+       "fx": {
+        "cash": [
+         -3800,
+         -1600
+        ],
+        "stats": {
+         "stress": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask her what she thinks of your work",
+     "outcomes": [
+      {
+       "text": "She had an opinion, and an opening.",
+       "fx": {
+        "offer": true,
+        "network": 5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Look at the bill and go home",
+     "outcomes": [
+      {
+       "text": "You did the math in the cab. You have eaten a used car at that table.",
+       "fx": {
+        "stats": {
+         "stress": 4,
+         "discipline": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have lived large since {then}",
+    "flag": "h_lavish"
+   }
+  },
+  {
+   "id": "keeping_up",
+   "title": "They expect the good wine",
+   "tone": "bad",
+   "weight": 4,
+   "when": {
+    "habit": {
+     "lavish": [
+      4,
+      null
+     ]
+    },
+    "cash": [
+     0,
+     30000
+    ],
+    "age": [
+     24,
+     75
+    ]
+   },
+   "text": "You host now, and they expect the good wine. Tonight somebody asks where you are all going for New Year's, and everyone looks at you.",
+   "choices": [
+    {
+     "label": "Book it and split nothing",
+     "outcomes": [
+      {
+       "text": "It was a beautiful week. You opened the statement standing up.",
+       "fx": {
+        "cash": [
+         -7800,
+         -4200
+        ],
+        "stats": {
+         "happiness": 6,
+         "stress": 7
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you cannot this year",
+     "outcomes": [
+      {
+       "text": "There was a silence, and then two of them said, \"Thank God.\" You have never liked those two more.",
+       "fx": {
+        "newFriend": true,
+        "stats": {
+         "stress": -7,
+         "discipline": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you have to check, and never answer",
+     "outcomes": [
+      {
+       "text": "They went. You watched it on your phone in the dark.",
+       "fx": {
+        "network": -4,
+        "stats": {
+         "happiness": -7,
+         "stress": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have lived large since {then}",
+    "flag": "h_lavish"
+   }
+  },
+  {
+   "id": "ceiling_down",
+   "title": "The ceiling is on the bed",
+   "tone": "bad",
+   "weight": 12,
+   "news": 4,
+   "when": {
+    "livesInHome": true,
+    "habit": {
+     "skip_house": [
+      3,
+      null
+     ]
+    }
+   },
+   "text": "You came home to daylight in the bedroom. The ceiling is on the bed, wet, with a nest in it. It is where your head goes.",
+   "choices": [
+    {
+     "label": "Fix it properly, all of it",
+     "outcomes": [
+      {
+       "text": "New roof, new ceiling, new mattress. The roofer took photographs to show his students.",
+       "fx": {
+        "cash": [
+         -15500,
+         -8500
+        ],
+        "homeCondition": 18,
+        "stats": {
+         "stress": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Patch it and sleep in the other room",
+     "outcomes": [
+      {
+       "text": "The other room has a stain too, now that you look at it.",
+       "fx": {
+        "cash": [
+         -2600,
+         -1400
+        ],
+        "homeCondition": -8,
+        "stats": {
+         "stress": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Call the insurance company",
+     "outcomes": [
+      {
+       "p": 0.7,
+       "text": "They sent a man who took one look at the gutters and wrote \"neglect.\"",
+       "fx": {
+        "cash": [
+         -15500,
+         -8500
+        ],
+        "homeCondition": 14,
+        "stats": {
+         "stress": 9
+        }
+       }
+      },
+      {
+       "p": 0.3,
+       "text": "The man they sent had a leaky roof of his own. He wrote \"storm.\"",
+       "fx": {
+        "cash": [
+         -2500,
+         -1000
+        ],
+        "homeCondition": 16,
+        "stats": {
+         "happiness": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you stopped keeping up the {home} at {then}",
+    "flag": "h_skip_house"
+   }
+  },
+  {
+   "id": "best_on_street",
+   "title": "A note in the mailbox",
+   "tone": "good",
+   "weight": 6,
+   "when": {
+    "livesInHome": true,
+    "habit": {
+     "good_house": [
+      5,
+      null
+     ]
+    },
+    "homeCondition": [
+     62,
+     null
+    ]
+   },
+   "text": "There is a handwritten note in your mailbox. \"We walk past every night. If you ever think of selling, please call us first.\" There is a number, and it is a large one.",
+   "choices": [
+    {
+     "label": "Ask an agent if the number is real",
+     "outcomes": [
+      {
+       "text": "It was low, if anything. The agent told the whole office about your floors.",
+       "fx": {
+        "homeValuePct": 0.05,
+        "stats": {
+         "happiness": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Use it to get a better rate on your insurance",
+     "outcomes": [
+      {
+       "text": "You mailed them photographs and the receipts for the roof. They took a fifth off and paid you back for a year.",
+       "fx": {
+        "cash": [
+         700,
+         1600
+        ],
+        "stats": {
+         "discipline": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Invite them in for coffee",
+     "outcomes": [
+      {
+       "text": "They live four doors down. They water your plants now, and you water theirs.",
+       "fx": {
+        "newFriend": true,
+        "stats": {
+         "happiness": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you have kept the {home} up by the book since {then}",
+    "flag": "h_good_house"
+   }
+  },
+  {
+   "id": "spare_key",
+   "title": "{friend} at the door with a bag",
+   "tone": "mixed",
+   "weight": 4,
+   "news": 1,
+   "when": {
+    "hasFriend": true,
+    "age": [
+     21,
+     48
+    ],
+    "housing": [
+     "alone",
+     "own",
+     "roommates"
+    ]
+   },
+   "text": "It is raining and {friend} is on your step with one bag. The job went, and then the apartment went. {friend} is not asking for anything. {friend} is just standing there.",
+   "choices": [
+    {
+     "label": "Hand over the spare key",
+     "outcomes": [
+      {
+       "text": "{friend} stayed five months, did every dish, and left the sofa better than it was.",
+       "fx": {
+        "cash": [
+         -900,
+         -400
+        ],
+        "impact": 8,
+        "stats": {
+         "stress": 5
+        },
+        "rel": {
+         "friend": 18
+        }
+       },
+       "follow": {
+        "event": "spare_key_2",
+        "in": [
+         3,
+         9
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Lend what you can",
+     "outcomes": [
+      {
+       "text": "You wrote a check at the counter. {friend} folded it without looking at it.",
+       "fx": {
+        "cash": [
+         -2200,
+         -1200
+        ],
+        "impact": 5,
+        "rel": {
+         "friend": 11
+        }
+       },
+       "follow": {
+        "event": "spare_key_2",
+        "in": [
+         4,
+         10
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say it is a bad time",
+     "outcomes": [
+      {
+       "text": "{friend} said of course, of course, and went back down the steps.",
+       "fx": {
+        "stats": {
+         "happiness": -6
+        },
+        "rel": {
+         "friend": -24
+        }
+       },
+       "follow": {
+        "event": "spare_key_3",
+        "in": [
+         4,
+         10
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "lives": 0.4
+  },
+  {
+   "id": "spare_key_2",
+   "title": "{friend}, in a corner office",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "news": 2,
+   "when": {},
+   "text": "{friend} calls from a number you do not know. {friend} is in charge of something now, a real something, with a floor and a view. \"I need somebody I would trust with my house keys,\" {friend} says.",
+   "choices": [
+    {
+     "label": "Take the job",
+     "outcomes": [
+      {
+       "text": "Your first day, there was an umbrella on your desk with a bow on it.",
+       "fx": {
+        "offer": true,
+        "network": 8,
+        "rel": {
+         "friend": 8
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Send somebody who needs it more",
+     "outcomes": [
+      {
+       "text": "{friend} hired them the same afternoon and asked if there were two of you.",
+       "fx": {
+        "impact": 14,
+        "network": 7,
+        "rel": {
+         "friend": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask for a favor someday instead",
+     "outcomes": [
+      {
+       "text": "\"Anything,\" said {friend}, and two weeks later paid you back three times over, which you had not asked for.",
+       "fx": {
+        "cash": [
+         4500,
+         9000
+        ],
+        "rel": {
+         "friend": 5
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you were there for {friend} at {then}"
+   }
+  },
+  {
+   "id": "spare_key_3",
+   "title": "{friend} did not see you",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "You are one of forty people waiting to be interviewed. {friend} walks through the lobby in a good suit with a badge that opens every door, looks right at you, and keeps walking.",
+   "choices": [
+    {
+     "label": "Go after {friend} and apologize",
+     "outcomes": [
+      {
+       "text": "It took {friend} a while. \"I had eleven dollars,\" {friend} said. \"I wanted you to know the number.\" You had lunch in the spring.",
+       "fx": {
+        "stats": {
+         "happiness": 3,
+         "stress": 3
+        },
+        "rel": {
+         "friend": 16
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Stay in your seat",
+     "outcomes": [
+      {
+       "text": "They thanked everyone for coming. You were on the bus before you remembered the rain.",
+       "fx": {
+        "regret": "Turned a friend away in the rain",
+        "stats": {
+         "happiness": -7
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Leave before they call your name",
+     "outcomes": [
+      {
+       "text": "You did not want it that way. You did not want it the other way either.",
+       "fx": {
+        "network": -3,
+        "stats": {
+         "happiness": -4,
+         "discipline": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you sent {friend} away at {then}"
+   }
+  },
+  {
+   "id": "flat_tire",
+   "title": "A woman with a flat, in the rain",
+   "tone": "mixed",
+   "weight": 4,
+   "when": {
+    "age": [
+     18,
+     60
+    ],
+    "car": true
+   },
+   "text": "You are late. On the shoulder there is a woman in a suit holding a tire iron the wrong way up.",
+   "choices": [
+    {
+     "label": "Pull over and change it",
+     "outcomes": [
+      {
+       "text": "It took twenty-five minutes. She tried to pay you and you would not take it. She wrote your name on her hand.",
+       "fx": {
+        "impact": 6,
+        "perf": -2
+       },
+       "follow": {
+        "event": "flat_tire_2",
+        "in": [
+         2,
+         8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Call a tow truck for her and go",
+     "outcomes": [
+      {
+       "text": "You saw her in the mirror, waving.",
+       "fx": {
+        "impact": 3,
+        "cash": -90,
+        "stats": {
+         "happiness": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Keep driving",
+     "outcomes": [
+      {
+       "text": "You were on time. You thought about it through the whole meeting.",
+       "fx": {
+        "perf": 2,
+        "stats": {
+         "happiness": -3,
+         "stress": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "lives": 0.5
+  },
+  {
+   "id": "flat_tire_2",
+   "title": "You know her from somewhere",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "news": 2,
+   "when": {
+    "age": [
+     19,
+     66
+    ]
+   },
+   "text": "The woman at the head of the table has been looking at your name for a while. Then she looks at her hand, front and back, and starts to laugh.",
+   "choices": [
+    {
+     "label": "Ask if she ever learned to hold a tire iron",
+     "outcomes": [
+      {
+       "text": "She told the whole room. The rest of the meeting was a formality.",
+       "fx": {
+        "offer": true,
+        "stats": {
+         "happiness": 6,
+         "reputation": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say nothing, and let her tell it",
+     "outcomes": [
+      {
+       "text": "She told it better than it was. In her version it was snowing.",
+       "fx": {
+        "network": 12,
+        "stats": {
+         "reputation": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say it was nothing",
+     "outcomes": [
+      {
+       "text": "\"It was my first day,\" she said. \"It was not nothing.\" You have a friend on the ninth floor.",
+       "fx": {
+        "newFriend": true,
+        "network": 7
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you changed a stranger's tire at {then}"
+   }
+  },
+  {
+   "id": "own_up",
+   "title": "The number is wrong, and it is yours",
+   "tone": "mixed",
+   "weight": 4,
+   "when": {
+    "employed": true,
+    "jobYears": [
+     1,
+     null
+    ],
+    "age": [
+     20,
+     60
+    ]
+   },
+   "text": "You find it on a Friday. A mistake, months old, with your initials on it. Nobody has noticed, and it is not small.",
+   "choices": [
+    {
+     "label": "Tell {boss} before you go home",
+     "outcomes": [
+      {
+       "text": "{boss} was quiet for a long time. Then: \"Show me.\" You were both there until ten.",
+       "fx": {
+        "perf": -6,
+        "stats": {
+         "stress": 6,
+         "discipline": 2
+        }
+       },
+       "follow": {
+        "event": "own_up_good",
+        "in": [
+         2,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Fix it quietly",
+     "outcomes": [
+      {
+       "text": "It took the whole weekend. You put the old file somewhere only you would look.",
+       "fx": {
+        "perf": 1,
+        "stats": {
+         "stress": 8
+        }
+       },
+       "follow": {
+        "event": "own_up_bad",
+        "in": [
+         2,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Close the file",
+     "outcomes": [
+      {
+       "text": "You closed it. It has not really closed.",
+       "fx": {
+        "stats": {
+         "happiness": -4,
+         "stress": 9
+        }
+       },
+       "follow": {
+        "event": "own_up_bad",
+        "in": [
+         1,
+         5
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "lives": 0.45
+  },
+  {
+   "id": "own_up_good",
+   "title": "\"Because of the Friday thing\"",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "news": 2,
+   "when": {
+    "employed": true
+   },
+   "text": "They need someone to run it, and they need someone they do not have to check on. You ask {boss} why you. \"Because of the Friday thing,\" {boss} says.",
+   "choices": [
+    {
+     "label": "Say yes",
+     "outcomes": [
+      {
+       "text": "You make a rule on the first day: bad news is welcome before five on Fridays.",
+       "fx": {
+        "payPct": 0.06,
+        "perf": 8,
+        "stats": {
+         "stress": 4,
+         "reputation": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say yes, with the title in writing",
+     "outcomes": [
+      {
+       "text": "It was in writing by lunch.",
+       "fx": {
+        "payPct": 0.09,
+        "perf": 5,
+        "stats": {
+         "stress": 5,
+         "reputation": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you like where you are",
+     "outcomes": [
+      {
+       "text": "{boss} nodded and gave you the Fridays off instead.",
+       "fx": {
+        "stats": {
+         "happiness": 6,
+         "stress": -10
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you owned up to a mistake at {then}"
+   }
+  },
+  {
+   "id": "own_up_bad",
+   "title": "Somebody found the old file",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "news": 2,
+   "when": {
+    "employed": true
+   },
+   "text": "An auditor has the old file open. The date is at the bottom in small gray type, next to your initials. She turns the screen toward you.",
+   "choices": [
+    {
+     "label": "Tell her everything",
+     "outcomes": [
+      {
+       "text": "It cost you the year and most of your standing. It did not cost you the job.",
+       "fx": {
+        "perf": -16,
+        "payPct": -0.03,
+        "stats": {
+         "stress": 9,
+         "reputation": -7
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you do not remember",
+     "boost": {
+      "reputation": 0.006
+     },
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "She wrote that down word for word.",
+       "fx": {
+        "losejob": "Let go over an old mistake",
+        "stats": {
+         "happiness": -8,
+         "stress": 10,
+         "reputation": -10
+        }
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "She looked at you for a while and moved on to the next one.",
+       "fx": {
+        "perf": -5,
+        "stats": {
+         "stress": 11
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Resign before the meeting ends",
+     "outcomes": [
+      {
+       "text": "You kept the word \"resigned.\" You are glad of it on most days.",
+       "fx": {
+        "losejob": "Resigned over an old mistake",
+        "stats": {
+         "happiness": -6,
+         "reputation": -4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you hid a mistake at {then}"
+   }
+  },
+  {
+   "id": "kid_next_door",
+   "title": "The kid on the steps with a math book",
+   "tone": "mixed",
+   "weight": 3.4,
+   "when": {
+    "age": [
+     20,
+     55
+    ],
+    "housing": [
+     "alone",
+     "roommates",
+     "own"
+    ]
+   },
+   "text": "The kid from down the hall is on the steps again with a math book and a face like thunder. Nobody is home until eight. You were good at this once.",
+   "choices": [
+    {
+     "label": "Sit down and do fractions",
+     "outcomes": [
+      {
+       "text": "It became Tuesdays. There is a drawing of you on somebody's refrigerator, with a very large pencil.",
+       "fx": {
+        "impact": 14,
+        "stats": {
+         "happiness": 4,
+         "stress": 2
+        }
+       },
+       "follow": {
+        "event": "kid_next_door_2",
+        "in": [
+         13,
+         22
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get the kid a library card",
+     "outcomes": [
+      {
+       "text": "You walked over together. The kid took out nine books and carried them all.",
+       "fx": {
+        "impact": 9,
+        "stats": {
+         "happiness": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Step around and go up",
+     "outcomes": [
+      {
+       "text": "The kid moved over to let you by.",
+       "fx": {
+        "stats": {
+         "happiness": -3,
+         "stress": 1,
+         "discipline": 0,
+         "reputation": -1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "lives": 0.4
+  },
+  {
+   "id": "kid_next_door_2",
+   "title": "The doctor knows your name",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "news": 1,
+   "when": {
+    "age": [
+     33,
+     95
+    ]
+   },
+   "text": "They wheel you in, and the surgeon stops in the middle of a sentence. \"Tuesdays,\" she says. \"You taught me fractions.\" She takes the chart from the other doctor and does it herself.",
+   "choices": [
+    {
+     "label": "Ask her what a half plus a third is",
+     "outcomes": [
+      {
+       "text": "\"Five sixths,\" she said, and you went under laughing. The scar is so small the nurses come to look at it.",
+       "fx": {
+        "medical": [
+         2000,
+         5000
+        ],
+        "win": "The kid from the steps saved your life",
+        "stats": {
+         "happiness": 9,
+         "health": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Hold her hand",
+     "outcomes": [
+      {
+       "text": "She held it all the way down the hall.",
+       "fx": {
+        "medical": [
+         2000,
+         5000
+        ],
+        "stats": {
+         "happiness": 10,
+         "health": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell everyone in the ward",
+     "outcomes": [
+      {
+       "text": "She pretended to mind. She sent her own daughter over with a math book in the fall.",
+       "fx": {
+        "impact": 10,
+        "medical": [
+         2000,
+         5000
+        ],
+        "stats": {
+         "health": 5
+        },
+        "rel": {
+         "all": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you helped a kid with fractions at {then}"
+   }
+  },
+  {
+   "id": "parent_voicemail",
+   "title": "Three missed calls from home",
+   "tone": "mixed",
+   "weight": 4,
+   "news": 1,
+   "when": {
+    "hasParent": true,
+    "age": [
+     21,
+     58
+    ],
+    "parentAge": [
+     50,
+     null
+    ],
+    "notFlag": [
+     "h_people"
+    ]
+   },
+   "text": "Three calls from your {parentRole} in one afternoon, and no message. You are in the middle of something.",
+   "choices": [
+    {
+     "label": "Step out and call back",
+     "outcomes": [
+      {
+       "text": "It was a dizzy spell, and a stubborn {parentRole}. You talked them into the car. The doctor said good thing.",
+       "fx": {
+        "perf": -1,
+        "impact": 6,
+        "rel": {
+         "parents": 9
+        }
+       },
+       "follow": {
+        "event": "parent_voicemail_2",
+        "in": [
+         3,
+         8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Text: everything okay?",
+     "outcomes": [
+      {
+       "text": "\"Fine,\" came the answer, eleven minutes later. It was not a word your {parentRole} uses.",
+       "fx": {
+        "stats": {
+         "stress": 4
+        },
+        "rel": {
+         "parents": -2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Call back tomorrow",
+     "outcomes": [
+      {
+       "text": "Your {parentRole} was in the hospital by then, and annoyed about it, and slower on the left side ever since.",
+       "fx": {
+        "regret": "Let the phone ring",
+        "stats": {
+         "happiness": -7,
+         "stress": 7
+        },
+        "rel": {
+         "parents": -7
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "lives": 0.5
+  },
+  {
+   "id": "parent_voicemail_2",
+   "title": "Dancing in the kitchen",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "news": 1,
+   "when": {
+    "hasParent": true
+   },
+   "text": "You let yourself in and there is music on. Your {parentRole} is dancing in the kitchen with a wooden spoon, seventy pounds of groceries on the counter, out of breath and completely well.",
+   "choices": [
+    {
+     "label": "Take the other hand",
+     "outcomes": [
+      {
+       "text": "You have never danced with your {parentRole} before. You both led.",
+       "fx": {
+        "win": "Got your parent to the doctor in time",
+        "stats": {
+         "happiness": 12
+        },
+        "rel": {
+         "parents": 12
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Film it from the doorway",
+     "outcomes": [
+      {
+       "text": "It is forty-one seconds long. It is the first thing you would save in a fire.",
+       "fx": {
+        "stats": {
+         "happiness": 9,
+         "stress": -4
+        },
+        "rel": {
+         "parents": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask what is for dinner",
+     "outcomes": [
+      {
+       "text": "Enough for nine. You called everyone.",
+       "fx": {
+        "stats": {
+         "happiness": 8
+        },
+        "rel": {
+         "all": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you called back right away at {then}"
+   }
+  },
+  {
+   "id": "coworker_blamed",
+   "title": "They are blaming {coworker}",
+   "tone": "mixed",
+   "weight": 4,
+   "when": {
+    "employed": true,
+    "age": [
+     20,
+     60
+    ]
+   },
+   "text": "The room has decided it was {coworker}. It was not {coworker}. You know that because you were there, and nobody has asked you.",
+   "choices": [
+    {
+     "label": "Say so, out loud",
+     "outcomes": [
+      {
+       "text": "The room turned and looked at you. It was the right thing and an expensive one.",
+       "fx": {
+        "perf": -4,
+        "stats": {
+         "stress": 4,
+         "reputation": 5
+        }
+       },
+       "follow": {
+        "event": "coworker_blamed_2",
+        "in": [
+         3,
+         9
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell {coworker} privately what you saw",
+     "outcomes": [
+      {
+       "text": "{coworker} said, \"Would you say it to them?\" and you both knew the answer.",
+       "fx": {
+        "stats": {
+         "happiness": -4,
+         "reputation": -1
+        }
+       },
+       "follow": {
+        "event": "coworker_blamed_3",
+        "in": [
+         3,
+         8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Look at your notes",
+     "outcomes": [
+      {
+       "text": "{coworker} carried a box to the elevator on Friday. You held the door.",
+       "fx": {
+        "stats": {
+         "happiness": -6,
+         "stress": 4
+        }
+       },
+       "follow": {
+        "event": "coworker_blamed_3",
+        "in": [
+         2,
+         7
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "lives": 0.45
+  },
+  {
+   "id": "coworker_blamed_2",
+   "title": "{coworker} signs the checks now",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "news": 2,
+   "when": {
+    "employed": true
+   },
+   "text": "The new vice president is walking the floor and shaking hands. It is {coworker}. {coworker} gets to you, does not shake your hand, and gives you a hug that the whole floor sees.",
+   "choices": [
+    {
+     "label": "Ask for the project nobody will give you",
+     "outcomes": [
+      {
+       "text": "You had it by Wednesday, with a budget.",
+       "fx": {
+        "perf": 13,
+        "stats": {
+         "stress": 4,
+         "reputation": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask for nothing",
+     "outcomes": [
+      {
+       "text": "The raise came anyway. {coworker} wrote the note by hand.",
+       "fx": {
+        "payPct": 0.1,
+        "stats": {
+         "happiness": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask {coworker} to fix how they treat people",
+     "outcomes": [
+      {
+       "text": "There is a rule now about who gets heard before anyone gets blamed. It has your name on it, in the building anyway.",
+       "fx": {
+        "impact": 22,
+        "stats": {
+         "reputation": 8
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you spoke up for {coworker} at {then}"
+   }
+  },
+  {
+   "id": "coworker_blamed_3",
+   "title": "{coworker} is on the other side of the table",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "employed": true
+   },
+   "text": "You need this deal. {coworker} walks in with the other side, sets down a folder, and says, \"We have met.\"",
+   "choices": [
+    {
+     "label": "Say you should have spoken up",
+     "boost": {
+      "reputation": 0.006
+     },
+     "outcomes": [
+      {
+       "p": 0.65,
+       "text": "{coworker} looked at the folder for a while. \"Yes,\" {coworker} said. \"Page four.\" The terms were fair.",
+       "fx": {
+        "perf": 5,
+        "stats": {
+         "stress": 2
+        }
+       }
+      },
+      {
+       "p": 0.35,
+       "text": "\"Years ago,\" said {coworker}. \"Page four.\" The terms were not kind.",
+       "fx": {
+        "perf": -8,
+        "stats": {
+         "stress": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Pretend it never happened",
+     "outcomes": [
+      {
+       "text": "{coworker} did not pretend. It was the most expensive meeting of your year.",
+       "fx": {
+        "perf": -11,
+        "stats": {
+         "stress": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Hand it to someone else on your team",
+     "outcomes": [
+      {
+       "text": "They closed it. You heard about it in the hallway.",
+       "fx": {
+        "perf": -6,
+        "stats": {
+         "happiness": -3,
+         "stress": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you stayed quiet about {coworker} at {then}"
+   }
+  },
+  {
+   "id": "teach_cook",
+   "title": "Your grandmother's knife",
+   "tone": "mixed",
+   "weight": 4,
+   "when": {
+    "hasParent": true,
+    "age": [
+     14,
+     30
+    ]
+   },
+   "text": "Your {parentRole} hands you your grandmother's knife, handle first, and an onion. \"You should know how to make this,\" your {parentRole} says. It will take all day.",
+   "choices": [
+    {
+     "label": "Learn it properly",
+     "outcomes": [
+      {
+       "text": "You cut yourself twice. By dark you could make it without looking at the card.",
+       "fx": {
+        "flag": [
+         "grandma_dish"
+        ],
+        "stats": {
+         "discipline": 2
+        },
+        "rel": {
+         "parents": 9
+        }
+       },
+       "follow": {
+        "event": "teach_cook_2",
+        "in": [
+         5,
+         16
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Write it down for later",
+     "outcomes": [
+      {
+       "text": "The card says \"until it looks right\" in four places.",
+       "fx": {
+        "stats": {
+         "smarts": 1
+        },
+        "rel": {
+         "parents": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you will just buy it",
+     "outcomes": [
+      {
+       "text": "Your {parentRole} put the knife back in the drawer, wrapped in the towel.",
+       "fx": {
+        "stats": {
+         "happiness": -1
+        },
+        "rel": {
+         "parents": -6
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "lives": 0.5
+  },
+  {
+   "id": "teach_cook_2",
+   "title": "They asked for the recipe",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "age": [
+     19,
+     80
+    ]
+   },
+   "text": "You brought the dish to a party because you had no time to buy anything. Now there is a line, and a woman who owns three restaurants is eating hers standing up.",
+   "choices": [
+    {
+     "label": "Sell it to her",
+     "outcomes": [
+      {
+       "text": "It is on the menu under your grandmother's name. A check comes every quarter.",
+       "fx": {
+        "cash": [
+         6000,
+         14000
+        ],
+        "win": "Put your grandmother's dish on a menu",
+        "stats": {
+         "happiness": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Show her how, in her kitchen",
+     "outcomes": [
+      {
+       "text": "You cooked for eighty people and nobody sent a plate back. She offers you Saturdays whenever you want them.",
+       "fx": {
+        "cash": [
+         900,
+         2400
+        ],
+        "network": 8,
+        "stats": {
+         "happiness": 7
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell her it is a family thing",
+     "outcomes": [
+      {
+       "text": "\"Good,\" she said. \"Keep it that way.\" You taught it to somebody small that winter.",
+       "fx": {
+        "stats": {
+         "happiness": 6,
+         "discipline": 1
+        },
+        "rel": {
+         "all": 2
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "you spent a day learning it at {then}"
+   }
+  },
+  {
+   "id": "old_drink",
+   "title": "The glass you did not pour",
+   "tone": "mixed",
+   "weight": 7,
+   "when": {
+    "flag": [
+     "drink"
+    ],
+    "age": [
+     24,
+     70
+    ]
+   },
+   "text": "Everyone is ordering. You have the word ready, and then you think of the summer you turned the bottle around and read the label like a stranger would.",
+   "choices": [
+    {
+     "label": "Order water and say why",
+     "when": {
+      "hasFriend": true
+     },
+     "outcomes": [
+      {
+       "text": "{friend} went quiet and then ordered water too. You drove each other home for a year.",
+       "fx": {
+        "stats": {
+         "stress": -3,
+         "health": 4
+        },
+        "rel": {
+         "friend": 10
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Have one and see",
+     "boost": {
+      "discipline": 0.009
+     },
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "It was one. It was one for three weeks, and then it was not.",
+       "fx": {
+        "perf": -6,
+        "stats": {
+         "happiness": -5,
+         "stress": 5,
+         "health": -7
+        }
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "It was one.",
+       "fx": {
+        "stats": {
+         "happiness": 2,
+         "stress": -2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Leave before the drinks come",
+     "outcomes": [
+      {
+       "text": "You walked home in the cold and it was a good walk.",
+       "fx": {
+        "network": -1,
+        "stats": {
+         "health": 3,
+         "discipline": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "cause": {
+    "text": "drinking got away from you at {then}",
+    "flag": "drink"
+   }
+  }
+ ]
+}

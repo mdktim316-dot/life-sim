@@ -78,6 +78,7 @@ function story(first: string, pick: number, change: (life: Life) => void = () =>
   life.age = life.turn = 40
   life.money.cash = 400000
   life.memory.scheduled.push({ event: first, turn: 41, ctx: {} })
+  life.people.push({ id: 'pal', role: 'friend', name: 'Noor Haddad', pronoun: 'she', age: 40, rel: 80, alive: true, trait: 'kind' })
   const name = eventById(first).story!.name
   const parts: number[] = []
   change(life)

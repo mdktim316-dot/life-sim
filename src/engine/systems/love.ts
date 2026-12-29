@@ -100,12 +100,12 @@ export function readiness(life: Life, p: Person, step: 'moveIn' | 'propose'): { 
 }
 function liveTogether(life: Life) {
   life.love.together = true
-  if (life.housing === 'parents' || life.housing === 'roommates') moveOut(life, 'alone')
+  if (['parents', 'roommates', 'couch', 'homeless'].includes(life.housing)) moveOut(life, 'alone')
 }
 export function moveInWith(life: Life): string | null {
   const p = mateOf(life)
   if (!p || life.love.together) return 'You already live together.'
-  if (life.housing === 'campus' || life.housing === 'barracks') return 'Not while you live where you do.'
+  if (['campus', 'barracks', 'couch', 'homeless'].includes(life.housing)) return 'Not while you live where you do.'
   const r = readiness(life, p, 'moveIn')
   if (r.status !== 'yes') return `${firstName(p)} is not there yet. ${r.why}.`
   liveTogether(life)
@@ -193,7 +193,7 @@ export function wed(life: Life, id: string): string | null {
   p.wed = life.age
   p.rel = clamp(p.rel + w.rel, 0, 100)
   life.love.weddings++
-  if (life.housing !== 'barracks' && life.housing !== 'campus') liveTogether(life)
+  if (!['campus', 'barracks'].includes(life.housing)) liveTogether(life)
   else life.love.together = true
   const { saved, debt } = p.own!
   joinMoney(life, p)
@@ -375,7 +375,7 @@ export function loveYear(life: Life) {
     })
     else life.pending.push({
       id: uid(life, 'p'), kind: 'commit', title: 'Where is this going?', text: `${name} asked it in the car, looking straight ahead. You have been together ${yearsWith(life, p)} years.`,
-      options: [{ id: 'marry', label: `Propose to ${name}`, detail: 'No ring, right there in the car' }, ...(love.together || life.housing === 'campus' || life.housing === 'barracks' ? [] : [{ id: 'move', label: 'Ask to move in together' }]), { id: 'later', label: 'Say you need more time' }, { id: 'end', label: 'Be honest that it is not going there' }],
+      options: [{ id: 'marry', label: `Propose to ${name}`, detail: 'No ring, right there in the car' }, ...(love.together || ['campus', 'barracks', 'couch', 'homeless'].includes(life.housing) ? [] : [{ id: 'move', label: 'Ask to move in together' }]), { id: 'later', label: 'Say you need more time' }, { id: 'end', label: 'Be honest that it is not going there' }],
     })
     return
   }

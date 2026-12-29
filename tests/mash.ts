@@ -1,3 +1,4 @@
+import { rentals } from '../src/engine/systems/rentals'
 import { expect } from 'vitest'
 import { ACTIVITIES, AGENTS, CAREERS, DEALERS, GRAD_PROGRAMS, HOMES, LOVE, MAJORS, PART_TIME, UPGRADES } from '../src/engine/data'
 import { homeListings } from '../src/engine/systems/homes'
@@ -25,6 +26,10 @@ export function moves(life: Life, rng: Rng, all = true): Action[] {
   if (life.homes.length) {
     const homeId = rng.pick(life.homes).id
     wild.push({ t: 'homeUse', homeId, value: rng.pick(['live', 'rent', 'empty']) }, { t: 'homeCare', homeId, value: rng.pick(['full', 'basic', 'skip']) }, { t: 'renovate', homeId, work: rng.pick(HOMES.renovations).id }, { t: 'fixHome', homeId }, { t: 'refiHome', homeId, years: 30, cashOut: rng.range(0, 80000) }, { t: 'sellHome', homeId }, { t: 'giveHome', homeId, personId: rng.pick(life.people)?.id ?? 'x' })
+  }
+  if (life.age >= 18) {
+    const flats = rentals(life)
+    if (flats.length) wild.push({ t: 'rent', id: rng.pick(flats).id }, { t: 'sleep', at: rng.pick(['car', 'shelter']) }, { t: 'couch', who: rng.pick(life.people)?.id ?? 'x' })
   }
   if (o.length) wild.push({ t: 'applyJob', openingId: rng.pick(o).id }, { t: 'applyJob', openingId: rng.pick(o).id })
   if (life.garage.length) wild.push({ t: 'sellCar', carId: life.garage[0].id }, { t: 'carCare', carId: life.garage[0].id, value: 'skip' }, { t: 'carCoverage', carId: life.garage[0].id, value: 'liability' }, { t: 'upgradeCar', carId: life.garage[0].id, upgrade: rng.pick(UPGRADES).id }, { t: 'giveCar', carId: life.garage[0].id, personId: rng.pick(life.people)?.id ?? 'x' })

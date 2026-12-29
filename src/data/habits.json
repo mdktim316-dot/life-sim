@@ -1,0 +1,26 @@
+{
+  "source": "tuning",
+  "note": "Things you keep doing, year after year. Each one is a flag h_id that remembers the year it started, so an event can happen because of it and say how long ago you began.",
+  "habits": [
+    { "id": "skip_car", "when": { "carCare": ["skip"] } },
+    { "id": "good_car", "when": { "carCare": ["full"] } },
+    { "id": "no_doctor", "when": { "age": [22, null], "last": { "did_checkup": [1, null] } } },
+    { "id": "long_commute", "when": { "commute": [46, null] } },
+    { "id": "short_commute", "when": { "commute": [1, 18] } },
+    { "id": "all_work", "when": { "employed": true, "effort": ["high"] } },
+    { "id": "easy_work", "when": { "employed": true, "effort": ["low"] } },
+    { "id": "lavish", "when": { "age": [18, null], "lifestyle": ["lavish"] } },
+    { "id": "frugal", "when": { "age": [18, null], "lifestyle": ["frugal"] } },
+    { "id": "gym", "when": { "age": [16, null], "freeTime": ["fitness"] } },
+    { "id": "books", "when": { "age": [16, null], "freeTime": ["learning"] } },
+    { "id": "people", "when": { "age": [16, null], "freeTime": ["people"] } },
+    { "id": "card", "when": { "debt": { "card": 3000 } } },
+    { "id": "rough_block", "when": { "age": [18, null], "safety": [0, 38], "housing": ["alone", "roommates"] } },
+    { "id": "same_place", "when": { "age": [18, null], "housing": ["alone", "roommates"] } },
+    { "id": "damp", "when": { "age": [18, null], "placeCondition": [0, 42], "housing": ["alone", "roommates"] } },
+    { "id": "skip_house", "when": { "homeCare": ["skip"] } },
+    { "id": "good_house", "when": { "homeCare": ["full"] } },
+    { "id": "no_cover", "when": { "age": [26, null], "insured": false } },
+    { "id": "bare_cover", "when": { "coverage": ["liability"], "carLevel": [4, null] } }
+  ]
+}

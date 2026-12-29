@@ -1,7 +1,7 @@
 // What came of a decision: the answer, what it changed and why. Worked out from the life before and after, so nothing extra is saved.
 import text from '../data/results.json'
 import { ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById } from './data'
-import type { Action, Big, Life, Person, StatKey } from './types'
+import type { Action, Big, Life, Person, Place, StatKey } from './types'
 import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from './util'
 import { currentGpa } from './cond'
 import { atLeast, whole, type Need, type Standing } from './req'
@@ -18,6 +18,8 @@ import { loanWord } from './systems/loans'
 import { rentCost } from './systems/money'
 import { budget, freeCash, ownsBudget } from './systems/budget'
 import { firstName, mateOf } from './systems/people'
+import { backStanding, couches } from './systems/nest'
+import { rentalStanding, rentals } from './systems/rentals'
 import { findSchool, gedStanding, gradeTarget, schoolStanding, testInfo, yearsLeft } from './systems/school'
 import { goalName } from './systems/goals'
 import { timeLeft } from './systems/activities'
@@ -32,6 +34,8 @@ export interface Result {
   /** Staying is the natural next step, like going back to the car after the inspection */
   lead?: boolean
   next?: { page: string; label: string }
+  /** The old choice this goes back to */
+  because?: string
   /** Nothing went through, so there is no line in the log to go back to */
   blocked?: boolean
 }
@@ -88,6 +92,8 @@ export function checklist(life: Life, action: Action): Need[] {
     case 'startCareer': return of(entryStanding(life, careerById(action.careerId), 0))
     case 'partJob': { const p = partTime(action.id); return p ? of(partStanding(life, p)) : [] }
     case 'recruiter': return of(recruiterStanding(life))
+    case 'rent': { const r = rentals(life).find(x => x.id === action.id); return r ? of(rentalStanding(life, r)) : [] }
+    case 'couch': return of(couches(life).find(c => c.p.id === action.who)?.standing)
     case 'askRaise': return life.career.job ? of(raiseStanding(life, payTop(life))) : []
     case 'askPromotion': return of(promotionStanding(life)?.standing)
     case 'applyCollege': { const c = findSchool(life, action.id); return c ? of(schoolStanding(life, c)) : [] }
@@ -166,7 +172,17 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
     }
     case 'sellHome': { const h = a.homes.find(x => x.id === action.homeId)!; const sold = b.pastHomes.at(-1)!.sold; const made = sold - h.paid - h.put; return yes({ home: theHome(h.name), reason: made >= 0 ? `It sold for ${money(made)} more than you put into it, before fees.` : `It sold for ${money(-made)} less than you put into it.` }, made < 0 ? 'plain' : 'good') }
     case 'giveHome': return yes({ who: name(action.personId) })
-    case 'housing': return yes({ place: { parents: 'You are back with your parents', roommates: 'You live with roommates now', alone: 'You have your own apartment', campus: 'You live on campus', barracks: 'You live on base', own: 'You are home' }[b.housing], reason: b.housing === 'parents' ? 'It costs almost nothing, and it is not your place.' : b.housing === 'roommates' ? 'You split the rent. You also split the kitchen.' : 'You pay all of the rent and answer to nobody.' }, 'plain')
+    case 'housing': case 'rent': case 'couch': case 'sleep': {
+      const p = b.place
+      const moved = a.housing !== b.housing || a.place?.id !== p?.id
+      if (b.housing === 'parents' && moved) return { key: 'home', tone: 'good', words: {} }
+      if (action.t === 'housing' && action.value === 'parents') return { key: 'homeNo', tone: 'bad', words: {}, needs: backStanding(a).needs.filter(n => !n.ok) }
+      if (action.t === 'couch') { const who = name(action.who); return moved ? yes({ who }, 'plain') : no({ who }, couches(a).find(c => c.p.id === action.who)?.standing.needs.filter(n => !n.ok) ?? []) }
+      if (action.t === 'sleep') return { key: action.at, tone: 'plain', words: {} }
+      const want = action.t === 'rent' ? rentals(a).find(r => r.id === action.id) : undefined
+      if (!moved) return no({ hood: want?.hood ?? 'that part of town' }, want ? rentalStanding(a, want).needs.filter(n => !n.ok) : [])
+      return yes({ hood: p?.hood ?? 'town', reason: rentReason(p!) }, 'good')
+    }
     case 'move': return yes({ city: cityById(b.city).name })
     case 'invest': return action.amount > 0 ? yes({ amount: money(b.money.brokerage - a.money.brokerage) }) : { key: 'no', tone: 'plain', words: { amount: money(b.money.cash - a.money.cash) } }
     case 'save': return action.key !== 'brokerage' || a.money.save.brokerage === b.money.save.brokerage ? null : b.money.save.brokerage > 0 ? yes({ amount: money(budget(b).base * b.money.save.brokerage) }) : { key: 'no', tone: 'plain', words: {} }
@@ -207,6 +223,13 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
     default: return null
   }
 }
+/** What you are giving up and what you are getting, said straight. */
+function rentReason(p: Place): string {
+  const good = [p.safety > 72 ? 'a safe block' : '', p.commute < 22 ? 'a short trip to work' : '', p.condition > 78 ? 'a building in good shape' : ''].filter(Boolean)
+  const bad = [p.safety < 42 ? 'a rough block' : '', p.commute > 46 ? `${p.commute} minutes each way` : '', p.condition < 42 ? 'a building nobody looks after' : '', p.mates > 1 ? 'one bathroom to share' : ''].filter(Boolean)
+  const list = (l: string[]) => l.join(l.length > 2 ? ', ' : ' and ')
+  return good.length && bad.length ? `You get ${list(good)}. You also get ${list(bad)}.` : bad.length ? `It is cheap for a reason: ${list(bad)}.` : good.length ? `You pay for ${list(good)}.` : 'Nothing about it is remarkable, and that is worth something.'
+}
 /** The log says "we" about you and someone else. A pop-up is talking to you. */
 const told = (s: string) => s.replace(/(^|[.!?] )We /g, '$1The two of you ')
 const cap = (s: string) => s.replace(/^[a-z]/, c => c.toUpperCase())
@@ -226,7 +249,7 @@ function choiceResult(a: Life, b: Life, option: string): Result {
   const pick = card.options.find(o => o.id === option)?.label ?? option
   const [x, y] = [a.career.job, b.career.job]
   const hired = !!y && (!x || x.employer !== y.employer || x.careerId !== y.careerId)
-  const base = { pick, story: lines.map(e => told(e.text)), changes: changesOf(a, b), needs: [], big: lines.find(e => e.big)?.big }
+  const base = { pick, story: lines.map(e => told(e.text)), changes: changesOf(a, b), needs: [], big: lines.find(e => e.big)?.big, ...(card.why ? { because: card.why } : {}) }
   const make = (w: Words, tone: Tone, words: Record<string, string> = {}): Result => ({ ...base, tone, stamp: w.stamp, title: put(w.title, words), ...(w.why ? { why: put(w.why, words) } : {}), ...(w.stay ? { stay: w.stay } : {}) })
   if (card.kind === 'event') {
     const said = lines.find(e => e.pick)
@@ -249,7 +272,7 @@ function choiceResult(a: Life, b: Life, option: string): Result {
 }
 
 /** Tapping what is already true changes nothing, so there is nothing to answer. */
-const same = (a: Life, b: Life, action: Action) => (action.t === 'move' && a.city === b.city) || (action.t === 'housing' && a.housing === b.housing) || (action.t === 'premed' && !!a.edu.premed === !!b.edu.premed) || (action.t === 'path' && a.edu.path === b.edu.path) || (action.t === 'hopes' && a.love.hopes === action.value)
+const same = (a: Life, b: Life, action: Action) => (action.t === 'move' && a.city === b.city) || (action.t === 'housing' && a.housing === action.value) || (action.t === 'premed' && !!a.edu.premed === !!b.edu.premed) || (action.t === 'path' && a.edu.path === b.edu.path) || (action.t === 'hopes' && a.love.hopes === action.value)
 /** What to show after a decision. Null when the next card already is the answer, or when it was only a setting. */
 export function resultOf(a: Life, b: Life, action: Action): Result | null {
   if (action.t === 'age' || b.dead) return null

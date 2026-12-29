@@ -67,10 +67,12 @@ export function FreeAfter({ life, action, guess }: { life: Life; action: Action;
   const free = guess ?? p?.budget.free
   if (free === undefined) return null
   const cash = p && guess === undefined ? p.cash : undefined
+  // The first thing to try when the numbers don't work
+  const frugal = free < 0 && guess === undefined && life.lifestyle !== 'frugal' ? preview({ ...life, lifestyle: 'frugal' }, action)?.budget.free : undefined
   return (
     <>
       <Row label="Free cash left" note={`${money(was)} a year now`} value={`${money(free)} a year`} tone={free < 0 ? 'bad' : free >= was ? 'good' : undefined} />
-      {free < 0 && <p className="warn">You would spend more than you make every year.</p>}
+      {free < 0 && <p className="warn">You would spend more than you make every year.{frugal !== undefined && (frugal >= 0 ? ` Living frugally would turn that into ${money(frugal)} left.` : ' Even living frugally would not cover it.')}</p>}
       {cash !== undefined && cash < life.money.cash && <Cushion life={life} cash={cash} bills={p!.budget.bills} quiet />}
     </>
   )

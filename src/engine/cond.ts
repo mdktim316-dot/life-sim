@@ -1,4 +1,5 @@
 import { careerById, carModel, homeType } from './data'
+import { commute, where } from './systems/rentals'
 import type { Cond, Life, Range, StatKey } from './types'
 import { invested, netWorth } from './util'
 
@@ -19,6 +20,9 @@ const FINANCE = ['accounting', 'banking', 'finance']
 export const hardYears = (life: Life, group: string) => (FINANCE.includes(group) ? FINANCE : [group]).reduce((n, g) => n + (life.career.hard[g] ?? 0), 0)
 export const isResident = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level === 0
 export const isAttending = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level > 0
+
+/** How many years you have kept something up, from habits.json. 0 when you have not. */
+export const habitYears = (life: Life, id: string) => { const from = life.memory.flags[`h_${id}`]; return from === undefined ? 0 : life.turn - from }
 
 /** One small language for "who qualifies", shared by job requirements and events. */
 export function meets(life: Life, c: Cond): boolean {
@@ -98,6 +102,17 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.landlord !== undefined && c.landlord !== life.homes.some(h => h.use === 'rent')) return false
   if (c.yard && !(life.homes.length && homeType((life.homes.find(h => h.use === 'live') ?? life.homes[0]).typeId).drive > 0)) return false
   if (c.homeCondition && !(life.homes[0] && inRange(life.homes[0].condition, c.homeCondition))) return false
+  if (c.safety || c.placeCondition || c.landlordCare) {
+    const w = where(life)
+    if (!inRange(w.safety, c.safety) || !inRange(w.condition, c.placeCondition) || !inRange(w.landlord, c.landlordCare)) return false
+  }
+  if (c.commute && !inRange(commute(life), c.commute)) return false
+  if (c.mates && !inRange(life.place?.mates ?? 0, c.mates)) return false
+  if (c.carCare && !(car && c.carCare.includes(car.care))) return false
+  if (c.homeCare && !life.homes.some(h => h.use === 'live' && c.homeCare!.includes(h.care))) return false
+  if (c.habit && !Object.entries(c.habit).every(([id, r]) => habitYears(life, id) > 0 && inRange(habitYears(life, id), r))) return false
+  // Something you have never done counts from when you turned 18
+  if (c.last && !Object.entries(c.last).every(([f, r]) => inRange(life.turn - (life.memory.flags[f] ?? Math.min(life.turn, life.turn - life.age + 18)), r))) return false
   if (c.stats) for (const [key, range] of Object.entries(c.stats)) if (!inRange(life.stats[key as StatKey], range as Range)) return false
   return true
 }

@@ -83,6 +83,11 @@ export const migrations: Record<number, (life: any) => any> = {
     Object.assign(life.world, { trend: null, rest: 0, past: [] })
     return life
   },
+  // Version 10: a place of your own has an address, and parents have opinions about when you leave. clean() finds you an ordinary one.
+  9: life => {
+    Object.assign(life, { place: null, nest: null })
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

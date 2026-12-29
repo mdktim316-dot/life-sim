@@ -13,7 +13,7 @@ import { economyNote } from './EconomyScreen'
 import { parking } from './GarageScreen'
 import { useWord } from './HouseScreen'
 
-const RENTING = { parents: 'You live with your family.', campus: 'You live on campus.', roommates: 'You rent with roommates.', alone: 'You rent an apartment.', barracks: 'You live on base.', own: '' }
+const RENTING = { parents: 'You live with your family.', campus: 'You live on campus.', roommates: 'You rent with roommates.', alone: 'You rent an apartment.', barracks: 'You live on base.', own: '', couch: 'You sleep on a couch.', homeless: 'You have nowhere to live.' }
 
 /** Everything you own and owe, one line each. */
 export function AssetsScreen({ life }: { life: Life }) {

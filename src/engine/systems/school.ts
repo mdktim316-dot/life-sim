@@ -323,7 +323,8 @@ export function enroll(life: Life, programId: string, schoolName: string, major:
     if (level === 'bachelor') edu.internTarget = defaultIntern(edu.current.major)
   }
   if (life.edu.path === programId) life.edu.path = null
-  if (life.housing === 'barracks') life.housing = 'roommates'
+  // Loans and aid cover a bed while you study, which is one real way off a couch or out of a shelter
+  if (['barracks', 'couch', 'homeless'].includes(life.housing)) life.housing = 'roommates'
   for (const loan of life.money.loans) if (['federal', 'grad', 'private'].includes(loan.kind)) loan.status = 'school'
   say(life, 'school', `You started at ${schoolName}${grad ? `: ${grad.name.toLowerCase()}` : ''}. ${cost.you > 100 ? `About ${money(cost.you)} a year is on you` : 'It costs you almost nothing'}${cost.gi ? ' after the GI Bill' : cost.grants > 0 ? ' after aid' : ''}${cost.family > 500 ? `, and your family pays ${money(cost.family)}` : ''}.`)
   if (!grad && !carriedMajor) majorCard(life)

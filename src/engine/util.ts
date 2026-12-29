@@ -17,6 +17,8 @@ export function tell(life: Life, rank: 1 | 2 | 3 | 4, kind: LogKind, text: strin
   say(life, kind, text)
   life.log[life.log.length - 1].rank = rank
 }
+/** Ties the line just written to the old choice behind it. */
+export function because(life: Life, why: string) { life.log[life.log.length - 1].why = why }
 /** Marks the line just written as a big moment. */
 export function big(life: Life, b: Big) { life.log[life.log.length - 1].big = b }
 const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU|English)$/

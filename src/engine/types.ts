@@ -5,7 +5,7 @@ export type Stats = Record<StatKey, number>
 export type Wealth = 'poor' | 'working' | 'middle' | 'upper' | 'rich'
 export type Pronoun = 'she' | 'he' | 'they'
 export type Lifestyle = 'frugal' | 'normal' | 'comfortable' | 'lavish'
-export type Housing = 'parents' | 'campus' | 'roommates' | 'alone' | 'barracks' | 'own'
+export type Housing = 'parents' | 'campus' | 'roommates' | 'alone' | 'barracks' | 'own' | 'couch' | 'homeless'
 export type Study = 'slack' | 'coast' | 'hard'
 export type Hours = 'none' | 'few' | 'lots'
 export type Stage = 'elementary' | 'middle' | 'high'
@@ -18,7 +18,9 @@ export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'c
 
 /** A moment big enough to stop for: it pops up first, then stays in the log. */
 export interface Big { kind: 'promotion' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license' | 'birth' | 'wedding'; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number }
-export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big; rank?: number }
+export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big; rank?: number
+  /** The old choice behind it, without the "Because": "you stopped servicing the car at 31" */
+  why?: string }
 
 export interface Setup {
   first: string; last: string; pronoun: Pronoun; city: string; wealth: Wealth
@@ -117,6 +119,13 @@ export interface Home {
   value: number; issue: string | null; issueCost: number; boughtAge: number; paid: number; put: number; lived: number; loanId: string | null
   care: 'full' | 'basic' | 'skip'; use: HomeUse; work: Record<string, number>; history: { age: number; text: string }[]
 }
+/** Where you sleep when you don't own it. rent is by the month, commute is minutes each way, the rest run 0 to 100. */
+export interface Place {
+  id: string; kind: 'roommates' | 'alone' | 'couch' | 'homeless'; size: string; city: string; hood: string
+  rent: number; safety: number; commute: number; condition: number; landlord: number; mates: number; since: number; deposit: number; who?: string
+}
+/** Living with your parents as an adult. leave is the age they start to mean it, due is the turn you have to be gone. */
+export interface Nest { style: 'strict' | 'firm' | 'easy' | 'open'; leave: number; stage: 'home' | 'notice' | 'gone'; due: number | null; rent: number; asked: number }
 export interface HomeRecord { name: string; typeId: string; city: string; color?: string; look?: number[]; garage?: number; from: number; to: number; paid: number; sold: number; why: string; lived: number }
 /** What you did on the dealer lots this year. The cars themselves are worked out from the seed. */
 export interface LotState { turn: number; inspected: string[]; haggled: Record<string, number>; gone: string[] }
@@ -163,7 +172,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; kind: 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
+  id: string; why?: string; kind: 'nest' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -186,7 +195,7 @@ export interface Life {
   turn: number; startAge: number; age: number; city: string; wealth: Wealth
   first: string; last: string; pronoun: Pronoun; stats: Stats; credit: number
   housing: Housing; lifestyle: Lifestyle; freeTime: FreeTime
-  edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; homes: Home[]; pastHomes: HomeRecord[]; lot: LotState
+  edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; homes: Home[]; pastHomes: HomeRecord[]; lot: LotState; place: Place | null; nest: Nest | null
   people: Person[]; love: Love; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
   tally: Tally; dead: Summary | null; count: number; history: Action[]
 }
@@ -239,6 +248,9 @@ export type Action =
   | { t: 'retire' }
   | { t: 'lifestyle'; value: Lifestyle }
   | { t: 'housing'; value: Housing }
+  | { t: 'rent'; id: string }
+  | { t: 'couch'; who: string }
+  | { t: 'sleep'; at: 'shelter' | 'car' }
   | { t: 'freeTime'; value: FreeTime }
   | { t: 'move'; city: string }
   | { t: 'save'; key: 'k401' | 'roth' | 'brokerage'; value: number }
@@ -286,6 +298,10 @@ export interface Cond {
   /** Who you are with: any of partner, fiance, spouse, or none. kids is how many you have, kidAge that one of them is in this range */
   partner?: string[]; partnerRel?: Range; together?: boolean; kids?: Range; kidAge?: Range; hasEx?: boolean
   hasParent?: boolean; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; trend?: string[]; parentAge?: Range; grandkids?: boolean; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; yard?: boolean; idle?: boolean; homeCondition?: Range
+  /** Where you live, whoever owns it: 0 to 100, and minutes each way to work */
+  safety?: Range; commute?: Range; placeCondition?: Range; landlordCare?: Range; mates?: Range; carCare?: string[]; homeCare?: string[]
+  /** Years you have kept a habit from habits.json, and years since you last did something */
+  habit?: Record<string, Range>; last?: Record<string, Range>
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
@@ -298,6 +314,8 @@ export interface Fx {
   family?: number; baby?: boolean; newSchool?: boolean
   /** The car or the person a storyline has been about becomes yours */
   car?: { condition: number; note: string }; found?: boolean
+  /** The place you rent: what it costs, what shape it is in, how safe the block is. out means you have to leave it, neighbor turns the one next door into a friend */
+  rentPct?: number; placeCondition?: number; placeSafety?: number; out?: boolean; neighbor?: 'next' | 'upstairs'
 }
 export interface Outcome { p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }
 export interface EventChoice { id?: string; label: string; detail?: string; when?: Cond; cost?: Amount; boost?: Partial<Record<StatKey, number>>; outcomes: Outcome[] }
@@ -308,4 +326,8 @@ export interface GameEvent {
   story?: { name: string; part: number }; cars?: string[]
   /** Which part happens instead if the person it is about has died */
   gone?: string
+  /** The share of lives this can ever happen in. Missing means all of them */
+  lives?: number
+  /** The old choice this comes from. flag says when it was made, {then} is how old you were */
+  cause?: { flag?: string; text: string }
 }

@@ -434,3 +434,12 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .pairs .moving { border-color: var(--road); }
 .chips.even { display: grid; grid-template-columns: repeat(3, 1fr); } .chips.even button { text-align: center; }
 .investing .go { margin-top: 6px; width: 100%; }
+
+/* Apartments: what you get and what you give up */
+.because { display: block; font-size: 14px; line-height: 1.35; color: var(--soft); font-style: italic; } li .because { margin-top: 2px; } .sheet .because, .outcome .because { margin: 0 0 10px; padding-left: 11px; border-left: 3px solid var(--line); }
+.trade { display: flex; flex-wrap: wrap; gap: 6px; } .trade i { font-style: normal; font-size: 14px; font-weight: 600; padding: 3px 9px; border-radius: 6px; background: var(--raised); color: var(--soft); } .trade i.good { color: var(--good); } .trade i.bad { color: var(--bad); }
+.rents { display: grid; } .rents button { display: grid; gap: 7px; padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); } .rents button:disabled { opacity: .6; }
+.rents .top2 { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; } .rents b { font-weight: 600; font-size: 17px; } .rents strong { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; } .rents small { color: var(--soft); font-size: 14px; font-weight: 400; } .rents q, .hint { color: var(--soft); font-size: 15px; line-height: 1.35; quotes: none; }
+.hint { margin: 0 0 6px; padding-left: 11px; border-left: 3px solid var(--line); }
+.wherenow { display: grid; gap: 8px; padding: 14px; margin: 4px 0 6px; border-radius: 12px; background: var(--raised); } .wherenow b { font-weight: 600; font-size: 17px; } .wherenow > strong { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; } .wherenow small { color: var(--soft); font-size: 14px; line-height: 1.35; } .wherenow .trade i { background: rgba(0, 0, 0, .22); } .wherenow.rough { border-left: 4px solid var(--bad); }
+.wherenow .meter b { font-size: 14px; white-space: nowrap; }

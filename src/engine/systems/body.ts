@@ -9,6 +9,7 @@ import { homeJoy, homeLooks } from './homes'
 import { hasHealthCover } from '../cond'
 import { CPA } from '../data'
 import { timeRoom } from './time'
+import { placeMood } from './rentals'
 import { closeness, kidsOf, littleOnes, mateOf, meetPerson, ownYear, roleName } from './people'
 import { widowed } from './love'
 
@@ -37,6 +38,8 @@ export function bodyYear(life: Life) {
   else if (life.age < 5) target = 6 + f.stress
   else if (life.edu.k12) target = 16 + f.stress + (studying ? 8 + plan.stress + b.school.jobStress[life.edu.hours] + (life.edu.club ? 1 : 0) - (life.edu.tutor ? 2 : 0) : 0) + (life.edu.k12.stage === 'high' ? 4 : 0)
   else if (!life.career.retired) target = (life.career.part ? 44 : 56) + b.school.jobStress[life.edu.hours] + debtWeight
+  const place = placeMood(life)
+  target += place.stress
   const room = timeRoom(life)
   if (life.freeTime === 'rest') target -= cfg.rest * room
   if (life.freeTime === 'fitness') target -= 4 * room
@@ -58,13 +61,14 @@ export function bodyYear(life: Life) {
   if (life.lifestyle === 'frugal') health -= 0.15
   if (!hasHealthCover(life)) health -= 0.5
   if (minor) health += f.health * 0.12
+  health += place.health
   health += (effort?.health ?? 0) + (70 - s.health) * 0.02 + rng.normal(0, 0.8)
   bump(life, 'health', health)
 
   // Happiness drifts toward how life actually is
   const rel = relAverage(life)
   let joy = cfg.happyBase + (rel - 50) * 0.28 + (s.health - 65) * 0.16 - Math.max(0, s.stress - 45) * 0.42 + garageJoy(life) + homeJoy(life)
-  joy += b.living[life.lifestyle].happy + (minor ? 0 : b.housing[life.housing].happy) + (def?.joy ?? 0) + (effort?.happy ?? 0)
+  joy += b.living[life.lifestyle].happy + (minor ? 0 : b.housing[life.housing].happy) + place.happy + (def?.joy ?? 0) + (effort?.happy ?? 0)
   if (studying) joy += plan.happy
   if (minor) joy += f.joy + 4
   if (!job && !life.edu.current && !life.career.retired && !minor) joy -= 13
@@ -112,7 +116,7 @@ export function peopleYear(life: Life) {
   const effort = effortOf(life)
   const study = life.career.cpa.sections.length ? (CPA.study.find(x => x.id === life.career.cpa.study)?.rel ?? 0) : 0
   const minor = isMinor(life)
-  const h = balance(life).housing[life.housing].rel + (minor ? 1.5 : 0)
+  const h = balance(life).housing[life.housing].rel + placeMood(life).rel + (minor ? 1.5 : 0)
   for (const p of life.people) {
     if (!p.alive) continue
     p.age++

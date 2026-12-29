@@ -6,7 +6,7 @@ import { birthStory } from './systems/child'
 import { settle } from './systems/people'
 import { snapshot } from './advance'
 
-export const SAVE_VERSION = 9
+export const SAVE_VERSION = 10
 
 export const noLove = (): Love => ({ want: 'any', hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
@@ -54,7 +54,7 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
       cash: 0, brokerage: 0, basis: 0, k401: 0, roth: 0, rothBasis: 0, firmCapital: 0, card: 0, loans: [], mix: 'growth', save: { k401: 0.06, roth: 0, brokerage: 0 },
       studentPlan: 'auto', insured: true, goals: [], sheet: null, bankruptAge: null, benefit: 0, pension: 0,
     },
-    garage: [], pastCars: [], homes: [], pastHomes: [], lot: { turn: 0, inspected: [], haggled: {}, gone: [] }, people: [], love: noLove(), world: { phase: 'normal', phaseYears: 1, stock: 0.07, bond: 0.02, prevStock: 0.07, recessions: 0, homes: 1, homeGrowth: 0, trend: null, rest: 0, past: [] },
+    garage: [], pastCars: [], homes: [], pastHomes: [], lot: { turn: 0, inspected: [], haggled: {}, gone: [] }, place: null, nest: null, people: [], love: noLove(), world: { phase: 'normal', phaseYears: 1, stock: 0.07, bond: 0.02, prevStock: 0.07, recessions: 0, homes: 1, homeGrowth: 0, trend: null, rest: 0, past: [] },
     memory: { flags: {}, seen: {}, scheduled: [] }, pending: [], log: [], snapshots: [],
     tally: { impact: 0, interestPaid: 0, matchMissed: 0, accidentUntil: 0, earned: 0, startNet: 0, bestDeal: [], regrets: [], missedPayments: 0, rothYears: 0, trouble: 0 },
     dead: null, count: 0, history: [],

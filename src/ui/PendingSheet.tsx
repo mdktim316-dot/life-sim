@@ -12,6 +12,7 @@ export function PendingSheet({ life }: { life: Life }) {
   return (
     <Sheet key={card.id} title={card.title}>
       {story && <p className="chapter">{story.name}, part {story.part}</p>}
+      {card.why && <p className="because">Because {card.why.replace(/\.$/, '')}.</p>}
       <p className="story">{card.text}</p>
       <div className="options">
         {card.options.map(o => (
