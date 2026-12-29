@@ -22,6 +22,17 @@
     },
     "quitJob": { "yes": { "stamp": "You quit", "title": "You left {employer}", "why": "The years you worked still count. That level stays open to you if you want it back." } },
     "retire": { "yes": { "stamp": "Retired", "title": "No more Mondays", "why": "From here on your savings, Social Security and any pension pay the bills." } },
+    "track": {
+      "yes": { "stamp": "Picked", "title": "{name} is your specialty now", "why": "{reason}" },
+      "moved": { "stamp": "Switched", "title": "You moved to {name}", "why": "{reason}" },
+      "training": { "stamp": "Signed up", "title": "More training: {name}", "why": "{reason}" },
+      "none": { "stamp": "General", "title": "You are a generalist again", "why": "Your years in {name} still count if you come back." },
+      "no": { "stamp": "Not yet", "title": "Not yet", "stay": "Keep looking" }
+    },
+    "line": {
+      "yes": { "stamp": "Moved", "title": "You work in {name} now", "why": "{reason}" },
+      "no": { "stamp": "Not yet", "title": "Not yet", "stay": "Keep looking" }
+    },
     "askRaise": {
       "yes": { "stamp": "Yes", "title": "You got the raise", "why": "Your performance is {perf} and there was room left in the pay range." },
       "no": { "stamp": "No", "title": "Not this year", "why": "It was a close call at {odds}. A stronger year makes it a sure thing.", "stay": "Stay here" }
@@ -159,6 +170,11 @@
     },
     "job": { "stamp": "Hired", "title": "You work at {employer} now", "why": "You met everything they asked for." },
     "school": { "stamp": "Enrolled", "title": "You start at {school}", "why": "How hard you study is in My School." },
+    "track": {
+      "yes": { "stamp": "Picked", "title": "{name} is your specialty now", "why": "{reason}" },
+      "training": { "stamp": "Signed up", "title": "More training: {name}", "why": "{reason}" },
+      "none": { "stamp": "Later", "title": "Staying general for now", "why": "You can pick a specialty any time under My Job." }
+    },
     "partner": { "stamp": "Signed", "title": "You are a partner", "why": "You own a piece of the firm now. Your pay moves with how it does." },
     "exam": { "yes": { "stamp": "Passed", "title": "You passed the exam", "why": "The hours and the practice tests did it." }, "no": { "stamp": "Not passed", "title": "You did not pass", "why": "Every try counts toward the next one." } },
     "car": { "stamp": "Yours", "title": "Your first car", "why": "Your grades, your record and how close you are to your parents decided what they offered." },

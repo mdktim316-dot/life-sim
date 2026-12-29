@@ -15,12 +15,13 @@ import { matchTerms } from '../src/engine/systems/money'
 import { canStudyMcat, clubsOpen, colleges, currentPlace, gradSchools, schoolStanding, testAhead, tutorDeal } from '../src/engine/systems/school'
 import { openingStanding } from '../src/engine/systems/career'
 import { entryStanding, promotionStanding } from '../src/engine/standing'
+import { lineMoves, trackOf, trackStanding, tracksFor } from '../src/engine/systems/tracks'
 
 /** What each bot is after: the jobs it wants in order, the major, the school after that and the business it would open. */
 interface Plan { want: string[]; major?: string; study?: 'hard' | 'coast'; school?: string; shop?: string }
 const PLANS = {
-  accounting: { want: ['public_tax', 'public_audit', 'industry_accounting', 'corporate_finance'], major: 'accounting', study: 'hard' },
-  banking: { want: ['investment_banking', 'private_equity', 'corporate_development', 'corporate_finance'], major: 'finance', study: 'hard' },
+  accounting: { want: ['public_tax', 'public_audit', 'public_advisory', 'industry_accounting', 'corporate_finance'], major: 'accounting', study: 'hard' },
+  banking: { want: ['investment_banking', 'private_equity', 'hedge_fund', 'corporate_development', 'corporate_finance'], major: 'finance', study: 'hard' },
   medicine: { want: ['medicine', 'field'], major: 'biology', study: 'hard' },
   trade: { want: ['electrician', 'electrical_contractor'], shop: 'electrical_contractor' },
   teaching: { want: ['teacher'], major: 'education' },
@@ -113,6 +114,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       else if (card.kind === 'nest') pick = (open.find(x => /^(us|rent:|pay|leave)/.test(x.id)) ?? open.find(x => x.id.startsWith('couch:')) ?? open[0]).id
       else if (card.kind === 'kids') pick = 'yes'
       else if (card.kind === 'split') pick = 'mediate'
+      else if (card.kind === 'track') pick = rng.pick(open).id
       else if (card.kind === 'college') pick = life.money.cash > 60000 ? 'all' : (open.find(x => x.id === 'half') ?? open[0]).id
       else if (card.kind === 'partner') pick = 'loan'
       else if (card.kind === 'master') pick = 'yes'
@@ -167,6 +169,18 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     answer()
   }
 
+  /** Pick a specialty when one opens up, change it now and then, and keep an eye on the other side of the firm. */
+  const specialize = () => {
+    if (!life.career.job || life.career.training) return
+    const now = trackOf(life)
+    if (now && !rng.chance(0.05)) return
+    const open = tracksFor(life).filter(t => t.id !== now?.id && !t.fellow && trackStanding(life, t).status === 'ready')
+    if (open.length && rng.chance(now ? 1 : 0.4)) act({ t: 'track', id: rng.pick(open).id })
+    const line = lineMoves(life).find(l => l.standing.status === 'ready' && !l.down)
+    if (line && rng.chance(0.05)) act({ t: 'line', careerId: line.careerId })
+    answer()
+  }
+
   /** Date, marry and raise two kids, with a call or a dinner for everyone in the house each year. */
   const home = () => {
     if (!o.family || life.age < 18) return
@@ -197,6 +211,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     if (life.edu.k12 || life.edu.current) study()
     chaseMedicine()
     chaseSchool()
+    specialize()
     // Dropped behind on the diploma, or still looking for a way into college
     if (life.edu.level === 'none' && life.age >= 18) act({ t: 'ged' })
     if (college && life.age >= 19 && life.age < 24 && !life.edu.current && !life.edu.k12 && !life.edu.degrees.length && life.edu.level !== 'none') { act({ t: 'enroll', id: colleges(life)[0].id }); answer() }

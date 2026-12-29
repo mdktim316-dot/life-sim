@@ -17,6 +17,7 @@ import economyFile from '../data/economy.json'
 import clubsFile from '../data/clubs.json'
 import rentalsFile from '../data/rentals.json'
 import habitsFile from '../data/habits.json'
+import tracksFile from '../data/tracks.json'
 import activitiesFile from '../data/activities.json'
 import paths from '../data/paths.json'
 import normal from '../data/balance/normal.json'
@@ -36,6 +37,8 @@ import economyEvents from '../data/events/economy.json'
 import storyEvents from '../data/events/stories.json'
 import placeEvents from '../data/events/place.json'
 import causeEvents from '../data/events/cause.json'
+import trackEvents from '../data/events/tracks.json'
+import officeEvents from '../data/events/office.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import type { Cond, Effort, Fx, GameEvent, Habit, Kid, Life, Phase, StatKey, Wealth } from './types'
 
@@ -44,6 +47,8 @@ export interface City { id: string; name: string; state: string; level: Tier; tr
 export interface Club { id: string; name: string; where: string[]; hours: number; cost: number; detail: string; fx: Partial<Record<StatKey, number>>; network?: number; impact?: number; research?: number }
 export interface LevelDef {
   id: string; title: string; pay: [number, number, number]; bonus?: [number, number]; minYears: number; maxYears?: number
+  /** Yearly odds at a top job once everything is met, when it is harder to get than most */
+  odds?: number
   ready?: number; stress: number; needs?: Cond; special?: string; seat?: string; passed?: string; source: string
   /** Employers for this step only, when moving up means moving on */
   pool?: string
@@ -127,6 +132,15 @@ export const MAJORS = majorsFile.majors as Major[]
 export const CAREERS = jobs.careers as unknown as CareerDef[]
 export const BUSINESSES = CAREERS.filter(c => c.selfEmployed)
 export const EFFORTS = jobs.efforts as unknown as Record<string, { title: string; options: EffortOption[] }>
+/** A specialty inside a career. See the note in tracks.json for what each number does. */
+export interface Track {
+  id: string; family: string; careers: string[]; name: string; tag: string; blurb: string; pay: number; stress: number; hours: number; after: number; needs: Cond; near: string[]; layoff: number
+  slump?: number; trend?: Record<string, number>; base?: string[]; title?: string; fellow?: number; impact?: number; joy?: number; rel?: number; danger?: number; hurt?: string; boost?: { license: string; pay: number }
+  exits: { to: string; level: number; years: number; why: string; perf?: number }[]
+}
+export interface Family { id: string; name: string; group: string; word: string; ask: string; text: string; lines?: string[] }
+export const TRACKING = tracksFile as unknown as Omit<typeof tracksFile, 'families' | 'tracks'> & { families: Family[] }
+export const TRACKS = tracksFile.tracks as unknown as Track[]
 export const SPECIALTIES = jobs.specialties as Specialty[]
 export const RESIDENT_PAY = jobs.residentPay.byYear
 export const APPRENTICE = jobs.apprenticeship
@@ -186,7 +200,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents] as unknown as { events: GameEvent[] }[]
 export const EVENTS = eventFiles.flatMap(file => file.events)
 
 const PROFILES: Record<string, typeof normal> = { normal }
@@ -219,6 +233,7 @@ export const regionOf = (city: string) => (homesFile.regions as Record<string, s
 export const agentById = index(AGENTS)
 export const renovationById = index(HOMES.renovations)
 export const specialtyById = index(SPECIALTIES)
+export const trackById = index(TRACKS)
 export const eventById = index(EVENTS)
 export const gradProgram = (id: string) => GRAD_PROGRAMS.find(p => p.id === id)
 export const programName = (id: string) => gradProgram(id)?.name ?? schoolType(id).name

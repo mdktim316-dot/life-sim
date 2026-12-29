@@ -65,6 +65,8 @@ export interface Job {
   /** Tries at the top job with this employer, and whether they have said yes */
   seat?: { tries: number; won: boolean }
 }
+/** Extra training after residency: which kind, years to go, and what you made before it. */
+export interface Training { track: string; left: number; pay: number }
 export interface JobRecord { title: string; employer: string; careerId: string; from: number; to: number; lastPay: number; why: string }
 export interface Opening {
   id: string; careerId: string; level: number; title: string; employer: string; pool: string
@@ -73,6 +75,8 @@ export interface Opening {
 export interface Career {
   job: Job | null; history: JobRecord[]; exp: Record<string, number>; expYears: number
   hard: Record<string, number> // years spent on Work Harder, by line of work
+  /** What you specialize in now, and the years you have put into each one */
+  track: string | null; trackYears: Record<string, number>; training: Training | null
   licenses: string[]; tries: Record<string, number>; effort: Effort; perf: number; openings: Opening[]; applied: number
   cpa: { passed: Record<string, number>; sections: string[]; study: string; attempts: number; prep: Record<string, number> }
   extraCover: boolean; retired: boolean; retiredAge: number | null; unemployedYears: number
@@ -172,7 +176,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'nest' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
+  id: string; why?: string; kind: 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -204,6 +208,8 @@ export type Action =
   | { t: 'age' }
   | { t: 'choose'; option: string }
   | { t: 'effort'; value: Effort }
+  | { t: 'track'; id: string | null }
+  | { t: 'line'; careerId: string }
   | { t: 'study'; value: Study }
   | { t: 'tutor'; value: boolean }
   | { t: 'club'; value: string | null }
@@ -302,6 +308,8 @@ export interface Cond {
   safety?: Range; commute?: Range; placeCondition?: Range; landlordCare?: Range; mates?: Range; carCare?: string[]; homeCare?: string[]
   /** Years you have kept a habit from habits.json, and years since you last did something */
   habit?: Record<string, Range>; last?: Record<string, Range>
+  /** What you specialize in now, and years put into specialties */
+  track?: string[]; trackYears?: Record<string, number>
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
@@ -315,6 +323,8 @@ export interface Fx {
   /** The car or the person a storyline has been about becomes yours */
   car?: { condition: number; note: string }; found?: boolean
   /** The place you rent: what it costs, what shape it is in, how safe the block is. out means you have to leave it, neighbor turns the one next door into a friend */
+  /** Another employer makes you an offer this much over what you make. track moves you into a specialty for free */
+  poach?: number; track?: string
   rentPct?: number; placeCondition?: number; placeSafety?: number; out?: boolean; neighbor?: 'next' | 'upstairs'
 }
 export interface Outcome { p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }

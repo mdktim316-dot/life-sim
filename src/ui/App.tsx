@@ -29,6 +29,8 @@ import { SetupScreen } from './screens/Setup'
 import { SellScreen, ShoppingScreen } from './screens/ShoppingScreen'
 import { SummaryScreen } from './screens/Summary'
 import { WorkScreen } from './screens/WorkScreen'
+import { fullTitle } from '../engine/systems/tracks'
+import { TrackScreen } from './screens/TrackScreen'
 import { JobsScreen } from './screens/JobsScreen'
 import { LadderScreen, LaddersScreen } from './screens/LadderScreen'
 import { EducationScreen } from './screens/EducationScreen'
@@ -164,7 +166,7 @@ export function where(life: Life): string {
   if (edu.k12) return `${gradeName(age)}, ${edu.k12.name}`
   if (age < 5) return age < 1 ? 'Newborn' : age < 3 ? 'Toddler' : 'Too young for school'
   if (edu.current) return edu.current.schoolName
-  return career.job ? career.job.title : career.retired ? 'Retired' : age < 18 ? 'Left school' : 'Out of work'
+  return career.job ? fullTitle(life) : career.retired ? 'Retired' : age < 18 ? 'Left school' : 'Out of work'
 }
 function Opened({ life, page }: { life: Life; page: Page }) {
   switch (page.id) {
@@ -181,6 +183,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'education': return <EducationScreen life={life} />
     case 'colleges': return <CollegesScreen life={life} kind={page.arg} />
     case 'work': return <WorkScreen life={life} />
+    case 'track': return <TrackScreen life={life} />
     case 'jobs': return <JobsScreen life={life} />
     case 'ladders': return <LaddersScreen life={life} />
     case 'ladder': return <LadderScreen life={life} id={page.arg!} />

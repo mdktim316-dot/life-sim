@@ -113,6 +113,8 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.habit && !Object.entries(c.habit).every(([id, r]) => habitYears(life, id) > 0 && inRange(habitYears(life, id), r))) return false
   // Something you have never done counts from when you turned 18
   if (c.last && !Object.entries(c.last).every(([f, r]) => inRange(life.turn - (life.memory.flags[f] ?? Math.min(life.turn, life.turn - life.age + 18)), r))) return false
+  if (c.track && !(career.track && !career.training && c.track.includes(career.track) && job)) return false
+  if (c.trackYears && !Object.entries(c.trackYears).every(([id, n]) => (career.trackYears[id] ?? 0) >= n)) return false
   if (c.stats) for (const [key, range] of Object.entries(c.stats)) if (!inRange(life.stats[key as StatKey], range as Range)) return false
   return true
 }

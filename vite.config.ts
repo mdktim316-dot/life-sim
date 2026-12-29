@@ -24,8 +24,11 @@ export default defineConfig({
           { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      // Everything has to fit in the offline copy. The limit is per file
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
     }),
   ],
+  // The stories, the drawings and React change at different times, so a small update stays a small download
+  build: { chunkSizeWarningLimit: 1200, rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'react', test: /node_modules/ }, { name: 'stories', test: /src\/data\/events\// }, { name: 'art', test: /src\/data\/(carart|homeart|catalog)/ }, { name: 'facts', test: /src\/data\// }] } } } },
   test: { include: ['tests/**/*.test.ts'], testTimeout: 90_000 },
 })

@@ -88,6 +88,11 @@ export const migrations: Record<number, (life: any) => any> = {
     Object.assign(life, { place: null, nest: null })
     return life
   },
+  // Version 11: specialties inside a career. Nobody had one before, so the first card asks.
+  10: life => {
+    Object.assign(life.career, { track: null, trackYears: {}, training: null })
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

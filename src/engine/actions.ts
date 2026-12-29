@@ -11,6 +11,7 @@ import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring
 import { askPromotion, askRaise, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveOffer, takeJob } from './systems/career'
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
+import { pickTrack, switchLine } from './systems/tracks'
 import { resolveRank } from './careers/medicine'
 import { buyCar, giveCar, sellCar, upgradeCar } from './systems/cars'
 import { haggle, inspect } from './systems/dealers'
@@ -53,7 +54,7 @@ function payLine(life: Life, was: Job | null) {
   const size = Math.abs(change)
   const pct = size < 0.0095 ? `${(size * 100).toFixed(1)}%` : `${Math.round(size * 100)}%`
   const moved = job.employer !== was.employer || job.careerId !== was.careerId
-  const line = moved ? (change > 1 ? `The new job pays ${(1 + change).toFixed(1)} times as much.` : `The new job pays ${pct} ${change > 0 ? 'more' : 'less'}.`) : change > 0 ? `You got a ${pct} raise.` : `Your pay was cut ${pct}.`
+  const line = moved ? (change > 1 ? `The new job pays ${(1 + change).toFixed(1)} times as much.` : `The new job pays ${pct} ${change > 0 ? 'more' : 'less'}.`) : change > 0 ? `You got ${/^(8|11|18)/.test(pct) ? 'an' : 'a'} ${pct} raise.` : `Your pay was cut ${pct}.`
   tell(life, 3, change > 0 ? 'good' : 'bad', `${line} Your salary went from ${money(was.pay)} to ${money(job.pay)}.`)
 }
 function run(life: Life, action: Action): string | null {
@@ -235,6 +236,10 @@ function run(life: Life, action: Action): string | null {
     }
     case 'askRaise':
       return askRaise(life)
+    case 'track':
+      return pickTrack(life, action.id)
+    case 'line':
+      return switchLine(life, action.careerId)
     case 'askPromotion':
       return askPromotion(life)
     case 'quitJob':
@@ -504,6 +509,15 @@ function choose(life: Life, option: string): string | null {
     case 'nest':
       resolveNest(life, option, data)
       break
+    case 'track': {
+      if (option === 'none') {
+        say(life, 'choice', 'You stayed general for now.')
+        break
+      }
+      const error = pickTrack(life, option)
+      if (error) say(life, 'info', error)
+      break
+    }
     case 'meet':
     case 'commit':
     case 'warn':

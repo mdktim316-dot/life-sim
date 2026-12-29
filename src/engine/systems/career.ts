@@ -19,6 +19,7 @@ import { landOn, leaveTown, moveOut } from './homes'
 import { apprenticeYear, masterCard } from '../careers/trade'
 import { partnerCard } from '../careers/accounting'
 import { attendingCard } from '../careers/medicine'
+import { fellowYear, fullTitle, keepTrack, trackCount, trackOf, trackPay, trackSeason } from './tracks'
 
 export const effortOptions = (careerId: string) => EFFORTS[careerById(careerId).effort]
 export const effortOf = (life: Life) => {
@@ -40,6 +41,9 @@ export function payBand(life: Life, careerId: string, level: number, city: strin
     const anchor = lv.special === 'early' ? major.early : lv.special === 'between' ? (major.early + major.mid) / 2 : major.mid
     base = base.map(p => p * anchor)
   }
+  // What you specialize in moves the whole range, once you are past training
+  const track = lv.special === 'resident' || lv.special === 'apprentice' || life.career.training ? null : trackOf(life, careerId)
+  if (track) base = base.map(p => p * trackPay(life, track))
   const place = 1 + (cityPay(city) - 1) * def.cityAdjust
   const degree = collegeDegree(life)
   const bumpable = ['accounting', 'finance', 'field'].includes(def.group) && degree && life.career.expYears < 12
@@ -52,6 +56,8 @@ export function jobTitle(life: Life, careerId: string, level: number, specialty?
   if (def.payFromMajor) return majorById(collegeDegree(life)?.major ?? 'english').jobs[level]
   if (careerId === 'medicine' && specialty) {
     const s = specialtyById(specialty)
+    const sub = trackOf(life, careerId)
+    if (level > 0 && sub?.title && sub.base!.includes(specialty)) return level === 1 ? sub.title : `Chief of ${inline(sub.name)}`
     return level === 0 ? `${LADDERS.medicine.stages![stageOf(years, s.years)]}, ${inline(s.name)}` : level === 1 ? s.title : `Chief of ${inline(s.name)}`
   }
   return def.levels[level].title
@@ -93,6 +99,7 @@ function tied(life: Life): Need | null {
   if (life.edu.k12) return must('High school', false, 'Still in class', 'Full-time work opens when you finish or leave.', 'Finished')
   if (life.edu.current && life.edu.current.level !== 'associate') return must('School', false, 'Still a full-time student', 'You can take this job once you finish or leave.', 'Finished')
   if (isResident(life)) return must('Residency', false, 'Still in it', 'Residency is a contract.', 'Finished')
+  if (life.career.training) return must('Fellowship', false, 'Still in it', 'You can take this job when your training ends.', 'Finished')
   const left = contractLeft(life)
   return left ? must('Military contract', false, `${left} year${left === 1 ? '' : 's'} to go`, undefined, 'Finished') : null
 }
@@ -161,7 +168,7 @@ export function endJob(life: Life, why: string) {
   const job = life.career.job
   if (!job) return
   if (careerById(job.careerId).selfEmployed) sellFirm(life, why)
-  life.career.history.push({ title: job.title, employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why })
+  life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why })
   life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : job.level)
   life.career.job = null
   if (job.careerId.startsWith('military')) {
@@ -227,6 +234,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
     startAge: life.age, boss, stressShift: o.stressShift, specialty: o.specialty ?? null,
   }
   life.career.job = job
+  keepTrack(life, o)
   if (o.careerId === 'military') moveOut(life, 'barracks')
   delete life.memory.flags.ready_promo
   life.career.retired = false
@@ -304,6 +312,8 @@ export function workYear(life: Life): WorkYear {
   const eco = balance(life).economy.phases[life.world.phase]
   const mood = fieldMood(life, career.job ? careerById(career.job.careerId).group : '')
   const job = career.job
+  const track = trackOf(life)
+  const season = trackSeason(life, track)
   if (!job) {
     if (!life.edu.current && !career.retired && !career.part) career.unemployedYears++
     return { salary: 0, bonus: 0, other: 0 }
@@ -321,6 +331,7 @@ export function workYear(life: Life): WorkYear {
   if (career.effort === 'high') career.hard[def.group] = (career.hard[def.group] ?? 0) + 1
   job.years++
   job.yearsAtLevel++
+  trackCount(life)
 
   if (def.maxAge && life.age >= def.maxAge) {
     tell(life, 1, 'work', def.out!)
@@ -340,7 +351,7 @@ export function workYear(life: Life): WorkYear {
   }
   if (lv.bonus) {
     const rank = clamp((career.perf - 38) / 42 + rng.normal(0, 0.14), 0, 1)
-    const share = lerp(lv.bonus[0], lv.bonus[1], rank) * eco.bonus * (0.5 + mood.raise / 2)
+    const share = lerp(lv.bonus[0], lv.bonus[1], rank) * eco.bonus * (0.5 + mood.raise / 2) * season
     bonus = round(job.pay * share, 1000)
     const bucket = rank > 0.68 ? 'in the top group' : rank > 0.32 ? 'in the middle group' : 'in the bottom group'
     const deals = ['banking', 'consulting', 'sales'].includes(def.group)
@@ -348,6 +359,8 @@ export function workYear(life: Life): WorkYear {
     if (bonus > 400000) win(life, `A ${money(bonus)} bonus`, 70)
   } else if (career.perf >= 68 && !def.selfEmployed && !['retail', 'trade', 'teaching', 'medicine', 'police', 'fire', 'military', 'nursing', 'property', 'food'].includes(def.group)) bonus = round(job.pay * 0.04, 100)
 
+  const fellow = fellowYear(life)
+  if (fellow !== null) return { salary: fellow, bonus: 0, other: 0 }
   if (lv.special === 'apprentice') return apprenticeYear(life, rng, salary)
   if (isResident(life)) {
     job.pay = RESIDENT_PAY[Math.min(job.years, RESIDENT_PAY.length - 1)]
@@ -375,7 +388,7 @@ export function workYear(life: Life): WorkYear {
       return { salary: salary * 0.4, bonus: 0, other: 0 }
     }
   }
-  const layoff = def.selfEmployed ? 0 : def.layoff * eco.layoff * mood.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6)
+  const layoff = def.selfEmployed ? 0 : def.layoff * eco.layoff * mood.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6) * (track && !career.training ? track.layoff * (2 - Math.max(0.4, season)) : 1)
   if (!def.selfEmployed && career.perf < w.firePerf && rng.chance(0.45)) {
     tell(life, 2, 'bad', `You were fired from ${job.employer}. ${job.boss} said your work had not been there for a while, and you could not really argue.`)
     regret(life, `Fired from ${job.employer}`, 35)
@@ -425,7 +438,7 @@ export function workYear(life: Life): WorkYear {
   const range = payBand(life, job.careerId, job.level, life.city, job.specialty)
   const position = bandPosition(range, job.pay)
   const quality = clamp((career.perf - 40) / 38, 0, 1)
-  const rate = (career.perf < 40 ? 0.004 : lerp(w.raise[0], w.raise[1], quality)) * eco.raise * mood.raise * (1 - w.raiseTopSlow * Math.pow(position, 1.6))
+  const rate = (career.perf < 40 ? 0.004 : lerp(w.raise[0], w.raise[1], quality)) * eco.raise * mood.raise * Math.max(0.6, season) * (1 - w.raiseTopSlow * Math.pow(position, 1.6))
   job.pay = Math.round(job.pay * (1 + rate))
   career.peakPay = Math.max(career.peakPay, job.pay)
   if (job.careerId === 'electrician' || job.careerId === 'electrical_contractor') masterCard(life)

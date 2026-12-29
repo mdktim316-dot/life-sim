@@ -17,6 +17,7 @@ import { loveYear } from './systems/love'
 import { goalsYear } from './systems/goals'
 import { partYear } from './systems/hiring'
 import { nestYear } from './systems/nest'
+import { offerTracks } from './systems/tracks'
 import { fixPlace } from './systems/rentals'
 import { meets } from './cond'
 import { summarize } from './systems/score'
@@ -72,6 +73,7 @@ export function advanceYear(life: Life) {
   kidsYear(life)
   loveYear(life)
   nestYear(life)
+  offerTracks(life)
   eventsYear(life)
   if (!life.career.job) life.pending = life.pending.filter(p => p.kind !== 'partner')
   goalsYear(life)

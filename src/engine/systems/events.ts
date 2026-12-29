@@ -1,4 +1,4 @@
-import { EVENTS, FAMILY, NAMES, PEOPLE, balance, carModel, carName, cityById, eventById } from '../data'
+import { EVENTS, FAMILY, NAMES, PEOPLE, balance, careerById, carModel, carName, cityById, eventById } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
 import { big, bump, clamp, inline, isMinor, money, regret, round, say, uid, win } from '../util'
@@ -7,7 +7,8 @@ import { hasHealthCover, meets } from '../cond'
 import { addLoan } from './loans'
 import { charge } from './wallet'
 import { firstName, kidsOf, mateOf, meetPerson } from './people'
-import { endJob, offerCard, openingStanding, promote } from './career'
+import { endJob, makeOpening, offerCard, openingStanding, promote } from './career'
+import { pickTrack } from './tracks'
 import { promotionStanding } from '../standing'
 import { accident, carWorth, newCar } from './cars'
 import { factoryColors } from './dealers'
@@ -73,7 +74,7 @@ function neighborOf(life: Life, who: 'next' | 'upstairs') {
   return { name: rng.pick(names.filter(n => !taken.has(n))), pronoun, last: rng.pick(PEOPLE.last), age: who === 'upstairs' ? rng.int(66, 80) : rng.int(24, 58) }
 }
 export const fill = (text: string, ctx: Ctx) =>
-  text.replace(/\{(\w+)\}/g, (_, key: string) => (key in ctx ? (/^-?\d+(\.\d+)?$/.test(ctx[key]) ? money(Number(ctx[key])) : ctx[key]) : key)).replace(/(^|[.!?]\s+|\."\s+)(your|an) /g, (_, a: string, b: string) => `${a}${b[0].toUpperCase()}${b.slice(1)} `)
+  text.replace(/\{(\w+)\}/g, (_, key: string) => (key in ctx ? (/^-?\d+(\.\d+)?$/.test(ctx[key]) ? money(Number(ctx[key])) : ctx[key]) : key)).replace(/s's\b/g, 's\'').replace(/(^|[.!?]\s+|\."\s+)(your|an) /g, (_, a: string, b: string) => `${a}${b[0].toUpperCase()}${b.slice(1)} `)
 
 export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   for (const [key, by] of Object.entries(fx.stats ?? {})) bump(life, key as keyof Life['stats'], by as number)
@@ -170,6 +171,8 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   if (fx.baby) babyAtHome(life, rng)
   if (fx.family) familyMoney(life, fx.family)
   if (fx.offer) someoneKnewSomeone(life)
+  if (fx.track) pickTrack(life, fx.track, true)
+  if (fx.poach) poached(life, fx.poach, rng)
   if (fx.bankruptcy) bankruptcy(life)
   const books = life.edu.current ?? life.edu.k12
   if (fx.gpa && books) books.gpaSum = clamp(books.gpaSum + fx.gpa * Math.max(1, books.gpaYears), 0, 4 * Math.max(1, books.gpaYears))
@@ -236,6 +239,17 @@ function someoneKnewSomeone(life: Life) {
   const pay = life.career.job?.pay ?? 0
   const best = life.career.openings.filter(o => o.status === 'open' && openingStanding(life, o).status !== 'no').sort((a, b) => b.pay - a.pay)[0]
   if (best && best.pay > pay) offerCard(life, best)
+}
+
+/** Another employer wants you for the same work, for more. */
+function poached(life: Life, more: number, rng: Rng) {
+  const job = life.career.job
+  if (!job || life.pending.some(p => p.kind === 'offer')) return
+  const def = careerById(job.careerId)
+  const o = makeOpening(life, def, job.level, rng, job.specialty ?? null)
+  for (let i = 0; i < 6 && o.employer === job.employer; i++) o.employer = makeOpening(life, def, job.level, rng, job.specialty ?? null).employer
+  if (o.employer === job.employer) return
+  offerCard(life, { ...o, title: job.title, city: life.city, pay: round(job.pay * (1 + more), 250) })
 }
 
 function pickOutcome(life: Life, outcomes: Outcome[], boost: EventChoice['boost'], rng: Rng): Outcome {
@@ -348,7 +362,7 @@ export function eventsYear(life: Life) {
       return meets(life, e.when)
     })
     if (!open.length) return
-    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.story || e.when.trend || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1) * (before.has(e.id) ? cfg.again : 1) * (e.cause && !e.story ? cfg.cause : 1)
+    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.story || e.when.trend || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (e.when.track ? cfg.track : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1) * (before.has(e.id) ? cfg.again : 1) * (e.cause && !e.story ? cfg.cause : 1)
     fire(life, rng.weighted(open, weight))
   }
 }

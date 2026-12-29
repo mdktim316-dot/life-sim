@@ -9,7 +9,7 @@ import { toPast, unpack, type PastLife, renamed } from '../save/format'
 
 /** The four lists behind the bottom row, plus Profile behind your name. */
 export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
-export type PageId = TabId | 'economy' | 'school' | 'education' | 'colleges' | 'work' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'rent' | 'mind' | 'fun' | 'give' | 'car' | 'house' | 'person' | 'dating' | 'wedding' | 'children'
+export type PageId = TabId | 'economy' | 'school' | 'education' | 'colleges' | 'work' | 'track' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'rent' | 'mind' | 'fun' | 'give' | 'car' | 'house' | 'person' | 'dating' | 'wedding' | 'children'
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past' | 'art'
 interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; storage: boolean; pop: Big | null; result: Result | null

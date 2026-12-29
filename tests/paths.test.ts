@@ -126,7 +126,8 @@ describe('license exams', () => {
     for (const e of EXAMS) {
       const life = worker({ perf: 78 })
       life.stats.smarts = 62
-      if (e.when) { life.career.exp = { engineering: 4 }; life.edu.degrees[0].major = 'civil_engineering' }
+      if (e.when?.track) { life.career.track = e.when.track[0]; life.career.trackYears = { ...e.when.trackYears }; life.career.job!.careerId = 'public_audit' }
+      else if (e.when) { life.career.exp = { engineering: 4 }; life.edu.degrees[0].major = 'civil_engineering' }
       else life.edu.degrees.push({ level: 'professional', schoolName: 'Test', schoolType: e.after?.[0] ?? 'in_state', major: e.majors?.[0] ?? null, gpa: 3.4, age: 26 })
       if (e.id === 'np') life.career.licenses.push('nurse')
       expect(canSit(life, e), e.id).toBe(true)

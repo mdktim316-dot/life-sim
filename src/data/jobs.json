@@ -221,6 +221,38 @@
       ]
     },
     {
+      "id": "public_advisory",
+      "group": "accounting",
+      "name": "Public accounting, advisory",
+      "effort": "accounting",
+      "blurb": "Clients call when they are buying something, selling something or in trouble. The work comes in projects, not seasons.",
+      "pools": [
+        { "pool": "big_accounting", "weight": 4, "shift": 0.12, "stress": 5 },
+        { "pool": "mid_accounting", "weight": 3, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.028,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.4,
+      "joy": 1,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "edu": ["bachelor", "master"], "major": ["accounting", "finance", "economics"], "gpa": [3.3, null] } },
+        { "level": 0, "when": { "edu": ["bachelor", "master"], "exp": { "accounting": 1 } } },
+        { "level": 1, "when": { "exp": { "accounting": 3 }, "perf": [52, null] } },
+        { "level": 2, "when": { "exp": { "accounting": 6 }, "perf": [62, null] } },
+        { "level": 3, "when": { "exp": { "accounting": 10 }, "perf": [68, null], "hard": { "accounting": 3 } } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Advisory associate", "pay": [66000, 78000, 90000], "minYears": 2, "stress": 58, "source": "tuning", "check": "Advisory pay is set a little above tax and audit. Mergers & Inquisitions puts deal teams 10 to 20 percent above audit, which the deal advisory specialty adds.", "ready": 42 },
+        { "id": "senior", "title": "Senior advisory associate", "pay": [82000, 100000, 116000], "minYears": 2, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 54 },
+        { "id": "manager", "title": "Advisory manager", "pay": [110000, 131000, 152000], "minYears": 3, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 66 },
+        { "id": "senior_manager", "title": "Senior advisory manager", "pay": [155000, 196000, 238000], "minYears": 3, "stress": 65, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "accounting": 3 } }, "ready": 71 },
+        { "id": "director", "title": "Advisory director", "pay": [180000, 222000, 270000], "minYears": 2, "stress": 65, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "accounting": 5 } }, "ready": 76 },
+        { "id": "partner", "title": "Advisory partner", "pay": [260000, 400000, 640000], "minYears": 99, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "expYears": 12, "stats": { "reputation": [60, null] }, "hard": { "accounting": 8 } }, "special": "partner", "seat": "The partners vote once a year.", "passed": "The partners voted, and the seat went to someone else." }
+      ]
+    },
+    {
       "id": "industry_accounting",
       "group": "accounting",
       "name": "Corporate accounting",
@@ -286,7 +318,7 @@
         { "id": "associate", "title": "Investment banking associate", "pay": [175000, 200000, 225000], "bonus": [0.55, 1.25], "minYears": 3, "maxYears": 5, "stress": 77, "source": "https://mergersandinquisitions.com/investment-banker-salary/", "ready": 56 },
         { "id": "vp", "title": "Vice president, investment banking", "pay": [250000, 275000, 300000], "bonus": [1.0, 1.7], "minYears": 3, "maxYears": 7, "stress": 76, "source": "https://mergersandinquisitions.com/investment-banker-salary/", "ready": 72 },
         { "id": "director", "title": "Director, investment banking", "pay": [300000, 325000, 350000], "bonus": [1.2, 1.6], "minYears": 2, "maxYears": 8, "stress": 75, "source": "https://mergersandinquisitions.com/investment-banker-salary/", "ready": 77, "needs": { "hard": { "banking": 4 } } },
-        { "id": "md", "title": "Managing director", "pay": [400000, 500000, 600000], "bonus": [1.2, 2.6], "minYears": 99, "stress": 77, "source": "https://mergersandinquisitions.com/investment-banker-salary/", "needs": { "hard": { "banking": 7 } }, "seat": "The committee names a short list each winter.", "passed": "The managing director list came out and your name was not on it." }
+        { "id": "md", "title": "Managing director", "pay": [400000, 500000, 600000], "bonus": [1.2, 2.6], "minYears": 99, "stress": 77, "source": "https://mergersandinquisitions.com/investment-banker-salary/", "needs": { "hard": { "banking": 10 }, "stats": { "reputation": [65, null] } }, "odds": 0.15, "seat": "The committee names a short list each winter.", "passed": "The managing director list came out and your name was not on it." }
       ]
     },
     {
@@ -342,13 +374,12 @@
       "source": "tuning",
       "entries": [
         { "level": 0, "when": { "exp": { "banking": 2 } } },
-        { "level": 1, "when": { "exp": { "banking": 5 }, "perf": [66, null], "hard": { "banking": 4 } } },
-        { "level": 2, "when": { "exp": { "banking": 9 }, "perf": [74, null], "hard": { "banking": 8 } } }
+        { "level": 1, "when": { "exp": { "banking": 5 }, "perf": [66, null], "hard": { "banking": 4 } } }
       ],
       "levels": [
         { "id": "associate", "title": "Corporate development associate", "pay": [125000, 150000, 180000], "minYears": 3, "stress": 54, "source": "tuning", "check": "Corporate development pay could not be confirmed.", "ready": 70 },
         { "id": "director", "title": "Director, corporate development", "pay": [195000, 235000, 285000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Corporate development pay could not be confirmed.", "ready": 76, "needs": { "hard": { "banking": 4 } } },
-        { "id": "head", "title": "Head of corporate development", "pay": [290000, 360000, 450000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Corporate development pay could not be confirmed.", "needs": { "hard": { "banking": 8 } }, "seat": "There is one seat, and the CEO fills it.", "passed": "The CEO picked someone else to run the group." }
+        { "id": "head", "title": "Head of corporate development", "pay": [290000, 360000, 450000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Corporate development pay could not be confirmed.", "needs": { "hard": { "banking": 10 }, "stats": { "reputation": [65, null] } }, "odds": 0.15, "seat": "There is one seat, and the CEO fills it.", "passed": "The CEO picked someone else to run the group." }
       ]
     },
     {
@@ -374,7 +405,33 @@
       "levels": [
         { "id": "associate", "title": "Private equity associate", "pay": [140000, 155000, 172000], "bonus": [0.4, 0.85], "minYears": 3, "maxYears": 5, "stress": 71, "source": "tuning", "check": "Totals are set near self-reported averages of $229,000 to $272,000 on a forum.", "ready": 73 },
         { "id": "vp", "title": "Vice president, private equity", "pay": [225000, 260000, 300000], "bonus": [0.7, 1.4], "minYears": 4, "maxYears": 8, "stress": 70, "source": "tuning", "check": "Private equity VP pay could not be confirmed.", "ready": 78, "needs": { "hard": { "banking": 5 } } },
-        { "id": "partner", "title": "Partner, private equity", "pay": [450000, 600000, 800000], "bonus": [0.8, 3.0], "minYears": 99, "stress": 71, "source": "tuning", "check": "Private equity partner pay could not be confirmed.", "needs": { "hard": { "banking": 8 } }, "seat": "The partners decide who joins them.", "passed": "The partners decided not to add anyone this year." }
+        { "id": "partner", "title": "Partner, private equity", "pay": [450000, 600000, 800000], "bonus": [0.8, 3.0], "minYears": 99, "stress": 71, "source": "tuning", "check": "Private equity partner pay could not be confirmed.", "needs": { "hard": { "banking": 10 }, "stats": { "reputation": [65, null] } }, "odds": 0.15, "seat": "The partners decide who joins them.", "passed": "The partners decided not to add anyone this year." }
+      ]
+    },
+    {
+      "id": "hedge_fund",
+      "group": "banking",
+      "name": "Hedge fund",
+      "effort": "banking",
+      "blurb": "You find something the market has wrong and bet on it. The scoreboard updates every second.",
+      "pools": [
+        { "pool": "hedge_fund", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 0,
+      "onlyCities": ["new_york", "san_francisco", "chicago"],
+      "layoff": 0.09,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.1,
+      "joy": 2,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "exp": { "banking": 3 }, "perf": [74, null], "stats": { "smarts": [72, null] } } },
+        { "level": 1, "when": { "exp": { "banking": 7 }, "perf": [76, null], "stats": { "smarts": [74, null] }, "hard": { "banking": 5 } } }
+      ],
+      "levels": [
+        { "id": "analyst", "title": "Hedge fund analyst", "pay": [130000, 150000, 175000], "bonus": [0.3, 1.3], "minYears": 3, "stress": 69, "source": "tuning", "check": "Hedge fund pay swings with results, and we could not confirm a range. This is our estimate.", "ready": 72 },
+        { "id": "senior", "title": "Senior hedge fund analyst", "pay": [180000, 215000, 255000], "bonus": [0.5, 2.0], "minYears": 4, "stress": 70, "source": "tuning", "check": "Hedge fund pay swings with results, and we could not confirm a range. This is our estimate.", "ready": 79, "needs": { "hard": { "banking": 5 } } },
+        { "id": "pm", "title": "Portfolio manager", "pay": [280000, 350000, 450000], "bonus": [0.2, 4.5], "minYears": 99, "stress": 75, "source": "tuning", "check": "Hedge fund pay swings with results, and we could not confirm a range. This is our estimate.", "needs": { "hard": { "banking": 10 }, "stats": { "smarts": [72, null] } }, "odds": 0.15, "seat": "They hand out a new book of money to one or two people a year.", "passed": "The new book of money went to another analyst." }
       ]
     },
     {
@@ -778,7 +835,7 @@
         { "id": "senior", "title": "Senior software engineer", "pay": [145000, 178000, 215000], "bonus": [0.05, 0.25], "minYears": 3, "stress": 54, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 67 },
         { "id": "staff", "title": "Staff engineer", "pay": [195000, 238000, 290000], "bonus": [0.08, 0.35], "minYears": 3, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 73, "needs": { "hard": { "tech": 3 } } },
         { "id": "principal", "title": "Principal engineer", "pay": [250000, 310000, 380000], "bonus": [0.1, 0.45], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": { "hard": { "tech": 6 } } },
-        { "id": "distinguished", "title": "Distinguished engineer", "pay": [340000, 430000, 560000], "bonus": [0.15, 0.6], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "tech": 9 } }, "seat": "A company names one or two of these a year.", "passed": "They named somebody else this year." }
+        { "id": "distinguished", "title": "Distinguished engineer", "pay": [340000, 430000, 560000], "bonus": [0.15, 0.6], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "tech": 11 }, "stats": { "reputation": [62, null] } }, "odds": 0.26, "seat": "A company names one or two of these a year.", "passed": "They named somebody else this year." }
       ]
     },
     {
@@ -805,7 +862,7 @@
         { "id": "manager", "title": "Engineering manager", "pay": [165000, 200000, 240000], "bonus": [0.08, 0.3], "minYears": 3, "stress": 58, "source": "https://www.bls.gov/ooh/management/computer-and-information-systems-managers.htm", "check": "Built around the $175,140 median for computer and information systems managers.", "ready": 66 },
         { "id": "director", "title": "Director of engineering", "pay": [225000, 275000, 335000], "bonus": [0.12, 0.4], "minYears": 3, "stress": 61, "source": "https://www.bls.gov/ooh/management/computer-and-information-systems-managers.htm", "check": "The top tenth of these managers earn more than $297,510.", "ready": 73, "needs": { "hard": { "tech": 4 } } },
         { "id": "vp", "title": "Vice president of engineering", "pay": [300000, 370000, 470000], "bonus": [0.2, 0.55], "minYears": 4, "stress": 64, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": { "hard": { "tech": 6 } } },
-        { "id": "cto", "title": "Chief technology officer", "pay": [390000, 510000, 740000], "bonus": [0.25, 0.8], "minYears": 99, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "tech": 9 } }, "seat": "The CEO picks one person.", "passed": "The CEO brought in a chief technology officer from outside." }
+        { "id": "cto", "title": "Chief technology officer", "pay": [390000, 510000, 740000], "bonus": [0.25, 0.8], "minYears": 99, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "tech": 11 }, "stats": { "reputation": [62, null] } }, "odds": 0.26, "seat": "The CEO picks one person.", "passed": "The CEO brought in a chief technology officer from outside." }
       ]
     },
     {
@@ -1063,6 +1120,37 @@
         { "id": "captain", "title": "Fire captain", "pay": [90000, 105000, 125000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 72, "needs": { "hard": { "fire": 2 } } },
         { "id": "battalion", "title": "Battalion chief", "pay": [115000, 133000, 158000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "fire": 5 } } },
         { "id": "chief", "title": "Fire chief", "pay": [142000, 172000, 220000], "minYears": 99, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "fire": 9 } }, "seat": "The city picks one chief.", "passed": "The city picked another fire chief." }
+      ]
+    },
+    {
+      "id": "corporate_security",
+      "group": "security",
+      "name": "Corporate security",
+      "effort": "general",
+      "blurb": "A company pays you to find out who, how and how much. Regular hours, no uniform.",
+      "pools": [
+        { "pool": "big_corporate", "weight": 3, "shift": 0.05, "stress": 0 },
+        { "pool": "mid_corporate", "weight": 2, "shift": -0.05, "stress": 0 },
+        { "pool": "hospital", "weight": 1, "shift": -0.05, "stress": 2 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.022,
+      "match": { "rate": 0.5, "upTo": 0.06 },
+      "impact": 0.6,
+      "joy": 2,
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "clean": true, "exp": { "police": 4 } } },
+        { "level": 0, "when": { "clean": true, "exp": { "military": 6 } } },
+        { "level": 1, "when": { "clean": true, "exp": { "police": 9 }, "perf": [60, null] } },
+        { "level": 1, "when": { "exp": { "security": 3 } } },
+        { "level": 2, "when": { "exp": { "security": 8 }, "perf": [68, null] } }
+      ],
+      "levels": [
+        { "id": "investigator", "title": "Corporate investigator", "pay": [70000, 88000, 108000], "minYears": 3, "stress": 45, "source": "tuning", "check": "Corporate security pay is our estimate.", "ready": 50 },
+        { "id": "manager", "title": "Security manager", "pay": [102000, 125000, 150000], "minYears": 3, "stress": 50, "source": "tuning", "check": "Corporate security pay is our estimate.", "ready": 64 },
+        { "id": "director", "title": "Director of security", "pay": [150000, 185000, 225000], "minYears": 4, "stress": 54, "source": "tuning", "check": "Corporate security pay is our estimate.", "ready": 72, "needs": { "hard": { "security": 2 } } },
+        { "id": "cso", "title": "Chief security officer", "pay": [230000, 290000, 370000], "minYears": 99, "stress": 60, "source": "tuning", "check": "Corporate security pay is our estimate.", "needs": { "hard": { "security": 6 } }, "seat": "A company has one of these.", "passed": "The chief security officer job went to someone from outside." }
       ]
     },
     {
@@ -1711,8 +1799,8 @@
   "malpractice": { "source": "tuning", "check": "Extra cover cost is an estimate.", "extraCover": 6500 },
   "boards": { "source": "tuning", "note": "Board score = base + smarts + med school GPA above 3 + tutor + research. close is how far under a bar still counts as a close call.", "base": 227, "smarts": 0.13, "gpa": 22, "tutor": 3, "research": 1.5, "noise": 2, "close": 6, "researchYear": 4, "researchPay": 38000 },
   "promotion": { "source": "tuning", "note": "close is how far under the performance bar still counts as a close call. seat is the yearly chance at a top job once everything is met: odds, plus perPoint for each point of performance over the bar, up to best. After tries losses that employer is done with you, and a new one starts you over.", "close": 7, "raiseNeed": 55, "raiseClose": 8, "raise": [0.03, 0.08], "seat": { "odds": 0.4, "perPoint": 0.012, "best": 0.5, "tries": 3 } },
-  "groups": { "accounting": "accounting", "banking": "banking or deals", "finance": "corporate finance", "medicine": "medicine", "trade": "electrical work", "retail": "retail", "office": "office work", "teaching": "teaching", "field": "your field", "military": "the military", "law": "law", "tech": "tech", "nursing": "nursing", "dental": "dentistry", "pharmacy": "pharmacy", "vet": "veterinary medicine", "flying": "flying", "police": "police work", "fire": "the fire service", "sales": "sales", "property": "real estate", "food": "kitchens", "engineering": "engineering", "consulting": "consulting", "business": "running a business" },
-  "licenses": { "cpa": "CPA license", "physician": "Medical license", "journeyman": "Journeyman license", "master_electrician": "Master electrician license", "attorney": "Law license", "nurse": "Nursing license", "nurse_practitioner": "Nurse practitioner license", "dentist": "Dental license", "pharmacist": "Pharmacist license", "veterinarian": "Veterinary license", "commercial_pilot": "Commercial pilot license", "pe": "Professional Engineer license" },
+  "groups": { "security": "corporate security", "accounting": "accounting", "banking": "banking or deals", "finance": "corporate finance", "medicine": "medicine", "trade": "electrical work", "retail": "retail", "office": "office work", "teaching": "teaching", "field": "your field", "military": "the military", "law": "law", "tech": "tech", "nursing": "nursing", "dental": "dentistry", "pharmacy": "pharmacy", "vet": "veterinary medicine", "flying": "flying", "police": "police work", "fire": "the fire service", "sales": "sales", "property": "real estate", "food": "kitchens", "engineering": "engineering", "consulting": "consulting", "business": "running a business" },
+  "licenses": { "cfe": "Fraud examiner certificate (CFE)", "cisa": "IT audit certificate (CISA)", "cpa": "CPA license", "physician": "Medical license", "journeyman": "Journeyman license", "master_electrician": "Master electrician license", "attorney": "Law license", "nurse": "Nursing license", "nurse_practitioner": "Nurse practitioner license", "dentist": "Dental license", "pharmacist": "Pharmacist license", "veterinarian": "Veterinary license", "commercial_pilot": "Commercial pilot license", "pe": "Professional Engineer license" },
   "exams": {
     "source": "tuning",
     "note": "License exams. Score = base + smarts + school GPA above 3 + job performance + a bonus for every earlier try. after lists the school programs that lead to it, major a college major that does, and when any other way in. You sit for it as soon as you can, then once a year until you pass.",
@@ -1725,7 +1813,9 @@
       { "id": "naplex", "license": "pharmacist", "name": "the pharmacist exam", "word": "Pharmacist", "after": ["pharmacy"], "need": 70, "close": 6, "base": 53, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 620, "tip": "Study Harder in pharmacy school raises it." },
       { "id": "navle", "license": "veterinarian", "name": "the veterinary boards", "word": "Veterinarian", "after": ["vet"], "need": 70, "close": 6, "base": 54, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 800, "tip": "Study Harder in vet school raises it." },
       { "id": "checkride", "license": "commercial_pilot", "name": "your commercial checkride", "word": "Commercial pilot", "after": ["flight"], "need": 70, "close": 6, "base": 57, "smarts": 0.2, "gpa": 8, "perf": 0, "retake": 9, "fee": 900, "tip": "More hours in the air make it easier." },
-      { "id": "pe", "license": "pe", "name": "the Professional Engineer exam", "word": "Professional Engineer", "need": 70, "close": 6, "base": 46, "smarts": 0.2, "gpa": 0, "perf": 0.17, "retake": 8, "fee": 400, "when": { "exp": { "engineering": 3 }, "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "computer_engineering"] }, "tip": "Work Harder and every earlier try raise it." }
+      { "id": "pe", "license": "pe", "name": "the Professional Engineer exam", "word": "Professional Engineer", "need": 70, "close": 6, "base": 46, "smarts": 0.2, "gpa": 0, "perf": 0.17, "retake": 8, "fee": 400, "when": { "exp": { "engineering": 3 }, "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "computer_engineering"] }, "tip": "Work Harder and every earlier try raise it." },
+      { "id": "cfe", "license": "cfe", "name": "the fraud examiner exam", "word": "Certified Fraud Examiner", "when": { "track": ["forensic"], "trackYears": { "forensic": 2 } }, "need": 70, "close": 6, "base": 44, "smarts": 0.22, "gpa": 0, "perf": 0.22, "retake": 8, "fee": 480, "tip": "Good years at work and every earlier try raise it." },
+      { "id": "cisa", "license": "cisa", "name": "the CISA exam", "word": "Certified IT auditor", "when": { "track": ["it_audit"], "trackYears": { "it_audit": 3 } }, "need": 70, "close": 6, "base": 42, "smarts": 0.25, "gpa": 0, "perf": 0.2, "retake": 8, "fee": 780, "tip": "Good years at work and every earlier try raise it." }
     ]
   },
   "business": { "source": "tuning", "check": "Taxes and fees on a sale are our estimate.", "note": "saleCost is the share of a sale that goes to taxes and the broker. loanYears is how long a business loan runs.", "saleCost": 0.2, "loanYears": 10 }

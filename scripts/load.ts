@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -97,6 +97,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('clubs.json', clubsFile, files['clubs.json'])
   shape('rentals.json', rentalsFile, files['rentals.json'])
   shape('habits.json', habitsFile, files['habits.json'])
+  shape('tracks.json', tracksFile, files['tracks.json'])
   shape('activities.json', activitiesFile, files['activities.json'])
   shape('results.json', resultsFile, files['results.json'])
   shape('names.json', namesFile, files['names.json'])
@@ -133,6 +134,8 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   const clubs = ids(files['clubs.json'].clubs)
   const eventIds = ids(events)
   if (eventIds.size !== events.length) errors.push('events: two events share an id')
+  const tracks = files['tracks.json'].tracks as any[]
+  const trackIds = ids(tracks)
   const checkCond = (where: string, c: any) => {
     for (const g of c?.group ?? []) if (!groups.has(g)) errors.push(`${where}: unknown career group ${g}`)
     for (const g of c?.career ?? []) if (!careerIds.has(g)) errors.push(`${where}: unknown career ${g}`)
@@ -140,8 +143,19 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     for (const g of c?.club ?? []) if (!clubs.has(g)) errors.push(`${where}: unknown club ${g}`)
     for (const g of [...Object.keys(c?.exp ?? {}), ...Object.keys(c?.hard ?? {})]) if (!groups.has(g)) errors.push(`${where}: unknown experience ${g}`)
     for (const l of [...(c?.license ?? []), ...(c?.notLicense ?? [])]) if (!files['jobs.json'].licenses[l]) errors.push(`${where}: unknown license ${l}`)
+    for (const t of [...(c?.track ?? []), ...Object.keys(c?.trackYears ?? {})]) if (!trackIds.has(t)) errors.push(`${where}: unknown specialty ${t}`)
     for (const p of c?.degree ?? []) if (!files['schools.json'].graduate.some((x: any) => x.id === p)) errors.push(`${where}: unknown program ${p}`)
   }
+  for (const t of tracks) {
+    const at = `tracks.json ${t.id}`
+    checkCond(at, { ...t.needs, career: t.careers, license: [...(t.needs.license ?? []), ...(t.boost ? [t.boost.license] : [])] })
+    if (!files['tracks.json'].families.some((f: any) => f.id === t.family)) errors.push(`${at}: unknown family ${t.family}`)
+    for (const n of t.near) if (!trackIds.has(n)) errors.push(`${at}: near an unknown specialty ${n}`)
+    for (const n of Object.keys(t.trend ?? {})) if (!trends.has(n)) errors.push(`${at}: no trend called ${n}`)
+    for (const b of t.base ?? []) if (!files['jobs.json'].specialties.some((s: any) => s.id === b)) errors.push(`${at}: unknown residency ${b}`)
+    for (const x of t.exits) if (!careers.find(c => c.id === x.to)?.levels[x.level]) errors.push(`${at}: no way into ${x.to} at level ${x.level}`)
+  }
+  for (const f of files['tracks.json'].families) for (const l of f.lines ?? []) if (!careerIds.has(l)) errors.push(`tracks.json ${f.id}: unknown career ${l}`)
   for (const g of groups) if (!files['jobs.json'].groups[g]) errors.push(`jobs.json: no words for the ${g} field`)
   for (const x of files['jobs.json'].exams.list) {
     checkCond(`jobs.json exam ${x.id}`, { ...x.when, license: [x.license], degree: x.after, major: [...(x.majors ?? []), ...(x.when?.major ?? [])] })

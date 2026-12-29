@@ -9,6 +9,8 @@ import { onPath } from '../../engine/paths'
 import { tradeStanding } from '../../engine/careers/trade'
 import { freeHours } from '../../engine/systems/time'
 import { bandPosition, firmValue } from '../../engine/util'
+import { familyFor, fullTitle, trackOf, trackStanding, trackYears, tracksFor } from '../../engine/systems/tracks'
+import { trackById } from '../../engine/data'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { EDU, money, plural, signed } from '../format'
 import { icons } from '../icons'
@@ -36,6 +38,7 @@ export function WorkScreen({ life }: { life: Life }) {
         {!job && !career.retired && <MenuRow icon={icons.tag} title="Jobs" note={`${career.openings.length} openings this year`} onClick={() => open('jobs')} />}
         {up && <MenuRow icon={icons.ladder} title="Ask for a promotion" note={<>To {up.title}. <Status s={up.standing} word={askedUp ? 'You asked this year' : up.standing.status !== 'ready' ? undefined : up.seat && up.seat.odds < 1 ? `${Math.round(up.seat.odds * 100)}% this year` : 'It is yours'} /></>} onClick={() => (up.standing.status === 'ready' && !up.seat ? act({ t: 'askPromotion' }) : setAsk('promotion'))} />}
         {job && !setPay && raise && <MenuRow icon={icons.loan} title="Ask for a raise" note={<Status s={raise} word={life.memory.flags.asked_raise === life.turn ? 'You asked this year' : raise.status === 'ready' ? 'Ask and get one' : undefined} />} onClick={() => (raise.status === 'ready' ? act({ t: 'askRaise' }) : setAsk('raise'))} />}
+        {job && familyFor(life) && <MenuRow icon={icons.tag} title={familyFor(life)!.word.replace(/^[a-z]/, c => c.toUpperCase())} note={trackNote(life)} onClick={() => open('track')} />}
         {job && <MenuRow icon={icons.tower} title="Where this can go" note="The whole ladder, pay and what each step asks for" onClick={() => open('ladder', job.careerId)} />}
       </nav>
       {onPath(life, 'accounting') && canSitCpa(life) && !cpaDone(life) && <CpaPanel life={life} />}
@@ -65,6 +68,16 @@ export function WorkScreen({ life }: { life: Life }) {
   )
 }
 
+/** What you specialize in, or how many you could pick today. */
+function trackNote(life: Life): string {
+  const training = life.career.training
+  if (training) return `In training: ${trackById(training.track).name}, ${plural(training.left, 'year')} to go`
+  const now = trackOf(life)
+  if (now) return `${now.name}, ${plural(trackYears(life, now.id), 'year')} in it`
+  const n = tracksFor(life).filter(t => trackStanding(life, t).status === 'ready').length
+  return n ? `You could pick one of ${n} now` : 'Nothing picked yet. See what each one takes'
+}
+
 /** Title, pay and the one choice that matters most: how hard you work. The math is a tap away. */
 function JobNow({ life }: { life: Life }) {
   const job = life.career.job!
@@ -78,7 +91,7 @@ function JobNow({ life }: { life: Life }) {
     <>
       <div className="hero small">
         <small>{job.employer.replace(/^[a-z]/, c => c.toUpperCase())}{def.selfEmployed && job.employer !== 'your own business' ? ', your own business' : ''}</small>
-        <strong>{job.title}</strong>
+        <strong>{fullTitle(life)}</strong>
         <span className="muted">{money(job.pay)} a year. {job.years ? `${plural(job.years, 'year')} here.` : 'Just started.'}</span>
         <div className="meter wide"><span>Performance</span><Bar value={life.career.perf} tone={life.career.perf < 30 ? 'low' : 'own'} /><b>{reviewWord(life.career.perf)}</b></div>
       </div>

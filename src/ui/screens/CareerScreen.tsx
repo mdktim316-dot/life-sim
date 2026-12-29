@@ -1,4 +1,5 @@
 import type { Life } from '../../engine'
+import { fullTitle } from '../../engine/systems/tracks'
 import { BUSINESSES, PATHS } from '../../engine/data'
 import { aim } from '../../engine/paths'
 import { gradeName } from '../../engine/systems/child'
@@ -29,7 +30,7 @@ export function CareerScreen({ life }: { life: Life }) {
     <Page title={student || age < 14 ? 'School' : 'Career'}>
       <nav className="menulist">
         {student && <MenuRow icon={icons.book} title="My School" note={k ? `${gradeName(age)}${k.gpaYears && k.stage !== 'elementary' ? `, ${highSchoolGpa(life).toFixed(2)} GPA` : ''}` : `${now!.schoolName}${now!.gpaYears ? `, ${currentGpa(life).toFixed(2)} GPA` : ''}`} onClick={() => open('school')} />}
-        {(job || !student) && age >= 16 && <MenuRow icon={icons.career} title="My Job" note={job ? `${job.title}. ${reviewWord(career.perf)}` : career.retired ? 'Retired' : 'Out of work'} onClick={() => open('work')} />}
+        {(job || !student) && age >= 16 && <MenuRow icon={icons.career} title="My Job" note={job ? `${fullTitle(life)}. ${reviewWord(career.perf)}` : career.retired ? 'Retired' : 'Out of work'} onClick={() => open('work')} />}
         {!student && age < 16 && <MenuRow dim icon={icons.book} title="My School" note="Kindergarten starts at 5" onClick={() => open('school')} />}
         {road && age >= 16 && <MenuRow icon={icons.book} title={road} note="What you need to get in" tag="Your path" onClick={() => open('school')} />}
         <MenuRow icon={icons.cap} title="Education" note={student || age < 5 ? 'College, grad school, trades and the rest' : EDU[edu.level]} tag={offersOpen(life).length ? 'Accepted' : age === 17 && k ? 'Apply' : undefined} onClick={() => open('education')} />

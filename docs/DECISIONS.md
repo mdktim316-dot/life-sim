@@ -18,6 +18,20 @@ The full request is in `docs/PHASE3.md`. These are the defaults chosen while bui
 - Homelessness is serious, not a joke and not a dead end. It hits health, mood, stress, work and the people you know. Ways back: saving a deposit, a housing program that pays it, a friend, family, starting school, or a job in another city.
 - Homes you own have a block and a commute too, shown on the listing.
 
+### Specialties
+
+- 101 specialties across accounting, banking, funds, law, medicine, tech, nursing, engineering, police, military and trades. Each one has its own pay, hours, stress, requirements and jobs it leads to, and at least two decisions of its own. They live in `src/data/tracks.json`, under Specialty in My Job.
+- The game asks what you want to be known for once you have the years. It asks twice at most. The Specialty page is always there.
+- The first two years in a specialty are free to change. After that a move costs performance and the time you had toward the next promotion. After five years it costs a level. A close neighbor (state tax to international tax) costs less, and going back to something you know is quick.
+- A specialty that pays more starts at 40% of the difference and gets there over two years.
+- Doctors keep the five base specialties. A fellowship on top takes one to three years at about $85,000, then pays more, or trades pay for a calmer week.
+- Tax, audit and advisory are three sides of one firm. Moving across costs nothing in the first few years and one step back later. Advisory is a new career.
+- Hedge funds and corporate security are new careers, because deals, forensic work, police and military needed somewhere real to go next.
+- Years in the right specialty can open a job that normally asks for more. The job's checklist shows it.
+- The fraud examiner certificate (CFE) and the IT audit certificate (CISA) only show up for people in those specialties.
+- The very top seats in banking, funds and tech now ask for more years of hard work and a reputation, and open less often. Somebody who always works hard still gets there about 85 to 95 times out of 100.
+- Pressure to do something wrong comes from made-up clients, never from a real firm.
+
 ### Old choices come back
 
 - `src/data/habits.json` lists things you can keep doing for years, such as skipping car service, never seeing a doctor or always working late. The game remembers the year each one started.

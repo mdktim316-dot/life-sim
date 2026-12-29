@@ -6,7 +6,7 @@ import { birthStory } from './systems/child'
 import { settle } from './systems/people'
 import { snapshot } from './advance'
 
-export const SAVE_VERSION = 10
+export const SAVE_VERSION = 11
 
 export const noLove = (): Love => ({ want: 'any', hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
@@ -47,7 +47,7 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
       internships: [], internTarget: 'field', network: f.network, premed: false, mcat: null, mcatTries: 0, studyMcat: false, path: null, tests: {}, studyTest: null, offers: [], tried: {}, boards: null, specialty: null,
     },
     career: {
-      job: null, history: [], exp: {}, expYears: 0, hard: {}, licenses: [], tries: {}, effort: 'mid', perf: 52, openings: [], applied: 0, cpa: { passed: {}, sections: [], study: 'none', attempts: 0, prep: {} },
+      job: null, history: [], exp: {}, expYears: 0, hard: {}, track: null, trackYears: {}, training: null, licenses: [], tries: {}, effort: 'mid', perf: 52, openings: [], applied: 0, cpa: { passed: {}, sections: [], study: 'none', attempts: 0, prep: {} },
       extraCover: false, retired: false, retiredAge: null, unemployedYears: 0, peakPay: 0, masterTries: 0, passedOver: 0, earnings: [], part: null,
     },
     money: {

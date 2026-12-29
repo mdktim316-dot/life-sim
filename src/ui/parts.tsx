@@ -105,6 +105,8 @@ export const MenuRow = ({ icon, title, note, onClick, tag, right, dim }: { icon?
 )
 export const statusWord = (s: Standing) => (s.status === 'ready' ? 'You qualify' : s.status === 'close' ? `Close call, ${Math.round(s.odds * 100)}%` : `${s.needs.filter(n => !n.ok).length} to go`)
 export const Status = ({ s, word }: { s: Standing; word?: string }) => <em className={`status ${s.status}`}>{word ?? statusWord(s)}</em>
+/** The same in one line, for a list where the whole checklist will not fit */
+export const needText = (n: Standing['needs'][number]) => (n.need === 'Yes' || n.need === 'Finished' ? `${n.label}: ${haveText(n.have)}` : `${n.label}: ${n.need} needed, ${haveText(n.have)}`)
 const haveText = (have: string) => (have === 'Yes' ? 'you have it' : have === 'No' ? 'you don\'t have it yet' : /^Still/.test(have) ? `you are ${have.toLowerCase()}` : /^you /i.test(have) ? have.replace(/^You/, 'you') : `you have ${/^[A-Z][a-z]/.test(have) && !/^(New|San|Medical)/.test(have) ? have[0].toLowerCase() + have.slice(1) : have}`)
 /** What something asks for and where you stand on each part of it. */
 export function Needs({ s, children }: { s: Standing; children?: ReactNode }) {

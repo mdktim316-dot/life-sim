@@ -1,6 +1,6 @@
 // What came of a decision: the answer, what it changed and why. Worked out from the life before and after, so nothing extra is saved.
 import text from '../data/results.json'
-import { ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById } from './data'
+import { ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
 import type { Action, Big, Life, Person, Place, StatKey } from './types'
 import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from './util'
 import { currentGpa } from './cond'
@@ -22,6 +22,7 @@ import { backStanding, couches } from './systems/nest'
 import { rentalStanding, rentals } from './systems/rentals'
 import { findSchool, gedStanding, gradeTarget, schoolStanding, testInfo, yearsLeft } from './systems/school'
 import { goalName } from './systems/goals'
+import { lineMoves, moveCost, trackOf, trackStanding, trackWords } from './systems/tracks'
 import { timeLeft } from './systems/activities'
 
 export type Tone = 'good' | 'bad' | 'plain'
@@ -94,6 +95,8 @@ export function checklist(life: Life, action: Action): Need[] {
     case 'recruiter': return of(recruiterStanding(life))
     case 'rent': { const r = rentals(life).find(x => x.id === action.id); return r ? of(rentalStanding(life, r)) : [] }
     case 'couch': return of(couches(life).find(c => c.p.id === action.who)?.standing)
+    case 'track': return action.id ? of(trackStanding(life, trackById(action.id))) : []
+    case 'line': return of(lineMoves(life).find(l => l.careerId === action.careerId)?.standing)
     case 'askRaise': return life.career.job ? of(raiseStanding(life, payTop(life))) : []
     case 'askPromotion': return of(promotionStanding(life)?.standing)
     case 'applyCollege': { const c = findSchool(life, action.id); return c ? of(schoolStanding(life, c)) : [] }
@@ -105,6 +108,9 @@ export function checklist(life: Life, action: Action): Need[] {
   }
 }
 const wantsOf = (life: Life, p: Person): Need[] => { const a = appeal(life, p); return [atLeast(a.wants[0].toUpperCase() + a.wants.slice(1), a.need, a.have, 12, whole)] }
+/** The first raise is only part of it. */
+const climbs = (t: Track) => (t.pay > 1.01 && !t.fellow ? ' The pay gets there over two years.' : '')
+const trainingWords = (b: Life) => { const { track, left, pay } = b.career.training!; return { name: inline(trackById(track).name), reason: `${left === 1 ? 'One year' : `${left} years`} at ${money(b.career.job!.pay)}, down from ${money(pay)}. Then the higher pay starts.` } }
 const missing = (life: Life, action: Action) => checklist(life, action).filter(n => !n.ok)
 
 // ---- Which answer it was ----
@@ -125,6 +131,13 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
     case 'partJob':
       if (b.career.part === a.career.part) return null
       return b.career.part ? yes({ title: withArticle(partTime(b.career.part)!.title), hours: String(balance(b).school.jobHours[b.edu.hours]), pay: money(partPay(b)) }) : { key: 'no', tone: 'plain', words: { hours: String(balance(a).school.jobHours[a.edu.hours]) } }
+    case 'track': {
+      if (!action.id) return { key: 'none', tone: 'plain', words: { name: inline(trackOf(a)?.name ?? '') } }
+      const t = trackById(action.id)
+      if (b.career.training) return { key: 'training', tone: 'good', words: trainingWords(b) }
+      return trackOf(b)?.id !== t.id ? no() : { key: trackOf(a) ? 'moved' : 'yes', tone: 'good', words: { name: trackOf(a) ? inline(t.name) : t.name, reason: trackOf(a) ? moveCost(a, t).line : `${trackWords(t)}.${climbs(t)} ${t.exits.length ? 'It also opens doors later. They are listed with your specialty.' : ''}` } }
+    }
+    case 'line': return b.career.job?.careerId === action.careerId ? yes({ name: inline(careerById(action.careerId).name), reason: lineMoves(a).find(l => l.careerId === action.careerId)?.line ?? '' }) : no()
     case 'quitJob': return yes({ employer: a.career.job!.employer }, 'plain')
     case 'retire': return yes()
     case 'askRaise': return (b.career.job?.pay ?? 0) > (a.career.job?.pay ?? 0) ? yes({ perf: whole(a.career.perf) }) : no(odds(raiseStanding(a, payTop(a))))
@@ -262,6 +275,11 @@ function choiceResult(a: Life, b: Life, option: string): Result {
     const offered = cap(String((card.data?.opening as { employer: string }).employer))
     const t = CARDS.offer
     return hired ? make(t[option === 'counter' ? 'counter' : 'yes'], 'good', { employer }) : make(t[option === 'no' ? 'no' : 'lost'], option === 'no' ? 'plain' : 'bad', { employer: offered })
+  }
+  if (card.kind === 'track') {
+    const t = trackOf(b)
+    if (b.career.training) return make(CARDS.track.training, 'good', trainingWords(b))
+    return t ? make(CARDS.track.yes, 'good', { name: t.name, reason: `${trackWords(t)}.${climbs(t)}` }) : make(CARDS.track.none, 'plain')
   }
   if (card.kind === 'firstcar' && b.garage.length > a.garage.length) return make(CARDS.car as unknown as Words, 'good')
   if (card.kind === 'partner' && y && x && y.level > x.level) return make(CARDS.partner as unknown as Words, 'good')

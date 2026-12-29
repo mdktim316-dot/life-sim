@@ -288,6 +288,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[public_tax].levels[partner] | Partner pay is the range from the brief, without a link. | tuning |
 | careers[public_audit].levels[director] | The Robert Half 2027 audit director range could not be found. | tuning |
 | careers[public_audit].levels[partner] | Partner pay is the range from the brief, without a link. | tuning |
+| careers[public_advisory].levels[associate] | Advisory pay is set a little above tax and audit. Mergers & Inquisitions puts deal teams 10 to 20 percent above audit, which the deal advisory specialty adds. | tuning |
+| careers[public_advisory].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[public_advisory].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[public_advisory].levels[senior_manager] | Pay for this step is our estimate. | tuning |
+| careers[public_advisory].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[public_advisory].levels[partner] | Pay for this step is our estimate. | tuning |
 | careers[corporate_finance].levels[analyst] | Only the $83,000 midpoint is confirmed. The low and high ends are estimates. | [link](https://www.roberthalf.com/us/en/insights/research/finance-and-accounting-salary-trends) |
 | careers[corporate_finance].levels[senior] | Midpoint is the BLS median for all analysts. The low and high ends are estimates. | [link](https://www.bls.gov/ooh/business-and-financial/financial-analysts.htm) |
 | careers[corporate_finance].levels[manager] | Robert Half finance manager range could not be found. | tuning |
@@ -299,6 +305,9 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[private_equity].levels[associate] | Totals are set near self-reported averages of $229,000 to $272,000 on a forum. | tuning |
 | careers[private_equity].levels[vp] | Private equity VP pay could not be confirmed. | tuning |
 | careers[private_equity].levels[partner] | Private equity partner pay could not be confirmed. | tuning |
+| careers[hedge_fund].levels[analyst] | Hedge fund pay swings with results, and we could not confirm a range. This is our estimate. | tuning |
+| careers[hedge_fund].levels[senior] | Hedge fund pay swings with results, and we could not confirm a range. This is our estimate. | tuning |
+| careers[hedge_fund].levels[pm] | Hedge fund pay swings with results, and we could not confirm a range. This is our estimate. | tuning |
 | careers[medicine].levels[attending] | New attendings start near 80% of the specialty average. | tuning |
 | careers[medicine].levels[chief] | Chief premium is an estimate. | tuning |
 | careers[electrician].levels[apprentice] | First-year pay matches one union local ($20.86 an hour) and the BLS 10th percentile. | [link](https://hirevets.shrm.org/jobs/63f39a26932fba001d600797) |
@@ -393,6 +402,10 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[firefighter].levels[captain] | Pay for this step is our estimate. | tuning |
 | careers[firefighter].levels[battalion] | Pay for this step is our estimate. | tuning |
 | careers[firefighter].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[corporate_security].levels[investigator] | Corporate security pay is our estimate. | tuning |
+| careers[corporate_security].levels[manager] | Corporate security pay is our estimate. | tuning |
+| careers[corporate_security].levels[director] | Corporate security pay is our estimate. | tuning |
+| careers[corporate_security].levels[cso] | Corporate security pay is our estimate. | tuning |
 | careers[sales].levels[rep] | Pay for this step is our estimate. | tuning |
 | careers[sales].levels[account] | Pay for this step is our estimate. | tuning |
 | careers[sales].levels[senior] | Pay for this step is our estimate. | tuning |
@@ -586,3 +599,110 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | states.MI | Flat rate, not confirmed for 2027 | tuning |
 | states.WI | Blended rate, not the real brackets | tuning |
 | states.LA | Flat rate, not confirmed for 2027 | tuning |
+
+## tracks.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| fellow | Fellow pay follows the later resident steps. It is our estimate. | tuning |
+| tracks[fed_tax] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[salt] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[intl_tax] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[mna_tax] | Deal teams pay 10% to 20% more than audit by a poster on a forum, so the exact figure is our estimate. | [link](https://mergersandinquisitions.com/big-4-transaction-services/) |
+| tracks[wealth_tax] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[audit_tech] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[audit_banks] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[audit_health] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[it_audit] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[internal_audit] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[tech_accounting] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[forensic] | Certified examiners earn about 12% more than uncertified ones in the 2026 guide. The split between the job and the license is ours. | [link](https://acfe.com/CompGuide) |
+| tracks[deal_advisory] | The pay difference, stress and hours are our own estimates. | [link](https://mergersandinquisitions.com/big-4-transaction-services/) |
+| tracks[valuation] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[risk_advisory] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[corp_tax] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[sec_reporting] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[mna] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[restructuring] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[levfin] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[ecm] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[dcm] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[tech_group] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[health_group] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[energy_group] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[hf_equity] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[hf_credit] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[hf_macro] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[deal_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[litigation] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[tax_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[ip_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[property_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[employment_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[family_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[estate_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[injury_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[defense_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[violent_crimes] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[white_collar] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[juvenile] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[compliance_law] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[neonatal] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[ped_heart] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[ped_clinic] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[sports_med] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[geriatrics] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[hospitalist] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[high_risk] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[fertility] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[gyn_clinic] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[heart_anes] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[pain_med] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[icu_doc] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[hand_surgery] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[cosmetic] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[craniofacial] | Fellowship length is typical for the field. The pay difference is our own estimate. | tuning |
+| tracks[web_apps] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[backend] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[machine_learning] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[security] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[games] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[data_eng] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[cloud_ops] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[hospital_it] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[er_nurse] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[icu_nurse] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[surgery_nurse] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[newborn_nurse] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[mental_nurse] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[home_nurse] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[travel_nurse] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[flight_nurse] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[np_family] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[np_mental] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[np_acute] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[structures] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[machines] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aerospace] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[energy_eng] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[water] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[car_design] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[patrol_k9] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[swat] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[homicide] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[narcotics] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[money_crimes] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[missing_persons] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[internal_affairs] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[infantry] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[mil_medic] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[mil_cyber] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[mil_aviation] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[mil_intel] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[mil_logistics] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[house_wiring] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[commercial_wire] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[factory_controls] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[line_work] | Line workers earn about 48% more than electricians at the median. We use less of a gap since foremen are included. | [link](https://www.bls.gov/ooh/installation-maintenance-and-repair/line-installers-and-repairers.htm) |
+| tracks[data_centers] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[solar] | The pay difference, stress and hours are our own estimates. | tuning |
