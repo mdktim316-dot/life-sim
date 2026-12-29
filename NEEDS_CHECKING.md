@@ -265,6 +265,14 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | --- | --- | --- |
 | whole file | Every number here is ours. The shapes are loosely based on how long housing, tech and credit swings have tended to last, not on any one year. | tuning |
 
+## firms.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | Sales, cost, staff and profit for each kind of business are our estimates. The rest of the rules are ours. | tuning |
+| kin | About 30% of family firms reach a second owner in the studies people quote, and those counted every sale as a failure. We make it a choice instead. | tuning |
+| kinds.car_dealership | The average new-car dealership sold about $73 million in 2024, read from a search summary of the NADA report and not from the report itself. Ours is an independent store that sells about 400 cars a year, and its sales and profit are our estimates. | [link](https://www.nada.org/nadadata/) |
+
 ## homes.json
 
 | Where | What to check | Source |
@@ -456,6 +464,10 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[auto_shop].levels[one] | Pay for this step is our estimate. | tuning |
 | careers[auto_shop].levels[two] | Pay for this step is our estimate. | tuning |
 | careers[auto_shop].levels[chain] | Pay for this step is our estimate. | tuning |
+| careers[used_lot] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[used_lot].levels[one] | Pay for this step is our estimate. | tuning |
+| careers[used_lot].levels[few] | Pay for this step is our estimate. | tuning |
+| careers[used_lot].levels[region] | Pay for this step is our estimate. | tuning |
 | careers[car_dealership] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
 | careers[car_dealership].levels[one] | Pay for this step is our estimate. | tuning |
 | careers[car_dealership].levels[group] | Pay for this step is our estimate. | tuning |

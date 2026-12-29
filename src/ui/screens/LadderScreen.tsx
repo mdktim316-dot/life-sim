@@ -28,7 +28,7 @@ export function LaddersScreen({ life }: { life: Life }) {
                 const here = life.career.job?.careerId === def.id
                 const rungs = ladder(life, def.id)
                 const top = rungs[rungs.length - 1]
-                return <MenuRow key={def.id} icon={iconOf(LADDERS[def.id].icon)} title={def.name} note={`Up to ${top.title.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())}, ${short(top.pay![1])}`} tag={here ? 'You' : undefined} onClick={() => open('ladder', def.id)} />
+                return <MenuRow key={def.id} icon={iconOf(LADDERS[def.id].icon)} title={def.name} note={`Up to ${top.title.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())}, ${top.open ? 'with no ceiling' : short(top.pay![1])}`} tag={here ? 'You' : undefined} onClick={() => open('ladder', def.id)} />
               })}
             </nav>
           </section>
@@ -60,7 +60,7 @@ export function LadderScreen({ life, id }: { life: Life; id: string }) {
           <li key={r.key} className={r.state}>
             <i>{r.state === 'done' ? icons.check : null}</i>
             <div>
-              <header><b>{r.title}</b>{r.pay && <span>{range(r.pay)}</span>}</header>
+              <header><b>{r.title}</b>{r.pay && <span>{r.open ? `${short(r.pay[0])} and up` : range(r.pay)}</span>}</header>
               <small>{r.years}{WORD[r.state] && <em>{WORD[r.state]}</em>}</small>
               {r.state === 'next' && r.standing ? <Needs s={r.standing} /> : r.rules.length > 0 && r.state !== 'done' && r.state !== 'here' && <p>{r.rules.join('. ')}.</p>}
             </div>

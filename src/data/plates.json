@@ -23,6 +23,9 @@
     { "id": "lifer", "group": "work", "plate": "LIFER", "name": "Lifer", "how": "Give one employer 45 years.", "rules": [{ "fact": "oneEmployer", "min": 45 }] },
     { "id": "hats", "group": "work", "plate": "5 HATS", "name": "Many hats", "how": "Work in five different careers.", "rules": [{ "fact": "careers", "min": 5 }] },
     { "id": "own_boss", "group": "work", "plate": "MY SHOP", "name": "Name on the door", "how": "Run your own business for 20 years.", "rules": [{ "fact": "ownYears", "min": 20 }] },
+    { "id": "ten_doors", "group": "work", "plate": "10 DOORS", "name": "Ten front doors", "how": "Grow one business to ten locations.", "rules": [{ "fact": "firmPlaces", "min": 10 }] },
+    { "id": "nine_figures", "group": "work", "plate": "9 FIGS", "name": "Nine figures", "how": "Own a business that sells $100 million in a year.", "rules": [{ "fact": "firmSales", "min": 100000000 }] },
+    { "id": "handed_down", "group": "work", "plate": "AND KIDS", "name": "Handed down", "how": "Hand your business to one of your children while you are still around to see it.", "rules": [{ "fact": "handedDown", "min": 1 }] },
     { "id": "self_made", "group": "work", "plate": "NO DGREE", "name": "Learned on the job", "how": "Be worth $5 million without ever finishing a degree.", "rules": [{ "fact": "degrees", "max": 0 }, { "fact": "peakNet", "min": 5000000 }] },
     { "id": "scholar", "group": "work", "plate": "SCHOLAR", "name": "Always in class", "how": "Finish three degrees or certificates.", "rules": [{ "fact": "allSchool", "min": 3 }] },
     { "id": "one_owner", "group": "cars", "plate": "1 OWNER", "name": "One owner", "how": "Keep the same car for 30 years.", "rules": [{ "fact": "carYears", "min": 30 }] },
@@ -63,6 +66,9 @@
     "years_trade": { "as": "years", "label": "In the trades" },
     "oneEmployer": { "as": "years", "label": "With one employer" },
     "ownYears": { "as": "years", "label": "Running your business" },
+    "firmPlaces": { "as": "count", "label": "Most locations" },
+    "firmSales": { "as": "money", "label": "Best year of sales" },
+    "handedDown": { "as": "yes", "label": "Business handed to a child" },
     "carYears": { "as": "years", "label": "With the same car" },
     "homeYears": { "as": "years", "label": "In the same home" },
     "married": { "as": "years", "label": "Married" },
@@ -108,6 +114,8 @@
     { "id": "out_early", "name": "Out early", "text": "Retire by 45 and live to 80.", "start": { "wealth": "upper" }, "rules": [{ "fact": "retiredAt", "max": 45 }, { "fact": "age", "min": 80 }] },
     { "id": "quiet_rich", "name": "Quiet money", "text": "Be worth $10 million and never pay more than $15,000 for a car.", "start": { "wealth": "middle" }, "rules": [{ "fact": "cars", "min": 1 }, { "fact": "carMost", "max": 15000 }, { "fact": "peakNet", "min": 10000000 }] },
     { "id": "in_uniform", "name": "In uniform", "text": "Serve 20 years in the military, the police or the fire department, and stay married for 30.", "start": { "wealth": "working" }, "rules": [{ "fact": "years_served", "min": 20 }, { "fact": "married", "min": 30 }] },
-    { "id": "second_act", "name": "Second act", "text": "Reach the highest job in two careers.", "start": { "wealth": "middle" }, "rules": [{ "fact": "tops", "min": 2 }] }
+    { "id": "second_act", "name": "Second act", "text": "Reach the highest job in two careers.", "start": { "wealth": "middle" }, "rules": [{ "fact": "tops", "min": 2 }] },
+    { "id": "and_kids", "name": "And kids", "text": "Run a business for 25 years, then hand it to one of your children.", "start": { "wealth": "working" }, "rules": [{ "fact": "ownYears", "min": 25 }, { "fact": "handedDown", "min": 1 }] },
+    { "id": "ten_doors", "name": "Ten front doors", "text": "Grow one business to ten locations.", "start": { "wealth": "middle" }, "rules": [{ "fact": "firmPlaces", "min": 10 }] }
   ]
 }

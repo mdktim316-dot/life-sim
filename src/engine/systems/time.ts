@@ -5,6 +5,7 @@ import { effortOptions } from './career'
 import { kidHours } from './people'
 import { commuteHours } from './rentals'
 import { trackLoad } from './tracks'
+import { firmLoad } from '../firms'
 
 export interface Plan { study?: Study; tutor?: boolean; club?: string | null; hours?: Hours; effort?: Effort }
 /** Hours a week that are really yours, after school, work, sleep and chores. */
@@ -23,7 +24,7 @@ export function freeHours(life: Life, over: Plan = {}): number {
     if (edu.current && edu.premed && edu.current.level === 'bachelor') free -= 3
   }
   else free -= c.jobHours[over.hours ?? edu.hours]
-  if (career.job) free -= effortOptions(career.job.careerId).options.find(o => o.id === (over.effort ?? career.effort))!.hours + trackLoad(life).hours
+  if (career.job) free -= effortOptions(career.job.careerId).options.find(o => o.id === (over.effort ?? career.effort))!.hours + trackLoad(life).hours + firmLoad(life).hours
   if (edu.studyMcat || edu.studyTest) free -= 5
   if (career.cpa.sections.length && career.job) free -= CPA.study.find(s => s.id === career.cpa.study)!.hours * 0.5
   return Math.round(clamp(free - kidHours(life) - commuteHours(life), 0, 80))

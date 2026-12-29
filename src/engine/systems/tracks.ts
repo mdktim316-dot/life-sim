@@ -2,6 +2,7 @@
 import { TRACKING, TRACKS, careerById, trackById, type Family, type Track } from '../data'
 import type { Job, Life, Opening, PendingOption } from '../types'
 import { band, bandPosition, big, bump, clamp, inline, money, round, say, tell, uid, win } from '../util'
+import { repay } from './firm'
 import { stream } from '../rng'
 import { condNeeds } from '../standing'
 import { atLeast, judge, missingLine, must, whole, type Standing } from '../req'
@@ -91,7 +92,7 @@ export function pickTrack(life: Life, id: string | null, free = false): string |
     if (now.title) return 'You can\'t untrain. You can pick another field.'
     const pay = round(job.pay / trackPay(life, now), 50)
     life.career.track = null
-    job.pay = pay
+    repay(life, pay)
     say(life, 'choice', `You stopped specializing in ${inline(now.name)} and went back to a bit of everything.`)
     return null
   }
@@ -116,7 +117,7 @@ export function pickTrack(life: Life, id: string | null, free = false): string |
     delete life.memory.flags.ready_promo
   }
   life.career.track = t.id
-  job.pay = pay
+  repay(life, pay)
   job.title = jobTitle(life, job.careerId, job.level, job.specialty)
   life.career.peakPay = Math.max(life.career.peakPay, pay)
   say(life, 'work', now ? `You moved from ${inline(now.name)} to ${inline(t.name)}${move.down ? `, and went back to ${inline(job.title)} to do it` : ''}.` : `You picked ${inline(t.name)}.`)
@@ -153,7 +154,7 @@ export function trackCount(life: Life) {
   if (t) {
     const before = trackPay(life, t)
     career.trackYears[t.id] = trackYears(life, t.id) + 1
-    job.pay = Math.round(job.pay * (trackPay(life, t) / before))
+    repay(life, job.pay * (trackPay(life, t) / before))
     career.peakPay = Math.max(career.peakPay, job.pay)
     life.tally.impact += t.impact ?? 0
     if (t.joy) bump(life, 'happiness', t.joy * 0.4)

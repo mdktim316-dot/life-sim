@@ -1,3 +1,4 @@
+import { kinMoney } from './systems/firm'
 import { careTalk } from './systems/careTalk'
 import type { Life } from './types'
 import { big, carsValue, clamp, money, homesValue, invested, netWorth, relAverage, totalDebt, tell } from './util'
@@ -60,7 +61,7 @@ export function advanceYear(life: Life) {
     const stipend = researchYear(life)
     const startedNow = inSchool && !life.edu.current // graduated this year: work starts next year
     const work = startedNow && life.career.job && life.career.job.years === 0 && school.paid > 0 && life.career.job.startAge === life.age ? { salary: 0, bonus: 0, other: 0 } : workYear(life)
-    work.other += stipend + (inSchool ? 0 : side)
+    work.other += stipend + (inSchool ? 0 : side) + kinMoney(life)
     cpaYear(life)
     examsYear(life)
 

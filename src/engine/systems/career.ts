@@ -19,6 +19,8 @@ import { landOn, leaveTown, moveOut } from './homes'
 import { apprenticeYear, masterCard } from '../careers/trade'
 import { partnerCard } from '../careers/accounting'
 import { attendingCard } from '../careers/medicine'
+import { firmYear, letGo, newFirm, sync } from './firm'
+import { FIRM_LOAN, firmPay } from '../firms'
 import { fellowYear, fullTitle, keepTrack, trackCount, trackOf, trackPay, trackSeason } from './tracks'
 
 export const effortOptions = (careerId: string) => EFFORTS[careerById(careerId).effort]
@@ -42,6 +44,7 @@ export function payBand(life: Life, careerId: string, level: number, city: strin
     base = base.map(p => p * anchor)
   }
   // What you specialize in moves the whole range, once you are past training
+  if (def.selfEmployed) base = firmPay(def, level)
   const track = lv.special === 'resident' || lv.special === 'apprentice' || life.career.training ? null : trackOf(life, careerId)
   if (track) base = base.map(p => p * trackPay(life, track))
   const place = 1 + (cityPay(city) - 1) * def.cityAdjust
@@ -53,6 +56,7 @@ export function payBand(life: Life, careerId: string, level: number, city: strin
 
 export function jobTitle(life: Life, careerId: string, level: number, specialty?: string | null, years = 0): string {
   const def = careerById(careerId)
+  if (def.selfEmployed && life.career.job?.firm?.careerId === careerId && life.career.job.level === level) return life.career.job.title
   if (def.payFromMajor) return majorById(collegeDegree(life)?.major ?? 'english').jobs[level]
   if (careerId === 'medicine' && specialty) {
     const s = specialtyById(specialty)
@@ -173,7 +177,11 @@ export function refreshOpenings(life: Life) {
 export function endJob(life: Life, why: string) {
   const job = life.career.job
   if (!job) return
-  if (careerById(job.careerId).selfEmployed) sellFirm(life, why)
+  const firm = job.firm
+  if (firm) {
+    sellFirm(life, why)
+    letGo(life, firm.name)
+  }
   life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why })
   life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : job.level)
   life.career.job = null
@@ -192,10 +200,10 @@ export function endJob(life: Life, why: string) {
   }
 }
 
-const FIRM_LOAN = 'Business loan'
 /** Leaving your own business means selling it, unless it already closed. The bank gets paid first. */
 function sellFirm(life: Life, why: string) {
   const job = life.career.job!
+  if (!job.firm) return
   const value = why === 'Closed' ? 0 : firmValue(life) * (1 - BUSINESS.saleCost)
   const loan = life.money.loans.find(l => l.name === FIRM_LOAN && l.balance > 0)
   life.money.cash += value
@@ -211,7 +219,7 @@ function sellFirm(life: Life, why: string) {
   } else if (why !== 'Closed') tell(life, 4, 'info', `You closed ${job.employer}. There was not enough there yet for anyone to buy.`)
 }
 /** The money ran out. The loan did not. */
-function closeFirm(life: Life) {
+export function closeFirm(life: Life) {
   const job = life.career.job!
   const loan = life.money.loans.find(l => l.name === FIRM_LOAN && l.balance > 0)
   tell(life, 2, 'bad', `You had to close ${job.employer}. ${life.world.phase === 'recession' ? 'Customers stopped spending' : 'Two slow quarters in a row emptied the account'}${loan ? `, and you still owe ${money(loan.balance)} on the loan` : ''}.`)
@@ -241,6 +249,10 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
     startAge: life.age, boss, stressShift: o.stressShift, specialty: o.specialty ?? null,
   }
   life.career.job = job
+  if (def.selfEmployed) {
+    job.firm = newFirm(def, o.employer, o.pay)
+    sync(life)
+  }
   keepTrack(life, o)
   if (o.careerId === 'military') moveOut(life, 'barracks')
   delete life.memory.flags.ready_promo
@@ -349,14 +361,19 @@ export function workYear(life: Life): WorkYear {
     return { salary: half, bonus: 0, other: 0 }
   }
 
+  if (job.firm) {
+    const year = firmYear(life, rng, effort.pay)
+    if (life.career.job?.careerId === 'electrical_contractor') masterCard(life)
+    return year
+  }
+
   // This year's pay
   let salary = job.pay * (1 + effort.pay)
   let bonus = 0
   if (def.swing) {
     const swing = clamp(1 + rng.normal(0, def.swing) + (life.world.phase === 'boom' ? 0.1 : life.world.phase === 'recession' ? -0.22 : 0) + (mood.hire - 1) * 0.3 + (career.perf - 50) / 250, 0.35, 1.8)
     salary *= swing
-    const what = def.selfEmployed ? 'Your business had' : 'You had'
-    tell(life, 3, swing < 0.85 ? 'bad' : swing > 1.15 ? 'good' : 'work', `${what} ${swing < 0.85 ? 'a slow year' : swing > 1.15 ? 'a big year' : 'a steady year'} and you cleared ${money(salary)}.`)
+    tell(life, 3, swing < 0.85 ? 'bad' : swing > 1.15 ? 'good' : 'work', `You had ${swing < 0.85 ? 'a slow year' : swing > 1.15 ? 'a big year' : 'a steady year'} and you cleared ${money(salary)}.`)
   }
   if (lv.bonus) {
     const rank = clamp((career.perf - 38) / 42 + rng.normal(0, 0.14), 0, 1)
@@ -366,7 +383,7 @@ export function workYear(life: Life): WorkYear {
     const deals = ['banking', 'consulting', 'sales'].includes(def.group)
     tell(life, 4, rank > 0.68 ? 'good' : rank > 0.32 ? 'work' : 'bad', `Your ${def.group === 'sales' ? 'commission' : 'bonus'} was ${money(bonus)}, ${bucket}${!deals ? '' : life.world.phase === 'recession' ? ' in a bad year for deals' : life.world.phase === 'boom' ? ' in a hot market' : ''}.`)
     if (bonus > 400000) win(life, `A ${money(bonus)} bonus`, 70)
-  } else if (career.perf >= 68 && !def.selfEmployed && !['retail', 'trade', 'teaching', 'medicine', 'police', 'fire', 'military', 'nursing', 'property', 'food'].includes(def.group)) bonus = round(job.pay * 0.04, 100)
+  } else if (career.perf >= 68 && !['retail', 'trade', 'teaching', 'medicine', 'police', 'fire', 'military', 'nursing', 'property', 'food'].includes(def.group)) bonus = round(job.pay * 0.04, 100)
 
   const fellow = fellowYear(life)
   if (fellow !== null) return { salary: fellow, bonus: 0, other: 0 }
@@ -390,15 +407,8 @@ export function workYear(life: Life): WorkYear {
   }
 
   // Layoffs and firings
-  if (def.selfEmployed) {
-    // Nobody can fire you. The bank account can
-    if (rng.chance(clamp(def.layoff * eco.layoff * mood.layoff * clamp(1.9 - career.perf / 62, 0.4, 2), 0, 0.5))) {
-      closeFirm(life)
-      return { salary: salary * 0.4, bonus: 0, other: 0 }
-    }
-  }
-  const layoff = def.selfEmployed ? 0 : def.layoff * eco.layoff * mood.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6) * (track && !career.training ? track.layoff * (2 - Math.max(0.4, season)) : 1)
-  if (!def.selfEmployed && career.perf < w.firePerf && rng.chance(0.45)) {
+  const layoff = def.layoff * eco.layoff * mood.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6) * (track && !career.training ? track.layoff * (2 - Math.max(0.4, season)) : 1)
+  if (career.perf < w.firePerf && rng.chance(0.45)) {
     tell(life, 2, 'bad', `You were fired from ${job.employer}. ${job.boss} said your work had not been there for a while, and you could not really argue.`)
     news(life, 'fired', { employer: job.employer })
     regret(life, `Fired from ${job.employer}`, 35)
@@ -455,7 +465,7 @@ export function workYear(life: Life): WorkYear {
   const rate = (career.perf < 40 ? 0.004 : lerp(w.raise[0], w.raise[1], quality)) * eco.raise * mood.raise * Math.max(0.6, season) * (1 - w.raiseTopSlow * Math.pow(position, 1.6))
   job.pay = Math.round(job.pay * (1 + rate))
   career.peakPay = Math.max(career.peakPay, job.pay)
-  if (job.careerId === 'electrician' || job.careerId === 'electrical_contractor') masterCard(life)
+  if (job.careerId === 'electrician') masterCard(life)
   return { salary, bonus, other: 0 }
 }
 
@@ -503,7 +513,7 @@ export function promote(life: Life) {
   job.pay = round(Math.max(before * 1.05, band(range, t)), 250)
   life.career.peakPay = Math.max(life.career.peakPay, job.pay)
   life.career.passedOver = 0
-  tell(life, 2, 'good', def.selfEmployed ? `${job.employer.replace(/^the /, 'The ')} grew, and you are now ${withArticle(job.title)}. A normal year went from ${money(before)} to ${money(job.pay)}.` : old !== job.employer ? `You got hired as ${withArticle(job.title)} at ${job.employer}!` : `You were promoted to ${inline(job.title)} at ${job.employer}!`)
+  tell(life, 2, 'good', old !== job.employer ? `You got hired as ${withArticle(job.title)} at ${job.employer}!` : `You were promoted to ${inline(job.title)} at ${job.employer}!`)
   big(life, { kind: 'promotion', head: job.title, sub: job.employer, from: Math.round(before), to: Math.round(job.pay) })
   win(life, `Made ${inline(job.title)}`, 25 + job.level * 9)
   bump(life, 'happiness', 6)

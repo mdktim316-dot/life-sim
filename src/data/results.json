@@ -15,6 +15,28 @@
       "yes": { "stamp": "Open", "title": "{firm} is open for business", "why": "You had the money and the license to start, so nobody had to say yes but you." },
       "no": { "stamp": "Turned down", "title": "{employer} went with someone else", "why": "It was a close call at {odds}. Meet everything on the list and it stops being a gamble.", "stay": "Keep looking" }
     },
+    "grow": {
+      "yes": { "stamp": "Open", "title": "You opened {what}", "why": "That makes {places}. A normal year goes from {old} to {take} for you, with {more} more people on the payroll.", "stay": "Back to the business" },
+      "no": { "stamp": "Not yet", "title": "Not ready to grow yet", "stay": "Back to the business" }
+    },
+    "firmBoss": {
+      "you": { "stamp": "Back in charge", "title": "You run {firm} yourself again", "why": "It saves a salary and costs you your evenings. A normal year is {take} for you now.", "stay": "Back to the business" },
+      "manager": { "stamp": "Hired", "title": "You have a general manager", "why": "A good one can run up to {limit}. A normal year is {take} for you after their pay.", "stay": "Back to the business" },
+      "office": { "stamp": "Hired", "title": "{firm} has a head office", "why": "Nothing about the size of it stops you now. A normal year is {take} for you after it is paid.", "stay": "Back to the business" },
+      "no": { "stamp": "Not yet", "title": "Not yet", "stay": "Back to the business" }
+    },
+    "firmDraw": {
+      "yes": { "stamp": "Moved", "title": "{amount} is yours to spend", "why": "That is what was left after taxes. The business still has {left} saved.", "stay": "Back to the business" },
+      "no": { "stamp": "Not yet", "title": "Nothing to take out", "stay": "Back to the business" }
+    },
+    "bringIn": {
+      "yes": { "stamp": "Hired", "title": "{name} works at {firm} now", "why": "{name} makes {pay} a year there. After a few years, you can hand it over.", "stay": "Back to the business" },
+      "no": { "stamp": "Not yet", "title": "{name} is not coming yet", "stay": "Back to the business" }
+    },
+    "handOver": {
+      "yes": { "stamp": "Handed down", "title": "{firm} belongs to {name} now", "why": "The loan went with it. In a normal year your part comes to about {cut}." },
+      "no": { "stamp": "Not yet", "title": "{name} is not ready yet", "stay": "Back to the business" }
+    },
     "startCareer": {
       "yes": { "stamp": "You're in", "title": "You are {title} now", "why": "You met everything they ask for, and they take people all year round." }
     },
@@ -196,6 +218,10 @@
       "work": { "stamp": "Agreed", "title": "Keeping both jobs" },
       "later": { "stamp": "On hold", "title": "Talk again next year" }
     },
+    "firm": {
+      "run": { "stamp": "Yours now", "title": "You run {firm}", "why": "{places}. A normal year brings you about {take}." },
+      "sell": { "stamp": "Settled", "title": "{firm} is being sold", "why": "Your share of it is already in your account." }
+    },
     "keepsake": {
       "invest": { "stamp": "Kept", "title": "{amount} stays invested", "why": "The rest of your share is in the bank." },
       "car": { "stamp": "Kept", "title": "The {name} stays in the family", "why": "Everything else from the estate is being sold." },
@@ -215,6 +241,9 @@
     "effortIdle": "You will bring that to your next job.",
     "partNone": "No part-time hours this year.",
     "effort": "{label}: {hours} hours a week. Your performance is heading for {perf}.",
+    "firmStaff": "{label}: {staff} people, and a normal year of {take} for you.",
+    "firmKeep": "{label}. About {amount} a year stays in the business.",
+    "firmHome": "All of it comes home with you now.",
     "study": "{label}. Your grades are heading for about {gpa}.",
     "tutorOn": "You have a tutor now. Your grades are heading for about {gpa}.",
     "tutorOff": "No more tutor. Your grades are heading for about {gpa}.",

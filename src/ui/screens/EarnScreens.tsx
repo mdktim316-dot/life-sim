@@ -1,6 +1,8 @@
+import { kindOf } from '../../engine/firms'
+import { firmLine } from './FirmScreen'
 import { useState } from 'react'
 import type { Hours, Life, Opening } from '../../engine'
-import { BUSINESSES, LADDERS, LOANS, PART_TIME, PATHS, balance, careerById, type PartTime } from '../../engine/data'
+import { BUSINESSES, FIRMS, LADDERS, LOANS, PART_TIME, PATHS, balance, careerById, type PartTime } from '../../engine/data'
 import { activityBlock, activityCost, doneThisYear, gigs, timeLeft } from '../../engine/systems/activities'
 import { hourly, partPay, partStanding, recruiterStanding } from '../../engine/systems/hiring'
 import { gradeTarget } from '../../engine/systems/school'
@@ -109,22 +111,19 @@ const RISK = (n: number) => (n < 0.02 ? 'Rarely close' : n < 0.045 ? 'Some close
 export function BusinessScreen({ life, id }: { life: Life; id?: string }) {
   const [pick, setPick] = useState<string | null>(id ?? null)
   const job = life.career.job
-  const rows = BUSINESSES.map(def => ({ def, s: entryStanding(life, def, 0), mine: job?.careerId === def.id })).sort((a, b) => Number(b.mine) - Number(a.mine) || a.def.startCost! - b.def.startCost!)
+  const row = (def: (typeof BUSINESSES)[number]) => { const mine = job?.careerId === def.id; const s = entryStanding(life, def, 0); return <MenuRow key={def.id} dim={!mine && s.status !== 'ready'} icon={iconOf(LADDERS[def.id].icon)} title={def.name} note={mine ? firmLine(life) : s.status === 'ready' ? 'You could open one today' : `${s.needs.filter(n => !n.ok).length} to go`} tag={mine ? 'Yours' : undefined} right={mine ? undefined : money(def.startCost!)} onClick={() => (mine ? open('firm') : setPick(def.id))} /> }
   const def = pick ? careerById(pick) : null
   const s = def && entryStanding(life, def, 0)
   const pay = def && payBand(life, def.id, 0, life.city)
-  const top = def && payBand(life, def.id, def.levels.length - 1, life.city)
   return (
     <Page title="Start a Business">
-      <nav className="menulist">
-        {rows.map(({ def, s, mine }) => <MenuRow key={def.id} dim={!mine && s.status !== 'ready'} icon={iconOf(LADDERS[def.id].icon)} title={def.name} note={mine ? job!.employer : def.levels[0].title} tag={mine ? 'Yours' : undefined} right={money(def.startCost!)} onClick={() => (mine ? open('work') : setPick(def.id))} />)}
-      </nav>
-      {def && s && pay && top && (
+      {FIRMS.shelves.map(shelf => <section key={shelf.name} className="fieldgroup"><h2>{shelf.name}</h2><nav className="menulist">{shelf.kinds.map(k => row(careerById(k)))}</nav></section>)}
+      {def && s && pay && (
         <Sheet title={def.name} onClose={() => setPick(null)} foot={<><button className="ghost" onClick={() => open('ladder', def.id)}>See the ladder</button><button className="go" disabled={s.status !== 'ready' || !!life.edu.k12} onClick={() => { if (act({ t: 'startCareer', careerId: def.id })) setPick(null) }}>{life.edu.k12 ? 'After high school' : s.status === 'ready' ? `Open ${brandOf(life, def)}` : 'Not yet'}</button></>}>
           <p className="note">{def.blurb}</p>
           <Row label="To open" note={def.startLoan ? `Plus a ${money(def.startLoan)} loan at ${Math.round(LOANS.practice.rate * 100)}%` : 'Paid up front'} value={money(def.startCost!)} />
           <Row label="A normal first year" value={`${money(pay[0])} to ${money(pay[2])}`} />
-          <Row label="At its biggest" value={`up to ${money(top[2])}`} />
+          <Row label="After that" note={`Another ${kindOf(def.id).place} costs about ${money(kindOf(def.id).cost)}. Few get past a handful`} value="No ceiling" />
           <Row label="Risk" note="Hard work and good years keep the doors open" value={RISK(def.layoff)} />
           <h3>{s.status === 'ready' ? 'You are ready' : 'What you are missing'}</h3><Needs s={s.status === 'ready' ? s : { ...s, needs: s.needs.filter(n => !n.ok) }} />
           {job && <p className="warn soft">You would leave your job at {job.employer}.</p>}

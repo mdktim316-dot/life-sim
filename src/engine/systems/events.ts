@@ -9,6 +9,8 @@ import { charge } from './wallet'
 import { firstName, kidsOf, mateOf, meetPerson } from './people'
 import { endJob, makeOpening, offerCard, openingStanding, promote } from './career'
 import { pickTrack } from './tracks'
+import { firmFx, repay } from './firm'
+import { firmOf, kinIn, kindOf, placesWord, teamOf } from '../firms'
 import { promotionStanding } from '../standing'
 import { accident, carWorth, newCar } from './cars'
 import { factoryColors } from './dealers'
@@ -45,7 +47,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const fictional = rng.pick(NAMES.fictional)
   const mate = mateOf(life)
   const range = event.when.kidAge
-  const kids = kidsOf(life).filter(p => !range || (p.age >= range[0] && (range[1] === null || p.age <= range[1]))).filter(p => !event.when.grandkids || (p.little?.length ?? 0) > 0)
+  const kids = (event.when.kin ? kinIn(life) : kidsOf(life)).filter(p => !range || (p.age >= range[0] && (range[1] === null || p.age <= range[1]))).filter(p => !event.when.grandkids || (p.little?.length ?? 0) > 0)
   const kid = kids.length ? rng.pick(kids) : undefined
   // Somebody you have not met yet, and a car nobody has moved in years. Both stay the same for the whole life
   const set = new Rng(hash(`${life.seed}|stranger`))
@@ -55,7 +57,9 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const outsider = rng.pick([...PEOPLE.first.she, ...PEOPLE.first.he].filter(n => !taken.has(n) && n !== foundFirst))
   const man = rng.pick(PEOPLE.parents.he.filter(n => !taken.has(n)))
   const oldCar = event.cars ? set.pick(event.cars) : ''
+  const firm = firmOf(life)
   const ctx: Ctx = {
+    ...(firm ? { firm: firm.name, place: kindOf(firm.careerId).place, places: placesWord(firm), staff: `${teamOf(firm)} people` } : {}),
     partner: mate ? firstName(mate) : 'your ex', kid: kid ? firstName(kid) : 'your kid', kidId: kid?.id ?? '', kidPay: String(kid?.work?.pay ?? 0), partnerPay: String(mate?.work?.pay ?? 0),
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
@@ -125,7 +129,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   life.edu.network = clamp(life.edu.network + (fx.network ?? 0), 0, 100)
   life.credit = clamp(life.credit + (fx.credit ?? 0), 300, 850)
   if (fx.payPct && life.career.job) {
-    life.career.job.pay = Math.round(life.career.job.pay * (1 + fx.payPct))
+    repay(life, life.career.job.pay * (1 + fx.payPct))
     life.career.peakPay = Math.max(life.career.peakPay, life.career.job.pay)
   }
   if (fx.brokeragePct && life.money.brokerage > 0) life.money.brokerage = Math.max(0, life.money.brokerage * (1 + fx.brokeragePct))
@@ -142,7 +146,8 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     home.core *= 1 + (fx.homeValuePct ?? 0)
     home.value = homeValue(home)
   }
-  if (fx.promote && life.career.job && !promotionStanding(life)?.seat) promote(life)
+  if (fx.promote && life.career.job && !careerById(life.career.job.careerId).selfEmployed && !promotionStanding(life)?.seat) promote(life)
+  if (fx.firm && life.career.job?.firm) firmFx(life, fx.firm, fx.firm.fund === undefined ? 0 : amountOf(life, fx.firm.fund, rng, ctx))
   if (fx.losejob) endJob(life, fx.losejob)
   if (fx.mix) life.money.mix = fx.mix
   if (fx.newSchool && life.edu.k12) {

@@ -6,6 +6,7 @@ import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from '
 import { currentGpa } from './cond'
 import { atLeast, whole, type Need, type Standing } from './req'
 import { entryStanding, promotionStanding, raiseStanding } from './standing'
+import { bossOf, bossStanding, firmOf, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf, teamOf } from './firms'
 import { effortOf, openingStanding, payTop, perfTarget } from './systems/career'
 import { carQuote, incomeForLender } from './systems/cars'
 import { findListing } from './systems/dealers'
@@ -70,7 +71,7 @@ export function changesOf(a: Life, b: Life): Change[] {
   if (ownsBudget(a) && ownsBudget(b) && !a.edu.current && !b.edu.current) cash('Free cash a year', freeCash(a), freeCash(b), 'good', 50)
   cash('Spouse pay a year', spousePay(a), spousePay(b))
   cash('Child care a year', kidsBill(a).care, kidsBill(b).care, 'bad')
-  cash('Salary', a.career.job?.pay ?? 0, b.career.job?.pay ?? 0)
+  cash(firmOf(b) && firmOf(a) ? 'You take home' : 'Salary', a.career.job?.pay ?? 0, b.career.job?.pay ?? 0)
   cash('Loan payments a month', monthly(a), monthly(b), 'bad')
   if (a.age >= 18 && !a.edu.current && !b.edu.current) cash('Rent a month', rentCost(a) / 12, rentCost(b) / 12, 'bad')
   cash('Invested', invested(a), invested(b))
@@ -102,6 +103,9 @@ export function checklist(life: Life, action: Action): Need[] {
     case 'track': return action.id ? of(trackStanding(life, trackById(action.id))) : []
     case 'line': return of(lineMoves(life).find(l => l.careerId === action.careerId)?.standing)
     case 'askRaise': return life.career.job ? of(raiseStanding(life, payTop(life))) : []
+    case 'grow': return firmOf(life) ? of(openStanding(life, action.n, action.pay)) : []
+    case 'firmBoss': return firmOf(life) ? of(bossStanding(life, action.value)) : []
+    case 'bringIn': case 'handOver': { const p = life.people.find(x => x.id === action.who); return p && firmOf(life) ? of((action.t === 'bringIn' ? joinStanding : handStanding)(life, p)) : [] }
     case 'askPromotion': return of(promotionStanding(life)?.standing)
     case 'applyCollege': { const c = findSchool(life, action.id); return c ? of(schoolStanding(life, c)) : [] }
     case 'ged': return of(gedStanding(life))
@@ -131,6 +135,15 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
       return b.career.job !== null && b.career.job.employer === o.employer && careerById(o.careerId).selfEmployed ? yes({ firm: o.employer }) : no({ employer: cap(o.employer), ...odds(openingStanding(a, o)) })
     }
     case 'startCareer': return careerById(action.careerId).selfEmployed ? { key: 'firm', tone: 'good', words: { firm: b.career.job!.employer } } : yes({ title: withArticle(b.career.job!.title) })
+    case 'grow': {
+      const [was, f] = [firmOf(a)!, firmOf(b)!]
+      const kind = kindOf(f.careerId)
+      return yes({ what: action.n === 1 ? `one more ${kind.place}` : `${action.n} more ${kind.places}`, places: placesWord(f), take: money(takeOf(f)), old: money(takeOf(was)), more: `${teamOf(f) - teamOf(was)}` })
+    }
+    case 'firmBoss': return { key: action.value, tone: 'good', words: { firm: firmOf(b)!.name, take: money(takeOf(firmOf(b)!)), limit: String(bossOf(firmOf(b)!).limit ?? '') } }
+    case 'firmDraw': return yes({ amount: money(b.money.cash - a.money.cash), left: money(firmOf(b)!.fund) })
+    case 'bringIn': return yes({ name: name(action.who), firm: firmOf(b)!.name, pay: money(b.people.find(p => p.id === action.who)!.work!.pay) })
+    case 'handOver': return yes({ name: name(action.who), firm: firmOf(a)!.name, cut: money(kinCut(b)) })
     case 'recruiter': { const n = b.career.openings.filter(o => o.via === 'recruiter').length; return n ? yes({ found: n === 1 ? 'One job' : `${['Two', 'Three', 'Four', 'Five'][n - 2]} jobs` }) : { key: 'no', tone: 'plain' } }
     case 'partJob':
       if (b.career.part === a.career.part) return null
@@ -293,6 +306,7 @@ function choiceResult(a: Life, b: Life, option: string): Result {
     return t ? make(CARDS.track.yes, 'good', { name: t.name, reason: `${trackWords(t)}.${climbs(t)}` }) : make(CARDS.track.none, 'plain')
   }
   if (card.kind === 'firstcar' && b.garage.length > a.garage.length) return make(CARDS.car as unknown as Words, 'good')
+  if (card.kind === 'firm') return option === 'run' ? make(CARDS.firm.run, 'good', { firm: b.career.job!.employer, places: placesWord(firmOf(b)!), take: money(b.career.job!.pay) }) : make(CARDS.firm.sell, 'plain', { firm: b.setup.from!.firm!.firm.name })
   if (card.kind === 'keepsake') {
     if (option === 'invest') return make(CARDS.keepsake.invest, 'good', { amount: money(b.money.brokerage - a.money.brokerage) })
     const home = b.homes.length > a.homes.length
@@ -355,6 +369,8 @@ export function settingLine(b: Life, action: Action): string | null {
   const gpa = () => gradeTarget(b).toFixed(2)
   switch (action.t) {
     case 'effort': { const e = effortOf(b); return e ? say('effort', { label: e.label, hours: String(e.hours), perf: whole(perfTarget(b)) }) : say('effortIdle') }
+    case 'firmStaff': { const f = firmOf(b)!; return say('firmStaff', { label: staffing(f).label, take: money(takeOf(f)), staff: String(teamOf(f)) }) }
+    case 'firmKeep': { const f = firmOf(b)!; return say(f.keep === 'home' ? 'firmHome' : 'firmKeep', { label: keeping(f).label, share: `${Math.round(keeping(f).share * 100)}%`, amount: money(Math.round(takeOf(f) * keeping(f).share / 1000) * 1000) }) }
     case 'study': return say('study', { label: { slack: 'Slacking off', coast: 'Coasting', hard: 'Studying hard' }[action.value], gpa: gpa() })
     case 'tutor': return say(action.value ? 'tutorOn' : 'tutorOff', { gpa: gpa() })
     case 'partJob': case 'hours': return b.career.part ? say('partHours', { hours: String(balance(b).school.jobHours[b.edu.hours]), pay: money(partPay(b)) }) : say('partNone')

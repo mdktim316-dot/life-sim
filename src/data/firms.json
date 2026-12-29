@@ -1,0 +1,91 @@
+{
+  "source": "tuning",
+  "check": "Sales, cost, staff and profit for each kind of business are our estimates. The rest of the rules are ours.",
+  "note": "How a business you own grows. Your take-home in a normal year is 'base' (drawn from the first level in jobs.json) times 1 + extra * (places - 1) ^ bend, moved by word of mouth and how you staff it, less what the person running it costs. There is no top. What makes a big one rare is the money for the next place, the pace, and the places that close along the way. Sales are what customers pay. Take-home is what is left for you.",
+  "bend": 0.97,
+  "at": [1, 3, 8, 14],
+  "national": 40,
+  "figures": [1000000, 10000000, 100000000, 1000000000],
+  "rep": { "note": "Word of mouth, 0 to 100. Sales are low + rep / per of normal, so 50 is normal. grow is what opening places too fast costs, as a share of places that are new. need is what the next place asks for. size is what every ten times bigger takes away, because it is harder to keep a big one good.", "start": 50, "low": 0.75, "per": 200, "pull": 0.4, "noise": 4, "perf": 0.2, "grow": 28, "need": 58, "kin": 4, "size": 10, "effort": { "low": -9, "mid": 0, "high": 4 } },
+  "drift": { "note": "How much better one place does each year when you run it well, slowing to nothing at most times what it opened at.", "low": -0.01, "high": 0.028, "most": 1.6 },
+  "open": { "note": "wait is years before the second place. After that the newest one has to be open for settle years, which depends on who runs it, unless the business just caught on. In a year you can add pace * places ^ power, always at least one. down is the part of the price you pay yourself. cover is how many times over a normal year has to pay for the loan.", "wait": 2, "pace": 0.28, "power": 0.7, "down": 0.3, "credit": 640, "cover": 1.8 },
+  "close": { "note": "share is how much of the yearly risk in jobs.json each extra place carries.", "share": 0.75, "lean": 1.2, "extra": 0.85 },
+  "shake": { "note": "Now and then a business that got big gives a lot of it back. from is how many places it takes. odds is a normal year, fast is what opening places quickly adds, as a share of places that are new past calm. low and high are the share of places it costs.", "from": 5, "odds": 0.1, "fast": 0.4, "calm": 0.15, "low": 0.2, "high": 0.5 },
+  "hot": { "note": "Once in a while a business catches on. from is how many places it takes. odds is what each point of word of mouth over 'over' adds, up to most. While it lasts you can open pace times as many a year, and rep is what the buzz adds.", "from": 3, "over": 50, "odds": 0.0014, "most": 0.03, "years": 4, "pace": 4, "rep": 7 },
+  "swing": { "note": "Many places even each other out. A year swings less by this much for every ten times bigger, down to least.", "size": 0.3, "least": 0.5 },
+  "sale": { "note": "Bigger businesses sell for more years of profit. size is added for every ten times bigger. gear is what the equipment and leases of the extra places would bring at worst, as a share of what they cost.", "size": 0.4, "gear": 0.3 },
+  "staff": [
+    { "id": "lean", "label": "Run lean", "detail": "Fewer people, longer lines. More for you now, and customers notice.", "take": 1.08, "people": 0.8, "rep": 40, "stress": 3 },
+    { "id": "right", "label": "Fully staffed", "detail": "Enough people for a normal day.", "take": 1, "people": 1, "rep": 53, "stress": 0 },
+    { "id": "extra", "label": "Hire the best", "detail": "More people, paid better. Less for you now, and customers come back.", "take": 0.88, "people": 1.2, "rep": 61, "stress": -2 }
+  ],
+  "keep": [
+    { "id": "home", "label": "Take it home", "detail": "All of it is your pay.", "share": 0 },
+    { "id": "some", "label": "Save some", "detail": "30% stays in the business, before your taxes, for the next opening.", "share": 0.3 },
+    { "id": "most", "label": "Save most", "detail": "60% stays in the business, before your taxes, for the next opening.", "share": 0.6 }
+  ],
+  "bosses": [
+    { "id": "you", "name": "You", "need": "You", "limit": 3, "detail": "You open up, close up and know everybody's name. That works up to 3.", "share": 0, "least": 0, "settle": 2, "people": 0, "rep": 0, "stress": 0, "hours": 0 },
+    { "id": "manager", "name": "A general manager", "need": "A general manager", "limit": 12, "detail": "Somebody who is good at it runs the day to day, up to 12. You get some evenings back.", "share": 0.1, "least": 40000, "settle": 2, "people": 1, "rep": 3, "stress": -5, "hours": -6 },
+    { "id": "office", "name": "A head office", "need": "A head office", "limit": null, "detail": "A finance chief, a head of operations and a lawyer on the phone. No limit on how far it can go, and you can open more every year.", "share": 0.15, "least": 150000, "settle": 1, "people": 8, "rep": 5, "stress": -8, "hours": -10 }
+  ],
+  "draw": { "note": "What taxes take when you pull money you saved in the business back out.", "tax": 0.25 },
+  "cushion": { "note": "Savings inside the business carry it through a year that would have closed it. years is how many normal years of your take-home that burns.", "years": 1.5 },
+  "keepLeast": { "note": "Hiring somebody to run it has to leave you at least this much in a normal year.", "amount": 30000 },
+  "kin": {
+    "source": "tuning", "check": "About 30% of family firms reach a second owner in the studies people quote, and those counted every sale as a failure. We make it a choice instead.",
+    "note": "A grown child can work in the business and take it over. raise is their yearly raise, pay is their pay as a share of base between least and most. cut is what they send you every year after you hand it over. grow and slip are the yearly odds that a business your child runs opens or closes places, step is the share of places.",
+    "close": 40, "hand": 50, "years": 3, "age": 50, "retire": 55, "pay": 0.8, "least": 42000, "most": 130000, "raise": 0.02, "cut": 0.2, "grow": 0.05, "drive": 0.13, "slip": 0.07, "slump": 0.17, "step": 0.15, "debt": 0.12
+  },
+  "shelves": [
+    { "name": "Cars", "kinds": ["used_lot", "car_dealership", "auto_shop"] },
+    { "name": "Food and drink", "kinds": ["food_truck", "coffee_shop", "restaurant"] },
+    { "name": "Work for hire", "kinds": ["cleaning", "landscaping", "electrical_contractor", "gym"] },
+    { "name": "Online and tech", "kinds": ["online_store", "startup"] },
+    { "name": "With a license or years in the field", "kinds": ["cpa_firm", "law_practice", "brokerage", "vet_practice", "dental_practice"] }
+  ],
+  "kinds": {
+    "electrical_contractor": { "place": "crew", "places": "crews", "verb": "Put another crew on the road", "sales": 420000, "staff": 4, "cost": 90000, "extra": 0.32, "national": "National electrical company owner" },
+    "cleaning": { "place": "crew", "places": "crews", "verb": "Put another crew on the road", "sales": 130000, "staff": 4, "cost": 38000, "extra": 0.3, "national": "National cleaning company owner" },
+    "landscaping": { "place": "crew", "places": "crews", "verb": "Put another crew on the road", "sales": 170000, "staff": 4, "cost": 60000, "extra": 0.32, "national": "National landscaping company owner" },
+    "online_store": { "place": "product line", "places": "product lines", "verb": "Launch another product line", "sales": 230000, "staff": 2, "cost": 60000, "extra": 0.5, "pace": 0.7, "national": "Owner of a global brand" },
+    "coffee_shop": { "place": "shop", "places": "shops", "verb": "Open another shop", "sales": 390000, "staff": 9, "cost": 150000, "extra": 0.5, "national": "National coffee chain owner" },
+    "gym": { "place": "gym", "places": "gyms", "verb": "Open another gym", "sales": 360000, "staff": 8, "cost": 200000, "extra": 0.5, "national": "National gym chain owner" },
+    "auto_shop": { "place": "shop", "places": "shops", "verb": "Open another shop", "sales": 560000, "staff": 7, "cost": 150000, "extra": 0.5, "national": "National auto shop chain owner" },
+    "used_lot": { "place": "lot", "places": "lots", "verb": "Open another lot", "sales": 1700000, "staff": 5, "cost": 165000, "extra": 0.5, "national": "National used car chain owner" },
+    "car_dealership": { "place": "dealership", "places": "dealerships", "verb": "Open another dealership", "sales": 9600000, "staff": 28, "cost": 1700000, "extra": 0.55, "national": "National dealer group owner", "source": "https://www.nada.org/nadadata/", "check": "The average new-car dealership sold about $73 million in 2024, read from a search summary of the NADA report and not from the report itself. Ours is an independent store that sells about 400 cars a year, and its sales and profit are our estimates." },
+    "food_truck": { "place": "truck", "places": "trucks", "verb": "Put another truck on the road", "sales": 240000, "staff": 3, "cost": 75000, "extra": 0.5, "national": "National food truck fleet owner" },
+    "restaurant": { "place": "restaurant", "places": "restaurants", "verb": "Open another restaurant", "sales": 950000, "staff": 18, "cost": 290000, "extra": 0.5, "national": "National restaurant group owner" },
+    "startup": { "place": "product", "places": "products", "verb": "Launch another product", "sales": 240000, "staff": 6, "cost": 60000, "extra": 1.2, "pace": 0.6, "fall": 0.5, "at": [1, 2, 5, 12], "bend": 1.6, "national": "Founder of a global tech company" },
+    "cpa_firm": { "place": "office", "places": "offices", "verb": "Open another office", "sales": 230000, "staff": 5, "cost": 160000, "extra": 0.5, "national": "Founding partner of a national CPA firm" },
+    "law_practice": { "place": "office", "places": "offices", "verb": "Open another office", "sales": 270000, "staff": 4, "cost": 170000, "extra": 0.5, "national": "Founding partner of a national law firm" },
+    "dental_practice": { "place": "office", "places": "offices", "verb": "Open another office", "sales": 900000, "staff": 8, "cost": 650000, "extra": 0.45, "national": "National dental group owner" },
+    "vet_practice": { "place": "hospital", "places": "hospitals", "verb": "Open another hospital", "sales": 1250000, "staff": 11, "cost": 540000, "extra": 0.45, "national": "National veterinary group owner" },
+    "brokerage": { "place": "office", "places": "offices", "verb": "Open another office", "sales": 1100000, "staff": 6, "cost": 170000, "extra": 0.5, "national": "National brokerage owner" }
+  },
+  "lines": {
+    "year": { "note": "One a year, so there are many. {how} is how the year went.", "slow": ["{firm} had a slow year: {sales} in sales, and {take} of it was yours.", "It was a thin year at {firm}. Sales came to {sales}, and you cleared {take}.", "{firm} did {sales} in a slow year. You took home {take}."], "steady": ["{firm} had a steady year: {sales} in sales, and {take} of it was yours.", "{firm} did {sales} this year, about what you planned on. You cleared {take}.", "A normal year at {firm}. Sales were {sales}, and you took home {take}."], "big": ["{firm} had a big year: {sales} in sales, and {take} of it was yours.", "It was the kind of year you tell people about. {firm} did {sales}, and you cleared {take}.", "{firm} did {sales}, the phone never stopped, and you took home {take}."] },
+    "opened": "You opened {what} at {firm} for {cost}{loan}. That makes {places}.",
+    "loan": ", with {amount} of it borrowed",
+    "closed": "You closed {what} at {firm}{why}. {places} left.",
+    "hot": "{firm} caught on. People drive an hour for it, and strangers ask when you are coming to their town.",
+    "cushion": "{firm} nearly closed this year. The {amount} you had saved inside it is the only reason it did not.",
+    "draw": "You took {amount} out of {firm}, and taxes took {tax} of it.",
+    "cooled": "The lines at {firm} got shorter. Everybody who wanted to see it has seen it.",
+    "shaken": " in one bad spring, after it all got ahead of you",
+    "slump": " when customers stopped spending",
+    "record": "{firm} passed {amount} in yearly sales.",
+    "level": "{firm} is big enough now that you are {title}. A normal year brings you about {pay}.",
+    "boss": { "you": "You went back to running {firm} yourself, and gave the notice in person.", "manager": "You hired a general manager for {firm}. On the first day you came in anyway, and then went home.", "office": "You set up a head office for {firm}: a finance chief, a head of operations and a door with your name on it." },
+    "joined": "{name} came to work at {firm}. The first week, you both pretended it was normal.",
+    "back": "With {firm} gone, {name} went back to work as {job}.",
+    "handed": "You handed {firm} to {name}: the keys, the passwords and the bad knee of the front door. You get {cut} of what it makes for as long as you live.",
+    "cut": "{name} sent you {amount} from {firm} this year.",
+    "kinUp": "{name} grew {firm} to {places}.",
+    "kinDown": "{name} had to close part of {firm}. {places} left.",
+    "kinGone": "{firm} closed. {name} locked up alone and called you from the parking lot.",
+    "takeOver": "{firm} is yours now: {places}, and {staff} people waiting to see what you do first.",
+    "bought": "You kept {firm} going. {places}, and {staff} people waiting to see what you do first.",
+    "owes": "To buy out the rest of the family, you borrowed {amount}."
+  }
+}

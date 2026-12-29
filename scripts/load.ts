@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { heirsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -77,6 +77,17 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'base'
   for (const key of Object.keys(drawn.trims)) if (!rows.find(r => r.id === key.split('/')[0])?.trims.some((t: any) => slug(t.name) === key.split('/')[1])) errors.push(`carart.json: ${key} is not a trim`)
   shape('news.json', newsFile, files['news.json'])
+  shape('firms.json', firmsFile, files['firms.json'])
+  const firms = files['firms.json']
+  const owned = files['jobs.json'].careers.filter((c: any) => c.selfEmployed)
+  for (const c of owned) {
+    const kind = firms.kinds[c.id]
+    if (!kind) errors.push(`firms.json: ${c.id} has no row`)
+    else if ((kind.at ?? firms.at).length < c.levels.length) errors.push(`firms.json ${c.id}: every title needs a size`)
+  }
+  const shelved = firms.shelves.flatMap((s: any) => s.kinds)
+  for (const id of Object.keys(firms.kinds)) if (shelved.filter((x: string) => x === id).length !== 1) errors.push(`firms.json: ${id} has to be on one shelf`)
+  for (const id of Object.keys(firms.kinds)) if (!owned.some((c: any) => c.id === id)) errors.push(`firms.json: ${id} is not a business in jobs.json`)
   shape('heirs.json', heirsFile, files['heirs.json'])
   for (const [job, major] of Object.entries(files['heirs.json'].majors as Record<string, string>)) {
     if (job !== 'other' && !files['jobs.json'].careers.some((c: any) => c.id === job)) errors.push(`heirs.json: ${job} is not a career`)
@@ -249,7 +260,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   const real = (o: any) => {
     const f = o.fx ?? {}
     const big = (a: unknown) => (typeof a === 'number' ? Math.abs(a) >= 50 : a !== undefined)
-    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found', 'rentPct', 'placeCondition', 'placeSafety', 'out', 'neighbor'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
+    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found', 'rentPct', 'placeCondition', 'placeSafety', 'out', 'neighbor', 'firm'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
   }
   // A cause has to be something the player really did: a flag another event set, a habit, or an activity
   const flags = new Set<string>([...files['habits.json'].habits.map((x: any) => `h_${x.id}`), ...files['activities.json'].list.map((x: any) => `did_${x.id}`), 'helped_home', 'homeless_since', 'inherited', 'cut_back', 'missed_last'])
@@ -262,7 +273,9 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     checkCond(`event ${e.id}`, e.when)
     if (e.outcomes && !(e.scheduled ? e.outcomes.some(real) : e.outcomes.every(real))) errors.push(`event ${e.id}: happens to you and changes nothing`)
     if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)
-    const known = new Set([...words, ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...Object.keys(e.amounts ?? {})])
+    // Words about a business only mean something to somebody who owns one
+    const owner = !!e.when.places || !!e.when.kin || (e.when.career?.length && e.when.career.every((id: string) => firms.kinds[id]))
+    const known = new Set([...words, ...(owner ? ['firm', 'place', 'places', 'staff'] : []), ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...Object.keys(e.amounts ?? {})])
     // Whatever an earlier part of the story set is still there later on
     for (let up = parents.get(e.id), n = 0; up && n < 9; up = parents.get(up.id), n++) for (const w of [...Object.keys(up.amounts ?? {}), ...(up.cars ? ['oldCar', 'oldCarValue'] : [])]) known.add(w)
     for (const t of e.when.trend ?? []) if (!trends.has(t)) errors.push(`event ${e.id}: no trend called ${t}`)

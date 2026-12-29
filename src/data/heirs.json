@@ -37,7 +37,21 @@
     "fundTrust": "Your college fund added {amount} to the trust.",
     "fundCash": "You kept the {amount} left in your college fund.",
     "opened": "The trust your {role} left you opened on your birthday, with {amount} in it.",
-    "loan": "You still owe {amount} in student loans."
+    "loan": "You still owe {amount} in student loans.",
+    "firm": "{firm} was already yours to run: {places}, and {staff} people who still tell stories about the old days."
+  },
+  "firm": {
+    "most": 66, "cover": 1.25,
+    "title": "Somebody has to run {firm}",
+    "text": "Your {role} was still going in every day. {places}, about {take} a year for whoever owns it. The rest of the family would rather sell, unless you want it.",
+    "run": "Take over {firm}",
+    "runNote": "{paid} of it comes out of your share",
+    "runLoan": "{paid} from your share, then a {loan} loan at {yearly} a year",
+    "tooMuch": "The bank said no. The payments would be {yearly} a year",
+    "sell": "Let the family sell it",
+    "sellNote": "You keep your share and your job at {job}",
+    "sellIdle": "You keep your whole share",
+    "sold": "The family sold {firm}. You drove past once, and the new owners had kept the sign."
   },
   "card": {
     "title": "What your {role} left",

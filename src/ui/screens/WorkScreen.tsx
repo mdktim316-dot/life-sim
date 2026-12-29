@@ -10,6 +10,7 @@ import { tradeStanding } from '../../engine/careers/trade'
 import { freeHours } from '../../engine/systems/time'
 import { bandPosition, firmValue } from '../../engine/util'
 import { familyFor, fullTitle, trackOf, trackStanding, trackYears, tracksFor } from '../../engine/systems/tracks'
+import { placesWord } from '../../engine/firms'
 import { trackById } from '../../engine/data'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { EDU, money, plural, signed } from '../format'
@@ -35,6 +36,7 @@ export function WorkScreen({ life }: { life: Life }) {
       {job && <JobNow life={life} />}
       {!job && <div className="hero small"><small>{career.retired ? 'Retired' : 'Between jobs'}</small><strong>{career.retired ? `Since ${career.retiredAge}` : 'Out of work'}</strong><span className="muted">{career.retired ? 'Your time is your own.' : career.unemployedYears ? `${plural(career.unemployedYears, 'year')} without a paycheck. Offers start a little lower after a gap.` : 'See what is open under Jobs.'}</span></div>}
       <nav className="menulist">
+        {firm && <MenuRow icon={icons.box} title="Run the business" note={`${placesWord(job!.firm!)}. Open more, hire, bring in family`} onClick={() => open('firm')} />}
         {!job && !career.retired && <MenuRow icon={icons.tag} title="Jobs" note={`${career.openings.length} openings this year`} onClick={() => open('jobs')} />}
         {up && <MenuRow icon={icons.ladder} title="Ask for a promotion" note={<>To {up.title}. <Status s={up.standing} word={askedUp ? 'You asked this year' : up.standing.status !== 'ready' ? undefined : up.seat && up.seat.odds < 1 ? `${Math.round(up.seat.odds * 100)}% this year` : 'It is yours'} /></>} onClick={() => (up.standing.status === 'ready' && !up.seat ? act({ t: 'askPromotion' }) : setAsk('promotion'))} />}
         {job && !setPay && raise && <MenuRow icon={icons.loan} title="Ask for a raise" note={<Status s={raise} word={life.memory.flags.asked_raise === life.turn ? 'You asked this year' : raise.status === 'ready' ? 'Ask and get one' : undefined} />} onClick={() => (raise.status === 'ready' ? act({ t: 'askRaise' }) : setAsk('raise'))} />}

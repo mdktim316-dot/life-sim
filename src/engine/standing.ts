@@ -84,6 +84,8 @@ export function promotionStanding(life: Life): { standing: Standing; title: stri
   const job = life.career.job
   if (!job) return null
   const def = careerById(job.careerId)
+  // Nobody promotes an owner. The business gets bigger or it does not
+  if (def.selfEmployed) return null
   const lv = def.levels[job.level]
   const next = def.levels[job.level + 1]
   if (!next || lv.special === 'apprentice' || lv.special === 'resident') return null

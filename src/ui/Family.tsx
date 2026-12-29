@@ -1,4 +1,5 @@
 // Picking up a child or grandchild once a life is over, and the people who came before.
+import { successorOf } from '../engine/firms'
 import { HEIRS } from '../engine/data'
 import { heirsOf } from '../engine/systems/score'
 import { firmValue, invested, netWorth, totalDebt } from '../engine/util'
@@ -67,7 +68,7 @@ export function Will({ life }: { life: Life }) {
       </Section>
       <Section title="If I died today" aside={short(Math.max(0, netWorth(life)))}>
         <Estate life={life} />
-        {shares.map(({ person, share }) => <Row key={person.id} label={person.name} note={roleName(person)} value={money(share)} />)}
+        {shares.map(({ person, share, firm }) => <Row key={person.id} label={person.name} note={firm ? `${roleName(person)}. Gets ${life.career.job!.employer}, worth ${money(firm)}` : roleName(person)} value={money(share)} />)}
         {!shares.length && <p className="note">No surviving family would inherit today.</p>}
       </Section>
     </Sheet>}
@@ -77,7 +78,7 @@ export function Will({ life }: { life: Life }) {
 export function Estate({ life }: { life: Life }) {
   const business = firmValue(life)
   return <>
-    {business > 0 && <Row label="Business sale" note="Proceeds go into the estate" value={money(business)} />}
+    {business > 0 && <Row label="Business" note={successorOf(life) ? `Goes to ${firstName(successorOf(life)!)}, who works in it` : 'Sold unless one of my children wants it'} value={money(business)} />}
     {invested(life) > 0 && <Row label="Investments" note="Included in the estate" value={money(invested(life))} />}
     {totalDebt(life) > 0 && <Row label="Debts" note="Paid first. Family never owes the difference." value={money(totalDebt(life))} />}
   </>

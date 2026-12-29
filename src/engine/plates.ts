@@ -39,6 +39,10 @@ export function factsOf(life: Life): Facts {
   const left = leftTo(life)
   const had = (id: string) => life.memory.flags[`had_${id}`]
   const net = (s: { netWorth: number }) => s.netWorth - left
+  // Taking over your parent's business only counts once you have made it a good deal bigger
+  const was = life.setup.from?.firm?.firm
+  const best = career.best
+  const grew = (now = 0, then = 0) => (now >= then * 1.5 ? now : 0)
   return {
     gen: generation(life),
     age: life.age, score: life.dead?.score ?? scoreLife(life).total, bornInto: WEALTH.indexOf(life.wealth),
@@ -49,6 +53,7 @@ export function factsOf(life: Life): Facts {
     doctor: level('medicine') >= 1 && had('physician') === undefined ? 1 : 0, cpa: career.licenses.includes('cpa') && had('cpa') === undefined ? 1 : 0,
     years_law: inGroup('law'), years_teaching: inGroup('teaching'), years_served: inGroup('military', 'police', 'fire'), years_trade: inGroup('trade'),
     oneEmployer: most([...byEmployer.values()]), ownYears: years(id => !!careerById(id).selfEmployed),
+    firmPlaces: grew(best?.places, was?.places), firmSales: grew(best?.sales, was?.top), handedDown: 'handed_down' in life.memory.flags ? 1 : 0,
     degrees: edu.degrees.filter(d => d.level !== 'certificate').length, allSchool: edu.degrees.length,
     cars: cars.length, carYears: most(cars.map(c => c.years)), carMost: most(cars.map(c => c.paid)), carLevel: most(cars.map(c => carModel(c.id).level)),
     homes: homes.length, homeAt: homes.length ? Math.min(...homes.map(h => h.at)) : NEVER, homeYears: most(homes.map(h => h.lived)), roofAgain: 'slept_out' in life.memory.flags && homes.some(h => h.at >= life.memory.flags.slept_out) ? 1 : 0,

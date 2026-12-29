@@ -1,5 +1,5 @@
 import type { Life } from '../../engine'
-import { careerById, carName, cityById } from '../../engine/data'
+import { carName, cityById } from '../../engine/data'
 import { carsValue, firmValue, homesValue, invested, netWorth, totalDebt } from '../../engine/util'
 import { CarArt } from '../CarArt'
 import { HomePic } from '../HomeArt'
@@ -25,7 +25,7 @@ export function AssetsScreen({ life }: { life: Life }) {
       <nav className="menulist">
         <MenuRow icon={icons.car} title="Cars" note={life.garage.length ? `${plural(life.garage.length, 'car')}, ${money(carsValue(life))}` : 'None yet'} onClick={() => open('garage')} />
         <MenuRow icon={icons.home} title="Homes" note={life.homes.length ? `${plural(life.homes.length, 'home')}, ${money(homesValue(life))}` : RENTING[life.housing].replace(/\.$/, '')} onClick={() => open('homes')} />
-        {life.career.job && careerById(life.career.job.careerId).selfEmployed && <MenuRow icon={icons.gavel} title="Business" note={`${life.career.job.employer.replace(/^[a-z]/, c => c.toUpperCase())}, ${money(firmValue(life))}`} onClick={() => open('work')} />}
+        {life.career.job?.firm && <MenuRow icon={icons.gavel} title="Business" note={`${life.career.job.employer.replace(/^[a-z]/, c => c.toUpperCase())}, ${money(firmValue(life))}`} onClick={() => open('firm')} />}
         <MenuRow icon={icons.bank} title="Bank" note={`${money(m.cash)} in cash${m.card > 0 ? `, ${money(m.card)} on the card` : ''}`} onClick={() => open('bank')} />
         {life.age >= 18 && <MenuRow icon={icons.money} title="Investments" note={invested(life) > 0 ? money(invested(life)) : 'Nothing invested yet'} onClick={() => open('invest')} />}
         {(life.age >= 18 || totalDebt(life) > 0) && <MenuRow icon={icons.loan} title="Loans" note={totalDebt(life) > 0 ? `${money(totalDebt(life))} owed` : 'You owe nothing'} onClick={() => open('loans')} />}

@@ -6,6 +6,7 @@ import { band, bump, cityCost, cityPay, clamp, fresh, inline, money, netWorth, r
 import { addLoan } from './loans'
 import { placeMood } from './rentals'
 import { fieldMood } from './economy'
+import { kinYear } from './firm'
 
 export const firstName = (p: Pick<Person, 'name'>) => p.name.split(' ')[0]
 export const traitOf = (p: Pick<Person, 'trait'>): Trait => LOVE.traits.find(t => t.id === p.trait) ?? LOVE.traits[0]
@@ -156,7 +157,12 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
     if (p.role !== 'child') settle(life, p)
     return
   }
-  if (p.work === null) {
+  if (!kinYear(life, p)) jobYear(life, p, rng, name, drive, home)
+  if (p.work) matches(life, p, rng, name)
+}
+/** A promotion, a layoff, a new job or the end of one. */
+function jobYear(life: Life, p: Person, rng: Rng, name: string, drive: number, home: boolean) {
+  if (!p.work) {
     if (p.kid?.retiredAt) return
     if (p.was && p.age < 64 && rng.chance(0.7)) {
       p.work = { ...p.was, pay: round(p.was.pay * rng.range(0.88, 1.02), 100) }
@@ -212,6 +218,9 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
       news(life, promoted ? 'mateUp' : 'mateRaise', { name })
     }
   }
+}
+/** Weddings and babies. */
+function matches(life: Life, p: Person, rng: Rng, name: string) {
   if (!['sibling', 'friend', 'child'].includes(p.role)) return
   if (!p.mate && p.age >= 24 && p.age <= 46 && rng.chance(0.08)) {
     // You could pick up this child's life one day, so their marriage follows the same rule as yours

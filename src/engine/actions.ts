@@ -10,6 +10,7 @@ import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSch
 import { leaveHighSchool, resolveFirstCar, startCareer } from './systems/child'
 import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring'
 import { askPromotion, askRaise, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveOffer, takeJob } from './systems/career'
+import { bringIn, drawOut, handOver, hireBoss, openPlaces, setKeep, setStaff } from './systems/firm'
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
 import { pickTrack, switchLine } from './systems/tracks'
@@ -28,7 +29,7 @@ import { sellBrokerage } from './systems/wallet'
 import { resolveEvent } from './systems/events'
 import { doActivity, doWith } from './systems/activities'
 import { askOut, askPrenup, breakUp, divorce, matchmaker, moveInWith, propose, resolveLove, setHopes, wed } from './systems/love'
-import { resolveKeepsake } from './heir'
+import { resolveFirm, resolveKeepsake } from './heir'
 import { adopt, clinic, fundKid, raiseKid, resolveBaby, resolveCollege } from './systems/kids'
 import { firstName, mateOf, spouseOf, spousePay } from './systems/people'
 
@@ -241,10 +242,17 @@ function run(life: Life, action: Action): string | null {
       return switchLine(life, action.careerId)
     case 'askPromotion':
       return askPromotion(life)
+    case 'grow': return openPlaces(life, action.n, action.pay)
+    case 'firmBoss': return hireBoss(life, action.value)
+    case 'firmStaff': return setStaff(life, action.value)
+    case 'firmKeep': return setKeep(life, action.value)
+    case 'firmDraw': return drawOut(life, action.amount)
+    case 'bringIn': return bringIn(life, action.who)
+    case 'handOver': return handOver(life, action.who)
     case 'quitJob':
       if (!life.career.job) return 'You are not working.'
       if (contractLeft(life)) return contractLine(life)
-      tell(life, 2, 'choice', `You quit your job at ${life.career.job.employer}.`)
+      tell(life, 2, 'choice', life.career.job.firm ? `You put ${life.career.job.employer} up for sale.` : `You quit your job at ${life.career.job.employer}.`)
       endJob(life, 'Quit')
       refreshOpenings(life)
       return null
@@ -252,7 +260,7 @@ function run(life: Life, action: Action): string | null {
       if (life.career.retired) return 'You are already retired.'
       if (life.age < 50 && invested(life) + m.cash < 750000) return 'You can retire once you are 50, or once you have at least $750,000 put away.'
       retire(life)
-      tell(life, 1, 'good', `You retired at ${life.age} with ${money(invested(life) + m.cash)} saved.${life.career.job ? ' They gave you a card everybody had signed.' : ''}`)
+      tell(life, 1, 'good', `You retired at ${life.age} with ${money(invested(life) + m.cash)} saved.${life.career.job ? life.career.job.firm ? ' You turned the lights off yourself, and sold it.' : ' They gave you a card everybody had signed.' : ''}`)
       life.tally.bestDeal.push({ text: `Retired at ${life.age}`, size: life.age < 55 ? 75 : 25 })
       endJob(life, 'Retired')
       life.career.retired = true
@@ -510,6 +518,9 @@ function choose(life: Life, option: string): string | null {
       break
     case 'keepsake':
       resolveKeepsake(life, option, data)
+      break
+    case 'firm':
+      resolveFirm(life, option)
       break
     case 'graduate':
       return graduateChoice(life, option, data.offers as unknown as Opening[])

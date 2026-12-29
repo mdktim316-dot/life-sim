@@ -49,6 +49,8 @@ export interface Heir {
   share: number; estate: number; portfolio?: number
   cars: Car[]; home: Home | null // what you could keep in place of money
   world: World
+  /** The family business: already theirs to run, or theirs to keep if they want it */
+  firm?: { firm: Firm; loan: number; value: number; how: 'runs' | 'left' | 'offer' }
 }
 
 export interface Enrollment {
@@ -84,6 +86,21 @@ export interface Job {
   specialty?: string | null
   /** Tries at the top job with this employer, and whether they have said yes */
   seat?: { tries: number; won: boolean }
+  /** Your own business, when that is the job. pay is then what a normal year brings you */
+  firm?: Firm
+}
+/** A business and how it is run. firms.json holds the rules. */
+export interface Firm {
+  careerId: string; name: string; places: number; years: number
+  base: number; first: number // what one place makes its owner in a normal year, now and the day it opened
+  rep: number // word of mouth, 0 to 100
+  staff: 'lean' | 'right' | 'extra'; boss: 'you' | 'manager' | 'office'; keep: 'home' | 'some' | 'most'
+  fund: number // saved inside the business for the next opening
+  top: number // best yearly sales
+  most: number // most places it ever had
+  hot?: number // years left of everybody wanting one
+  opened?: { turn: number; n: number }
+  last?: { sales: number; take: number; how: 'slow' | 'steady' | 'big' }
 }
 /** Extra training after residency: which kind, years to go, and what you made before it. */
 export interface Training { track: string; left: number; pay: number }
@@ -102,6 +119,7 @@ export interface Career {
   extraCover: boolean; retired: boolean; retiredAge: number | null; unemployedYears: number
   peakPay: number; masterTries: number; passedOver: number; earnings: number[] // yearly wages for Social Security
   partProgress?: { employer: string; years: number; extra: number }
+  best?: { sales: number; places: number; name: string } // the most a business of yours ever did
   part: string | null // part-time job. edu.hours says how many hours, student or not
 }
 
@@ -165,6 +183,8 @@ export interface Kid {
   childhoodBond?: number; retiredAt?: number
   other: string | null; from: 'birth' | 'adopted'; raise: 'easy' | 'steady' | 'push'; custody: 'full' | 'mine' | 'half' | 'theirs'; split?: number
   stats: { health: number; happiness: number; smarts: number; looks: number; discipline: number }
+  /** Works in your business, or owns it now. since is your age when they came in, before is the job they left */
+  firm?: { since: number; at: string; before: PersonWork | null; owns?: Firm; debt?: number }
   fund: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; college?: string; short?: boolean; debt?: number; saved?: number
 }
 export interface Person {
@@ -202,7 +222,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'careTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
+  id: string; why?: string; kind: 'strain' | 'careTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -218,7 +238,7 @@ export interface Summary {
   age: number; cause: string; obituary: string[]; score: number; parts: ScorePart[]; peakNet: number; peakAge: number; finalNet: number
   estate: number; wins: string[]; regrets: string[]; careerPath: JobRecord[]; carsOwned: CarRecord[]; homesOwned?: HomeRecord[]; topTitle: string
   /** Everyone who inherits, whole, so a grown kid could be picked up as a life of their own */
-  heirs?: { person: Person; share: number }[]
+  heirs?: { person: Person; share: number; firm?: number }[]
 }
 export interface Life {
   spousePercent: number; saveVersion: number; id: string; seed: number; difficulty: string; setup: Setup
@@ -273,6 +293,13 @@ export type Action =
   | { t: 'leaveSchool' }
   | { t: 'applyJob'; openingId: string }
   | { t: 'quitJob' }
+  | { t: 'grow'; n: number; pay: 'cash' | 'loan' }
+  | { t: 'firmBoss'; value: Firm['boss'] }
+  | { t: 'firmStaff'; value: Firm['staff'] }
+  | { t: 'firmKeep'; value: Firm['keep'] }
+  | { t: 'firmDraw'; amount: number }
+  | { t: 'bringIn'; who: string }
+  | { t: 'handOver'; who: string }
   | { t: 'askRaise' }
   | { t: 'askPromotion' }
   | { t: 'moreClasses' }
@@ -336,6 +363,8 @@ export interface Cond {
   habit?: Record<string, Range>; last?: Record<string, Range>
   /** What you specialize in now, and years put into specialties */
   track?: string[]; trackYears?: Record<string, number>
+  /** Your own business: how many places it has, and whether a grown child works in it */
+  places?: Range; kin?: boolean
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
@@ -351,6 +380,8 @@ export interface Fx {
   /** The place you rent: what it costs, what shape it is in, how safe the block is. out means you have to leave it, neighbor turns the one next door into a friend */
   /** Another employer makes you an offer this much over what you make. track moves you into a specialty for free */
   poach?: number; track?: string
+  /** Your business: word of mouth, places opened or lost, what one place makes, and money left inside it */
+  firm?: { rep?: number; places?: number; base?: number; fund?: Amount }
   rentPct?: number; placeCondition?: number; placeSafety?: number; out?: boolean; neighbor?: 'next' | 'upstairs'
 }
 export interface Outcome { proceeds?: Record<string, number>; p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }

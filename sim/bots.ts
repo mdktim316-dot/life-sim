@@ -15,6 +15,7 @@ import { matchTerms } from '../src/engine/systems/money'
 import { canStudyMcat, clubsOpen, colleges, currentPlace, gradSchools, schoolStanding, testAhead, tutorDeal } from '../src/engine/systems/school'
 import { openingStanding } from '../src/engine/systems/career'
 import { entryStanding, promotionStanding } from '../src/engine/standing'
+import { bossStanding, firmOf, handStanding, joinStanding, kinIn, openStanding, paceLeft, takeOf, valueOf } from '../src/engine/firms'
 import { lineMoves, trackOf, trackStanding, tracksFor } from '../src/engine/systems/tracks'
 
 /** What each bot is after: the jobs it wants in order, the major, the school after that and the business it would open. */
@@ -43,6 +44,7 @@ const PLANS = {
   mba: { want: ['consulting', 'corporate_finance', 'investment_banking'], major: 'finance', study: 'hard', school: 'mba' },
   restaurant: { want: ['restaurant', 'chef'], shop: 'restaurant' },
   cleaning: { want: ['cleaning', 'office', 'retail'], shop: 'cleaning' },
+  carlot: { want: ['used_lot', 'sales', 'retail'], major: 'marketing', shop: 'used_lot' },
   startup: { want: ['startup', 'software', 'tech_management'], major: 'computer_science', study: 'hard', shop: 'startup' },
 } satisfies Record<string, Plan>
 export type PathId = keyof typeof PLANS
@@ -265,6 +267,21 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       const def = careerById(shop)
       if (entryStanding(life, def, 0).status === 'ready' && m.cash > def.startCost! * 1.4 + 6000) { act({ t: 'startCareer', careerId: shop }); answer() }
     }
+    // The business: hard workers save for the next place, the rest open one when it is easy
+    const firm = firmOf(life)
+    if (firm) {
+      const drive = o.drive ?? 'hard'
+      act({ t: 'firmStaff', value: drive === 'hard' ? 'extra' : 'right' })
+      act({ t: 'firmKeep', value: drive === 'coast' || m.cash < 15000 ? 'home' : drive === 'hard' ? 'most' : 'some' })
+      if (drive !== 'coast') {
+        if (firm.boss === 'you' && firm.places >= 3 && bossStanding(life, 'manager').status === 'ready') act({ t: 'firmBoss', value: 'manager' })
+        if (firm.boss === 'manager' && firm.places >= 11 && bossStanding(life, 'office').status === 'ready') act({ t: 'firmBoss', value: 'office' })
+        for (let k = paceLeft(life); k > 0; k--) for (const how of ['cash', 'loan'] as const) if (paceLeft(life) >= k && openStanding(life, k, how).status === 'ready') act({ t: 'grow', n: k, pay: how })
+      }
+      for (const p of life.people) if (p.alive && p.role === 'child' && p.age >= 22 && !p.kid?.firm && !kinIn(life).length && joinStanding(life, p).status === 'ready') act({ t: 'bringIn', who: p.id })
+      const next = kinIn(life)[0]
+      if (next && life.age >= 64 && handStanding(life, next).status === 'ready') { act({ t: 'handOver', who: next.id }); answer() }
+    }
     if (path === 'accounting' && canSitCpa(life)) {
       const left = CPA.sections.filter(s => !(s.id in life.career.cpa.passed) && (s.core || (!choicePassed(life) && s.id === 'TCP'))).map(s => s.id)
       act({ t: 'cpaPlan', sections: left.slice(0, 2), study: 'all_in' })
@@ -339,6 +356,14 @@ export function check(life: Life) {
   if ((life.housing === 'own') !== (life.homes.filter(h => h.use === 'live').length === 1)) bad(`housing is ${life.housing} with ${life.homes.filter(h => h.use === 'live').length} homes lived in`)
   if (!Number.isFinite(netWorth(life))) bad('net worth is not a number')
   if (life.career.job && !(life.career.job.pay > 0)) bad(`pay is ${life.career.job.pay}`)
+  // Your pay, title and level always come from the business itself
+  const { job } = life.career
+  if (job && !!careerById(job.careerId).selfEmployed !== !!job.firm) bad(`${job.careerId} and the business do not match`)
+  for (const f of [job?.firm, ...life.people.map(p => p.kid?.firm?.owns)]) if (f) {
+    if (!(Number.isInteger(f.places) && f.places >= 1) || !(f.fund >= 0) || !(f.base > 0) || !(f.rep >= 0 && f.rep <= 100) || !Number.isFinite(valueOf(f, 60))) bad(`${f.name} is ${JSON.stringify(f)}`)
+    if (/[{}]|undefined/.test(f.name)) bad(`a business is called ${f.name}`)
+  }
+  if (job?.firm && job.pay !== takeOf(job.firm)) bad(`${job.employer} pays ${job.pay}, not ${takeOf(job.firm)}`)
   const last = life.log[life.log.length - 1]
   if (last && /undefined|NaN|\[object|\{\w+\}/.test(last.text)) bad(`log says: ${last.text}`)
 }

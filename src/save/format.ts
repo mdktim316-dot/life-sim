@@ -3,7 +3,8 @@ import oldNames from '../data/oldnames.json'
 import { SAVE_VERSION, type Life, type Snapshot, type Summary } from '../engine'
 import type { Setup, Wealth } from '../engine'
 import { clean } from '../engine/advance'
-import { CITIES, EVENTS, PICKABLE, cityById } from '../engine/data'
+import { CITIES, EVENTS, PICKABLE, careerById, cityById } from '../engine/data'
+import { firmFrom, levelFor, takeOf, titleFor } from '../engine/firms'
 import { refreshOpenings } from '../engine/systems/career'
 import { hash } from '../engine/rng'
 import { noLove } from '../engine/create'
@@ -111,6 +112,17 @@ export const migrations: Record<number, (life: any) => any> = {
   // Version 17: the people your kids married, and every grandchild, are people you can see and call.
   16: life => {
     nameFamily(life)
+    return life
+  },
+  // Version 18: a business has a size, customers and people. An old one gets the size its title says, and pays what it paid.
+  17: life => {
+    const job = life.career?.job
+    if (job && !job.firm && careerById(job.careerId).selfEmployed) {
+      job.firm = firmFrom(job.careerId, job.level, job.employer, Math.round(job.pay), job.years)
+      job.level = levelFor(careerById(job.careerId), job.firm.places)
+      job.title = titleFor(careerById(job.careerId), job.firm.places)
+      job.pay = takeOf(job.firm)
+    }
     return life
   },
 }

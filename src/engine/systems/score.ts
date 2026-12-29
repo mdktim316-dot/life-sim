@@ -1,3 +1,4 @@
+import { equityOf, successorOf } from '../firms'
 import { balance, careerById, carModel, carName, cityById, majorById } from '../data'
 import type { Life, Person, ScorePart, Summary } from '../types'
 import { clamp, inline, money, netWorth, sum } from '../util'
@@ -8,9 +9,12 @@ import { theHome } from './homes'
 const list = (words: string[], gap = ', ') => (words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(gap)}${gap === ', ' ? '' : ';'} and ${words[words.length - 1]}`)
 /** "a nurse manager", "who is nine" */
 const after = (p: Person) => (p.work ? article(doing(p)) : p.age < 18 ? `who is ${p.age}` : p.kid?.school ? `a student at ${p.kid.school.name}` : `who is ${p.age}`)
-/** Who gets what. A spouse normally takes half and the kids split the rest. The share of a child who has died goes to their own kids, and any family left stands in if there is nobody else. */
-export function heirsOf(life: Life): { person: Person; share: number }[] {
-  const estate = Math.max(0, Math.round(netWorth(life)))
+/** Who gets what. A spouse normally takes half and the kids split the rest. The share of a child who has died goes to their own kids, and any family left stands in if there is nobody else. A child who works in your business gets it whole, and everybody splits the rest. */
+export function heirsOf(life: Life): { person: Person; share: number; firm?: number }[] {
+  const all = Math.max(0, Math.round(netWorth(life)))
+  const taker = successorOf(life)
+  const firm = taker ? Math.min(all, Math.round(equityOf(life))) : 0
+  const estate = all - firm
   const mate = spouseOf(life)
   const kids = kidsOf(life)
   const branches = [...kids.map(k => [k]), ...life.people.filter(p => p.role === 'child' && !p.alive).map(k => life.people.filter(p => p.alive && p.role === 'grandchild' && p.of === k.id)).filter(b => b.length)]
@@ -20,9 +24,10 @@ export function heirsOf(life: Life): { person: Person; share: number }[] {
   const part = (n: number, count: number, i: number) => Math.floor(n / count) + Number(i < n % count)
   return [
     ...(mate ? [{ person: mate, share: spouse }] : []),
-    ...next.flatMap((branch, i) => branch.map((person, j) => ({
-      person, share: part(part(estate - spouse, next.length, i), branch.length, j),
-    }))),
+    ...next.flatMap((branch, i) => branch.map((person, j) => {
+      const share = part(part(estate - spouse, next.length, i), branch.length, j)
+      return person === taker ? { person, share: share + firm, firm } : { person, share }
+    })),
   ]
 }
 const average = (list: number[]) => (list.length ? sum(list) / list.length : 0)
@@ -109,6 +114,6 @@ export function summarize(life: Life, cause: string): Summary {
   return {
     age: life.age, cause, obituary: lines, score: total, parts, peakNet: Math.round(peakSnap?.netWorth ?? 0), peakAge: peakSnap?.age ?? life.age, finalNet: Math.round(net),
     estate: Math.max(0, Math.round(net)), wins: [...new Set([...uniq(wins), ...metGoals.map(g => `Met a goal: ${g}`)])].slice(0, 6), regrets: uniq(regrets).slice(0, 5), careerPath: jobs, carsOwned: allCars, homesOwned: allHomes, topTitle: top?.title ?? 'Never held a job',
-    heirs: heirsOf(life).map(h => ({ person: JSON.parse(JSON.stringify(h.person)) as Person, share: h.share })),
+    heirs: heirsOf(life).map(h => ({ person: JSON.parse(JSON.stringify(h.person)) as Person, share: h.share, ...(h.firm === undefined ? {} : { firm: h.firm }) })),
   }
 }

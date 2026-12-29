@@ -5,6 +5,7 @@ import { activityBlock, activityCost, doneThisYear, peopleActions } from '../../
 import { appeal, around, readiness, ringsFor, splitFor, wasAsked, weddingPrice, yearsMarried, yearsWith } from '../../engine/systems/love'
 import { adoptView, babyOdds, clinicView, gradeOf, kidRoom, reportCard } from '../../engine/systems/kids'
 import { custodyShare, doing, firstName, inLawOf, kidsBill, kidsOf, littleOnes, mateOf, mateView, roleName, traitOf } from '../../engine/systems/people'
+import { firmOf, placesWord } from '../../engine/firms'
 import { knowsWorth, worthOf } from '../../engine/systems/worth'
 import { cityCost } from '../../engine/util'
 import { AmountSheet, Bar, MenuRow, Page, Pick, Row, Section, Sheet, Sure } from '../parts'
@@ -94,9 +95,12 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
       {worth && <Section title="Work and money">
         {p.work ? <Row label={doing(p)} note="A year, before taxes" value={money(p.work.pay)} /> : <Row label="Work" value={doing(p)} />}
         <Row label="Net worth" note="About, from their work, habits and loans" value={money(worth.net)} tone={worth.net < 0 ? 'bad' : undefined} />
+        {worth.firm > 0 && <Row label={p.kid!.firm!.owns!.name} note={`The family business, ${placesWord(p.kid!.firm!.owns!)}, less what it owes`} value={money(worth.firm)} />}
         <Row label="Saved" value={money(worth.saved)} />
         <Row label="Owes" value={money(worth.debt)} tone={worth.debt > 0 ? 'bad' : undefined} />
       </Section>}
+
+      {kid && p.age >= 18 && firmOf(life) && !kid.firm?.owns && !kid.retiredAt && <nav className="menulist flat"><MenuRow icon={icons.box} title="The family business" note={kid.firm ? `${name} works at ${firmOf(life)!.name}` : `Bring ${name} into ${firmOf(life)!.name}`} onClick={() => open('firm')} /></nav>}
 
       <Section title="This year">
         <div className="options">

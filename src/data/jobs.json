@@ -508,7 +508,7 @@
       ],
       "levels": [
         { "id": "owner", "title": "Electrical contractor", "pay": [68000, 94000, 128000], "minYears": 5, "stress": 55, "source": "tuning", "check": "Self-employed electrician income is our estimate.", "ready": 70 },
-        { "id": "crew", "title": "Electrical contractor with a crew", "pay": [115000, 158000, 220000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Self-employed electrician income is our estimate.", "needs": { "hard": { "trade": 5 } } }
+        { "id": "crew", "title": "Electrical company owner", "pay": [115000, 158000, 220000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Self-employed electrician income is our estimate.", "needs": { "hard": { "trade": 5 } } }
       ],
       "sale": 0.8,
       "brand": "{last} Electric"
@@ -1416,7 +1416,7 @@
       ],
       "levels": [
         { "id": "one", "title": "Coffee shop owner", "pay": [34000, 54000, 82000], "minYears": 4, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 62 },
-        { "id": "three", "title": "Owner of three coffee shops", "pay": [78000, 118000, 180000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "business": 3 } } },
+        { "id": "three", "title": "Small coffee chain owner", "pay": [78000, 118000, 180000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "business": 3 } } },
         { "id": "chain", "title": "Regional coffee chain owner", "pay": [150000, 230000, 390000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.4, "needs": { "hard": { "business": 7 } } }
       ],
       "startLoan": 110000,
@@ -1447,7 +1447,7 @@
       ],
       "levels": [
         { "id": "one", "title": "Gym owner", "pay": [38000, 62000, 98000], "minYears": 4, "stress": 54, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 62 },
-        { "id": "two", "title": "Owner of two gyms", "pay": [86000, 132000, 200000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "business": 3 } } },
+        { "id": "two", "title": "Small gym chain owner", "pay": [86000, 132000, 200000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "business": 3 } } },
         { "id": "chain", "title": "Regional gym chain owner", "pay": [160000, 240000, 400000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.4, "needs": { "hard": { "business": 7 } } }
       ],
       "startLoan": 150000,
@@ -1478,10 +1478,43 @@
       ],
       "levels": [
         { "id": "one", "title": "Auto shop owner", "pay": [46000, 70000, 104000], "minYears": 4, "stress": 54, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 60 },
-        { "id": "two", "title": "Owner of two auto shops", "pay": [92000, 134000, 196000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 73, "needs": { "hard": { "business": 3 } } },
-        { "id": "chain", "title": "Regional auto shop owner", "pay": [155000, 230000, 350000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "business": 7 } } }
+        { "id": "two", "title": "Small auto shop chain owner", "pay": [92000, 134000, 196000], "minYears": 4, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 73, "needs": { "hard": { "business": 3 } } },
+        { "id": "chain", "title": "Regional auto shop chain owner", "pay": [155000, 230000, 350000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "business": 7 } } }
       ],
       "startLoan": 75000,
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "used_lot",
+      "group": "sales",
+      "name": "Used car lot",
+      "effort": "owner",
+      "blurb": "Twenty cars, a string of lights and a trailer with good heat. The way in to selling cars for yourself.",
+      "pools": [
+        { "pool": "self", "weight": 1, "shift": 0, "stress": 0 }
+      ],
+      "cityAdjust": 1,
+      "layoff": 0.045,
+      "match": { "rate": 0, "upTo": 0 },
+      "impact": 0.7,
+      "joy": 5,
+      "selfEmployed": true,
+      "swing": 0.26,
+      "startCost": 45000,
+      "sale": 1.5,
+      "brand": "{last} Auto Sales",
+      "source": "tuning",
+      "entries": [
+        { "level": 0, "when": { "age": [21, null], "exp": { "sales": 2 }, "cash": [45000, null], "credit": [640, null] } },
+        { "level": 0, "when": { "age": [21, null], "exp": { "business": 2 }, "cash": [45000, null], "credit": [640, null] } },
+        { "level": 0, "when": { "age": [21, null], "exp": { "trade": 2 }, "cash": [45000, null], "credit": [640, null] } }
+      ],
+      "levels": [
+        { "id": "one", "title": "Used car lot owner", "pay": [44000, 72000, 112000], "minYears": 4, "stress": 56, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 60 },
+        { "id": "few", "title": "Small used car chain owner", "pay": [80000, 130000, 200000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 72, "needs": { "hard": { "sales": 2 } } },
+        { "id": "region", "title": "Regional used car chain owner", "pay": [150000, 240000, 380000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.4, "needs": { "hard": { "sales": 5 } } }
+      ],
+      "startLoan": 90000,
       "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
     },
     {
@@ -1509,8 +1542,8 @@
       ],
       "levels": [
         { "id": "one", "title": "Car dealership owner", "pay": [150000, 240000, 390000], "minYears": 4, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 70 },
-        { "id": "group", "title": "Owner of three dealerships", "pay": [320000, 500000, 800000], "minYears": 5, "stress": 64, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "sales": 5 } } },
-        { "id": "empire", "title": "Dealer group owner", "pay": [700000, 1150000, 2200000], "minYears": 99, "stress": 66, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 3, "needs": { "hard": { "sales": 9 } } }
+        { "id": "group", "title": "Dealer group owner", "pay": [320000, 500000, 800000], "minYears": 5, "stress": 64, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "sales": 5 } } },
+        { "id": "empire", "title": "Regional dealer group owner", "pay": [700000, 1150000, 2200000], "minYears": 99, "stress": 66, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 3, "needs": { "hard": { "sales": 9 } } }
       ],
       "startLoan": 1100000,
       "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
@@ -1540,7 +1573,7 @@
       ],
       "levels": [
         { "id": "one", "title": "Food truck owner", "pay": [34000, 49000, 70000], "minYears": 3, "stress": 56, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 60 },
-        { "id": "two", "title": "Owner of two food trucks", "pay": [58000, 80000, 114000], "minYears": 99, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "food": 2 } } }
+        { "id": "two", "title": "Food truck fleet owner", "pay": [58000, 80000, 114000], "minYears": 99, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "food": 2 } } }
       ],
       "startLoan": 48000,
       "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
@@ -1570,7 +1603,7 @@
       ],
       "levels": [
         { "id": "one", "title": "Restaurant owner", "pay": [42000, 74000, 120000], "minYears": 4, "stress": 63, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64 },
-        { "id": "two", "title": "Owner of two restaurants", "pay": [92000, 144000, 225000], "minYears": 4, "stress": 65, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 75, "needs": { "hard": { "food": 4 } } },
+        { "id": "two", "title": "Small restaurant group owner", "pay": [92000, 144000, 225000], "minYears": 4, "stress": 65, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 75, "needs": { "hard": { "food": 4 } } },
         { "id": "group", "title": "Restaurant group owner", "pay": [180000, 290000, 500000], "minYears": 99, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.4, "needs": { "hard": { "food": 8 } } }
       ],
       "startLoan": 225000,
@@ -1603,7 +1636,7 @@
         { "id": "founder", "title": "Startup founder", "pay": [16000, 28000, 44000], "minYears": 2, "stress": 66, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 70 },
         { "id": "funded", "title": "Funded startup founder", "pay": [105000, 135000, 165000], "minYears": 3, "stress": 68, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "sale": 9, "needs": { "hard": { "tech": 4 } } },
         { "id": "growth", "title": "Chief executive of a growing startup", "pay": [185000, 235000, 300000], "minYears": 3, "stress": 69, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 78, "sale": 30, "needs": { "hard": { "tech": 7 } } },
-        { "id": "public", "title": "Chief executive of a public company", "pay": [420000, 640000, 1300000], "minYears": 99, "stress": 70, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 28, "needs": { "hard": { "tech": 9 } }, "seat": "The market has to want it. Most companies get a year or two when it does.", "passed": "You were ready to go public, and the market was not. The filing went back in the drawer." }
+        { "id": "public", "title": "Chief executive of a public company", "pay": [420000, 640000, 1300000], "minYears": 99, "stress": 70, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 28, "needs": { "hard": { "tech": 9 } } }
       ],
       "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
     },
@@ -1692,8 +1725,8 @@
       ],
       "levels": [
         { "id": "one", "title": "Dental practice owner", "pay": [185000, 245000, 325000], "minYears": 4, "stress": 57, "source": "https://www.bls.gov/ooh/healthcare/dentists.htm", "check": "Set above the $170,950 median for general dentists.", "ready": 68 },
-        { "id": "two", "title": "Owner of two dental practices", "pay": [280000, 370000, 500000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "dental": 3 } } },
-        { "id": "group", "title": "Dental group owner", "pay": [420000, 580000, 880000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.6, "needs": { "hard": { "dental": 7 } } }
+        { "id": "two", "title": "Dental group owner", "pay": [280000, 370000, 500000], "minYears": 4, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": { "hard": { "dental": 3 } } },
+        { "id": "group", "title": "Regional dental group owner", "pay": [420000, 580000, 880000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.6, "needs": { "hard": { "dental": 7 } } }
       ],
       "startLoan": 600000,
       "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
@@ -1723,7 +1756,7 @@
       ],
       "levels": [
         { "id": "one", "title": "Veterinary practice owner", "pay": [145000, 190000, 255000], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 68 },
-        { "id": "two", "title": "Owner of two veterinary practices", "pay": [225000, 300000, 410000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.6, "needs": { "hard": { "vet": 4 } } }
+        { "id": "two", "title": "Veterinary group owner", "pay": [225000, 300000, 410000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "sale": 2.6, "needs": { "hard": { "vet": 4 } } }
       ],
       "startLoan": 500000,
       "check": "Start-up cost, income, sale price and the odds of closing are our estimates."

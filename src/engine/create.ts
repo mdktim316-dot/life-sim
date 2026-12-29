@@ -7,7 +7,7 @@ import { settle } from './systems/people'
 import { snapshot } from './advance'
 import { pickUp } from './heir'
 
-export const SAVE_VERSION = 17
+export const SAVE_VERSION = 18
 
 export const noLove = (): Love => ({ hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 

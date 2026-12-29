@@ -174,7 +174,7 @@ describe('owning a business', () => {
   it('is worth something after a few years, and selling it pays the bank first', () => {
     const life = go(rich('coffee_shop'), { t: 'startCareer', careerId: 'coffee_shop' })
     expect(firmValue(life)).toBe(0)
-    life.career.job!.years = 5
+    life.career.job!.firm!.years = 5
     life.career.perf = 80
     const value = firmValue(life)
     expect(value).toBeGreaterThan(20000)

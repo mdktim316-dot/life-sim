@@ -1,4 +1,5 @@
 import { trackLoad } from './tracks'
+import { firmLoad } from '../firms'
 import { FAMILY, PEOPLE, balance, careerById, cityById } from '../data'
 import deaths from '../../data/deaths.json'
 import type { Life, Pronoun } from '../types'
@@ -34,7 +35,7 @@ export function bodyYear(life: Life) {
 
   // Stress is pulled toward what your life demands this year
   let target = 26 + debtWeight + b.living[life.lifestyle].stress
-  if (level && job) target = level.stress + job.stressShift + trackLoad(life).stress + (effort?.stress ?? 0) + debtWeight * 0.7 + b.living[life.lifestyle].stress - (s.discipline - 50) * 0.1 - Math.min(5, job.yearsAtLevel) * 0.8 + (life.edu.current ? 0 : b.school.jobStress[life.edu.hours])
+  if (level && job) target = level.stress + job.stressShift + trackLoad(life).stress + firmLoad(life).stress + (effort?.stress ?? 0) + debtWeight * 0.7 + b.living[life.lifestyle].stress - (s.discipline - 50) * 0.1 - Math.min(5, job.yearsAtLevel) * 0.8 + (life.edu.current ? 0 : b.school.jobStress[life.edu.hours])
   else if (life.edu.current) target = 36 + plan.stress + b.school.jobStress[life.edu.hours] + (life.edu.club ? 1 : 0) - (life.edu.tutor ? 2 : 0) + (life.edu.premed ? 4 : 0) + (life.edu.current.programId === 'med' ? 12 : 0) + (life.edu.studyMcat ? 4 : 0) + debtWeight * 0.3
   else if (life.age < 5) target = 6 + f.stress
   else if (life.edu.k12) target = 16 + f.stress + (studying ? 8 + plan.stress + b.school.jobStress[life.edu.hours] + (life.edu.club ? 1 : 0) - (life.edu.tutor ? 2 : 0) : 0) + (life.edu.k12.stage === 'high' ? 4 : 0)

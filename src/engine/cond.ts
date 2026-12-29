@@ -1,3 +1,4 @@
+import { kinIn } from './firms'
 import { HEIRS, careerById, carModel, homeType } from './data'
 import { commute, where } from './systems/rentals'
 import type { Cond, Life, Range, StatKey } from './types'
@@ -53,6 +54,8 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.group && !(def && c.group.includes(def.group))) return false
   if (c.career && !(job && c.career.includes(job.careerId))) return false
   if (c.level && !(job && inRange(job.level, c.level))) return false
+  if (c.places && !(job?.firm && inRange(job.firm.places, c.places))) return false
+  if (c.kin !== undefined && c.kin !== (!!job?.firm && kinIn(life).length > 0)) return false
   if (c.jobYears && !(job && inRange(job.years, c.jobYears))) return false
   // Out of work for a while, not someone who picked up a diploma this spring
   if (c.idle !== undefined && c.idle !== (!job && !career.retired && !edu.current && !edu.k12 && !edu.degrees.some(d => d.age === life.age))) return false

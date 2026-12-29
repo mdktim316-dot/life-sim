@@ -1,4 +1,5 @@
-import { NEWS, careerById, cityById } from './data'
+import { NEWS, cityById } from './data'
+import { valueOf } from './firms'
 import type { Rng } from './rng'
 import type { Big, Life, LogKind, StatKey } from './types'
 
@@ -69,14 +70,8 @@ export const totalDebt = (life: Life) => life.money.card + sum(life.money.loans.
 export const carsValue = (life: Life) => sum(life.garage.map(c => c.value))
 export const homesValue = (life: Life) => sum(life.homes.map(h => h.value))
 export const homeDebt = (life: Life) => sum(life.money.loans.filter(l => l.kind === 'home').map(l => l.balance))
-/** What your own business would sell for today. A new one is worth little until it has a few years behind it. */
-export function firmValue(life: Life): number {
-  const job = life.career.job
-  const def = job && careerById(job.careerId)
-  if (!def?.selfEmployed) return 0
-  const times = def.levels[job!.level].sale ?? def.sale ?? 0
-  return round(job!.pay * times * clamp(life.career.perf / 70, 0.5, 1.2) * Math.min(1, job!.years / 3), 100)
-}
+/** What your own business would sell for today. */
+export const firmValue = (life: Life) => (life.career.job?.firm ? valueOf(life.career.job.firm, life.career.perf) : 0)
 export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) + firmValue(life) - totalDebt(life)
 export const relAverage = (life: Life) => {
   // The people you live with count for more than the ones you see at Thanksgiving, and an ex does not count at all

@@ -42,11 +42,13 @@ import officeEvents from '../data/events/office.json'
 import commonEvents from '../data/events/common.json'
 import legacyEvents from '../data/events/legacy.json'
 import sagaEvents from '../data/events/sagas.json'
+import ownerEvents from '../data/events/owner.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import newsFile from '../data/news.json'
 import heirsFile from '../data/heirs.json'
+import firmsFile from '../data/firms.json'
 import phrasesFile from '../data/phrases.json'
-import type { Cond, Effort, Fx, GameEvent, Habit, Kid, Life, Phase, StatKey, Wealth, Pronoun } from './types'
+import type { Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, Life, Phase, StatKey, Wealth, Pronoun } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
 export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean }
@@ -137,6 +139,14 @@ export const GRAD_PROGRAMS = schools.graduate as GradProgram[]
 export const MAJORS = majorsFile.majors as Major[]
 export const CAREERS = jobs.careers as unknown as CareerDef[]
 export const BUSINESSES = CAREERS.filter(c => c.selfEmployed)
+/** How one kind of business grows. extra is what each further place adds for you, as a share of the first. fall is how much safer size makes it. */
+export interface FirmKind { place: string; places: string; verb: string; sales: number; staff: number; cost: number; extra: number; national: string; pace?: number; bend?: number; fall?: number; at?: number[] }
+export interface FirmBoss { id: Firm['boss']; name: string; need: string; limit: number | null; detail: string; share: number; least: number; settle: number; people: number; rep: number; stress: number; hours: number }
+export const FIRMS = firmsFile as unknown as Omit<typeof firmsFile, 'kinds' | 'bosses' | 'staff' | 'keep'> & {
+  kinds: Record<string, FirmKind>; bosses: FirmBoss[]
+  staff: { id: Firm['staff']; label: string; detail: string; take: number; people: number; rep: number; stress: number }[]
+  keep: { id: Firm['keep']; label: string; detail: string; share: number }[]
+}
 export const EFFORTS = jobs.efforts as unknown as Record<string, { title: string; options: EffortOption[] }>
 /** A specialty inside a career. See the note in tracks.json for what each number does. */
 export interface Track {
@@ -206,7 +216,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
 export const HEIRS = heirsFile

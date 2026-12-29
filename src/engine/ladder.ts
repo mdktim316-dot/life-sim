@@ -1,11 +1,12 @@
 // A career from the first step to the last, with where you stand on every rung. The screen only draws what this returns.
-import { APPRENTICE, CAREERS, FIELDS, LADDERS, SPECIALTIES, careerById, type CareerDef } from './data'
+import { APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, type CareerDef } from './data'
 import type { Life } from './types'
 import { collegeDegree, meets } from './cond'
 import { bestLevel, condNeeds, entryStanding, promotionStanding } from './standing'
 import { judge, type Standing } from './req'
 import { jobTitle, payBand } from './systems/career'
 import { inline } from './util'
+import { firmPayAt, kindOf, placesFor } from './firms'
 
 export type RungState = 'done' | 'here' | 'next' | 'open' | 'ahead'
 export interface Rung {
@@ -17,6 +18,8 @@ export interface Rung {
   standing: Standing | null
   /** Ways to be hired straight into this rung from outside */
   outside: Standing[]
+  /** Pay with no top to it */
+  open?: boolean
 }
 export interface Branch { from: string; to: string; field: string; careerId: string; why: string; standing: Standing }
 
@@ -37,6 +40,7 @@ export function ladder(life: Life, careerId: string): Rung[] {
     const here = !done && meets(life, b.here)
     rungs.push({ key: `b${i}`, title: b.title, state: done ? 'done' : here ? 'here' : 'ahead', years: `${b.years} year${b.years === 1 ? '' : 's'}`, level: null, pay: null, rules: [], standing: null, outside: [] })
   }
+  if (def.selfEmployed) return [...rungs, ...ownerRungs(life, def)]
   const push = (r: Partial<Rung> & Pick<Rung, 'key' | 'title' | 'state' | 'years'>) => rungs.push({ level: null, pay: null, rules: [], standing: null, outside: [], ...r })
   for (const [i, lv] of def.levels.entries()) {
     const state: RungState = job ? (i < job.level ? 'done' : i === job.level ? 'here' : i === job.level + 1 ? 'next' : 'ahead') : i === start ? 'open' : i < start ? 'done' : 'ahead'
@@ -75,6 +79,23 @@ export function ladder(life: Life, careerId: string): Rung[] {
     if (first) first.state = 'next'
   }
   return rungs
+}
+/** An owner climbs by getting bigger, and there is no last step. */
+function ownerRungs(life: Life, def: CareerDef): Rung[] {
+  const kind = kindOf(def.id)
+  const firm = life.career.job?.firm?.careerId === def.id ? life.career.job.firm : null
+  const mine = firm ? (firm.places >= FIRMS.national ? def.levels.length : life.career.job!.level) : -1
+  const size = (level: number) => (level < def.levels.length ? placesFor(def, level) : FIRMS.national)
+  return [...def.levels.map(l => l.title), kind.national].map((title, i, all) => {
+    const [from, to] = [size(i), i + 1 < all.length ? size(i + 1) - 1 : null]
+    const rules = i ? [`Performance of ${def.levels[i - 1].ready ?? 60}`, `Word of mouth of ${FIRMS.rep.need}`, ...condNeeds(life, def.levels[i]?.needs ?? {}).map(n => (n.need === 'Yes' ? n.label : `${n.label}: ${n.need}`))] : []
+    const pay = i < def.levels.length ? payOf(life, def, i) : (firmPayAt(def, from).slice(0, 2) as [number, number])
+    const state: RungState = firm ? (i < mine ? 'done' : i === mine ? 'here' : i === mine + 1 ? 'next' : 'ahead') : i ? 'ahead' : entryStanding(life, def, 0).status === 'ready' ? 'open' : 'next'
+    return {
+      key: `l${i}`, title, level: Math.min(i, def.levels.length - 1), state, pay, rules, standing: null, years: to === null ? `${from} ${kind.places} or more` : to === from ? `${from} ${from === 1 ? kind.place : kind.places}` : `${from} to ${to} ${kind.places}`,
+      outside: def.entries.filter(e => e.level === i).map(e => judge(condNeeds(life, e.when))), ...(to === null ? { open: true } : {}),
+    }
+  })
 }
 /** Intern in the first year, chief in the last, resident in between. */
 export const stageOf = (years: number, total: number) => (years < 1 ? 0 : years >= total - 1 ? 2 : 1)
