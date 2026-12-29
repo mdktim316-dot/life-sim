@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { carsFile, citiesFile, effortGroup, eventFile, jobsFile, majorsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carsFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, jobsFile, majorsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -27,6 +27,16 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('majors.json', majorsFile, files['majors.json'])
   shape('cities.json', citiesFile, files['cities.json'])
   shape('taxes.json', taxesFile, files['taxes.json'])
+  shape('family.json', familyFile, files['family.json'])
+  shape('clubs.json', clubsFile, files['clubs.json'])
+  shape('activities.json', activitiesFile, files['activities.json'])
+  // Ten cities to live in, two per cost tier, each with its state's taxes and schools
+  const pick = files['cities.json'].cities.filter((c: any) => !c.old)
+  for (const level of Object.keys(files['cities.json'].levels)) if (pick.filter((c: any) => c.level === level).length !== 2) errors.push(`cities.json: needs exactly two ${level} cities`)
+  for (const c of pick) {
+    if (!files['taxes.json'].states[c.state]) errors.push(`taxes.json: no state tax for ${c.state}`)
+    if (!files['names.json'].schools.public[c.state] || !files['names.json'].schools.community[c.state]) errors.push(`names.json: no public or community college for ${c.state}`)
+  }
   const events = Object.entries(files).filter(([n]) => n.startsWith('events')).flatMap(([n, json]) => {
     shape(n, eventFile, json)
     return json.events as any[]
@@ -40,12 +50,14 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   const majors = ids(files['majors.json'].majors)
   const cities = ids(files['cities.json'].cities)
   const employers = files['names.json'].employers
+  const clubs = ids(files['clubs.json'].clubs)
   const eventIds = ids(events)
   if (eventIds.size !== events.length) errors.push('events: two events share an id')
   const checkCond = (where: string, c: any) => {
     for (const g of c?.group ?? []) if (!groups.has(g)) errors.push(`${where}: unknown career group ${g}`)
     for (const g of c?.career ?? []) if (!careerIds.has(g)) errors.push(`${where}: unknown career ${g}`)
     for (const g of c?.major ?? []) if (!majors.has(g)) errors.push(`${where}: unknown major ${g}`)
+    for (const g of c?.club ?? []) if (!clubs.has(g)) errors.push(`${where}: unknown club ${g}`)
     for (const g of Object.keys(c?.exp ?? {})) if (!groups.has(g)) errors.push(`${where}: unknown experience ${g}`)
   }
   for (const c of careers) {
@@ -56,7 +68,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
       if (!c.levels[e.level]) errors.push(`jobs.json ${c.id}: no level ${e.level}`)
     }
   }
-  const words = new Set(['friend', 'parent', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'fictionalHospital', 'coworker', 'title'])
+  const words = new Set(['friend', 'parent', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'fictionalHospital', 'coworker', 'title', 'sibling'])
   const parents = new Map<string, any>()
   for (const e of events) for (const c of e.choices ?? []) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
   for (const e of events) {

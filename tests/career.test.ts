@@ -1,25 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { CAREERS, SPECIALTIES } from '../src/engine/data'
-import { payBand, promote, workYear } from '../src/engine/systems/career'
-import { matchOdds } from '../src/engine/careers/medicine'
-import { cpaOdds, cpaYear } from '../src/engine/careers/accounting'
-import { worker } from './helpers'
-
-const years = (setup: Parameters<typeof worker>[0], n: number) => {
-  let ups = 0
-  let out = 0
-  for (let seed = 1; seed <= n; seed++) {
-    const life = worker({ ...setup, seed })
-    life.turn = 4
-    life.career.job!.yearsAtLevel = 3
-    life.career.job!.years = 3
-    const level = life.career.job!.level
-    workYear(life)
-    if (!life.career.job) out++
-    else if (life.career.job.level > level) ups++
-  }
-  return { ups: ups / n, out: out / n }
-}
+import { askPromotion, openingStanding, payBand, perfTarget, promote, refreshOpenings, workYear } from '../src/engine/systems/career'
+import { matchDay, specialtyStanding } from '../src/engine/careers/medicine'
+import { cpaScore, cpaYear } from '../src/engine/careers/accounting'
+import { promotionStanding } from '../src/engine/standing'
+import { perform } from '../src/engine'
+import { grad, worker } from './helpers'
 
 describe('promotions', () => {
   it('raises pay and resets the clock', () => {
@@ -30,10 +16,28 @@ describe('promotions', () => {
     expect(life.career.job!.pay).toBeGreaterThanOrEqual(84000)
     expect(life.career.job!.yearsAtLevel).toBe(0)
   })
-  it('come far more often to strong performers', () => {
-    const strong = years({ perf: 85 }, 400)
-    const weak = years({ perf: 25 }, 400)
-    expect(strong.ups).toBeGreaterThan(weak.ups * 1.8)
+  it('always come the moment you meet every requirement and ask', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      const life = worker({ perf: 70, seed })
+      life.career.job!.yearsAtLevel = 2
+      expect(promotionStanding(life)!.standing.status).toBe('ready')
+      expect(askPromotion(life)).toBeNull()
+      expect(life.career.job!.level).toBe(1)
+    }
+  })
+  it('come a year later if you never ask', () => {
+    const life = worker({ perf: 80 })
+    life.career.effort = 'high'
+    life.career.job!.yearsAtLevel = 1
+    for (let i = 0; i < 4 && life.career.job?.level === 0; i++) {
+      life.turn++
+      workYear(life)
+    }
+    if (life.career.job) expect(life.career.job.level).toBe(1)
+  })
+  it('say exactly what is missing', () => {
+    const life = worker({ perf: 30 })
+    expect(askPromotion(life)).toMatch(/Years at this level 2 needed, you have 0\. Performance 52 needed, you have 30/)
   })
   it('never happen before the minimum years at a level', () => {
     for (let seed = 1; seed < 80; seed++) {
@@ -92,25 +96,93 @@ describe('pay', () => {
   })
 })
 
-describe('medicine', () => {
-  it('gets harder to match into as the pay goes up', () => {
-    const life = worker()
-    for (const boards of [235, 249, 262]) {
-      life.edu.boards = boards
-      life.edu.network = 45
-      const odds = [...SPECIALTIES].sort((a, b) => a.pay - b.pay).map(s => matchOdds(life, s.id))
-      for (let i = 1; i < odds.length; i++) expect(odds[i]).toBeLessThanOrEqual(odds[i - 1]) // easy fields can tie at the 99% cap
-      expect(odds[4]).toBeLessThan(odds[0] - 0.05)
+describe('effort', () => {
+  it('moves performance more than smarts does', () => {
+    const slow = worker()
+    slow.stats.smarts = 10
+    const quick = worker()
+    quick.stats.smarts = 100
+    expect(perfTarget(slow, 'high')).toBeGreaterThan(perfTarget(quick, 'mid') + 5)
+    expect(perfTarget(quick, 'low')).toBeLessThan(perfTarget(slow, 'mid'))
+  })
+})
+
+describe('job openings', () => {
+  it('turn into an offer every time you meet the requirements', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const life = grad({}, seed)
+      refreshOpenings(life)
+      const o = life.career.openings.find(x => openingStanding(life, x).status === 'ready' && x.careerId.startsWith('public'))!
+      expect(o).toBeDefined()
+      expect(perform(life, { t: 'applyJob', openingId: o.id })).toBeNull()
+      expect(life.pending[0].kind).toBe('offer')
     }
+  })
+  it('stay open at your old level after a layoff', () => {
+    const life = worker({ level: 1, perf: 60 })
+    life.memory.flags.held_public_tax = 1
+    life.career.job = null
+    refreshOpenings(life)
+    expect(life.career.openings.some(o => o.careerId === 'public_tax' && o.level === 1)).toBe(true)
+  })
+})
+
+describe('medicine', () => {
+  it('asks for more as the pay goes up, except between the two primary care fields', () => {
+    const bars = [...SPECIALTIES].sort((a, b) => a.pay - b.pay).map(s => s.bar)
+    for (let i = 2; i < bars.length; i++) expect(bars[i]).toBeGreaterThan(bars[i - 1])
+  })
+  it('matches everyone who meets the bar', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const life = grad({}, seed)
+      life.edu.boards = 256
+      life.edu.research = 2
+      life.edu.specialty = 'plastic'
+      expect(specialtyStanding(life, 'plastic').status).toBe('ready')
+      matchDay(life)
+      expect(life.career.job?.specialty).toBe('plastic')
+    }
+  })
+  it('offers a research year to anyone who misses, and it closes the gap', () => {
+    const life = grad()
+    life.edu.boards = 236
+    life.edu.specialty = 'plastic'
+    matchDay(life)
+    expect(life.career.job).toBeNull()
+    for (let i = 0; i < 8 && !life.career.job; i++) {
+      const pick = life.pending[0].options.some(o => o.id === 'research') ? 'research' : 'plastic'
+      expect(perform(life, { t: 'choose', option: pick })).toBeNull()
+      if (pick === 'research') while (!life.pending.some(p => p.kind === 'rank')) {
+        life.pending = []
+        expect(perform(life, { t: 'age' })).toBeNull()
+      }
+      life.pending = life.pending.filter(p => p.kind === 'rank')
+    }
+    expect(life.career.job?.specialty).toBe('plastic')
   })
 })
 
 describe('the CPA exam', () => {
   it('gets easier with study and harder when you take on too many sections', () => {
     const life = worker()
-    expect(cpaOdds(life, 'FAR', 'all_in', 1)).toBeGreaterThan(cpaOdds(life, 'FAR', 'light', 1))
-    expect(cpaOdds(life, 'FAR', 'light', 4)).toBeLessThan(cpaOdds(life, 'FAR', 'light', 1))
-    expect(cpaOdds(life, 'TCP', 'steady', 1)).toBeGreaterThan(cpaOdds(life, 'FAR', 'steady', 1))
+    expect(cpaScore(life, 'FAR', 'all_in', 1)).toBeGreaterThan(cpaScore(life, 'FAR', 'light', 1))
+    expect(cpaScore(life, 'FAR', 'steady', 4)).toBeLessThan(cpaScore(life, 'FAR', 'steady', 1))
+    expect(cpaScore(life, 'TCP', 'steady', 1)).toBeGreaterThan(cpaScore(life, 'FAR', 'steady', 1))
+  })
+  it('is always passed in the end by someone who keeps studying, whatever their smarts', () => {
+    for (const smarts of [5, 40, 90]) {
+      const life = worker()
+      life.stats.smarts = smarts
+      life.career.exp.accounting = 3
+      for (let year = 0; year < 7 && !life.career.licenses.includes('cpa'); year++) {
+        life.turn++
+        const left = ['FAR', 'AUD', 'REG', 'TCP'].filter(id => !(id in life.career.cpa.passed))
+        life.career.cpa.sections = left.slice(0, 2)
+        life.career.cpa.study = 'all_in'
+        cpaYear(life)
+      }
+      expect(life.career.licenses, `smarts ${smarts}`).toContain('cpa')
+    }
   })
   it('licenses you once four sections and the experience are done', () => {
     const life = worker()

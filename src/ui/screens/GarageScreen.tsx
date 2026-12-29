@@ -3,34 +3,34 @@ import type { Car, Life } from '../../engine'
 import { CARS, COLORS, LOANS, balance, carModel, type CarModel } from '../../engine/data'
 import { carQuote, fuelCost, insuranceCost, upkeepCost } from '../../engine/systems/cars'
 import { CarArt } from '../CarArt'
-import { Bar, Pick, Row, Section, Sheet, Slide, Sure } from '../parts'
+import { Bar, Page, Pick, Row, Section, Sheet, Slide, Sure } from '../parts'
 import { money, pct, plural } from '../format'
 import { act } from '../store'
 
 const TERMS = [24, 36, 48, 60, 72, 84]
 const shape = (n: number) => (n >= 80 ? 'Excellent' : n >= 60 ? 'Good' : n >= 40 ? 'Worn' : n >= 20 ? 'Rough' : 'Barely running')
 
-export function GarageScreen({ life }: { life: Life }) {
+const COLOR: Record<string, string> = { civic_2005: 'blue', corolla_2012: 'silver', grand_cherokee_2016: 'green', bmw3_2020: 'white', c43_2023: 'black', c8_2021: 'red', z06_2027: 'yellow' }
+export function LotScreen({ life }: { life: Life }) {
   const [buying, setBuying] = useState<CarModel | null>(null)
   return (
-    <main className="page">
-      {life.garage.map(c => <Owned key={c.id} life={life} car={c} />)}
-      {!life.garage.length && <div className="hero small"><small>Your garage</small><strong>Empty</strong><span className="muted">You get around on buses, rides and favors.</span></div>}
-      <Section title="For sale" aside={`${money(life.money.cash)} in the bank`}>
-        <div className="lot">
-          {CARS.map(m => (
-            <button key={m.id} onClick={() => setBuying(m)}>
-              <CarArt body={m.body} color={{ civic_2005: 'blue', corolla_2012: 'silver', grand_cherokee_2016: 'green', bmw3_2020: 'white', c43_2023: 'black', c8_2021: 'red', z06_2027: 'yellow' }[m.id] ?? 'silver'} />
-              <span><b>{m.name}</b><small>{m.isNew ? 'New' : `${Math.round(m.miles / 1000)}k miles`}, {m.hp} hp</small></span>
-              <strong>{money(m.price)}</strong>
-            </button>
-          ))}
-        </div>
-      </Section>
-      {life.pastCars.length > 0 && <Section title="Cars you used to have">{[...life.pastCars].reverse().map((c, i) => <Row key={i} label={carModel(c.modelId).name} note={`${c.from === c.to ? `Age ${c.from}` : `Age ${c.from} to ${c.to}`}. ${c.why}`} value={c.sold ? money(c.sold) : 'Nothing back'} />)}</Section>}
+    <Page title="Car lot" aside={`${money(life.money.cash)} cash`}>
+      <div className="lot">
+        {CARS.map(m => (
+          <button key={m.id} onClick={() => setBuying(m)}>
+            <CarArt body={m.body} color={COLOR[m.id] ?? 'silver'} />
+            <span><b>{m.name}</b><small>{m.isNew ? 'New' : `${Math.round(m.miles / 1000)}k miles`}, {m.hp} hp</small></span>
+            <strong>{money(m.price)}</strong>
+          </button>
+        ))}
+      </div>
       {buying && <BuySheet life={life} model={buying} onClose={() => setBuying(null)} />}
-    </main>
+    </Page>
   )
+}
+export function CarPage({ life, id }: { life: Life; id?: string }) {
+  const car = life.garage.find(c => c.id === id)
+  return <Page title={car ? carModel(car.modelId).name : 'Gone'}>{car ? <Owned life={life} car={car} /> : <p className="note pad">You don't have this one anymore.</p>}</Page>
 }
 
 function Owned({ life, car }: { life: Life; car: Car }) {

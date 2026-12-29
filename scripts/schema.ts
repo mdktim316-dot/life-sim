@@ -15,13 +15,14 @@ export const cond = z.strictObject({
   license: strings, notLicense: strings, cash: range, perf: range, group: strings, career: strings, level: range, jobYears: range, employed: z.boolean(), retired: z.boolean(), inSchool: z.boolean(),
   program: strings, resident: z.boolean(), attending: z.boolean(), housing: strings, lifestyle: strings, freeTime: strings, flag: strings, notFlag: strings, economy: z.array(z.enum(['boom', 'normal', 'recession'])),
   netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
+  hasSibling: z.boolean(), stage: z.array(z.enum(['elementary', 'middle', 'high'])), club: strings, study: z.array(z.enum(['hard', 'coast', 'slack'])), hours: z.array(z.enum(['none', 'few', 'lots'])), trouble: range,
   stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, coverage: strings,
 }).partial()
 const amount = z.union([z.number(), z.string().regex(/^-?\w+(\*[\d.]+)?$/), range, z.strictObject({ income: z.number(), cash: z.number(), brokerage: z.number(), min: z.number(), max: z.number() }).partial()])
 const fx = z.strictObject({
-  stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'all']), z.number()), flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
+  stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'sibling', 'all']), z.number()), flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
   network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
-  regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), bankruptcy: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(),
+  regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), bankruptcy: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(), trouble: z.number(),
 }).partial()
 const kind = z.enum(['good', 'bad', 'info', 'money', 'work', 'school', 'car', 'choice', 'people'])
 const outcomes = z.array(z.strictObject({ p: share.optional(), text: z.string().min(8), fx: fx.optional(), kind: kind.optional(), follow: z.strictObject({ event: z.string(), in: z.tuple([z.number().int().min(1), z.number().int()]) }).optional() })).min(1)
@@ -36,17 +37,17 @@ export const eventFile = z.strictObject({
 })
 
 const bracket = z.array(z.object({ upTo: z.number().nullable(), rate: share })).min(1)
-const effort = z.strictObject({ id: z.enum(['low', 'mid', 'high']), label: z.string(), detail: z.string(), perf: z.number(), stress: z.number(), happy: z.number(), rel: z.number(), pay: z.number(), health: z.number() })
+const effort = z.strictObject({ id: z.enum(['low', 'mid', 'high']), label: z.string(), detail: z.string(), perf: z.number().min(0).max(100), hours: z.number(), stress: z.number(), happy: z.number(), rel: z.number(), pay: z.number(), health: z.number() })
 const level = z.strictObject({
   id: z.string(), title: z.string(), pay: z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high'), bonus: z.tuple([z.number(), z.number()]).optional(), minYears: z.number(), maxYears: z.number().optional(),
-  promo: share, stress: z.number().min(0).max(100), needs: cond.optional(), special: z.enum(['apprentice', 'resident', 'specialtyPay', 'partner', 'early', 'between', 'mid']).optional(), ...cited,
+  ready: z.number().min(0).max(80).optional(), stress: z.number().min(0).max(100), needs: cond.optional(), special: z.enum(['apprentice', 'resident', 'specialtyPay', 'partner', 'early', 'between', 'mid']).optional(), ...cited,
 })
 const career = z.strictObject({
-  id: z.string(), group: z.string(), name: z.string(), effort: z.string(), blurb: z.string(), pools: z.array(z.strictObject({ pool: z.string(), weight: z.number(), shift: z.number(), bar: z.number(), stress: z.number() })).min(1),
-  cityAdjust: z.number(), onlyCities: strings.optional(), layoff: share, match: z.strictObject({ rate: share, upTo: share }), impact: z.number(), joy: z.number(), pension: z.number().optional(), selfEmployed: z.boolean().optional(),
-  swing: z.number().optional(), startCost: z.number().optional(), payFromMajor: z.boolean().optional(), entries: z.array(z.strictObject({ level: z.number().int(), odds: share, elite: z.boolean().optional(), when: cond })).min(1), levels: z.array(level).min(1), ...cited,
+  id: z.string(), group: z.string(), name: z.string(), effort: z.string(), blurb: z.string(), pools: z.array(z.strictObject({ pool: z.string(), weight: z.number(), shift: z.number(), stress: z.number() })).min(1),
+  cityAdjust: z.number(), onlyCities: strings.optional(), layoff: share, match: z.strictObject({ rate: share, upTo: share }), impact: z.number(), joy: z.number(), pension: z.number().optional(), pensionYears: z.number().optional(), contract: z.number().optional(), selfEmployed: z.boolean().optional(),
+  swing: z.number().optional(), startCost: z.number().optional(), payFromMajor: z.boolean().optional(), entries: z.array(z.strictObject({ level: z.number().int(), when: cond })).min(1), levels: z.array(level).min(1), ...cited,
 })
-export const jobsFile = z.looseObject({ efforts: z.record(z.string(), z.unknown()), careers: z.array(career).min(1), specialties: z.array(z.strictObject({ id: z.string(), name: z.string(), title: z.string(), pay, years: z.number().int(), matchRate: share, bar: z.number(), stress: z.number(), ...cited })).length(5) })
+export const jobsFile = z.looseObject({ efforts: z.record(z.string(), z.unknown()), careers: z.array(career).min(1), specialties: z.array(z.strictObject({ id: z.string(), name: z.string(), title: z.string(), pay, years: z.number().int(), bar: z.number(), research: z.number(), stress: z.number(), ...cited })).length(5) })
 export const effortGroup = z.looseObject({ title: z.string(), options: z.array(effort).length(3) })
 export const carsFile = z.looseObject({
   colors: z.array(z.looseObject({ id: z.string(), hex: z.string().regex(/^#[0-9a-f]{6}$/i) })).min(4),
@@ -56,7 +57,16 @@ export const carsFile = z.looseObject({
   })).length(7),
 })
 export const majorsFile = z.looseObject({ majors: z.array(z.strictObject({ id: z.string(), name: z.string(), early: pay, mid: pay, hard: share, field: z.string(), jobs: z.array(z.string()).length(4), ...cited })).min(10) })
-export const citiesFile = z.looseObject({ levels: z.record(z.string(), z.unknown()), cities: z.array(z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['low', 'average', 'high']), transit: z.boolean() })).min(10) })
+const place = { index: pay, cost: pay, pay, rent: pay, home: pay, propertyTax: share }
+export const citiesFile = z.looseObject({
+  levels: z.record(z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), z.strictObject({ name: z.string(), ...place, insurance: pay, ...cited })),
+  cities: z.array(z.union([
+    z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), transit: z.boolean(), ...place, ...cited }),
+    z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), transit: z.boolean(), old: z.literal(true) }),
+  ])).min(10),
+})
+export const familyFile = z.looseObject({ levels: z.record(z.enum(['poor', 'working', 'middle', 'upper', 'rich']), z.looseObject({ name: z.string(), detail: z.string(), homes: strings, area: z.string(), school: z.string(), trips: strings, allowance: z.tuple([z.number(), z.number()]) })) })
+export const clubsFile = z.looseObject({ clubs: z.array(z.strictObject({ id: z.string(), name: z.string(), where: z.array(z.enum(['middle', 'high', 'college', 'med'])).min(1), hours: z.number(), cost: z.number(), detail: z.string(), fx: byStat(z.number()), network: z.number().optional(), impact: z.number().optional(), research: z.number().optional() })).min(6) })
 export const taxesFile = z.looseObject({ federal: z.looseObject({ single: z.unknown() }) })
 export { bracket, src }
 
@@ -81,3 +91,10 @@ export function walkSources(file: string, node: unknown): { missing: string[]; n
   visit(node, '', null)
   return { missing: missing.map(p => `${file}: ${p}`), notes }
 }
+
+const activity = { id: z.string(), name: z.string(), detail: z.string(), hours: z.number().min(0), cost: z.number().min(0), done: z.array(z.string()) }
+export const activitiesFile = z.looseObject({
+  list: z.array(z.strictObject({ ...activity, menu: z.enum(['mind', 'give']), when: cond, fx, done: strings })).min(10),
+  people: z.array(z.strictObject({ ...activity, minAge: z.number(), roles: strings.optional(), below: z.number().optional(), rel: z.number(), fx: fx.optional() })).min(4),
+  ask: z.record(z.string(), z.number()),
+})

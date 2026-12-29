@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { icons } from './icons'
 import { money } from './format'
+import type { Standing } from '../engine/req'
+import { back } from './store'
 
 export function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return <section className="block"><header><h2>{title}</h2>{aside && <span className="aside">{aside}</span>}</header>{children}</section>
@@ -82,4 +84,56 @@ export function AmountSheet({ title, max, verb, note, onDone, onClose }: { title
 /** Asks once more before something you can't take back. */
 export function Sure({ title, text, yes, onYes, onClose }: { title: string; text: string; yes: string; onYes: () => void; onClose: () => void }) {
   return <Sheet title={title} onClose={onClose} foot={<><button className="ghost" onClick={onClose}>Never mind</button><button className="go danger" onClick={() => { onYes(); onClose() }}>{yes}</button></>}><p>{text}</p></Sheet>
+}
+
+/** A page opened from the Actions menu. */
+export function Page({ title, aside, children, foot }: { title: string; aside?: ReactNode; children: ReactNode; foot?: ReactNode }) {
+  const box = useRef<HTMLElement>(null)
+  useEffect(() => { box.current?.scrollTo(0, 0) }, [title])
+  return (
+    <>
+      <header className="top"><button className="icon" aria-label="Back" onClick={back}>{icons.back}</button><h1>{title}</h1>{aside && <span className="aside">{aside}</span>}</header>
+      <main className="page" ref={box}>{children}</main>
+      {foot && <footer className="bottom">{foot}</footer>}
+    </>
+  )
+}
+/** One row of a menu: icon, name, one line of what is going on in there. */
+export const MenuRow = ({ icon, title, note, onClick, tag }: { icon?: ReactNode; title: string; note?: ReactNode; onClick: () => void; tag?: string }) => (
+  <button className="menurow" onClick={onClick}>{icon && <i>{icon}</i>}<span><b>{title}</b>{note && <small>{note}</small>}</span>{tag && <em>{tag}</em>}{icons.next}</button>
+)
+export const statusWord = (s: Standing) => (s.status === 'ready' ? 'You qualify' : s.status === 'close' ? `Close call, ${Math.round(s.odds * 100)}%` : `${s.needs.filter(n => !n.ok).length} to go`)
+export const Status = ({ s, word }: { s: Standing; word?: string }) => <em className={`status ${s.status}`}>{word ?? statusWord(s)}</em>
+const haveText = (have: string) => (have === 'Yes' ? 'you have it' : have === 'No' ? 'you don\'t have it yet' : /^you /i.test(have) ? have.replace(/^You/, 'you') : `you have ${/^[A-Z][a-z]/.test(have) && !/^(New|San|Medical)/.test(have) ? have[0].toLowerCase() + have.slice(1) : have}`)
+/** What something asks for and where you stand on each part of it. */
+export function Needs({ s, children }: { s: Standing; children?: ReactNode }) {
+  return (
+    <ul className="needs">
+      {s.needs.map(n => (
+        <li key={n.label} className={n.ok ? 'ok' : n.close ? 'near' : 'miss'}>
+          <i>{n.ok ? icons.check : n.close ? icons.near : icons.miss}</i>
+          <span><b>{n.label}</b><small>{n.need === 'Yes' ? '' : `${n.need} needed, `}{haveText(n.have)}{!n.ok && n.tip ? `. ${n.tip}` : ''}</small></span>
+        </li>
+      ))}
+      {children}
+    </ul>
+  )
+}
+export interface EffortChoice<T extends string> { id: T; label: string; big: string; under: string; off?: string }
+/** Three big buttons with the result of each written on it. */
+export function Efforts<T extends string>({ label, value, options, onPick }: { label: string; value: T; options: EffortChoice<T>[]; onPick: (id: T) => void }) {
+  return (
+    <div className="efforts" role="radiogroup" aria-label={label}>
+      {options.map(o => <button key={o.id} role="radio" aria-checked={o.id === value} disabled={!!o.off} onClick={() => onPick(o.id)}><b>{o.label}</b><strong>{o.big}</strong><small>{o.off ?? o.under}</small></button>)}
+    </div>
+  )
+}
+/** Side by side, with the names pinned while the numbers scroll. */
+export function Compare({ head, rows }: { head: string[]; rows: { key: string; name: ReactNode; cells: ReactNode[]; on?: boolean; onClick?: () => void }[] }) {
+  return (
+    <div className="compare"><table>
+      <thead><tr>{head.map(h => <th key={h}>{h}</th>)}</tr></thead>
+      <tbody>{rows.map(r => <tr key={r.key} className={r.on ? 'on' : ''}><th scope="row">{r.onClick ? <button onClick={r.onClick}>{r.name}</button> : r.name}</th>{r.cells.map((c, i) => <td key={i}>{c}</td>)}</tr>)}</tbody>
+    </table></div>
+  )
 }

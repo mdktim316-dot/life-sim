@@ -57,13 +57,14 @@ export function upgrade(life: any): Life {
   let version = Number(life?.saveVersion)
   if (!Number.isInteger(version) || version < 1) throw new Error('This file is not a saved life.')
   if (version > SAVE_VERSION) throw new Error('This save comes from a newer version of the game. Reload the app and try again.')
+  const whole = () => typeof life.first === 'string' && typeof life.age === 'number' && life.stats && life.money && life.career && life.edu && life.world && life.memory && life.setup &&
+    [life.pending, life.log, life.snapshots, life.garage, life.people, life.history, life.pastCars].every(Array.isArray)
+  if (!whole()) throw new Error('This file is missing parts of the life it should hold.')
   const first = version
   while (version < SAVE_VERSION) {
     life = migrations[version](life)
     life.saveVersion = ++version
   }
-  if (typeof life.first !== 'string' || typeof life.age !== 'number' || !life.stats || !life.money || !life.career || !life.edu || !life.world || !life.memory ||
-    ![life.pending, life.log, life.snapshots, life.garage, life.people, life.history, life.pastCars].every(Array.isArray)) throw new Error('This file is missing parts of the life it should hold.')
   // An event can be cut from the game while a save still has it waiting
   const known = new Set(EVENTS.map(e => e.id))
   life.pending = life.pending.filter((p: any) => p.kind !== 'event' || known.has(p.eventId))

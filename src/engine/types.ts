@@ -137,6 +137,8 @@ export type Action =
   | { t: 'club'; value: string | null }
   | { t: 'hours'; value: Hours }
   | { t: 'sat' }
+  | { t: 'do'; id: string }
+  | { t: 'with'; id: string; who: string }
   | { t: 'internTarget'; value: string }
   | { t: 'premed'; value: boolean }
   | { t: 'studyMcat'; value: boolean }

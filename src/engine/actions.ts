@@ -17,6 +17,7 @@ import { federalTax, stateOf, stateTax } from './systems/taxes'
 import { autoRate, isFederal, monthlyPayment, privateStudentRate } from './systems/loans'
 import { sellBrokerage } from './systems/wallet'
 import { resolveEvent } from './systems/events'
+import { doActivity, doWith } from './systems/activities'
 
 /** Applies one action to `life` in place. Returns a message when it can't be done. */
 export function perform(life: Life, action: Action): string | null {
@@ -50,6 +51,10 @@ export function perform(life: Life, action: Action): string | null {
       if (!life.edu.k12 && !life.edu.current) return 'Part-time hours go with being a student. Look for a job instead.'
       life.edu.hours = action.value
       return null
+    case 'do':
+      return doActivity(life, action.id)
+    case 'with':
+      return doWith(life, action.id, action.who)
     case 'sat':
       return takeSat(life)
     case 'internTarget':

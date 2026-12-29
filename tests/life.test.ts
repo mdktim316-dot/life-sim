@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { EVENTS } from '../src/engine/data'
-import { newLife, perform, randomSetup, replay, statsLeft, step, type Action, type Life } from '../src/engine'
+import { newLife, perform, randomSetup, replay, rollField, setupFields, step, type Action, type Life } from '../src/engine'
+import { colleges, gradSchools } from '../src/engine/systems/school'
 import { hash, Rng } from '../src/engine/rng'
 import { check, playLife } from '../sim/bots'
 import { checkAll } from '../scripts/load'
 import { walkSources } from '../scripts/schema'
-import { gradSetup, teenSetup } from './helpers'
+import { babySetup, grad } from './helpers'
 
 /** Presses buttons at random, the way a bored person on a train would. */
 function mash(seed: number): Life {
   const rng = new Rng(hash(`mash|${seed}`))
-  let life = newLife(randomSetup(seed % 2 ? 'grad' : 'eighteen', seed), seed)
+  let life = newLife(randomSetup(seed), seed)
   const act = (a: Action) => {
     if (!perform(life, a)) life.history.push(a)
   }
@@ -25,9 +26,9 @@ function mash(seed: number): Life {
     const o = life.career.openings
     const wild: Action[] = [
       { t: 'effort', value: rng.pick(['low', 'mid', 'high']) }, { t: 'lifestyle', value: rng.pick(['frugal', 'normal', 'comfortable', 'lavish']) }, { t: 'housing', value: rng.pick(['parents', 'roommates', 'alone']) },
-      { t: 'freeTime', value: rng.pick(['people', 'fitness', 'learning', 'rest']) }, { t: 'move', city: rng.pick(['miami', 'boston', 'detroit']) }, { t: 'save', key: rng.pick(['k401', 'roth', 'brokerage']), value: rng.next() }, { t: 'mix', value: rng.pick(['growth', 'balanced', 'cautious']) },
+      { t: 'freeTime', value: rng.pick(['people', 'fitness', 'learning', 'rest']) }, { t: 'move', city: rng.pick(['denver', 'toledo', 'new_york']) }, { t: 'save', key: rng.pick(['k401', 'roth', 'brokerage']), value: rng.next() }, { t: 'mix', value: rng.pick(['growth', 'balanced', 'cautious']) },
       { t: 'invest', amount: rng.range(-50000, 50000) }, { t: 'withdraw401k', amount: rng.range(0, 30000) }, { t: 'withdrawRoth', amount: rng.range(0, 30000) }, { t: 'premed', value: true }, { t: 'studyMcat', value: true }, { t: 'cpaPlan', sections: ['FAR', 'REG', 'TCP'], study: rng.pick(['light', 'steady', 'all_in']) },
-      { t: 'applySchool', programId: rng.pick(['community', 'in_state', 'ivy', 'med', 'macc']), major: 'economics' }, { t: 'ged' }, { t: 'leaveSchool' }, { t: 'quitJob' }, { t: 'bankruptcy' }, { t: 'retire' }, { t: 'extraCover', value: rng.chance(0.5) }, { t: 'insured', value: rng.chance(0.5) },
+      { t: 'applyCollege', id: rng.pick([...colleges(life), ...gradSchools(life)]).id }, { t: 'enroll', id: rng.pick(colleges(life)).id }, { t: 'study', value: rng.pick(['hard', 'coast', 'slack']) }, { t: 'tutor', value: rng.chance(0.5) }, { t: 'club', value: rng.pick(['sports', 'career', 'research', null]) }, { t: 'hours', value: rng.pick(['none', 'few', 'lots']) }, { t: 'sat' }, { t: 'askRaise' }, { t: 'askPromotion' }, { t: 'moreClasses' }, { t: 'ged' }, { t: 'leaveSchool' }, { t: 'quitJob' }, { t: 'bankruptcy' }, { t: 'retire' }, { t: 'extraCover', value: rng.chance(0.5) }, { t: 'insured', value: rng.chance(0.5) },
       { t: 'buyCar', modelId: rng.pick(['civic_2005', 'bmw3_2020', 'c8_2021', 'z06_2027']), color: 'red', pay: rng.pick(['cash', 'loan']), down: rng.range(0, 20000), months: rng.pick([24, 48, 72, 84]), tradeIn: life.garage[0]?.id ?? null },
       { t: 'addGoal', kind: rng.pick(['networth', 'debtfree', 'maxroth', 'retire', 'cash', 'salary']), target: 100000, byAge: life.age + 8 }, { t: 'studentPlan', value: rng.pick(['auto', 'standard', 'income']) },
     ]
@@ -62,8 +63,8 @@ describe('whole lives', () => {
     }
   })
   it('survive being saved and loaded between every year', () => {
-    let life = newLife(teenSetup(), 77)
-    for (let i = 0; i < 30 && !life.dead; i++) {
+    let life = newLife(babySetup(), 77)
+    for (let i = 0; i < 45 && !life.dead; i++) {
       while (life.pending.length) life = step(life, { t: 'choose', option: life.pending[0].options.find(o => !o.disabled)!.id }).state
       const loaded = JSON.parse(JSON.stringify(life)) as Life
       expect(step(loaded, { t: 'age' }).state).toEqual(step(life, { t: 'age' }).state)
@@ -71,14 +72,15 @@ describe('whole lives', () => {
     }
   })
   it('do not change the state you pass in', () => {
-    const life = newLife(gradSetup(), 8)
+    const life = newLife(babySetup(), 8)
     const before = JSON.stringify(life)
-    step(life, { t: 'choose', option: life.pending[0].options[0].id })
+    step(life, { t: 'age' })
     expect(JSON.stringify(life)).toBe(before)
   })
   it('will not age up past a waiting decision', () => {
-    const life = newLife(gradSetup(), 8)
-    expect(life.pending.length).toBeGreaterThan(0)
+    const life = grad()
+    perform(life, { t: 'age' })
+    life.pending = [{ id: 'x', kind: 'rank', title: 't', text: 't', options: [{ id: 'family', label: 'Family' }] }]
     expect(step(life, { t: 'age' }).error).toBeTruthy()
   })
   it('bring old choices back years later', () => {
@@ -87,12 +89,16 @@ describe('whole lives', () => {
     for (let seed = 1; seed <= 40; seed++) if (Object.keys(playLife('accounting', 'saver', seed).memory.seen).some(id => later.has(id))) seen++
     expect(seen).toBeGreaterThan(15)
   })
-  it('always roll a random start that spends the point budget exactly', () => {
-    for (let seed = 1; seed <= 1500; seed++) for (const mode of ['grad', 'eighteen'] as const) {
-      const setup = randomSetup(mode, seed)
-      expect(statsLeft(setup)).toBe(0)
-      for (const v of Object.values(setup.stats)) expect(v).toBeGreaterThanOrEqual(20)
-      for (const v of Object.values(setup.stats)) expect(v).toBeLessThanOrEqual(95)
+  it('fill in every field at random, and reroll one without touching the rest', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const setup = randomSetup(seed)
+      expect(setup.first && setup.last && setup.city && setup.wealth).toBeTruthy()
+      for (const v of Object.values(setup.stats)) expect(v >= 0 && v <= 100).toBe(true)
+      for (const field of setupFields) {
+        const next = rollField(setup, field, seed + 9)
+        const changed = (Object.keys(setup) as (keyof typeof setup)[]).filter(k => JSON.stringify(setup[k]) !== JSON.stringify(next[k]))
+        expect(changed.length).toBeLessThanOrEqual(field === 'name' ? 2 : 1)
+      }
     }
   })
   it('rarely end before 40', () => {

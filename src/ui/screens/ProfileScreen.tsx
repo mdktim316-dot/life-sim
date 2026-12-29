@@ -1,0 +1,68 @@
+import { useRef, useState } from 'react'
+import type { Life, Stats } from '../../engine'
+import { FAMILY, cityById } from '../../engine/data'
+import { pack } from '../../save/format'
+import { Bar, Row, Section, Sure } from '../parts'
+import { GENDER, plural } from '../format'
+import { abandon, go, importLife, toast, useGame } from '../store'
+
+const MAIN: [keyof Stats, string, string][] = [['happiness', 'Happiness', 'People, money worries, work and small joys'], ['health', 'Health', 'Food, sleep, stress and luck'], ['smarts', 'Smarts', 'School, study and curiosity'], ['looks', 'Looks', 'Genes, sleep and the gym']]
+const MORE: [keyof Stats, string, string][] = [['discipline', 'Discipline', 'Studying, saving and showing up'], ['reputation', 'Reputation', 'What people say when you leave the room'], ['stress', 'Stress', 'Lower is better. Years above 70 wear you down']]
+
+export function ProfileScreen({ life }: { life: Life }) {
+  const { storage } = useGame()
+  const [ask, setAsk] = useState(false)
+  const rows = (list: typeof MAIN) => list.map(([k, label, hint]) => <div className="meter stat" key={k}><span>{label}<small>{hint}</small></span><Bar value={life.stats[k]} tone={(k === 'stress' ? life.stats[k] > 70 : life.stats[k] < 30) ? 'low' : 'own'} /><b>{Math.round(life.stats[k])}</b></div>)
+  return (
+    <main className="page">
+      <Section title={`${life.first} ${life.last}, ${life.age}`} aside={cityById(life.city).name}>{rows(MAIN)}</Section>
+      <Section title="Character">{rows(MORE)}</Section>
+      <Section title="Where you come from">
+        <Row label="Born in" value={cityById(life.setup.city).name} />
+        <Row label="Family wealth" note={FAMILY.levels[life.wealth].detail} value={FAMILY.levels[life.wealth].name} />
+        <Row label="Gender" value={GENDER[life.pronoun]} />
+      </Section>
+      <Section title="This save">
+        <p className="note">{storage ? 'Saved on this phone after every tap. Export a copy if you want a backup or plan to switch phones.' : 'This browser is blocking storage, so nothing is being saved. Export a copy before you close the page.'}</p>
+        <div className="chips"><button onClick={() => exportLife(life)}>Export this life</button><ImportButton /></div>
+        <div className="exits"><button className="ghost" onClick={() => go('title')}>Main menu</button><button className="link danger" onClick={() => setAsk(true)}>Abandon this life</button></div>
+      </Section>
+      {ask && <Sure title="Abandon this life?" yes="Abandon it" text={`${life.first} never gets an ending, a summary or a score. This can't be undone.`} onYes={abandon} onClose={() => setAsk(false)} />}
+    </main>
+  )
+}
+export function exportLife(life: Life) {
+  const name = `${life.first}-${life.last}-age-${life.age}.json`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-')
+  const file = new File([pack(life)], name, { type: 'application/json' })
+  // Phones get the share sheet, so the file can go to Files, mail or anywhere else
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') download(file) })
+  } else download(file)
+}
+function download(file: File) {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(file)
+  a.download = file.name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+  toast(`Saved ${plural(1, 'file')}: ${file.name}`)
+}
+export function ImportButton({ label = 'Import a life' }: { label?: string }) {
+  const input = useRef<HTMLInputElement>(null)
+  const { life } = useGame()
+  const [text, setText] = useState<string | null>(null)
+  return (
+    <>
+      <button onClick={() => input.current!.click()}>{label}</button>
+      <input ref={input} type="file" accept="application/json,.json" hidden aria-label={label} onChange={async e => {
+        const file = e.target.files?.[0]
+        e.target.value = ''
+        if (!file) return
+        const content = await file.text()
+        if (life && !life.dead) setText(content)
+        else importLife(content)
+      }} />
+      {text && <Sure title="Replace the current life?" yes="Replace" text={`${life?.first} ${life?.last}, ${life?.age}, will be gone unless you exported it.`} onYes={() => importLife(text)} onClose={() => setText(null)} />}
+    </>
+  )
+}

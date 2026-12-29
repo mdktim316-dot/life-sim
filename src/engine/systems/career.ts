@@ -9,6 +9,7 @@ import { collegeDegree, currentGpa, isResident } from '../cond'
 import { missingLine } from '../req'
 import { bestLevel, entryStanding, heldLevel, promotionStanding, raiseStanding } from '../standing'
 import { costQuote, gradSchools, offersOpen, schoolStanding, colleges } from './school'
+import { startRepayment } from './loans'
 import { apprenticeYear, masterCard } from '../careers/trade'
 import { partnerCard } from '../careers/accounting'
 import { attendingCard } from '../careers/medicine'
@@ -256,6 +257,9 @@ export function workYear(life: Life): WorkYear {
     const years = specialtyById(job.specialty!).years
     if (job.years >= years) {
       career.licenses.push('physician')
+      job.level = 1
+      startRepayment(life)
+      job.level = 0
       say(life, 'good', `You finished residency. ${years} years of ${inline(specialtyById(job.specialty!).name)} training, and you are finally the one who signs the chart.`)
       win(life, `Became ${withArticle(specialtyById(job.specialty!).title)}`, 95)
       bump(life, 'reputation', 8)

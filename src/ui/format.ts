@@ -10,6 +10,6 @@ export function short(n: number): string {
 }
 export const pct = (n: number, digits = 0) => `${(n * 100).toFixed(digits)}%`
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-export const EDU = { none: 'No diploma', ged: 'GED', hs: 'High school diploma', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Professional degree' }
-export const WEALTH = { low: 'Struggling', modest: 'Getting by', middle: 'Middle class', comfortable: 'Comfortable', wealthy: 'Wealthy' }
-export const PRONOUN = { she: 'she/her', he: 'he/him', they: 'they/them' }
+export const EDU = { none: 'No diploma', ged: 'GED', hs: 'High school diploma', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Medical degree' }
+export const GENDER = { she: 'Female', he: 'Male', they: 'Nonbinary' }
+export const signed = (n: number) => (n > 0 ? `+${n}` : String(n))

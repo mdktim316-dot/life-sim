@@ -55,9 +55,11 @@ export function addStudentLoan(life: Life, kind: 'federal' | 'grad' | 'private',
 export function tieredYears(balance: number): number {
   return LOANS.tieredStandard.tiers.find(t => t.under === null || balance < t.under)!.years
 }
+/** Payments begin after school. Private lenders wait out a residency, though the interest keeps running. */
 export function startRepayment(life: Life) {
   const years = tieredYears(federalBalance(life))
-  for (const loan of life.money.loans.filter(l => isStudent(l) && l.status === 'school')) {
+  const resident = life.career.job?.careerId === 'medicine' && life.career.job.level === 0
+  for (const loan of life.money.loans.filter(l => isStudent(l) && l.status === 'school' && !(resident && l.kind === 'private'))) {
     loan.status = 'repay'
     loan.months = (loan.kind === 'private' ? LOANS.privateStudent.years : years) * 12
     loan.monthsLeft = loan.months

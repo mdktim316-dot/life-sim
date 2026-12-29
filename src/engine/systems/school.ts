@@ -40,8 +40,10 @@ export function tutorDeal(life: Life): { cost: number; strength: number; name: s
   if (f.covers < 0.5) return { cost: 0, strength: 0.6, name: 'Free tutoring after school' }
   return { cost: Math.round(FAMILY.teen.tutorCost * (1 - f.covers)), strength: 1, name: 'A private tutor' }
 }
+/** Which kind of school you are in, for what is on offer there. */
+export const currentPlace = (life: Life) => (life.edu.k12 ? life.edu.k12.stage : life.edu.current ? (life.edu.current.programId === 'med' ? 'med' : 'college') : '')
 export const clubsOpen = (life: Life) => {
-  const where = life.edu.k12 ? life.edu.k12.stage : life.edu.current ? (life.edu.current.programId === 'med' ? 'med' : 'college') : ''
+  const where = currentPlace(life)
   return CLUBS.filter(c => c.where.includes(where))
 }
 export const clubCost = (life: Life, id: string) => Math.round(clubById(id).cost * (life.edu.k12 ? 1 - Math.max(family(life).covers, family(life).covers < 0.5 ? 1 : 0) : 1))
@@ -152,20 +154,20 @@ export function schoolStanding(life: Life, c: College): Standing {
     const finishing = edu.current?.level === 'bachelor' && edu.current.credits >= 90
     const degree = collegeDegree(life)
     const major = degree?.major ?? edu.current?.major ?? ''
-    const needs: Need[] = [must('Bachelor\'s degree', !!degree || finishing, degree ? 'Yes' : finishing ? 'This year' : 'No', 'Any major works.')]
+    const needs: Need[] = [must('Bachelor\'s degree', !!degree || finishing, degree ? 'Yes' : finishing ? 'one coming this spring' : 'No', 'Any major works.')]
     if (grad.majors) needs[0] = must('Bachelor\'s in accounting', (!!degree || finishing) && grad.majors.includes(major), degree || finishing ? majorById(major || 'english').name : 'No')
     if (c.programId === 'med') needs.push(must('Pre-med classes', edu.premed, edu.premed ? 'Yes' : 'No', 'Turn on the pre-med track in college, or take the classes after.'))
     needs.push(atLeast('GPA', c.gpa, degree?.gpa ?? currentGpa(life), close.gpa, gpaText, 'Study Harder raises it every year you are in school.'))
-    if (c.mcat) needs.push(edu.mcat === null ? must('MCAT', false, 'Not taken', 'Study for it from junior year on.', whole(c.mcat)) : atLeast('MCAT', c.mcat, edu.mcat, close.mcat, whole, 'You can retake it every year. Each try goes better.'))
+    if (c.mcat) needs.push(edu.mcat === null ? must('MCAT', false, 'no score yet', 'Study for it from junior year on.', whole(c.mcat)) : atLeast('MCAT', c.mcat, edu.mcat, close.mcat, whole, 'You can retake it every year. Each try goes better.'))
     return judge(needs)
   }
   const last = life.age >= 17 && !!edu.k12
-  const diploma = must('Diploma or GED', eduRank[edu.level] >= 1 || last, eduRank[edu.level] >= 1 ? 'Yes' : last ? 'This year' : 'No', edu.k12 ? 'You apply in your last year of high school.' : 'The GED counts.')
+  const diploma = must('Diploma or GED', eduRank[edu.level] >= 1 || last, eduRank[edu.level] >= 1 ? 'Yes' : last ? 'one coming this spring' : 'No', edu.k12 ? 'You apply in your last year of high school.' : 'The GED counts.')
   if (c.programId === 'community') return judge([diploma])
   const transfer = edu.credits >= 24
   if (transfer) return judge([diploma, atLeast('College GPA', c.gpa, currentGpa(life) || highSchoolGpa(life), close.gpa, gpaText, 'With a year of college done, they skip the SAT.')])
   const needs = [diploma, atLeast('GPA', c.gpa, highSchoolGpa(life), close.gpa, gpaText, edu.k12 ? 'Study Harder raises it every year.' : 'A strong year at community college replaces your high school grades.')]
-  needs.push(edu.sat === null ? must('SAT', false, 'Not taken', 'Take it from 15 on. You can retake it every year.', whole(c.sat)) : atLeast('SAT', c.sat, edu.sat, close.sat, whole, 'Retakes, a tutor and studying harder all add points.'))
+  needs.push(edu.sat === null ? must('SAT', false, 'no score yet', 'Take it from 15 on. You can retake it every year.', whole(c.sat)) : atLeast('SAT', c.sat, edu.sat, close.sat, whole, 'Retakes, a tutor and studying harder all add points.'))
   if (c.clubs) needs.push(atLeast('Years in clubs or sports', c.clubs, edu.clubYears, 0, whole, 'Join one and stick with it.'))
   return judge(needs)
 }

@@ -1,64 +1,75 @@
-// Bots that play whole lives with a fixed plan, so balance can be measured instead of guessed.
-import { newLife, perform, type Action, type Life, type Opening, type Setup } from '../src/engine'
-import { careerById, CPA, SPECIALTIES } from '../src/engine/data'
+// Bots that play whole lives from birth with a fixed plan, so balance can be measured instead of guessed.
+import { newLife, perform, type Action, type Life, type Opening, type Setup, type Wealth } from '../src/engine'
+import { careerById, CPA, PICKABLE, SPECIALTIES } from '../src/engine/data'
 import { hash, Rng } from '../src/engine/rng'
 import { clamp, invested, netWorth } from '../src/engine/util'
-import { matchOdds } from '../src/engine/careers/medicine'
+import { specialtyStanding } from '../src/engine/careers/medicine'
 import { canSitCpa, choicePassed } from '../src/engine/careers/accounting'
 import { matchTerms } from '../src/engine/systems/money'
-import { canStudyMcat } from '../src/engine/systems/school'
+import { canStudyMcat, clubsOpen, colleges, currentPlace, gradSchools, schoolStanding, tutorDeal } from '../src/engine/systems/school'
+import { openingStanding } from '../src/engine/systems/career'
+import { promotionStanding } from '../src/engine/standing'
 
-export type PathId = 'accounting' | 'banking' | 'medicine' | 'trade' | 'teaching' | 'retail'
+export type PathId = 'accounting' | 'banking' | 'medicine' | 'trade' | 'teaching' | 'retail' | 'military'
 export type Style = 'saver' | 'spender'
-export const PATHS: PathId[] = ['accounting', 'banking', 'medicine', 'trade', 'teaching', 'retail']
+export const PATHS: PathId[] = ['accounting', 'banking', 'medicine', 'trade', 'teaching', 'retail', 'military']
+export const WEALTHS: Wealth[] = ['poor', 'working', 'middle', 'upper', 'rich']
+export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; onYear?: (life: Life) => void }
 
-const CITY = ['chicago', 'dallas', 'atlanta', 'philadelphia', 'denver', 'columbus', 'phoenix']
-export function setupFor(path: PathId, seed: number): Setup {
+export function setupFor(path: PathId, seed: number, o: BotOptions = {}): Setup {
   const rng = new Rng(hash(`bot|${path}|${seed}`))
-  const wealth = rng.weighted(['low', 'modest', 'middle', 'comfortable', 'wealthy'] as const, w => ({ low: 18, modest: 27, middle: 35, comfortable: 16, wealthy: 4 })[w])
-  const pronoun = rng.pick(['she', 'he'] as const)
-  const base = { first: 'Sam', last: 'Test', pronoun, wealth, city: rng.pick(CITY), cash: 2500 }
-  const grad = (major: string, schoolType: string, stats: Setup['stats'], loans: number, premed = false): Setup => ({ ...base, mode: 'grad', major, schoolType, stats, loans, premed, carId: 'civic_2005' })
-  switch (path) {
-    case 'accounting': return grad('accounting', 'in_state', { smarts: 64, discipline: 65, looks: 50, health: 56 }, 24000)
-    case 'banking': return { ...grad('finance', rng.pick(['ivy', 'private']), { smarts: 75, discipline: 70, looks: 45, health: 45 }, 26000), city: 'new_york', gpa: 3.75 }
-    case 'medicine': return { ...grad('biology', 'in_state', { smarts: 80, discipline: 70, looks: 40, health: 45 }, 24000, true), gpa: 3.75 }
-    case 'teaching': return grad('education', 'in_state', { smarts: 58, discipline: 60, looks: 55, health: 62 }, 24000)
-    case 'trade': return { ...base, mode: 'eighteen', path: 'trade', stats: { smarts: 52, discipline: 62, looks: 55, health: 66 } }
-    case 'retail': return { ...base, mode: 'eighteen', path: 'work', stats: { smarts: 50, discipline: 58, looks: 60, health: 67 } }
-  }
+  const wealth = o.wealth ?? rng.weighted(WEALTHS, w => ({ poor: 18, working: 27, middle: 34, upper: 16, rich: 5 })[w])
+  const roll = () => Math.round(clamp(rng.normal(58, 17), 10, 100))
+  return { first: 'Sam', last: 'Test', pronoun: rng.pick(['she', 'he'] as const), wealth, city: o.city ?? rng.pick(PICKABLE).id, stats: { happiness: roll(), health: roll(), smarts: roll(), looks: roll(), ...o.stats } }
 }
+const MAJOR: Record<PathId, string> = { accounting: 'accounting', banking: 'finance', medicine: 'biology', teaching: 'education', trade: 'economics', retail: 'economics', military: 'economics' }
 const WANT: Record<PathId, string[]> = {
   accounting: ['public_tax', 'public_audit', 'industry_accounting', 'corporate_finance'], banking: ['investment_banking', 'private_equity', 'corporate_development', 'corporate_finance'],
-  medicine: ['medicine', 'field'], teaching: ['teacher'], trade: ['electrician', 'electrical_contractor'], retail: ['retail'],
+  medicine: ['medicine', 'field'], teaching: ['teacher'], trade: ['electrician', 'electrical_contractor'], retail: ['retail'], military: ['military', 'military_officer'],
 }
 const rank = (path: PathId, id: string) => { const i = WANT[path].indexOf(id); return i < 0 ? 9 : i }
+const COLLEGE: PathId[] = ['accounting', 'banking', 'medicine', 'teaching']
 
-export function playLife(path: PathId, style: Style, seed: number, onYear?: (life: Life) => void): Life {
-  const life = newLife(setupFor(path, seed), seed)
+export function playLife(path: PathId, style: Style, seed: number, o: BotOptions = {}): Life {
+  const life = newLife(setupFor(path, seed, o), seed)
   const rng = new Rng(hash(`choices|${seed}|${style}`))
-  const act = (a: Action) => perform(life, a)
+  const act = (a: Action) => {
+    const error = perform(life, a)
+    if (!error) life.history.push(a)
+    return error
+  }
   const saver = style === 'saver'
+  const college = COLLEGE.includes(path)
 
   const answer = () => {
     let guard = 0
     while (life.pending.length && guard++ < 30) {
       const card = life.pending[0]
-      const open = card.options.filter(o => !o.disabled)
+      const open = card.options.filter(x => !x.disabled)
       if (!open.length) throw new Error(`No way out of: ${card.title} ${JSON.stringify(card.options)}`)
       let pick = rng.pick(open).id
+      const seat = (list: typeof open) => {
+        // Bankers want the best name, everyone else wants the smallest bill
+        const schools = list.filter(x => /^(enroll|apply|seat):/.test(x.id) && !x.id.includes('community|'))
+        if (path !== 'banking') return schools.find(x => x.id.includes('in_state|')) ?? schools[0]
+        return ['ivy', 'private', 'out_state', 'in_state'].map(t => schools.find(x => x.id.includes(`${t}|`))).find(Boolean)
+      }
       if (card.kind === 'offer') {
-        const o = card.data!.opening as Opening
-        const better = !life.career.job || (rank(path, o.careerId) < rank(path, life.career.job.careerId)) || o.pay > life.career.job.pay * 1.05
+        const offer = card.data!.opening as Opening
+        const better = !life.career.job || rank(path, offer.careerId) < rank(path, life.career.job.careerId) || (offer.pay > life.career.job.pay * 1.05 && rank(path, offer.careerId) < 9)
         pick = better ? 'yes' : 'no'
-      } else if (card.kind === 'graduate') {
+      } else if (card.kind === 'path') {
+        pick = college ? (seat(open)?.id ?? open.find(x => x.id.includes('community|'))?.id ?? 'work') : path === 'trade' ? (open.find(x => x.id === 'trade')?.id ?? 'work') : path === 'military' ? (open.find(x => x.id === 'military')?.id ?? 'work') : 'work'
+      } else if (card.kind === 'major') pick = MAJOR[path]
+      else if (card.kind === 'firstcar') pick = open[0].id
+      else if (card.kind === 'graduate') {
         const offers = card.data!.offers as Opening[]
-        const best = offers.map((o, i) => ({ i, r: rank(path, o.careerId) })).sort((a, b) => a.r - b.r)[0]
-        pick = path === 'medicine' && open.some(o => o.id === 'med') ? 'med' : open.some(o => o.id === 'accepted') ? 'accepted' : best ? `job${best.i}` : 'none'
-      } else if (card.kind === 'school') pick = 'yes'
-      else if (card.kind === 'rank') {
-        const good = SPECIALTIES.filter(s => matchOdds(life, s.id) > 0.6).sort((a, b) => b.pay - a.pay)[0]
-        pick = open.some(o => o.id === 'research') ? rng.pick(['soap:family', 'soap:pediatrics']) : (good?.id ?? 'family')
+        const best = offers.map((x, i) => ({ i, r: rank(path, x.careerId) })).sort((a, b) => a.r - b.r)[0]
+        const more = life.edu.level === 'associate' && college ? seat(open) : path === 'medicine' ? open.find(x => x.id.includes('med|')) : undefined
+        pick = more ? more.id : best ? `job${best.i}` : 'none'
+      } else if (card.kind === 'rank') {
+        const good = SPECIALTIES.filter(s => specialtyStanding(life, s.id).odds > 0.6).sort((a, b) => b.pay - a.pay)[0]
+        pick = open.some(x => x.id === 'research') ? (o.specialty ? 'research' : 'soap:family') : (o.specialty ?? good?.id ?? 'family')
       } else if (card.kind === 'partner') pick = 'loan'
       else if (card.kind === 'master') pick = 'yes'
       const error = act({ t: 'choose', option: pick })
@@ -67,10 +78,45 @@ export function playLife(path: PathId, style: Style, seed: number, onYear?: (lif
     if (guard >= 30) throw new Error('Decisions never ran out')
   }
 
+  /** Everything a student does each year: effort, clubs, a job, tests and applications. */
+  const study = () => {
+    const { edu } = life
+    act({ t: 'study', value: ['accounting', 'banking', 'medicine'].includes(path) ? 'hard' : path === 'teaching' && life.age % 2 ? 'hard' : 'coast' })
+    if (college && !edu.tutor && (tutorDeal(life).cost === 0 || life.money.cash > 4000)) act({ t: 'tutor', value: true })
+    const wish = edu.k12 ? ['debate', 'sports'] : path === 'medicine' ? ['research'] : ['career', 'debate']
+    if (!edu.club) { const club = clubsOpen(life).find(c => wish.includes(c.id)); if (club) act({ t: 'club', value: club.id }) }
+    if (life.age >= 15 && edu.hours === 'none') act({ t: 'hours', value: currentPlace(life) === 'med' ? 'none' : 'few' })
+    if (edu.k12 && life.age >= 16 && college) act({ t: 'sat' })
+    if (edu.k12 && life.age === 17 && college) for (const c of colleges(life)) if (schoolStanding(life, c).status !== 'no') act({ t: 'applyCollege', id: c.id })
+    if (edu.current?.level === 'bachelor') {
+      if (path === 'medicine') act({ t: 'premed', value: true })
+      act({ t: 'internTarget', value: path === 'banking' ? 'banking' : path === 'accounting' ? 'accounting' : path === 'teaching' ? 'teaching' : 'field' })
+    }
+  }
+  /** Keep at it until a medical school says yes. */
+  const chaseMedicine = () => {
+    const { edu } = life
+    if (path !== 'medicine' || life.career.licenses.includes('physician') || edu.current?.programId === 'med' || edu.k12) return
+    if (edu.degrees.some(d => d.schoolType === 'med')) return
+    const schools = gradSchools(life).filter(c => c.programId === 'med').sort((a, b) => a.gpa - b.gpa)
+    if (!edu.current && !edu.degrees.some(d => d.level === 'bachelor')) return
+    if (!edu.current && !edu.premed) act({ t: 'premed', value: true })
+    if ((edu.mcat ?? 0) < schools[0].mcat && canStudyMcat(life)) act({ t: 'studyMcat', value: true })
+    if (!edu.current && (edu.degrees.find(d => d.level === 'bachelor')?.gpa ?? 4) < schools[0].gpa) act({ t: 'moreClasses' })
+    for (const c of schools) if (!edu.offers.length && schoolStanding(life, c).status !== 'no') act({ t: 'applyCollege', id: c.id })
+    if (!edu.current && edu.offers.length) act({ t: 'enroll', id: edu.offers[0].id })
+    answer()
+  }
+
   const job = () => life.career.job
   answer()
   while (!life.dead && life.age < 121) {
     const m = life.money
+    if (life.edu.k12 || life.edu.current) study()
+    chaseMedicine()
+    // Dropped behind on the diploma, or still looking for a way into college
+    if (life.edu.level === 'none' && life.age >= 18) act({ t: 'ged' })
+    if (college && life.age >= 19 && life.age < 24 && !life.edu.current && !life.edu.k12 && !life.edu.degrees.length && life.edu.level !== 'none') { act({ t: 'enroll', id: colleges(life)[0].id }); answer() }
     if (saver) {
       act({ t: 'lifestyle', value: life.age < 25 ? 'frugal' : (job()?.pay ?? 0) > 150000 ? 'comfortable' : 'normal' })
       act({ t: 'save', key: 'k401', value: Math.max(matchTerms(life).upTo, 0.08) })
@@ -85,17 +131,19 @@ export function playLife(path: PathId, style: Style, seed: number, onYear?: (lif
       act({ t: 'save', key: 'brokerage', value: 0 })
       if (life.age > 25 && pay > 50000) act({ t: 'housing', value: 'alone' })
     }
-    if (life.housing === 'parents' && life.age > 23) act({ t: 'housing', value: 'roommates' })
+    if (life.housing === 'parents' && life.age > 23 && job()) act({ t: 'housing', value: 'roommates' })
     if (saver && life.age > 28) act({ t: 'housing', value: 'alone' })
     act({ t: 'freeTime', value: life.stats.stress > 66 ? 'rest' : life.age % 3 === 0 ? 'fitness' : 'people' })
-    act({ t: 'effort', value: path === 'banking' ? 'mid' : life.age < 35 ? 'high' : 'mid' })
+    act({ t: 'effort', value: life.stats.stress > 84 ? 'mid' : life.age < 50 ? 'high' : 'mid' })
+    if (promotionStanding(life)?.standing.status === 'ready') { act({ t: 'askPromotion' }); answer() }
+    else if (life.age % 2) act({ t: 'askRaise' })
 
     // Work
     if (!job() && !life.edu.current && !life.career.retired) {
-      const list = [...life.career.openings].sort((a, b) => rank(path, a.careerId) - rank(path, b.careerId) || b.odds - a.odds)
-      for (const o of list.slice(0, 2).concat(list.filter(x => x.odds > 0.5).slice(0, 1))) {
+      const list = [...life.career.openings].sort((a, b) => rank(path, a.careerId) - rank(path, b.careerId) || b.pay - a.pay)
+      for (const x of [...list.filter(x => openingStanding(life, x).status === 'ready').slice(0, 1), ...list.slice(0, 2)]) {
         if (job()) break
-        act({ t: 'applyJob', openingId: o.id })
+        act({ t: 'applyJob', openingId: x.id })
         answer()
       }
     } else if (job() && path === 'accounting' && job()!.careerId === 'industry_accounting' && life.age < 25) {
@@ -107,7 +155,7 @@ export function playLife(path: PathId, style: Style, seed: number, onYear?: (lif
     }
     else if (job() && rank(path, job()!.careerId) === 9 && life.age < 60) {
       // Took whatever was open after a layoff: keep trying to get back
-      const o = life.career.openings.filter(x => rank(path, x.careerId) < 9 && x.pay > job()!.pay).sort((a, b) => b.odds - a.odds)[0]
+      const o = life.career.openings.filter(x => rank(path, x.careerId) < 9 && x.pay > job()!.pay).sort((a, b) => b.pay - a.pay)[0]
       if (o) { act({ t: 'applyJob', openingId: o.id }); answer() }
     }
     // Savers would rather take the penalty than default on everything
@@ -119,18 +167,13 @@ export function playLife(path: PathId, style: Style, seed: number, onYear?: (lif
     }
     if (path === 'accounting' && canSitCpa(life)) {
       const left = CPA.sections.filter(s => !(s.id in life.career.cpa.passed) && (s.core || (!choicePassed(life) && s.id === 'TCP'))).map(s => s.id)
-      act({ t: 'cpaPlan', sections: left.slice(0, 2), study: 'steady' })
-    }
-    if (path === 'medicine' && !life.career.licenses.includes('physician') && !life.edu.current && job()?.careerId !== 'medicine' && life.age < 28) {
-      if (canStudyMcat(life) && (life.edu.mcat ?? 0) < 508) act({ t: 'studyMcat', value: true })
-      act({ t: 'applySchool', programId: 'med', major: null })
-      answer()
+      act({ t: 'cpaPlan', sections: left.slice(0, 2), study: 'all_in' })
     }
 
     // Cars
     const pay = job()?.pay ?? 0
     const car = life.garage[0]
-    if (saver) {
+    if (life.age < 18) { /* the family's car, or none */ } else if (saver) {
       if (!car && m.cash > 14500) act({ t: 'buyCar', modelId: 'corolla_2012', color: 'silver', pay: 'cash', down: 0, months: 0, tradeIn: null })
       else if (!car && pay > 25000) act({ t: 'buyCar', modelId: 'civic_2005', color: 'blue', pay: m.cash > 4500 ? 'cash' : 'loan', down: 0, months: 36, tradeIn: null })
       else if (car && car.condition < 35 && m.cash > 25000) act({ t: 'buyCar', modelId: 'corolla_2012', color: 'white', pay: 'cash', down: 0, months: 0, tradeIn: car.id })
@@ -140,7 +183,7 @@ export function playLife(path: PathId, style: Style, seed: number, onYear?: (lif
     }
 
     // Goals and leaving work
-    if (life.age === 25 || life.age === 23) act({ t: 'addGoal', kind: 'networth', target: saver ? 1000000 : 250000, byAge: 60 })
+    if (life.age === 25) act({ t: 'addGoal', kind: 'networth', target: saver ? 1000000 : 250000, byAge: 60 })
     if (life.age === 30) act({ t: 'addGoal', kind: 'debtfree', target: 0, byAge: 45 })
     const spend = m.sheet ? m.sheet.living + m.sheet.housing + m.sheet.cars : 50000
     if (!life.career.retired && !life.edu.current && ((saver && life.age >= 57 && invested(life) + m.cash > spend * 27) || life.age >= (saver ? 67 : 69))) act({ t: 'retire' })
@@ -149,7 +192,7 @@ export function playLife(path: PathId, style: Style, seed: number, onYear?: (lif
     if (error) throw new Error(error)
     answer()
     check(life)
-    onYear?.(life)
+    o.onYear?.(life)
   }
   if (!life.dead) throw new Error('This life never ended')
   return life

@@ -39,7 +39,7 @@ const avg = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length
 const reached: Record<PathId, [string, (l: Slim) => boolean]> = {
   accounting: ['earned the CPA', l => l.career.licenses.includes('cpa')], banking: ['worked in investment banking', l => l.career.history.some(h => h.careerId === 'investment_banking') || l.career.job?.careerId === 'investment_banking'],
   medicine: ['finished residency', l => l.career.licenses.includes('physician')], trade: ['became a journeyman', l => l.career.licenses.includes('journeyman')],
-  teaching: ['taught 20 or more years', l => (l.career.exp.teaching ?? 0) >= 20], retail: ['made store manager', l => l.career.history.some(h => h.careerId === 'retail' && /Store manager|District/.test(h.title))],
+  teaching: ['taught 20 or more years', l => (l.career.exp.teaching ?? 0) >= 20], military: ['served 20 or more years', l => (l.career.exp.military ?? 0) >= 20], retail: ['made store manager', l => l.career.history.some(h => h.careerId === 'retail' && /Store manager|District/.test(h.title))],
 }
 const rows: string[] = []
 const extra: string[] = []

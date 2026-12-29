@@ -4,7 +4,7 @@ import { bump, cityCost, clamp, money, parentsOf, regret, say, sum, win } from '
 import { family } from './school'
 import { isAttending } from '../cond'
 import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateOf, stateTax } from './taxes'
-import { addLoan, incomePlanYearly, isFederal, payYear } from './loans'
+import { addLoan, addStudentLoan, incomePlanYearly, isFederal, payYear } from './loans'
 import { cardLimit, sellBrokerage } from './wallet'
 import { portfolioReturn } from './economy'
 import { removeCar } from './cars'
@@ -144,6 +144,15 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
       m.rothBasis = Math.max(0, m.rothBasis - take)
       shortage -= take
       available += take
+    }
+    if (shortage > 1 && inSchool && life.edu.current) {
+      // Student loans can stretch to cover living costs, up to a point
+      const take = Math.min(shortage, 9000)
+      addStudentLoan(life, 'private', take)
+      shortage -= take
+      available += take
+      borrowed += take
+      if (take > 400) say(life, 'money', `Your loans stretched to cover ${money(take)} of living costs.`)
     }
     if (shortage > 1) {
       const room = Math.max(0, cardLimit(life) - m.card)

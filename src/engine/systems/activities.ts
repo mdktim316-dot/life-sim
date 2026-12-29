@@ -1,0 +1,72 @@
+// Things you choose to do from the Actions menu, once a year each.
+import { ACTIVITIES, type Activity, type PersonActivity } from '../data'
+import type { Life, Person, StatKey } from '../types'
+import { clamp, money, say } from '../util'
+import { meets } from '../cond'
+import { stream } from '../rng'
+import { applyFx } from './events'
+import { freeHours } from './time'
+
+const key = (id: string, who?: string) => `did_${id}${who ? `_${who}` : ''}`
+export const doneThisYear = (life: Life, id: string, who?: string) => life.memory.flags[key(id, who)] === life.turn
+/** Hours a week this year's activities already take. */
+export const activityHours = (life: Life) =>
+  [...ACTIVITIES.list, ...ACTIVITIES.people].reduce((a, x) => a + (x.hours ? Object.keys(life.memory.flags).filter(f => (f === key(x.id) || f.startsWith(`${key(x.id)}_`)) && life.memory.flags[f] === life.turn).length * x.hours : 0), 0)
+export const timeLeft = (life: Life) => Math.max(0, freeHours(life) - activityHours(life))
+export const activitiesFor = (life: Life, menu: Activity['menu']) => ACTIVITIES.list.filter(a => a.menu === menu && meets(life, a.when))
+export const peopleActions = (life: Life, p: Person) => ACTIVITIES.people.filter(a => life.age >= a.minAge && (!a.roles || a.roles.includes(p.role)) && (a.below === undefined || p.rel < a.below))
+/** Kids don't pay for shared gifts and outings out of thin air, so prices scale with age. */
+export const activityCost = (life: Life, a: Pick<Activity, 'cost'>) => (life.age < 18 && a.cost < 1000 ? Math.round((a.cost * 0.25) / 5) * 5 : a.cost)
+
+const why = (life: Life, a: Activity | PersonActivity, who?: string): string | null => {
+  if (doneThisYear(life, a.id, who)) return 'You already did that this year.'
+  if (life.money.cash < activityCost(life, a)) return `That costs ${money(activityCost(life, a))}. You have ${money(life.money.cash)}.`
+  if (a.hours > timeLeft(life)) return `You don't have the time. That takes ${a.hours} hours a week and you have ${timeLeft(life)} left.`
+  return null
+}
+export const activityBlock = why
+
+export function doActivity(life: Life, id: string): string | null {
+  const a = ACTIVITIES.list.find(x => x.id === id)
+  if (!a || !meets(life, a.when)) return 'You can\'t do that right now.'
+  const no = why(life, a)
+  if (no) return no
+  life.memory.flags[key(id)] = life.turn
+  life.money.cash -= activityCost(life, a)
+  const rng = stream(life, `do-${id}`)
+  say(life, 'choice', rng.pick(a.done))
+  // The higher a stat already is, the less one more year of trying adds
+  const stats = Object.fromEntries(Object.entries(a.fx.stats ?? {}).map(([k, by]) => [k, k !== 'stress' && (by as number) > 0 ? (by as number) * clamp((100 - life.stats[k as StatKey]) / 45, 0.1, 1) : by]))
+  applyFx(life, { ...a.fx, stats }, rng, {})
+  return null
+}
+export function doWith(life: Life, id: string, who: string): string | null {
+  const a = ACTIVITIES.people.find(x => x.id === id)
+  const p = life.people.find(x => x.id === who && x.alive)
+  if (!a || !p || !peopleActions(life, p).includes(a)) return 'You can\'t do that right now.'
+  const no = why(life, a, who)
+  if (no) return no
+  life.memory.flags[key(id, who)] = life.turn
+  life.money.cash -= activityCost(life, a)
+  const name = p.name.split(' ')[0]
+  const rng = stream(life, `with-${id}-${who}`)
+  if (id === 'ask') {
+    const asked = life.memory.flags.asked_money ?? 0
+    const most = ACTIVITIES.ask[life.wealth] * (life.age < 13 ? 0.2 : life.age < 18 ? 0.5 : life.age > 30 ? 0.6 : 1)
+    const yes = rng.chance(clamp((p.rel - 15) / 70 - asked * 0.08, 0.02, 0.95))
+    life.memory.flags.asked_money = asked + 1
+    p.rel = clamp(p.rel + (yes ? -2 : -4), 0, 100)
+    if (!yes) say(life, 'choice', `You asked ${name} for money. ${life.wealth === 'poor' ? 'There was nothing to give, and it hurt them to say so.' : 'The answer was no, and it was a short conversation.'}`)
+    else {
+      const got = Math.max(10, Math.round((most * rng.range(0.5, 1)) / 10) * 10)
+      life.money.cash += got
+      say(life, 'choice', `You asked ${name} for money and got ${money(got)}.`)
+    }
+    return null
+  }
+  p.rel = clamp(p.rel + a.rel * (p.rel > 85 ? 0.4 : 1), 0, 100)
+  if (a.done.length) say(life, 'people', rng.pick(a.done).replaceAll('{name}', name))
+  if (a.fx) applyFx(life, a.fx, rng, {})
+  if (id === 'drift') life.people = life.people.filter(x => x !== p)
+  return null
+}

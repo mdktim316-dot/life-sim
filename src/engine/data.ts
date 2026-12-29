@@ -10,6 +10,7 @@ import carsFile from '../data/cars.json'
 import people from '../data/people.json'
 import family from '../data/family.json'
 import clubsFile from '../data/clubs.json'
+import activitiesFile from '../data/activities.json'
 import normal from '../data/balance/normal.json'
 import lifeEvents from '../data/events/life.json'
 import workEvents from '../data/events/work.json'
@@ -17,7 +18,7 @@ import careerEvents from '../data/events/careers.json'
 import moneyEvents from '../data/events/money.json'
 import carEvents from '../data/events/cars.json'
 import everydayEvents from '../data/events/everyday.json'
-import type { Cond, Effort, GameEvent, Life, StatKey } from './types'
+import type { Cond, Effort, Fx, GameEvent, Life, StatKey, Wealth } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
 export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean }
@@ -56,6 +57,9 @@ export const CITIES = citiesFile.cities.map(c => ({ ...CITY_LEVELS[c.level as Ti
 export const PICKABLE = CITIES.filter(c => !c.old)
 export const FAMILY = family
 export const CLUBS = clubsFile.clubs as Club[]
+export interface Activity { id: string; menu: 'mind' | 'give'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
+export interface PersonActivity { id: string; name: string; detail: string; minAge: number; roles?: string[]; below?: number; hours: number; cost: number; rel: number; fx?: Fx; done: string[] }
+export const ACTIVITIES = activitiesFile as unknown as { list: Activity[]; people: PersonActivity[]; ask: Record<Wealth, number> }
 export const TAXES = taxes
 export const LOANS = loans
 export const SCHOOLS = schools

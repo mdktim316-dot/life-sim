@@ -4,6 +4,12 @@ Built from the `check` notes in `src/data` by `npm run check:list`. Fix a number
 
 A source of `tuning` means the number is ours, picked for balance, and is not a claim about the real world.
 
+## activities.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | Prices are our own round numbers, not looked up | tuning |
+
 ## balance/normal.json
 
 | Where | What to check | Source |
@@ -26,6 +32,27 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | models[c43_2023] | Asking prices ran $41,000 to $55,000. Upkeep is an estimate. | [link](https://www.kbb.com/cars-for-sale/vehicle/745632365) |
 | models[c8_2021] | Listing average was $61,919. Upkeep and depreciation are estimates. | [link](https://www.cars.com/shopping/chevrolet-corvette-2021/) |
 | models[z06_2027] | Cars.com lists $121,395 and Chevrolet has shown $122,800. Upkeep and depreciation are estimates. | [link](https://www.cars.com/articles/how-much-is-the-2027-chevrolet-corvette-526691/) |
+
+## cities.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| cities[oklahoma_city] | Index is C2ER, early 2026. Home value is Zillow, August 2026. Rent is the HUD fair market one-bedroom. Pay level and property tax are estimates. | [link](https://www.greateroklahomacity.com/news/2026/06/05/accolade/oklahoma-city-ranked-lowest-cost-large-city-in-u.s.-in-new-c2er-report/) |
+| cities[toledo] | Home value is Zillow, June 2026. Index is a C2ER-based 87 from AreaVibes. One-bedroom rent is estimated from a $1,125 average for all sizes. Pay level and property tax are estimates. | [link](https://www.zillow.com/toledo-oh/home-values/) |
+| cities[wichita] | Index is C2ER 2024 (88.8). Home value is Zillow, September 2026. Rent, pay level and property tax are estimates. | [link](https://greaterwichitapartnership.org/live-work/cost-of-living) |
+| cities[indianapolis] | Index is C2ER 2024 (88.8). Home value is Zillow, August 2026. One-bedroom rent is estimated from a $1,411 average for all sizes. Pay level and property tax are estimates. | [link](https://www.grpva.com/wp-content/uploads/2025/08/Richmond_VA_COLI_2024_Annual_Average.pdf) |
+| cities[charlotte] | Index is C2ER 2024 (98.9). Home value is Zillow, August 2026. One-bedroom rent is estimated from a $1,721 average for all sizes. Pay level and property tax are estimates. | [link](https://www.grpva.com/wp-content/uploads/2025/08/Richmond_VA_COLI_2024_Annual_Average.pdf) |
+| cities[dallas] | Index is between C2ER 2024 (101.7) and 2025 (98.4). Home value is Zillow, August 2026. One-bedroom rent is estimated from a $1,630 average for all sizes. Pay level and property tax are estimates. | [link](https://www.grpva.com/wp-content/uploads/2025/08/Richmond_VA_COLI_2024_Annual_Average.pdf) |
+| cities[denver] | Home value is Zillow, August 2026. No C2ER figure was found for Denver, so the index is an estimate. One-bedroom rent is estimated from an $1,858 average for all sizes. Pay level and property tax are estimates. | [link](https://www.zillow.com/denver-co/home-values) |
+| cities[chicago] | Index is C2ER 2024 (115.1). Home value is Zillow, August 2026. Rent is Apartments.com for a one-bedroom. Pay level and property tax are estimates. | [link](https://www.grpva.com/wp-content/uploads/2025/08/Richmond_VA_COLI_2024_Annual_Average.pdf) |
+| cities[new_york] | Index is C2ER for Manhattan, early 2026 (227.6). Home value is Zillow for the whole city, September 2026. Rent is Zumper, October 2026. Everyday costs outside rent, pay level and property tax are estimates. | [link](https://www.coli.org/press-release-for-immediate-release-2026-coli-q1/) |
+| cities[san_francisco] | Home value is Zillow, June 2026. Rent is Zumper, March 2026. The index, everyday costs, pay level and property tax are estimates. | [link](https://www.zillow.com/sf-ca/home-values/) |
+
+## family.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| teen | Part-time pay is based on about $13 to $15 an hour. | tuning |
 
 ## jobs.json
 
@@ -58,11 +85,20 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[office].levels[manager] | Office pay is an estimate until Phase 2. | tuning |
 | careers[office].levels[operations] | Office pay is an estimate until Phase 2. | tuning |
 | careers[teacher].levels[assistant_principal] | Assistant principal pay is an estimate. | tuning |
-| specialties[pediatrics] | The average match rate is an estimate. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
-| specialties[family] | Pay is from the brief. The average match rate is an estimate, set just below pediatrics as decided. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
-| specialties[obgyn] | Pay is from the brief. The average match rate is an estimate. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
-| specialties[anesthesiology] | The match rate (1,518 matched, 219 did not) is NRMP. Pay is from the brief and could not be re-confirmed. | [link](https://www.nrmp.org/wp-content/uploads/2026/07/MD-Senior_Charting-Outcomes_FINAL.pdf) |
-| specialties[plastic] | Pay is from the brief. The match rate is an estimate. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
+| careers[military].levels[junior] | Base pay for 2026 plus an assumed raise. Only the first-year figure of $2,225.70 a month is confirmed. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military].levels[sergeant] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military].levels[senior_sergeant] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military].levels[master_sergeant] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military_officer].levels[lieutenant] | New officer pay of about $4,150 a month is confirmed for 2026. The rest is estimated. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military_officer].levels[captain] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military_officer].levels[major] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military_officer].levels[lt_colonel] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military_officer].levels[colonel] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| specialties[pediatrics] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
+| specialties[family] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
+| specialties[obgyn] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
+| specialties[anesthesiology] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.nrmp.org/wp-content/uploads/2026/07/MD-Senior_Charting-Outcomes_FINAL.pdf) |
+| specialties[plastic] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
 | residentPay | Years 5 and 6 come from a secondary article. | [link](https://ama-assn.org/medical-residents/residency-life/resident-physician-pay-still-rising-growth-trails-inflation) |
 | apprenticeship | Yearly steps are based on one union local at about 53%, 58% and 60% of journeyman pay. | tuning |
 | cpa | Pass rates are the 2026 AICPA figures from the brief. The section fee is an estimate. The 30-month credit window is what most states use. | tuning |
@@ -96,9 +132,11 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | Where | What to check | Source |
 | --- | --- | --- |
 | types[out_state] | The 2026-27 full budget was not found. 2025-26 was $50,920; this adds about 3%. Net cost is an estimate. | [link](https://research.collegeboard.org/trends/college-pricing/highlights) |
+| types[ivy] | The GPA and SAT needed at every school are our own round numbers, set so better-known schools ask for more. | [link](https://penntoday.upenn.edu/news/penn-trustees-approve-2026-2027-undergraduate-charges-and-financial-aid-budget) |
 | graduate[macc] | One-year master's cost is an estimate. | tuning |
+| graduate[med] | Accepted students average about a 3.77 GPA and a 512 MCAT (AAMC). We ask for a little less at the easier schools and more at the famous ones. | [link](https://www.kaptest.com/study/mcat/whats-the-real-cost-of-medical-school/) |
 | ged | GED test fees vary by state. | tuning |
-| medSchool | Acceptance odds are shaped on the AAMC MCAT and GPA grid (about 45% of applicants overall, 60% to 75% for strong scores), but the exact cells could not be confirmed. | tuning |
+| exams | SAT and MCAT scores are our own formula from smarts, grades and study. | tuning |
 
 ## taxes.json
 
@@ -118,6 +156,8 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | states.OR | Blended rate, not the real brackets | tuning |
 | states.UT | Flat rate, not confirmed for 2027 | tuning |
 | states.VA | Blended rate, not the real brackets | tuning |
+| states.KS | Two brackets blended into one rate | tuning |
+| states.OK | The 4.5% top rate is confirmed. The lower rate is a blend | [link](https://www.cbsnews.com/news/nine-states-cutting-income-taxes-2026) |
 | states.MO | Blended rate, not the real brackets | tuning |
 | states.MI | Flat rate, not confirmed for 2027 | tuning |
 | states.WI | Blended rate, not the real brackets | tuning |

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { Goal, Life, Lifestyle, Housing, Loan, YearSheet } from '../../engine'
-import { CARS, LOANS, TAXES, balance } from '../../engine/data'
+import type { Goal, Life, Lifestyle, Loan, YearSheet } from '../../engine'
+import { CARS, FAMILY, LOANS, TAXES } from '../../engine/data'
 import { refinanceRate } from '../../engine/actions'
 import { GOAL_KINDS, goalName, goalOutlook } from '../../engine/systems/goals'
 import { healthCost, housingCost, livingCost, matchTerms, otherBills, studentBill } from '../../engine/systems/money'
@@ -9,7 +9,7 @@ import { isStudent } from '../../engine/systems/loans'
 import { cardLimit } from '../../engine/systems/wallet'
 import { careerById } from '../../engine/data'
 import { carsValue, netWorth, sum, totalDebt } from '../../engine/util'
-import { AmountSheet, Bar, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
+import { AmountSheet, Bar, Page, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
 import { NetWorthChart } from '../NetWorthChart'
 import { money, pct, plural, short } from '../format'
 import { act } from '../store'
@@ -31,13 +31,12 @@ export function MoneyScreen({ life }: { life: Life }) {
   const owe = [...m.loans.map(l => [l.name, l.balance]), ['Credit card', m.card]].filter(r => Number(r[1]) > 0.5) as [string, number][]
   const top = Math.max(1, ...own.map(o => o[1]), ...owe.map(o => o[1]))
   const cost = (l: Lifestyle) => livingCost({ ...life, lifestyle: l }, pay) + housingCost({ ...life, lifestyle: l })
-  const rent = (h: Housing) => housingCost({ ...life, housing: h })
   const rothCap = rothLimit(life.age, pay)
-  const parents = life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive) && life.age <= balance(life).housing.parentsMaxAge
   const k401Now = Math.min(pay * m.save.k401, k401Limit(life.age))
   const unsecured = m.card + sum(m.loans.filter(l => l.kind === 'personal' || l.kind === 'medical').map(l => l.balance))
+  if (life.age < 18 && !m.sheet) return <KidMoney life={life} />
   return (
-    <main className="page">
+    <Page title="Money">
       <div className="hero">
         <small>Net worth</small>
         <strong>{money(net)}</strong>
@@ -60,13 +59,6 @@ export function MoneyScreen({ life }: { life: Life }) {
           { id: 'comfortable', label: 'Comfortable', detail: `You stop checking prices on small things. About ${money(cost('comfortable'))} a year with housing.` },
           { id: 'lavish', label: 'Lavish', detail: `The good table, the good seats. About ${money(cost('lavish'))} a year with housing.` },
         ]} />
-        {life.housing === 'campus' ? <p className="note">You live on campus. It is part of the cost of school.</p> : (
-          <Pick label="Housing" value={life.housing} onPick={value => act({ t: 'housing', value })} options={[
-            { id: 'parents', label: 'Parents', detail: `Cheap and a little humbling. ${money(rent('parents'))} a year.`, off: parents ? undefined : 'gone' },
-            { id: 'roommates', label: 'Roommates', detail: `Your share of the rent is ${money(rent('roommates') / 12)} a month.` },
-            { id: 'alone', label: 'Alone', detail: `Your own one-bedroom, ${money(rent('alone') / 12)} a month.` },
-          ]} />
-        )}
       </Section>
 
       <Section title="Automatic saving" aside="Repeats every year">
@@ -140,7 +132,19 @@ export function MoneyScreen({ life }: { life: Life }) {
       {move === 'bankrupt' && <Sure title="File for bankruptcy?" yes="File" text={`It clears ${money(unsecured)} of card, personal and medical debt. Student and car loans stay. Most of your cash and investments go to the people you owe, your credit is wrecked for about seven years, and some employers will ask.`} onYes={() => act({ t: 'bankruptcy' })} onClose={() => setMove(null)} />}
       {move === 'goal' && <GoalSheet life={life} onClose={() => setMove(null)} />}
       {move && typeof move === 'object' && <AmountSheet title={`Pay extra on your ${move.loan.name.toLowerCase()}`} verb="Pay" max={Math.min(m.cash, move.loan.balance)} note={n => `Saves about ${money(n * move.loan.rate)} in interest in the next year alone. Leaves ${money(m.cash - n)} in the bank.`} onDone={amount => act({ t: 'prepay', loanId: move.loan.id, amount })} onClose={() => setMove(null)} />}
-    </main>
+    </Page>
+  )
+}
+
+function KidMoney({ life }: { life: Life }) {
+  return (
+    <Page title="Money">
+      <div className="hero"><small>Your savings</small><strong>{money(life.money.cash)}</strong><span className="muted">{life.age < 14 ? 'Allowance, birthday cards and whatever is in the couch.' : 'You keep about half of what you earn. The rest goes the way teenage money goes.'}</span></div>
+      <Section title="Where it comes from">
+        <Row label="Allowance" note={`Your family is ${FAMILY.levels[life.wealth].name.toLowerCase()}`} value={FAMILY.levels[life.wealth].allowance[1] ? `Up to ${money(FAMILY.levels[life.wealth].allowance[1])} a year` : 'None'} />
+        <Row label="Part-time job" note={life.age < 14 ? 'From 14' : 'Set your hours under School or Work'} value={{ none: 'None', few: 'Some hours', lots: 'Many hours' }[life.edu.hours]} />
+      </Section>
+    </Page>
   )
 }
 

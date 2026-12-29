@@ -6,24 +6,28 @@ import { canStudyMcat } from '../../engine/systems/school'
 import { icons } from '../icons'
 import { Bar } from '../parts'
 import { money, short } from '../format'
-import { act, showTab, useGame, type Tab } from '../store'
+import { promotionStanding } from '../../engine/standing'
+import { act, open, showTab, useGame, type PageId } from '../store'
 
 /** Things worth a tap before the year goes by. Two at most, most urgent first. */
-function nudges(life: Life): { text: string; tab: Tab }[] {
-  const out: { text: string; tab: Tab }[] = []
+function nudges(life: Life): { text: string; page: PageId }[] {
+  const out: { text: string; page: PageId }[] = []
   const { career, edu, money: m } = life
-  if (!career.job && !edu.current && !career.retired) out.push({ text: career.openings.length ? `You have no job. See ${career.openings.length} openings` : 'You have no job', tab: 'career' })
-  if (edu.current && edu.current.year === 1 && edu.current.gpaYears === 0) out.push({ text: 'Decide how you will spend this school year', tab: 'career' })
-  if (edu.premed && edu.mcat === null && canStudyMcat(life) && !edu.studyMcat) out.push({ text: 'You can study for the MCAT this year', tab: 'career' })
-  if (canSitCpa(life) && !cpaDone(life) && !examsComplete(life) && career.job && ['public_tax', 'public_audit', 'industry_accounting'].includes(career.job.careerId) && (career.cpa.study === 'none' || !career.cpa.sections.length)) out.push({ text: 'Plan your CPA exams', tab: 'career' })
+  const fresh = (k: string) => !(k in life.memory.flags)
+  if (!career.job && !edu.current && !edu.k12 && !career.retired && life.age >= 18) out.push({ text: career.openings.length ? `You have no job. See ${career.openings.length} openings` : 'You have no job', page: career.openings.length ? 'jobs' : 'work' })
+  if (promotionStanding(life)?.standing.status === 'ready') out.push({ text: 'You can ask for a promotion', page: 'work' })
+  if (life.age === 17 && edu.k12 && !edu.offers.length) out.push({ text: 'College applications are open', page: 'colleges' })
+  if (life.age === 16 && edu.k12 && edu.sat === null) out.push({ text: 'You can take the SAT', page: 'school' })
+  if (life.age === 11 && edu.k12 && edu.study === 'coast' && fresh('study_seen')) out.push({ text: 'Decide how hard you work in school', page: 'school' })
+  if (edu.premed && edu.mcat === null && canStudyMcat(life) && !edu.studyMcat) out.push({ text: 'You can study for the MCAT this year', page: 'school' })
+  if (canSitCpa(life) && !cpaDone(life) && !examsComplete(life) && career.job && ['public_tax', 'public_audit', 'industry_accounting'].includes(career.job.careerId) && (career.cpa.study === 'none' || !career.cpa.sections.length)) out.push({ text: 'Plan your CPA exams', page: 'work' })
   const match = matchTerms(life)
-  if (career.job && match.rate > 0 && m.save.k401 < match.upTo - 0.001) out.push({ text: 'You are leaving part of your 401(k) match behind', tab: 'money' })
-  if (m.card > 2500 && m.cash > m.card) out.push({ text: 'You could pay off your credit card', tab: 'money' })
-  if (!m.goals.length && life.turn >= 1 && life.turn <= 12 && !edu.current) out.push({ text: 'Set yourself a goal. They count at the end', tab: 'money' })
+  if (career.job && match.rate > 0 && m.save.k401 < match.upTo - 0.001) out.push({ text: 'You are leaving part of your 401(k) match behind', page: 'money' })
+  if (m.card > 2500 && m.cash > m.card) out.push({ text: 'You could pay off your credit card', page: 'money' })
   return out.slice(0, 2)
 }
 const STATS: { key: keyof Stats; label: string; icon: keyof typeof icons }[] = [
-  { key: 'health', label: 'Health', icon: 'health' }, { key: 'happiness', label: 'Happiness', icon: 'happiness' }, { key: 'smarts', label: 'Smarts', icon: 'smarts' }, { key: 'looks', label: 'Looks', icon: 'looks' },
+  { key: 'happiness', label: 'Happiness', icon: 'happiness' }, { key: 'health', label: 'Health', icon: 'health' }, { key: 'smarts', label: 'Smarts', icon: 'smarts' }, { key: 'looks', label: 'Looks', icon: 'looks' },
 ]
 /** One line under each year: what came in and which way you moved. */
 function Recap({ life, age }: { life: Life; age: number }) {
@@ -66,7 +70,7 @@ export function LifeScreen({ life }: { life: Life }) {
         ))}
       </main>
       <div className="dock">
-        {nudges(life).map(n => <button key={n.text} className="nudge" onClick={() => showTab(n.tab)}><span>{n.text}</span>{icons.next}</button>)}
+        {nudges(life).map(n => <button key={n.text} className="nudge" onClick={() => open(n.page)}><span>{n.text}</span>{icons.next}</button>)}
         <div className="stats">
           {STATS.map(s => <button key={s.key} onClick={() => showTab('you')} aria-label={`${s.label} ${Math.round(life.stats[s.key])} of 100`}>{icons[s.icon]}<span><small>{s.label}</small><Bar value={life.stats[s.key]} tone={life.stats[s.key] < 30 ? 'low' : ''} /></span></button>)}
         </div>
