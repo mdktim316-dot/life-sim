@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Life } from '../engine'
+import { eventById } from '../engine/data'
 import { Sheet } from './parts'
 import { act } from './store'
 
@@ -7,8 +8,10 @@ import { act } from './store'
 export function PendingSheet({ life }: { life: Life }) {
   const card = life.pending[0]
   const [name, setName] = useState('')
+  const story = card.eventId ? eventById(card.eventId).story : undefined
   return (
     <Sheet key={card.id} title={card.title}>
+      {story && <p className="chapter">{story.name}, part {story.part}</p>}
       <p className="story">{card.text}</p>
       <div className="options">
         {card.options.map(o => (

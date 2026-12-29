@@ -58,6 +58,7 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.attending !== undefined && c.attending !== isAttending(life)) return false
   if (!has(c.housing, life.housing) || !has(c.lifestyle, life.lifestyle) || !has(c.freeTime, life.freeTime)) return false
   if (!has(c.wealth, life.wealth) || !has(c.effort, career.effort) || !has(c.economy, life.world.phase)) return false
+  if (c.trend && !(life.world.trend && c.trend.includes(life.world.trend.id))) return false
   if (c.flag && !c.flag.every(f => f in life.memory.flags)) return false
   if (c.notFlag && c.notFlag.some(f => f in life.memory.flags)) return false
   if (c.netWorth && !inRange(netWorth(life), c.netWorth)) return false
@@ -85,6 +86,8 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.insured !== undefined && c.insured !== hasHealthCover(life)) return false
   if (c.hasSibling !== undefined && c.hasSibling !== life.people.some(p => p.role === 'sibling' && p.alive)) return false
   if (c.parents && !inRange(life.people.filter(p => (p.role === 'mother' || p.role === 'father') && p.alive).length, c.parents)) return false
+  if (c.parentAge && !life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive && inRange(p.age, c.parentAge))) return false
+  if (c.grandkids !== undefined && c.grandkids !== life.people.some(p => p.alive && p.role === 'child' && (p.little?.length ?? 0) > 0)) return false
   if (c.stage && !(edu.k12 && c.stage.includes(edu.k12.stage))) return false
   if (c.club && !(edu.club && c.club.includes(edu.club))) return false
   if (c.study && !((edu.current || edu.k12) && c.study.includes(edu.study))) return false

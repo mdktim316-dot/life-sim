@@ -5,6 +5,7 @@ import { Rng, hash, stream } from '../rng'
 import { big, bump, clamp, lerp, money, parentsOf, regret, round, say, sum, uid, win, tell } from '../util'
 import { addLoan, isFederal, monthlyPayment, tierRate, totalInterest } from './loans'
 import { charge } from './wallet'
+import { trendOf } from './economy'
 import { incomeForLender } from './cars'
 import { mateReacts } from './people'
 import { lot } from './dealers'
@@ -201,7 +202,7 @@ export const rentIncome = (life: Life) => sum(life.homes.filter(h => h.use === '
 /** Mortgage rates move a little every year and fall in a recession. */
 export function mortgageRate(life: Life, years: number, second = false): number {
   const r = HOMES.mortgageRules
-  const market = r.phase[life.world.phase] + clamp(stream(life, 'rates').normal(0, r.swing), -0.012, 0.012)
+  const market = r.phase[life.world.phase] + clamp(stream(life, 'rates').normal(0, r.swing), -0.012, 0.012) + (trendOf(life)?.rate ?? 0)
   return Math.max(0.03, HOMES.mortgage.rate + market + tierRate(r.tiers, life.credit).add + (second ? r.secondAdd : 0) + (years <= 15 ? r.shortAdd : 0))
 }
 export const lenderIncome = (life: Life) => Math.max(incomeForLender(life), life.career.job ? 0 : life.money.brokerage * 0.04) + rentIncome(life) * 0.75

@@ -125,5 +125,5 @@ When done or out of time, leave a short summary: what's finished, what isn't, sc
 | 7. Cars that look like the real car | done and published |
 | 8. Houses | done and published |
 | 9. Relationships and kids | done and published |
-| 10. Economy and events | not started |
+| 10. Economy and events | done and published |
 | Art check pages | done (Cars and homes on the title screen) |

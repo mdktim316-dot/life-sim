@@ -78,8 +78,8 @@
     "source": "tuning",
     "check": "Shaped so the stock index compounds near 7% a year after inflation over long stretches.",
     "phases": {
-      "boom": { "name": "Boom", "stock": [0.165, 0.12], "bond": [0.012, 0.04], "layoff": 0.55, "hire": 1.12, "raise": 1.15, "bonus": 1.2, "next": {"boom": 0.45, "normal": 0.42, "recession": 0.13} },
-      "normal": { "name": "Steady", "stock": [0.09, 0.145], "bond": [0.02, 0.045], "layoff": 1, "hire": 1, "raise": 1, "bonus": 1, "next": {"boom": 0.25, "normal": 0.63, "recession": 0.12} },
+      "boom": { "name": "Boom", "stock": [0.172, 0.12], "bond": [0.012, 0.04], "layoff": 0.55, "hire": 1.12, "raise": 1.15, "bonus": 1.2, "next": {"boom": 0.45, "normal": 0.42, "recession": 0.13} },
+      "normal": { "name": "Steady", "stock": [0.099, 0.145], "bond": [0.02, 0.045], "layoff": 1, "hire": 1, "raise": 1, "bonus": 1, "next": {"boom": 0.25, "normal": 0.63, "recession": 0.12} },
       "recession": { "name": "Recession", "stock": [-0.17, 0.16], "bond": [0.035, 0.05], "layoff": 3.0, "hire": 0.55, "raise": 0.35, "bonus": 0.55, "next": {"boom": 0.08, "normal": 0.6, "recession": 0.32} }
     },
     "rebound": 0.07,
@@ -134,7 +134,7 @@
     "rest": 9
   },
   "credit": { "source": "tuning", "start": 660, "pull": 0.3, "recoverScale": 1, "missHit": 70, "newLoanHit": 9, "bankruptcy": 470, "bankruptcyYears": 7 },
-  "events": { "source": "tuning", "count": [0.42, 0.44, 0.14], "toddler": [0.6, 0.4, 0], "childhood": [0.24, 0.54, 0.22], "homeWeight": 1.7, "badWeight": 1, "goodWeight": 1, "maxPerYear": 2 },
+  "events": { "source": "tuning", "count": [0.42, 0.44, 0.14], "toddler": [0.6, 0.4, 0], "childhood": [0.24, 0.54, 0.22], "homeWeight": 1.7, "badWeight": 1, "goodWeight": 1, "maxPerYear": 2, "stories": 2, "again": 0.3 },
   "death": {
     "source": "https://www.ssa.gov/oact/STATS/table4c6.html",
     "check": "Ages 18, 25, 35, 45, 55, 65, 75, 80 and 100+ are filled in between confirmed rows.",

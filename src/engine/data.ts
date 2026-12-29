@@ -13,6 +13,7 @@ import homesFile from '../data/homes.json'
 import people from '../data/people.json'
 import family from '../data/family.json'
 import loveFile from '../data/love.json'
+import economyFile from '../data/economy.json'
 import clubsFile from '../data/clubs.json'
 import activitiesFile from '../data/activities.json'
 import paths from '../data/paths.json'
@@ -27,8 +28,12 @@ import childhoodEvents from '../data/events/childhood.json'
 import collegesFile from '../data/colleges.json'
 import teenEvents from '../data/events/teen.json'
 import homeEvents from '../data/events/home.json'
+import familyEvents from '../data/events/family.json'
+import fieldEvents from '../data/events/fields.json'
+import economyEvents from '../data/events/economy.json'
+import storyEvents from '../data/events/stories.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
-import type { Cond, Effort, Fx, GameEvent, Habit, Kid, Life, StatKey, Wealth } from './types'
+import type { Cond, Effort, Fx, GameEvent, Habit, Kid, Life, Phase, StatKey, Wealth } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
 export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean }
@@ -100,6 +105,12 @@ type LoveFile = Omit<typeof loveFile, 'traits' | 'work' | 'rings' | 'weddings' |
   wedding: { parents: Record<Wealth, [number, number]>; close: number; gift: number }; habits: Record<Habit, { name: string; line: string; spend: number; save: number; react: number }>
 }
 export const LOVE = loveFile as unknown as LoveFile
+export interface FieldMood { hire: number; raise: number; layoff: number }
+export interface Trend {
+  id: string; name: string; weight: number; phases: Phase[]; years: [number, number]; homes?: number; stock?: number; rate?: number; fuel?: number; phase?: Phase
+  line: string; end: string; note: string; groups: Record<string, FieldMood>; next?: Record<string, number>
+}
+export const ECONOMY = economyFile as unknown as { chance: number; rest: number; advice: Record<Phase, string>; trends: Trend[] }
 export const ACTIVITIES = activitiesFile as unknown as { list: Activity[]; people: PersonActivity[]; ask: Record<Wealth, number> }
 export const TAXES = taxes
 export const LOANS = loans
@@ -169,7 +180,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents] as unknown as { events: GameEvent[] }[]
 export const EVENTS = eventFiles.flatMap(file => file.events)
 
 const PROFILES: Record<string, typeof normal> = { normal }

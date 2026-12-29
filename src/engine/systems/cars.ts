@@ -6,6 +6,7 @@ import { big, bump, clamp, money, regret, round, say, uid, win, tell } from '../
 import { stream } from '../rng'
 import { addLoan, autoRate, monthlyPayment, totalInterest } from './loans'
 import { charge } from './wallet'
+import { fuelPrice } from './economy'
 import { findListing, issueById, markGone, sellerName } from './dealers'
 
 /** The parts of a listing a lender cares about. */
@@ -32,7 +33,7 @@ export function insuranceCost(life: Life, model: CarModel, coverage: Car['covera
   const carPart = coverage === 'full' ? model.insure : 0.5 + model.insure * 0.5
   return c[coverage] * age * record * carPart * cityById(life.city).insurance
 }
-export const fuelCost = (life: Life, model: CarModel) => model.fuel * (cityById(life.city).transit ? 0.8 : 1)
+export const fuelCost = (life: Life, model: CarModel) => model.fuel * (cityById(life.city).transit ? 0.8 : 1) * fuelPrice(life)
 export function upkeepCost(life: Life, car: Car): number {
   const model = carModel(car.modelId)
   const older = 1 + Math.max(0, car.age - model.age) * 0.035

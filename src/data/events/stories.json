@@ -1,0 +1,172 @@
+{
+  "source": "tuning",
+  "events": [
+    {"id": "barn_1", "title": "Under the tarp", "tone": "mixed", "weight": 4, "when": {"age": [20, 52]}, "amounts": {"quick": [1800, 3600]}, "story": {"name": "The car in the barn", "part": 1}, "cars": ["mustang65/coupe/1967", "camaro69/ss/1969", "belair/hardtop/1957", "bronco_classic/sport/1972"],
+      "text": "Your grandfather's farm is being sold. In the back of the barn, under a tarp and a family of mice, is his {oldCar}. Four flat tires, and the engine has not turned since before you could drive. The tow truck to the scrapyard comes on Sunday.",
+      "choices": [
+        {"label": "Rent a trailer and take it home", "cost": 850, "outcomes": [{"text": "It took five people and a winch. The mice came too. Now there is a car in your life that does not go anywhere.", "fx": {"stats": {"happiness": 6, "stress": 3}}, "follow": {"event": "barn_2", "in": [1, 2]}}]},
+        {"label": "Sell it to the man with the trailer", "outcomes": [{"text": "He counted out {quick} in twenties and was gone in nine minutes. He did not haggle, and you thought about that on the drive.", "fx": {"cash": "quick"}, "follow": {"event": "barn_gone", "in": [5, 9]}}]},
+        {"label": "Let the truck have it", "outcomes": [{"text": "It went up on two wheels, dripping. You kept the key. It is on your ring, between the ones that open things.", "fx": {"stats": {"happiness": -3}}, "follow": {"event": "barn_gone", "in": [5, 9]}}]}
+      ]},
+    {"id": "barn_2", "title": "The engine is on the floor", "tone": "mixed", "weight": 0, "scheduled": true, "when": {}, "story": {"name": "The car in the barn", "part": 2},
+      "text": "The engine of the {oldCar} is out. It is in about four hundred pieces on a bedsheet, in the order you took them off, until the dog walked through it. The block is cracked.",
+      "choices": [
+        {"label": "Pay a machine shop to save the original", "cost": 5200, "outcomes": [{"text": "An old man with a hearing aid welded it and charged you half of what he should have. \"They do not come in with their own engine anymore,\" he said.", "fx": {"flag": ["barn_original"], "stats": {"stress": 2}}, "follow": {"event": "barn_3", "in": [1, 2]}}]},
+        {"label": "Do it yourself, every Saturday", "outcomes": [{"text": "It took a winter and most of your knuckles. You can hear a bad valve from across a street now.", "fx": {"cash": -1900, "flag": ["barn_original"], "stats": {"stress": 5, "smarts": 2, "discipline": 4}, "rel": {"all": -2}}, "follow": {"event": "barn_3", "in": [1, 2]}}]},
+        {"label": "Drop in a newer engine from a wreck", "outcomes": [{"text": "It fits, with some hammering. It will start every time. Somebody at the parts counter shook his head at you.", "fx": {"cash": -1500, "stats": {"stress": -1}}, "follow": {"event": "barn_3", "in": [1, 2]}}]}
+      ]},
+    {"id": "barn_3", "title": "Behind the back seat", "tone": "good", "weight": 0, "scheduled": true, "when": {}, "story": {"name": "The car in the barn", "part": 3},
+      "text": "You pulled the back seat of the {oldCar} out to get at the rust. There was a dime, a church bulletin and a folded road map. Your grandfather had drawn one line across it, home to the Pacific, with nine towns circled. Only the first one is crossed off.",
+      "choices": [
+        {"label": "Ask {parent} about it", "when": {"hasParent": true}, "outcomes": [{"text": "{parent} held the map for a long time. \"That was the summer I was born,\" said {parent}. \"He never told me he turned around.\"", "fx": {"flag": ["barn_map"], "stats": {"happiness": 4}, "rel": {"parents": 14}}, "follow": {"event": "barn_4", "in": [1, 2]}}]},
+        {"label": "Pin it up over the workbench", "outcomes": [{"text": "You worked under it for a year. You know the nine towns by heart, like a song.", "fx": {"flag": ["barn_map"], "stats": {"happiness": 3, "discipline": 3}}, "follow": {"event": "barn_4", "in": [1, 2]}}]},
+        {"label": "Fold it up and put it back where he left it", "outcomes": [{"text": "Some things are where they belong. You put new carpet over it.", "fx": {"stats": {"happiness": 2}}, "follow": {"event": "barn_4", "in": [1, 2]}}]}
+      ]},
+    {"id": "barn_4", "title": "The man with the checkbook", "tone": "mixed", "weight": 0, "scheduled": true, "when": {}, "amounts": {"offer": "oldCarValue*0.55"}, "story": {"name": "The car in the barn", "part": 4},
+      "text": "No paint, no carpet, one headlight. A man slows down, backs up and gets out. He walks around the {oldCar} twice and writes {offer} on a check without asking whether it is for sale.",
+      "choices": [
+        {"label": "Take the check", "outcomes": [{"text": "He was good about it. He sends a photo every summer. It is red now. It was never red.", "fx": {"cash": "offer", "regret": "Sold your grandfather's car one coat of paint too early", "stats": {"happiness": -6, "stress": -5}}}]},
+        {"label": "Hand it back, and pay for real paint", "cost": 8800, "outcomes": [{"text": "You picked the color off a chip of the original, from under the door sill. The painter waved you in and then stood back with his arms folded, smiling.", "fx": {"flag": ["barn_paint"], "stats": {"stress": 2}}, "follow": {"event": "barn_5", "in": [1, 1]}}]},
+        {"label": "Hand it back, and paint it yourself", "outcomes": [{"text": "You did it in the driveway with a rented sprayer. There is one gnat in the hood forever. You know exactly where it is.", "fx": {"cash": -1300, "stats": {"stress": 4, "discipline": 2}}, "follow": {"event": "barn_5", "in": [1, 1]}}]}
+      ]},
+    {"id": "barn_5", "title": "Six in the morning", "tone": "good", "weight": 0, "scheduled": true, "news": 1, "when": {}, "story": {"name": "The car in the barn", "part": 5},
+      "text": "It coughs. It coughs again. Then the {oldCar} catches, and the whole garage is one sound, and every dog on the street has something to say about it.",
+      "choices": [
+        {"label": "Finish the map", "cost": 3100, "outcomes": [{"text": "Nineteen days, nine towns, one tow. You crossed them off with his pencil. At the end you parked facing the water and turned the key off, and it ticked for a while as it cooled.", "fx": {"car": {"condition": 90, "note": "Finished his road trip, nineteen days to the Pacific"}, "win": "Finished your grandfather's road trip in his own car", "stats": {"happiness": 16, "stress": -12}}}]},
+        {"label": "Pick up {parent} and just drive", "when": {"hasParent": true}, "outcomes": [{"text": "{parent} did not say anything until the edge of town. Then {parent} rolled down the window and said, \"He used to rest his arm right here.\"", "fx": {"car": {"condition": 92, "note": "First drive in decades, with family in the passenger seat"}, "win": "Brought your grandfather's car back to life", "stats": {"happiness": 11, "stress": -6}, "rel": {"parents": 16}}}]},
+        {"label": "Take it to the show on Main Street", "outcomes": [{"text": "You parked between two that cost ten times as much. A very old man stood in front of yours for twenty minutes. \"I sold him this,\" he said.", "fx": {"newFriend": true, "car": {"condition": 94, "note": "Took a ribbon at its first show"}, "win": "Brought your grandfather's car back to life", "stats": {"happiness": 11, "reputation": 6}}}]}
+      ]},
+    {"id": "barn_gone", "title": "You would know it anywhere", "tone": "mixed", "weight": 0, "scheduled": true, "when": {}, "amounts": {"ask": "oldCarValue*1.15"}, "story": {"name": "The car in the barn", "part": 2},
+      "text": "You are at a red light. In the other lane there is a {oldCar}, perfect, the chrome like water. There is a dent in the glovebox door that your father made with his knee when he was seven. You can see it from here.",
+      "choices": [
+        {"label": "Wave, and roll down your window", "outcomes": [{"text": "The driver pulled over. She let you sit in it. You still had the key, and it still fit.", "fx": {"newFriend": true, "stats": {"happiness": 9, "stress": -3}}}]},
+        {"label": "Ask if she would ever sell", "when": {"cash": [60000, null]}, "cost": "ask", "outcomes": [{"text": "\"Not to anybody,\" she said. Then she looked at the dent, and at you. {ask} is what she said next.", "fx": {"cash": "-ask", "car": {"condition": 93, "note": "Bought back from a woman who had restored it"}, "win": "Bought back your grandfather's car", "stats": {"happiness": 7, "stress": 2}}}]},
+        {"label": "Watch the light turn green", "outcomes": [{"text": "It turned left. You sat there until somebody honked.", "fx": {"regret": "Let your grandfather's car go", "stats": {"happiness": -5}}}]}
+      ]},
+    {"id": "napkin_1", "title": "A napkin with a number on it", "tone": "mixed", "weight": 3.4, "when": {"hasFriend": true, "age": [23, 50]}, "amounts": {"stake": [6000, 14000]}, "story": {"name": "The company on the napkin", "part": 1},
+      "text": "{friend} draws it on a napkin: a thing that tells restaurants what they are about to run out of. {friend} quit on Friday. It is called {fictional}. For {stake} you would own a piece of it.",
+      "choices": [
+        {"label": "Write the check", "cost": "stake", "outcomes": [{"text": "{friend} put the napkin in a frame before there was a wall to hang it on.", "fx": {"flag": ["napkin_in"], "rel": {"friend": 11}}, "follow": {"event": "napkin_2", "in": [2, 3]}}]},
+        {"label": "Do the books on weekends for a smaller piece", "outcomes": [{"text": "You learned what a company is made of. Mostly it is receipts.", "fx": {"flag": ["napkin_in", "napkin_books"], "stats": {"stress": 6, "smarts": 2}, "rel": {"friend": 9}}, "follow": {"event": "napkin_2", "in": [2, 3]}}]},
+        {"label": "Say you love it and you can't", "outcomes": [{"text": "{friend} said, \"No, totally,\" and paid for the drinks.", "fx": {"rel": {"friend": -3}}, "follow": {"event": "napkin_missed", "in": [4, 6]}}]}
+      ]},
+    {"id": "napkin_2", "title": "Payroll is Friday", "tone": "mixed", "weight": 0, "scheduled": true, "when": {}, "amounts": {"more": [8000, 20000]}, "story": {"name": "The company on the napkin", "part": 2},
+      "text": "{fictional} has eleven employees, forty restaurants and nine days of money. {friend} has not taken a paycheck since spring and is sitting in your kitchen in a coat. \"One more month,\" says {friend}. \"I just need the one month.\"",
+      "choices": [
+        {"label": "Put in {more} more", "cost": "more", "outcomes": [{"text": "They made payroll with two hours to spare. The next week a chain with three hundred restaurants called.", "fx": {"flag": ["napkin_double"], "stats": {"stress": 5}, "rel": {"friend": 10}}, "follow": {"event": "napkin_3", "in": [2, 3]}}]},
+        {"label": "Spend the weekend calling everyone you know", "outcomes": [{"text": "The fourteenth person you called had a sister who does this for a living. She flew in on Tuesday.", "fx": {"network": 6, "impact": 3, "stats": {"stress": 4}, "rel": {"friend": 9}}, "follow": {"event": "napkin_3", "in": [2, 3]}}]},
+        {"label": "Tell {friend} it might be time to stop", "outcomes": [{"text": "{friend} left the coat on, and left. They made it anyway, somehow. You heard that from somebody else.", "fx": {"rel": {"friend": -13}}, "follow": {"event": "napkin_3", "in": [2, 3]}}]}
+      ]},
+    {"id": "napkin_3", "title": "Page eleven", "tone": "bad", "weight": 0, "scheduled": true, "when": {}, "story": {"name": "The company on the napkin", "part": 3},
+      "text": "{fictional} is about to raise real money. {friend} sends you the deck, proud. Page eleven says 4,100 restaurants. You have seen the list. It is 1,460, and that is if you count the ones that quit.",
+      "choices": [
+        {"label": "Call {friend} tonight. Fix page eleven", "boost": {"reputation": 0.004}, "outcomes": [{"p": 0.72, "text": "There was a long silence. Then the sound of typing. The number went out right, and the check came in smaller, and it came in.", "fx": {"impact": 5, "stats": {"stress": 5, "reputation": 3}, "rel": {"friend": 4}}, "follow": {"event": "napkin_sold", "in": [2, 4]}}, {"p": 0.28, "text": "{friend} hung up on you. Page eleven stayed the way it was.", "fx": {"stats": {"stress": 9}, "rel": {"friend": -20}}, "follow": {"event": "napkin_raid", "in": [2, 3]}}]},
+        {"label": "Write to the investors yourself", "outcomes": [{"text": "They thanked you and vanished. {fictional} let half its people go. {friend} knows it was you, and you both know you were right.", "fx": {"impact": 8, "stats": {"happiness": -6, "reputation": 6}, "rel": {"friend": -45}}, "follow": {"event": "napkin_small", "in": [2, 3]}}]},
+        {"label": "Say it looks great", "outcomes": [{"text": "Everybody got jackets with the name on them. Yours is in the closet, facing the wall.", "fx": {"flag": ["napkin_quiet"], "stats": {"stress": 11}, "rel": {"friend": 5}}, "follow": {"event": "napkin_raid", "in": [2, 3]}}]}
+      ]},
+    {"id": "napkin_sold", "title": "The wire", "tone": "good", "weight": 0, "scheduled": true, "news": 1, "when": {"flag": ["napkin_in"]}, "story": {"name": "The company on the napkin", "part": 4},
+      "text": "{friend} calls, and you can hear that {friend} is standing in a parking lot. Somebody bought {fictional}. The whole thing, all of it. \"Check your bank,\" says {friend}. \"No, right now. Check it.\"",
+      "choices": [
+        {"label": "Check it", "outcomes": [{"text": "You counted the digits, and then you counted them again. The napkin hangs in {friend}'s hallway. Your coffee ring is on it.", "fx": {"cash": [90000, 240000], "win": "Backed a friend's company from the first napkin", "stats": {"happiness": 12}, "rel": {"friend": 12}}}]},
+        {"label": "Ask {friend} how {friend} is", "outcomes": [{"text": "{friend} cried in the parking lot for a while, and you stayed on. Then you checked.", "fx": {"cash": [90000, 240000], "impact": 2, "win": "Backed a friend's company from the first napkin", "stats": {"happiness": 13}, "rel": {"friend": 22}}}]}
+      ]},
+    {"id": "napkin_raid", "title": "Boxes on a hand truck", "tone": "bad", "weight": 0, "scheduled": true, "news": 1, "when": {}, "amounts": {"lost": [31, 31]}, "story": {"name": "The company on the napkin", "part": 4},
+      "text": "It is on the news with the sound off. Men in windbreakers are rolling boxes out of {fictional}. The restaurants on page eleven were not real, and people had put in {lost} million. An investigator has left you a message, very politely.",
+      "choices": [
+        {"label": "Call back and tell them everything", "outcomes": [{"text": "It took two afternoons. They already had most of it. They did not have the date you first saw page eleven, and now they do.", "fx": {"impact": 4, "stats": {"stress": 11, "reputation": -3}, "rel": {"friend": -12}}}]},
+        {"label": "Get a lawyer first", "outcomes": [{"text": "Your lawyer talked, and you nodded. It was over for you in a year. It was not over for {friend}.", "fx": {"cash": -9500, "stats": {"stress": 13, "reputation": -4}}}]},
+        {"label": "Go sit with {friend}", "outcomes": [{"text": "{friend} was on the kitchen floor in the jacket. \"It was going to be true,\" said {friend}. \"It was going to be true by June.\"", "fx": {"stats": {"happiness": -6, "stress": 10}, "rel": {"friend": 16}}}]}
+      ]},
+    {"id": "napkin_small", "title": "What was left", "tone": "mixed", "weight": 0, "scheduled": true, "when": {}, "amounts": {"back": [7000, 15000]}, "story": {"name": "The company on the napkin", "part": 4},
+      "text": "There are four people at {fictional} now, in a room over a tire shop. It makes a little money, honestly. {friend} sent you an envelope with a check for {back} and no note.",
+      "choices": [
+        {"label": "Cash it and write back", "outcomes": [{"text": "You wrote, \"I am glad it is still going.\" Two weeks later you got a photo of the four of them, squinting in the sun.", "fx": {"cash": "back", "stats": {"happiness": 4}, "rel": {"friend": 18}}}]},
+        {"label": "Drive over with lunch", "outcomes": [{"text": "It took until the second sandwich. Then {friend} said, \"You were right, and I hated it,\" and passed you the chips.", "fx": {"cash": "back", "stats": {"happiness": 7}, "rel": {"friend": 27}}}]},
+        {"label": "Send it back", "outcomes": [{"text": "It came back to you again in a week, folded in the shape of a plane.", "fx": {"stats": {"happiness": 2}, "rel": {"friend": 12}}}]}
+      ]},
+    {"id": "napkin_missed", "title": "The frame in the hallway", "tone": "mixed", "weight": 0, "scheduled": true, "when": {}, "amounts": {"piece": [90000, 240000]}, "story": {"name": "The company on the napkin", "part": 2},
+      "text": "{friend}'s new house has a hallway, and in the hallway there is a napkin in a frame. You were there when it was drawn. {fictional} sold last month. Your piece would have been {piece}.",
+      "choices": [
+        {"label": "Say congratulations and mean it", "outcomes": [{"text": "You did mean it, by the second glass. {friend} said, \"You told me you loved it. I remembered that more than you'd think.\"", "fx": {"stats": {"happiness": 3}, "rel": {"friend": 15}}}]},
+        {"label": "Ask if {friend} needs people", "outcomes": [{"text": "{friend} laughed, and then did not. You know a lot of the same people now.", "fx": {"network": 12, "rel": {"friend": 4}}}]},
+        {"label": "Do the math on the drive home", "outcomes": [{"text": "You did it with interest. Then you did it again, with more interest.", "fx": {"regret": "Passed on a friend's company", "stats": {"happiness": -9, "stress": 4}}}]}
+      ]},
+    {"id": "same_1", "title": "The one about the ferry", "tone": "bad", "weight": 3.4, "when": {"parentAge": [64, 86], "age": [30, 66]}, "story": {"name": "The same story twice", "part": 1},
+      "text": "{parent} tells the one about the ferry. It is a good story. Twenty minutes later {parent} puts down the fork, smiles and says, \"Did I ever tell you about the ferry?\"",
+      "choices": [
+        {"label": "Listen to it again, then call the doctor", "outcomes": [{"text": "You laughed in the same places. The doctor asked {parent} to draw a clock. It was not a clock.", "fx": {"stats": {"stress": 8}, "rel": {"parents": 6}}, "follow": {"event": "same_2", "in": [1, 2]}}]},
+        {"label": "Say \"yes, you just told us\"", "outcomes": [{"text": "The table went quiet. {parent} looked at the fork as if it might explain. You all talked about the weather.", "fx": {"stats": {"happiness": -4, "stress": 6}, "rel": {"parents": -4}}, "follow": {"event": "same_2", "in": [1, 2]}}]},
+        {"label": "Decide everybody forgets things", "outcomes": [{"text": "{parent} drove to the store in April and was found two counties over, very polite, out of gas.", "fx": {"regret": "Pretended not to notice {parent} was forgetting", "stats": {"stress": 11}}, "follow": {"event": "same_2", "in": [1, 1]}}]}
+      ]},
+    {"id": "same_2", "title": "The burner was on", "tone": "bad", "weight": 0, "scheduled": true, "when": {"hasParent": true}, "gone": "same_5", "story": {"name": "The same story twice", "part": 2},
+      "text": "You let yourself in and there was a pot on the stove with nothing in it, glowing. {parent} was in the garden, humming. It has a name now, and pills that slow it down a little. {parent} can't be alone after dark.",
+      "choices": [
+        {"label": "Move {parent} in with you", "outcomes": [{"text": "You put labels on the drawers. Some nights we talked until two. Some nights {parent} packed a bag to go home.", "fx": {"impact": 6, "stats": {"happiness": -2, "stress": 15}, "rel": {"parents": 17, "partner": -4}}, "follow": {"event": "same_3", "in": [1, 2]}}]},
+        {"label": "Pay somebody kind to be there at night", "cost": {"income": 0.14, "min": 7000, "max": 32000}, "outcomes": [{"text": "Her name is Odette. She sings. {parent} thinks she is a cousin, and she has never once corrected it.", "fx": {"stats": {"stress": 4}, "rel": {"parents": 8}}, "follow": {"event": "same_3", "in": [1, 2]}}]},
+        {"label": "Find a good place with a garden", "outcomes": [{"text": "You visited eleven. The twelfth had tomatoes. You sat in the parking lot for an hour after, both hands on the wheel.", "fx": {"cash": -6500, "stats": {"happiness": -5, "stress": 6}, "rel": {"parents": -3}}, "follow": {"event": "same_3", "in": [1, 2]}}]},
+        {"label": "Split the nights with {sibling}", "when": {"hasSibling": true}, "outcomes": [{"text": "You had odd days. You and {sibling} had not talked this much since we shared a room.", "fx": {"stats": {"stress": 9}, "rel": {"parents": 11, "sibling": 14}}, "follow": {"event": "same_3", "in": [1, 2]}}]}
+      ]},
+    {"id": "same_3", "title": "Your grandfather's name", "tone": "bad", "weight": 0, "scheduled": true, "when": {"hasParent": true}, "gone": "same_5", "story": {"name": "The same story twice", "part": 3},
+      "text": "{parent} is glad to see you. {parent} pats the chair and calls you by your grandfather's name. \"Did you get the truck running?\" says {parent}.",
+      "choices": [
+        {"label": "\"Almost,\" you say. \"Needs a battery\"", "outcomes": [{"text": "We talked about that truck for an hour. {parent} gave you good advice about it, all of it correct.", "fx": {"stats": {"happiness": 3, "stress": -2}, "rel": {"parents": 13}}, "follow": {"event": "same_4", "in": [1, 2]}}]},
+        {"label": "Say who you are, gently", "outcomes": [{"text": "You watched {parent} reach for it and not find it, and be embarrassed. {parent} held your hand anyway, to be polite.", "fx": {"stats": {"happiness": -9, "stress": 6}, "rel": {"parents": 2}}, "follow": {"event": "same_4", "in": [1, 2]}}]},
+        {"label": "Ask your grandfather's question for him", "outcomes": [{"text": "You asked, \"Were you happy, growing up?\" And {parent} told your grandfather the truth. Now you are the only one who knows.", "fx": {"impact": 2, "stats": {"happiness": 1, "stress": 3}, "rel": {"parents": 15}}, "follow": {"event": "same_4", "in": [1, 2]}}]}
+      ]},
+    {"id": "same_4", "title": "A Tuesday, out of nowhere", "tone": "good", "weight": 0, "scheduled": true, "news": 1, "when": {"hasParent": true}, "gone": "same_5", "story": {"name": "The same story twice", "part": 4},
+      "text": "{parent} looks at you, and it is {parent}. All the way. \"You look tired,\" says {parent}. \"What are you doing here on a Tuesday?\" The nurse told you this can happen. It does not last.",
+      "choices": [
+        {"label": "Call everybody. Right now", "outcomes": [{"text": "There were nine voices on the speaker. {parent} told the one about the ferry, once, start to finish. Everyone laughed in the right places.", "fx": {"stats": {"happiness": 13}, "rel": {"all": 5, "parents": 14}}, "follow": {"event": "same_5", "in": [1, 2]}}]},
+        {"label": "Say the thing you never said", "outcomes": [{"text": "You said it. {parent} said, \"I know. I always knew that,\" and fixed your collar.", "fx": {"stats": {"happiness": 14, "stress": -11}, "rel": {"parents": 22}}, "follow": {"event": "same_5", "in": [1, 2]}}]},
+        {"label": "Turn on the recorder and ask for stories", "outcomes": [{"text": "Two hours and ten minutes. You have played it for people who never met {parent}, and they talk about {parent} as if they had.", "fx": {"impact": 4, "flag": ["same_tape"], "stats": {"happiness": 9}, "rel": {"parents": 14}}, "follow": {"event": "same_5", "in": [1, 2]}}]}
+      ]},
+    {"id": "same_5", "title": "The top drawer", "tone": "mixed", "weight": 0, "scheduled": true, "when": {}, "story": {"name": "The same story twice", "part": 5},
+      "text": "In the top drawer of your {parentRole}'s old desk there is an envelope with your name on it, dated the week of the clock test. The handwriting is still good. \"While I still have the words,\" it starts.",
+      "choices": [
+        {"label": "Read it right there on the floor", "outcomes": [{"text": "It is two pages. It says what to do with the watch, and that you were easy to love, and that the ferry story was not true. Your {parentRole} had made it up to impress somebody, and it worked.", "fx": {"stats": {"happiness": 9, "stress": -7, "discipline": 2}}}]},
+        {"label": "Read it to {sibling} over the phone", "when": {"hasSibling": true}, "outcomes": [{"text": "There was one for {sibling} too, in the other drawer. We took turns. We both got the part about the ferry.", "fx": {"stats": {"happiness": 8, "stress": -5}, "rel": {"sibling": 17}}}]},
+        {"label": "Save it for a day you need it", "outcomes": [{"text": "You carried it for five months. You needed it on a Wednesday. It was a good thing to have on a Wednesday.", "fx": {"stats": {"happiness": 6, "stress": -10}}}]}
+      ]},
+    {"id": "match_1", "title": "Close family", "tone": "mixed", "weight": 3.2, "when": {"age": [24, 60]}, "story": {"name": "A close match", "part": 1},
+      "text": "The test was a birthday present, the kind where you spit in a tube. You were hoping for a Viking. It says you have a match, and under the match it says \"close family.\" The name is {foundName}. You have never heard it before.",
+      "choices": [
+        {"label": "Write to {found}", "outcomes": [{"text": "You wrote four drafts. {found} answered in six minutes. \"I have been looking for you since I was nineteen.\"", "fx": {"stats": {"happiness": 4, "stress": 5}}, "follow": {"event": "match_2", "in": [1, 1]}}]},
+        {"label": "Ask {parent} first", "when": {"hasParent": true}, "outcomes": [{"text": "{parent} sat down. \"I was young,\" said {parent}. \"They told me it would be better if I never asked.\" {parent} had asked, every year, on the same day, for four years, and then stopped.", "fx": {"stats": {"stress": 7}, "rel": {"parents": 5}}, "follow": {"event": "match_2", "in": [1, 1]}}]},
+        {"label": "Close the laptop", "outcomes": [{"text": "You deleted the account. That fall there was a letter, on paper, with a return address two hours away.", "fx": {"stats": {"stress": 8}}, "follow": {"event": "match_2", "in": [1, 2]}}]}
+      ]},
+    {"id": "match_2", "title": "A diner halfway", "tone": "good", "weight": 0, "scheduled": true, "news": 1, "when": {}, "story": {"name": "A close match", "part": 2},
+      "text": "You both got there early. {found} is four years older, orders the same eggs you do, and has your crooked little finger. For a minute neither of you says anything. {found} puts a hand flat on the table, next to yours.",
+      "choices": [
+        {"label": "Tell {found} everything. Start at the start", "outcomes": [{"text": "The waitress stopped bringing the check. It got dark. We had both named a dog Biscuit.", "fx": {"found": true, "stats": {"happiness": 13}}, "follow": {"event": "match_3", "in": [1, 2]}}]},
+        {"label": "Ask what {found} wants from you", "outcomes": [{"text": "\"This,\" said {found}. \"I just wanted to see the hand.\" You felt about two inches tall, and you stayed for pie.", "fx": {"found": true, "stats": {"happiness": 6, "stress": 3}}, "follow": {"event": "match_3", "in": [1, 2]}}]},
+        {"label": "Be kind, and say this is enough", "outcomes": [{"text": "{found} nodded for a while. You both paid. There is a card every year, on your birthday, with just a name in it.", "fx": {"stats": {"happiness": -4, "stress": -2}}, "follow": {"event": "match_card", "in": [6, 9]}}]}
+      ]},
+    {"id": "match_3", "title": "One more chair", "tone": "mixed", "weight": 0, "scheduled": true, "when": {}, "story": {"name": "A close match", "part": 3},
+      "text": "It is Thanksgiving and {found} is standing on the porch with a pie. Inside, somebody just asked who the extra chair is for. Not everyone in the kitchen has been told.",
+      "choices": [
+        {"label": "Say it out loud, before the turkey", "outcomes": [{"p": 0.7, "text": "One person left the table, and came back, and hugged {found} for a very long time. Then somebody asked what kind of pie.", "fx": {"stats": {"happiness": 8, "stress": 6}, "rel": {"found": 9, "parents": 5}}, "follow": {"event": "match_4", "in": [3, 5]}}, {"p": 0.3, "text": "One person left the table and did not come back until Easter. {found} washed every dish.", "fx": {"stats": {"stress": 10}, "rel": {"found": 6, "parents": -9}}, "follow": {"event": "match_4", "in": [3, 5]}}]},
+        {"label": "Say {found} is a friend from work", "outcomes": [{"text": "{found} played along, and made up a job. In the car {found} was quiet and then said, \"I would like to not be a secret twice.\"", "fx": {"stats": {"happiness": -6, "stress": 9}, "rel": {"found": -11}}, "follow": {"event": "match_4", "in": [3, 5]}}]},
+        {"label": "Eat on the porch with {found}", "outcomes": [{"text": "It was forty degrees. One by one, they all came out with their plates.", "fx": {"stats": {"happiness": 11}, "rel": {"found": 13, "parents": 4}}, "follow": {"event": "match_4", "in": [3, 5]}}]}
+      ]},
+    {"id": "match_4", "title": "Closer than close", "tone": "bad", "weight": 0, "scheduled": true, "news": 1, "when": {}, "story": {"name": "A close match", "part": 4},
+      "text": "{found} did not want to tell you, and somebody else did. It is the kidneys, both of them. The list is four years long. You already know what the test would say about the two of you.",
+      "choices": [
+        {"label": "Take the test. Say yes", "outcomes": [{"p": 0.82, "text": "You woke up sore and asked, and the nurse pointed. {found} was in the next bed over, pink for the first time in a year, holding up a crooked little finger.", "fx": {"impact": 30, "win": "Gave a kidney to the sibling you found", "stats": {"happiness": 14, "stress": 4, "health": -9}, "rel": {"found": 16}}, "follow": {"event": "match_5", "in": [3, 5]}}, {"p": 0.18, "text": "A close match is not always close enough. You gave yours to a stranger, and the stranger's wife gave hers to {found}. Four people went home that week.", "fx": {"impact": 34, "win": "Gave a kidney so {found} could get one", "stats": {"happiness": 12, "health": -9}, "rel": {"found": 14}}, "follow": {"event": "match_5", "in": [3, 5]}}]},
+        {"label": "Say you are too scared, because you are", "outcomes": [{"text": "{found} said it first: \"I would be too.\" It took three years, and a stranger. You drove to every appointment.", "fx": {"stats": {"happiness": -6, "stress": 10}, "rel": {"found": 3}}, "follow": {"event": "match_5", "in": [4, 6]}}]},
+        {"label": "Get the word out to everyone you know", "outcomes": [{"text": "A gym teacher in the next county saw the post. Nobody had ever met him. He says it was no big deal, and he is wrong.", "fx": {"impact": 14, "network": 3, "stats": {"stress": 8}, "rel": {"found": 9}}, "follow": {"event": "match_5", "in": [4, 6]}}]}
+      ]},
+    {"id": "match_5", "title": "Two people at a wedding", "tone": "good", "weight": 0, "scheduled": true, "when": {}, "story": {"name": "A close match", "part": 5},
+      "text": "{found}'s daughter is getting married. At the end there is a photo, just family, says the photographer. You take a step back, out of the way. Forty people turn around and look at you like you have lost your mind.",
+      "choices": [
+        {"label": "Get in the picture", "outcomes": [{"text": "You are in the second row, blinking. It is on your wall. It is on theirs too.", "fx": {"win": "Found {foundName} and never let go", "stats": {"happiness": 15, "stress": -6}, "rel": {"found": 12}}}]},
+        {"label": "Get in, and drag {parent} in with you", "when": {"hasParent": true}, "outcomes": [{"text": "{parent} stood between the two of you and held on to both sleeves. You can tell which birthday {parent} is thinking about.", "fx": {"win": "Put your family back together", "stats": {"happiness": 16}, "rel": {"parents": 14, "found": 12}}}]}
+      ]},
+    {"id": "match_card", "title": "The card did not come", "tone": "mixed", "weight": 0, "scheduled": true, "when": {}, "story": {"name": "A close match", "part": 3},
+      "text": "Your birthday was last week, and there was no card. You noticed on the second day. By the fifth day you had looked up the address.",
+      "choices": [
+        {"label": "Drive two hours", "outcomes": [{"text": "{found} opened the door in a robe. \"I forgot,\" said {found}. \"I had the flu.\" Then you both started laughing. You stayed until Sunday.", "fx": {"found": true, "stats": {"happiness": 14, "stress": -4}}}]},
+        {"label": "Send one yourself", "outcomes": [{"text": "You wrote, \"Your turn is over, it's mine now.\" There have been two cards every year since.", "fx": {"found": true, "stats": {"happiness": 6}}}]},
+        {"label": "Let it be over", "outcomes": [{"text": "You keep the old ones in a drawer. There are not very many.", "fx": {"regret": "Turned away the sibling who found you", "stats": {"happiness": -8}}}]}
+      ]}
+  ]
+}

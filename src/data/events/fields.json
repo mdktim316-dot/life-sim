@@ -1,0 +1,234 @@
+{
+  "source": "tuning",
+  "events": [
+    {"id": "law_wrong_box", "title": "The wrong box", "tone": "mixed", "weight": 1.6, "when": {"career": ["big_law", "law_firm", "law_practice"]},
+      "text": "The other side sent over forty-one boxes. In the ninth one there is a memo from {fictional}'s own lawyer that says they knew. It was never meant to leave their building.",
+      "choices": [
+        {"label": "Seal it and tell the other side", "outcomes": [{"text": "The judge heard about it before lunch and thanked you by name. Your client did not. The case took another year, and you won it clean.", "fx": {"perf": 5, "impact": 3, "stats": {"stress": 5, "reputation": 11}}}]},
+        {"label": "Read all of it first", "outcomes": [{"p": 0.6, "text": "You knew exactly what to ask on Tuesday. The other side knew exactly how. You are off the case, and there is a letter about you in a file.", "fx": {"perf": -10, "regret": "Read a memo you should have sealed", "stats": {"stress": 9, "reputation": -13}}}, {"p": 0.4, "text": "You read it and then sent it back. Nobody asked. You know what you know.", "fx": {"perf": 3, "stats": {"stress": 8}}}]},
+        {"label": "Ask {bossFirst} what the rule is", "outcomes": [{"text": "{bossFirst} closed the door, then picked up the phone and did it right. You were copied on the email.", "fx": {"perf": 3, "stats": {"reputation": 3}}}]}
+      ]},
+    {"id": "law_closing", "title": "The closing argument", "tone": "mixed", "weight": 1.6, "when": {"career": ["big_law", "law_firm", "public_law"], "level": [0, 2]},
+      "text": "The jury is back in five minutes. {bossFirst} leans over and says, \"You take it.\" You have a yellow pad with four words on it.",
+      "choices": [
+        {"label": "Stand up and use the four words", "boost": {"smarts": 0.004, "reputation": 0.003}, "outcomes": [{"p": 0.6, "text": "You talked for eleven minutes and looked at nobody but juror six. They were out for less than an hour.", "fx": {"perf": 12, "win": "Gave the closing argument and won", "stats": {"happiness": 7, "reputation": 7}}}, {"p": 0.4, "text": "You lost. Juror six hugged you in the hallway anyway and said it was close.", "fx": {"perf": 3, "stats": {"stress": 6, "reputation": 2}}}]},
+        {"label": "Hand the pad back", "outcomes": [{"text": "{bossFirst} did it well. On the way out, {bossFirst} said the next one would be a while.", "fx": {"perf": -4, "stats": {"stress": -2}}}]}
+      ]},
+    {"id": "law_free_case", "title": "No fee", "tone": "mixed", "weight": 1.6, "when": {"group": ["law"]},
+      "text": "A woman with two kids and a folder waits outside your office. Her landlord changed the locks. She has a hearing on Thursday and no money. You have a filing due on Thursday too.",
+      "choices": [
+        {"label": "Take it for free", "outcomes": [{"text": "You were in court for nine minutes. She was home by dark. She sends a card every December with the kids taller in it.", "fx": {"impact": 9, "perf": -2, "stats": {"happiness": 6, "stress": 6}}}]},
+        {"label": "Find her someone at legal aid", "outcomes": [{"text": "You made six calls and the sixth one said yes. She waved from the elevator.", "fx": {"impact": 4, "stats": {"stress": 2}}}]},
+        {"label": "Say you are sorry, you can't this week", "outcomes": [{"text": "She said thank you, which was worse. You passed the building later and looked for a light.", "fx": {"perf": 2, "stats": {"happiness": -5}}}]}
+      ]},
+    {"id": "tech_outage", "title": "Everything is red", "tone": "bad", "weight": 1.6, "when": {"career": ["software", "it_support", "tech_management"]},
+      "text": "It is 3:20 in the morning and every line on the dashboard is red. The change that did it has your name on it, from 4:55 p.m. yesterday.",
+      "choices": [
+        {"label": "Say \"it was mine\" and roll it back", "outcomes": [{"text": "Eleven minutes. In the review, {bossFirst} spent one minute on you and an hour on why one person could do it at all.", "fx": {"perf": 4, "stats": {"stress": 6, "reputation": 5}}}]},
+        {"label": "Try to fix it forward", "boost": {"smarts": 0.006}, "outcomes": [{"p": 0.5, "text": "It worked at 6:40. You were a hero by breakfast and a cautionary tale by lunch.", "fx": {"perf": 3, "stats": {"stress": 10}}}, {"p": 0.5, "text": "It made it worse. By morning there were thirty people on the call, and one of them was from legal.", "fx": {"perf": -10, "stats": {"stress": 12}}}]},
+        {"label": "Wake up {coworker}", "outcomes": [{"text": "{coworker} fixed it half asleep and never let you forget it. We are friends now.", "fx": {"perf": -1, "newFriend": true, "stats": {"stress": 3}}}]}
+      ]},
+    {"id": "tech_dark_pattern", "title": "The gray button", "tone": "mixed", "weight": 1.6, "when": {"career": ["software", "tech_management"], "jobYears": [1, null]},
+      "text": "The new design hides the cancel button. It is there, in light gray, under a picture. The test says it saves four percent. {bossFirst} wants it live by Friday.",
+      "choices": [
+        {"label": "Build it the way it is drawn", "outcomes": [{"text": "It saved four and a half percent. Your aunt called to ask how to cancel hers.", "fx": {"perf": 5, "impact": -4, "stats": {"happiness": -4}}}]},
+        {"label": "Build it, and make the button black", "outcomes": [{"p": 0.6, "text": "Nobody noticed for a month. When they did, nobody wanted to be the one to change it back.", "fx": {"perf": 1, "impact": 4, "stats": {"stress": 3}}}, {"p": 0.4, "text": "{bossFirst} noticed on Monday. You had a short meeting with a long pause in it.", "fx": {"perf": -7, "impact": 3, "stats": {"stress": 5}}}]},
+        {"label": "Say no, and say why, in writing", "boost": {"reputation": 0.005}, "outcomes": [{"p": 0.55, "text": "Six people replied with a thumbs up and nothing else. The button stayed black.", "fx": {"impact": 5, "perf": -2, "stats": {"reputation": 7}}}, {"p": 0.45, "text": "The button went out gray without you. So did the next two projects.", "fx": {"perf": -8, "stats": {"reputation": 3}}}]}
+      ]},
+    {"id": "tech_open_source", "title": "Three hundred strangers", "tone": "good", "weight": 1.6, "when": {"career": ["software", "startup"]},
+      "text": "The little tool you wrote for yourself has three hundred users. One of them is a hospital in Ohio. They found a bug, and they are very polite about it.",
+      "choices": [
+        {"label": "Give it your weekends", "outcomes": [{"text": "It is on a hundred thousand machines now. You have a sticker of it on your laptop that somebody else made.", "fx": {"impact": 7, "stats": {"stress": 7, "smarts": 2, "reputation": 11}}}]},
+        {"label": "Fix the bug and find someone to take it over", "outcomes": [{"text": "{coworker} said yes before you finished asking. You still get the thank-you notes.", "fx": {"impact": 4, "stats": {"stress": 1, "reputation": 5}}}]},
+        {"label": "Archive it", "outcomes": [{"text": "A page came up that said no longer maintained. The hospital wrote back to say they understood.", "fx": {"stats": {"stress": -4, "reputation": -1}}}]}
+      ]},
+    {"id": "nurse_nine", "title": "One of you, nine of them", "tone": "bad", "weight": 1.6, "when": {"group": ["nursing"]},
+      "text": "Two people called out. You have nine patients, and the rule is five. The man in bed four says he is fine. He has said it three times, and he keeps touching his jaw.",
+      "choices": [
+        {"label": "Get the EKG, leave everything else", "outcomes": [{"p": 0.8, "text": "It was a heart attack that had not finished happening. He walked out six days later and asked which nurse it was.", "fx": {"impact": 13, "perf": 8, "win": "Caught a heart attack nobody else saw", "stats": {"happiness": 5, "stress": 7}}}, {"p": 0.2, "text": "It was a bad tooth. You had seven call lights on and one very relieved man.", "fx": {"impact": 2, "perf": 1, "stats": {"stress": 8}}}]},
+        {"label": "Refuse the extra four until help comes", "outcomes": [{"text": "The house supervisor came down and took two herself. She was not happy, and she was not wrong either.", "fx": {"perf": -3, "stats": {"stress": -2, "reputation": 4}}}]},
+        {"label": "Do your best with all nine", "outcomes": [{"text": "You ran for twelve hours. Everybody made it. You sat in your car and could not remember driving to work.", "fx": {"impact": 5, "perf": 4, "stats": {"stress": 12, "health": -3}}}]}
+      ]},
+    {"id": "nurse_last_hour", "title": "Room twelve", "tone": "mixed", "weight": 1.6, "when": {"group": ["nursing"]},
+      "text": "The woman in room twelve has about an hour. Her son is on a plane. Your shift ended ten minutes ago, and your coat is on.",
+      "choices": [
+        {"label": "Take your coat off", "outcomes": [{"text": "You held her hand and told her about the weather, since she had asked. Her son got there at nine and sat where you had been sitting.", "fx": {"impact": 9, "stats": {"happiness": 2, "stress": 6}, "rel": {"all": -1}}}]},
+        {"label": "Ask {coworker} to sit with her", "outcomes": [{"text": "{coworker} did. You called from home to check, and there was a pause before the answer.", "fx": {"impact": 3, "stats": {"stress": 4}}}]},
+        {"label": "Go home. You have been here thirteen hours", "outcomes": [{"text": "Nobody would blame you, and nobody did. You were asleep by eight.", "fx": {"stats": {"happiness": -3, "stress": -3, "health": 1}}}]}
+      ]},
+    {"id": "pharmacy_script", "title": "Ten times the dose", "tone": "mixed", "weight": 1.6, "when": {"group": ["pharmacy"]},
+      "text": "The prescription is for a four-year-old. It is off by one decimal point. The doctor's office says the doctor is busy and to fill it as written.",
+      "choices": [
+        {"label": "Refuse, and keep calling", "outcomes": [{"text": "On the ninth call the doctor picked up, annoyed, and then went very quiet. \"Thank you,\" said the doctor. \"Thank you.\"", "fx": {"impact": 12, "win": "Refused to fill a prescription that would have hurt a child", "stats": {"stress": 6, "reputation": 8}}}]},
+        {"label": "Fill it at the dose you know is right", "outcomes": [{"text": "The child was fine. The board sent a letter about scope of practice, and then dropped it.", "fx": {"impact": 7, "stats": {"stress": 9, "reputation": -4}}}]},
+        {"label": "Send the mother back to the office", "outcomes": [{"text": "She waited two hours with a sick kid in her lap and got a new slip. The decimal point had moved.", "fx": {"impact": 4, "stats": {"stress": 3}}}]}
+      ]},
+    {"id": "dental_fear", "title": "He has not opened his mouth in twelve years", "tone": "mixed", "weight": 1.6, "when": {"group": ["dental"]}, "amounts": {"plan": [9000, 16000]},
+      "text": "The new patient is a very big man who is holding the arms of the chair like it is moving. He has not seen a dentist in twelve years. \"I know,\" he says, before you say anything.",
+      "choices": [
+        {"label": "Do nothing today. Just talk", "outcomes": [{"text": "He came back the next week. It took five visits before you picked up a tool. He has sent you eleven patients.", "fx": {"impact": 6, "stats": {"happiness": 3, "reputation": 7}}}]},
+        {"label": "Do the worst tooth now, gently", "boost": {"reputation": 0.004}, "outcomes": [{"p": 0.7, "text": "He cried after, from relief. He told you what the last dentist had said to him in third grade.", "fx": {"impact": 5, "perf": 5, "stats": {"happiness": 3}}}, {"p": 0.3, "text": "He got up halfway through and left with the bib on. You mailed him a note.", "fx": {"perf": -3, "stats": {"stress": 5}}}]},
+        {"label": "Quote him the whole plan, all of it", "outcomes": [{"text": "It was {plan}. He folded the paper very small. He has not been back.", "fx": {"perf": 2, "stats": {"happiness": -4}}}]}
+      ]},
+    {"id": "vet_farm", "title": "The good dog", "tone": "mixed", "weight": 1.6, "when": {"group": ["vet"]},
+      "text": "An old farmer carries in an old dog. You both know. He asks what it would cost to try, and he is already taking out a checkbook with a rubber band around it.",
+      "choices": [
+        {"label": "Tell him the truth", "outcomes": [{"text": "He put the checkbook back and asked if he could hold him. You sat on the floor with the two of them until it was done, and after.", "fx": {"impact": 7, "stats": {"happiness": -2, "reputation": 4}}}]},
+        {"label": "Try, and charge him for half of it", "outcomes": [{"text": "The dog had four more months and rode in the truck for all of them. A sack of sweet corn shows up on your step every August.", "fx": {"impact": 8, "cash": -900, "stats": {"happiness": 5}}}]},
+        {"label": "Try, at full price", "outcomes": [{"text": "The dog had three weeks. The farmer paid in full and shook your hand, and you thought about his hand for a while.", "fx": {"perf": 4, "stats": {"happiness": -6}}}]}
+      ]},
+    {"id": "pilot_ice", "title": "Ice on the wing", "tone": "bad", "weight": 1.6, "when": {"group": ["flying"]},
+      "text": "You are number four for takeoff and there is ice on the wing that was not there ten minutes ago. Going back means an hour. Somebody in row six has a wedding.",
+      "choices": [
+        {"label": "Go back and do it again", "outcomes": [{"text": "An hour and twenty. A man in first class told you what he thought. You told him good night, and everyone on board had one.", "fx": {"impact": 5, "stats": {"stress": 3, "reputation": 6}}}]},
+        {"label": "Ask the crew what they see", "outcomes": [{"text": "The first officer had been about to say something. You went back. The two of you still talk about what almost went unsaid.", "fx": {"impact": 5, "stats": {"reputation": 5}, "rel": {"all": 1}}}]},
+        {"label": "Go. It is thin, and you have seen worse", "outcomes": [{"p": 0.85, "text": "It was thin. The stick shook once at four hundred feet, and then it did not. You have never told anyone.", "fx": {"regret": "Took off with ice on the wing", "stats": {"stress": 14}}}, {"p": 0.15, "text": "You used all of the runway and some of the grass. Nobody was hurt. The investigation was thorough.", "fx": {"perf": -24, "regret": "Took off with ice on the wing", "stats": {"stress": 16, "reputation": -18}}}]}
+      ]},
+    {"id": "pilot_first_flight", "title": "Seat 14A", "tone": "good", "weight": 1.6, "when": {"group": ["flying"]},
+      "text": "A boy in 14A has never been on a plane. His grandmother asks, very quietly, if he could see the front before you push back. You are six minutes behind.",
+      "choices": [
+        {"label": "Let him sit in your seat", "outcomes": [{"text": "He touched nothing, breathed about twice, and asked what every single light was for. You left nine minutes late and landed on time.", "fx": {"impact": 3, "stats": {"happiness": 8}}}]},
+        {"label": "Say hello over the speaker, by name", "outcomes": [{"text": "You told the whole plane that today was his first flight. They clapped. His grandmother wrote to the airline.", "fx": {"stats": {"happiness": 5, "reputation": 4}}}]},
+        {"label": "Say maybe after we land", "outcomes": [{"text": "After landing there was a line at the door and a tight turn. You saw him looking back from the jet bridge.", "fx": {"perf": 2, "stats": {"happiness": -3}}}]}
+      ]},
+    {"id": "police_partner", "title": "What the camera did not get", "tone": "bad", "weight": 1.3, "when": {"career": ["police"], "level": [0, 3]},
+      "text": "The man was already on the ground with his hands out. {coworker} hit him anyway, twice, with the camera facing the car. Now {coworker} is writing it up and says, \"You saw him swing, right?\"",
+      "choices": [
+        {"label": "Write what you saw", "outcomes": [{"text": "It took eight months. {coworker} is gone. For most of a year your locker had things in it that did not belong to you.", "fx": {"impact": 10, "perf": -3, "stats": {"stress": 13, "reputation": 6}, "rel": {"friend": -4}}}]},
+        {"label": "Say you did not have a clear view", "outcomes": [{"text": "It was a careful sentence. The man's lawyer read it back to you, slowly, in a room with no windows.", "fx": {"impact": -4, "stats": {"stress": 11, "reputation": -5}}}]},
+        {"label": "Say he swung", "outcomes": [{"text": "The report closed in a day. {coworker} bought you a beer. You did not finish it.", "fx": {"impact": -9, "regret": "Lied in a police report", "stats": {"happiness": -7, "stress": 9}}}]}
+      ]},
+    {"id": "police_kid_store", "title": "Diapers and a can of soup", "tone": "mixed", "weight": 1.6, "when": {"group": ["police"]},
+      "text": "The store wants to press charges. He is nineteen. In the bag there is a pack of diapers, one can of soup and nothing else.",
+      "choices": [
+        {"label": "Pay for it and drive him home", "outcomes": [{"text": "There was a baby, and a very tired girl. You left a number for the food pantry on the counter. In the spring he waved at you from a delivery truck.", "fx": {"impact": 9, "cash": -45, "stats": {"happiness": 4}}}]},
+        {"label": "Write the ticket. It is the job", "outcomes": [{"text": "He got a fine he could not pay. You saw him again in June, for the fine.", "fx": {"perf": 2, "impact": -3, "stats": {"happiness": -3}}}]},
+        {"label": "Talk the manager out of it", "outcomes": [{"text": "The manager had a baby once too. The bag went out the front door, and nobody had to sign anything.", "fx": {"impact": 6, "stats": {"reputation": 3}}}]}
+      ]},
+    {"id": "fire_second_floor", "title": "Second floor, back bedroom", "tone": "bad", "weight": 1.6, "when": {"group": ["fire"]},
+      "text": "The captain has called everybody out. The roof is going. The mother on the lawn is screaming one word, and it is a name.",
+      "choices": [
+        {"label": "Go back up", "outcomes": [{"p": 0.7, "text": "He was under the bed with the cat. You came down the stairs about four seconds before the stairs did. You were suspended for a week and given a medal, in that order.", "fx": {"impact": 22, "win": "Carried a boy out of a house fire", "stats": {"stress": 9, "health": -6, "reputation": 12}}}, {"p": 0.3, "text": "You did not get past the landing. {coworker} dragged you out by the strap. The boy was at a neighbor's the whole time.", "fx": {"perf": -5, "impact": 3, "medical": 9000, "stats": {"stress": 13, "health": -15}}}]},
+        {"label": "Follow the order and put a ladder on the window", "outcomes": [{"p": 0.75, "text": "The ladder made it. He climbed onto your shoulders like he had done it before.", "fx": {"impact": 16, "stats": {"stress": 7, "reputation": 6}}}, {"p": 0.25, "text": "The window was already gone. The captain took your helmet off for you, later, since you had forgotten.", "fx": {"impact": 3, "stats": {"happiness": -13, "stress": 18}}}]}
+      ]},
+    {"id": "fire_station_dinner", "title": "Somebody has to cook", "tone": "good", "weight": 1.3, "when": {"career": ["firefighter"], "level": [0, 2]},
+      "text": "New rule at the firehouse: whoever loses at cards cooks for eleven. You have never won at cards.",
+      "choices": [
+        {"label": "Learn to make one thing very well", "outcomes": [{"text": "It is chili. People from other stations stop by on Tuesdays with questions about a hose.", "fx": {"perf": 4, "stats": {"happiness": 6, "reputation": 3}}}]},
+        {"label": "Call home for a recipe", "when": {"hasParent": true}, "outcomes": [{"text": "{parent} talked you through it on speaker, with ten firefighters listening and not one of them speaking.", "fx": {"stats": {"happiness": 5}, "rel": {"parents": 7}}}]},
+        {"label": "Order eleven pizzas", "outcomes": [{"text": "They ate it. They wrote it on the wall, with the date.", "fx": {"cash": -190, "perf": -1, "newFriend": true}}]}
+      ]},
+    {"id": "mil_orders", "title": "Orders", "tone": "mixed", "weight": 1.6, "repeat": 9, "when": {"group": ["military"]},
+      "text": "The envelope says nine months, and a place you have to look up. You leave in twenty-six days.",
+      "choices": [
+        {"label": "Spend every one of them at home", "outcomes": [{"text": "You fixed things that did not need fixing. At the airport nobody said goodbye. They all said \"see you soon.\"", "fx": {"stats": {"happiness": 2, "stress": 6}, "rel": {"all": 6}}}]},
+        {"label": "Volunteer to go early with the first group", "outcomes": [{"text": "You were there before the beds were. The commander learned your name in week one.", "fx": {"perf": 11, "stats": {"stress": 11, "health": -2, "reputation": 6}, "rel": {"all": -5}}}]},
+        {"label": "Ask if somebody can trade", "outcomes": [{"p": 0.5, "text": "{coworker} had wanted to go. You got spring instead, and owed {coworker} for the rest of your life, and said so.", "fx": {"perf": -4, "stats": {"stress": 4}, "rel": {"all": 3}}}, {"p": 0.5, "text": "Nobody could trade. The sergeant told you it never hurts to ask, in a way that meant it had.", "fx": {"perf": -6, "stats": {"stress": 7}}}]}
+      ]},
+    {"id": "mil_letter", "title": "A letter for {coworker}'s mother", "tone": "bad", "weight": 0.8, "when": {"career": ["military", "military_officer"], "jobYears": [1, null]},
+      "text": "{coworker} rolled out of the gate at six, and only two of the three trucks came back. There is an official letter. {bossFirst} says you can write one too, if you want. You were roommates.",
+      "choices": [
+        {"label": "Write it tonight", "outcomes": [{"text": "It took four tries. You told her about the terrible singing. She wrote back, and she still does.", "fx": {"impact": 6, "stats": {"happiness": -6, "stress": 9}}}]},
+        {"label": "Take it to her yourself", "outcomes": [{"text": "She made you eat. She showed you a room with trophies in it. You fixed the porch light before you left, because it was out.", "fx": {"impact": 9, "cash": -480, "stats": {"happiness": -4, "stress": 11}}}]},
+        {"label": "Tell {bossFirst} you can't", "outcomes": [{"text": "Nobody pushed. You have started the letter in your head, on and off, ever since.", "fx": {"regret": "Never wrote to {coworker}'s mother", "stats": {"happiness": -9, "stress": 12}}}]}
+      ]},
+    {"id": "sales_quarter_end", "title": "Two days left in the quarter", "tone": "mixed", "weight": 1.6, "when": {"career": ["sales"], "level": [0, 3]},
+      "text": "You are one deal short. The customer will sign today if you say the feature ships in March. The feature is not shipping in March. It might not be shipping.",
+      "choices": [
+        {"label": "Tell them the truth and offer a way out", "outcomes": [{"p": 0.65, "text": "They signed a smaller one. In the fall they came back for the big one and asked for you by name.", "fx": {"perf": 2, "stats": {"reputation": 9}}}, {"p": 0.35, "text": "They thanked you and bought from somebody who said March.", "fx": {"perf": -7, "stats": {"reputation": 4}}}]},
+        {"label": "Say March", "outcomes": [{"text": "You made your number and got a trophy shaped like a mountain. In April the customer's lawyer had the email printed out.", "fx": {"perf": 9, "stats": {"stress": 8, "reputation": -10}}}]},
+        {"label": "Ask {bossFirst} to take the call", "outcomes": [{"text": "{bossFirst} got it signed without saying a month out loud. You wrote down how.", "fx": {"perf": 3, "stats": {"stress": 2, "smarts": 2}}}]}
+      ]},
+    {"id": "sales_big_whale", "title": "The account nobody can open", "tone": "good", "weight": 1.6, "when": {"career": ["sales", "car_dealership"]},
+      "text": "Everyone at the company has tried {client}. The buyer has not returned a call in six years. You just found out she coaches girls' softball on Saturdays.",
+      "choices": [
+        {"label": "Go to a game, and say who you are", "outcomes": [{"p": 0.55, "text": "You kept score for a parent who had to leave. She called on Monday. It took a year, and it was the biggest one on the board.", "fx": {"perf": 13, "stats": {"happiness": 4, "reputation": 6}}}, {"p": 0.45, "text": "She spotted you in the second inning. \"Nice try,\" she said, and bought you a hot dog. Still no.", "fx": {"perf": 1, "stats": {"happiness": 2}}}]},
+        {"label": "Send one honest page, no deck", "boost": {"smarts": 0.004}, "outcomes": [{"p": 0.4, "text": "She wrote back in four minutes: \"Finally.\"", "fx": {"perf": 9, "stats": {"reputation": 4}}}, {"p": 0.6, "text": "Nothing. But she has your page, and nobody else's.", "fx": {"perf": -1}}]},
+        {"label": "Leave it. There is a reason nobody can", "outcomes": [{"text": "You closed three small ones that month and slept fine.", "fx": {"perf": 2, "stats": {"stress": -3}}}]}
+      ]},
+    {"id": "agent_leak", "title": "The stain under the rug", "tone": "mixed", "weight": 1.6, "when": {"group": ["property"]},
+      "text": "The sellers moved the rug yesterday. Under it there is a stain, still damp. Your buyers love the house. They are measuring for a crib.",
+      "choices": [
+        {"label": "Move the rug back and show them", "outcomes": [{"text": "They cried, and then they thanked you. You found them another one in three weeks. They have sent you four friends.", "fx": {"impact": 4, "perf": -3, "stats": {"happiness": 3, "reputation": 10}}}]},
+        {"label": "Say every house has something, get an inspection", "outcomes": [{"text": "The inspector found it. The sellers fixed it and came down on the price. Everybody shook hands, a little stiffly.", "fx": {"perf": 4, "stats": {"reputation": 3}}}]},
+        {"label": "Say nothing. It is on the sellers", "outcomes": [{"text": "They closed on a Friday. The ceiling came down in February. They know the rug was yours to move.", "fx": {"perf": 6, "regret": "Let a young couple buy a leak", "stats": {"happiness": -6, "reputation": -13}}}]}
+      ]},
+    {"id": "agent_grandfather", "title": "The house with the pencil marks", "tone": "mixed", "weight": 1.6, "when": {"group": ["property"]}, "amounts": {"extra": [6000, 18000]},
+      "text": "The seller is eighty-four. The kitchen doorway has pencil marks up the side, with names and dates. The buyer's contractor says that wall is the first thing to go.",
+      "choices": [
+        {"label": "Cut the doorframe out and save it", "outcomes": [{"text": "You did it with a borrowed saw on the last day. He held it across his knees the whole way to his daughter's.", "fx": {"impact": 5, "stats": {"happiness": 8, "stress": 2, "reputation": 4}}}]},
+        {"label": "Ask the buyers to keep it", "outcomes": [{"p": 0.5, "text": "They kept it. There are new names on it now, lower down.", "fx": {"impact": 3, "stats": {"happiness": 6, "reputation": 3}}}, {"p": 0.5, "text": "They were nice about it. The wall came down on a Tuesday.", "fx": {"stats": {"happiness": -3}}}]},
+        {"label": "Get him the best price you can", "outcomes": [{"text": "You got him {extra} over asking. He looked at the check, and then at the doorway.", "fx": {"perf": 6, "stats": {"reputation": 3}}}]}
+      ]},
+    {"id": "chef_critic", "title": "Table six", "tone": "mixed", "weight": 1.6, "when": {"group": ["food"]},
+      "text": "The host comes back white in the face. The woman at table six has a notebook, a fake name on the reservation and the same shoes as her photo.",
+      "choices": [
+        {"label": "Cook for her like anybody else", "boost": {"discipline": 0.004}, "outcomes": [{"p": 0.55, "text": "She wrote that it tasted like somebody meant it. The phone rang until midnight.", "fx": {"perf": 9, "stats": {"happiness": 7, "stress": 4, "reputation": 12}}}, {"p": 0.45, "text": "She wrote that the soup was \"correct.\" You think about that word in the shower.", "fx": {"stats": {"stress": 5, "reputation": -3}}}]},
+        {"label": "Send out everything you have", "outcomes": [{"p": 0.55, "text": "She could not finish it. The review was mostly about the portions, and not in a good way.", "fx": {"stats": {"stress": 7, "reputation": -4}}}, {"p": 0.45, "text": "The seventh plate was the one. She has been back twice on her own money.", "fx": {"perf": 7, "stats": {"stress": 7, "reputation": 10}}}]},
+        {"label": "Let your sous chef have the table", "outcomes": [{"text": "It was the best night of somebody's life, and you got to watch. They have never forgotten it.", "fx": {"impact": 5, "stats": {"happiness": 4, "reputation": 4}}}]}
+      ]},
+    {"id": "chef_burn", "title": "Eight o'clock on a Friday", "tone": "bad", "weight": 1.6, "when": {"group": ["food"]},
+      "text": "The pan slipped. It is the whole back of your hand. There are twenty-two tickets on the rail, and everyone in the kitchen is looking at you and not at them.",
+      "choices": [
+        {"label": "Wrap it and keep going", "outcomes": [{"text": "You finished the rail with one hand. The scar is shaped like Florida, and you tell people so.", "fx": {"perf": 7, "stats": {"stress": 7, "health": -5, "reputation": 3}}}]},
+        {"label": "Go get it looked at", "outcomes": [{"text": "Four hours in a plastic chair. When you got back the kitchen was clean and somebody had saved you a plate.", "fx": {"medical": 1800, "perf": -1, "stats": {"happiness": 2, "health": -1}}}]},
+        {"label": "Stand behind them and call the tickets", "outcomes": [{"text": "You never touched a pan. It was the smoothest service of the year, and it made you wonder.", "fx": {"perf": 5, "impact": 2, "stats": {"health": -3, "smarts": 2}}}]}
+      ]},
+    {"id": "eng_bolt", "title": "The wrong bolts", "tone": "bad", "weight": 1.6, "when": {"career": ["engineering"]},
+      "text": "The bridge opens Saturday. The governor's office has a ribbon. You are looking at a box of bolts from {fictional}, and the grade stamped on them is not the grade on your drawing.",
+      "choices": [
+        {"label": "Stop the job", "outcomes": [{"text": "Nine days late, and your name was in the paper for it. Eleven percent of them broke in the test. Nobody cut the ribbon on Saturday, and nobody died.", "fx": {"impact": 16, "win": "Stopped a bridge from opening with bad bolts", "stats": {"stress": 10, "reputation": 11}}}]},
+        {"label": "Test ten of them tonight", "outcomes": [{"p": 0.6, "text": "Two of the ten broke. You made the phone call at 4 a.m. with one in your pocket. You still have it.", "fx": {"impact": 14, "stats": {"stress": 9, "reputation": 8}}}, {"p": 0.4, "text": "All ten held. It was the stamp that was wrong. You slept on Saturday, finally.", "fx": {"impact": 5, "stats": {"stress": 5, "reputation": 3}}}]},
+        {"label": "Send an email and let it open", "outcomes": [{"text": "The email said \"concern.\" They replaced them in the spring, one lane at a time, quietly. You drove around it until then.", "fx": {"impact": -4, "regret": "Let a bridge open on bolts you did not trust", "stats": {"stress": 13, "reputation": -6}}}]}
+      ]},
+    {"id": "eng_old_drawing", "title": "The old drawing", "tone": "good", "weight": 1.3, "when": {"career": ["engineering", "electrician"]},
+      "text": "The plant can't figure out why line three shakes. You find the first drawing for it in a flat file, done by hand. In the corner, somebody wrote, \"Will shake if moved. Do not move.\" They moved it.",
+      "choices": [
+        {"label": "Move it back four feet", "outcomes": [{"text": "It stopped shaking. You found the family of the man who drew it and sent them a copy. His daughter framed it.", "fx": {"perf": 9, "impact": 4, "stats": {"happiness": 6}}}]},
+        {"label": "Redesign the mount", "outcomes": [{"text": "Yours is better than his, and it took four months. You signed it in the same corner.", "fx": {"perf": 6, "cash": 2500, "stats": {"stress": 5, "smarts": 3}}}]},
+        {"label": "Tell {bossFirst} what you found", "outcomes": [{"text": "{bossFirst} told it in the big meeting as if {bossFirst} had been in the flat file too. Line three is quiet, anyway.", "fx": {"perf": 3, "stats": {"happiness": -2}}}]}
+      ]},
+    {"id": "trade_apprentice_first", "title": "The kid on the ladder", "tone": "mixed", "weight": 1.6, "when": {"career": ["electrician", "electrical_contractor"], "level": [1, null]},
+      "text": "Your helper is nineteen and good and in a hurry. You just watched him reach into a panel without checking if it was dead. It was dead. He did not know that.",
+      "choices": [
+        {"label": "Send him home for the day", "outcomes": [{"text": "He was back at six the next morning with a tester on his belt. He checks it twice now, out loud.", "fx": {"impact": 6, "perf": 2, "stats": {"reputation": 3}}}]},
+        {"label": "Show him the scar on your arm", "outcomes": [{"text": "You told him the whole story, slowly. He got quiet. He tells it to new people now, and it has gotten longer.", "fx": {"impact": 7, "stats": {"happiness": 2}}}]},
+        {"label": "Let it go. Nothing happened", "outcomes": [{"text": "Something happened in March. He kept the hand, mostly.", "fx": {"impact": -6, "perf": -6, "regret": "Let a kid work careless", "stats": {"stress": 11}}}]}
+      ]},
+    {"id": "consult_same_answer", "title": "They already know the answer", "tone": "mixed", "weight": 1.6, "when": {"career": ["consulting"]},
+      "text": "Six weeks in, the client tells you over dinner what the report is going to say. Four hundred people work in the building it is about.",
+      "choices": [
+        {"label": "Write what the numbers say", "boost": {"reputation": 0.004}, "outcomes": [{"p": 0.55, "text": "The numbers said keep it open. The client was furious, then read page nine. It is still open.", "fx": {"impact": 12, "perf": -2, "stats": {"stress": 8, "reputation": 8}}}, {"p": 0.45, "text": "The numbers said keep it open. They hired somebody else to say close it.", "fx": {"perf": -8, "impact": 2, "stats": {"stress": 7, "reputation": 5}}}]},
+        {"label": "Write what they want", "outcomes": [{"text": "It was a beautiful deck. You flew out the day before they announced it.", "fx": {"perf": 8, "impact": -9, "stats": {"happiness": -6}}}]},
+        {"label": "Find a third way and sell it hard", "outcomes": [{"text": "Half the building stayed. It was the hardest thing you have made, and neither side thanked you for it.", "fx": {"impact": 6, "perf": 5, "stats": {"stress": 11}}}]}
+      ]},
+    {"id": "owner_first_hire", "title": "You sign the front of it now", "tone": "good", "weight": 1.6, "when": {"career": ["cleaning", "landscaping", "online_store", "coffee_shop", "gym", "auto_shop", "food_truck", "restaurant", "law_practice", "cpa_firm", "dental_practice", "vet_practice", "brokerage"], "jobYears": [1, null]},
+      "text": "You wrote the first paycheck that was not to yourself. {coworker} folded it in half, put it in a shirt pocket, and patted the pocket.",
+      "choices": [
+        {"label": "Add health insurance, even though it hurts", "outcomes": [{"text": "It took a bite out of the year. {coworker} has never once been late.", "fx": {"cash": -5200, "impact": 8, "perf": 6, "stats": {"happiness": 4}}}]},
+        {"label": "Pay a little over what others pay", "outcomes": [{"text": "Good people started asking if you had room.", "fx": {"cash": -2600, "perf": 5, "stats": {"reputation": 4}}}]},
+        {"label": "Keep it lean until things settle", "outcomes": [{"text": "Things did not settle. {coworker} left for a dollar more, and was sorry about it.", "fx": {"perf": -5, "stats": {"stress": 4}}}]}
+      ]},
+    {"id": "owner_big_order", "title": "More than you can do", "tone": "mixed", "weight": 1.6, "when": {"career": ["cleaning", "landscaping", "online_store", "auto_shop", "food_truck", "restaurant", "electrical_contractor"], "jobYears": [1, null]}, "amounts": {"upfront": [7000, 18000]},
+      "text": "{client} wants to be your biggest customer. The order is four times what you have ever done, due in five weeks. They pay in sixty days. You would have to pay for everything first.",
+      "choices": [
+        {"label": "Say yes and find a way", "cost": "upfront", "outcomes": [{"p": 0.65, "text": "Nobody slept in March. The check came on day sixty-one, and you photocopied it.", "fx": {"cash": "upfront*1.9", "perf": 9, "stats": {"stress": 12}}}, {"p": 0.35, "text": "You delivered on time. They paid on day two hundred, after a letter from a lawyer who cost real money.", "fx": {"cash": "upfront*0.7", "stats": {"stress": 15}}}]},
+        {"label": "Offer to do half, on time", "outcomes": [{"text": "They respected it. The half became a whole by winter, on your terms.", "fx": {"perf": 5, "cash": 3200, "stats": {"stress": 4, "reputation": 5}}}]},
+        {"label": "Pass", "outcomes": [{"text": "The company down the road took it. They are not down the road anymore.", "fx": {"stats": {"stress": -3, "reputation": 1}}}]}
+      ]},
+    {"id": "owner_bad_review", "title": "One star", "tone": "bad", "weight": 1.6, "when": {"career": ["cleaning", "coffee_shop", "gym", "auto_shop", "food_truck", "restaurant", "dental_practice", "vet_practice", "car_dealership", "brokerage"]},
+      "text": "\"Rude. Would not go back.\" It is about {coworker}, by name, and it has been shared two thousand times. You were there that day. It is not what happened.",
+      "choices": [
+        {"label": "Post exactly what you saw, calmly", "boost": {"reputation": 0.004}, "outcomes": [{"p": 0.65, "text": "It got shared four thousand times. A line formed on Saturday, and {coworker} got a round of applause and hid in the back.", "fx": {"impact": 3, "perf": 4, "stats": {"reputation": 9}}}, {"p": 0.35, "text": "The internet picked a side, and then the other one. It was a long week, and then it was somebody else's.", "fx": {"stats": {"stress": 8, "reputation": -2}}}]},
+        {"label": "Say sorry and send a gift card", "outcomes": [{"text": "The review stayed up. {coworker} read your apology and did not say anything about it.", "fx": {"perf": -4, "stats": {"happiness": -3, "reputation": 2}}}]},
+        {"label": "Say nothing and wait", "outcomes": [{"text": "It was a slow month, and then it was not. Your regulars never stopped coming.", "fx": {"cash": -2400, "stats": {"stress": 5}}}]}
+      ]},
+    {"id": "school_play_call", "title": "Who works the twenty-fourth", "tone": "mixed", "weight": 1.6, "repeat": 9, "when": {"group": ["nursing", "police", "fire", "medicine", "retail", "food", "flying", "pharmacy"]},
+      "text": "The schedule for December is up. Somebody has to work the 24th. {coworker} has three little kids and is not saying anything, very loudly.",
+      "choices": [
+        {"label": "Take it", "outcomes": [{"text": "It was the quietest shift of the year. At midnight somebody brought in a pie. {coworker} has not let you buy a coffee since.", "fx": {"impact": 4, "newFriend": true, "stats": {"happiness": 1}, "rel": {"all": -2}}}]},
+        {"label": "Split it down the middle", "outcomes": [{"text": "You each saw half of it. Half turned out to be the right amount.", "fx": {"impact": 2, "stats": {"stress": 2}}}]},
+        {"label": "Keep your name off it", "outcomes": [{"text": "{coworker} worked it. You had a nice Christmas, and thought about it at least twice.", "fx": {"stats": {"happiness": -2}, "rel": {"all": 3}}}]}
+      ]}
+  ]
+}

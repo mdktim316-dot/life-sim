@@ -259,6 +259,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | issues | Repair costs scale with what the car costs to keep up. | tuning |
 | upgrades | Prices are typical shop quotes, not researched one by one. | tuning |
 
+## economy.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | Every number here is ours. The shapes are loosely based on how long housing, tech and credit swings have tended to last, not on any one year. | tuning |
+
 ## homes.json
 
 | Where | What to check | Source |

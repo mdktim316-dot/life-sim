@@ -10,6 +10,7 @@ import { PendingSheet } from './PendingSheet'
 import { Bar, Sheet, Sure } from './parts'
 import { ArtScreen } from './screens/ArtScreen'
 import { ActivitiesScreen } from './screens/ActivitiesScreen'
+import { EconomyScreen } from './screens/EconomyScreen'
 import { AssetsScreen, GarageScreen, HomesScreen } from './screens/AssetsScreen'
 import { CareerScreen } from './screens/CareerScreen'
 import { CarPage } from './screens/GarageScreen'
@@ -179,6 +180,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'garage': return <GarageScreen life={life} />
     case 'homes': return <HomesScreen life={life} />
     case 'networth': return <NetWorthScreen life={life} />
+    case 'economy': return <EconomyScreen life={life} />
     case 'bank': return <BankScreen life={life} />
     case 'invest': return <InvestScreen life={life} />
     case 'loans': return <LoansScreen life={life} />

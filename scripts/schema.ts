@@ -17,15 +17,16 @@ export const cond = z.strictObject({
   netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
   partner: z.array(z.enum(['partner', 'fiance', 'spouse', 'none'])).min(1), partnerRel: range, together: z.boolean(), kids: range, kidAge: range, hasEx: z.boolean(),
   hasSibling: z.boolean(), parents: range, stage: z.array(z.enum(['elementary', 'middle', 'high'])), club: strings, study: z.array(z.enum(['hard', 'coast', 'slack'])), hours: z.array(z.enum(['none', 'few', 'lots'])), trouble: range,
-  stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, coverage: strings, ownsHome: z.boolean(), livesInHome: z.boolean(), landlord: z.boolean(), yard: z.boolean(), idle: z.boolean(), homeCondition: range,
+  stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, trend: strings, parentAge: range, grandkids: z.boolean(), coverage: strings, ownsHome: z.boolean(), livesInHome: z.boolean(), landlord: z.boolean(), yard: z.boolean(), idle: z.boolean(), homeCondition: range,
 }).partial()
 const kidStats = z.partialRecord(z.enum(['health', 'happiness', 'smarts', 'looks', 'discipline']), z.number())
 const amount = z.union([z.number(), z.string().regex(/^-?\w+(\*[\d.]+)?$/), range, z.strictObject({ income: z.number(), cash: z.number(), brokerage: z.number(), min: z.number(), max: z.number() }).partial()])
 const fx = z.strictObject({
-  stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'sibling', 'all', 'partner', 'kid', 'kids', 'ex', 'inlaws']), z.number()), kid: kidStats, flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
+  stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'sibling', 'all', 'partner', 'kid', 'kids', 'ex', 'inlaws', 'found']), z.number()), kid: kidStats, flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
   network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), homeCondition: z.number(), homeValuePct: z.number(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
   regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), bankruptcy: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(), trouble: z.number(),
   family: z.union([z.literal(-1), z.literal(1)]), baby: z.boolean(), newSchool: z.boolean(),
+  car: z.strictObject({ condition: z.number().min(20).max(100), note: z.string() }), found: z.boolean(),
 }).partial()
 const kind = z.enum(['good', 'bad', 'info', 'money', 'work', 'school', 'car', 'home', 'choice', 'people'])
 const outcomes = z.array(z.strictObject({ p: share.optional(), text: z.string().min(8), fx: fx.optional(), kind: kind.optional(), follow: z.strictObject({ event: z.string(), in: z.tuple([z.number().int().min(1), z.number().int()]) }).optional() })).min(1)
@@ -34,7 +35,7 @@ export const eventFile = z.strictObject({
   source: src,
   events: z.array(z.strictObject({
     id: z.string().regex(/^[a-z0-9_]+$/), title: z.string().max(48), text: z.string(), when: cond, weight: z.number().min(0), tone: z.enum(['good', 'bad', 'mixed']), news: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(), scheduled: z.boolean().optional(), repeat: z.number().optional(),
-    amounts: z.record(z.string(), amount).optional(), outcomes: outcomes.optional(),
+    amounts: z.record(z.string(), amount).optional(), outcomes: outcomes.optional(), story: z.strictObject({ name: z.string(), part: z.number().int().min(1) }).optional(), cars: strings.optional(), gone: z.string().optional(),
     choices: z.array(z.strictObject({ label: z.string().max(64), detail: z.string().max(64).optional(), when: cond.optional(), cost: amount.optional(), boost: byStat(z.number()).optional(), outcomes })).min(2).max(4).optional(),
   }).refine(e => !!e.choices !== !!e.outcomes, 'an event has choices or outcomes, not both')),
 })
@@ -173,6 +174,15 @@ const three = z.tuple([z.number().min(0), z.number().min(0), z.number().min(0)])
 const tier = z.enum(['poor', 'working', 'middle', 'upper', 'rich'])
 const jobOdds = z.record(z.string(), z.number().positive())
 const curve = z.array(z.tuple([z.number(), share])).min(2)
+const phases = z.enum(['boom', 'normal', 'recession'])
+export const economyFile = z.strictObject({
+  ...cited, chance: share, rest: z.number().int(), advice: z.record(phases, z.string()),
+  trends: z.array(z.strictObject({
+    id: z.string(), name: z.string().max(32), weight: z.number().positive(), phases: z.array(phases).min(1), years: z.tuple([z.number().int().min(1), z.number().int().max(6)]),
+    homes: z.number().min(-0.1).max(0.1).optional(), stock: z.number().min(-0.15).max(0.1).optional(), rate: z.number().min(-0.03).max(0.04).optional(), fuel: z.number().min(0.5).max(2.5).optional(), phase: phases.optional(),
+    line: z.string(), end: z.string(), note: z.string(), groups: z.record(z.string(), z.strictObject({ hire: z.number().positive(), raise: z.number().positive(), layoff: z.number().positive() })), next: z.record(z.string(), share).optional(),
+  })).min(4),
+})
 export const loveFile = z.strictObject({
   source: src, note: z.string(),
   traits: z.array(z.strictObject({ id: z.string(), name: z.string(), line: z.string(), likes: z.enum(['happiness', 'discipline', 'smarts', 'health', 'reputation', 'looks']), habit: three, kids: three, drive: share, calm: z.number() })).min(8),

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, loveFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -88,6 +88,12 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('taxes.json', taxesFile, files['taxes.json'])
   shape('family.json', familyFile, files['family.json'])
   shape('love.json', loveFile, files['love.json'])
+  shape('economy.json', economyFile, files['economy.json'])
+  const trends = new Set<string>(files['economy.json'].trends.map((t: any) => t.id))
+  for (const t of files['economy.json'].trends) {
+    for (const g of Object.keys(t.groups)) if (!files['jobs.json'].groups[g]) errors.push(`economy.json ${t.id}: no field called ${g}`)
+    for (const n of Object.keys(t.next ?? {})) if (!trends.has(n)) errors.push(`economy.json ${t.id}: no trend called ${n}`)
+  }
   shape('clubs.json', clubsFile, files['clubs.json'])
   shape('activities.json', activitiesFile, files['activities.json'])
   shape('names.json', namesFile, files['names.json'])
@@ -182,22 +188,26 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (!e.later && !e.careers.length) errors.push(`paths.json ${e.id}: opens no jobs`)
   }
   for (const j of ways.partTime.list) checkCond(`paths.json ${j.id}`, j.when)
-  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'client', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home', 'partner', 'kid', 'kidPay', 'partnerPay'])
+  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'client', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home', 'partner', 'kid', 'kidPay', 'partnerPay', 'found', 'foundName'])
   const love = files['love.json']
   for (const jobs of [...love.work.map((w: any) => w.careers), love.kidJobs.degree, love.kidJobs.trade, love.kidJobs.none]) for (const c of Object.keys(jobs)) if (!careerIds.has(c)) errors.push(`love.json: unknown career ${c}`)
   const parents = new Map<string, any>()
   for (const e of events) for (const c of e.choices ?? [e]) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
+  for (const e of events) if (e.gone && !eventIds.has(e.gone)) errors.push(`event ${e.id}: ${e.gone} is not an event`)
   // Nothing trivial: an event has to move something that matters, or lead somewhere
   const real = (o: any) => {
     const f = o.fx ?? {}
     const big = (a: unknown) => (typeof a === 'number' ? Math.abs(a) >= 50 : a !== undefined)
-    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
+    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
   }
   for (const e of events) {
     checkCond(`event ${e.id}`, e.when)
     if (e.outcomes && !(e.scheduled ? e.outcomes.some(real) : e.outcomes.every(real))) errors.push(`event ${e.id}: happens to you and changes nothing`)
     if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)
-    const known = new Set([...words, ...Object.keys(e.amounts ?? {}), ...Object.keys(parents.get(e.id)?.amounts ?? {})])
+    const known = new Set([...words, ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...Object.keys(e.amounts ?? {})])
+    // Whatever an earlier part of the story set is still there later on
+    for (let up = parents.get(e.id), n = 0; up && n < 9; up = parents.get(up.id), n++) for (const w of [...Object.keys(up.amounts ?? {}), ...(up.cars ? ['oldCar', 'oldCarValue'] : [])]) known.add(w)
+    for (const t of e.when.trend ?? []) if (!trends.has(t)) errors.push(`event ${e.id}: no trend called ${t}`)
     for (const m of JSON.stringify(e).matchAll(/\{(\w+)\}/g)) if (!known.has(m[1])) errors.push(`event ${e.id}: unknown word {${m[1]}}`)
     const named = (a: unknown) => typeof a === 'string' && !known.has(a.replace(/^-/, '').split('*')[0]) && errors.push(`event ${e.id}: unknown amount ${a}`)
     for (const c of [...(e.choices ?? []), e]) {

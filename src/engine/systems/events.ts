@@ -1,7 +1,7 @@
-import { EVENTS, FAMILY, NAMES, PEOPLE, balance, carName, cityById, eventById } from '../data'
+import { EVENTS, FAMILY, NAMES, PEOPLE, balance, carModel, carName, cityById, eventById } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
-import { bump, clamp, inline, isMinor, money, regret, round, say, uid, win } from '../util'
+import { big, bump, clamp, inline, isMinor, money, regret, round, say, uid, win } from '../util'
 import { hash, Rng, stream } from '../rng'
 import { hasHealthCover, meets } from '../cond'
 import { addLoan } from './loans'
@@ -9,7 +9,8 @@ import { charge } from './wallet'
 import { firstName, kidsOf, mateOf, meetPerson } from './people'
 import { endJob, offerCard, openingStanding, promote } from './career'
 import { promotionStanding } from '../standing'
-import { accident } from './cars'
+import { accident, carWorth, newCar } from './cars'
+import { factoryColors } from './dealers'
 import { schoolFor } from './child'
 import { bankruptcy } from './money'
 
@@ -33,27 +34,35 @@ function amountOf(life: Life, a: Amount, rng: Rng, ctx: Ctx): number {
 function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx {
   const alive = (roles: string[]) => life.people.filter(p => p.alive && roles.includes(p.role))
   const friends = alive(['friend']).sort((a, b) => b.rel - a.rel)
-  const parents = alive(['mother', 'father']).sort((a, b) => b.rel - a.rel)
+  // A story about getting old is about the older one. Anything else goes to whoever you are closest to
+  const parents = alive(['mother', 'father']).sort((a, b) => (event.when.parentAge ? b.age - a.age : b.rel - a.rel))
   const siblings = alive(['sibling'])
   const car = life.garage[0]
   const house = (event.when.landlord ? life.homes.find(h => h.use === 'rent') : liveHome(life)) ?? life.homes[0]
   const fictional = rng.pick(NAMES.fictional)
   const mate = mateOf(life)
   const range = event.when.kidAge
-  const kids = kidsOf(life).filter(p => !range || (p.age >= range[0] && (range[1] === null || p.age <= range[1])))
+  const kids = kidsOf(life).filter(p => !range || (p.age >= range[0] && (range[1] === null || p.age <= range[1]))).filter(p => !event.when.grandkids || (p.little?.length ?? 0) > 0)
   const kid = kids.length ? rng.pick(kids) : undefined
+  // Somebody you have not met yet, and a car nobody has moved in years. Both stay the same for the whole life
+  const set = new Rng(hash(`${life.seed}|stranger`))
+  const taken = new Set(life.people.map(p => firstName(p)).concat(life.first))
+  const foundPronoun = set.pick(['she', 'he'] as const)
+  const foundFirst = set.pick(PEOPLE.first[foundPronoun].filter(n => !taken.has(n)))
+  const oldCar = event.cars ? set.pick(event.cars) : ''
   const ctx: Ctx = {
     partner: mate ? firstName(mate) : 'your ex', kid: kid ? firstName(kid) : 'your kid', kidId: kid?.id ?? '', kidPay: String(kid?.work?.pay ?? 0), partnerPay: String(mate?.work?.pay ?? 0),
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
     school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carName(car.modelId) : 'car', home: house ? theHome(house.name).slice(4) : 'house', homeId: house?.id ?? '', fictional, client: rng.pick(NAMES.fictional.filter(n => n !== fictional)), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
-    coworker: rng.pick(['Dana', 'Marcus', 'Priya', 'Owen', 'Teresa', 'Kenji', 'Renee', 'Andre', 'Nora', 'Felix']), title: life.career.job ? inline(life.career.job.title) : '', ...carried,
+    coworker: rng.pick(['Dana', 'Marcus', 'Priya', 'Owen', 'Teresa', 'Kenji', 'Renee', 'Andre', 'Nora', 'Felix']), title: life.career.job ? inline(life.career.job.title) : '',
+    found: foundFirst, foundName: `${foundFirst} ${set.pick(PEOPLE.last)}`, foundPronoun, ...(oldCar ? { oldCarId: oldCar, oldCar: carName(oldCar), oldCarValue: String(Math.round(carModel(oldCar).price)) } : {}), ...carried,
   }
   for (const [key, amount] of Object.entries(event.amounts ?? {})) if (!(key in carried)) ctx[key] = String(amountOf(life, amount, rng, ctx))
   return ctx
 }
 export const fill = (text: string, ctx: Ctx) =>
-  text.replace(/\{(\w+)\}/g, (_, key: string) => (key in ctx ? (/^-?\d+(\.\d+)?$/.test(ctx[key]) ? money(Number(ctx[key])) : ctx[key]) : key)).replace(/(^|[.!?]\s+)(your|an) /g, (_, a: string, b: string) => `${a}${b[0].toUpperCase()}${b.slice(1)} `)
+  text.replace(/\{(\w+)\}/g, (_, key: string) => (key in ctx ? (/^-?\d+(\.\d+)?$/.test(ctx[key]) ? money(Number(ctx[key])) : ctx[key]) : key)).replace(/(^|[.!?]\s+|\."\s+)(your|an) /g, (_, a: string, b: string) => `${a}${b[0].toUpperCase()}${b.slice(1)} `)
 
 export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   for (const [key, by] of Object.entries(fx.stats ?? {})) bump(life, key as keyof Life['stats'], by as number)
@@ -87,8 +96,8 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     life.money.basis += n
   }
   for (const [who, by] of Object.entries(fx.rel ?? {})) {
-    const list = life.people.filter(p => p.alive && (who === 'all' || (who === 'friend' ? p.role === 'friend' : who === 'sibling' ? p.role === 'sibling' : who === 'partner' ? ['partner', 'fiance', 'spouse'].includes(p.role) : who === 'kid' ? p.id === ctx.kidId : who === 'kids' ? p.role === 'child' : who === 'ex' ? p.role === 'ex' : who === 'inlaws' ? p.role === 'inlaw' : p.role === 'mother' || p.role === 'father')))
-    const targets = who === 'friend' ? list.sort((a, b) => (b.name.startsWith(ctx.friend) ? 1 : 0) - (a.name.startsWith(ctx.friend) ? 1 : 0)).slice(0, 1) : list
+    const list = life.people.filter(p => p.alive && (who === 'all' || (who === 'friend' ? p.role === 'friend' : who === 'sibling' ? p.role === 'sibling' : who === 'partner' ? ['partner', 'fiance', 'spouse'].includes(p.role) : who === 'kid' ? p.id === ctx.kidId : who === 'found' ? p.name === ctx.foundName : who === 'kids' ? p.role === 'child' : who === 'ex' ? p.role === 'ex' : who === 'inlaws' ? p.role === 'inlaw' : p.role === 'mother' || p.role === 'father')))
+    const targets = who === 'friend' ? list.filter(p => firstName(p) === ctx.friend).slice(0, 1) : list
     for (const p of targets) p.rel = clamp(p.rel + (by as number), 0, 100)
   }
   if (fx.kid) {
@@ -128,6 +137,13 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     say(life, 'school', `Your new school is ${name}.`)
   }
   if (fx.newFriend) meetSomeone(life, rng)
+  if (fx.found) meetPerson(life, 'sibling', ctx.foundPronoun as 'she' | 'he', ctx.foundName, life.age + 4, 58)
+  if (fx.car && ctx.oldCarId) {
+    const c = newCar(life, ctx.oldCarId, { color: stream(life, 'giftcolor').pick(factoryColors(ctx.oldCarId, false)), paid: 0, condition: fx.car.condition, care: 'full', history: [{ age: life.age, text: fill(fx.car.note, ctx) }] })
+    c.value = carWorth(c)
+    life.garage.push(c)
+    big(life, { kind: 'car', head: ctx.oldCar, sub: 'Running again', art: c.modelId, color: c.color })
+  }
   if (fx.baby) babyAtHome(life, rng)
   if (fx.family) familyMoney(life, fx.family)
   if (fx.offer) someoneKnewSomeone(life)
@@ -247,6 +263,24 @@ export function resolveEvent(life: Life, eventId: string, option: string, ctx: C
   runOutcome(life, event, pickOutcome(life, choice.outcomes, choice.boost, rng), ctx, rng, fill(choice.label, ctx))
 }
 
+/** A story about someone stops when they are gone, or when you are not together anymore. */
+function stillAround(life: Life, event: GameEvent, ctx: Ctx): boolean {
+  const text = JSON.stringify(event)
+  const about = (word: string) => text.includes(`{${word}}`)
+  if (about('parent') && ctx.parentRole && life.people.some(p => p.role === ctx.parentRole && !p.alive)) return false
+  if (about('partner') && ctx.partner && (mateOf(life) ? firstName(mateOf(life)!) : 'your ex') !== ctx.partner) return false
+  if (about('kid') && ctx.kidId && !life.people.some(p => p.id === ctx.kidId && p.alive)) return false
+  for (const word of ['friend', 'sibling', 'found']) if (about(word) && ctx[word] && life.people.some(p => p.role === (word === 'found' ? 'sibling' : word) && !p.alive && firstName(p) === ctx[word])) return false
+  return true
+}
+
+/** Two of the long stories belong to each life, ones the last life did not have if possible. */
+function storiesFor(life: Life): string[] {
+  const seen = life.setup.eventsSeen ?? []
+  const starts = EVENTS.filter(e => e.story?.part === 1)
+  return starts.map(e => ({ id: e.id, at: (seen.includes(e.id) ? 1 : 0) + (hash(`${life.seed}|${e.id}`) % 1000) / 1000 })).sort((a, b) => a.at - b.at).slice(0, balance(life).events.stories).map(x => x.id)
+}
+
 /** Old choices come back first, then up to two new events that fit your life. */
 export function eventsYear(life: Life) {
   const due = life.memory.scheduled.filter(s => s.turn <= life.turn)
@@ -254,7 +288,9 @@ export function eventsYear(life: Life) {
   let shown = 0
   for (const item of due) {
     const event = eventById(item.event)
-    if (!meets(life, event.when)) continue
+    const around = stillAround(life, event, item.ctx)
+    if (!around && event.gone) fire(life, eventById(event.gone), item.ctx)
+    if (!around || !meets(life, event.when)) continue
     fire(life, event, item.ctx)
     shown++
   }
@@ -264,9 +300,11 @@ export function eventsYear(life: Life) {
   const odds = life.age < 5 ? cfg.toddler : isMinor(life) ? cfg.childhood : cfg.count
   let count = roll < odds[0] ? 0 : roll < odds[0] + odds[1] ? 1 : 2
   count = Math.max(0, Math.min(count, cfg.maxPerYear - shown - life.pending.length))
+  const stories = storiesFor(life)
+  const before = new Set(life.setup.eventsSeen ?? [])
   for (let i = 0; i < count; i++) {
     const open = EVENTS.filter(e => {
-      if (e.scheduled) return false
+      if (e.scheduled || (e.story && !stories.includes(e.id))) return false
       // Grown-up events never reach a kid unless they say so
       if (life.age < 18 && !(e.when.age && e.when.age[0] < 18)) return false
       const last = life.memory.seen[e.id]
@@ -274,7 +312,7 @@ export function eventsYear(life: Life) {
       return meets(life, e.when)
     })
     if (!open.length) return
-    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1)
+    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.story || e.when.trend || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1) * (before.has(e.id) ? cfg.again : 1)
     fire(life, rng.weighted(open, weight))
   }
 }

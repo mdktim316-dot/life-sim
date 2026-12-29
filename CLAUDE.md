@@ -15,7 +15,8 @@ Read `docs/DECISIONS.md` first, then `docs/SPEC.md`. **DECISIONS wins** where th
 
 ## Adding things
 
-- **Event:** add it to a file in `src/data/events`. Conditions are in `src/engine/cond.ts`, effects in `applyFx` in `src/engine/systems/events.ts`. Give it a `repeat` gap in years, or leave that out if it should happen once in a life. Every choice needs an outcome, and at least one choice must always be open to someone with no money.
+- **Event:** add it to a file in `src/data/events`. Conditions are in `src/engine/cond.ts`, effects in `applyFx` in `src/engine/systems/events.ts`. Give it a `repeat` gap in years, or leave that out if it should happen once in a life. Every choice needs an outcome, and at least one choice must always be open to someone with no money. An event with `story` is part of one that runs for years: part 1 has a weight, the rest are `scheduled` and reached by `follow`, and `gone` says which part to skip to if the person it is about has died.
+- **Economy:** trends live in `src/data/economy.json`. `groups` says which fields hire or cut. Events can ask for one with `trend`.
 - **Career:** add it to `jobs.json`. Entry and promotion rules are requirements a player can see and meet (`src/engine/req.ts`), never a hidden roll. Only write code in `src/engine/careers` if it needs its own rules, like the CPA exam or the match. Every career also needs a ladder entry in `paths.json`.
 - **School or license exam:** programs are `graduate` in `schools.json` and exams are `exams` in `jobs.json`. Give a program a `goal` and it stays hidden until the player chooses it.
 - **Business:** a career with `selfEmployed`, `startCost`, `brand` and `sale`. It shows up on the Start a Business screen by itself.

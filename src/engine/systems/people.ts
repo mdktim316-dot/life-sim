@@ -4,6 +4,7 @@ import { hash, Rng, stream } from '../rng'
 import type { Life, Person, PersonWork, Pronoun, Role } from '../types'
 import { band, bump, cityCost, cityPay, clamp, inline, money, netWorth, round, say, sum, tell, uid } from '../util'
 import { addLoan } from './loans'
+import { fieldMood } from './economy'
 
 export const firstName = (p: Pick<Person, 'name'>) => p.name.split(' ')[0]
 export const traitOf = (p: Pick<Person, 'trait'>): Trait => LOVE.traits.find(t => t.id === p.trait) ?? LOVE.traits[0]
@@ -136,7 +137,7 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
     else if (['mother', 'father'].includes(p.role)) say(life, 'people', `Your ${p.role} retired after a cake in a conference room.`)
     return
   }
-  if (!def.selfEmployed && rng.chance(life.world.phase === 'recession' ? 0.045 : 0.01)) {
+  if (!def.selfEmployed && rng.chance((life.world.phase === 'recession' ? 0.045 : 0.01) * fieldMood(life, def.group).layoff)) {
     p.was = p.work
     p.work = null
     if (home) {

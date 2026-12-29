@@ -1,0 +1,303 @@
+{
+  "source": "tuning",
+  "events": [
+    {"id": "partner_parents", "title": "The good plates", "tone": "mixed", "weight": 1.2, "when": {"partner": ["partner"]},
+      "text": "{partner}'s parents got out the good plates. Halfway through the salad, {partner}'s father puts down his fork and asks what you make in a year.",
+      "choices": [
+        {"label": "Tell him the number", "boost": {"reputation": 0.006}, "outcomes": [{"p": 0.6, "text": "He nodded and passed the bread. Later {partner} said nobody had ever just answered him before.", "fx": {"stats": {"reputation": 2}, "rel": {"partner": 5}}}, {"p": 0.4, "text": "The number sat on the table with the salad. {partner} squeezed your knee and changed the subject.", "fx": {"stats": {"happiness": -3, "stress": 3}, "rel": {"partner": 1}}}]},
+        {"label": "Ask him what he made at your age", "boost": {"happiness": 0.005}, "outcomes": [{"p": 0.65, "text": "He laughed so hard he had to take off his glasses. You got the story of his first job, and seconds.", "fx": {"stats": {"happiness": 4}, "rel": {"partner": 7}}}, {"p": 0.35, "text": "He did not laugh. Dessert was skipped.", "fx": {"stats": {"stress": 4}, "rel": {"partner": -6}}}]},
+        {"label": "Say you would rather talk about something else", "outcomes": [{"text": "He respected it, slowly. {partner}'s mother moved you to the seat next to hers.", "fx": {"rel": {"partner": 3}}}]}
+      ]},
+    {"id": "unknown_charge", "title": "A charge you do not know", "tone": "mixed", "weight": 0.96, "repeat": 15, "when": {"partner": ["spouse"]}, "amounts": {"spent": [600, 1900]},
+      "text": "There is a charge for {spent} on the card, from a store you have never heard of. {partner} is in the shower, singing.",
+      "choices": [
+        {"label": "Ask when {partner} comes out", "outcomes": [{"p": 0.5, "text": "It was your birthday present, eleven days early. You had to practice looking surprised anyway.", "fx": {"stats": {"happiness": 3}, "rel": {"partner": 3}}}, {"p": 0.5, "text": "{partner} had bought a coat and hidden the box in the trunk for a month. It turned into a real talk about money, the kind with a pen.", "fx": {"cash": "-spent*0.3", "stats": {"stress": 2}, "rel": {"partner": 4}}}]},
+        {"label": "Look through the closet first", "outcomes": [{"text": "You found the box and the receipt, and then {partner} found you holding them.", "fx": {"stats": {"stress": 5}, "rel": {"partner": -9}}}]},
+        {"label": "Move half the savings to your own account", "outcomes": [{"text": "{partner} saw the transfer before lunch. Whatever the charge was, nobody is talking about it now.", "fx": {"stats": {"happiness": -4, "stress": 8}, "rel": {"partner": -16}}}]}
+      ]},
+    {"id": "their_offer", "title": "Their offer is in Seattle", "tone": "mixed", "weight": 0.96, "when": {"partner": ["partner", "fiance", "spouse"], "together": true, "employed": true, "age": [23, 58]},
+      "text": "{partner} got the kind of offer people move for. It is two thousand miles away and starts in six weeks. {partner} has read you the email twice and has not said what the answer is.",
+      "choices": [
+        {"label": "Say go, and fly out every other weekend", "outcomes": [{"text": "You learned both airports by heart. It lasted a year, and the reunion at baggage claim never got old.", "fx": {"cash": -6800, "stats": {"happiness": -2, "stress": 7}, "rel": {"partner": 9}}}]},
+        {"label": "Ask {partner} to stay", "boost": {"happiness": 0.004}, "outcomes": [{"p": 0.6, "text": "{partner} stayed. It came up in arguments for three years, always as a joke, never quite a joke.", "fx": {"stats": {"happiness": 2}, "rel": {"partner": -9}}}, {"p": 0.4, "text": "{partner} had wanted to be asked. The offer went in the recycling that night.", "fx": {"stats": {"happiness": 4}, "rel": {"partner": 8}}}]},
+        {"label": "Say it is not your decision to make", "outcomes": [{"text": "{partner} turned it down and said nothing for a week. That had been the wrong answer to a question nobody asked out loud.", "fx": {"stats": {"stress": 4}, "rel": {"partner": -12}}}]}
+      ]},
+    {"id": "two_weeks", "title": "Week nine of two weeks", "tone": "bad", "weight": 0.96, "when": {"partner": ["spouse"], "together": true, "housing": ["alone", "own"]},
+      "text": "{partner}'s mother came to stay for two weeks. That was nine weeks ago. She has reorganized the kitchen by size.",
+      "choices": [
+        {"label": "Tell her she can stay as long as she needs", "outcomes": [{"text": "She stayed five more months. She also cooked every night, and told you things about {partner} at age six that you will use forever.", "fx": {"stats": {"stress": 6, "health": 1}, "rel": {"partner": 10, "inlaws": 14}}}]},
+        {"label": "Ask {partner} to have the talk", "outcomes": [{"text": "{partner} had the talk. There were tears in the driveway, and the spices are back where they were.", "fx": {"stats": {"stress": -6}, "rel": {"partner": -4, "inlaws": -6}}}]},
+        {"label": "Pay for her first months somewhere close", "cost": 4800, "outcomes": [{"text": "She found a sunny place eight minutes away. {partner} cried in the leasing office, the good kind.", "fx": {"stats": {"stress": -4}, "rel": {"partner": 12, "inlaws": 10}}}]}
+      ]},
+    {"id": "forgot_date", "title": "The day you forgot", "tone": "bad", "weight": 1.3, "repeat": 14, "when": {"partner": ["spouse"], "employed": true},
+      "text": "{partner} left the house without saying much. At 4 p.m. you look at the date on an invoice and your stomach drops. It is your anniversary.",
+      "choices": [
+        {"label": "Leave work right now", "outcomes": [{"p": 0.7, "text": "You were in the driveway with grocery store flowers when {partner} got home. {partner} laughed first, then forgave you.", "fx": {"perf": -3, "rel": {"partner": 4}}}, {"p": 0.3, "text": "{partner} was already at dinner with a friend. The flowers went in a vase you had to find yourself.", "fx": {"stats": {"happiness": -3}, "rel": {"partner": -7}}}]},
+        {"label": "Book the place where it started", "cost": 420, "outcomes": [{"text": "They still had the corner table. You told {partner} the truth about 4 p.m., and it became the story of the night.", "fx": {"stats": {"happiness": 4}, "rel": {"partner": 8}}}]},
+        {"label": "Pretend you had something planned for the weekend", "outcomes": [{"text": "{partner} asked what. The pause was about two seconds, and it was enough.", "fx": {"stats": {"stress": 4}, "rel": {"partner": -13}}}]}
+      ]},
+    {"id": "account_in_case", "title": "The account called In Case", "tone": "mixed", "weight": 0.96, "when": {"partner": ["spouse"], "age": [27, 70]}, "amounts": {"hidden": [4000, 16000]},
+      "text": "You were looking for a tax form. You found a bank statement in {partner}'s name you had never seen, with {hidden} in it. The nickname on the account is \"In Case.\"",
+      "choices": [
+        {"label": "Put the statement on the table and ask", "boost": {"reputation": 0.005}, "outcomes": [{"p": 0.62, "text": "{partner} grew up watching a parent with no way out. It was never about you. The account got a new name, and both names.", "fx": {"cash": "hidden", "rel": {"partner": 9}}}, {"p": 0.38, "text": "{partner} said it was private and asked what you were doing in that drawer.", "fx": {"stats": {"stress": 6}, "rel": {"partner": -10}}}]},
+        {"label": "Put it back and say nothing", "outcomes": [{"text": "You know it is there. {partner} does not know you know. It sits between us at breakfast.", "fx": {"stats": {"stress": 7}, "rel": {"partner": -6}}}]},
+        {"label": "Open one of your own", "outcomes": [{"text": "Now there are two. It works, in the way that a fence works.", "fx": {"stats": {"stress": -2, "discipline": 2}, "rel": {"partner": -4}}}]}
+      ]},
+    {"id": "gray_months", "title": "The gray months", "tone": "bad", "weight": 0.96, "when": {"partner": ["partner", "fiance", "spouse"], "together": true},
+      "text": "{partner} has stopped finishing sentences. The blinds stay down on weekends. Last night {partner} said, very quietly, \"I do not think I am okay.\"",
+      "choices": [
+        {"label": "Make the first appointment together, tomorrow", "cost": 1900, "outcomes": [{"text": "You sat in the waiting room every Tuesday with the same magazine. By fall {partner} was singing in the shower again.", "fx": {"impact": 2, "stats": {"stress": 5}, "rel": {"partner": 15}}}]},
+        {"label": "Take a few weeks off and stay close", "outcomes": [{"p": 0.75, "text": "We walked the same loop every afternoon. Some days we talked. It helped more than either doctor said it would.", "fx": {"perf": -8, "stats": {"happiness": -1}, "rel": {"partner": 13}}}, {"p": 0.25, "text": "You were there, and it was not enough on its own. In the spring {partner} finally called someone.", "fx": {"perf": -8, "stats": {"stress": 5}, "rel": {"partner": 6}}}]},
+        {"label": "Say everybody has rough patches", "outcomes": [{"text": "{partner} said, \"Right,\" and got very good at hiding it. It took another year, and it was harder.", "fx": {"regret": "Told {partner} it was just a rough patch", "rel": {"partner": -14}}}]}
+      ]},
+    {"id": "who_does_what", "title": "The list on the fridge", "tone": "mixed", "weight": 0.96, "when": {"partner": ["partner", "fiance", "spouse"], "together": true},
+      "text": "{partner} taped a list to the fridge. It has two columns. Your column has three things on it, and one of them is \"trash (sometimes).\"",
+      "choices": [
+        {"label": "Take half of the other column", "outcomes": [{"text": "You found out what a fitted sheet does to a person. {partner} left the list up as a kind of trophy.", "fx": {"stats": {"stress": 3, "discipline": 2}, "rel": {"partner": 9}}}]},
+        {"label": "Hire somebody twice a month", "cost": 3400, "outcomes": [{"text": "The house smelled like lemons, and Sunday mornings came back.", "fx": {"stats": {"stress": -4}, "rel": {"partner": 6}}}]},
+        {"label": "Point out what you do that is not on it", "outcomes": [{"p": 0.7, "text": "The list got a third column. The conversation got a second hour.", "fx": {"stats": {"stress": 4}, "rel": {"partner": -7}}}, {"p": 0.3, "text": "{partner} read it back slowly and said, \"Okay, that is fair.\" The columns are closer now.", "fx": {"rel": {"partner": 5}}}]}
+      ]},
+    {"id": "guest_list", "title": "Two hundred and eleven names", "tone": "mixed", "weight": 3, "when": {"partner": ["fiance"], "hasParent": true},
+      "text": "The guest list started at sixty. {parentName} added cousins you have never met. {partner} is holding the list like it might bite and says, \"I just want people who know us.\"",
+      "choices": [
+        {"label": "Call {parentName} and cut it to sixty", "outcomes": [{"text": "{parentName} was quiet, and then said it was your day. The cousins sent toasters anyway.", "fx": {"rel": {"partner": 10, "parents": -7}}}]},
+        {"label": "Ask {partner} to let {parentName} have this one", "outcomes": [{"text": "{partner} agreed, and then agreed to nothing else for a month.", "fx": {"stats": {"stress": 5}, "rel": {"partner": -9, "parents": 7}}}]},
+        {"label": "Let {partner} and {parentName} work it out over lunch", "outcomes": [{"p": 0.55, "text": "You came to pick them up and found them laughing at a photo of you in a bathtub. They had settled on ninety.", "fx": {"rel": {"partner": 6, "parents": 5}}}, {"p": 0.45, "text": "They settled on ninety, and on not having lunch again.", "fx": {"stats": {"stress": 4}, "rel": {"partner": -3, "parents": -4}}}]}
+      ]},
+    {"id": "cold_feet", "title": "Three in the morning", "tone": "mixed", "weight": 3, "when": {"partner": ["fiance"]},
+      "text": "You have been awake since one. The wedding is real now. There is a deposit and a date. You cannot tell if this is a doubt or just the size of it.",
+      "choices": [
+        {"label": "Wake {partner} up and say so", "outcomes": [{"p": 0.72, "text": "{partner} had been awake too. The rest of the night was the best talk of the whole engagement.", "fx": {"stats": {"stress": -7}, "rel": {"partner": 9}}}, {"p": 0.28, "text": "{partner} heard only the first half of it. It took a week to get to the second half.", "fx": {"stats": {"stress": 6}, "rel": {"partner": -9}}}]},
+        {"label": "Call {friend} and walk around the block", "when": {"hasFriend": true}, "outcomes": [{"text": "{friend} listened for a mile and then asked, \"Would you want to tell anybody else about today?\" You went home and slept.", "fx": {"stats": {"happiness": 3, "stress": -6}, "rel": {"friend": 6}}}]},
+        {"label": "Say nothing and stare at the ceiling", "outcomes": [{"text": "It passed, mostly. You have never told anyone, and now and then you wish you had.", "fx": {"stats": {"happiness": -2, "stress": 7}}}]}
+      ]},
+    {"id": "two_tables", "title": "Two Thanksgivings, one afternoon", "tone": "mixed", "weight": 0.96, "repeat": 16, "when": {"partner": ["spouse"], "hasParent": true},
+      "text": "{parentName} is making the big turkey. So is {partner}'s mother, ninety minutes away. Both of them have said it is fine either way, in the same voice.",
+      "choices": [
+        {"label": "Eat twice", "outcomes": [{"text": "You were on the highway with a pie in your lap at 3:15. Both mothers noticed you were not very hungry.", "fx": {"stats": {"stress": 5, "health": -1}, "rel": {"partner": 5, "parents": 4, "inlaws": 4}}}]},
+        {"label": "Go to your family", "outcomes": [{"text": "Your side was loud and happy. {partner} took a call on the porch for a long time.", "fx": {"rel": {"parents": 6, "partner": -5, "inlaws": -8}}}]},
+        {"label": "Host everyone at your place", "when": {"housing": ["alone", "own"]}, "cost": 650, "outcomes": [{"text": "The turkey was dry and nobody left until ten. By the end, both sides of the table were telling the same kind of story.", "fx": {"stats": {"happiness": 3, "stress": 5}, "rel": {"partner": 8, "parents": 7, "inlaws": 9}}}]}
+      ]},
+    {"id": "their_dream", "title": "A storefront with a crack in the window", "tone": "mixed", "weight": 0.96, "when": {"partner": ["spouse"], "age": [26, 56]}, "amounts": {"stake": [14000, 26000]},
+      "text": "{partner} wants to quit and open a bakery. There is a place for lease with a cracked window and good light. It would take {stake} to start, and {partner} has the numbers on a yellow pad.",
+      "choices": [
+        {"label": "Say yes and write the check", "cost": "stake", "outcomes": [{"p": 0.55, "text": "The first year was flour in everything. The second year there was a line on Saturdays. {partner} is a different person at the dinner table.", "fx": {"cash": "stake*0.6", "stats": {"happiness": 5}, "rel": {"partner": 17}}}, {"p": 0.45, "text": "It closed after fourteen months. {partner} kept the sign. We would both say it was worth it, on most days.", "fx": {"stats": {"stress": 7}, "rel": {"partner": 9}}}]},
+        {"label": "Ask for one more year of saving first", "outcomes": [{"p": 0.6, "text": "{partner} waited the year, and never brought the yellow pad out again.", "fx": {"stats": {"discipline": 2}, "rel": {"partner": -8}}}, {"p": 0.4, "text": "The year of saving made the plan better. {partner} started with a farmers market table and no debt.", "fx": {"rel": {"partner": 6}}}]},
+        {"label": "Say the numbers do not work", "outcomes": [{"text": "{partner} folded the page into quarters. You were probably right. It did not feel like it.", "fx": {"stats": {"stress": 3}, "rel": {"partner": -15}}}]}
+      ]},
+    {"id": "their_scan", "title": "The waiting room, other chair", "tone": "bad", "weight": 0.72, "when": {"partner": ["spouse"], "age": [34, 80]},
+      "text": "This time it is {partner} in the paper gown and you in the chair with the coats. The doctor closed the door before talking, and you have never liked that.",
+      "choices": [
+        {"label": "Go to every single appointment", "outcomes": [{"p": 0.8, "text": "You learned the names of the nurses and the good vending machine. It took eight months. {partner} rang the bell at the end and handed you the rope.", "fx": {"perf": -7, "medical": 26000, "stats": {"stress": 9}, "rel": {"partner": 18}}}, {"p": 0.2, "text": "The treatment left {partner} tired in a way that did not go away. You got good at soup.", "fx": {"perf": -7, "medical": 34000, "stats": {"stress": 12}, "rel": {"partner": 16}}}]},
+        {"label": "Go to the big ones and work through the rest", "outcomes": [{"text": "You kept the insurance and the paycheck going. {partner} understood, and also counted the empty chairs.", "fx": {"medical": 26000, "stats": {"stress": 9}, "rel": {"partner": -5}}}]},
+        {"label": "Ask {partner}'s family to take turns", "outcomes": [{"text": "There was a color-coded calendar. Nobody ever sat alone, and nobody fell apart.", "fx": {"medical": 26000, "stats": {"stress": 6}, "rel": {"partner": 9, "inlaws": 10}}}]}
+      ]},
+    {"id": "hotel_bar", "title": "One more drink", "tone": "mixed", "weight": 1.6, "when": {"partner": ["spouse"], "employed": true, "age": [25, 62]},
+      "text": "It is the last night of a work trip. Somebody from the conference is funny, and is laughing at your jokes, and puts a hand on your arm. Your phone buzzes with a photo of {partner} asleep on the couch.",
+      "choices": [
+        {"label": "Show them the photo and say good night", "outcomes": [{"text": "You called from the elevator and woke {partner} up. {partner} said, \"What,\" in the voice you married.", "fx": {"stats": {"happiness": 3}, "rel": {"partner": 5}}}]},
+        {"label": "Have one more drink", "outcomes": [{"p": 0.6, "text": "Nothing happened that you could name. You told {partner} the bar was boring, and that was the first lie.", "fx": {"stats": {"happiness": 2, "stress": 6}}, "follow": {"event": "hotel_message", "in": [1, 2]}}, {"p": 0.4, "text": "It ended with a hug in the lobby and a long look in the bathroom mirror. You left your number, and wished you had not.", "fx": {"stats": {"stress": 9}}, "follow": {"event": "hotel_message", "in": [1, 1]}}]}
+      ]},
+    {"id": "hotel_message", "title": "The phone on the counter", "tone": "bad", "weight": 0, "scheduled": true, "news": 1, "when": {"partner": ["spouse"]},
+      "text": "Your phone lit up on the counter while you were in the other room. {partner} read it. It says, \"Still think about that night. You?\"",
+      "choices": [
+        {"label": "Tell the whole truth, including the boring parts", "boost": {"reputation": 0.004}, "outcomes": [{"p": 0.65, "text": "{partner} asked four questions and slept in the other room for a month. Then one morning there were two cups out again.", "fx": {"stats": {"stress": 10, "reputation": 1}, "rel": {"partner": -19}}}, {"p": 0.35, "text": "{partner} heard you out, and packed a bag, and came back after eleven days.", "fx": {"stats": {"stress": 13}, "rel": {"partner": -30}}}]},
+        {"label": "Say it is a wrong number", "outcomes": [{"text": "{partner} said, \"Okay,\" and handed you the phone. Neither of you has left one on a counter since.", "fx": {"regret": "Lied to {partner} about a message", "stats": {"stress": 12, "reputation": -3}, "rel": {"partner": -34}}}]}
+      ]},
+    {"id": "ex_invites", "title": "Save the date", "tone": "mixed", "weight": 1.6, "when": {"hasEx": true},
+      "text": "An envelope from your ex. Heavy paper, good handwriting. They are getting married in June, and there is a note on the back: \"It would mean something if you came.\"",
+      "choices": [
+        {"label": "Go, and dance once", "outcomes": [{"text": "The band was good. Somebody asked how you knew the couple, and you said, \"From way back.\"", "fx": {"stats": {"happiness": 3, "stress": -3}, "rel": {"ex": 16}}}]},
+        {"label": "Send a real gift and stay home", "outcomes": [{"text": "You sent the pan we always argued over. A thank-you card came back with a joke in it.", "fx": {"cash": -180, "stats": {"happiness": 1, "stress": -2}, "rel": {"ex": 9}}}]},
+        {"label": "Put it in a drawer", "outcomes": [{"text": "June came and went. You knew exactly which Saturday it was.", "fx": {"stats": {"happiness": -4, "stress": 3}}}]}
+      ]},
+    {"id": "emergency_contact", "title": "Still on the form", "tone": "mixed", "weight": 1.2, "when": {"hasEx": true, "age": [28, 90]},
+      "text": "A hospital calls. Your ex had a bad fall, is fine, is asking for no one, and never changed the emergency contact on the form. It is still you.",
+      "choices": [
+        {"label": "Drive over there", "outcomes": [{"text": "You sat in the plastic chair and we talked about the old apartment. It was the easiest hour in years.", "fx": {"impact": 2, "stats": {"happiness": 3}, "rel": {"ex": 18}}}]},
+        {"label": "Give them a better number to call", "outcomes": [{"text": "You found their sister's number and stayed on the line until somebody picked up.", "fx": {"stats": {"happiness": -1, "stress": 2}, "rel": {"ex": 6}}}]},
+        {"label": "Say it is not your place anymore", "outcomes": [{"text": "The nurse said she understood. You thought about it at two red lights.", "fx": {"stats": {"happiness": -5, "stress": 4}}}]}
+      ]},
+    {"id": "table_nine", "title": "Everybody brought somebody", "tone": "mixed", "weight": 1.4, "repeat": 18, "when": {"partner": ["none"], "hasFriend": true, "age": [23, 60]},
+      "text": "You are at a wedding, at the table for people who came alone. The chicken is fine. {friend} waves at you from the dance floor with both arms.",
+      "choices": [
+        {"label": "Get up and dance badly", "outcomes": [{"text": "You were out there for nine songs. Somebody's grandmother asked for your number, for a nephew, she said.", "fx": {"stats": {"happiness": 6, "health": 1}, "rel": {"friend": 5}}}]},
+        {"label": "Get to know table nine", "outcomes": [{"text": "Table nine turned out to be the good table. You still have a group chat.", "fx": {"newFriend": true, "stats": {"happiness": 3}}}]},
+        {"label": "Leave after the toast", "outcomes": [{"text": "You were home by nine with cake in a napkin. The quiet was nice for about an hour.", "fx": {"stats": {"happiness": -4, "stress": -4}}}]}
+      ]},
+    {"id": "inlaw_asks", "title": "Do not tell {partner}", "tone": "mixed", "weight": 0.96, "when": {"partner": ["spouse"], "age": [26, 75]}, "amounts": {"ask": [3000, 9500]},
+      "text": "{partner}'s brother asks you to step outside. He is behind on something, he says, and it would only take {ask}. Then he says the part you were waiting for. \"Please do not tell {partner}.\"",
+      "choices": [
+        {"label": "Lend it, and tell {partner} that night", "cost": "ask", "outcomes": [{"text": "{partner} was angry at him, not at you. He paid back most of it, a hundred dollars at a time.", "fx": {"cash": "ask*0.7", "rel": {"partner": 9, "inlaws": -4}}}]},
+        {"label": "Lend it and keep the secret", "cost": "ask", "outcomes": [{"text": "He paid none of it back. {partner} found the transfer in March, and the money was the smaller problem.", "fx": {"stats": {"stress": 6}, "rel": {"partner": -19, "inlaws": 4}}}]},
+        {"label": "Say no to him, and mean it kindly", "outcomes": [{"text": "He nodded for a long time. You told {partner} in the car, and {partner} held your hand the rest of the way.", "fx": {"rel": {"partner": 6, "inlaws": -9}}}]}
+      ]},
+    {"id": "old_letters", "title": "The shoebox on the top shelf", "tone": "good", "weight": 1.2, "when": {"partner": ["spouse"], "age": [52, 95]},
+      "text": "You were looking for batteries. The box had every letter you ever wrote {partner}, in order, with the ticket stubs. The first one spells {partner}'s name wrong.",
+      "choices": [
+        {"label": "Read them out loud after dinner", "outcomes": [{"text": "It took three nights. {partner} did your voice, and it was a very good impression.", "fx": {"stats": {"happiness": 7, "stress": -4}, "rel": {"partner": 13}}}]},
+        {"label": "Plan a small second wedding", "cost": 5200, "outcomes": [{"text": "Forty people, one cake, no seating chart. You meant it more this time, and you had meant it before.", "fx": {"stats": {"happiness": 8}, "rel": {"partner": 16, "all": 3}}}]},
+        {"label": "Put the box back exactly where it was", "outcomes": [{"text": "You added one more letter to the back. {partner} found it in the spring and did not say anything, just stood close.", "fx": {"stats": {"happiness": 4}, "rel": {"partner": 9}}}]}
+      ]},
+    {"id": "your_name_their_bill", "title": "Your name, their bill", "tone": "bad", "weight": 1.1, "when": {"hasSibling": true, "age": [21, 70]},
+      "text": "A collector calls about an electric account at an address you have never lived at. The birthday is yours. The address is {sibling}'s.",
+      "choices": [
+        {"label": "Pay it, and drive over there", "cost": 1150, "outcomes": [{"p": 0.6, "text": "{sibling} had the lights off and a different excuse for every envelope. You sat on the step and made a plan with dates in it.", "fx": {"stats": {"stress": 5}, "rel": {"sibling": 5}}}, {"p": 0.4, "text": "{sibling} said thank you like it was a question. It happened once more, with the water.", "fx": {"cash": -700, "stats": {"stress": 7}, "rel": {"sibling": -4}}}]},
+        {"label": "Report it as fraud", "outcomes": [{"text": "Your credit was clean in ninety days. {sibling} has not come to a holiday since.", "fx": {"credit": 12, "stats": {"stress": 5}, "rel": {"sibling": -38}}}]},
+        {"label": "Dispute it and give {sibling} a week to fix it", "outcomes": [{"p": 0.65, "text": "It took nine days. {sibling} sent a screenshot of the zero, and later, a real apology.", "fx": {"credit": -8, "stats": {"stress": 3}, "rel": {"sibling": -3}}}, {"p": 0.35, "text": "The week turned into six months, and your score took the hit.", "fx": {"credit": -55, "rel": {"sibling": -12}}}]}
+      ]},
+    {"id": "night_fever", "title": "A hundred and three point four", "tone": "bad", "weight": 1.6, "when": {"kidAge": [0, 3]},
+      "text": "It is 2:10 in the morning. {kid} is hot in a way that scares you, and has stopped crying, which scares you more.",
+      "choices": [
+        {"label": "Go to the emergency room now", "outcomes": [{"text": "It was an ear. It was the most expensive ear in the county, and you would do it again tonight.", "fx": {"medical": 3900, "stats": {"stress": 4}, "rel": {"kid": 5}}}]},
+        {"label": "Call the nurse line and do what they say", "outcomes": [{"p": 0.85, "text": "The nurse stayed on for forty minutes. The fever broke at five. You both watched the sun come up from the floor.", "fx": {"stats": {"stress": 5}, "rel": {"kid": 6}}}, {"p": 0.15, "text": "The nurse said to go in, and they were glad you did. Two nights in the hospital, one very small gown.", "fx": {"medical": 17000, "stats": {"stress": 10}, "rel": {"kid": 6}}}]},
+        {"label": "Wait until the doctor opens", "outcomes": [{"p": 0.8, "text": "It broke by itself around six. You have never been so tired or so lucky.", "fx": {"stats": {"stress": 9}}}, {"p": 0.2, "text": "By eight it was worse. The doctor did not say what everybody was thinking.", "fx": {"medical": 21000, "regret": "Waited until morning with a sick baby", "stats": {"stress": 14}, "kid": {"health": -6}}}]}
+      ]},
+    {"id": "daycare_bite", "title": "A note from daycare", "tone": "mixed", "weight": 1.6, "when": {"kidAge": [1, 4]},
+      "text": "The note says {kid} bit somebody. The other parent is waiting in the parking lot with a photo.",
+      "choices": [
+        {"label": "Walk over and apologize first", "outcomes": [{"p": 0.55, "text": "The other parent had a speech ready and forgot it. Their kid bit your thumb on the way out.", "fx": {"newFriend": true, "stats": {"reputation": 2}}}, {"p": 0.45, "text": "You got the speech. All of it. You nodded at the right places.", "fx": {"stats": {"stress": 5, "reputation": 2}}}]},
+        {"label": "Leave work early for two weeks to sort it out", "outcomes": [{"text": "It was teeth, and a new kid who took the red truck. It stopped by the second Friday.", "fx": {"perf": -5, "rel": {"kid": 6}, "kid": {"discipline": 3}}}]},
+        {"label": "Change daycares", "outcomes": [{"text": "The new place costs more and smells better. {kid} bit no one there. {kid} just had to start over.", "fx": {"cash": -1900, "stats": {"stress": 3}, "kid": {"happiness": -3}}}]}
+      ]},
+    {"id": "monkey_bars", "title": "The phone call from the school nurse", "tone": "bad", "weight": 1.3, "when": {"kidAge": [5, 12]},
+      "text": "\"First, everyone is okay,\" says the school nurse. {kid} jumped from the top of the monkey bars on a dare. The arm is bent where arms do not bend.",
+      "choices": [
+        {"label": "Drop everything and go", "outcomes": [{"text": "{kid} was brave until the car. The cast is green. Everybody at work signed it by photo.", "fx": {"medical": 8200, "perf": -2, "rel": {"kid": 9}}}]},
+        {"label": "Send whoever is closest and meet them there", "outcomes": [{"text": "You got there for the X-ray. {kid} asked twice what took so long.", "fx": {"medical": 8200, "stats": {"stress": 5}, "rel": {"kid": -3}}}]}
+      ]},
+    {"id": "ripped_jacket", "title": "The new jacket", "tone": "bad", "weight": 2, "when": {"kidAge": [8, 14]},
+      "text": "{kid} says the jacket got caught on a fence. The cut is straight, and there are three of them. {kid} has started asking for rides so as not to take the bus.",
+      "choices": [
+        {"label": "Be at the school when it opens", "boost": {"reputation": 0.005}, "outcomes": [{"p": 0.7, "text": "The principal had two other parents that month. This time there was a plan with names on it. {kid} takes the bus again.", "fx": {"stats": {"stress": 4}, "rel": {"kid": 7}, "kid": {"happiness": 7}}}, {"p": 0.3, "text": "The school had a poster about it. That was most of the plan.", "fx": {"stats": {"stress": 6}, "rel": {"kid": 3}, "kid": {"happiness": -4}}}]},
+        {"label": "Call the other kid's father", "outcomes": [{"p": 0.5, "text": "He was quiet, then said it sounded like his son, then said thank you. It stopped that week.", "fx": {"rel": {"kid": 4}, "kid": {"happiness": 6}}}, {"p": 0.5, "text": "He said boys will be boys, and hung up. It got worse before the semester ended.", "fx": {"stats": {"stress": 7}, "kid": {"happiness": -8}}}]},
+        {"label": "Practice what to say, every night, in the kitchen", "outcomes": [{"text": "You played the bully, badly. By spring {kid} did not need to say any of it. The shoulders were enough.", "fx": {"rel": {"kid": 11}, "kid": {"discipline": 4, "happiness": 4}}}]}
+      ]},
+    {"id": "the_video", "title": "The kid laughing", "tone": "bad", "weight": 1.7, "when": {"kidAge": [9, 15]},
+      "text": "The principal turns her screen around. It is a video of a boy being shoved into a locker. You look for {kid} among the kids walking by. Then you hear the laugh, and it is {kid} holding the phone.",
+      "choices": [
+        {"label": "Drive {kid} to the boy's house to apologize", "outcomes": [{"text": "{kid} did it on the porch, shaking. The boy's mother let it take as long as it took. Neither of you talked on the way home, and it was not a bad silence.", "fx": {"impact": 3, "rel": {"kid": -3}, "kid": {"discipline": 8, "happiness": -2}}}]},
+        {"label": "Take the phone for the rest of the year", "outcomes": [{"text": "{kid} called you unfair about ninety times. In May {kid} asked for a book.", "fx": {"rel": {"kid": -9}, "kid": {"discipline": 5, "smarts": 3}}}]},
+        {"label": "Say there are two sides to every video", "outcomes": [{"text": "The principal wrote something down. {kid} learned something too, and it was not what you wanted.", "fx": {"stats": {"reputation": -5}, "rel": {"kid": 2}, "kid": {"discipline": -8}}}]}
+      ]},
+    {"id": "letters_jump", "title": "The letters jump", "tone": "mixed", "weight": 1.8, "when": {"kidAge": [6, 10]},
+      "text": "{kid}'s teacher keeps you after the conference. {kid} is bright, she says, and works twice as hard as anyone to read half as much. She slides over the name of somebody who tests for it.",
+      "choices": [
+        {"label": "Pay for the testing now", "cost": 2900, "outcomes": [{"text": "It has a name, and a way through. Six months later {kid} read you a whole cereal box, both sides.", "fx": {"rel": {"kid": 5}, "kid": {"smarts": 9, "happiness": 6}}}]},
+        {"label": "Get in line for the free testing at school", "outcomes": [{"text": "The list took a year. It was a long year for {kid}, and then it was better.", "fx": {"stats": {"stress": 3}, "kid": {"smarts": 5, "happiness": -3}}}]},
+        {"label": "Read together every night instead", "outcomes": [{"text": "You did forty minutes a night, on the floor, with a ruler under the line. It was not a cure. {kid} still brings it up as the good part.", "fx": {"stats": {"stress": 3}, "rel": {"kid": 12}, "kid": {"smarts": 4}}}]}
+      ]},
+    {"id": "travel_ball", "title": "The coach would like a word", "tone": "mixed", "weight": 1.6, "when": {"kidAge": [8, 14]}, "amounts": {"fee": [2600, 5200]},
+      "text": "The coach says {kid} is good enough for the travel team. It is {fee} a season, plus hotels, plus every weekend until June.",
+      "choices": [
+        {"label": "Sign the form", "cost": "fee", "outcomes": [{"text": "You know the inside of every gas station within three hundred miles. {kid} knows how to lose on Saturday and show up on Sunday.", "fx": {"stats": {"stress": 5}, "rel": {"kid": 6}, "kid": {"health": 5, "discipline": 6, "happiness": 4}}}]},
+        {"label": "Say the town team is enough", "outcomes": [{"text": "{kid} was mad for a week and then scored four in the town league, with friends watching.", "fx": {"rel": {"kid": -3}, "kid": {"happiness": 1, "health": 2}}}]},
+        {"label": "Let {kid} earn half of it", "cost": "fee*0.5", "outcomes": [{"text": "{kid} washed forty-one cars. The uniform stayed very clean that year.", "fx": {"rel": {"kid": 3}, "kid": {"discipline": 9, "health": 4}}}]}
+      ]},
+    {"id": "first_phone", "title": "Everybody else has one", "tone": "mixed", "weight": 1.3, "when": {"kidAge": [9, 13]},
+      "text": "{kid} has prepared a presentation. There are slides. The last slide says, \"In conclusion, everybody else has a phone.\"",
+      "choices": [
+        {"label": "Say yes, with rules on paper", "outcomes": [{"text": "We both signed it. The rules lasted until about Halloween, and most of them came back after a talk.", "fx": {"cash": -520, "rel": {"kid": 4}, "kid": {"happiness": 5, "discipline": 1}}}]},
+        {"label": "Say yes", "outcomes": [{"text": "{kid} is reachable at all times, and not really there at dinner.", "fx": {"cash": -520, "kid": {"happiness": 3, "smarts": -4, "discipline": -5}}}]},
+        {"label": "Say high school", "outcomes": [{"text": "{kid} took the no like a lawyer and filed for appeal every month. {kid} also read eleven books.", "fx": {"rel": {"kid": -5}, "kid": {"smarts": 5, "happiness": -5}}}]}
+      ]},
+    {"id": "recycling_bin", "title": "In the recycling", "tone": "mixed", "weight": 1.6, "when": {"kidAge": [11, 16]},
+      "text": "The report card was in the recycling, folded into a cereal box. It has two Ds on it. {kid} told you grades were not out yet.",
+      "choices": [
+        {"label": "Put it by {kid}'s plate and wait", "outcomes": [{"text": "{kid} looked at it for a whole minute and then told you everything, and some of it was not about school.", "fx": {"rel": {"kid": 9}, "kid": {"happiness": 4, "smarts": 2}}}]},
+        {"label": "Take the bedroom door off", "outcomes": [{"text": "The grades came up. The door went back on in June. {kid} still talks about the door.", "fx": {"rel": {"kid": -13}, "kid": {"smarts": 5, "discipline": 3, "happiness": -7}}}]},
+        {"label": "Pay for a tutor twice a week", "cost": 1700, "outcomes": [{"text": "The tutor was a college kid who also hated algebra once. It clicked in March.", "fx": {"rel": {"kid": 2}, "kid": {"smarts": 8, "discipline": 2}}}]}
+      ]},
+    {"id": "one_am_ride", "title": "Can you come get me?", "tone": "mixed", "weight": 1.6, "news": 1, "when": {"kidAge": [15, 18]},
+      "text": "It is 1:04 in the morning. {kid} is whispering. There was a party, and the person who drove is not okay to drive, and neither is {kid}. \"Can you come get me? Please do not yell.\"",
+      "choices": [
+        {"label": "Go, and do not yell", "outcomes": [{"text": "You bought fries at a drive-through and drove the long way. {kid} called you again the next time, and the time after that nobody needed a ride.", "fx": {"stats": {"stress": 3}, "rel": {"kid": 15}, "kid": {"discipline": 3}}}]},
+        {"label": "Go, and yell", "outcomes": [{"text": "You got {kid} home safe and said all of it. {kid} remembers the ride. {kid} also remembers the yelling.", "fx": {"stats": {"stress": 5}, "rel": {"kid": -7}, "kid": {"discipline": 5}}}]},
+        {"label": "Say {kid} got into it and can get out of it", "outcomes": [{"text": "{kid} walked home, four miles, on the shoulder. Everyone was fine. You did not sleep, and {kid} did not call again.", "fx": {"regret": "Told {kid} to find another way home", "rel": {"kid": -24}, "kid": {"happiness": -6}}}]}
+      ]},
+    {"id": "pole", "title": "It was a small pole", "tone": "bad", "weight": 1.7, "when": {"kidAge": [16, 20], "car": true},
+      "text": "{kid} is standing very still in the driveway next to your {car}. \"It was a small pole,\" says {kid}.",
+      "choices": [
+        {"label": "Hand {kid} the phone and the insurance card", "outcomes": [{"text": "{kid} made the call, said \"I was at fault\" out loud, and grew up about a year in nine minutes.", "fx": {"cash": -900, "carNote": "{kid} backed it into a pole. Repaired", "carCondition": -2, "rel": {"kid": 3}, "kid": {"discipline": 7}}}]},
+        {"label": "Laugh. You can't help it", "outcomes": [{"text": "Then {kid} laughed. The dent is still there. It has a name now.", "fx": {"carNote": "{kid} backed it into a pole", "carCondition": -7, "stats": {"happiness": 4}, "rel": {"kid": 11}}}]},
+        {"label": "Take the keys until it is paid off", "outcomes": [{"text": "It took a summer of mornings at a car wash. The last twenty was all ones.", "fx": {"cash": -300, "carNote": "{kid} backed it into a pole. {kid} paid for it", "carCondition": -2, "rel": {"kid": -6}, "kid": {"discipline": 9}}}]}
+      ]},
+    {"id": "something_to_say", "title": "Can I tell you something?", "tone": "good", "weight": 0.8, "news": 1, "when": {"kidAge": [14, 24]},
+      "text": "{kid} has been standing in the doorway for a while. \"Can I tell you something,\" {kid} says, \"and you just listen?\" Then, very fast: \"I'm gay.\"",
+      "choices": [
+        {"label": "Say thank you for telling me, and hug {kid}", "outcomes": [{"text": "{kid} let out a breath that sounded years old. Then you made grilled cheese, because it was Tuesday.", "fx": {"stats": {"happiness": 5}, "rel": {"kid": 18}, "kid": {"happiness": 14}}}]},
+        {"label": "Say you already knew, and love {kid} the same", "outcomes": [{"text": "{kid} threw a pillow at you and laughed and cried. \"You could have said something,\" said {kid}.", "fx": {"stats": {"happiness": 4}, "rel": {"kid": 15}, "kid": {"happiness": 11}}}]},
+        {"label": "Say you need a little time", "outcomes": [{"text": "You took the time, and you got there. {kid} counted the days, and there were nineteen.", "fx": {"stats": {"stress": 6}, "rel": {"kid": -15}, "kid": {"happiness": -11}}}]}
+      ]},
+    {"id": "wants_to_quit", "title": "Halfway through the season", "tone": "mixed", "weight": 1.6, "when": {"kidAge": [9, 16]},
+      "text": "{kid} wants to quit the orchestra. The concert is in seven weeks, and you have paid through June. \"I hate it,\" says {kid}, \"and I am bad at it, and I hate being bad at it.\"",
+      "choices": [
+        {"label": "Finish the season, then choose", "outcomes": [{"p": 0.45, "text": "{kid} played the concert, second row, no solos. Then {kid} chose to stay, which nobody saw coming.", "fx": {"kid": {"discipline": 7, "smarts": 2}}}, {"p": 0.55, "text": "{kid} played the concert and put the case in the attic the same night. A deal is a deal.", "fx": {"rel": {"kid": -2}, "kid": {"discipline": 6, "happiness": -1}}}]},
+        {"label": "Let {kid} quit", "outcomes": [{"text": "There was a lot of ceiling-staring, and then {kid} joined the stage crew and came home happy and covered in paint.", "fx": {"rel": {"kid": 6}, "kid": {"happiness": 8, "discipline": -3}}}]},
+        {"label": "Say this family does not quit", "outcomes": [{"text": "{kid} stopped complaining. {kid} stopped telling you things in general.", "fx": {"rel": {"kid": -12}, "kid": {"discipline": 4, "happiness": -7}}}]}
+      ]},
+    {"id": "lawn_money", "title": "Six hundred and forty dollars", "tone": "good", "weight": 1.6, "when": {"kidAge": [11, 17]},
+      "text": "{kid} has mowed lawns all summer and has $640 in a coffee can. {kid} puts the can on the table and asks what you would do with it.",
+      "choices": [
+        {"label": "Match it and open an account", "cost": 640, "outcomes": [{"text": "{kid} checks it every Sunday, like the weather. It has gone down twice, and {kid} has learned to breathe.", "fx": {"rel": {"kid": 5}, "kid": {"discipline": 9, "smarts": 4}}}]},
+        {"label": "Say buy a better mower", "outcomes": [{"text": "By August {kid} had two mowers, a cousin on payroll and a logo.", "fx": {"rel": {"kid": 4}, "kid": {"discipline": 7, "smarts": 3, "happiness": 5}}}]},
+        {"label": "Say spend it on something worth remembering", "outcomes": [{"text": "{kid} took three friends to the lake and paid for everybody. It rained. It was perfect.", "fx": {"rel": {"kid": 4}, "kid": {"happiness": 11}}}]}
+      ]},
+    {"id": "the_recital", "title": "Fourth row, aisle", "tone": "mixed", "weight": 2.2, "repeat": 7, "when": {"kidAge": [5, 14], "employed": true, "effort": ["mid", "high"]},
+      "text": "{kid} has a solo at six. The seat with your name taped to it is fourth row, aisle. At 4:50, {bossFirst} says the meeting is running over and everybody is staying.",
+      "choices": [
+        {"label": "Stand up and leave", "outcomes": [{"p": 0.6, "text": "{kid} found you in the dark and played it straight at you. {bossFirst} caught up with you in the morning about it.", "fx": {"perf": -8, "rel": {"kid": 13}, "kid": {"happiness": 6}}}, {"p": 0.4, "text": "You made it by one minute. {bossFirst} had kids too, once, and never mentioned it.", "fx": {"rel": {"kid": 13}, "kid": {"happiness": 6}}}]},
+        {"label": "Stay and watch the video later", "outcomes": [{"text": "The video is mostly somebody's head. {kid} says it is fine. {kid} says it the way you do.", "fx": {"perf": 6, "regret": "Missed {kid}'s solo", "rel": {"kid": -14}, "kid": {"happiness": -6}}}]},
+        {"label": "Call in from the parking lot of the school", "outcomes": [{"text": "You muted yourself for the solo and unmuted for the vote. Nobody at either place got the whole you.", "fx": {"perf": -2, "stats": {"stress": 6}, "rel": {"kid": 3}}}]}
+      ]},
+    {"id": "missing_sixty", "title": "Sixty dollars", "tone": "mixed", "weight": 1.6, "when": {"kidAge": [10, 16]},
+      "text": "There was $60 in your wallet last night. Now there is not. {kid} has new headphones and a story about a friend's cousin.",
+      "choices": [
+        {"label": "Ask once, calmly", "outcomes": [{"p": 0.7, "text": "{kid} lasted about four seconds. It came back in fives, with interest {kid} made up.", "fx": {"rel": {"kid": 4}, "kid": {"discipline": 6}}}, {"p": 0.3, "text": "{kid} stuck to the cousin. You let the quiet do the work, and it took two days.", "fx": {"rel": {"kid": -3}, "kid": {"discipline": 2}}}]},
+        {"label": "Search the room", "outcomes": [{"text": "You found the receipt, and a diary you did not open. {kid} saw you holding it anyway.", "fx": {"rel": {"kid": -14}, "kid": {"discipline": 2}}}]},
+        {"label": "Leave another twenty out and see", "outcomes": [{"p": 0.6, "text": "The twenty was still there on Friday. On Saturday there was eighty.", "fx": {"rel": {"kid": 6}, "kid": {"discipline": 5}}}, {"p": 0.4, "text": "The twenty went too.", "fx": {"cash": -80, "rel": {"kid": -3}, "kid": {"discipline": -7}}}]}
+      ]},
+    {"id": "late_again", "title": "The front window", "tone": "bad", "weight": 1.6, "when": {"hasEx": true, "kidAge": [5, 13]},
+      "text": "{kid} has been sitting in the front window with a backpack on since nine. Your ex was supposed to be here at nine. It is 10:40, and it is the third time.",
+      "choices": [
+        {"label": "Make pancakes and cancel the day", "outcomes": [{"text": "{kid} ate six and asked if you were always going to be on time. You said yes, and then you had to be.", "fx": {"rel": {"kid": 11}, "kid": {"happiness": 3}}}]},
+        {"label": "Call your ex from the garage and say all of it", "outcomes": [{"text": "The next four Saturdays were on time to the minute. Nobody was friendly about it.", "fx": {"stats": {"stress": 4}, "rel": {"ex": -14}, "kid": {"happiness": 5}}}]},
+        {"label": "Cover for them. Say it is traffic", "outcomes": [{"text": "{kid} looked at you for a second too long. {kid} is old enough to know what traffic is.", "fx": {"rel": {"kid": -5, "ex": 3}, "kid": {"happiness": -5}}}]}
+      ]},
+    {"id": "back_home", "title": "The old room", "tone": "mixed", "weight": 1.6, "when": {"kidAge": [22, 31]},
+      "text": "{kid} calls and talks about nothing for ten minutes. Then: \"Would it be weird if I came home for a while?\" The lease is up, and the job was not what they said it was.",
+      "choices": [
+        {"label": "Say the bed is made", "outcomes": [{"text": "{kid} stayed five months, fixed the gutter, and left with a plan and most of your towels.", "fx": {"cash": -2200, "stats": {"stress": 3}, "rel": {"kid": 14}, "kid": {"happiness": 7}}}]},
+        {"label": "Say yes, with rent and a date", "outcomes": [{"text": "It was $300 a month and a date on the calendar. {kid} beat the date by a week. You gave the rent back in an envelope.", "fx": {"rel": {"kid": 7}, "kid": {"discipline": 7}}}]},
+        {"label": "Say {kid} can figure it out", "outcomes": [{"text": "{kid} figured it out, on a friend's couch. You heard about it from someone else.", "fx": {"rel": {"kid": -16}, "kid": {"discipline": 3}}}]}
+      ]},
+    {"id": "kid_down_payment", "title": "A number on a napkin", "tone": "mixed", "weight": 1.6, "when": {"kidAge": [25, 42], "cash": [8000, null]}, "amounts": {"gap": [9000, 34000]},
+      "text": "{kid} found a house. It is small and it needs a roof, and {kid} loves it. They are {gap} short. {kid} is not asking. {kid} is showing you a napkin.",
+      "choices": [
+        {"label": "Give {kid} the money", "cost": "gap", "outcomes": [{"text": "You got a key, and a seat at the table that everyone calls yours.", "fx": {"stats": {"happiness": 5}, "rel": {"kid": 17}, "kid": {"happiness": 6}}}]},
+        {"label": "Lend it, on paper", "cost": "gap", "outcomes": [{"text": "There is a payment on the first of every month, with a heart in the memo line.", "fx": {"cash": "gap*0.8", "rel": {"kid": 7}, "kid": {"discipline": 4}}}]},
+        {"label": "Tell {kid} to wait a year and save", "outcomes": [{"text": "Someone else bought the house. {kid} drives past it and does not say so.", "fx": {"rel": {"kid": -7}, "kid": {"discipline": 3}}}]}
+      ]},
+    {"id": "four_months", "title": "Four months", "tone": "bad", "weight": 1.08, "repeat": 11, "when": {"kidAge": [22, 60]},
+      "text": "You were telling someone about {kid} and realized you did not have anything newer than spring. It has been four months since {kid} called, and four months since you did.",
+      "choices": [
+        {"label": "Call right now, with no reason", "outcomes": [{"text": "It rang five times. \"Hey,\" said {kid}, surprised, and then neither of you wanted to hang up.", "fx": {"stats": {"happiness": 4}, "rel": {"kid": 14}}}]},
+        {"label": "Book a trip out there", "cost": 760, "outcomes": [{"text": "You slept on a pull-out couch and saw where {kid} buys coffee. It was the best trip in years.", "fx": {"stats": {"happiness": 6}, "rel": {"kid": 20}}}]},
+        {"label": "Wait for {kid} to call", "outcomes": [{"text": "{kid} called at Thanksgiving. It was a good call. It was four minutes.", "fx": {"stats": {"happiness": -3}, "rel": {"kid": -10}}}]}
+      ]},
+    {"id": "the_new_person", "title": "The person {kid} brought home", "tone": "mixed", "weight": 1.6, "when": {"kidAge": [20, 38]},
+      "text": "{kid} brought someone home for the weekend. By Saturday lunch this person has corrected your grammar, sent back your coffee and called {kid} \"a project.\" {kid} is glowing.",
+      "choices": [
+        {"label": "Say it to {kid}, once, in the garage", "boost": {"reputation": 0.004}, "outcomes": [{"p": 0.6, "text": "{kid} was furious for five months. Then {kid} called and said, \"Okay. How did you know?\"", "fx": {"rel": {"kid": -4}, "kid": {"happiness": 6}}}, {"p": 0.4, "text": "{kid} left that night, and the next visit was a long time coming.", "fx": {"rel": {"kid": -20}}}]},
+        {"label": "Be polite and say nothing", "outcomes": [{"text": "It ended by itself in the spring. {kid} asked why nobody had said anything.", "fx": {"stats": {"stress": 5}, "rel": {"kid": -3}, "kid": {"happiness": -5}}}]},
+        {"label": "Ask the new person about their own family", "outcomes": [{"text": "There was a story under all of it. By Sunday the coffee was fine. You had been wrong about half of it.", "fx": {"stats": {"happiness": 2}, "rel": {"kid": 8}, "kid": {"happiness": 4}}}]}
+      ]},
+    {"id": "grand_saturday", "title": "Saturday with the small one", "tone": "good", "weight": 2.2, "repeat": 6, "when": {"grandkids": true, "kidAge": [22, 65]},
+      "text": "{kid} drops off the grandkid at eight with a bag that weighs more than the child. \"No sugar,\" says {kid}, already backing out of the driveway.",
+      "choices": [
+        {"label": "Pancakes, a hardware store and a nap", "outcomes": [{"text": "You let the small one hold the tape measure. It is now the most important object in the world.", "fx": {"stats": {"happiness": 8}, "rel": {"kid": 8, "all": 1}}}]},
+        {"label": "Sugar", "outcomes": [{"text": "You had ice cream at ten. The small one told {kid} within nine seconds of the car door closing.", "fx": {"stats": {"happiness": 10, "stress": -4}, "rel": {"kid": -2}}}]},
+        {"label": "Say you can take every Saturday", "outcomes": [{"text": "It became the best day of the week, and the most tiring, and {kid} sleeps now.", "fx": {"impact": 2, "stats": {"happiness": 9, "stress": 3, "health": 2}, "rel": {"kid": 15}}}]}
+      ]}
+  ]
+}

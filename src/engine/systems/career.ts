@@ -12,6 +12,7 @@ import { bestLevel, entryStanding, heldLevel, promotionStanding, raiseStanding }
 import { costQuote, gradSchools, offersOpen, schoolBlock, schoolStanding, colleges } from './school'
 import { schoolFits } from '../paths'
 import { charge } from './wallet'
+import { fieldMood } from './economy'
 import { addLoan, startRepayment } from './loans'
 import { landOn, leaveTown, moveOut } from './homes'
 import { apprenticeYear, masterCard } from '../careers/trade'
@@ -74,7 +75,8 @@ export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng,
   const eco = balance(life).economy.phases[life.world.phase]
   let quality = fresh ? (currentGpa(life) - 3.2) * 0.14 + (edu.internships.length ? 0.06 : -0.04) : (career.perf - 50) * 0.006 + (life.stats.reputation - 50) * 0.003
   // A slow economy, a record or a long gap costs you money, not the job
-  quality += (eco.hire - 1) * 0.12 - ('record' in life.memory.flags ? 0.12 : 0) - Math.min(0.12, Math.max(0, career.unemployedYears - 1) * 0.03)
+  const mood = fieldMood(life, def.group)
+  quality += (eco.hire * mood.hire - 1) * 0.12 - ('record' in life.memory.flags ? 0.12 : 0) - Math.min(0.12, Math.max(0, career.unemployedYears - 1) * 0.03)
   let amount = band(pay, 0.5 + pool.shift + quality + rng.normal(0, 0.13))
   const current = career.job
   if (current && careerById(current.careerId).group === def.group && !def.selfEmployed) amount = Math.max(amount, Math.min(current.pay * rng.range(1.03, 1.14), pay[2] * 1.06))
@@ -136,7 +138,8 @@ export function refreshOpenings(life: Life) {
   // What you trained for comes first, so a new teacher always sees teaching jobs. Then the best pay
   const mine = (o: Opening) => Number(careerById(o.careerId).entries.some(e => e.level === o.level && (e.when.license || e.when.major || e.when.degree || e.when.exp || e.when.internship) && meets(life, e.when)))
   const list = out.filter(worth).sort((a, b) => mine(b) - mine(a) || b.pay - a.pay).slice(0, cfg.most)
-  const want = rng.int(cfg.least, cfg.most - 2)
+  // Good years put more jobs on the board, bad ones fewer
+  const want = life.world.phase === 'recession' ? cfg.least : clamp(rng.int(cfg.least, cfg.most - 2) + (life.world.phase === 'boom' ? 2 : 0), cfg.least, cfg.most)
   for (const o of extra.filter(worth)) if (list.length < want - 5) list.push(o)
   // The rest of the market, closest to reach first, and never five from the same field
   const seen = new Set(list.map(o => `${o.careerId}:${o.level}`))
@@ -145,7 +148,7 @@ export function refreshOpenings(life: Life) {
   const add = (id: string) => { count[LADDERS[id].field] = (count[LADDERS[id].field] ?? 0) + 1 }
   for (const o of list) add(o.careerId)
   while (list.length < want && rest.length) {
-    const x = rng.weighted(rest, r => 1 / (r.miss + 0.6) / (1 + (count[LADDERS[r.def.id].field] ?? 0) ** 2))
+    const x = rng.weighted(rest, r => fieldMood(life, r.def.group).hire / (r.miss + 0.6) / (1 + (count[LADDERS[r.def.id].field] ?? 0) ** 2))
     rest.splice(rest.indexOf(x), 1)
     add(x.def.id)
     list.push(makeOpening(life, x.def, x.level, rng, x.def.id === 'medicine' ? rng.pick(SPECIALTIES).id : null))
@@ -298,6 +301,7 @@ export function workYear(life: Life): WorkYear {
   const { career } = life
   const w = balance(life).work
   const eco = balance(life).economy.phases[life.world.phase]
+  const mood = fieldMood(life, career.job ? careerById(career.job.careerId).group : '')
   const job = career.job
   if (!job) {
     if (!life.edu.current && !career.retired && !career.part) career.unemployedYears++
@@ -328,14 +332,14 @@ export function workYear(life: Life): WorkYear {
   let salary = job.pay * (1 + effort.pay)
   let bonus = 0
   if (def.swing) {
-    const swing = clamp(1 + rng.normal(0, def.swing) + (life.world.phase === 'boom' ? 0.1 : life.world.phase === 'recession' ? -0.22 : 0) + (career.perf - 50) / 250, 0.35, 1.8)
+    const swing = clamp(1 + rng.normal(0, def.swing) + (life.world.phase === 'boom' ? 0.1 : life.world.phase === 'recession' ? -0.22 : 0) + (mood.hire - 1) * 0.3 + (career.perf - 50) / 250, 0.35, 1.8)
     salary *= swing
     const what = def.selfEmployed ? 'Your business had' : 'You had'
     tell(life, 3, swing < 0.85 ? 'bad' : swing > 1.15 ? 'good' : 'work', `${what} ${swing < 0.85 ? 'a slow year' : swing > 1.15 ? 'a big year' : 'a steady year'} and you cleared ${money(salary)}.`)
   }
   if (lv.bonus) {
     const rank = clamp((career.perf - 38) / 42 + rng.normal(0, 0.14), 0, 1)
-    const share = lerp(lv.bonus[0], lv.bonus[1], rank) * eco.bonus
+    const share = lerp(lv.bonus[0], lv.bonus[1], rank) * eco.bonus * (0.5 + mood.raise / 2)
     bonus = round(job.pay * share, 1000)
     const bucket = rank > 0.68 ? 'in the top group' : rank > 0.32 ? 'in the middle group' : 'in the bottom group'
     const deals = ['banking', 'consulting', 'sales'].includes(def.group)
@@ -365,12 +369,12 @@ export function workYear(life: Life): WorkYear {
   // Layoffs and firings
   if (def.selfEmployed) {
     // Nobody can fire you. The bank account can
-    if (rng.chance(clamp(def.layoff * eco.layoff * clamp(1.9 - career.perf / 62, 0.4, 2), 0, 0.5))) {
+    if (rng.chance(clamp(def.layoff * eco.layoff * mood.layoff * clamp(1.9 - career.perf / 62, 0.4, 2), 0, 0.5))) {
       closeFirm(life)
       return { salary: salary * 0.4, bonus: 0, other: 0 }
     }
   }
-  const layoff = def.selfEmployed ? 0 : def.layoff * eco.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6)
+  const layoff = def.selfEmployed ? 0 : def.layoff * eco.layoff * mood.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6)
   if (!def.selfEmployed && career.perf < w.firePerf && rng.chance(0.45)) {
     tell(life, 2, 'bad', `You were fired from ${job.employer}. ${job.boss} said your work had not been there for a while, and you could not really argue.`)
     regret(life, `Fired from ${job.employer}`, 35)
@@ -420,7 +424,7 @@ export function workYear(life: Life): WorkYear {
   const range = payBand(life, job.careerId, job.level, life.city, job.specialty)
   const position = bandPosition(range, job.pay)
   const quality = clamp((career.perf - 40) / 38, 0, 1)
-  const rate = (career.perf < 40 ? 0.004 : lerp(w.raise[0], w.raise[1], quality)) * eco.raise * (1 - w.raiseTopSlow * Math.pow(position, 1.6))
+  const rate = (career.perf < 40 ? 0.004 : lerp(w.raise[0], w.raise[1], quality)) * eco.raise * mood.raise * (1 - w.raiseTopSlow * Math.pow(position, 1.6))
   job.pay = Math.round(job.pay * (1 + rate))
   career.peakPay = Math.max(career.peakPay, job.pay)
   if (job.careerId === 'electrician' || job.careerId === 'electrical_contractor') masterCard(life)

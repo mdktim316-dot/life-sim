@@ -11,6 +11,7 @@ const SAYS = words('said says knew know knows thought think thinks hoped hope ho
 const AUX = words("are were have had do did will would can could should might must may am was don't didn't won't wouldn't can't couldn't shouldn't haven't hadn't aren't weren't never always already still finally almost nearly just also ever even only both all barely hardly probably")
 const VERBISH = /(ed|n't)$/
 const PLACE = '\u0001'
+const THEM = '\u0002'
 
 const cased = (src: string, to: string) => (to === 'I' || to.startsWith("I'") ? to : src[0] === 'Y' ? to[0].toUpperCase() + to.slice(1) : to)
 
@@ -23,6 +24,9 @@ function plain(text: string): string {
     return `${before}${name} and ${object ? 'me' : PLACE}`
   })
   s = s.replace(/\b(You|you) (all|both)\b/g, (_, y: string, w: string, at: number, all: string) => { const p = all.slice(0, at).match(/([\w']+) $/)?.[1].toLowerCase() ?? ''; return `${y === 'You' ? 'We' : PREP.has(p) || TAKES.has(p) ? 'us' : 'we'} ${w}` })
+  // "Thank you" is a thing people say, and "neither of you" counts the person telling it
+  s = s.replace(/\b([Tt]hank)([ -])you\b/g, `$1$2${THEM}`)
+  s = s.replace(/\b(neither|either|both|each|none|all|one|two|three|four|five|six|seven|eight|nine|ten) of you\b/gi, '$1 of us')
   // Questions and tags: were you -> was I
   s = s.replace(/\b([Ww]ere|[Aa]re) you\b(?! (?:the|a|an)\b)/g, (_, v: string) => `${v.toLowerCase() === 'were' ? (v[0] === 'W' ? 'Was' : 'was') : v[0] === 'A' ? 'Am' : 'am'} ${PLACE}`)
   s = s.replace(/\b(you're|you've|you'd|you'll)\b/gi, m => `${PLACE}${m.slice(3) === "'re" ? "'m" : m.slice(3)}`)
@@ -48,7 +52,7 @@ function plain(text: string): string {
       const pair = and && /[A-Za-z] $/.test(all.slice(0, at)) && /(^|[.!?] )(My [a-z-]+|[A-Z][\w'-]*(?: [A-Z][\w'-]*)?) $/.test(all.slice(0, at))
       return `${and ?? ''}${PLACE} ${pair ? v : v === 'were' ? 'was' : "wasn't"}`
     })
-    .replaceAll(PLACE, 'I')
+    .replaceAll(PLACE, 'I').replaceAll(THEM, 'you')
 }
 /** "You got a raise." becomes "I got a raise." */
 export const firstPerson = (text: string) => text.split(/("[^"]*"|“[^”]*”)/).map((part, i) => (i % 2 ? part : plain(part))).join('')

@@ -7,7 +7,7 @@ import { toPast, unpack, type PastLife, renamed } from '../save/format'
 
 /** The four lists behind the bottom row, plus Profile behind your name. */
 export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
-export type PageId = TabId | 'school' | 'education' | 'colleges' | 'work' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'mind' | 'fun' | 'give' | 'car' | 'house' | 'person' | 'dating' | 'wedding' | 'children'
+export type PageId = TabId | 'economy' | 'school' | 'education' | 'colleges' | 'work' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'mind' | 'fun' | 'give' | 'car' | 'house' | 'person' | 'dating' | 'wedding' | 'children'
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past' | 'art'
 interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean; pops: Big[]; result: LogEntry | null }
@@ -95,8 +95,22 @@ function homesSeen(): string[] {
 export function sawHomes(keys: string[]) {
   try { localStorage.setItem(SEEN, JSON.stringify([...homesSeen().filter(k => !keys.includes(k)), ...keys].slice(-400))) } catch { /* Private browsing. The next life may repeat a house. */ }
 }
+/** What happened in the last life or two, for the same reason. */
+const TOLD = 'odometer-events'
+function eventsSeen(): string[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(TOLD) ?? '[]')
+    return Array.isArray(list) ? list.filter(k => typeof k === 'string') : []
+  } catch { return [] }
+}
+function sawEvents(life: Life | null) {
+  if (!life) return
+  const now = Object.keys(life.memory.seen)
+  try { localStorage.setItem(TOLD, JSON.stringify([...eventsSeen().filter(k => !now.includes(k)), ...now].slice(-160))) } catch { /* Same as above. */ }
+}
 export function begin(setup: Setup, seed = newSeed()) {
-  const life = newLife({ ...setup, homesSeen: homesSeen() }, seed)
+  sawEvents(state.life)
+  const life = newLife({ ...setup, homesSeen: homesSeen(), eventsSeen: eventsSeen() }, seed)
   set({ life, route: 'play', stack: [], fresh: 0, pops: [], result: null })
   queue(() => saveCurrent(life))
 }
@@ -112,6 +126,7 @@ export const back = () => set({ stack: state.stack.slice(0, -1) })
 export const close = () => set({ stack: [] })
 export const viewPast = (viewing: PastLife | null) => set({ viewing, route: viewing ? 'past' : 'title' })
 export function abandon() {
+  sawEvents(state.life)
   set({ life: null, route: 'title', stack: [] })
   queue(() => clearCurrent())
 }

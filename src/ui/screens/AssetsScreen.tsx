@@ -7,6 +7,7 @@ import { MenuRow, Page, Row, Section } from '../parts'
 import { icons } from '../icons'
 import { money, plural } from '../format'
 import { open } from '../store'
+import { economyNote } from './EconomyScreen'
 import { parking } from './GarageScreen'
 import { useWord } from './HouseScreen'
 
@@ -26,6 +27,7 @@ export function AssetsScreen({ life }: { life: Life }) {
         {life.age >= 18 && <MenuRow icon={icons.money} title="Investments" note={invested(life) > 0 ? money(invested(life)) : 'Nothing invested yet'} onClick={() => open('invest')} />}
         {(life.age >= 18 || totalDebt(life) > 0) && <MenuRow icon={icons.loan} title="Loans" note={totalDebt(life) > 0 ? `${money(totalDebt(life))} owed` : 'You owe nothing'} onClick={() => open('loans')} />}
         {life.age >= 9 && <MenuRow icon={icons.chart} title="Net worth" note={money(netWorth(life))} onClick={() => open('networth')} />}
+        {life.age >= 12 && <MenuRow icon={icons.trend} title="Economy" note={economyNote(life)} onClick={() => open('economy')} />}
         {life.age >= 16 && <MenuRow icon={icons.goal} title="Goals" note={goals ? `${plural(goals, 'goal')} set` : 'Pick a number and an age'} onClick={() => open('goals')} />}
       </nav>
     </Page>

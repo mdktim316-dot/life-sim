@@ -25,6 +25,8 @@ export interface Setup {
   stats: { happiness: number; health: number; smarts: number; looks: number }
   /** Homes shown on this phone lately, in this life and the ones before it, so agents list something else. */
   homesSeen?: string[]
+  /** Events from the last life or two, so this one leans on different ones. */
+  eventsSeen?: string[]
 }
 
 export interface Enrollment {
@@ -148,7 +150,12 @@ export interface Love {
   adopt: { kind: 'foster' | 'private'; turn: number } | null
   alimony: { yearly: number; until: number } | null // plus is you paying
 }
-export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number; homes: number; homeGrowth: number }
+export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number; homes: number; homeGrowth: number
+  /** A longer story running on top of the usual ups and downs: a housing boom, a tech bust, high rates. rest is how long since the last one */
+  trend: { id: string; years: number; left: number } | null; rest: number
+  /** One row a year, for the charts. stocks and homes start at 100 */
+  past: { age: number; phase: Phase; stocks: number; homes: number; trend: string | null }[]
+}
 
 export interface Memory {
   flags: Record<string, number>; seen: Record<string, number>
@@ -278,21 +285,27 @@ export interface Cond {
   netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
   /** Who you are with: any of partner, fiance, spouse, or none. kids is how many you have, kidAge that one of them is in this range */
   partner?: string[]; partnerRel?: Range; together?: boolean; kids?: Range; kidAge?: Range; hasEx?: boolean
-  hasParent?: boolean; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; yard?: boolean; idle?: boolean; homeCondition?: Range
+  hasParent?: boolean; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; trend?: string[]; parentAge?: Range; grandkids?: boolean; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; yard?: boolean; idle?: boolean; homeCondition?: Range
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
 export interface Fx {
-  stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'sibling' | 'all' | 'partner' | 'kid' | 'kids' | 'ex' | 'inlaws', number>>; kid?: Partial<Kid['stats']>
+  stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'sibling' | 'all' | 'partner' | 'kid' | 'kids' | 'ex' | 'inlaws' | 'found', number>>; kid?: Partial<Kid['stats']>
   flag?: string[]; unflag?: string[]; impact?: number; perf?: number; network?: number; credit?: number; payPct?: number; losejob?: string; promote?: boolean
   carCondition?: number; carNote?: string; homeCondition?: number; homeValuePct?: number; brokeragePct?: number; endFriend?: boolean; win?: string; regret?: string; accident?: boolean
   toBrokerage?: Amount; newFriend?: boolean; offer?: boolean; bankruptcy?: boolean; mix?: Mix; gpa?: number; trouble?: number
   /** Growing up: your family's money moves a level, a baby arrives, or you change schools */
   family?: number; baby?: boolean; newSchool?: boolean
+  /** The car or the person a storyline has been about becomes yours */
+  car?: { condition: number; note: string }; found?: boolean
 }
 export interface Outcome { p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }
 export interface EventChoice { id?: string; label: string; detail?: string; when?: Cond; cost?: Amount; boost?: Partial<Record<StatKey, number>>; outcomes: Outcome[] }
 export interface GameEvent {
   id: string; title: string; text: string; when: Cond; weight: number; tone: 'good' | 'bad' | 'mixed'; news?: 1 | 2 | 4; scheduled?: boolean; repeat?: number
   choices?: EventChoice[]; outcomes?: Outcome[]; amounts?: Record<string, Amount>
+  /** Part of a story that plays out over years. cars is what might be under the tarp */
+  story?: { name: string; part: number }; cars?: string[]
+  /** Which part happens instead if the person it is about has died */
+  gone?: string
 }

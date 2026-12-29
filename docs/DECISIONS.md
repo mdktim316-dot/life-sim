@@ -126,6 +126,20 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - Romance stays off the page. No scene goes further than dinner.
 - Save version 8: everyone in an old save gets a personality and a job, and you can start dating.
 
+## Phase 2, step 10: economy and events
+
+- Booms, steady years and recessions were already there. On top of them now run **trends** that last one to five years: housing boom, housing crash, tech boom, tech bust, high interest rates, cheap loans, fuel spike, credit crunch, hospitals short on staff, a building rush, and software taking the paperwork. One at a time, with at least two quiet years between them. A housing or tech boom ends in a crash about half the time. All of it is in `src/data/economy.json`.
+- A trend moves home prices, stocks, mortgage rates and gas, and hits only the fields it should: hiring, raises, bonuses and layoffs. It reaches your spouse's and kids' jobs too. A crash or a credit crunch starts a recession.
+- The Jobs list is longer in a boom and shorter in a recession, always between 12 and 20.
+- **Assets, Economy** shows what is going on, which fields are hiring or cutting, this year's numbers and two charts for your whole life. The log gets one line when a trend starts and one when it ends, moved up the list if it is about your field.
+- Stocks still average about 6.5% a year after inflation over a lifetime, the same as before trends.
+- **111 new events:** 43 about partners, kids, exes and in-laws, 33 for the careers from step 6 and the older ones, 11 about the economy, and 24 that make up four long stories.
+- **The four stories:** The car in the barn, The company on the napkin, The same story twice, A close match. Each has three to five parts over 5 to 15 years, and what you pick decides which parts you get. A life gets two of them. The card says which story it is and which part. Finish the barn car and it is really in your garage. Meet the match and they are really in your family.
+- If the person a story is about dies, or you split up, that story stops or skips to its last part instead of carrying on as if nothing happened.
+- The phone remembers the events of the last life or two. The next life is about a third as likely to repeat them, and gets the other two stories first.
+- Wrongdoing in these events (a memo from a client's lawyer, bad bolts, fake customer numbers) only ever happens at made-up companies.
+- Save version 9: the economy's trend and its price history. Charts in an old life start from the year you open it.
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.

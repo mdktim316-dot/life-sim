@@ -78,6 +78,11 @@ export const migrations: Record<number, (life: any) => any> = {
     for (const p of life.people) settle(life, p)
     return life
   },
+  // Version 9: longer economic stories, and a record of prices for the charts.
+  8: life => {
+    Object.assign(life.world, { trend: null, rest: 0, past: [] })
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
