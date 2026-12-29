@@ -168,7 +168,7 @@ export function haggle(life: Life, id: string, ask: string): string | null {
   if (rng.chance(odds)) {
     const price = round(l.price * (1 - offer.off - (found ? 0.02 : 0)), 50)
     state.haggled[id] = price
-    say(life, 'car', `${who} looked at the ${l.name} for a while and said yes. ${money(price)}, down from ${money(l.price)}.`)
+    say(life, 'car', `${rng.pick(DEALING.haggle.yes).replace('{who}', who).replace('{car}', l.name)} ${money(price)}, down from ${money(l.price)}.`)
   } else if (ask === 'low' && dealer.id === 'private' && rng.chance(DEALING.haggle.walk)) {
     state.gone.push(id)
     say(life, 'info', `You offered ${money(l.price * (1 - offer.off))} for the ${l.name}. The seller hung up, and it was gone by evening.`)

@@ -106,7 +106,13 @@
       { "id": "firm", "name": "Make a firm offer", "off": 0.08, "odds": 0.62 },
       { "id": "low", "name": "Lowball it", "off": 0.16, "odds": 0.28 }
     ],
-    "walk": 0.22
+    "walk": 0.22,
+    "yes": [
+      "{who} looked at the {car} for a while and said yes.",
+      "{who} sighed, rewrote the number on the {car} and turned the paper around.",
+      "{who} went inside for ten minutes and came back nodding about the {car}.",
+      "{who} asked if you were serious about the {car}. You were. That was enough."
+    ]
   },
   "longLoans": { "source": "tuning", "check": "Exotic car lenders advertise terms this long. The exact cutoffs are ours.", "over": 100000, "terms": [48, 60, 72, 84, 120, 144] },
   "issues": {

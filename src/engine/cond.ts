@@ -44,6 +44,8 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.career && !(job && c.career.includes(job.careerId))) return false
   if (c.level && !(job && inRange(job.level, c.level))) return false
   if (c.jobYears && !(job && inRange(job.years, c.jobYears))) return false
+  // Out of work for a while, not someone who picked up a diploma this spring
+  if (c.idle !== undefined && c.idle !== (!job && !career.retired && !edu.current && !edu.k12 && !edu.degrees.some(d => d.age === life.age))) return false
   if (c.inSchool !== undefined && c.inSchool !== !!(edu.current || edu.k12)) return false
   if (c.program && !(edu.current && c.program.includes(edu.current.programId))) return false
   if (c.resident !== undefined && c.resident !== isResident(life)) return false

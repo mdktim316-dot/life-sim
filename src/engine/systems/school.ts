@@ -1,6 +1,6 @@
 import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, balance, cityById, clubById, gradProgram, majorById, programName, schoolType } from '../data'
 import type { Enrollment, Hours, Life, SchoolOffer, Study } from '../types'
-import { bump, clamp, eduRank, money, parentsOf, say, sum, uid, win } from '../util'
+import { bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win } from '../util'
 import { hash, Rng, stream } from '../rng'
 import { collegeDegree, currentGpa } from '../cond'
 import { atLeast, gpaText, judge, missingLine, must, whole, type Need, type Standing } from '../req'
@@ -396,7 +396,7 @@ function graduate(life: Life, gpa: number) {
   const grad = gradProgram(now.programId)
   life.edu.degrees.push({ level: now.level, schoolName: now.schoolName, schoolType: now.programId, major: now.major, gpa: Math.round(gpa * 100) / 100, age: life.age })
   if (eduRank[now.level] > eduRank[life.edu.level]) life.edu.level = now.level
-  const what = grad ? (now.programId === 'med' ? 'your MD' : `a ${grad.name.toLowerCase()}`) : now.level === 'associate' ? 'an associate degree' : `a degree in ${majorById(now.major ?? 'english').name.toLowerCase()}`
+  const what = grad ? (now.programId === 'med' ? 'your MD' : `a ${grad.name.toLowerCase()}`) : now.level === 'associate' ? 'an associate degree' : `a degree in ${inline(majorById(now.major ?? 'english').name)}`
   say(life, 'good', `You graduated from ${now.schoolName} with ${what} and a ${gpa.toFixed(2)} GPA.`)
   win(life, `Earned ${what} from ${now.schoolName}`, grad ? 60 : 35)
   bump(life, 'happiness', 8)

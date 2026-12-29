@@ -1,6 +1,6 @@
 import { CPA, LOANS, PARTNERSHIP } from '../data'
 import type { Life } from '../types'
-import { bump, clamp, money, round, say, uid, win } from '../util'
+import { anNumber, bump, clamp, money, round, say, uid, win } from '../util'
 import { atLeast, judge, whole, type Standing } from '../req'
 import { stream } from '../rng'
 import { collegeDegree } from '../cond'
@@ -45,9 +45,9 @@ export function cpaYear(life: Life) {
       const score = cpaScore(life, id, cpa.study, list.length)
       if (rng.chance(cpaStanding(life, id, cpa.study, list.length).odds)) {
         cpa.passed[id] = life.turn
-        passed.push(`${id} with a ${Math.max(CPA.needScore, score)}`)
+        passed.push(`${id} with ${anNumber(Math.max(CPA.needScore, score))}`)
       } else {
-        failed.push(`${id} with a ${Math.min(CPA.needScore - 1, score)}`)
+        failed.push(`${id} with ${anNumber(Math.min(CPA.needScore - 1, score))}`)
         cpa.prep[id] = (cpa.prep[id] ?? 0) + plan.points * CPA.score.keep
       }
     }

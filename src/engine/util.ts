@@ -9,11 +9,14 @@ export const sum = (list: number[]) => list.reduce((a, b) => a + b, 0)
 export const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`
 
 export function say(life: Life, kind: LogKind, text: string, title?: string, pick?: string) {
-  life.log.push({ age: life.age, kind, text, ...(title ? { title } : {}), ...(pick ? { pick } : {}) })
+  // "Crow & Co." at the end of a sentence already brings its own period
+  life.log.push({ age: life.age, kind, text: text.replace(/([^.])\.\.(?!\.)/g, '$1.'), ...(title ? { title } : {}), ...(pick ? { pick } : {}) })
 }
-const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU)$/
+const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU|English)$/
 /** Job titles mid-sentence: lowercase, except the parts that are always capitals. */
 export const inline = (title: string) => title.split(' ').map(w => (KEEP.test(w.replace(/,$/, '')) ? w : w.toLowerCase())).join(' ')
+/** "an 84", "a 91" */
+export const anNumber = (n: number) => `${/^(8|11$|18$)/.test(String(n)) ? 'an' : 'a'} ${n}`
 export const withArticle = (title: string) => `${/^([aeio]|under|un[^i])/i.test(title) && !/^(one)/i.test(title) ? 'an' : 'a'} ${inline(title)}`
 
 export function bump(life: Life, key: StatKey, by: number) { life.stats[key] = clamp(life.stats[key] + by, 0, 100) }

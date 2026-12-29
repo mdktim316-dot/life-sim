@@ -38,7 +38,7 @@
       "text": "Money is missing from the class fund, and you were the last one seen in the room. You didn't take it. The vice principal has already decided how this conversation goes.",
       "choices": [
         {"label": "Stay calm and go over the times", "boost": {"smarts": 0.004}, "outcomes": [{"p": 0.65, "text": "You walked her through it minute by minute. She checked the door log. She apologized to you in the hallway, where people could hear.", "fx": {"stats": {"discipline": 2, "reputation": 5, "stress": 2}}}, {"p": 0.35, "text": "She wrote down everything you said and suspended you anyway. They found the envelope in a drawer in May.", "fx": {"stats": {"happiness": -5, "stress": 7}, "rel": {"parents": 2}, "gpa": -0.08}}]},
-        {"label": "Ask her to call your parents", "outcomes": [{"text": "Your {parentRole} came in work clothes and sat down and did not raise their voice once. It was over in ten minutes.", "fx": {"stats": {"stress": 2}, "rel": {"parents": 9}}}]},
+        {"label": "Ask her to call your parents", "outcomes": [{"text": "Your {parentRole} came in work clothes, sat down, and spoke so quietly that everyone had to lean in. It was over in ten minutes.", "fx": {"stats": {"stress": 2}, "rel": {"parents": 9}}}]},
         {"label": "Yell", "outcomes": [{"text": "You were right, and you were loud, and only one of those went in your file.", "fx": {"stats": {"reputation": -3, "stress": 5}, "rel": {"parents": -3}, "trouble": 1}}]}
       ] },
     {"id": "senior_prank", "title": "The keys to the gym", "tone": "mixed", "weight": 1, "when": {"age": [17, 17], "inSchool": true, "hasFriend": true},
@@ -63,7 +63,7 @@
       "text": "It is one B plus. It is on the kitchen island when you come down, with a tutor's card next to it. The tutor's students go to schools that have songs about them.",
       "choices": [
         {"label": "Take the tutor", "outcomes": [{"text": "She was excellent and slightly frightening. It was not a B plus the next time. You did not go anywhere on a Sunday until June.", "fx": {"stats": {"happiness": -3, "stress": 7}, "rel": {"parents": 3}, "gpa": 0.12}}]},
-        {"label": "Say a B plus is a good grade", "outcomes": [{"p": 0.5, "text": "There was a silence, and then your {parentRole} said that they had never gotten one in that class themselves. You ate breakfast.", "fx": {"stats": {"happiness": 3, "stress": -4}, "rel": {"parents": 6}}}, {"p": 0.5, "text": "They said that nobody was angry. They said it in the voice they use for contractors.", "fx": {"stats": {"happiness": -3, "stress": 4}, "rel": {"parents": -8}}}]}
+        {"label": "Say a B plus is a good grade", "outcomes": [{"p": 0.5, "text": "There was a silence, and then your {parentRole} admitted to never having gotten one in that class. You ate breakfast.", "fx": {"stats": {"happiness": 3, "stress": -4}, "rel": {"parents": 6}}}, {"p": 0.5, "text": "They said that nobody was angry. They said it in the voice they use for contractors.", "fx": {"stats": {"happiness": -3, "stress": 4}, "rel": {"parents": -8}}}]}
       ] },
     {"id": "two_am", "title": "2:10 a.m., again", "tone": "mixed", "weight": 1.6, "when": {"age": [14, 17], "stats": {"stress": [36, 100]}, "inSchool": true},
       "text": "There is a test, a practice, a shift and a group project, and it is 2:10 in the morning. You have read the same paragraph four times. Something has to give, and so far it has been you.",
@@ -116,7 +116,7 @@
         {"label": "Put in your own forty", "outcomes": [{"text": "It was easier. It was short again the next week.", "fx": {"cash": -80, "stats": {"happiness": -3, "stress": 4}}}]}
       ] },
     {"id": "rent_from_you", "title": "They hate asking", "tone": "bad", "weight": 2, "when": {"age": [14, 17], "wealth": ["poor", "working"], "cash": [300, null], "hasParent": true},
-      "text": "Your {parentRole} knocks on your open door. The car needed a part, and the rent is due Friday. They know how much you have saved, and they know what it is for. They hate asking.",
+      "text": "Your {parentRole} knocks on your open door. The car needed a part, and the rent is due Friday. You both know how much you have saved, and what it is for. Nobody in this house likes asking.",
       "amounts": {"help": {"cash": 0.6, "min": 200, "max": 1800}},
       "choices": [
         {"label": "Give them what they need", "detail": "{help} from your savings", "cost": "help", "outcomes": [{"text": "You moved {help} on your phone while they stood there. They held on to the door frame. They said it was a loan and wrote it on the calendar.", "fx": {"cash": "-help", "stats": {"stress": 3}, "rel": {"parents": 14}}, "follow": {"event": "rent_paid_back", "in": [1, 3]}}]},
@@ -127,7 +127,7 @@
       "text": "",
       "outcomes": [
         {"p": 0.6, "text": "Your {parentRole} paid you back the whole {help}, in four parts, and crossed each one off the calendar. The last one had a cupcake with it.", "kind": "good", "fx": {"cash": "help", "stats": {"happiness": 3}, "rel": {"parents": 7}}},
-        {"p": 0.4, "text": "The {help} never came back, and your {parentRole} never stopped bringing it up. You told them it was rent. You had lived there too.", "fx": {"stats": {"discipline": 2}, "rel": {"parents": 4}}}
+        {"p": 0.4, "text": "The {help} never came back, and your {parentRole} never stopped bringing it up. You said it was rent. You had lived there too.", "fx": {"stats": {"discipline": 2}, "rel": {"parents": 4}}}
       ] },
     {"id": "savings_bond", "title": "The bonds in the Bible", "tone": "good", "weight": 1.2, "when": {"age": [14, 17], "wealth": ["working", "middle"]},
       "text": "Your great-aunt has been buying a savings bond every birthday since you were born and never told anyone. She hands them over in a plastic bag. They are yours to do something with.",

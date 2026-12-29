@@ -52,7 +52,7 @@ export function summarize(life: Life, cause: string): Summary {
   const degree = [...life.edu.degrees].reverse().find(d => d.level !== 'associate') ?? life.edu.degrees[0]
   const lines: string[] = []
   lines.push(`${name}, ${life.age}, died of ${cause} in ${cityById(life.city).name}.`)
-  if (degree) lines.push(`${They} graduated from ${degree.schoolName}${degree.schoolType === 'med' ? ' with a medical degree' : degree.major ? ` with a degree in ${majorById(degree.major).name.toLowerCase()}` : ''} at ${degree.age}${main ? `, then spent ${main[1]} years in ${line}` : ''}.`)
+  if (degree) lines.push(`${They} graduated from ${degree.schoolName}${degree.schoolType === 'med' ? ' with a medical degree' : degree.major ? ` with a degree in ${inline(majorById(degree.major).name)}` : ''} at ${degree.age}${main ? `, then spent ${main[1]} years in ${line}` : ''}.`)
   else if (main) lines.push(`${They} never finished a degree and spent ${main[1]} years in ${line}.`)
   if (top) lines.push(`${They} rose as far as ${inline(top.title)} at ${top.employer.replace(/^your own truck$/, `${their} own shop`)}, making ${money(top.lastPay)} a year at the top.`)
   const wins = [...life.tally.bestDeal].sort((a, b) => b.size - a.size)
