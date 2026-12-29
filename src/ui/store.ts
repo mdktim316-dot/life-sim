@@ -12,8 +12,10 @@ import { toPast, unpack, type PastLife, renamed } from '../save/format'
 export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
 export type PageId = TabId | 'plates' | 'economy' | 'school' | 'education' | 'colleges' | 'work' | 'track' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'firm' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'rent' | 'mind' | 'fun' | 'give' | 'car' | 'house' | 'person' | 'dating' | 'wedding' | 'children'
 export interface Page { id: PageId; arg?: string }
-export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past' | 'art'
-interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; storage: boolean; pop: Big | null; result: Result | null
+/** The pages off the title screen. Leaving one goes back to where you were */
+export type Side = 'about' | 'settings' | 'plates' | 'lives'
+export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past' | 'art' | Side
+interface State { route: Route; behind: Route[]; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; storage: boolean; pop: Big | null; result: Result | null
   /** The line in the log a card is open for. It waits for a tap */
   news: number | null
   /** Lines worth stopping for that have not had their turn. Tapping ahead never skips one */
@@ -26,7 +28,7 @@ interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife
   beat: number
 }
 
-let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, storage: true, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
+let state: State = { route: 'loading', behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -51,7 +53,8 @@ export async function boot() {
   } catch (e) {
     problem = e instanceof Error ? e.message : 'Your saves could not be opened.'
   }
-  set({ route: 'title', life, past, storage: !problem, from: life?.log.length ?? 0 })
+  // The art page has no button. It opens from the address, for checking drawings
+  set({ route: location.hash === '#art' ? 'art' : 'title', life, past, storage: !problem, from: life?.log.length ?? 0 })
   if (problem) toast(problem)
   navigator.storage?.persist?.().catch(() => {})
 }
@@ -156,13 +159,15 @@ export function begin(setup: Setup, seed = newSeed()) {
   set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], from: 0, telling: true, beat: state.beat + 1 })
   queue(() => saveCurrent(life))
 }
-export const go = (route: Route) => set({ route })
+export const go = (route: Route) => set({ route, behind: [] })
+export const visit = (route: Side) => set({ route, behind: [...state.behind, state.route] })
+export const leave = () => set({ route: state.behind.at(-1) ?? 'title', behind: state.behind.slice(0, -1) })
 /** Open a page on top of whatever is showing. */
 export const open = (id: PageId, arg?: string) => set({ stack: [...state.stack, { id, arg }] })
 export const back = () => set({ stack: state.stack.slice(0, -1) })
 /** The X on every page: straight back to the main screen. */
 export const close = () => set({ stack: [] })
-export const viewPast = (viewing: PastLife | null) => set({ viewing, route: viewing ? 'past' : 'title' })
+export const viewPast = (viewing: PastLife | null) => set({ viewing, route: viewing ? 'past' : 'lives' })
 export function abandon() {
   sawEvents(state.life)
   set({ life: null, route: 'title', stack: [] })

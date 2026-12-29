@@ -1,10 +1,12 @@
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { version } from './package.json' with { type: 'json' }
 
 // GitHub Pages serves the site from /<repo name>/. Change this if the repo is renamed.
 export default defineConfig({
   base: '/life-sim/',
+  define: { __VERSION__: JSON.stringify(version.replace(/\.0$/, '')) },
   plugins: [
     react(),
     VitePWA({

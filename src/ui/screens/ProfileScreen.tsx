@@ -7,7 +7,7 @@ import { GENDER, plural } from '../format'
 import { PLATES } from '../../engine/plates'
 import { ChallengeCard, platesFrom } from '../Plates'
 import { FamilyLine, Will } from '../Family'
-import { abandon, go, importLife, open, toast, useGame } from '../store'
+import { abandon, go, importLife, open, toast, useGame, visit } from '../store'
 
 const MAIN: [keyof Stats, string, string][] = [['happiness', 'Happiness', 'People, money worries, work and small joys'], ['health', 'Health', 'Food, sleep, stress and luck'], ['smarts', 'Smarts', 'School, study and curiosity'], ['looks', 'Looks', 'Genes, sleep and the gym']]
 const MORE: [keyof Stats, string, string][] = [['discipline', 'Discipline', 'Studying, saving and showing up'], ['reputation', 'Reputation', 'What people say when you leave the room'], ['stress', 'Stress', 'Lower is better. Years above 70 wear you down']]
@@ -34,7 +34,7 @@ export function ProfileScreen({ life }: { life: Life }) {
       </Section>
       <Section title="This save">
         <p className="note">{storage ? 'Saved on this device after every tap. Export a copy if you want a backup, or to move it between your phone and your laptop.' : 'This browser is blocking storage, so nothing is being saved. Export a copy before you close the page.'}</p>
-        <div className="chips"><button onClick={() => exportLife(life)}>Export this life</button><ImportButton /></div>
+        <div className="chips"><button onClick={() => exportLife(life)}>Export this life</button><button onClick={() => visit('settings')}>Settings and import</button></div>
         <div className="exits"><button className="ghost" onClick={() => go('title')}>Main menu</button><button className="link danger" onClick={() => setAsk(true)}>Abandon this life</button></div>
       </Section>
       {ask && <Sure title="Abandon this life?" yes="Abandon it" text={`${life.first} never gets an ending, a summary or a score. This can't be undone.`} onYes={abandon} onClose={() => setAsk(false)} />}
@@ -63,7 +63,7 @@ export function ImportButton({ label = 'Import a life' }: { label?: string }) {
   const [text, setText] = useState<string | null>(null)
   return (
     <>
-      <button onClick={() => input.current!.click()}>{label}</button>
+      <button className="ghost" onClick={() => input.current!.click()}>{label}</button>
       <input ref={input} type="file" accept="application/json,.json" hidden aria-label={label} onChange={async e => {
         const file = e.target.files?.[0]
         e.target.value = ''

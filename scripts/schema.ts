@@ -136,6 +136,13 @@ export const newsFile = z.strictObject({
   items: z.record(z.string(), z.strictObject({ stamp: z.string().max(14), tone: z.enum(['good', 'bad', 'plain']), title: z.string().max(40), art: z.enum(['car', 'heart', 'broken', 'candle', 'box', 'house', 'letter', 'coin', 'baby', 'rings', 'cap', 'star']), next: z.tuple([z.string(), z.string().max(20)]).optional() })),
 })
 const plateRule = z.strictObject({ fact: z.string(), min: z.number().optional(), max: z.number().optional() }).refine(r => r.min !== undefined || r.max !== undefined, 'a rule needs a min or a max')
+export const guideFile = z.strictObject({
+  source: src,
+  about: z.strictObject({
+    pitch: z.string().max(110), different: z.array(z.strictObject({ icon: z.string(), title: z.string().max(34), text: z.string().max(130) })).min(3).max(5), how: z.array(z.string().max(110)).length(3),
+    sections: z.array(z.strictObject({ id: z.string(), title: z.string().max(34), text: z.array(z.string().max(320)).min(1).max(3) })),
+  }),
+})
 export const platesFile = z.strictObject({
   source: z.string(), note: z.string(), groups: z.record(z.string(), z.string()),
   plates: z.array(z.strictObject({ id: z.string(), group: z.string(), plate: z.string().min(2).max(8).regex(/^[A-Z0-9 ]+$/), name: z.string().max(26), how: z.string().max(90), rules: z.array(plateRule).min(1) })),

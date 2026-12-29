@@ -2,6 +2,18 @@
 
 These carry through every phase and **override `docs/SPEC.md`** where they differ. The newest section wins over older ones.
 
+## Phase 4: the front of the game, school and sports
+
+The request is in `docs/PHASE4.md`, word for word. Each step went out on its own.
+
+### Step 1: title screen and About
+
+- **Menu.** Continue, New life and This week's challenge are the big buttons. Best lives, Plates, Settings and About sit under them in one block of four, each with one line of its own.
+- **Art check page.** The button is gone. Add `#art` to the address to open it.
+- **Settings** holds import and export. The profile links to it, so there is one place for saves.
+- **About** says what the game is, what makes it different, how it works in three lines, and the version. Everything we had to say before is still there under "The fine print", in plainer words. All of it lives in `src/data/guide.json`.
+- The version comes from `package.json`, which is now 0.5.
+
 ## Phase 4A: owning a business
 
 The request: income from your own business should have no cap, more locations should push it higher, and seven, eight and nine figures should stay rare. Also hiring, expansion, handing it to your kids, and a car dealership. It should be realistic, fun and simple.

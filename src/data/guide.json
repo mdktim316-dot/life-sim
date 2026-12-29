@@ -1,0 +1,23 @@
+{
+  "source": "tuning",
+  "about": {
+    "pitch": "A life simulator about careers, money and cars. You live it one year at a time.",
+    "different": [
+      { "icon": "check", "title": "You can see the bar", "text": "Every job, school and loan shows what it asks for. Meet it and you get in." },
+      { "icon": "calc", "title": "The money works like money", "text": "Taxes, interest, raises and bad years all add up, so a choice at 22 still shows at 60." },
+      { "icon": "car", "title": "Real names", "text": "Real cars, real employers and real colleges, with career ladders that go from the first day to the top." },
+      { "icon": "people", "title": "It keeps going", "text": "When a life ends, you can carry on as one of your kids, with whatever you left them." }
+    ],
+    "how": [
+      "Tap Age to live a year. The log tells you how it went.",
+      "In between, make your choices. Every one tells you what it changed.",
+      "At the end you get a score out of 1,000. There is no undo, but there is always another life."
+    ],
+    "sections": [
+      { "id": "numbers", "title": "Where the numbers come from", "text": ["Pay, taxes, tuition and loan rates come from published numbers where we could find them. The rest is our best estimate, and the math is simpler than real life.", "All money is in 2027 dollars for your whole life, so a dollar buys the same at 70 as it did at 20. Investment returns are what is left after inflation."] },
+      { "id": "privacy", "title": "Privacy and saves", "text": ["Your saves stay on this device. There is no account, no ads and nothing that tracks you.", "Clearing your browser's data clears your saves too. To keep a copy, or move a life to another device, export it from your profile and import it in Settings."] },
+      { "id": "fiction", "title": "Fiction, not affiliated", "text": ["This game is made up. No company, school, hospital, store, team or car maker named in it made it, approved it or has anything to do with it. Their names belong to them.", "The people, events and stories are invented. When a story is about fraud, crime, a lawsuit or malpractice, the organization in it is invented too."] },
+      { "id": "advice", "title": "Not financial advice", "text": ["This is a game, not financial advice. Please don't plan real money around it."] }
+    ]
+  }
+}
