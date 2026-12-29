@@ -6,6 +6,8 @@ import { clean } from '../engine/advance'
 import { CITIES, EVENTS, PICKABLE, cityById } from '../engine/data'
 import { refreshOpenings } from '../engine/systems/career'
 import { hash } from '../engine/rng'
+import { noLove } from '../engine/create'
+import { settle } from '../engine/systems/people'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
 export interface PastLife { id: string; name: string; age: number; score: number; netWorth: number; title: string; summary: Summary; snapshots: Snapshot[]; life: Life }
@@ -68,6 +70,12 @@ export const migrations: Record<number, (life: any) => any> = {
   // Version 7: homes have their own look. The old ones get one that never changes again.
   6: life => {
     for (const h of life.homes) { const n = hash(`${h.id}${h.name}`); h.look = [n % 4, (n >>> 2) % 4, (n >>> 4) % 4, (n >>> 6) % 4, (n >>> 8) % 2] }
+    return life
+  },
+  // Version 8: everyone has a personality and a job, and you can fall in love.
+  7: life => {
+    life.love = noLove()
+    for (const p of life.people) settle(life, p)
     return life
   },
 }

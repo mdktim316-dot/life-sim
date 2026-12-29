@@ -72,6 +72,15 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.coverage && !(car && c.coverage.includes(car.coverage))) return false
   if (c.hasFriend !== undefined && c.hasFriend !== life.people.some(p => p.role === 'friend' && p.alive)) return false
   if (c.hasParent !== undefined && c.hasParent !== life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) return false
+  if (c.partner || c.partnerRel || c.together !== undefined) {
+    const mate = life.people.find(p => p.alive && ['partner', 'fiance', 'spouse'].includes(p.role))
+    if (c.partner && !c.partner.includes(mate?.role ?? 'none')) return false
+    if (c.partnerRel && !(mate && inRange(mate.rel, c.partnerRel))) return false
+    if (c.together !== undefined && c.together !== (!!mate && life.love.together)) return false
+  }
+  if (c.kids && !inRange(life.people.filter(p => p.alive && p.role === 'child').length, c.kids)) return false
+  if (c.kidAge && !life.people.some(p => p.alive && p.role === 'child' && inRange(p.age, c.kidAge))) return false
+  if (c.hasEx !== undefined && c.hasEx !== life.people.some(p => p.alive && p.role === 'ex')) return false
   if (!inRange(life.credit, c.credit)) return false
   if (c.insured !== undefined && c.insured !== hasHealthCover(life)) return false
   if (c.hasSibling !== undefined && c.hasSibling !== life.people.some(p => p.role === 'sibling' && p.alive)) return false
@@ -92,6 +101,8 @@ export function meets(life: Life, c: Cond): boolean {
 
 /** Covered by a job, a parent's plan (under 26), Medicare, a school plan, or a plan you buy yourself. */
 export function hasHealthCover(life: Life): boolean {
+  // One of you having it covers the house
+  if (life.people.some(p => p.alive && p.role === 'spouse' && p.work)) return true
   const job = life.career.job
   if (life.age >= 65 || life.age < 26 || life.edu.current) return true
   if (job && !careerById(job.careerId).selfEmployed) return true

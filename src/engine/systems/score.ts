@@ -1,9 +1,22 @@
 import { balance, careerById, carModel, carName, cityById, majorById } from '../data'
-import type { Life, ScorePart, Summary } from '../types'
+import type { Life, Person, ScorePart, Summary } from '../types'
 import { clamp, inline, money, netWorth, sum } from '../util'
 import { goalName } from './goals'
+import { article, doing, firstName, kidsOf, spouseOf } from './people'
 import { theHome } from './homes'
 
+const list = (words: string[], gap = ', ') => (words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(gap)}${gap === ', ' ? '' : ';'} and ${words[words.length - 1]}`)
+/** "a nurse manager", "who is nine" */
+const after = (p: Person) => (p.work ? article(doing(p)) : p.age < 18 ? `who is ${p.age}` : p.kid?.school ? `a student at ${p.kid.school.name}` : `who is ${p.age}`)
+/** Who gets what. A spouse takes half, the kids split the rest, and any family left stands in if there are neither. */
+export function heirsOf(life: Life): { person: Person; share: number }[] {
+  const estate = Math.max(0, Math.round(netWorth(life)))
+  const mate = spouseOf(life)
+  const kids = kidsOf(life)
+  const next = !mate && !kids.length ? life.people.filter(p => p.alive && ['mother', 'father', 'sibling'].includes(p.role)) : kids
+  const rest = estate * (mate && next.length ? 0.5 : mate ? 0 : 1)
+  return [...(mate ? [{ person: mate, share: Math.round(estate - rest) }] : []), ...next.map(person => ({ person, share: Math.round(rest / next.length) }))]
+}
 const average = (list: number[]) => (list.length ? sum(list) / list.length : 0)
 
 export function scoreLife(life: Life): { total: number; parts: ScorePart[] } {
@@ -66,9 +79,16 @@ export function summarize(life: Life, cause: string): Summary {
   const allHomes = [...life.pastHomes, ...life.homes.map(h => ({ name: h.name, typeId: h.typeId, city: h.city, color: h.color, look: h.look, garage: h.garage, from: h.boughtAge, to: life.age, paid: h.paid, sold: h.value, why: 'Kept to the end', lived: h.lived }))].sort((a, b) => a.from - b.from)
   const longHome = [...allHomes].sort((a, b) => b.lived - a.lived)[0]
   if (longHome && longHome.lived >= 15) lines.push(`${They} lived in ${theHome(longHome.name)} for ${longHome.lived} years.`)
-  const friends = life.people.filter(p => p.alive && p.rel >= 45)
+  const mate = life.people.find(p => p.role === 'spouse')
+  const kids = kidsOf(life)
+  const left = spouseOf(life)
+  if (mate && mate.wed !== undefined) lines.push(`${They} married ${mate.name} at ${mate.wed}${mate.alive && life.age - mate.wed >= 2 ? `, and they were together ${life.age - mate.wed} years` : ''}.`)
+  if (kids.length) lines.push(kids.length === 1 ? `${They} raised ${firstName(kids[0])}, ${after(kids[0])}.` : `${They} raised ${kids.length} children: ${list(kids.map(k => `${firstName(k)}, ${after(k)}`), '; ')}.`)
+  const grand = life.people.filter(p => p.alive && p.role === 'grandchild').length
+  const friends = life.people.filter(p => p.alive && p.rel >= 45 && !['ex', 'inlaw', 'child', 'spouse', 'grandchild'].includes(p.role))
   const close = life.people.filter(p => p.rel >= 60)
-  if (friends.length) lines.push(`${They} ${verb('is', 'are')} survived by ${friends.slice(0, 3).map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`)
+  const mourn = [...(left ? [firstName(left)] : []), ...(kids.length ? [kids.length === 1 ? firstName(kids[0]) : `${kids.length} children`] : []), ...(grand ? [grand === 1 ? 'a grandchild' : `${grand} grandchildren`] : []), ...friends.slice(0, 3).map(p => p.name)]
+  if (mourn.length) lines.push(`${They} ${verb('is', 'are')} survived by ${list(mourn)}.`)
   else lines.push(close.length ? `Most of the people ${verb('she', 'they').replace('she', life.pronoun)} loved had gone first.` : `The service was small.`)
   const net = netWorth(life)
   if (net > 1000000) lines.push(`${They} left an estate of ${money(net)}.`)
@@ -79,5 +99,6 @@ export function summarize(life: Life, cause: string): Summary {
   return {
     age: life.age, cause, obituary: lines, score: total, parts, peakNet: Math.round(peakSnap?.netWorth ?? 0), peakAge: peakSnap?.age ?? life.age, finalNet: Math.round(net),
     estate: Math.max(0, Math.round(net)), wins: [...new Set([...uniq(wins), ...metGoals.map(g => `Met a goal: ${g}`)])].slice(0, 6), regrets: uniq(regrets).slice(0, 5), careerPath: jobs, carsOwned: allCars, homesOwned: allHomes, topTitle: top?.title ?? 'Never held a job',
+    heirs: heirsOf(life).map(h => ({ person: JSON.parse(JSON.stringify(h.person)) as Person, share: h.share })),
   }
 }

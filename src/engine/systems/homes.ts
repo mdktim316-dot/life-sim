@@ -6,6 +6,7 @@ import { big, bump, clamp, lerp, money, parentsOf, regret, round, say, sum, uid,
 import { addLoan, isFederal, monthlyPayment, tierRate, totalInterest } from './loans'
 import { charge } from './wallet'
 import { incomeForLender } from './cars'
+import { mateReacts } from './people'
 import { lot } from './dealers'
 import { studentBill } from './money'
 
@@ -301,6 +302,7 @@ export function buyHome(life: Life, id: string, pay: 'cash' | 'loan', down: numb
   home.history.push({ age: life.age, text: `Bought through ${agentName(l.agent)} for ${money(l.price)}` })
   tell(life, 4, 'home', `You bought ${theHome(l.name)} for ${money(l.price)}: ${q.financed > 0 ? `${money(q.down)} down and ${money(q.total)} a month with taxes and insurance, for ${years} years at ${(q.rate * 100).toFixed(2)}%` : 'paid in full'}.`)
   big(life, { kind: 'home', head: cap(l.name), sub: `${money(l.price)}, ${cityById(l.city).name}`, art: l.typeId, color: l.color, look: l.look, city: l.city, garage: l.garage })
+  mateReacts(life, theHome(l.name), use === 'live' ? l.price * 0.2 : l.price)
   if (use === 'live') moveIn(life, home, true)
   else if (use === 'rent') {
     home.use = 'rent'

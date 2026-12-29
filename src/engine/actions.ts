@@ -17,10 +17,13 @@ import { haggle, inspect } from './systems/dealers'
 import { buyHome, fixHome, giveHome, haggleHome, inspectHome, leaveTown, moveOut, refiHome, renovate, sellHome, setUse } from './systems/homes'
 import { bankruptcy, loanDone } from './systems/money'
 import { federalTax, stateOf, stateTax } from './systems/taxes'
-import { autoRate, isFederal, monthlyPayment, privateStudentRate } from './systems/loans'
+import { autoRate, isFederal, loanWord, monthlyPayment, privateStudentRate } from './systems/loans'
 import { sellBrokerage } from './systems/wallet'
 import { resolveEvent } from './systems/events'
 import { doActivity, doWith } from './systems/activities'
+import { askOut, askPrenup, breakUp, divorce, matchmaker, moveInWith, propose, resolveLove, setHopes, wed } from './systems/love'
+import { adopt, clinic, fundKid, raiseKid, resolveBaby, resolveCollege } from './systems/kids'
+import { firstName, mateOf, spouseOf, spousePay } from './systems/people'
 
 /** Applies one action to `life` in place. Returns a message when it can't be done. */
 export function perform(life: Life, action: Action): string | null {
@@ -86,6 +89,22 @@ function run(life: Life, action: Action): string | null {
       return doActivity(life, action.id)
     case 'with':
       return doWith(life, action.id, action.who)
+    case 'want':
+      life.love.want = action.value
+      return null
+    case 'askOut': return askOut(life, action.who)
+    case 'matchmaker': return matchmaker(life)
+    case 'moveIn': return moveInWith(life)
+    case 'propose': return propose(life, action.ring)
+    case 'prenup': return askPrenup(life)
+    case 'wed': return wed(life, action.wedding)
+    case 'breakUp': return breakUp(life)
+    case 'divorce': return divorce(life, action.way, action.custody)
+    case 'hopes': return setHopes(life, action.value)
+    case 'clinic': return clinic(life, action.kind)
+    case 'adopt': return adopt(life, action.kind)
+    case 'raise': return raiseKid(life, action.who, action.value)
+    case 'fund': return fundKid(life, action.who, action.amount)
     case 'sat':
       return takeSat(life)
     case 'internTarget':
@@ -262,8 +281,10 @@ function run(life: Life, action: Action): string | null {
       m.cash -= cost
       life.city = action.city
       leaveTown(life)
-      for (const p of life.people) if (p.alive) p.rel = clamp(p.rel - 7, 0, 100)
-      tell(life, 2, 'choice', `You packed up and moved to ${cityById(action.city).name}. It cost ${money(cost)}${job ? ', and you left your job behind' : ''}.`)
+      for (const p of life.people) if (p.alive && p.role !== 'child') p.rel = clamp(p.rel - 7, 0, 100)
+      const mate = mateOf(life)
+      if (mate && !life.love.together) mate.rel = clamp(mate.rel - 16, 0, 100)
+      tell(life, 2, 'choice', `You packed up and moved to ${cityById(action.city).name}${mate ? life.love.together ? `, and ${firstName(mate)} came with you` : `. ${firstName(mate)} stayed, and you call every night` : ''}. It cost ${money(cost)}${job ? ', and you left your job behind' : ''}.`)
       refreshOpenings(life)
       return null
     }
@@ -286,7 +307,7 @@ function run(life: Life, action: Action): string | null {
       if (pay <= 0) return 'You have no cash to put toward it.'
       m.cash -= pay
       loan.balance -= pay
-      say(life, 'money', `You put an extra ${money(pay)} toward your ${loan.name.toLowerCase()}.`)
+      say(life, 'money', `You put an extra ${money(pay)} toward your ${loanWord(loan)}.`)
       if (loan.balance < 1) loanDone(life, loan)
       return null
     }
@@ -332,9 +353,10 @@ function run(life: Life, action: Action): string | null {
     case 'withdraw401k': {
       const n = Math.min(action.amount, m.k401)
       if (n <= 0) return 'There is nothing in it.'
-      const income = life.career.job?.pay ?? 0
+      const income = (life.career.job?.pay ?? 0) + spousePay(life)
+      const filing = spouseOf(life) ? 'married' : 'single'
       const state = stateOf(life.city)
-      const tax = federalTax(income + n) - federalTax(income) + stateTax(income + n, state) - stateTax(income, state)
+      const tax = federalTax(income + n, filing) - federalTax(income, filing) + stateTax(income + n, state) - stateTax(income, state)
       const penalty = life.age < TAXES.retirement.penaltyFreeAge ? n * TAXES.retirement.earlyPenalty : 0
       m.k401 -= n
       m.cash += n - tax - penalty
@@ -425,6 +447,14 @@ export function refinanceRate(life: Life, loanId: string): number | null {
 function choose(life: Life, option: string): string | null {
   const card = life.pending[0]
   if (!card) return 'There is nothing to decide.'
+  // A baby can have any name you type
+  if (card.kind === 'baby' && !card.options.some(o => o.id === option)) {
+    const name = option.replace(/[^\p{L}' -]/gu, '').trim().slice(0, 18)
+    if (!name) return 'Type a name first.'
+    life.pending.shift()
+    resolveBaby(life, name[0].toUpperCase() + name.slice(1), card.data ?? {})
+    return null
+  }
   const found = card.options.find(o => o.id === option)
   if (!found) return 'That is not one of the options.'
   if (found.disabled) return found.disabled
@@ -458,6 +488,19 @@ function choose(life: Life, option: string): string | null {
       takeJob(life, offers[Number(option)])
       break
     }
+    case 'meet':
+    case 'commit':
+    case 'warn':
+    case 'kids':
+    case 'split':
+      resolveLove(life, card.kind, option, data)
+      break
+    case 'baby':
+      resolveBaby(life, option, data)
+      break
+    case 'college':
+      resolveCollege(life, option, data)
+      break
     case 'partner':
       resolvePartner(life, option, data.cost as number)
       break

@@ -1,7 +1,7 @@
 import { FAMILY, PEOPLE, balance, careerById, cityById } from '../data'
 import deaths from '../../data/deaths.json'
 import type { Life, Pronoun } from '../types'
-import { big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, uid, tell } from '../util'
+import { big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, tell } from '../util'
 import { stream, type Rng } from '../rng'
 import { effortOf } from './career'
 import { garageJoy, garageLooks } from './cars'
@@ -9,6 +9,8 @@ import { homeJoy, homeLooks } from './homes'
 import { hasHealthCover } from '../cond'
 import { CPA } from '../data'
 import { timeRoom } from './time'
+import { closeness, kidsOf, littleOnes, mateOf, meetPerson, ownYear, roleName } from './people'
+import { widowed } from './love'
 
 /** Stress, health, happiness and the slow drift of everything else. */
 export function bodyYear(life: Life) {
@@ -42,6 +44,9 @@ export function bodyYear(life: Life) {
   const study = CPA.study.find(x => x.id === life.career.cpa.study)
   if (study && life.career.cpa.sections.length) target += study.stress
   if (life.money.cash < 500 && !minor) target += 6
+  // Small kids are a second shift, and a harder one alone
+  const little = littleOnes(life)
+  if (little.length) target += Math.min(9, little.filter(p => p.age < 5).length * 3 + little.length) + (life.love.together ? 0 : 4)
   target = target * cfg.stressScale + rng.normal(0, 3)
   s.stress = clamp(lerp(s.stress, clamp(target, 0, 100), cfg.stressPull), 0, 100)
 
@@ -70,6 +75,10 @@ export function bodyYear(life: Life) {
   joy += (life.setup.stats.happiness - 60) * 0.12
   if (life.age > 30 && life.housing === 'parents') joy -= 5
   if (life.freeTime === 'people') joy += 2
+  const mate = mateOf(life)
+  if (mate) joy += (life.love.together ? 2 : 1) + (mate.rel - 48) * 0.12
+  const kids = kidsOf(life)
+  if (kids.length) joy += 2 + (kids.reduce((a, p) => a + p.rel, 0) / kids.length - 48) * 0.09
   s.happiness = clamp(lerp(s.happiness, clamp(joy + rng.normal(0, 4), 2, 100), cfg.happyPull), 0, 100)
 
   // Slow movers
@@ -108,15 +117,16 @@ export function peopleYear(life: Life) {
     if (!p.alive) continue
     p.age++
     const pull = (52 - p.rel) * 0.08
-    p.rel = clamp(p.rel - cfg.relDecay + pull + (life.freeTime === 'people' ? Math.max(1.6, cfg.relPeople * room) : 1.6) + (effort?.rel ?? 0) * 0.6 + study * 0.4 + h * 0.5 + (life.edu.current || life.edu.k12 ? (life.edu.study === 'slack' ? 2.4 : life.edu.study === 'hard' ? 0.6 : 1.6) : 0) + rng.normal(0, 2.4), 0, 100)
-    if (rng.chance(deathRate(life, p.age, p.pronoun) * (p.role === 'friend' ? 0.8 : 1) * (minor ? 0.55 : 1))) personDies(life, p)
+    p.rel = clamp(p.rel - cfg.relDecay + pull + (life.freeTime === 'people' ? Math.max(1.6, cfg.relPeople * room) : 1.6) + (effort?.rel ?? 0) * 0.6 + study * 0.4 + h * 0.5 + closeness(life, p, effort?.rel ?? 0) + (life.edu.current || life.edu.k12 ? (life.edu.study === 'slack' ? 2.4 : life.edu.study === 'hard' ? 0.6 : 1.6) : 0) + rng.normal(0, 2.4), 0, 100)
+    if (rng.chance(deathRate(life, p.age, p.pronoun) * (p.role === 'friend' ? 0.8 : 1) * (minor ? 0.55 : 1) * (p.age < 18 ? 0.35 : 1))) personDies(life, p)
+    else if (p.role !== 'child') ownYear(life, p, rng)
   }
   // A new baby in the house
   const mother = life.people.find(p => p.role === 'mother' && p.alive)
   if (mother && life.age >= 1 && life.age <= 9 && mother.age <= 42 && life.people.filter(p => p.role === 'sibling').length < 2 && rng.chance(balance(life).start.babyOdds)) {
     const p = rng.pick(['she', 'he'] as const)
     const first = rng.pick(PEOPLE.first[p].filter(n => n !== life.first && !life.people.some(x => x.name.startsWith(`${n} `))))
-    life.people.push({ id: uid(life, 'per'), role: 'sibling', name: `${first} ${life.last}`, pronoun: p, age: 0, rel: rng.int(52, 70), alive: true })
+    meetPerson(life, 'sibling', p, `${first} ${life.last}`, 0, rng.int(52, 70))
     tell(life, 1, 'people', `Your parents brought home a baby ${p === 'she' ? 'girl' : 'boy'}, ${first}. The house got louder and you got a job: helping.`)
     big(life, { kind: 'birth', head: first, sub: `Your new ${p === 'she' ? 'sister' : 'brother'}` })
   }
@@ -130,16 +140,25 @@ export function peopleYear(life: Life) {
 
 function personDies(life: Life, p: Life['people'][number]) {
   p.alive = false
-  const role = p.role === 'mother' ? 'mother' : p.role === 'father' ? 'father' : p.role === 'sibling' ? (p.pronoun === 'she' ? 'sister' : p.pronoun === 'he' ? 'brother' : 'sibling') : 'friend'
-  tell(life, 1, 'bad', p.rel >= 60
+  const role = roleName(p).toLowerCase().replace(/^engaged to you$/, 'partner')
+  if (['spouse', 'fiance', 'partner'].includes(p.role)) widowed(life, p)
+  for (const k of kidsOf(life)) if (k.kid?.other === p.id) k.kid.custody = 'full'
+  if (p.role === 'grandchild' || p.role === 'inlaw') {
+    tell(life, 1, 'bad', `Your ${role} ${p.name} died at ${p.age}.`)
+    bump(life, 'happiness', p.role === 'grandchild' ? -18 : -3)
+    return
+  }
+  if (['spouse', 'fiance', 'partner'].includes(p.role)) tell(life, 1, 'bad', p.rel >= 45 ? `Your ${role} ${p.name} died at ${p.age}. You still set out two cups in the morning.` : `Your ${role} ${p.name} died at ${p.age}. There were things we had both put off saying.`)
+  else if (p.role === 'child') tell(life, 1, 'bad', `Your ${role} ${p.name} died at ${p.age}. There is no order in which that is supposed to happen.`)
+  else tell(life, 1, 'bad', p.rel >= 60
     ? `Your ${role} ${p.name} died at ${p.age}. You talked most weeks, and the house was full at the service.`
     : p.rel >= 35 ? `Your ${role} ${p.name} died at ${p.age}. You had meant to call more often.`
     : `Your ${role} ${p.name} died at ${p.age}. You had not really talked in years, and now you would not.`)
-  bump(life, 'happiness', role === 'friend' ? -8 : -13)
+  bump(life, 'happiness', p.role === 'friend' ? -8 : p.role === 'ex' ? -4 : p.role === 'child' ? -26 : -13)
   if (isMinor(life) && (p.role === 'mother' || p.role === 'father') && !parentsOf(life).length) tell(life, 1, 'people', 'Your aunt came for the funeral and stayed. You finished growing up at her table.')
-  if (p.rel < 35 && role !== 'friend') life.tally.regrets.push({ text: `Never made things right with your ${role}`, size: 38 })
+  if (p.rel < 35 && p.role !== 'friend' && p.role !== 'ex') life.tally.regrets.push({ text: `Never made things right with your ${role}`, size: 38 })
   const parents = life.people.filter(x => x.role === 'mother' || x.role === 'father')
-  if (role !== 'friend' && parents.length && parents.every(x => !x.alive) && !('inherited' in life.memory.flags)) {
+  if (['mother', 'father', 'sibling'].includes(p.role) && parents.length && parents.every(x => !x.alive) && !('inherited' in life.memory.flags)) {
     life.memory.flags.inherited = life.turn
     const rng = stream(life, 'estate')
     const heirs = 1 + life.people.filter(x => x.role === 'sibling' && x.alive).length

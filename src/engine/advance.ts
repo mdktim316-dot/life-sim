@@ -12,6 +12,8 @@ import { homesYear } from './systems/homes'
 import { childMoney, creditYear, moneyYear } from './systems/money'
 import { bodyYear, deathCheck, peopleYear } from './systems/body'
 import { eventsYear } from './systems/events'
+import { kidsYear } from './systems/kids'
+import { loveYear } from './systems/love'
 import { goalsYear } from './systems/goals'
 import { partYear } from './systems/hiring'
 import { summarize } from './systems/score'
@@ -22,7 +24,7 @@ export function snapshot(life: Life) {
   const round = Math.round
   life.snapshots.push({
     age: life.age, netWorth: round(netWorth(life)), cash: round(life.money.cash), invested: round(invested(life)), debt: round(totalDebt(life)), cars: round(carsValue(life)), homes: round(homesValue(life)),
-    income: s ? round(s.salary + s.bonus + s.other) : 0, happiness: round(life.stats.happiness), health: round(life.stats.health), stress: round(life.stats.stress), rel: round(relAverage(life)), phase: life.world.phase,
+    income: s ? round(s.salary + s.bonus + s.other + (s.spouse ?? 0)) : 0, happiness: round(life.stats.happiness), health: round(life.stats.health), stress: round(life.stats.stress), rel: round(relAverage(life)), phase: life.world.phase,
   })
 }
 
@@ -63,6 +65,8 @@ export function advanceYear(life: Life) {
 
   bodyYear(life)
   peopleYear(life)
+  kidsYear(life)
+  loveYear(life)
   eventsYear(life)
   if (!life.career.job) life.pending = life.pending.filter(p => p.kind !== 'partner')
   goalsYear(life)

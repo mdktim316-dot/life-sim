@@ -81,3 +81,5 @@ export function addLoan(life: Life, kind: LoanKind, name: string, amount: number
   life.money.loans.push(loan)
   return loan
 }
+/** "your partner buy-in loan", "your Toyota Corolla loan". Car names keep their capitals. */
+export const loanWord = (l: Loan) => (l.kind === 'auto' || l.kind === 'home' ? l.name : l.name[0].toLowerCase() + l.name.slice(1))

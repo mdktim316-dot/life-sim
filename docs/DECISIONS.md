@@ -109,6 +109,23 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - Wear shows here too: stains, a patched roof, tall grass, a boarded window.
 - Save version 7: a home remembers its own look. Homes from older saves get one and keep it.
 
+## Phase 2, step 9: relationships and kids
+
+- Everyone has one of 12 personalities and a real job on one of the game's own ladders. Their year happens too: promotions, layoffs, retirement, weddings, babies. Only news about people you are close to reaches your log.
+- **Dating** starts at 18 and only ever offers adults. Three or four people are around each year, the same ones however often you look. Each says what they look for (happy, sharp, follows through, takes care of themselves, trusted, good-looking) and how much of it. Meet the number and they say yes. Short by 12 or less is a coin toss, and the odds are on the button. A matchmaker ($7,500) brings three people who are easier to win over. You pick women, men or anyone. Some years somebody just turns up.
+- **Getting serious** runs on closeness, and the number you need is always shown: 56 to move in, 66 for a sure yes to a proposal. Rings and weddings run from free to very expensive, and close parents help pay by how wealthy they are.
+- **Marriage** puts both bank accounts together, their debts included. Their pay lands in your account, you file taxes together, and one health plan covers everyone. Living together before a wedding splits the rent.
+- **Opinions on spending:** a partner is a saver, even or a spender. Big purchases show what they think before you sign, and it moves closeness.
+- **Work costs you at home.** Working harder every year with no time for a spouse gets a warning around 32 closeness and the papers under 18. In the sim about a third of marriages with no time in them end, against almost none that get a dinner now and then.
+- **Divorce** has three ways out (give, mediate, court). With no prenup, what you built since the wedding is split. With one, each keeps the share they earned. Ten years of marriage and a big pay gap brings alimony. Custody goes to whoever asks if they are close to the kids, and support follows New York's percentages everywhere.
+- **Kids** come by birth, a fertility clinic, a surrogate, foster care or an agency. You name a baby from four names or type your own. Each costs about $10,600 a year before lifestyle and city, plus child care before school, and takes hours every week. A partner takes some of that.
+- **Raising them:** easygoing, steady or push hard, plus the time you spend. Push hard is better grades and a less happy kid. Part of them is just who they are. At 18 their grades decide between work, a trade, community college, a state school and a famous one, and you choose how much to pay. A few go on to law, medical, dental or vet school.
+- **Ready for "continue as my kid":** a grown kid is saved whole, with the same five stats you have, a degree, debts, savings and a share of the estate. Past lives keep them too.
+- An estate goes half to a spouse and half to the kids. With neither, to parents and siblings.
+- Fertility goes by the pronouns you picked, since the game never asks for anything else. "They" keeps every door open.
+- Romance stays off the page. No scene goes further than dinner.
+- Save version 8: everyone in an old save gets a personality and a job, and you can start dating.
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.

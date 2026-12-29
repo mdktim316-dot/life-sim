@@ -11,6 +11,7 @@ import { rentIncome } from '../../engine/systems/homes'
 import { cardLimit } from '../../engine/systems/wallet'
 import { careerById } from '../../engine/data'
 import { carsValue, firmValue, homesValue, invested, netWorth, sum, totalDebt } from '../../engine/util'
+import { childCredit, kidsBill, spouseOf, spousePay } from '../../engine/systems/people'
 import { AmountSheet, Bar, Details, Page, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
 import { NetWorthChart } from '../NetWorthChart'
 import { money, pct, plural, short } from '../format'
@@ -186,18 +187,21 @@ function PlanSection({ life }: { life: Life }) {
   const m = life.money
   const rents = rentIncome(life)
   const wage = life.career.job?.pay ?? 0
-  const pay = wage + rents
-  if (!wage || life.edu.current) return null
-  const self = !!careerById(life.career.job!.careerId).selfEmployed
+  const theirs = spousePay(life)
+  const filing = spouseOf(life) ? 'married' : 'single'
+  const kids = kidsBill(life).total
+  const pay = wage + rents + theirs
+  if (!(wage || theirs) || life.edu.current) return null
+  const self = !!life.career.job && !!careerById(life.career.job.careerId).selfEmployed
   const k = Math.min(wage * m.save.k401, k401Limit(life.age))
-  const taxed = wage + rents * HOMES.costs.rentTaxed - k
-  const tax = federalTax(taxed) + payrollTax(wage, self) + stateTax(taxed, stateOf(life.city))
+  const taxed = wage + theirs + rents * HOMES.costs.rentTaxed - k
+  const tax = Math.max(0, federalTax(taxed, filing) - childCredit(life, pay, filing === 'married')) + payrollTax(wage, self) + payrollTax(theirs) + stateTax(taxed, stateOf(life.city))
   const living = livingCost(life, pay) + housingCost(life) + healthCost(life, pay)
   const debts = studentBill(life, pay).yearly + otherBills(life)
-  const roth = Math.min(rothLimit(life.age, pay), pay) * m.save.roth
+  const roth = Math.min(rothLimit(life.age, pay, filing), wage) * m.save.roth
   const save = k + roth + pay * m.save.brokerage
-  const left = pay - tax - living - debts - save
-  const parts: [string, number][] = [['Taxes', tax], ['Living', living], [life.homes.some(h => h.loanId) ? 'Debts, mortgage' : 'Debt payments', debts], ['Saving', save]]
+  const left = pay - tax - living - debts - save - Math.max(0, kids)
+  const parts: [string, number][] = [['Taxes', tax], ['Living', living], ...(kids > 1 ? [['Kids', kids] as [string, number]] : []), [life.homes.some(h => h.loanId) ? 'Debts, mortgage' : 'Debt payments', debts], ['Saving', save]]
   return (
     <Section title="The year ahead" aside={`${money(pay)} coming in`}>
       {parts.map(([k, v]) => <div className="meter" key={k}><span>{k}</span><Bar value={v} max={pay} tone="plain" /><b>{money(v)}</b></div>)}
@@ -206,8 +210,8 @@ function PlanSection({ life }: { life: Life }) {
   )
 }
 function LastYear({ s }: { s: YearSheet }) {
-  const inn: [string, number][] = [['Salary', s.salary], ['Bonus', s.bonus], ['Other income', s.other], ['Employer match', s.match], ['Borrowed', s.borrowed]]
-  const out: [string, number][] = [['Federal tax', s.fedTax], ['Social Security and Medicare', s.payroll], ['State tax', s.stateTax], ['Housing', s.housing], ['Living costs', s.living], ['Health', s.health], ['Cars', s.cars], ['School', s.school], ['Debt payments', s.debt], ['Unplanned spending', s.leak]]
+  const inn: [string, number][] = [['Salary', s.salary], ['Bonus', s.bonus], ['Your spouse', s.spouse ?? 0], ['Other income', s.other], ['Employer match', s.match], ['Borrowed', s.borrowed]]
+  const out: [string, number][] = [['Federal tax', s.fedTax], ['Social Security and Medicare', s.payroll], ['State tax', s.stateTax], ['Housing', s.housing], ['Living costs', s.living], ['Health', s.health], ['Cars', s.cars], ['Kids and support', s.kids ?? 0], ['School', s.school], ['Debt payments', s.debt], ['Unplanned spending', s.leak]]
   const kept: [string, number][] = [['401(k), with match', s.k401 + s.match], ['Roth IRA', s.roth], ['Brokerage', s.brokerage], ['Card paid down', s.cardPaid], ['Cash', s.left]]
   const group = (rows: [string, number][]) => rows.filter(r => Math.abs(r[1]) >= 1).map(([k, v]) => <Row key={k} label={k} value={money(v)} />)
   return (

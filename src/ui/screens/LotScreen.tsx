@@ -6,6 +6,7 @@ import { dealWord, findListing, inspectionCost, listings, report, type Listing }
 import { CarArt } from '../CarArt'
 import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Slide } from '../parts'
 import { icons } from '../icons'
+import { MateNote } from './PeopleScreen'
 import { money, pct, plural, short } from '../format'
 import { act, back, open, sayLast } from '../store'
 
@@ -160,6 +161,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: Listing; onClose: () =>
       {stuck && <p className="warn">You have nowhere to park another car.</p>}
       {q.reason && <p className="warn">{q.reason}</p>}
       {!q.reason && q.warnings.map(w => <p className="warn soft" key={w}>{w}</p>)}
+      <MateNote life={life} price={l.price} />
       {!l.isNew && !l.inspected && l.dealer !== 'luxury' && <p className="note">You have not had this one inspected.</p>}
       {pay === 'loan' && <p className="note">Lenders here stop at {pct(LOANS.autoRules.maxPaymentToIncome)} of your income.</p>}
     </Sheet>

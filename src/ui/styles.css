@@ -271,6 +271,12 @@ details .row { font-size: 15px; } details .row > div { flex: 1; }
 .gap { padding-top: 14px; } .sheet .note + .bar { margin-top: 8px; }
 .list button.done { opacity: .5; }
 
+.face { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; font: 600 21px/1 var(--sign); font-style: normal; color: #10201a; } .face.big { width: 58px; height: 58px; font-size: 29px; }
+.options button.dim { opacity: .6; } .note.bio { padding-top: 10px; } .personhead { display: flex; align-items: center; gap: 14px; padding: 4px 0 10px; } .personhead strong, .personhead span, .personhead small { display: block; } .personhead strong { font: 600 21px/1.2 var(--sign); } .personhead span { line-height: 1.3; }
+.dates { display: grid; gap: 12px; } .dates article { display: grid; grid-template-columns: 58px 1fr; gap: 6px 14px; padding: 14px; border-radius: 13px; background: var(--panel); border: 1px solid var(--line); }
+.dates strong { display: block; font: 600 20px/1.2 var(--sign); } .dates span { display: block; font-size: 15px; } .dates p { font-size: 15px; line-height: 1.35; padding: 5px 0 3px; } .dates small { display: block; line-height: 1.4; } .dates .status { padding: 0; background: none; }
+.dates article > button { grid-column: 1 / -1; margin-top: 5px; } .withgo { display: grid; grid-template-columns: 1fr auto; gap: 10px; } .note.warn { color: var(--bad); }
+
 /* Chart */
 .chart { margin-top: 10px; }
 .plot { position: relative; touch-action: pan-y; }

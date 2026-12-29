@@ -1,11 +1,14 @@
 import { FAMILY, PEOPLE, PICKABLE, balance } from './data'
-import type { Life, Person, Pronoun, Setup, Wealth } from './types'
+import type { Life, Love, Person, Pronoun, Setup, Wealth } from './types'
 import { hash, Rng } from './rng'
 import { clamp, say, uid } from './util'
 import { birthStory } from './systems/child'
+import { settle } from './systems/people'
 import { snapshot } from './advance'
 
-export const SAVE_VERSION = 7
+export const SAVE_VERSION = 8
+
+export const noLove = (): Love => ({ want: 'any', hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
 export const setupFields = ['name', 'pronoun', 'city', 'wealth', 'happiness', 'health', 'smarts', 'looks'] as const
 export type SetupField = (typeof setupFields)[number]
@@ -51,12 +54,12 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
       cash: 0, brokerage: 0, basis: 0, k401: 0, roth: 0, rothBasis: 0, firmCapital: 0, card: 0, loans: [], mix: 'growth', save: { k401: 0.06, roth: 0, brokerage: 0 },
       studentPlan: 'auto', insured: true, goals: [], sheet: null, bankruptAge: null, benefit: 0, pension: 0,
     },
-    garage: [], pastCars: [], homes: [], pastHomes: [], lot: { turn: 0, inspected: [], haggled: {}, gone: [] }, people: [], world: { phase: 'normal', phaseYears: 1, stock: 0.07, bond: 0.02, prevStock: 0.07, recessions: 0, homes: 1, homeGrowth: 0 },
+    garage: [], pastCars: [], homes: [], pastHomes: [], lot: { turn: 0, inspected: [], haggled: {}, gone: [] }, people: [], love: noLove(), world: { phase: 'normal', phaseYears: 1, stock: 0.07, bond: 0.02, prevStock: 0.07, recessions: 0, homes: 1, homeGrowth: 0 },
     memory: { flags: {}, seen: {}, scheduled: [] }, pending: [], log: [], snapshots: [],
     tally: { impact: 0, interestPaid: 0, matchMissed: 0, accidentUntil: 0, earned: 0, startNet: 0, bestDeal: [], regrets: [], missedPayments: 0, rothYears: 0, trouble: 0 },
     dead: null, count: 0, history: [],
   }
-  life.people = parents(life, rng)
+  life.people = parents(life, rng).map(p => settle(life, p))
   say(life, 'info', birthStory(life))
   snapshot(life)
   return life
@@ -65,7 +68,7 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
 function parents(life: Life, rng: Rng): Person[] {
   const out: Person[] = []
   const [lo, hi] = FAMILY.levels[life.wealth].parentRel
-  const add = (role: Person['role'], pronoun: Pronoun, first: string, age: number, rel: number) => out.push({ id: uid(life, 'per'), role, name: `${first} ${life.last}`, pronoun, age, rel: Math.round(rel), alive: true })
+  const add = (role: Person['role'], pronoun: Pronoun, first: string, age: number, rel: number) => out.push({ id: uid(life, 'per'), role, name: `${first} ${life.last}`, pronoun, age, rel: Math.round(rel), alive: true, trait: '' })
   const mother = rng.int(20, 38)
   add('mother', 'she', rng.pick(PEOPLE.parents.she), mother, rng.range(lo + 6, hi))
   if (rng.chance(0.82)) add('father', 'he', rng.pick(PEOPLE.parents.he), Math.max(20, mother + rng.int(-3, 8)), rng.range(lo, hi - 4))

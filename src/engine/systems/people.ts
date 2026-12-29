@@ -1,0 +1,257 @@
+// Everyone in your life: who they are, what they do for work and how their own year went.
+import { LOVE, PEOPLE, SPECIALTIES, careerById, type Trait } from '../data'
+import { hash, Rng, stream } from '../rng'
+import type { Life, Person, PersonWork, Pronoun, Role } from '../types'
+import { band, bump, cityCost, cityPay, clamp, inline, money, netWorth, round, say, sum, tell, uid } from '../util'
+import { addLoan } from './loans'
+
+export const firstName = (p: Pick<Person, 'name'>) => p.name.split(' ')[0]
+export const traitOf = (p: Pick<Person, 'trait'>): Trait => LOVE.traits.find(t => t.id === p.trait) ?? LOVE.traits[0]
+export const them = (p: Pick<Person, 'pronoun'>) => ({ she: ['she', 'her', 'her'], he: ['he', 'him', 'his'], they: ['they', 'them', 'their'] })[p.pronoun]
+const MATES: Role[] = ['partner', 'fiance', 'spouse']
+/** The person you are seeing, engaged to or married to. */
+export const mateOf = (life: Life) => life.people.find(p => p.alive && MATES.includes(p.role))
+export const spouseOf = (life: Life) => life.people.find(p => p.alive && p.role === 'spouse')
+export const kidsOf = (life: Life) => life.people.filter(p => p.alive && p.role === 'child')
+/** Kids still growing up, wherever they sleep most nights. */
+export const littleOnes = (life: Life) => kidsOf(life).filter(p => p.age < 18)
+export const custodyShare = (p: Person) => (p.kid?.custody && p.kid.custody !== 'full' ? LOVE.custody[p.kid.custody] : 1)
+export const payOf = (p?: Person) => p?.work?.pay ?? 0
+/** What a spouse earns. It lands in the same account as yours. */
+export const spousePay = (life: Life) => payOf(spouseOf(life))
+export const pronounWord = (p: Pick<Person, 'pronoun'>, she: string, he: string, they: string) => (p.pronoun === 'she' ? she : p.pronoun === 'he' ? he : they)
+export function roleName(p: Person): string {
+  switch (p.role) {
+    case 'mother': return 'Mother'
+    case 'father': return 'Father'
+    case 'friend': return 'Friend'
+    case 'sibling': return pronounWord(p, 'Sister', 'Brother', 'Sibling')
+    case 'partner': return pronounWord(p, 'Girlfriend', 'Boyfriend', 'Partner')
+    case 'fiance': return pronounWord(p, 'Fiancée', 'Fiancé', 'Engaged to you')
+    case 'spouse': return pronounWord(p, 'Wife', 'Husband', 'Spouse')
+    case 'ex': return pronounWord(p, 'Ex-wife', 'Ex-husband', 'Ex')
+    case 'child': return pronounWord(p, 'Daughter', 'Son', 'Child')
+    case 'inlaw': return pronounWord(p, 'Mother-in-law', 'Father-in-law', 'In-law')
+    case 'grandchild': return pronounWord(p, 'Granddaughter', 'Grandson', 'Grandchild')
+  }
+}
+/** "Nurse manager", "In seventh grade", "Retired" */
+export function doing(p: Person): string {
+  if (p.work) return p.work.title ?? careerById(p.work.careerId).levels[p.work.level].title
+  if (p.age < 1) return 'New here'
+  if (p.age < 5) return 'Not in school yet'
+  if (p.kid?.school) return `Student at ${p.kid.school.name}`
+  if (p.age < 18) return p.age < 6 ? 'In kindergarten' : `In ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][Math.min(11, p.age - 6)]} grade`
+  return p.age >= 64 || (p.age >= 60 && !p.was) ? 'Retired' : p.work === null ? 'Between jobs' : 'Still figuring it out'
+}
+
+/** One of the lines in love.json with the blanks filled in. */
+export function line(rng: Rng, key: keyof typeof LOVE.lines, words: Record<string, string>): string {
+  const text = Object.entries(words).reduce((t, [k, v]) => t.replaceAll(`{${k}}`, v), rng.pick(LOVE.lines[key]))
+  // A blank that opens a sentence takes a capital
+  return text.replace(/([.!?] )([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
+}
+export function freshName(life: Life, pronoun: Pronoun, rng: Rng, list = PEOPLE.first[pronoun]): string {
+  const used = new Set(life.people.map(firstName).concat(life.first))
+  const left = list.filter(n => !used.has(n))
+  return rng.pick(left.length ? left : list)
+}
+export const TIERS = LOVE.work.map(w => w.tier)
+/** A real job on a real ladder, as far along as their age and drive would put them. */
+export function findWork(life: Life, tier: string, age: number, drive: number, rng: Rng, only?: Record<string, number>): PersonWork {
+  const careers = only ?? LOVE.work.find(w => w.tier === tier)!.careers
+  const grown = Object.keys(careers).filter(k => age >= ((LOVE.starts as unknown as Record<string, number>)[k] ?? 0))
+  // Too young for any of it yet, so something on the way there
+  if (!grown.length) return findWork(life, 'middle', age, drive, rng)
+  const id = rng.weighted(grown, k => careers[k])
+  const def = careerById(id)
+  const place = 1 + (cityPay(life.city) - 1) * def.cityAdjust
+  if (id === 'medicine') {
+    if (age < 30) return { careerId: id, level: 0, pay: 68000, title: 'Resident' }
+    const s = rng.pick(SPECIALTIES)
+    return { careerId: id, level: 1, pay: round(s.pay * place * rng.range(0.9, 1.1), 100), title: s.title }
+  }
+  const top = Math.max(0, def.levels.length - 1 - (drive < 0.55 ? 2 : drive < 0.8 ? 1 : 0))
+  const level = clamp(Math.floor((age - 22) / (8.5 - drive * 4) + rng.range(-0.5, 0.5)), 0, top)
+  return { careerId: id, level, pay: round(band(def.levels[level].pay as number[], rng.range(0.25, 0.75)) * place, 100) }
+}
+/** Gives anyone who has none a personality, and a job if they are old enough. Old saves come through here too. */
+export function settle(life: Life, p: Person): Person {
+  const rng = new Rng(hash(`${life.seed}|who|${p.id}`))
+  if (!p.trait) p.trait = rng.pick(LOVE.traits).id
+  if (p.work === undefined && p.age >= 22 && p.role !== 'child') {
+    const at = Math.max(0, TIERS.indexOf(life.wealth))
+    const tier = TIERS[clamp(at + (['mother', 'father'].includes(p.role) ? 0 : rng.int(-1, 1)), 0, TIERS.length - 1)]
+    p.work = p.age >= 66 || rng.chance(0.08) ? null : findWork(life, tier, p.age, traitOf(p).drive, rng)
+  }
+  return p
+}
+export function meetPerson(life: Life, role: Role, pronoun: Pronoun, name: string, age: number, rel: number, more: Partial<Person> = {}): Person {
+  const p = settle(life, { id: uid(life, 'per'), role, name, pronoun, age, rel: Math.round(rel), alive: true, trait: '', ...more })
+  life.people.push(p)
+  return p
+}
+
+/** What pulls someone closer or pushes them away each year, on top of how you spend your time. */
+export function closeness(life: Life, p: Person, effortRel = 0): number {
+  const t = traitOf(p)
+  if (MATES.includes(p.role) && p.own) {
+    const o = p.own
+    let by = t.calm + (life.love.together ? 2.2 : 1) + (p.role === 'spouse' ? 0.5 : 0) + effortRel * 0.5
+    by += life.stats[t.likes] >= o.bar ? 0.8 : -1.1
+    if (o.habit === 'saver') by -= life.lifestyle === 'lavish' ? 2.4 : life.lifestyle === 'comfortable' ? 0.8 : 0
+    if (o.habit === 'spender' && life.lifestyle === 'frugal') by -= 1.6
+    if (o.kids === 'yes' && life.love.hopes === 'no' && !kidsOf(life).length && p.age > 30) by -= 1.2
+    if (o.kids === 'no' && littleOnes(life).length) by -= 0.8
+    return by
+  }
+  if (p.role === 'child' && p.kid) return p.age >= 18 ? 1.2 : (LOVE.raise.find(r => r.id === p.kid!.raise)?.rel ?? 0) + (p.age < 6 ? 2.4 : p.age < 13 ? 1.4 : 0) - (p.kid.custody === 'theirs' ? 2 : 0) + effortRel * 0.4
+  if (p.role === 'ex') return -1
+  return t.calm * 0.4
+}
+
+/** One year of somebody else's life: a promotion, a layoff, a wedding, a baby. */
+export function ownYear(life: Life, p: Person, rng: Rng) {
+  if (p.age < 22 && !p.work) return
+  const name = firstName(p)
+  const t = traitOf(p)
+  const home = p.role === 'spouse'
+  const drive = p.kid ? t.drive * 0.5 + p.kid.stats.discipline / 200 : t.drive
+  if (p.work === undefined) {
+    if (p.role !== 'child') settle(life, p)
+    return
+  }
+  if (p.work === null) {
+    if (p.was && p.age < 64 && rng.chance(0.7)) {
+      p.work = { ...p.was, pay: round(p.was.pay * rng.range(0.88, 1.02), 100) }
+      delete p.was
+      if (home) tell(life, 2, 'good', `${name} found work again, as ${article(doing(p))}, at ${money(p.work.pay)} a year.`)
+    }
+    return
+  }
+  const def = careerById(p.work.careerId)
+  if (p.age >= 66 || (p.age >= 62 && rng.chance(0.2))) {
+    p.work = null
+    if (home) tell(life, 2, 'info', `${name} retired. The first Monday was strange for both of us.`)
+    else if (['mother', 'father'].includes(p.role)) say(life, 'people', `Your ${p.role} retired after a cake in a conference room.`)
+    return
+  }
+  if (!def.selfEmployed && rng.chance(life.world.phase === 'recession' ? 0.045 : 0.01)) {
+    p.was = p.work
+    p.work = null
+    if (home) {
+      tell(life, 2, 'bad', `${name} was laid off. That was ${money(p.was.pay)} a year we both counted on.`)
+      bump(life, 'stress', 5)
+    }
+    return
+  }
+  const next = def.levels[p.work.level + 1]
+  const top = def.levels.length - (drive < 0.55 ? 2 : drive < 0.8 ? 1 : 0)
+  if (next && p.work.careerId !== 'medicine' && p.work.level + 1 < top && rng.chance(0.05 + drive * 0.12)) {
+    const was = p.work.pay
+    p.work.level++
+    p.work.pay = Math.max(round(was * 1.05, 100), round(band(next.pay as number[], rng.range(0.25, 0.6)) * (1 + (cityPay(life.city) - 1) * def.cityAdjust), 100))
+    if (home) tell(life, 2, 'good', `${name} made ${inline(doing(p))}. ${pronounWord(p, 'Her', 'His', 'Their')} pay went from ${money(was)} to ${money(p.work.pay)}.`)
+    else if (p.role === 'child' && p.rel >= 30) say(life, 'people', line(rng, 'news', { name, job: inline(doing(p)) }))
+  } else if (p.work.careerId === 'medicine' && p.work.level === 0 && p.age >= 30) p.work = findWork(life, 'rich', p.age, drive, rng, { medicine: 1 })
+  if (!['sibling', 'friend', 'child'].includes(p.role)) return
+  if (!p.mate && p.age >= 24 && p.age <= 46 && rng.chance(0.08)) {
+    const pr = rng.weighted(['she', 'he'] as const, x => (x === p.pronoun ? 0.08 : 1))
+    p.mate = `${freshName(life, pr, rng)} ${rng.pick(PEOPLE.last)}`
+    if (p.role === 'child') {
+      tell(life, 1, 'good', line(rng, 'childWed', { name, mate: p.mate }))
+      bump(life, 'happiness', 6)
+    } else if (p.role === 'sibling' && p.rel >= 25) say(life, 'people', rng.chance(0.5) ? `${name} married ${p.mate}. You stood up front.` : `${name} married ${p.mate}. You caught the end of the bouquet toss with your face.`)
+  } else if (p.mate && p.age <= 43 && (p.little?.length ?? 0) < 3 && rng.chance(0.13)) {
+    const pr = rng.pick(['she', 'he'] as const)
+    const baby = freshName(life, pr, rng)
+    p.little = [...(p.little ?? []), baby]
+    if (p.role === 'child') {
+      if (life.people.filter(x => x.role === 'grandchild').length < 6) meetPerson(life, 'grandchild', pr, `${baby} ${p.name.split(' ').slice(1).join(' ')}`, 0, 58, { of: p.id })
+      tell(life, 1, 'good', `You are a grandparent. ${name} had a ${pronounWord({ pronoun: pr }, 'girl', 'boy', 'baby')} and named ${them({ pronoun: pr })[1]} ${baby}.`)
+      bump(life, 'happiness', 7)
+    } else if (p.role === 'sibling' && p.rel >= 25) say(life, 'people', `${name} had a baby, ${baby}. ${life.people.some(x => x.role === 'sibling' && (x.little?.length ?? 0) > (x === p ? 1 : 0)) ? 'One more name for the birthday list.' : `That makes you ${article(life.pronoun === 'she' ? 'aunt' : life.pronoun === 'he' ? 'uncle' : 'favorite relative')}.`}`)
+  }
+}
+export const article = (title: string) => `${/^[aeio]|^un[^i]/i.test(title) ? 'an' : 'a'} ${inline(title)}`
+
+// ---- Money you share ----
+export interface KidsBill { home: number; care: number; school: number; support: number; alimony: number; total: number }
+/** What kids cost this year, plus whatever a divorce left you paying or getting. Minus means money coming in. */
+export function kidsBill(life: Life): KidsBill {
+  const k = LOVE.kids
+  const city = cityCost(life.city)
+  const mate = life.love.together ? mateOf(life) : undefined
+  const watched = !life.career.job && !life.edu.current ? true : !!mate && !mate.work
+  const little = littleOnes(life).sort((a, b) => b.age - a.age)
+  let home = 0
+  let care = 0
+  little.forEach((p, i) => {
+    const share = custodyShare(p)
+    home += k.base * k.style[life.lifestyle] * city * (p.age >= 12 ? k.teen : 1) * (i ? 0.8 : 1) * share
+    if (!watched && p.age < 12) care += LOVE.care.under5 * (p.age < 5 ? 1 : LOVE.care.after) * city * share
+  })
+  let school = 0
+  for (const p of kidsOf(life)) if (p.kid?.school) school += Math.max(0, p.kid.school.yearly - p.kid.fund) * p.kid.school.share
+  // Child support follows whoever has the kids less, or whoever earns more when it is even
+  let support = 0
+  const apart = little.filter(p => p.kid && p.kid.custody !== 'full')
+  if (apart.length) {
+    const s = LOVE.support
+    const pct = s.share[Math.min(apart.length, s.share.length) - 1] / apart.length
+    const mine = Math.min(life.career.job?.pay ?? 0, s.cap)
+    for (const p of apart) {
+      const other = life.people.find(x => x.id === p.kid!.other && x.alive)
+      if (!other) continue
+      const theirs = Math.min(payOf(other), s.cap)
+      support += pct * (p.kid!.custody === 'theirs' ? mine : p.kid!.custody === 'mine' ? -theirs : (mine - theirs) * 0.4)
+    }
+  }
+  const alimony = life.love.alimony && life.age <= life.love.alimony.until ? life.love.alimony.yearly : 0
+  return { home, care, school, support, alimony, total: home + care + school + support + alimony }
+}
+/** The child tax credit, which shrinks past the income line. */
+export function childCredit(life: Life, gross: number, married: boolean): number {
+  const c = LOVE.credit
+  const n = littleOnes(life).filter(p => p.age < 17 && custodyShare(p) >= 0.5).length
+  return Math.max(0, n * c.perChild - Math.max(0, gross - (married ? c.married : c.single)) * c.off)
+}
+/** Hours a week your kids take. Someone at home shares it. */
+export function kidHours(life: Life): number {
+  const h = LOVE.kidHours
+  const each = littleOnes(life).map(p => (p.age < 5 ? h.under5 : p.age < 12 ? h.under12 : h.under18) * custodyShare(p)).sort((a, b) => b - a)
+  return sum(each.map((n, i) => n * (i ? h.more : 1))) * (life.love.together && mateOf(life) ? h.withPartner : 1)
+}
+/** Marriage puts two bank accounts together, debts included. */
+export function joinMoney(life: Life, p: Person) {
+  if (!p.own) return
+  const { saved, debt } = p.own
+  life.love.start = Math.round(netWorth(life))
+  life.love.brought = saved - debt
+  life.money.cash += saved * 0.4
+  life.money.brokerage += saved * 0.6
+  life.money.basis += saved * 0.6
+  if (debt > 0) addLoan(life, 'personal', 'Debt from before the wedding', debt, 0.062, 120).whose = p.id
+  p.own = { ...p.own, saved: 0, debt: 0 }
+}
+/** How the other half of the household feels about a big purchase. */
+export function mateView(life: Life, price: number): { by: number; text: string } | null {
+  const p = life.love.together ? mateOf(life) : undefined
+  if (!p?.own) return null
+  const income = Math.max(20000, (life.career.job?.pay ?? 0) + payOf(p))
+  const size = price / income
+  if (size < 0.35) return null
+  const h = LOVE.habits[p.own.habit]
+  const by = Math.round(h.react * clamp(size, 0.5, 1.4))
+  const name = firstName(p)
+  return { by, text: by < -8 ? `${name} is a saver and will not like this.` : by < 0 ? `${name} would want to talk about this first.` : `${name} is all for it.` }
+}
+export function mateReacts(life: Life, what: string, price: number) {
+  const view = mateView(life, price)
+  const p = mateOf(life)
+  if (!view || !p) return
+  p.rel = clamp(p.rel + view.by, 0, 100)
+  const rng = stream(life, `view-${what}`)
+  if (view.by < -8) say(life, 'people', line(rng, 'bank', { name: firstName(p), what }))
+  else if (view.by > 0) say(life, 'people', line(rng, 'joy', { name: firstName(p), what }))
+}

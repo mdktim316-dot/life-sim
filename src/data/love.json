@@ -1,0 +1,225 @@
+{
+  "source": "tuning",
+  "note": "People, dating, marriage, divorce and kids. Dollar amounts carry their own sources. Everything about how people feel is our own.",
+  "traits": [
+    {"id": "kind", "name": "Kind", "line": "Remembers your mother's birthday and what you said in March.", "likes": "happiness", "habit": [3, 5, 2], "kids": [5, 4, 1], "drive": 0.4, "calm": 0.9},
+    {"id": "driven", "name": "Driven", "line": "Up at five with a list, and the list has a list.", "likes": "discipline", "habit": [5, 3, 2], "kids": [3, 4, 3], "drive": 0.95, "calm": -0.4},
+    {"id": "funny", "name": "Funny", "line": "Has the waiter laughing before the menus come.", "likes": "happiness", "habit": [1, 5, 4], "kids": [4, 4, 2], "drive": 0.4, "calm": 0.5},
+    {"id": "steady", "name": "Steady", "line": "Does what was promised, on the day it was promised.", "likes": "discipline", "habit": [6, 4, 0], "kids": [5, 4, 1], "drive": 0.5, "calm": 0.8},
+    {"id": "blunt", "name": "Blunt", "line": "You will never have to guess.", "likes": "smarts", "habit": [3, 5, 2], "kids": [3, 4, 3], "drive": 0.6, "calm": -0.5},
+    {"id": "free", "name": "Free-spirited", "line": "Has a passport and no five-year plan.", "likes": "happiness", "habit": [0, 3, 7], "kids": [1, 4, 5], "drive": 0.2, "calm": 0.2},
+    {"id": "worrier", "name": "A worrier", "line": "Checks the stove twice and you once.", "likes": "health", "habit": [7, 3, 0], "kids": [4, 4, 2], "drive": 0.45, "calm": 0},
+    {"id": "stubborn", "name": "Stubborn", "line": "Has not lost an argument since ninth grade, by one count.", "likes": "smarts", "habit": [4, 4, 2], "kids": [4, 3, 3], "drive": 0.6, "calm": -0.8},
+    {"id": "generous", "name": "Generous", "line": "Picks up checks that belonged to somebody else.", "likes": "reputation", "habit": [0, 4, 6], "kids": [5, 4, 1], "drive": 0.4, "calm": 0.7},
+    {"id": "private", "name": "Private", "line": "You learn one new thing a month, and it is always worth it.", "likes": "smarts", "habit": [4, 5, 1], "kids": [2, 4, 4], "drive": 0.55, "calm": 0.1},
+    {"id": "curious", "name": "Curious", "line": "Reads every plaque in the museum.", "likes": "smarts", "habit": [2, 6, 2], "kids": [3, 5, 2], "drive": 0.6, "calm": 0.4},
+    {"id": "charming", "name": "Charming", "line": "The room gets warmer, and not by accident.", "likes": "looks", "habit": [1, 3, 6], "kids": [2, 5, 3], "drive": 0.6, "calm": -0.1}
+  ],
+  "likes": {
+    "note": "What each personality looks for in you, in words.",
+    "happiness": "someone happy",
+    "discipline": "someone who follows through",
+    "smarts": "someone sharp",
+    "health": "someone who takes care of themselves",
+    "reputation": "someone people trust",
+    "looks": "someone good-looking"
+  },
+  "habits": {
+    "saver": {"name": "Saver", "line": "Keeps receipts and hates interest", "spend": 0.88, "save": 0.15, "react": -13},
+    "even": {"name": "Even with money", "line": "Saves some, enjoys some", "spend": 1, "save": 0.08, "react": -6},
+    "spender": {"name": "Spender", "line": "Money is for using", "spend": 1.2, "save": 0.01, "react": 3}
+  },
+  "wants": {"yes": "Wants kids", "open": "Open to kids", "no": "Does not want kids"},
+  "work": [
+    {"tier": "poor", "careers": {"retail": 5, "chef": 3, "office": 3, "cleaning": 1, "electrician": 1}},
+    {"tier": "working", "careers": {"retail": 3, "office": 4, "electrician": 4, "chef": 2, "nursing": 2, "police": 1, "firefighter": 1, "landscaping": 1, "it_support": 1, "auto_shop": 1}},
+    {"tier": "middle", "careers": {"teacher": 4, "nursing": 4, "industry_accounting": 3, "engineering": 2, "sales": 3, "office": 2, "it_support": 2, "police": 1, "firefighter": 1, "real_estate": 1, "public_law": 1, "software": 1}},
+    {"tier": "upper", "careers": {"engineering": 3, "software": 4, "law_firm": 3, "corporate_finance": 3, "pharmacist": 2, "dentist": 2, "nurse_practitioner": 2, "public_audit": 2, "medicine": 2, "consulting": 1, "veterinarian": 1, "pilot": 1}},
+    {"tier": "rich", "careers": {"big_law": 3, "in_house": 2, "investment_banking": 2, "medicine": 3, "dental_practice": 1, "consulting": 2, "tech_management": 2, "car_dealership": 1}}
+  ],
+  "scenes": ["{name} was seated next to you at a wedding where neither of you knew the couple. You both stayed until the chairs were being folded.", "Your grocery bag split in the parking lot, and {name} chased the oranges.", "{name} has had the table by the window at the library all month. Today yours was the only open seat.", "The flight was canceled, the hotel shuttle had two seats left, and {name} had the other one.", "{name} beat you at bar trivia by one point and came over to apologize. It did not sound like an apology.", "{name} was behind you in a two-hour line at the DMV. It was the best two hours you have had in a while.", "At a friend's birthday dinner there was one empty chair, next to {name}.", "{name} brought back your lost wallet with everything in it, including a gift card with four dollars left.", "You and {name} got stuck in an elevator between six and seven for forty minutes. When the doors opened, neither of you got off right away.", "{name} asked to share your umbrella for one block. You walked eleven."],
+  "dating": {"source": "tuning", "minAge": 18, "around": 3, "matchmaker": 7500, "date": 180, "meetOdds": [0.2, 0.13, 0.06], "close": 12},
+  "stages": {"source": "tuning", "moveIn": 56, "propose": 66, "maybe": 54, "minYears": 1, "warn": 32, "leave": 18},
+  "rings": [
+    {"id": "none", "name": "No ring, just the question", "detail": "On a walk, on a Tuesday", "cost": 0, "joy": 3},
+    {"id": "family", "name": "Your grandmother's ring", "detail": "Your parents have kept it in a drawer for this", "cost": 0, "joy": 7, "family": true},
+    {"id": "band", "name": "A plain gold band", "detail": "It goes with everything", "cost": 600, "joy": 4},
+    {"id": "stone", "name": "A solitaire", "detail": "About what most people spend", "cost": 4800, "joy": 6, "source": "https://www.theknot.com/content/engagement-ring-price-cost", "check": "The Knot's 2025 average was $4,600, moved to 2027 dollars."},
+    {"id": "rock", "name": "A ring people notice", "detail": "The jeweler walks you to the door", "cost": 26000, "joy": 7}
+  ],
+  "weddings": [
+    {"id": "court", "name": "City hall", "detail": "Two witnesses, a clerk and lunch after", "cost": 300, "guests": 4, "joy": 6, "rel": 4, "local": false, "check": "License and ceremony fees run about $60 to $250.", "source": "https://paperlust.co/blog/courthouse-wedding-cost/"},
+    {"id": "yard", "name": "A backyard", "detail": "Folding chairs, a cousin's playlist, too much food", "cost": 6500, "guests": 45, "joy": 9, "rel": 6, "local": false},
+    {"id": "away", "name": "Far away and small", "detail": "Twenty people and an ocean", "cost": 24000, "guests": 20, "joy": 11, "rel": 8, "local": false},
+    {"id": "hall", "name": "The full wedding", "detail": "A venue, a band and 115 guests", "cost": 36000, "guests": 115, "joy": 12, "rel": 7, "local": true, "source": "https://www.theknot.com/content/average-wedding-cost", "check": "The Knot's 2025 average was $34,200, moved to 2027 dollars and scaled by city."},
+    {"id": "grand", "name": "The one they talk about", "detail": "Three hundred guests, an orchestra, fireworks at eleven", "cost": 185000, "guests": 300, "joy": 14, "rel": 7, "local": true}
+  ],
+  "wedding": {
+    "source": "tuning",
+    "note": "parents is the share of the bill your family offers, up to a cap, if you are close. gift is what each guest leaves on average.",
+    "parents": {"poor": [0, 0], "working": [0.1, 2000], "middle": [0.25, 10000], "upper": [0.45, 40000], "rich": [0.8, 200000]},
+    "close": 50,
+    "gift": 70
+  },
+  "prenup": {"source": "tuning", "check": "Lawyers for both sides, our own estimate.", "cost": 5000, "hurt": -9},
+  "divorce": {
+    "source": "https://www.fool.com/money/research/average-cost-of-divorce",
+    "check": "Averages from a 2019 Martindale-Nolo survey ($4,100 without a fight, $10,600 settled, $20,400 at trial), moved to 2027 dollars.",
+    "ways": [
+      {"id": "give", "name": "Give them what they ask for", "detail": "Sixty percent of what you built together, signed in a month", "cost": 5300, "share": 0.6, "swing": 0, "stress": 4, "rel": 6, "kids": 0},
+      {"id": "mediate", "name": "Work it out with a mediator", "detail": "Half each, a few hard afternoons", "cost": 13800, "share": 0.5, "swing": 0, "stress": 9, "rel": 0, "kids": -3},
+      {"id": "court", "name": "Take it to court", "detail": "A judge decides. It could go either way", "cost": 26500, "share": 0.5, "swing": 0.14, "stress": 17, "rel": -14, "kids": -10}
+    ]
+  },
+  "alimony": {
+    "source": "tuning",
+    "check": "States differ a lot. Ours starts after ten years of marriage when one side earns twice the other.",
+    "years": 10,
+    "gap": 2,
+    "share": 0.2,
+    "length": 0.4
+  },
+  "support": {
+    "source": "https://childsupport.ny.gov/order/establish",
+    "check": "New York's percentages of the paying parent's income, used everywhere.",
+    "share": [0.17, 0.25, 0.29, 0.31, 0.35],
+    "cap": 183000
+  },
+  "custody": {"mine": 0.8, "half": 0.5, "theirs": 0.2, "close": 58},
+  "widow": {"source": "tuning", "insurance": 1.5},
+  "kids": {
+    "source": "https://www.creditkarma.com/cash-flow/i/how-much-does-it-cost-to-raise-a-child",
+    "check": "USDA's figure in 2025 dollars is $18,761 a year. Housing and child care are counted separately in the game, so they are taken out here.",
+    "base": 10600,
+    "teen": 1.18,
+    "style": {"frugal": 0.72, "normal": 1, "comfortable": 1.35, "lavish": 2.3},
+    "most": 6
+  },
+  "care": {
+    "source": "https://info.childcareaware.org/price-and-supply-2025",
+    "check": "The 2025 national average was $13,184, moved to 2027 dollars. After-school care is our own share of that.",
+    "under5": 13600,
+    "after": 0.32
+  },
+  "credit": {
+    "source": "https://www.kiplinger.com/taxes/irs-increases-2027-tax-credits-for-families",
+    "check": "The phase-out is simplified to a straight cut.",
+    "perChild": 2300,
+    "single": 200000,
+    "married": 400000,
+    "off": 0.05
+  },
+  "birth": {
+    "source": "https://www.healthsystemtracker.org/spending/health-costs-associated-with-pregnancy-childbirth-and-postpartum-care/",
+    "check": "$2,743 out of pocket and $20,416 in total on employer plans, 2021 to 2023, moved to 2027 dollars. Chances by age are our own rounding of common clinic figures.",
+    "insured": 3100,
+    "uninsured": 23000,
+    "odds": [
+      [25, 0.86],
+      [30, 0.8],
+      [35, 0.66],
+      [38, 0.5],
+      [40, 0.38],
+      [43, 0.16],
+      [46, 0]
+    ],
+    "open": 0.4,
+    "twins": 0.03
+  },
+  "clinic": {
+    "source": "https://www.kiplinger.com/personal-finance/finances-of-fertility-choices-and-adoption",
+    "check": "One round at a clinic runs about $12,000 to $14,000 plus $3,000 to $6,000 in medication. Success by age and the surrogate price are our own.",
+    "round": 17500,
+    "odds": [
+      [34, 0.48],
+      [38, 0.33],
+      [41, 0.2],
+      [44, 0.08],
+      [50, 0]
+    ],
+    "surrogate": 145000,
+    "surrogateOdds": 0.85,
+    "mostAge": 56
+  },
+  "adopt": {
+    "source": "https://adoption.com/domestic-adoption",
+    "check": "Private adoption estimates run from $20,000 to $65,000. Foster adoption averages $2,744. The credit is the 2026 maximum, reported by Kiplinger.",
+    "minAge": 21,
+    "minIncome": 28000,
+    "private": 42000,
+    "foster": 2800,
+    "wait": [1, 3],
+    "credit": 17670,
+    "clean": true
+  },
+  "raise": [
+    {"id": "easy", "name": "Easygoing", "detail": "Few rules, a lot of yes. Closer to you, looser with homework.", "rel": 1.4, "happy": 7, "smarts": -4, "discipline": -13},
+    {"id": "steady", "name": "Steady", "detail": "Bedtimes, chores and a reason for both.", "rel": 0.4, "happy": 2, "smarts": 4, "discipline": 8},
+    {"id": "push", "name": "Push hard", "detail": "Tutors, practice and high expectations. Results now, distance later.", "rel": -1.6, "happy": -9, "smarts": 11, "discipline": 13}
+  ],
+  "kidHours": {
+    "source": "tuning",
+    "note": "Hours a week one child takes from you, by age. A partner at home takes some of it.",
+    "under5": 11,
+    "under12": 7,
+    "under18": 4,
+    "more": 0.55,
+    "withPartner": 0.6
+  },
+  "kidJobs": {
+    "source": "tuning",
+    "note": "What a grown kid of yours goes into, by how school went.",
+    "degree": {"software": 3, "nursing": 4, "teacher": 4, "industry_accounting": 3, "engineering": 3, "public_audit": 2, "corporate_finance": 2, "sales": 2},
+    "trade": {"electrician": 4, "police": 2, "firefighter": 2, "chef": 2, "it_support": 3, "sales": 2, "nursing": 2},
+    "none": {"retail": 4, "office": 3, "electrician": 2, "chef": 2, "military": 2, "landscaping": 1},
+    "grades": {
+      "note": "How the years at home add up at 18: under trade means straight to work, under college means a trade, community college below state, and the famous schools from top up.",
+      "trade": 50,
+      "college": 58,
+      "state": 65,
+      "top": 81
+    },
+    "grad": [
+      {"program": "med", "career": "medicine", "smarts": 76, "discipline": 66, "odds": 0.3},
+      {"program": "law", "career": "law_firm", "smarts": 70, "discipline": 58, "odds": 0.16},
+      {"program": "dental", "career": "dentist", "smarts": 72, "discipline": 64, "odds": 0.08},
+      {"program": "vet", "career": "veterinarian", "smarts": 70, "discipline": 60, "odds": 0.06}
+    ]
+  },
+  "ask": {"source": "tuning", "note": "The most somebody lends or gives you, as a share of a year's pay.", "share": 0.03, "most": 25000},
+  "lines": {
+    "firstDate": ["You took {name} to a place with paper menus. We were the last two there.", "You and {name} had one coffee, then walked for three hours.", "Dinner with {name} was supposed to be an hour. They stacked the chairs around us."],
+    "saidNo": ["{name} was kind about it, and it was still no.", "{name} said you seemed great, in the way people do.", "{name} is seeing somebody. It might even be true."],
+    "together": ["You and {name} signed a lease with both names on it. We now own two can openers.", "{name} moved in. It took one weekend and four opinions about the couch."],
+    "yes": ["You asked {name} to marry you. {name} said yes before you finished the sentence.", "You asked {name} to marry you, and your voice cracked. The answer was yes."],
+    "no": ["You asked {name} to marry you. {name} looked at the floor for a long time and said not yet.", "You asked {name} to marry you. {name} said \"ask me again in a year,\" and meant it."],
+    "drift": ["{name} ended it. You had been gone a lot, even when you were home.", "{name} ended it over breakfast, calmly, which was worse.", "{name} left the key on the counter with a note. It was a kind note."],
+    "you": ["You ended it with {name}. We both cried in the car, and then you got out.", "You told {name} it was over. {name} asked if there was someone else, and there wasn't, and that was harder."],
+    "argue": ["You and {name} fought about something small that was not small. Nobody slept well.", "You told {name} what had been bothering you for a year. It came out louder than you practiced."],
+    "aired": ["You and {name} finally had the argument. It was loud, and then it was over, and the air was better.", "You and {name} said the real thing out loud. It took two hours and a pot of coffee."],
+    "leave": ["{name} left for {school}. {pay} Three flights of stairs, one mini fridge.", "{name} left for {school}. {pay} The car was very quiet on the way home.", "{name} left for {school}. {pay} You cooked for one too many people until October."],
+    "grad": ["{name} graduated from {school}. You yelled so loud the row in front turned around.", "{name} graduated from {school}. You have forty photos, and your thumb is in nine of them.", "{name} graduated from {school}, and found you in the crowd before finding a chair."],
+    "news": ["{name} called you first with the news: {job} now.", "{name} sent a photo of a new door sign: {job}.", "{name} tried to bring it up casually at dinner. {job}, starting Monday."],
+    "childWed": ["{name} got married to {mate}. You gave a toast and got through most of it.", "{name} married {mate} in the rain, and nobody minded. You danced with both of them."],
+    "bank": ["{name} found out about {what} from the bank app. It was a quiet week.", "{name} looked at {what}, then at you, then did the math out loud.", "{name} asked how much {what} cost, and you told the truth, and dinner got cold."],
+    "joy": ["{name} had already told two friends about {what}.", "{name} loved {what} before you finished signing."]
+  },
+  "starts": {
+    "source": "tuning",
+    "note": "The youngest age somebody you know could hold a job that takes more school.",
+    "law_firm": 25,
+    "big_law": 25,
+    "public_law": 25,
+    "in_house": 31,
+    "medicine": 26,
+    "dentist": 26,
+    "dental_practice": 31,
+    "veterinarian": 26,
+    "pharmacist": 25,
+    "nurse_practitioner": 25,
+    "consulting": 24,
+    "tech_management": 29,
+    "car_dealership": 32,
+    "private_equity": 25
+  }
+}

@@ -1,5 +1,5 @@
 // Things you choose to do from the Activities tab, once a year each.
-import { ACTIVITIES, type Activity, type PersonActivity } from '../data'
+import { ACTIVITIES, LOVE, type Activity, type PersonActivity } from '../data'
 import type { Life, Person, StatKey } from '../types'
 import { clamp, money, say } from '../util'
 import { meets } from '../cond'
@@ -17,7 +17,7 @@ export const activityHours = (life: Life) =>
 export const timeLeft = (life: Life) => Math.max(0, freeHours(life) - activityHours(life))
 export const activitiesFor = (life: Life, menu: Activity['menu']) => ACTIVITIES.list.filter(a => a.menu === menu && meets(life, a.when))
 export const gigs = (life: Life) => ACTIVITIES.list.filter(a => a.menu === 'gig' && (!a.when.major || meets(life, { major: a.when.major })) && life.age >= a.when.age![0] && (a.when.age![1] === null || life.age <= a.when.age![1])).map(a => ({ gig: a, standing: judge(condNeeds(life, a.when).filter(n => n.label !== 'Age')) }))
-export const peopleActions = (life: Life, p: Person) => ACTIVITIES.people.filter(a => life.age >= a.minAge && (!a.roles || a.roles.includes(p.role)) && (a.below === undefined || p.rel < a.below))
+export const peopleActions = (life: Life, p: Person) => ACTIVITIES.people.filter(a => life.age >= a.minAge && (!a.roles || a.roles.includes(p.role)) && (a.below === undefined || p.rel < a.below) && (!a.kidAge || p.role !== 'child' || (p.age >= a.kidAge[0] && p.age <= a.kidAge[1])) && (a.id !== 'argue' || p.age >= 8) && (a.id !== 'ask' || ['mother', 'father'].includes(p.role) || (life.age >= 18 && !!p.work)))
 /** Kids don't pay for shared gifts and outings out of thin air, so prices scale with age. */
 export const activityCost = (life: Life, a: Pick<Activity, 'cost'>) => (life.age < 18 && a.cost < 1000 ? Math.round((a.cost * 0.25) / 5) * 5 : a.cost)
 
@@ -56,6 +56,31 @@ export function doWith(life: Life, id: string, who: string): string | null {
   life.money.cash -= activityCost(life, a)
   const name = p.name.split(' ')[0]
   const rng = stream(life, `with-${id}-${who}`)
+  if (id === 'argue') {
+    // Now and then it clears the air instead of filling the room
+    const aired = rng.chance(p.rel >= 60 ? 0.6 : 0.35)
+    p.rel = clamp(p.rel + (aired ? 3 : a.rel), 0, 100)
+    life.stats.stress = clamp(life.stats.stress + (aired ? -5 : 3), 0, 100)
+    if (p.kid) p.kid.stats.happiness = clamp(p.kid.stats.happiness - (aired ? 0 : 5), 0, 100)
+    say(life, 'people', rng.pick(LOVE.lines[aired ? 'aired' : 'argue']).replaceAll('{name}', name))
+    if (aired && p.own && p.own.habit !== 'even' && rng.chance(0.3)) {
+      p.own.habit = 'even'
+      say(life, 'people', `You and ${name} agreed on a budget we can both live with.`)
+    }
+    return null
+  }
+  if (id === 'ask' && !['mother', 'father'].includes(p.role)) {
+    const asked = life.memory.flags[`owed_${p.id}`]
+    const yes = p.rel >= 60 || (p.rel >= 42 && rng.chance(0.5))
+    const got = Math.round(Math.min(LOVE.ask.most, (p.work?.pay ?? 0) * LOVE.ask.share * (asked === undefined ? 1 : 0.4)) / 10) * 10
+    p.rel = clamp(p.rel + (yes ? -4 : -6), 0, 100)
+    if (yes && got >= 50) {
+      life.memory.flags[`owed_${p.id}`] = life.turn
+      life.money.cash += got
+      say(life, 'choice', `You asked ${name} for money and got ${money(got)}${asked === undefined ? ', no questions asked' : ', after a look'}.`)
+    } else say(life, 'choice', `You asked ${name} for money. The answer was no, and you both studied the menu.`)
+    return null
+  }
   if (id === 'ask') {
     const asked = life.memory.flags.asked_money ?? 0
     const most = ACTIVITIES.ask[life.wealth] * (life.age < 13 ? 0.2 : life.age < 18 ? 0.5 : life.age > 30 ? 0.6 : 1)
@@ -71,7 +96,11 @@ export function doWith(life: Life, id: string, who: string): string | null {
     return null
   }
   p.rel = clamp(p.rel + a.rel * (p.rel > 85 ? 0.4 : 1), 0, 100)
-  if (a.done.length) say(life, 'people', rng.pick(a.done).replaceAll('{name}', name))
+  if (a.kid && p.kid) for (const [k, by] of Object.entries(a.kid)) p.kid.stats[k as keyof typeof p.kid.stats] = clamp(p.kid.stats[k as keyof typeof p.kid.stats] + by, 0, 100)
+  // People you live with get different words from people you call
+  const under = p.kid ? p.age < 18 && p.kid.custody !== 'theirs' : life.love.together && ['partner', 'fiance', 'spouse'].includes(p.role)
+  const words = p.kid && p.age < 4 ? a.small ?? a.done : under ? a.home ?? a.done : a.done
+  if (words.length) say(life, 'people', rng.pick(words).replaceAll('{name}', name))
   if (a.fx) applyFx(life, a.fx, rng, {})
   if (id === 'drift') life.people = life.people.filter(x => x !== p)
   return null

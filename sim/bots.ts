@@ -7,6 +7,9 @@ import { specialtyStanding } from '../src/engine/careers/medicine'
 import { canSitCpa, choicePassed } from '../src/engine/careers/accounting'
 import { dealWord, listings } from '../src/engine/systems/dealers'
 import { homeDeal, homeListings, homeQuote } from '../src/engine/systems/homes'
+import { appeal, around, readiness, weddingPrice } from '../src/engine/systems/love'
+import { fertile } from '../src/engine/systems/kids'
+import { kidsOf, littleOnes, mateOf } from '../src/engine/systems/people'
 import { matchTerms } from '../src/engine/systems/money'
 import { canStudyMcat, clubsOpen, colleges, currentPlace, gradSchools, schoolStanding, testAhead, tutorDeal } from '../src/engine/systems/school'
 import { openingStanding } from '../src/engine/systems/career'
@@ -49,7 +52,7 @@ export const PATHS: PathId[] = ['accounting', 'banking', 'medicine', 'trade', 't
 /** Added later. The report plays fewer of these, savers only. */
 export const MORE = (Object.keys(PLANS) as PathId[]).filter(p => !PATHS.includes(p))
 export const WEALTHS: Wealth[] = ['poor', 'working', 'middle', 'upper', 'rich']
-export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; drive?: Drive; until?: number; onYear?: (life: Life) => void }
+export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; drive?: Drive; family?: boolean | 'busy'; until?: number; onYear?: (life: Life) => void }
 
 export function setupFor(path: PathId, seed: number, o: BotOptions = {}): Setup {
   const rng = new Rng(hash(`bot|${path}|${seed}`))
@@ -103,7 +106,13 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       } else if (card.kind === 'rank') {
         const good = SPECIALTIES.filter(s => specialtyStanding(life, s.id).odds > 0.6).sort((a, b) => b.pay - a.pay)[0]
         pick = open.some(x => x.id === 'research') ? (o.specialty ? 'research' : 'soap:family') : (o.specialty ?? good?.id ?? 'family')
-      } else if (card.kind === 'partner') pick = 'loan'
+      } else if (card.kind === 'meet') pick = o.family ? 'ask' : 'pass'
+      else if (card.kind === 'commit') pick = open.find(x => x.id === 'yes' || x.id === 'marry')!.id
+      else if (card.kind === 'warn') pick = open[0].id
+      else if (card.kind === 'kids') pick = 'yes'
+      else if (card.kind === 'split') pick = 'mediate'
+      else if (card.kind === 'college') pick = life.money.cash > 60000 ? 'all' : (open.find(x => x.id === 'half') ?? open[0]).id
+      else if (card.kind === 'partner') pick = 'loan'
       else if (card.kind === 'master') pick = 'yes'
       const error = act({ t: 'choose', option: pick })
       if (error) throw new Error(`${card.kind} ${pick}: ${error}`)
@@ -156,6 +165,29 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     answer()
   }
 
+  /** Date, marry and raise two kids, with a call or a dinner for everyone in the house each year. */
+  const home = () => {
+    if (!o.family || life.age < 18) return
+    if (life.age === 18) act({ t: 'want', value: seed % 5 ? (life.pronoun === 'she' ? 'he' : 'she') : 'any' })
+    if (life.age < 24) return
+    let mate = mateOf(life)
+    if (!mate) {
+      if (life.age > 60) return
+      for (const p of around(life).filter(x => x.own!.kids !== 'no' && appeal(life, x).status !== 'no').sort((a, b) => appeal(life, b).odds - appeal(life, a).odds)) if (!mateOf(life)) act({ t: 'askOut', who: p.id })
+      mate = mateOf(life)
+      if (!mate) return
+    }
+    if (!life.love.together && readiness(life, mate, 'moveIn').status === 'yes') act({ t: 'moveIn' })
+    if (mate.role === 'partner' && readiness(life, mate, 'propose').status === 'yes') act({ t: 'propose', ring: life.money.cash > 25000 ? 'band' : 'none' })
+    if (mate.role === 'fiance') for (const id of ['hall', 'yard', 'court']) if (mateOf(life)?.role === 'fiance' && (id === 'court' || life.money.cash > weddingPrice(life, id).you * 1.6)) act({ t: 'wed', wedding: id })
+    if (life.love.together && life.age >= 26) {
+      act({ t: 'hopes', value: kidsOf(life).length < 2 ? 'yes' : 'no' })
+      if (kidsOf(life).length < 2 && life.age < 45 && fertile(life, mate) < 0.1) act({ t: 'adopt', kind: 'foster' })
+    }
+    if (o.family !== 'busy') for (const id of ['time', 'call', 'homework']) for (const p of [mateOf(life), ...littleOnes(life)]) if (p) act({ t: 'with', id, who: p.id })
+    for (const p of littleOnes(life)) if (saver && life.money.cash > 30000) act({ t: 'fund', who: p.id, amount: 4000 })
+  }
+
   const job = () => life.career.job
   answer()
   while (!life.dead && life.age < (o.until ?? 121)) {
@@ -166,6 +198,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     // Dropped behind on the diploma, or still looking for a way into college
     if (life.edu.level === 'none' && life.age >= 18) act({ t: 'ged' })
     if (college && life.age >= 19 && life.age < 24 && !life.edu.current && !life.edu.k12 && !life.edu.degrees.length && life.edu.level !== 'none') { act({ t: 'enroll', id: colleges(life)[0].id }); answer() }
+    home()
     if (saver) {
       act({ t: 'lifestyle', value: life.age < 25 ? 'frugal' : (job()?.pay ?? 0) > 150000 ? 'comfortable' : 'normal' })
       act({ t: 'save', key: 'k401', value: Math.max(matchTerms(life).upTo, 0.08) })

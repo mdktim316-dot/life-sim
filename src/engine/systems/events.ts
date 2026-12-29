@@ -6,6 +6,7 @@ import { hash, Rng, stream } from '../rng'
 import { hasHealthCover, meets } from '../cond'
 import { addLoan } from './loans'
 import { charge } from './wallet'
+import { firstName, kidsOf, mateOf, meetPerson } from './people'
 import { endJob, offerCard, openingStanding, promote } from './career'
 import { promotionStanding } from '../standing'
 import { accident } from './cars'
@@ -37,7 +38,12 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const car = life.garage[0]
   const house = (event.when.landlord ? life.homes.find(h => h.use === 'rent') : liveHome(life)) ?? life.homes[0]
   const fictional = rng.pick(NAMES.fictional)
+  const mate = mateOf(life)
+  const range = event.when.kidAge
+  const kids = kidsOf(life).filter(p => !range || (p.age >= range[0] && (range[1] === null || p.age <= range[1])))
+  const kid = kids.length ? rng.pick(kids) : undefined
   const ctx: Ctx = {
+    partner: mate ? firstName(mate) : 'your ex', kid: kid ? firstName(kid) : 'your kid', kidId: kid?.id ?? '', kidPay: String(kid?.work?.pay ?? 0), partnerPay: String(mate?.work?.pay ?? 0),
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
     school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carName(car.modelId) : 'car', home: house ? theHome(house.name).slice(4) : 'house', homeId: house?.id ?? '', fictional, client: rng.pick(NAMES.fictional.filter(n => n !== fictional)), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
@@ -81,9 +87,13 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     life.money.basis += n
   }
   for (const [who, by] of Object.entries(fx.rel ?? {})) {
-    const list = life.people.filter(p => p.alive && (who === 'all' || (who === 'friend' ? p.role === 'friend' : who === 'sibling' ? p.role === 'sibling' : p.role === 'mother' || p.role === 'father')))
+    const list = life.people.filter(p => p.alive && (who === 'all' || (who === 'friend' ? p.role === 'friend' : who === 'sibling' ? p.role === 'sibling' : who === 'partner' ? ['partner', 'fiance', 'spouse'].includes(p.role) : who === 'kid' ? p.id === ctx.kidId : who === 'kids' ? p.role === 'child' : who === 'ex' ? p.role === 'ex' : who === 'inlaws' ? p.role === 'inlaw' : p.role === 'mother' || p.role === 'father')))
     const targets = who === 'friend' ? list.sort((a, b) => (b.name.startsWith(ctx.friend) ? 1 : 0) - (a.name.startsWith(ctx.friend) ? 1 : 0)).slice(0, 1) : list
     for (const p of targets) p.rel = clamp(p.rel + (by as number), 0, 100)
+  }
+  if (fx.kid) {
+    const kid = life.people.find(p => p.id === ctx.kidId)?.kid
+    if (kid) for (const [k, by] of Object.entries(fx.kid)) kid.stats[k as keyof typeof kid.stats] = clamp(kid.stats[k as keyof typeof kid.stats] + (by as number), 0, 100)
   }
   for (const f of fx.flag ?? []) life.memory.flags[f] = life.turn
   for (const f of fx.unflag ?? []) delete life.memory.flags[f]
@@ -141,7 +151,7 @@ function babyAtHome(life: Life, rng: Rng) {
   const pronoun = rng.pick(['she', 'he'] as const)
   const used = new Set(life.people.map(p => p.name.split(' ')[0]).concat(life.first))
   const first = rng.pick(PEOPLE.first[pronoun].filter(n => !used.has(n)))
-  life.people.push({ id: uid(life, 'per'), role: 'sibling', name: `${first} ${life.last}`, pronoun, age: 0, rel: 55, alive: true })
+  meetPerson(life, 'sibling', pronoun, `${first} ${life.last}`, 0, 55)
   say(life, 'people', `You have a little ${pronoun === 'she' ? 'sister' : 'brother'}, ${first}.`)
 }
 
@@ -153,11 +163,11 @@ function measure(life: Life) {
   return {
     money: life.money.cash + life.money.brokerage + life.money.k401 + life.money.roth - life.money.card - life.money.loans.reduce((a, l) => a + l.balance, 0),
     pay: life.career.job?.pay ?? 0, perf: life.career.job ? life.career.perf : 0, gpa: books && (life.edu.current || life.edu.k12?.stage !== 'elementary') && books.gpaYears ? books.gpaSum / books.gpaYears : 0,
-    parents: rel(['mother', 'father']), sibling: rel(['sibling']), friends: rel(['friend']), health: s.health, smarts: s.smarts, looks: s.looks, happiness: s.happiness, stress: s.stress, discipline: s.discipline, reputation: s.reputation, credit: life.credit, network: life.edu.network, people: life.people.length,
+    partner: rel(['partner', 'fiance', 'spouse']), kids: rel(['child']), parents: rel(['mother', 'father']), sibling: rel(['sibling']), friends: rel(['friend']), health: s.health, smarts: s.smarts, looks: s.looks, happiness: s.happiness, stress: s.stress, discipline: s.discipline, reputation: s.reputation, credit: life.credit, network: life.edu.network, people: life.people.length,
     home: life.homes[0]?.condition ?? 0, car: life.garage[0]?.condition ?? 0,
   }
 }
-const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
+const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['partner', 'Your relationship', 1], ['kids', 'Kids', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
 function changes(a: ReturnType<typeof measure>, b: ReturnType<typeof measure>): string[] {
   const out: string[] = []
   const cash = Math.round(b.money - a.money)
@@ -165,7 +175,7 @@ function changes(a: ReturnType<typeof measure>, b: ReturnType<typeof measure>): 
   for (const [key, label, min] of SHOW) {
     const by = b[key] - a[key]
     // Averages jump when somebody joins or leaves the group. That is not the same as getting closer
-    if ((key === 'friends' || key === 'sibling') && a.people !== b.people) continue
+    if (['friends', 'sibling', 'partner', 'kids'].includes(key) && a.people !== b.people) continue
     if (Math.abs(by) < min - 1e-9 || (['pay', 'perf'].includes(key) && (!a[key] || !b[key]))) continue
     out.push(`${label} ${by < 0 ? '-' : '+'}${key === 'pay' ? money(Math.abs(by)) : key === 'gpa' ? Math.abs(by).toFixed(2) : Math.round(Math.abs(by))}`)
   }
@@ -178,7 +188,7 @@ export function meetSomeone(life: Life, rng: Rng) {
   const used = new Set(life.people.map(p => p.name.split(' ')[0]).concat(life.first))
   const pronoun = rng.weighted(['she', 'he', 'they'] as const, p => (p === 'they' ? 0.12 : 1))
   const first = rng.pick(PEOPLE.first[pronoun].filter(n => !used.has(n)))
-  life.people.push({ id: uid(life, 'per'), role: 'friend', name: `${first} ${rng.pick(PEOPLE.last)}`, pronoun, age: life.age < 23 ? Math.max(0, life.age + rng.int(-1, 1)) : Math.max(18, life.age + rng.int(-5, 6)), rel: rng.int(46, 60), alive: true })
+  meetPerson(life, 'friend', pronoun, `${first} ${rng.pick(PEOPLE.last)}`, life.age < 23 ? Math.max(0, life.age + rng.int(-1, 1)) : Math.max(18, life.age + rng.int(-5, 6)), rng.int(46, 60))
   say(life, 'people', `You have a new friend, ${first}.`)
 }
 
@@ -264,7 +274,7 @@ export function eventsYear(life: Life) {
       return meets(life, e.when)
     })
     if (!open.length) return
-    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1)
+    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1)
     fire(life, rng.weighted(open, weight))
   }
 }

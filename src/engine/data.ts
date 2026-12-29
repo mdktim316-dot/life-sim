@@ -12,6 +12,7 @@ import dealersFile from '../data/dealers.json'
 import homesFile from '../data/homes.json'
 import people from '../data/people.json'
 import family from '../data/family.json'
+import loveFile from '../data/love.json'
 import clubsFile from '../data/clubs.json'
 import activitiesFile from '../data/activities.json'
 import paths from '../data/paths.json'
@@ -27,7 +28,7 @@ import collegesFile from '../data/colleges.json'
 import teenEvents from '../data/events/teen.json'
 import homeEvents from '../data/events/home.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
-import type { Cond, Effort, Fx, GameEvent, Life, StatKey, Wealth } from './types'
+import type { Cond, Effort, Fx, GameEvent, Habit, Kid, Life, StatKey, Wealth } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
 export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean }
@@ -90,7 +91,15 @@ export const PICKABLE = CITIES.filter(c => !c.old)
 export const FAMILY = family
 export const CLUBS = clubsFile.clubs as Club[]
 export interface Activity { id: string; menu: 'mind' | 'fun' | 'give' | 'gig'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
-export interface PersonActivity { id: string; name: string; detail: string; minAge: number; roles?: string[]; below?: number; hours: number; cost: number; rel: number; fx?: Fx; done: string[] }
+export interface PersonActivity { id: string; name: string; detail: string; minAge: number; roles?: string[]; kidAge?: [number, number]; kid?: Partial<Kid['stats']>; home?: string[]; small?: string[]; below?: number; hours: number; cost: number; rel: number; fx?: Fx; done: string[] }
+export interface Trait { id: string; name: string; line: string; likes: 'happiness' | 'discipline' | 'smarts' | 'health' | 'reputation' | 'looks'; habit: number[]; kids: number[]; drive: number; calm: number }
+export type KidRaise = Kid['raise']
+type LoveFile = Omit<typeof loveFile, 'traits' | 'work' | 'rings' | 'weddings' | 'wedding' | 'habits'> & {
+  traits: Trait[]; work: { tier: string; careers: Record<string, number> }[]; rings: { id: string; name: string; detail: string; cost: number; joy: number; family?: boolean }[]
+  weddings: { id: string; name: string; detail: string; cost: number; guests: number; joy: number; rel: number; local: boolean }[]
+  wedding: { parents: Record<Wealth, [number, number]>; close: number; gift: number }; habits: Record<Habit, { name: string; line: string; spend: number; save: number; react: number }>
+}
+export const LOVE = loveFile as unknown as LoveFile
 export const ACTIVITIES = activitiesFile as unknown as { list: Activity[]; people: PersonActivity[]; ask: Record<Wealth, number> }
 export const TAXES = taxes
 export const LOANS = loans

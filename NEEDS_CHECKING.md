@@ -493,6 +493,24 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | privateStudent | Private student loan rates by credit band could not be confirmed. | tuning |
 | personal | The 11.9% average is from a secondary dataset built on the Fed's G.19. | [link](https://datahub.io/core/us-credit-card-interest-rates) |
 
+## love.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| rings[stone] | The Knot's 2025 average was $4,600, moved to 2027 dollars. | [link](https://www.theknot.com/content/engagement-ring-price-cost) |
+| weddings[court] | License and ceremony fees run about $60 to $250. | [link](https://paperlust.co/blog/courthouse-wedding-cost/) |
+| weddings[hall] | The Knot's 2025 average was $34,200, moved to 2027 dollars and scaled by city. | [link](https://www.theknot.com/content/average-wedding-cost) |
+| prenup | Lawyers for both sides, our own estimate. | tuning |
+| divorce | Averages from a 2019 Martindale-Nolo survey ($4,100 without a fight, $10,600 settled, $20,400 at trial), moved to 2027 dollars. | [link](https://www.fool.com/money/research/average-cost-of-divorce) |
+| alimony | States differ a lot. Ours starts after ten years of marriage when one side earns twice the other. | tuning |
+| support | New York's percentages of the paying parent's income, used everywhere. | [link](https://childsupport.ny.gov/order/establish) |
+| kids | USDA's figure in 2025 dollars is $18,761 a year. Housing and child care are counted separately in the game, so they are taken out here. | [link](https://www.creditkarma.com/cash-flow/i/how-much-does-it-cost-to-raise-a-child) |
+| care | The 2025 national average was $13,184, moved to 2027 dollars. After-school care is our own share of that. | [link](https://info.childcareaware.org/price-and-supply-2025) |
+| credit | The phase-out is simplified to a straight cut. | [link](https://www.kiplinger.com/taxes/irs-increases-2027-tax-credits-for-families) |
+| birth | $2,743 out of pocket and $20,416 in total on employer plans, 2021 to 2023, moved to 2027 dollars. Chances by age are our own rounding of common clinic figures. | [link](https://www.healthsystemtracker.org/spending/health-costs-associated-with-pregnancy-childbirth-and-postpartum-care/) |
+| clinic | One round at a clinic runs about $12,000 to $14,000 plus $3,000 to $6,000 in medication. Success by age and the surrogate price are our own. | [link](https://www.kiplinger.com/personal-finance/finances-of-fertility-choices-and-adoption) |
+| adopt | Private adoption estimates run from $20,000 to $65,000. Foster adoption averages $2,744. The credit is the 2026 maximum, reported by Kiplinger. | [link](https://adoption.com/domestic-adoption) |
+
 ## majors.json
 
 | Where | What to check | Source |

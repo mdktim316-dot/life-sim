@@ -80,7 +80,7 @@ export type LoanKind = 'federal' | 'grad' | 'private' | 'auto' | 'home' | 'perso
 export interface Loan {
   id: string; kind: LoanKind; name: string; original: number; balance: number; rate: number
   months: number; monthsLeft: number; payment: number; interestPaid: number
-  status: 'school' | 'repay'; missed: number; carId?: string; years?: number; bestCase?: number
+  status: 'school' | 'repay'; missed: number; carId?: string; whose?: string; years?: number; bestCase?: number
 }
 export interface Goal { id: string; kind: GoalKind; target: number; byAge: number; status: 'open' | 'met' | 'missed'; metAge?: number; streak?: number; carId?: string; setAge: number }
 export type GoalKind = 'networth' | 'maxroth' | 'cash' | 'debtfree' | 'carcash' | 'home' | 'retire' | 'salary'
@@ -89,6 +89,7 @@ export interface YearSheet {
   age: number; salary: number; bonus: number; other: number; k401: number; match: number; matchMissed: number
   fedTax: number; payroll: number; stateTax: number; housing: number; living: number; health: number; cars: number; school: number
   debt: number; interest: number; roth: number; brokerage: number; leak: number; cardPaid: number; left: number; growth: number; borrowed: number
+  spouse?: number; kids?: number
 }
 export interface Money {
   cash: number; brokerage: number; basis: number; k401: number; roth: number; rothBasis: number
@@ -118,7 +119,35 @@ export interface HomeRecord { name: string; typeId: string; city: string; color?
 /** What you did on the dealer lots this year. The cars themselves are worked out from the seed. */
 export interface LotState { turn: number; inspected: string[]; haggled: Record<string, number>; gone: string[] }
 export interface CarRecord { modelId: string; color: string; from: number; to: number; paid: number; sold: number; why: string }
-export interface Person { id: string; role: 'mother' | 'father' | 'friend' | 'sibling'; name: string; pronoun: Pronoun; age: number; rel: number; alive: boolean; note?: string }
+export type Role = 'mother' | 'father' | 'friend' | 'sibling' | 'partner' | 'fiance' | 'spouse' | 'ex' | 'child' | 'inlaw' | 'grandchild'
+/** A job on one of the game's own ladders. title is only set where the ladder does not say it, like a medical specialty. */
+export interface PersonWork { careerId: string; level: number; pay: number; title?: string }
+export type Habit = 'saver' | 'even' | 'spender'
+/** Someone you raised. The stats are the same ones you have, so a grown kid could be a life of their own. */
+export interface Kid {
+  other: string | null; from: 'birth' | 'adopted'; raise: 'easy' | 'steady' | 'push'; custody: 'full' | 'mine' | 'half' | 'theirs'; split?: number
+  stats: { health: number; happiness: number; smarts: number; looks: number; discipline: number }
+  fund: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; short?: boolean; debt?: number; saved?: number
+}
+export interface Person {
+  id: string; role: Role; name: string; pronoun: Pronoun; age: number; rel: number; alive: boolean; note?: string
+  trait: string
+  work?: PersonWork | null // null is out of work or retired, missing is too young
+  was?: PersonWork // the job they lost
+  /** What someone you date brings with them. bar is how much of what they look for you need. */
+  own?: { saved: number; debt: number; habit: Habit; kids: 'yes' | 'open' | 'no'; bar: number }
+  since?: number; wed?: number // your age when it started and when you married
+  kid?: Kid; of?: string // whose parent or child this is
+  mate?: string; little?: string[] // who they married and their kids' names
+}
+/** Your love life, and what you and someone else have agreed on. */
+export interface Love {
+  want: 'she' | 'he' | 'any'; hopes: 'no' | 'open' | 'yes'; together: boolean; prenup: boolean
+  start: number; brought: number // net worth on the wedding day, yours and theirs
+  asked: { turn: number; ids: string[] }; matched: number; weddings: number
+  adopt: { kind: 'foster' | 'private'; turn: number } | null
+  alimony: { yearly: number; until: number } | null // plus is you paying
+}
 export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number; homes: number; homeGrowth: number }
 
 export interface Memory {
@@ -127,7 +156,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; kind: 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar'
+  id: string; kind: 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -142,6 +171,8 @@ export interface ScorePart { key: string; label: string; points: number; max: nu
 export interface Summary {
   age: number; cause: string; obituary: string[]; score: number; parts: ScorePart[]; peakNet: number; peakAge: number; finalNet: number
   estate: number; wins: string[]; regrets: string[]; careerPath: JobRecord[]; carsOwned: CarRecord[]; homesOwned?: HomeRecord[]; topTitle: string
+  /** Everyone who inherits, whole, so a grown kid could be picked up as a life of their own */
+  heirs?: { person: Person; share: number }[]
 }
 export interface Life {
   saveVersion: number; id: string; seed: number; difficulty: string; setup: Setup
@@ -149,7 +180,7 @@ export interface Life {
   first: string; last: string; pronoun: Pronoun; stats: Stats; credit: number
   housing: Housing; lifestyle: Lifestyle; freeTime: FreeTime
   edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; homes: Home[]; pastHomes: HomeRecord[]; lot: LotState
-  people: Person[]; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
+  people: Person[]; love: Love; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
   tally: Tally; dead: Summary | null; count: number; history: Action[]
 }
 
@@ -168,6 +199,20 @@ export type Action =
   | { t: 'do'; id: string }
   | { t: 'with'; id: string; who: string }
   | { t: 'internTarget'; value: string }
+  | { t: 'want'; value: Love['want'] }
+  | { t: 'askOut'; who: string }
+  | { t: 'matchmaker' }
+  | { t: 'moveIn' }
+  | { t: 'propose'; ring: string }
+  | { t: 'prenup' }
+  | { t: 'wed'; wedding: string }
+  | { t: 'breakUp' }
+  | { t: 'divorce'; way: string; custody: 'mine' | 'half' | 'theirs' }
+  | { t: 'hopes'; value: Love['hopes'] }
+  | { t: 'clinic'; kind: 'round' | 'surrogate' }
+  | { t: 'adopt'; kind: 'foster' | 'private' }
+  | { t: 'raise'; who: string; value: Kid['raise'] }
+  | { t: 'fund'; who: string; amount: number }
   | { t: 'premed'; value: boolean }
   | { t: 'path'; value: string | null }
   | { t: 'studyTest'; value: string | null }
@@ -231,12 +276,14 @@ export interface Cond {
   level?: Range; jobYears?: Range; employed?: boolean; retired?: boolean; inSchool?: boolean; program?: string[]; resident?: boolean; attending?: boolean
   housing?: string[]; lifestyle?: string[]; freeTime?: string[]; flag?: string[]; notFlag?: string[]; economy?: string[]
   netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
+  /** Who you are with: any of partner, fiance, spouse, or none. kids is how many you have, kidAge that one of them is in this range */
+  partner?: string[]; partnerRel?: Range; together?: boolean; kids?: Range; kidAge?: Range; hasEx?: boolean
   hasParent?: boolean; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; yard?: boolean; idle?: boolean; homeCondition?: Range
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
 export interface Fx {
-  stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'sibling' | 'all', number>>
+  stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'sibling' | 'all' | 'partner' | 'kid' | 'kids' | 'ex' | 'inlaws', number>>; kid?: Partial<Kid['stats']>
   flag?: string[]; unflag?: string[]; impact?: number; perf?: number; network?: number; credit?: number; payPct?: number; losejob?: string; promote?: boolean
   carCondition?: number; carNote?: string; homeCondition?: number; homeValuePct?: number; brokeragePct?: number; endFriend?: boolean; win?: string; regret?: string; accident?: boolean
   toBrokerage?: Amount; newFriend?: boolean; offer?: boolean; bankruptcy?: boolean; mix?: Mix; gpa?: number; trouble?: number

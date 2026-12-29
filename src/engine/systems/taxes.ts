@@ -57,9 +57,9 @@ export function socialSecurity(earnings: number[]): number {
 }
 
 /** How much to withdraw before tax so that `need` is left after tax and any penalty. */
-export function grossUp(need: number, otherIncome: number, state: string, penalty: number): number {
-  const base = federalTax(otherIncome) + stateTax(otherIncome, state)
-  const net = (w: number) => w - (federalTax(otherIncome + w) + stateTax(otherIncome + w, state) - base) - w * penalty
+export function grossUp(need: number, otherIncome: number, state: string, penalty: number, status: Status = 'single'): number {
+  const base = federalTax(otherIncome, status) + stateTax(otherIncome, state)
+  const net = (w: number) => w - (federalTax(otherIncome + w, status) + stateTax(otherIncome + w, state) - base) - w * penalty
   let lo = need
   let hi = need * 2.5 + 1000
   for (let i = 0; i < 40; i++) {

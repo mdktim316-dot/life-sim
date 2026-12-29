@@ -1,4 +1,5 @@
 import { isCatalog, marketValue, yearlyMiles } from '../catalog'
+import { mateReacts, spousePay } from './people'
 import { DEALING, LOANS, UPGRADES, balance, carModel, carName, cityById, dealerById, homeType, type CarModel, type DealerId, type Upgrade } from '../data'
 import type { Car, Life } from '../types'
 import { big, bump, clamp, money, regret, round, say, uid, win, tell } from '../util'
@@ -21,7 +22,8 @@ export interface CarQuote {
   price: number; tax: number; tradeValue: number; tradeOwed: number; back: number; down: number; financed: number; rate: number; monthly: number; interest: number
   shareOfIncome: number; approved: boolean; reason: string | null; warnings: string[]; insurance: number; running: number
 }
-export const incomeForLender = (life: Life) => life.career.job?.pay ?? (life.career.retired ? life.money.benefit + life.money.pension + life.money.brokerage * 0.04 + life.money.k401 * 0.04 : 0)
+/** A spouse signs too, so their pay counts. */
+export const incomeForLender = (life: Life) => (life.career.job?.pay ?? (life.career.retired ? life.money.benefit + life.money.pension + life.money.brokerage * 0.04 + life.money.k401 * 0.04 : 0)) + spousePay(life)
 
 export function insuranceCost(life: Life, model: CarModel, coverage: Car['coverage']): number {
   const c = balance(life).carInsurance
@@ -142,6 +144,7 @@ export function buyCar(life: Life, listingId: string, pay: 'cash' | 'loan', down
   car.history.push({ age: life.age, text: `Bought from ${seller} for ${money(l.price)}` })
   tell(life, 4, 'car', `You bought a ${model.name} from ${seller}: ${how}.${trade ? ` Your ${carName(trade.modelId)} went in on trade.` : ''}`)
   big(life, { kind: 'car', head: model.name, sub: how, art: model.id, color: l.color })
+  mateReacts(life, `the ${carName(model.id)}`, q.price)
   if (l.real.issue) {
     const issue = issueById(l.real.issue)
     if (!l.inspected) say(life, 'bad', `Two weeks later you found out why it was for sale. ${issue.line} ${money(l.real.cost)} to fix.`)

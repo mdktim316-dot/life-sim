@@ -15,12 +15,14 @@ export const cond = z.strictObject({
   license: strings, notLicense: strings, cash: range, perf: range, group: strings, career: strings, level: range, jobYears: range, employed: z.boolean(), retired: z.boolean(), inSchool: z.boolean(),
   program: strings, resident: z.boolean(), attending: z.boolean(), housing: strings, lifestyle: strings, freeTime: strings, flag: strings, notFlag: strings, economy: z.array(z.enum(['boom', 'normal', 'recession'])),
   netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
+  partner: z.array(z.enum(['partner', 'fiance', 'spouse', 'none'])).min(1), partnerRel: range, together: z.boolean(), kids: range, kidAge: range, hasEx: z.boolean(),
   hasSibling: z.boolean(), parents: range, stage: z.array(z.enum(['elementary', 'middle', 'high'])), club: strings, study: z.array(z.enum(['hard', 'coast', 'slack'])), hours: z.array(z.enum(['none', 'few', 'lots'])), trouble: range,
   stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, coverage: strings, ownsHome: z.boolean(), livesInHome: z.boolean(), landlord: z.boolean(), yard: z.boolean(), idle: z.boolean(), homeCondition: range,
 }).partial()
+const kidStats = z.partialRecord(z.enum(['health', 'happiness', 'smarts', 'looks', 'discipline']), z.number())
 const amount = z.union([z.number(), z.string().regex(/^-?\w+(\*[\d.]+)?$/), range, z.strictObject({ income: z.number(), cash: z.number(), brokerage: z.number(), min: z.number(), max: z.number() }).partial()])
 const fx = z.strictObject({
-  stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'sibling', 'all']), z.number()), flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
+  stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'sibling', 'all', 'partner', 'kid', 'kids', 'ex', 'inlaws']), z.number()), kid: kidStats, flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
   network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), homeCondition: z.number(), homeValuePct: z.number(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
   regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), bankruptcy: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(), trouble: z.number(),
   family: z.union([z.literal(-1), z.literal(1)]), baby: z.boolean(), newSchool: z.boolean(),
@@ -154,7 +156,7 @@ export function walkSources(file: string, node: unknown): { missing: string[]; n
 const activity = { id: z.string(), name: z.string(), detail: z.string(), hours: z.number().min(0), cost: z.number().min(0), done: z.array(z.string()) }
 export const activitiesFile = z.looseObject({
   list: z.array(z.strictObject({ ...activity, menu: z.enum(['mind', 'fun', 'give', 'gig']), when: cond, fx, done: strings })).min(10),
-  people: z.array(z.strictObject({ ...activity, minAge: z.number(), roles: strings.optional(), below: z.number().optional(), rel: z.number(), fx: fx.optional() })).min(4),
+  people: z.array(z.strictObject({ ...activity, minAge: z.number(), roles: strings.optional(), kidAge: z.tuple([z.number(), z.number()]).optional(), kid: kidStats.optional(), home: strings.optional(), small: strings.optional(), below: z.number().optional(), rel: z.number(), fx: fx.optional() })).min(4),
   ask: z.record(z.string(), z.number()),
 })
 
@@ -165,4 +167,39 @@ export const pathsFile = z.looseObject({
   education: z.array(z.strictObject({ id: z.string(), name: z.string(), icon: z.string(), programs: z.array(z.string()), careers: z.array(z.string()), detail: z.string(), start: z.string().optional(), later: z.boolean().optional() })),
   special: z.array(z.strictObject({ name: z.string(), icon: z.string(), detail: z.string() })),
   partTime: z.looseObject({ list: z.array(z.strictObject({ id: z.string(), title: z.string(), icon: z.string(), places: strings, rate: pay, when: cond, detail: z.string(), fx: fx.optional() })).min(10) }),
+})
+
+const three = z.tuple([z.number().min(0), z.number().min(0), z.number().min(0)])
+const tier = z.enum(['poor', 'working', 'middle', 'upper', 'rich'])
+const jobOdds = z.record(z.string(), z.number().positive())
+const curve = z.array(z.tuple([z.number(), share])).min(2)
+export const loveFile = z.strictObject({
+  source: src, note: z.string(),
+  traits: z.array(z.strictObject({ id: z.string(), name: z.string(), line: z.string(), likes: z.enum(['happiness', 'discipline', 'smarts', 'health', 'reputation', 'looks']), habit: three, kids: three, drive: share, calm: z.number() })).min(8),
+  likes: z.record(z.string(), z.string()), wants: z.strictObject({ yes: z.string(), open: z.string(), no: z.string() }),
+  habits: z.record(z.enum(['saver', 'even', 'spender']), z.strictObject({ name: z.string(), line: z.string(), spend: pay, save: share, react: z.number() })),
+  work: z.array(z.strictObject({ tier, careers: jobOdds })).length(5), scenes: z.array(z.string().includes('{name}')).min(6),
+  dating: z.strictObject({ ...cited, minAge: z.number().min(18), around: z.number().int(), matchmaker: pay, date: pay, meetOdds: z.tuple([share, share, share]), close: pay }),
+  stages: z.strictObject({ ...cited, moveIn: pay, propose: pay, maybe: pay, minYears: pay, warn: pay, leave: pay }),
+  rings: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), cost: z.number().min(0), joy: z.number(), family: z.boolean().optional(), ...cited })).min(3).refine(l => l.some(r => !r.cost), 'one ring has to be free'),
+  weddings: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), cost: pay, guests: z.number().int(), joy: z.number(), rel: z.number(), local: z.boolean(), ...cited })).min(4),
+  wedding: z.strictObject({ ...cited, note: z.string(), parents: z.record(tier, z.tuple([share, z.number()])), close: pay, gift: pay }),
+  prenup: z.strictObject({ ...cited, cost: pay, hurt: z.number() }),
+  divorce: z.strictObject({ ...cited, ways: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), cost: pay, share, swing: share.optional(), stress: z.number(), rel: z.number(), kids: z.number() })).length(3) }),
+  alimony: z.strictObject({ ...cited, years: pay, gap: pay, share, length: share }),
+  support: z.strictObject({ ...cited, share: z.array(share).min(3), cap: pay }),
+  custody: z.strictObject({ mine: share, half: share, theirs: share, close: pay }),
+  widow: z.strictObject({ ...cited, insurance: pay }),
+  kids: z.strictObject({ ...cited, base: pay, teen: pay, style: z.record(z.enum(['frugal', 'normal', 'comfortable', 'lavish']), pay), most: z.number().int() }),
+  care: z.strictObject({ ...cited, under5: pay, after: share }),
+  credit: z.strictObject({ ...cited, perChild: pay, single: pay, married: pay, off: share }),
+  birth: z.strictObject({ ...cited, insured: pay, uninsured: pay, odds: curve, open: share, twins: share }),
+  clinic: z.strictObject({ ...cited, round: pay, odds: curve, surrogate: pay, surrogateOdds: share, mostAge: pay }),
+  adopt: z.strictObject({ ...cited, minAge: pay, minIncome: pay, private: pay, foster: pay, wait: z.tuple([z.number().int(), z.number().int()]), credit: pay, clean: z.boolean() }),
+  raise: z.array(z.strictObject({ id: z.enum(['easy', 'steady', 'push']), name: z.string(), detail: z.string(), rel: z.number(), happy: z.number(), smarts: z.number(), discipline: z.number() })).length(3),
+  kidHours: z.strictObject({ ...cited, note: z.string(), under5: pay, under12: pay, under18: pay, more: share, withPartner: share }),
+  kidJobs: z.strictObject({ ...cited, note: z.string(), degree: jobOdds, trade: jobOdds, none: jobOdds, grades: z.strictObject({ note: z.string(), trade: pay, college: pay, state: pay, top: pay }), grad: z.array(z.strictObject({ program: z.string(), career: z.string(), smarts: pay, discipline: pay, odds: share })) }),
+  starts: z.looseObject({ ...cited, note: z.string() }),
+  ask: z.strictObject({ ...cited, note: z.string(), share, most: pay }),
+  lines: z.record(z.enum(['firstDate', 'saidNo', 'together', 'yes', 'no', 'drift', 'you', 'argue', 'aired', 'leave', 'grad', 'news', 'childWed', 'bank', 'joy']), z.array(z.string()).min(1)),
 })

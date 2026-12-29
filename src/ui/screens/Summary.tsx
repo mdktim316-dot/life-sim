@@ -1,5 +1,6 @@
 import type { Snapshot, Summary } from '../../engine'
 import { carModel } from '../../engine/data'
+import { doing, roleName } from '../../engine/systems/people'
 import { CarArt } from '../CarArt'
 import { HomePic } from '../HomeArt'
 import { NetWorthChart } from '../NetWorthChart'
@@ -27,6 +28,7 @@ export function SummaryScreen({ name, summary: s, snapshots, actions }: { name: 
         <Row label="At the end" value={money(s.finalNet)} />
         <Row label="Left behind" note="After debts were settled" value={money(s.estate)} />
       </Section>
+      {!!s.heirs?.length && <Section title="Family">{s.heirs.map(h => <Row key={h.person.id} label={h.person.name} note={`${roleName(h.person)}, ${h.person.age}. ${doing(h.person)}`} value={h.share >= 1 ? money(h.share) : 'Your things'} />)}</Section>}
       {(s.wins.length > 0 || s.regrets.length > 0) && (
         <Section title="Looking back">
           {s.wins.length > 0 && <><h3>Proud of</h3><ul className="bullets">{s.wins.map((w, i) => <li key={i}>{w}</li>)}</ul></>}

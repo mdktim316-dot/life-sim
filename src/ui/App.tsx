@@ -20,7 +20,7 @@ import { HomeScreen } from './screens/HomeScreen'
 import { LifeLog } from './screens/LifeLog'
 import { FunScreen, GiveScreen, MindScreen } from './screens/MindScreen'
 import { BankScreen, GoalsScreen, InvestScreen, LoansScreen, NetWorthScreen } from './screens/MoneyScreen'
-import { PeopleScreen } from './screens/PeopleScreen'
+import { ChildrenScreen, DatingScreen, PeopleScreen, PersonPage, WeddingScreen } from './screens/PeopleScreen'
 import { ImportButton, ProfileScreen, exportLife } from './screens/ProfileScreen'
 import { CollegesScreen, SchoolScreen } from './screens/SchoolScreen'
 import { SetupScreen } from './screens/Setup'
@@ -157,6 +157,10 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'career': return <CareerScreen life={life} />
     case 'assets': return <AssetsScreen life={life} />
     case 'people': return <PeopleScreen life={life} />
+    case 'person': return <PersonPage life={life} id={page.arg} />
+    case 'dating': return <DatingScreen life={life} />
+    case 'wedding': return <WeddingScreen life={life} />
+    case 'children': return <ChildrenScreen life={life} />
     case 'activities': return <ActivitiesScreen life={life} />
     case 'profile': return <ProfileScreen life={life} />
     case 'school': return <SchoolScreen life={life} />

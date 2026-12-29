@@ -5,6 +5,7 @@ import { agentName, lookKey, findHome, homeCosts, homeDeal, homeInspection, home
 import { HomePic } from '../HomeArt'
 import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Slide } from '../parts'
 import { icons } from '../icons'
+import { MateNote } from './PeopleScreen'
 import { money, pct, plural, short } from '../format'
 import { act, back, open, sawHomes, sayLast } from '../store'
 
@@ -162,6 +163,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: HomeListing; onClose: (
       {pay === 'cash' && <Row label="Taxes, insurance and dues" value={`${money(q.total)} a month`} />}
       {q.reason && <p className="warn">{q.reason}</p>}
       {!q.reason && q.warnings.map(w => <p className="warn soft" key={w}>{w}</p>)}
+      <MateNote life={life} price={use === 'live' ? l.price * 0.2 : l.price} />
       {!l.inspected && <p className="note">You have not had this one inspected.</p>}
     </Sheet>
   )

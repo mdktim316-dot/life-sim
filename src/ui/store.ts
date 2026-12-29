@@ -7,7 +7,7 @@ import { toPast, unpack, type PastLife, renamed } from '../save/format'
 
 /** The four lists behind the bottom row, plus Profile behind your name. */
 export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
-export type PageId = TabId | 'school' | 'education' | 'colleges' | 'work' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'mind' | 'fun' | 'give' | 'car' | 'house'
+export type PageId = TabId | 'school' | 'education' | 'colleges' | 'work' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'mind' | 'fun' | 'give' | 'car' | 'house' | 'person' | 'dating' | 'wedding' | 'children'
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past' | 'art'
 interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean; pops: Big[]; result: LogEntry | null }
@@ -52,6 +52,7 @@ export function toast(text: string) {
 /** The next tap clears the message, so it never sits on top of a button you want. */
 export const hush = () => set({ toast: null })
 
+const SOCIAL = new Set<Action['t']>(['with', 'askOut', 'matchmaker', 'moveIn', 'propose', 'prenup', 'breakUp', 'divorce', 'clinic', 'adopt', 'hopes', 'fund'])
 export function act(action: Action): boolean {
   if (!state.life) return false
   const before = state.life.log.length
@@ -64,6 +65,9 @@ export function act(action: Action): boolean {
   const pops = life.dead ? [] : life.log.slice(before).flatMap(e => (e.big ? [e.big] : []))
   const result = action.t === 'choose' && !life.dead ? life.log.slice(before).find(e => e.pick) ?? null : null
   set({ life, result, pops: [...state.pops, ...pops].slice(-3), fresh: action.t === 'age' ? before : state.fresh, ...(action.t === 'age' || life.dead ? { stack: [] } : {}) })
+  // With people you want to hear what happened, not just see a bar move
+  const said = SOCIAL.has(action.t) && !pops.length ? life.log.slice(before) : []
+  if (said.length) toast(said.map(e => firstPerson(e.text)).join(' '))
   queue(() => saveCurrent(life))
   if (life.dead) {
     const done = toPast(life)

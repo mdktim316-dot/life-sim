@@ -59,8 +59,10 @@ export function firmValue(life: Life): number {
 }
 export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) + firmValue(life) - totalDebt(life)
 export const relAverage = (life: Life) => {
-  const alive = life.people.filter(p => p.alive)
-  return alive.length ? sum(alive.map(p => p.rel)) / alive.length : 30
+  // The people you live with count for more than the ones you see at Thanksgiving, and an ex does not count at all
+  const alive = life.people.filter(p => p.alive && p.role !== 'ex')
+  const weight = (p: Life['people'][number]) => (p.role === 'spouse' ? 2.5 : p.role === 'partner' || p.role === 'fiance' ? 2 : p.role === 'child' ? 1.5 : p.role === 'inlaw' || p.role === 'grandchild' ? 0.4 : 1)
+  return alive.length ? sum(alive.map(p => p.rel * weight(p))) / sum(alive.map(weight)) : 30
 }
 export function regret(life: Life, text: string, size: number) { life.tally.regrets.push({ text, size }) }
 export function win(life: Life, text: string, size: number) { life.tally.bestDeal.push({ text, size }) }

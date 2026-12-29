@@ -1,14 +1,15 @@
-import { HOMES, LOANS, MALPRACTICE, TAXES, balance, careerById, cityById } from '../data'
+import { HOMES, LOANS, LOVE, MALPRACTICE, TAXES, balance, careerById, cityById } from '../data'
 import type { Life, Loan, YearSheet } from '../types'
 import { bump, cityCost, clamp, money, parentsOf, regret, say, sum, win, tell } from '../util'
 import { family } from './school'
 import { isAttending } from '../cond'
 import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateOf, stateTax } from './taxes'
-import { addLoan, addStudentLoan, incomePlanYearly, isFederal, payYear } from './loans'
+import { addLoan, addStudentLoan, incomePlanYearly, isFederal, loanWord, payYear } from './loans'
 import { cardLimit, sellBrokerage } from './wallet'
 import { portfolioReturn } from './economy'
 import { removeCar } from './cars'
 import { foreclose, homesCost, sellOffHomes, theHome } from './homes'
+import { childCredit, kidsBill, payOf, spouseOf } from './people'
 import type { WorkYear } from './career'
 
 /** Rent, or your share of it. A home you own is counted separately, because you may own several. */
@@ -18,14 +19,16 @@ export function rentCost(life: Life): number {
   if (life.housing === 'parents') return h.parentsCost
   const rent = cityById(life.city).rent * 12 * (life.housing === 'roommates' ? h.roommatesShare : 1)
   const taste = { frugal: 0.9, normal: 1, comfortable: 1.2, lavish: 1.6 }[life.lifestyle]
-  return rent * taste
+  // Living together before a wedding means each of you pays half. After one it all comes out of the same account
+  return rent * taste * (life.love.together && !spouseOf(life) && life.housing === 'alone' ? 0.5 : 1)
 }
 /** Rent plus taxes, insurance, dues and upkeep on whatever you own. Mortgages are counted with your debts. */
 export const housingCost = (life: Life) => rentCost(life) + homesCost(life)
 export function livingCost(life: Life, gross: number): number {
   const l = balance(life).living[life.lifestyle]
   const home = life.housing === 'parents' ? 0.72 : life.housing === 'barracks' ? 0.6 : 1
-  return (l.base * cityCost(life.city)) * home + gross * l.pct
+  const spouse = life.love.together ? spouseOf(life) : undefined
+  return ((l.base * cityCost(life.city)) * home * (spouse ? 1.5 : 1) + gross * l.pct) * (spouse?.own ? LOVE.habits[spouse.own.habit].spend : 1)
 }
 export function healthCost(life: Life, gross: number): number {
   const h = balance(life).healthInsurance
@@ -81,7 +84,12 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   const pension = life.career.retired && life.age >= 60 ? m.pension : 0
   const other = work.other + benefit + pension + homes.rent
   const taxedOther = work.other + benefit * TAXES.socialSecurity.taxableShare + pension + homes.rent * HOMES.costs.rentTaxed
-  const gross = wages + other
+  // A spouse's pay lands in the same account, and you file together
+  const spouse = spouseOf(life)
+  const matePay = payOf(spouse)
+  const filing = spouse ? 'married' : 'single'
+  const kids = kidsBill(life)
+  const gross = wages + other + matePay
 
   // Saving at work comes out before tax
   const k401 = wages > 0 ? Math.min(k401Limit(life.age), wages * m.save.k401) : 0
@@ -91,9 +99,9 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   const matchMissed = Math.max(0, fullMatch - matched)
   if (matchMissed > 1) life.tally.matchMissed += matchMissed
 
-  const taxable = wages + taxedOther - k401
-  let fedTax = federalTax(taxable)
-  const payroll = payrollTax(wages, !!def?.selfEmployed)
+  const taxable = wages + taxedOther + matePay - k401
+  let fedTax = Math.max(0, federalTax(taxable, filing) - childCredit(life, gross, !!spouse))
+  const payroll = payrollTax(wages, !!def?.selfEmployed) + payrollTax(matePay)
   let stTax = stateTax(taxable, state)
 
   const housing = (inSchool ? 0 : rentCost(life)) + homes.cost
@@ -109,7 +117,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   m.card += cardInterest
   life.tally.interestPaid += cardInterest
 
-  let available = gross - k401 - fedTax - payroll - stTax - housing - living - health - cars
+  let available = gross - k401 - fedTax - payroll - stTax - housing - living - health - cars - kids.total
   const debtDue = bill.yearly + otherBills(life) + cardMin
   let shortage = Math.max(0, debtDue - available)
   let borrowed = school.borrowed
@@ -130,11 +138,11 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
     }
     const free = life.age >= TAXES.retirement.penaltyFreeAge
     if (shortage > 0 && (free || life.career.retired) && m.k401 > 0) {
-      const need = grossUp(shortage, taxable, state, free ? 0 : TAXES.retirement.earlyPenalty)
+      const need = grossUp(shortage, taxable, state, free ? 0 : TAXES.retirement.earlyPenalty, filing)
       const take = Math.min(need, m.k401)
       const net = shortage * (take / need)
       m.k401 -= take
-      const extraFed = federalTax(taxable + take) - fedTax + (free ? 0 : take * TAXES.retirement.earlyPenalty)
+      const extraFed = federalTax(taxable + take, filing) - federalTax(taxable, filing) + (free ? 0 : take * TAXES.retirement.earlyPenalty)
       const extraState = stateTax(taxable + take, state) - stTax
       fedTax += extraFed
       stTax += extraState
@@ -227,10 +235,12 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   const cardPaid = Math.min(m.card, Math.max(0, available))
   m.card -= cardPaid
   available -= cardPaid
-  const rothCap = Math.min(rothLimit(life.age, taxable), wages)
+  const rothCap = Math.min(rothLimit(life.age, taxable, filing), wages)
   const roth = wages > 0 ? Math.min(rothCap * m.save.roth, Math.max(0, available)) : 0
   available -= roth
-  const brokerage = Math.min(gross * m.save.brokerage, Math.max(0, available))
+  // What they put away at work counts as money the two of you invested
+  const theirs = spouse?.own ? matePay * LOVE.habits[spouse.own.habit].save : 0
+  const brokerage = Math.min((gross - matePay) * m.save.brokerage + theirs, Math.max(0, available))
   available -= brokerage
   // Money without a job to do tends to get spent. Automatic saving is out of reach of this.
   const l = balance(life).leak
@@ -257,11 +267,11 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   if (before > 3000 && r <= balance(life).milestones.badYear) tell(life, 4, 'bad', `Your investments fell ${Math.round(-r * 100)}%, a ${money(-growth)} loss on paper.`)
 
   life.tally.earned += wages
-  if (roth > 0 && rothLimit(life.age, taxable) > 0 && roth >= Math.min(rothCap, rothLimit(life.age, taxable)) - 1) life.tally.rothYears++
+  if (roth > 0 && rothCap > 0 && roth >= rothCap - 1) life.tally.rothYears++
   const sheet: YearSheet = {
     age: life.age, salary: Math.round(work.salary + (inSchool ? school.earned : 0)), bonus: work.bonus, other: Math.round(other), k401: Math.round(k401), match: Math.round(matched), matchMissed: Math.round(matchMissed),
     fedTax: Math.round(fedTax), payroll: Math.round(payroll), stateTax: Math.round(stTax), housing: Math.round(housing), living: Math.round(living), health: Math.round(health), cars: Math.round(cars),
-    school: Math.round(school.paid), debt: Math.round(paidDebt), interest: Math.round(interest), roth: Math.round(roth), brokerage: Math.round(brokerage), leak: Math.round(leak), cardPaid: Math.round(cardPaid), left: Math.round(m.cash - startCash) || 0, growth: Math.round(growth), borrowed: Math.round(borrowed),
+    school: Math.round(school.paid), debt: Math.round(paidDebt), interest: Math.round(interest), roth: Math.round(roth), brokerage: Math.round(brokerage), leak: Math.round(leak), cardPaid: Math.round(cardPaid), left: Math.round(m.cash - startCash) || 0, growth: Math.round(growth), borrowed: Math.round(borrowed), ...(matePay ? { spouse: Math.round(matePay) } : {}), ...(Math.abs(kids.total) >= 1 ? { kids: Math.round(kids.total) } : {}),
   }
   m.sheet = sheet
   if (matchMissed > 400 && life.career.job && life.career.job.years === 2) {
@@ -346,7 +356,7 @@ export function loanDone(life: Life, loan: Loan) {
     tell(life, 4, 'good', `You paid off your ${loan.name.toLowerCase()}. ${money(loan.interestPaid)} of what you paid was interest.`)
     win(life, `Paid off ${money(loan.original)} in student loans`, loan.original > 100000 ? 60 : 35)
     bump(life, 'happiness', 4)
-  } else tell(life, 4, 'good', `You paid off the ${loan.name.toLowerCase()}. It cost ${money(loan.interestPaid)} in interest.`)
+  } else tell(life, 4, 'good', `You paid off the ${loanWord(loan)}. It cost ${money(loan.interestPaid)} in interest.`)
 }
 
 function writeOff(life: Life, name: string, amount: number) {

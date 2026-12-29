@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Life } from '../engine'
 import { Sheet } from './parts'
 import { act } from './store'
@@ -5,6 +6,7 @@ import { act } from './store'
 /** Decisions the year put in front of you. They have to be answered before anything else. */
 export function PendingSheet({ life }: { life: Life }) {
   const card = life.pending[0]
+  const [name, setName] = useState('')
   return (
     <Sheet key={card.id} title={card.title}>
       <p className="story">{card.text}</p>
@@ -15,6 +17,12 @@ export function PendingSheet({ life }: { life: Life }) {
           </button>
         ))}
       </div>
+      {card.kind === 'baby' && (
+        <form className="withgo gap" onSubmit={e => { e.preventDefault(); if (name.trim()) act({ t: 'choose', option: name.trim() }) }}>
+          <input value={name} maxLength={18} placeholder="Or type a name" aria-label="Or type a name" onChange={e => setName(e.target.value)} autoComplete="off" />
+          <button className="go" disabled={!name.trim()}>Use it</button>
+        </form>
+      )}
       {life.pending.length > 1 && <p className="note">{life.pending.length - 1} more after this.</p>}
     </Sheet>
   )

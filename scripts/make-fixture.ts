@@ -3,6 +3,8 @@ import { existsSync, writeFileSync } from 'node:fs'
 import { SAVE_VERSION, newLife, step, type Action } from '../src/engine'
 import { listings } from '../src/engine/systems/dealers'
 import { homeListings } from '../src/engine/systems/homes'
+import { around } from '../src/engine/systems/love'
+import { kidsOf, mateOf } from '../src/engine/systems/people'
 import { pack } from '../src/save/format'
 import { babySetup, nextAction } from '../tests/helpers'
 
@@ -10,7 +12,17 @@ const file = `tests/fixtures/save-v${SAVE_VERSION}.json`
 if (existsSync(file)) throw new Error(`${file} already exists. Old fixtures are never rewritten.`)
 let life = newLife(babySetup(), 2024)
 const act = (a: Action) => { life = step(life, a).state }
+/** A partner, a wedding and kids, so the save covers a family too. */
+const love = () => {
+  const mate = mateOf(life)
+  if (!mate) for (const p of around(life)) act({ t: 'askOut', who: p.id })
+  else if (mate.role === 'partner') act({ t: 'propose', ring: 'none' })
+  else if (mate.role === 'fiance') act({ t: 'wed', wedding: 'court' })
+  else act({ t: 'hopes', value: kidsOf(life).length < 2 ? 'yes' : 'no' })
+  if (mate) for (const id of ['time', 'call']) act({ t: 'with', id, who: mate.id })
+}
 while (life.age < 45 && !life.dead) {
+  if (!life.pending.length && life.age >= 23) love()
   if (!life.pending.length && life.age >= 24) {
     // Own as many kinds of things as this life can afford, so the save covers them
     if (!life.garage.length) for (const l of listings(life, 'budget').sort((a, b) => a.price - b.price).slice(0, 3)) if (!life.garage.length) act({ t: 'buyCar', listing: l.id, pay: 'loan', down: 1000, months: 60, tradeIn: null })
@@ -20,4 +32,4 @@ while (life.age < 45 && !life.dead) {
   act(nextAction(life))
 }
 writeFileSync(file, pack(life))
-console.log(`Wrote ${file}: ${life.first} ${life.last}, ${life.age}, ${life.garage.length} cars, ${life.homes.length} homes, ${life.money.loans.length} loans`)
+console.log(`Wrote ${file}: ${life.first} ${life.last}, ${life.age}, ${life.garage.length} cars, ${life.homes.length} homes, ${life.money.loans.length} loans, ${life.people.map(p => p.role).join(' ')}`)
