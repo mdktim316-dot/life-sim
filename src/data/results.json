@@ -34,7 +34,7 @@
       "no": { "stamp": "Not yet", "title": "{name} is not coming yet", "stay": "Back to the business" }
     },
     "handOver": {
-      "yes": { "stamp": "Handed down", "title": "{firm} belongs to {name} now", "why": "The loan went with it. In a normal year your part comes to about {cut}." },
+      "yes": { "stamp": "Handed down", "title": "{firm} belongs to {name} now", "why": "Anything still owed on it went too. In a normal year your part comes to about {cut}." },
       "no": { "stamp": "Not yet", "title": "{name} is not ready yet", "stay": "Back to the business" }
     },
     "startCareer": {

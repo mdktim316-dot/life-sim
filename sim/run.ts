@@ -31,7 +31,7 @@ const watch = (l: Life) => {
   best.set(l, { step: Math.max(was.step, levels.length > 1 ? job.level / (levels.length - 1) : 0), top: was.top || !!levels[job.level].seat })
 }
 const familyOf = (l: Life) => ({ wed: l.love.weddings > 0, ex: l.people.some(p => p.role === 'ex'), kids: l.people.filter(p => p.role === 'child').length, grown: l.people.filter(p => p.role === 'child' && p.age >= 24).length, degrees: l.people.filter(p => p.role === 'child' && p.age >= 24 && p.kid?.degree).length })
-const slim = (l: Life) => ({ fam: familyOf(l), age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, hard: l.career.hard, peakPay: l.career.peakPay }, top: false, step: 0, ...best.get(l), rel: relOf.get(l) ?? 50, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), rough: l.log.some(e => /You sleep (at a shelter|in the )/.test(e.text)), couch: l.log.some(e => /cleared a shelf for you/.test(e.text)), evicted: l.log.some(e => /You were evicted/.test(e.text)), why: l.log.filter(e => e.why).length, dead: l.dead! })
+const slim = (l: Life) => ({ fam: familyOf(l), age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, hard: l.career.hard, peakPay: l.career.peakPay, best: l.career.best }, top: false, step: 0, ...best.get(l), rel: relOf.get(l) ?? 50, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), rough: l.log.some(e => /You sleep (at a shelter|in the )/.test(e.text)), couch: l.log.some(e => /cleared a shelf for you/.test(e.text)), evicted: l.log.some(e => /You were evicted/.test(e.text)), why: l.log.filter(e => e.why).length, dead: l.dead! })
 type Slim = ReturnType<typeof slim>
 const play = (g: Group) => Array.from({ length: size(g) }, (_, i) => slim(playLife(g.path, g.style, i * 7919 + [...PATHS, ...MORE].indexOf(g.path) * 13 + 1, { drive: g.drive, family: g.family, onYear: watch })))
 
@@ -83,11 +83,12 @@ for (const path of PATHS) for (const style of ['saver', 'spender'] as Style[]) {
       extra.push(`- best single year of pay in banking: ${short(Math.max(...best))}`)
     }
     if (path === 'medicine') for (const s of ['pediatrics', 'family', 'obgyn', 'anesthesiology', 'plastic']) extra.push(`  - ${s}: ${pct(lives.filter(l => l.edu.specialty === s && l.career.licenses.includes('physician')).length, lives.filter(reached.medicine![1]).length)} of doctors`)
-    if (path === 'trade') extra.push(`- trade lives that earned the master license: ${pct(lives.filter(l => l.career.licenses.includes('master_electrician')).length, N)}. Ran their own shop: ${pct(lives.filter(l => titles(l).some(t => /contractor/.test(t))).length, N)}`)
+    if (path === 'trade') extra.push(`- trade lives that earned the master license: ${pct(lives.filter(l => l.career.licenses.includes('master_electrician')).length, N)}. Ran their own shop: ${pct(lives.filter(l => l.career.history.some(h => h.careerId === 'electrical_contractor') || l.career.job?.careerId === 'electrical_contractor').length, N)}`)
   }
 }
-const TOP: Partial<Record<PathId, string>> = { law: 'partner, general counsel or district attorney', tech: 'CTO or distinguished engineer', nursing: 'chief nursing officer', dental: 'regional dental director', pharmacy: 'director of pharmacy', vet: 'medical director', pilot: 'chief pilot', police: 'chief of police', fire: 'fire chief', sales: 'vice president of sales', property: 'managing broker', chef: 'executive chef', engineer: 'chief engineer', mba: 'senior partner or MD', startup: '12 or more products', restaurant: '14 or more locations', cleaning: '14 or more crews', carlot: '14 or more lots', accounting: 'partner or CFO', banking: 'managing director or PE partner', medicine: 'department chief', trade: 'superintendent', teaching: 'principal', retail: 'district manager', military: 'master sergeant or colonel' }
+const TOP: Partial<Record<PathId, string>> = { law: 'partner, general counsel or district attorney', tech: 'CTO or distinguished engineer', nursing: 'chief nursing officer', dental: 'regional dental director', pharmacy: 'director of pharmacy', vet: 'medical director', pilot: 'chief pilot', police: 'chief of police', fire: 'fire chief', sales: 'vice president of sales', property: 'managing broker', chef: 'executive chef', engineer: 'chief engineer', mba: 'senior partner or MD', startup: '12 or more products', restaurant: 'executive chef, or 14 or more locations', cleaning: '14 or more crews', carlot: '14 or more lots', accounting: 'partner or CFO', banking: 'managing director or PE partner', medicine: 'department chief', trade: 'superintendent', teaching: 'principal', retail: 'district manager', military: 'master sergeant or colonel' }
 const drives: string[] = []
+const firms: string[] = []
 const licensed = (l: string) => (x: Slim) => x.career.licenses.includes(l)
 const ran = (id: string) => (x: Slim) => x.career.history.some(h => h.careerId === id) || x.career.job?.careerId === id
 const schools: Partial<Record<PathId, [string, (l: Slim) => boolean]>> = {
@@ -101,6 +102,9 @@ for (const path of [...PATHS, ...MORE]) for (const drive of ['hard', 'steady', '
   const in_ = lives.filter(l => fields[path].some(f => (l.career.exp[f] ?? 0) >= 3) && l.age >= 50)
   const mid = (f: (s: Life['snapshots'][number]) => number) => Math.round(avg(in_.map(l => avg(l.snapshots.filter(s => s.age >= 25 && s.age < 55).map(f)))))
   if (path in schools && drive === 'hard') extra.push(`- ${path}: ${pct(lives.filter(schools[path]![1]).length, lives.length)} ${schools[path]![0]}`)
+  const owned = lives.filter(l => l.career.best)
+  const sold = (n: number) => pct(owned.filter(l => l.career.best!.sales >= n).length, owned.length)
+  if (owned.length >= 5) firms.push(`| ${path}, ${drive === 'hard' ? 'works hard' : drive === 'steady' ? 'steady' : 'coasts'} | ${owned.length} of ${lives.length} | ${median(owned.map(l => l.career.best!.places))} | ${sold(1e6)} | ${sold(1e7)} | ${sold(1e8)} |`)
   drives.push(`| ${path}, ${drive === 'hard' ? 'works hard' : drive === 'steady' ? 'steady' : 'coasts'} | ${pct(in_.filter(l => l.top).length, in_.length)} ${drive === 'hard' ? TOP[path] : ''} | ${Math.round(avg(in_.map(l => l.step)) * 100)}% | ${short(median(in_.map(l => l.career.peakPay)))} | ${mid(s => s.stress)} | ${mid(s => s.happiness)} | ${Math.round(avg(in_.map(l => l.rel)))} | ${median(in_.map(l => l.age))} |`)
 }
 const homes = FAMILIES.map(g => {
@@ -132,6 +136,8 @@ const report = [
   '## With a family', '',
   'Everyone above stays single. These date from 24, marry, and try for two kids.', '',
   '| Plan | Married | Later divorced | Kids | Kids with a degree | Net worth at 45 | At 65 | Happiness, 25 to 54 | Score |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |', ...homes, '',
+  '## Businesses', '', 'Whole lives from birth, counting only the ones that opened a business. Sales are the best single year.', '',
+  '| Plan | Opened one | Most places, middle life | $1M in sales | $10M | $100M |', '| --- | --- | --- | --- | --- | --- |', ...firms, '',
   '## How often it works out', '', ...extra, '',
   '## Checks', '',
   `- Died before 40: ${pct(young, all.length)}`, `- Went bankrupt: ${pct(bankrupt, all.length)}`, `- Were homeless at some point: ${pct(all.filter(l => l.rough).length, all.length)}`, `- Slept on a friend's couch: ${pct(all.filter(l => l.couch).length, all.length)}`, `- Were evicted: ${pct(all.filter(l => l.evicted).length, all.length)}`, `- Lines a life that name the old choice behind them: ${avg(all.map(l => l.why)).toFixed(1)}`, `- Years in a recession: ${pct(years.filter(y => y.phase === 'recession').length, years.length)}`,

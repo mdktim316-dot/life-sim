@@ -140,7 +140,7 @@ export const MAJORS = majorsFile.majors as Major[]
 export const CAREERS = jobs.careers as unknown as CareerDef[]
 export const BUSINESSES = CAREERS.filter(c => c.selfEmployed)
 /** How one kind of business grows. extra is what each further place adds for you, as a share of the first. fall is how much safer size makes it. */
-export interface FirmKind { place: string; places: string; verb: string; sales: number; staff: number; cost: number; extra: number; national: string; pace?: number; bend?: number; fall?: number; at?: number[] }
+export interface FirmKind { place: string; places: string; verb: string; sales: number; staff: number; cost: number; extra: number; national: string; pace?: number; settle?: number; bend?: number; fall?: number; at?: number[] }
 export interface FirmBoss { id: Firm['boss']; name: string; need: string; limit: number | null; detail: string; share: number; least: number; settle: number; people: number; rep: number; stress: number; hours: number }
 export const FIRMS = firmsFile as unknown as Omit<typeof firmsFile, 'kinds' | 'bosses' | 'staff' | 'keep'> & {
   kinds: Record<string, FirmKind>; bosses: FirmBoss[]

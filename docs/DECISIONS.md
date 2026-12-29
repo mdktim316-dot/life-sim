@@ -2,6 +2,23 @@
 
 These carry through every phase and **override `docs/SPEC.md`** where they differ. The newest section wins over older ones.
 
+## Phase 4A: owning a business
+
+The request: income from your own business should have no cap, more locations should push it higher, and seven, eight and nine figures should stay rare. Also hiring, expansion, handing it to your kids, and a car dealership. It should be realistic, fun and simple.
+
+- **Two numbers, not one.** Sales are what customers pay. Take-home is what is left for you. Your pay always comes from the business itself: what one place makes, how many places, word of mouth, how you staff it and who runs it. Events, luck and the economy move one of those.
+- **No ceiling.** Every place you add pays more, at any size. The last step on each business ladder says "and up". What makes a big one rare is the price of the next place, one opening at a time until you are bigger, a year or two for each new place to settle in (one more for a dealership, since the factory has to sign off), word of mouth that gets harder to keep, places that close, and now and then a year that takes back a fifth to a half of a chain.
+- **Opening another place** has a checklist, like every job. Meet it and it always works. It asks for word of mouth of 58, your performance, the money (your cash plus what you saved in the business), somebody to run it past 3 places, and a head office past 12. Pay in full or put 30% down. All business borrowing is one loan.
+- **Catching on.** From three places up, a business people love has up to a 3% chance a year of catching on. For four years it can open four times as many. That is where most of the giants come from.
+- **Your title follows its size**: 1, 3, 8 and 14 places, then a national name at 40. It is a promotion the first time only.
+- **Three simple settings:** your people (lean, full, the best), who runs it (you, a manager, a head office) and profits (take it home, save some, save most). Saved money pays for the next place, gets the business through a year that would have closed it, and can come out any time with 25% to taxes.
+- **Family.** A grown child who is close to you, finished with school and better paid here than where they are can come to work for you. A dental office, a vet hospital, a law practice, a CPA firm and an electrical shop take the license first. After three years there, and from your age 50, you can hand it over, loan and all. They send you 20% of what it makes each year. From 55 that is also your retirement. Your child then runs it on their own: it can grow, shrink or close, and it counts in their net worth.
+- **If you die first**, the child who has worked there longest keeps the business and the rest of the family splits everything else. If nobody works there, a grown child you play next can keep it by buying out the others, on a loan if the business can carry one, or let it be sold. This replaces the older rule that a business is always sold.
+- **Car dealership.** It was already in the game but hard to reach and easy to miss. Now there is a used car lot that opens for $45,000, and the years you run it count toward a dealership. Start a Business is sorted into shelves, with Cars first.
+- Fifteen events only happen to owners. Three plates and two challenges are about owning something. A business you inherited only counts once you have made it half again as big.
+- How often it happens: run `npx tsx sim/firms.ts 40 all hard`, and see Businesses in `sim/REPORT.md`. In a test that opens at 30 with the money in hand and plays every year right until 66, small shops pass $10 million in yearly sales anywhere from 1 time in 10 (cleaning) to 3 in 4 (used cars), and almost never $100 million. A dealership opened at 30 usually passes $100 million by then, since one sells about $9.6 million a year. Opened at 45, about 1 in 20 does. Someone who works at a normal pace ends up with one to five places. The sales, price and staff of each kind of business are our estimates and are listed in `NEEDS_CHECKING.md`.
+- Save version 18. An old business gets the size its title says and keeps about the same pay.
+
 ## Recruiter transfers
 
 - A recruiter can move a current chief to the same level in the same medical specialty at another hospital. First-time chiefs still need a promotion. Checks for contracts, training and industry bars stay in place. Only ready openings appear on the recruiter screen. A new Better pay search with a current job requires a different employer and a real raise.

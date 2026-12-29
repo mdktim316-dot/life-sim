@@ -86,7 +86,7 @@ export function FirmScreen({ life }: { life: Life }) {
       {boss && <BossSheet life={life} id={boss.id} onClose={() => setSheet(null)} />}
       {kid && (inside.includes(kid) ? (
         <Sheet title={`Hand it to ${firstName(kid)}`} onClose={() => setSheet(null)} foot={<button className="go" disabled={handStanding(life, kid).status !== 'ready'} onClick={() => { act({ t: 'handOver', who: kid.id }); setSheet(null) }}>{handStanding(life, kid).status === 'ready' ? `Hand over ${firm}` : 'Not ready yet'}</button>}>
-          <p className="note">{firstName(kid)} gets all of it{loan ? ', and the loan with it' : ''}. You get {Math.round(FIRMS.kin.cut * 100)}% of what it makes every year, about {money(Math.round(takeOf(f) * FIRMS.kin.cut / 1000) * 1000)} in a normal one.{life.age >= FIRMS.kin.retire ? ' This is also the day you retire.' : ' You would need something else to do.'} There is no taking it back.</p>
+          <p className="note">{firstName(kid)} gets all of it{loan ? ', and the loan with it' : ''}{f.fund > 0 ? `, and the ${money(f.fund)} saved inside. Take that out first if you want it` : ''}. You get {Math.round(FIRMS.kin.cut * 100)}% of what it makes every year, about {money(Math.round(takeOf(f) * FIRMS.kin.cut / 1000) * 1000)} in a normal one.{life.age >= FIRMS.kin.retire ? ' This is also the day you retire.' : ' You would need something else to do.'} There is no taking it back.</p>
           <Needs s={handStanding(life, kid)} />
         </Sheet>
       ) : (

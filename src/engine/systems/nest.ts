@@ -191,7 +191,7 @@ function homelessYear(life: Life) {
   const lines = life.place?.size === 'car'
     ? ['You spent the year sleeping in the back seat with a towel in the window.', 'You learned which lots tow and which ones only say they do.', 'Another winter in the car. You know the heater by its sounds.']
     : ['You spent the year in line: for a bed, for a shower, for a phone charger.', 'You had the same bunk eleven weeks running, and it felt like something.', 'Another year of lights out at ten. You still set an alarm.']
-  tell(life, 1, 'bad', `${lines[Math.min(since > 0 ? since - 1 : 0, lines.length - 1)]} ${gap > 0 ? `A room takes ${money(need)} to move into. You are ${money(gap)} short.` : `You have the ${money(need)} a room takes to move into.`}`)
+  tell(life, 1, 'bad', `${lines[Math.min(since > 0 ? since - 1 : 0, lines.length - 1)]} ${gap > 0 ? `A room takes ${money(need)} to move into. You are ${money(gap)} short.` : !need ? 'The housing program will pay to move you in somewhere.' : `You have the ${money(need)} a room takes to move into.`}`)
 }
 export function sleep(life: Life, at: 'shelter' | 'car'): string | null {
   if (life.housing !== 'homeless') return 'You have somewhere to sleep.'

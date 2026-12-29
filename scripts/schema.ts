@@ -123,7 +123,7 @@ export const firmsFile = z.strictObject({
   kin: z.strictObject({ ...cited, note: z.string(), close: n, hand: n, years: n, age: n, retire: n, pay: share, least: pay, most: pay, raise: share, cut: share, grow: share, drive: share, slip: share, slump: share, step: share, debt: share }),
   shelves: z.array(z.strictObject({ name: z.string().max(40), kinds: z.array(z.string()).min(1) })),
   kinds: z.record(z.string(), z.strictObject({
-    place: z.string(), places: z.string(), verb: z.string().max(34), sales: pay, staff: pay, cost: pay, extra: pay, national: z.string().max(44), pace: pay.optional(), bend: pay.optional(), fall: share.optional(), at: z.array(n.int()).optional(), source: src.optional(), check: z.string().optional(),
+    place: z.string(), places: z.string(), verb: z.string().max(34), sales: pay, staff: pay, cost: pay, extra: pay, national: z.string().max(44), pace: pay.optional(), settle: z.number().int().min(0).max(3).optional(), bend: pay.optional(), fall: share.optional(), at: z.array(n.int()).optional(), source: src.optional(), check: z.string().optional(),
   })),
   lines: z.strictObject({
     year: z.strictObject({ note: z.string(), slow: some, steady: some, big: some }), boss: z.strictObject({ you: z.string(), manager: z.string(), office: z.string() }),

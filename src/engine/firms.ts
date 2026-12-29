@@ -72,7 +72,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 /** Years until the newest place has settled in and you can open another. */
 export function settleLeft(life: Life): number {
   const f = firmOf(life)
-  return f?.opened && !f.hot && f.opened.turn !== life.turn ? Math.max(0, f.opened.turn + bossOf(f).settle - life.turn) : 0
+  return f?.opened && !f.hot && f.opened.turn !== life.turn ? Math.max(0, f.opened.turn + bossOf(f).settle + (kindOf(f.careerId).settle ?? 0) - life.turn) : 0
 }
 /** How many more places you can open this year. */
 export function paceLeft(life: Life): number {

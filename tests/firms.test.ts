@@ -65,8 +65,8 @@ describe('a business you own', () => {
   it('opens one more the moment the list is met, and only then', () => {
     for (const def of BUSINESSES) for (const pay of ['cash', 'loan'] as const) {
       const life = owner(def.id, {}, 9000000)
-      // Most of the opening loan is paid down by now
-      for (const l of life.money.loans) { l.balance *= 0.1; l.payment *= 0.1 }
+      // The opening loan is paid off by now
+      life.money.loans = []
       const s = openStanding(life, 1, pay)
       expect(s.needs.filter(n => !n.ok), def.id).toEqual([])
       const cost = openCost(firmOf(life)!, 1)

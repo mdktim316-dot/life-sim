@@ -71,7 +71,7 @@ export function changesOf(a: Life, b: Life): Change[] {
   if (ownsBudget(a) && ownsBudget(b) && !a.edu.current && !b.edu.current) cash('Free cash a year', freeCash(a), freeCash(b), 'good', 50)
   cash('Spouse pay a year', spousePay(a), spousePay(b))
   cash('Child care a year', kidsBill(a).care, kidsBill(b).care, 'bad')
-  cash(firmOf(b) && firmOf(a) ? 'You take home' : 'Salary', a.career.job?.pay ?? 0, b.career.job?.pay ?? 0)
+  cash(firmOf(a) ? 'You take home' : 'Salary', a.career.job?.pay ?? 0, b.career.job?.pay ?? 0)
   cash('Loan payments a month', monthly(a), monthly(b), 'bad')
   if (a.age >= 18 && !a.edu.current && !b.edu.current) cash('Rent a month', rentCost(a) / 12, rentCost(b) / 12, 'bad')
   cash('Invested', invested(a), invested(b))
