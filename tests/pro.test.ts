@@ -5,7 +5,7 @@ import { SAVE_VERSION, newLife, perform, randomSetup, step, type Life } from '..
 import { Rng, hash } from '../src/engine/rng'
 import type { League, Pro } from '../src/engine/types'
 import { active, askTrade, bids, canDraft, draftStanding, feeOf, habitGoal, minPay, payNow, playing, primeOf, proCeiling, proNext, proSkill, proStep, roadStanding, rookieDeal, rulesOf, slipOf, worth, yearsLeftOn, type DraftNight } from '../src/engine/systems/pro'
-import { pickFor, stockOf } from '../src/engine/systems/sport'
+import { pickFor, stockOf, talentOf } from '../src/engine/systems/sport'
 import { unpack } from '../src/save/format'
 import { check } from '../sim/bots'
 import { playSport } from '../sim/sports'
@@ -89,6 +89,13 @@ describe('getting to the pros', () => {
     perform(l, { t: 'choose', option: card.options[0].id })
     expect(card.options[0].id).not.toBe('quit')
     expect(active(l)).toBe(true)
+  })
+  it('finds a spot for a hard worker with almost no talent', () => {
+    for (const seed of [413, 651]) {
+      const l = playSport(seed, 'basketball', false, 'hard', 31)
+      expect(talentOf(l)).toBeLessThan(20)
+      expect(l.sport.pro!.seasons).toBeGreaterThan(0)
+    }
   })
   it('takes everybody who starts early, works hard and meets the bars', () => {
     for (const [sport, she] of [['football', false], ['basketball', false], ['basketball', true]] as const) for (const seed of [5, 22, 56]) {

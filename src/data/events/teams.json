@@ -11,8 +11,8 @@
       "text": "You got the ball, saw open space and ran. It was very open. You were running at your own end.",
       "choices": [
         {"label": "Laugh first, before anyone else does", "outcomes": [{"text": "They laughed with you, and then for you. {coach} drew you an arrow on tape and stuck it on your wrist.", "fx": {"pop": 5, "stats": {"happiness": 2}}}]},
-        {"label": "Ask to stay late and learn the plays", "outcomes": [{"text": "You learned all of them, and what the other four people do on each. It was only supposed to take a week.", "fx": {"skill": 1.4, "stats": {"smarts": 0.6, "discipline": 2}}}]},
-        {"label": "Fake a sore ankle for the second half", "outcomes": [{"text": "Your mother made you ice it. You sat there with a bag of peas on a perfectly good ankle.", "fx": {"pop": -2, "stats": {"stress": 4, "discipline": -2}}}]}
+        {"label": "Ask to stay late and learn the plays", "outcomes": [{"text": "You learned all of them, and what everybody else does on each. It was only supposed to take a week.", "fx": {"skill": 1.4, "stats": {"smarts": 0.6, "discipline": 2}}}]},
+        {"label": "Fake a sore ankle for the second half", "outcomes": [{"text": "You got sent home with a bag of peas for a perfectly good ankle.", "fx": {"pop": -2, "stats": {"stress": 4, "discipline": -2}}}]}
       ] },
     { "id": "t_carpool", "title": "Whose turn to drive", "topic": "team", "tone": "mixed", "weight": 1.6, "when": {"teamAt": ["middle", "high"], "age": [11, 15], "hasParent": true},
       "text": "Practice ends at six and {parent} works until seven. You have been telling {coach} your ride is on the way.",
@@ -21,8 +21,8 @@
         {"label": "Use the hour to shoot, run or lift", "outcomes": [{"text": "An hour a day, four days a week, all season. Nobody planned it, and it shows.", "fx": {"skill": 1.2, "fit": 4}}]},
         {"label": "Walk home before anyone notices", "outcomes": [{"text": "It is two and a half miles. {parent} found out from a neighbor, and cried, which was worse than yelling.", "fx": {"rel": {"parents": -4}, "fit": 3, "stats": {"stress": 4}}}]}
       ] },
-    { "id": "t_orange_slices", "title": "He yells at the referee", "topic": "team", "tone": "bad", "weight": 1.6, "when": {"teamAt": ["middle", "high"], "age": [11, 16], "hasParent": true},
-      "text": "The whole gym can hear {parentRole}. The referee is nineteen. You can feel your ears getting hot from here.",
+    { "id": "t_orange_slices", "title": "From the third row", "topic": "team", "tone": "bad", "weight": 1.6, "when": {"teamAt": ["middle", "high"], "age": [11, 16], "hasParent": true},
+      "text": "Everybody here can hear {parentRole}. The referee is nineteen. You can feel your ears getting hot from here.",
       "choices": [
         {"label": "Ask {parentRole} to stop, in the car", "outcomes": [{"text": "It was quiet for six miles. The next game, {parentName} kept score with a pencil and did not say one word.", "fx": {"rel": {"parents": 5}, "stats": {"stress": -4, "discipline": 1}}}]},
         {"label": "Go say sorry to the referee", "outcomes": [{"text": "\"Mine did it too,\" he said. {coach} saw it, and so did half the bleachers.", "fx": {"pop": 3, "stats": {"reputation": 3}}}]},
@@ -39,7 +39,7 @@
       "text": "You won by one, on the road, in the last second. The bus smells terrible. Somebody hands you the seat in the back, which is a promotion.",
       "choices": [
         {"label": "Lead the singing", "outcomes": [{"text": "You did all four verses. You learned on Monday that somebody had filmed it.", "fx": {"pop": 7, "stats": {"happiness": 5}}}]},
-        {"label": "Go sit with the one who missed the free throws", "outcomes": [{"text": "{teammate} did not want to talk. You split a bag of chips for forty miles. It helped.", "fx": {"newFriend": true, "stats": {"happiness": 3}}}]},
+        {"label": "Go sit with {teammate}, who almost lost it", "outcomes": [{"text": "{teammate} did not want to talk. You split a bag of chips for forty miles. It helped.", "fx": {"newFriend": true, "stats": {"happiness": 3}}}]},
         {"label": "Do your reading by phone light", "outcomes": [{"text": "You finished two chapters with a shoe in your ear.", "fx": {"gpa": 0.08, "pop": -1}}]}
       ] },
     { "id": "t_two_sports", "title": "Year round", "topic": "team", "tone": "mixed", "weight": 1.7, "when": {"teamAt": ["high"], "age": [14, 16]},
@@ -54,7 +54,7 @@
       "choices": [
         {"label": "Practice in wet shoes and say nothing", "outcomes": [{"text": "You squeaked for two hours. By Thursday the senior was the one telling the others to knock it off.", "fx": {"stats": {"discipline": 4, "reputation": 2}, "pop": 3}}]},
         {"label": "Ask the senior to show you the footwork", "outcomes": [{"text": "There was a long pause, and then a very good lesson. You still do it that way.", "fx": {"skill": 1.6, "newFriend": true}}]},
-        {"label": "Put the senior's shoes in too", "outcomes": [{"text": "Now there were two of you in wet shoes, running laps, on opposite sides of the field.", "fx": {"pop": 4, "stats": {"stress": 5, "discipline": -2}}}]}
+        {"label": "Put the senior's shoes in too", "outcomes": [{"text": "Now there were two of you in wet shoes, running laps, at opposite ends.", "fx": {"pop": 4, "stats": {"stress": 5, "discipline": -2}}}]}
       ] },
     { "id": "t_grade_check", "title": "Two points short", "topic": "team", "tone": "bad", "weight": 2, "when": {"teamAt": ["high"], "age": [14, 17], "gpa": [0, 2.7]},
       "text": "The eligibility list comes out at noon. You need two more points in algebra. The teacher is still at her desk.",
@@ -74,7 +74,7 @@
       "text": "It was in your hands and then it was not. Four thousand people made one sound. It is Monday, and you have to walk into school.",
       "choices": [
         {"label": "Go in the front door", "outcomes": [{"text": "Somebody clapped you on the back in the hall, hard. Then somebody else did. By lunch it was a thing that had happened.", "fx": {"pop": 4, "stats": {"discipline": 3, "reputation": 2}}}]},
-        {"label": "Do that one catch a hundred times before class", "outcomes": [{"text": "You did a hundred every morning until Thanksgiving. You have not dropped one like it since.", "fx": {"skill": 2, "stats": {"discipline": 3}}}]},
+        {"label": "Do that one thing a hundred times before class", "outcomes": [{"text": "You did a hundred every morning until Thanksgiving. It has not happened since.", "fx": {"skill": 2, "stats": {"discipline": 3}}}]},
         {"label": "Stay home sick", "outcomes": [{"text": "It was waiting for you on Tuesday, a day older.", "fx": {"pop": -3, "gpa": -0.05, "stats": {"stress": 5}}}]}
       ] },
     { "id": "t_field_lights", "title": "The lights go out at nine", "topic": "team", "tone": "good", "weight": 1.6, "when": {"teamAt": ["high"], "age": [14, 17], "teamWork": ["hard"]},
@@ -86,7 +86,7 @@
     { "id": "t_sprain_party", "title": "Everybody is going to the lake", "topic": "team", "tone": "mixed", "weight": 1.8, "when": {"teamAt": ["high"], "age": [15, 17]},
       "text": "It is the night before a game. {coach} said home by ten. The whole school is at the lake, and somebody saved you a spot by the fire.",
       "choices": [
-        {"label": "Go home at ten", "outcomes": [{"text": "You were asleep before the news came on. You were the only one on the field who looked awake, and a man with a notebook wrote that down.", "fx": {"scout": 2, "pop": -2, "stats": {"discipline": 3}}}]},
+        {"label": "Go home at ten", "outcomes": [{"text": "You were asleep before the news came on. You were the only one out there who looked awake, and a man with a notebook wrote that down.", "fx": {"scout": 2, "pop": -2, "stats": {"discipline": 3}}}]},
         {"label": "Stay for one hour", "outcomes": [{"text": "It was a good hour. It was a slow first quarter.", "fx": {"pop": 5, "skill": -0.4, "stats": {"happiness": 4}}}]},
         {"label": "Stay until it is over", "outcomes": [{"text": "Somebody posted a picture. {coach} had it printed out. You watched the game in a jacket.", "fx": {"pop": 8, "scout": -4, "stats": {"reputation": -3, "stress": 5}}}]}
       ] },
@@ -99,8 +99,8 @@
     { "id": "t_senior_night", "title": "Senior night", "topic": "team", "tone": "good", "weight": 5, "when": {"teamAt": ["high"], "age": [17, 17], "hasParent": true},
       "text": "They call the seniors out one at a time, with whoever got them here. {parent} is holding flowers and is already crying. The band has two songs, and this is one of them.",
       "choices": [
-        {"label": "Walk slowly", "outcomes": [{"text": "It is about forty yards. {parentName} squeezed your arm the whole way and told you about the first ball you ever threw.", "fx": {"rel": {"parents": 12}, "stats": {"happiness": 7}, "win": "Walked out on senior night with {parentName}"}}]},
-        {"label": "Hand the flowers to {coach}'s wife", "outcomes": [{"text": "She has washed your uniform for four years. She was not ready for it. Neither was {coach}.", "fx": {"stats": {"happiness": 5, "reputation": 4}, "rel": {"parents": 4}}}]}
+        {"label": "Walk slowly", "outcomes": [{"text": "It is not a long walk. {parentName} squeezed your arm the whole way and told you about the first ball you ever threw.", "fx": {"rel": {"parents": 12}, "stats": {"happiness": 7}, "win": "Walked out on senior night with {parentName}"}}]},
+        {"label": "Give a flower to the one who washes the uniforms", "outcomes": [{"text": "Four years of mud, and nobody had ever thought to. Every senior after you went and did the same thing.", "fx": {"stats": {"happiness": 5, "reputation": 4}, "rel": {"parents": 4}}}]}
       ] },
     { "id": "t_last_buzzer", "title": "The last one", "topic": "team", "tone": "mixed", "weight": 3, "when": {"teamAt": ["high"], "age": [17, 17]},
       "text": "You lost in the second round. The other team is jumping up and down. Nobody on your side wants to be the first to take the shoes off.",
@@ -243,7 +243,7 @@
       "text": "For most of the people in this room, it is over tonight. Nobody is going to pay them to do it again. Some of them have been at it since they were six.",
       "choices": [
         {"label": "Go around the room, one at a time", "outcomes": [{"text": "You told each of them one thing you would remember. It took an hour and a half.", "fx": {"stats": {"happiness": 4, "reputation": 4}, "impact": 3, "network": 5}}]},
-        {"label": "Leave your shoes at half court", "outcomes": [{"text": "A manager mailed them to you in May, with everybody's name inside.", "fx": {"stats": {"happiness": 5}, "win": "Left it all on a college floor"}}]},
+        {"label": "Leave your shoes where you played", "outcomes": [{"text": "A manager mailed them to you in May, with everybody's name inside.", "fx": {"stats": {"happiness": 5}, "win": "Left it all on a college floor"}}]},
         {"label": "Ask what everybody is doing on Monday", "outcomes": [{"text": "One has a job at a bank. One is going to coach. One did not know, and you two talked until they locked the building.", "fx": {"network": 8, "stats": {"stress": -4}}}]}
       ] },
     { "id": "t_juco_van", "title": "Twelve seats, fourteen players", "topic": "team", "tone": "mixed", "weight": 4, "when": {"teamAt": ["juco"]},
@@ -253,7 +253,7 @@
         {"label": "Sit up front and ask {coach} how the next step works", "outcomes": [{"text": "Five hours is a long time to ask questions. By the time you got there you had a plan with dates on it.", "fx": {"network": 5, "gpa": 0.1, "stats": {"discipline": 3}}}]},
         {"label": "Take a seat on the floor so nobody gets left", "outcomes": [{"text": "You could not feel your legs until the second quarter. Fourteen people went, and fourteen people played.", "fx": {"stats": {"reputation": 4, "happiness": 3}, "newFriend": true}}]}
       ] },
-    { "id": "t_hospital_visit", "title": "Room 6, by the window", "topic": "team", "tone": "good", "weight": 1.6, "when": {"teamAt": ["college"], "age": [18, 24]},
+    { "id": "t_hospital_visit", "title": "Room 6, by the window", "topic": "team", "tone": "good", "weight": 1.6, "when": {"team": ["basketball"], "teamAt": ["college"], "age": [18, 24]},
       "text": "The team is visiting the children's hospital. A girl in room 6 wants to know if you are any good. She has seen your free throws.",
       "choices": [
         {"label": "Let her coach you, with a paper cup and a trash can", "outcomes": [{"text": "She made you start over until your elbow was right. She was correct about your elbow.", "fx": {"skill": 0.8, "impact": 3, "stats": {"happiness": 6}}}]},

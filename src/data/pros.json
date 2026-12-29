@@ -53,7 +53,7 @@
     { "id": "small", "name": "A small agent", "detail": "Picks up on the first ring. A lower fee", "deal": 1, "ads": 1 },
     { "id": "self", "name": "Nobody. You do it yourself", "detail": "You keep the fee, and teams know you are alone", "deal": 0.9, "ads": 0.45 }
   ],
-  "work": { "note": "What a year in a pro building adds on top of the way you practice. gift is how much more every point of talent past 50 counts among pros, where everybody works.", "gym": 2, "gift": 0.1, "wear": { "coast": 2, "practice": 4, "hard": 6.5 } },
+  "work": { "note": "What a year in a pro building adds on top of the way you practice. gift is how much more every point of talent past 50 counts among pros, where everybody works. grind is what hard practice makes up for each point of talent you are short of 40, so nobody who works hard every year is stuck just under a roster spot.", "gym": 2, "gift": 0.1, "grind": { "under": 40, "each": 0.12 }, "wear": { "coast": 2, "practice": 4, "hard": 6.5 } },
   "focus": {
     "note": "Two things to put the offseason into.", "most": 2,
     "list": [

@@ -293,7 +293,8 @@ export function slipOf(life: Life, age: number, wear = life.sport.pro!.wear): nu
 }
 export function proCeiling(life: Life, over: ProPlan = {}): number {
   const { sport } = life
-  const raw = workOf(over.work ?? sport.work).base + talentOf(life) * SPORTS.talentPull + Math.max(0, talentOf(life) - 50) * P.work.gift + P.work.gym + sum(focusOf(over.focus ?? sport.pro!.focus).map(f => f.skill ?? 0))
+  const work = over.work ?? sport.work
+  const raw = workOf(work).base + (work === 'hard' ? Math.max(0, P.work.grind.under - talentOf(life)) * P.work.grind.each : 0) + talentOf(life) * SPORTS.talentPull + Math.max(0, talentOf(life) - 50) * P.work.gift + P.work.gym + sum(focusOf(over.focus ?? sport.pro!.focus).map(f => f.skill ?? 0))
   return clamp(raw * (1 - (Math.max(0, SPORTS.sick - life.stats.health) / SPORTS.sick) * SPORTS.sickPull), 0, 99)
 }
 export function proNext(life: Life, over: ProPlan = {}, from = proSkill(life)): number {
