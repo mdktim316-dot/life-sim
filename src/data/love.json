@@ -1,6 +1,27 @@
 {
   "source": "tuning",
   "note": "People, dating, marriage, divorce and kids. Dollar amounts carry their own sources. Everything about how people feel is our own.",
+  "career": {
+    "raiseChance": 0.62, "slumpChance": 0.22, "raiseLow": 0.015, "raiseHigh": 0.045,
+    "talkChance": 0.32, "schoolAge": 5, "bond": 3, "relief": 3,
+    "title": "Could I stay home?",
+    "listen": "Ask what’s been hardest", "numbers": "Work out a budget together",
+    "listenLine": "I put my phone down and listened.", "numbersLine": "We went through the bills together.",
+    "plan": "What works for us?",
+    "reply": "“I like my job. I just hate getting home in time for the last ten minutes before bed.”",
+    "tight": "“We’d be short. What would we cut to make this work?”",
+    "afford": "“It looks possible. I still want a date to go back to work.”",
+    "ask": "{name} puts the child care bill down. “I keep thinking about staying home with {kid}. Can we talk about it?”",
+    "again": "“We said we’d talk again,” {name} says. “Could we manage on one income now?”",
+    "budget": "We’d give up {pay} in pay and save {care} on child care each year. After taxes and bills, our yearly free cash would go from {now} to {then}.",
+    "year": "Let’s try it for one year", "school": "Stay home until kindergarten", "work": "Keep both jobs and split pickups", "later": "Revisit this next year",
+    "homeLine": "We agreed that {name} would stay home with {kid} {duration}.",
+    "workLine": "We kept both jobs. I took half the pickups.",
+    "laterLine": "We kept both jobs and set a date to talk again next year.",
+    "backLine": "{name} went back to work as {job} at {pay} a year.",
+    "raiseLine": "{name} got a {by} raise. Pay went from {old} to {pay} a year.",
+    "upLine": "{name} made {job}. Pay went from {old} to {pay} a year."
+  },
   "traits": [
     {"id": "kind", "name": "Kind", "line": "Remembers your mother's birthday and what you said in March.", "likes": "happiness", "habit": [3, 5, 2], "kids": [5, 4, 1], "drive": 0.4, "calm": 0.9},
     {"id": "driven", "name": "Driven", "line": "Up at five with a list, and the list has a list.", "likes": "discipline", "habit": [5, 3, 2], "kids": [3, 4, 3], "drive": 0.95, "calm": -0.4},

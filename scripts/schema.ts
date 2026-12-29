@@ -33,7 +33,7 @@ const fx = z.strictObject({
   rentPct: z.number(), placeCondition: z.number(), placeSafety: z.number(), out: z.boolean(), neighbor: z.enum(['next', 'upstairs']),
 }).partial()
 const kind = z.enum(['good', 'bad', 'info', 'money', 'work', 'school', 'car', 'home', 'choice', 'people'])
-const outcomes = z.array(z.strictObject({ p: share.optional(), text: z.string().min(8), fx: fx.optional(), kind: kind.optional(), follow: z.strictObject({ event: z.string(), in: z.tuple([z.number().int().min(1), z.number().int()]) }).optional() })).min(1)
+const outcomes = z.array(z.strictObject({ proceeds: z.record(z.string(), share).refine(o => Math.abs(Object.values(o).reduce((a, b) => a + b, 0) - 1) < 0.00001).optional(), p: share.optional(), text: z.string().min(8), fx: fx.optional(), kind: kind.optional(), follow: z.strictObject({ event: z.string(), in: z.tuple([z.number().int().min(1), z.number().int()]) }).optional() })).min(1)
   .refine(list => list.length === 1 || Math.abs(list.reduce((a, o) => a + (o.p ?? 0), 0) - 1) < 0.011, 'outcome odds must add up to 1')
 export const eventFile = z.strictObject({
   source: src,
@@ -236,6 +236,7 @@ export const economyFile = z.strictObject({
 export const phrasesFile = z.strictObject({ source: src, ...Object.fromEntries(['raise', 'raiseNo', 'recession', 'recessionKid', 'recessionUpper', 'recovery', 'burnedOut', 'kidsNo', 'cutBack', 'missedPayments'].map(k => [k, z.array(z.string().min(12)).min(3)])) })
 export const loveFile = z.strictObject({
   source: src, note: z.string(),
+  career: z.looseObject({ raiseChance: share, slumpChance: share, raiseLow: share, raiseHigh: share, talkChance: share, schoolAge: z.number(), relief: z.number(), bond: z.number() }),
   traits: z.array(z.strictObject({ id: z.string(), name: z.string(), line: z.string(), likes: z.enum(['happiness', 'discipline', 'smarts', 'health', 'reputation', 'looks']), habit: three, kids: three, drive: share, calm: z.number() })).min(8),
   likes: z.record(z.string(), z.string()), wants: z.strictObject({ yes: z.string(), open: z.string(), no: z.string() }),
   habits: z.record(z.enum(['saver', 'even', 'spender']), z.strictObject({ name: z.string(), line: z.string(), spend: pay, save: share, react: z.number() })),

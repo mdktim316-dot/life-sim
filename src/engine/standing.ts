@@ -55,10 +55,10 @@ const FINANCE = ['banking', 'finance', 'accounting']
 /** The highest level you have already held in a career. That door stays open. */
 export const heldLevel = (life: Life, careerId: string) => (life.memory.flags[`held_${careerId}`] ?? -1)
 
-export function entryStanding(life: Life, def: CareerDef, level: number): Standing {
+export function entryStanding(life: Life, def: CareerDef, level: number, lateral = false): Standing {
   const extra: Need[] = barLeft(life) > 0 && FINANCE.includes(def.group) ? [must('Clean industry record', false, `${years(barLeft(life))} left on your bar`)] : []
   if (def.onlyCities && !def.onlyCities.includes(life.city)) extra.push(must('Location', true, `you are in ${cityById(life.city).name}`, 'You would move for it.', def.onlyCities.map(c => cityById(c).name).join(', ').replace(/, ([^,]*)$/, ' or $1')))
-  if (heldLevel(life, def.id) >= level && !def.startCost) return judge([must('Experience', true, 'You have done this job before', undefined, 'Done it before'), ...extra])
+  if ((lateral || heldLevel(life, def.id) >= level) && !def.startCost) return judge([must('Experience', true, 'You have done this job before', undefined, 'Done it before'), ...extra])
   const list = [...def.entries.filter(e => e.level === level).map(e => judge([...condNeeds(life, e.when), ...extra])), ...exitsInto(life, def.id, level).map(x => judge([...x.standing.needs, ...extra]))]
   const rank = (s: Standing) => (s.status === 'ready' ? 100 : s.status === 'close' ? 50 + s.odds : -s.needs.filter(n => !n.ok).length)
   return list.sort((a, b) => rank(b) - rank(a))[0] ?? judge([must('Path', false, 'Promotion only')])

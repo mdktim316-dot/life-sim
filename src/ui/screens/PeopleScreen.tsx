@@ -90,6 +90,7 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
       </Section>
 
       <Section title={`About ${name}`}>
+        {p.atHome && <Row label="Back to work" note={p.atHome.job.title ?? careerById(p.atHome.job.careerId).levels[p.atHome.job.level].title} value={`Age ${p.atHome.until}`} />}
         {p.work && <Row label="Work" note={careerById(p.work.careerId).name} value={doing(p)} />}
         {p.work && (p.rel >= 40 || mate) && <Row label="Pay" note={p.role === 'spouse' ? 'Goes into the same account as yours' : undefined} value={`${money(p.work.pay)} a year`} />}
         {p.own && mate && <Row label="With money" note={LOVE.habits[p.own.habit].line} value={LOVE.habits[p.own.habit].name} />}

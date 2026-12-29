@@ -17,7 +17,8 @@ import { appeal, around } from './systems/love'
 import { loanWord } from './systems/loans'
 import { rentCost } from './systems/money'
 import { budget, freeCash, ownsBudget } from './systems/budget'
-import { firstName, mateOf } from './systems/people'
+import { activityCost } from './systems/activities'
+import { firstName, kidsBill, mateOf, spousePay } from './systems/people'
 import { backStanding, couches } from './systems/nest'
 import { rentalStanding, rentals } from './systems/rentals'
 import { findSchool, gedStanding, gradeTarget, schoolStanding, testInfo, yearsLeft } from './systems/school'
@@ -29,6 +30,7 @@ export type Tone = 'good' | 'bad' | 'plain'
 /** One number that moved. Money gets a line of its own, everything else is a chip. */
 export interface Change { label: string; from: string; to: string; by: string; tone: Tone; money: boolean }
 export interface Result {
+  proceeds?: { label: string; amount: number }[]
   tone: Tone; stamp: string; title: string; pick?: string; story: string[]; why?: string; changes: Change[]; needs: Need[]; big?: Big
   /** What the button that keeps you on this page says. Missing means there is nothing left to do here. */
   stay?: string
@@ -66,6 +68,8 @@ export function changesOf(a: Life, b: Life): Change[] {
   }
   cash('Cash', a.money.cash, b.money.cash)
   if (ownsBudget(a) && ownsBudget(b) && !a.edu.current && !b.edu.current) cash('Free cash a year', freeCash(a), freeCash(b), 'good', 50)
+  cash('Spouse pay a year', spousePay(a), spousePay(b))
+  cash('Child care a year', kidsBill(a).care, kidsBill(b).care, 'bad')
   cash('Salary', a.career.job?.pay ?? 0, b.career.job?.pay ?? 0)
   cash('Loan payments a month', monthly(a), monthly(b), 'bad')
   if (a.age >= 18 && !a.edu.current && !b.edu.current) cash('Rent a month', rentCost(a) / 12, rentCost(b) / 12, 'bad')
@@ -262,11 +266,15 @@ function choiceResult(a: Life, b: Life, option: string): Result {
   const lines = b.log.slice(a.log.length)
   const pick = card.options.find(o => o.id === option)?.label ?? option
   const [x, y] = [a.career.job, b.career.job]
-  const hired = !!y && (!x || x.employer !== y.employer || x.careerId !== y.careerId)
-  const base = { pick, story: lines.map(e => told(e.text)), changes: changesOf(a, b), needs: [], big: lines.find(e => e.big)?.big, ...(card.why ? { because: card.why } : {}) }
+  const hired = !!y && (!x || x.employer !== y.employer || x.careerId !== y.careerId || (card.kind === 'offer' && !!a.career.part && !b.career.part))
+  const paid = Math.round(b.money.cash - a.money.cash)
+  const source = (text.sources as Record<string, string>)[card.eventId ?? ''] ?? card.title
+  const proceeds = card.kind === 'event' && paid > 0 ? lines.find(e => e.proceeds)?.proceeds ?? [{ label: source, amount: paid }] : undefined
+  const base = { pick, proceeds, story: lines.map(e => told(e.text)), changes: changesOf(a, b), needs: [], big: lines.find(e => e.big)?.big, ...(card.why ? { because: card.why } : {}) }
   // What came of it says more than "decided"
   const item = base.big?.kind === 'news' ? NEWS.items[base.big.id ?? ''] : undefined
   const make = (w: Words, tone: Tone, words: Record<string, string> = {}): Result => ({ ...base, tone, stamp: w.stamp, title: put(w.title, words), ...(w.why ? { why: put(w.why, words) } : {}), ...(w.stay ? { stay: w.stay } : {}) })
+  if (card.kind === 'careTalk') return make(CARDS.careTalk[option], 'plain')
   if (card.kind === 'event') {
     const said = lines.find(e => e.pick)
     const fx = changesOf(a, b).filter(c => c.tone !== 'plain')
@@ -314,8 +322,12 @@ export function resultOf(a: Life, b: Life, action: Action): Result | null {
   if (!w) return null
   const lines = b.log.slice(a.log.length)
   const words = v.words ?? {}
+  const gig = action.t === 'do' ? ACTIVITIES.list.find(g => g.id === action.id && g.menu === 'gig') : undefined
+  const cost = gig ? activityCost(a, gig) : 0
+  const proceeds = gig ? [{ label: gig.name, amount: Math.round(b.money.cash - a.money.cash) + cost },
+    ...(cost ? [{ label: 'Expenses', amount: -cost }] : [])] : undefined
   return {
-    tone: v.tone ?? 'plain', stamp: put(w.stamp, words), title: put(w.title, words), story: lines.map(e => told(e.text)), ...(w.why ? { why: put(w.why, words) } : {}), changes: changesOf(a, b), needs: v.needs ?? [],
+    proceeds, tone: v.tone ?? 'plain', stamp: put(w.stamp, words), title: put(w.title, words), story: lines.map(e => told(e.text)), ...(w.why ? { why: put(w.why, words) } : {}), changes: changesOf(a, b), needs: v.needs ?? [],
     big: lines.find(e => e.big)?.big, ...(w.stay ? { stay: w.stay } : {}), ...(w.lead ? { lead: true } : {}), ...(w.next ? { next: { page: w.next[0], label: w.next[1] } } : {}),
   }
 }

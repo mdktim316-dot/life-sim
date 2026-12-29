@@ -126,6 +126,7 @@
     "happyBase": 54,
     "stressScale": 1,
     "burnout": 78,
+    "strain": { "start": 63, "drain": 0.022, "burnoutLoss": 1.5, "comfortRecovery": 0.35, "warning": 40, "critical": 20, "reset": 50 },
     "relDecay": 3.2,
     "relPeople": 7.5,
     "learn": 0.8,
