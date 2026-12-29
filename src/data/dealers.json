@@ -17,8 +17,8 @@
     },
     {
       "id": "budget", "icon": "lot", "source": "tuning",
-      "tagline": "String lights, balloons, and a price written on every windshield.",
-      "detail": "Used cars from $5,000 to $20,000. They will finance almost anyone, for a price.",
+      "tagline": "Rows and rows of used cars, and a price on every windshield.",
+      "detail": "Used cars from $5,000 to $20,000. They tell you what they know, and they will finance almost anyone.",
       "stock": [
         { "n": 5, "price": [5000, 9500], "kinds": ["economy", "family", "truck", "luxury"] },
         { "n": 5, "price": [9000, 14500], "kinds": ["economy", "family", "truck", "luxury", "sport", "muscle"] },
@@ -26,7 +26,7 @@
       ],
       "limit": [5000, 20000],
       "asks": { "middle": 1.05, "spread": 0.06, "steal": 0.07, "ripoff": 0.14 },
-      "condition": [66, 9, 40, 88], "miles": [0.8, 1.25], "accident": 0.24, "hides": 0.25, "issue": 0.17,
+      "condition": [66, 9, 40, 88], "miles": [0.8, 1.25], "accident": 0.24, "hides": 0, "issue": 0.17,
       "flex": 0.48, "inspect": 150, "trade": true, "rateAdd": 0.02, "certified": 0
     },
     {
@@ -74,7 +74,7 @@
       ],
       "limit": [9000, 5500000],
       "asks": { "middle": 1.0, "spread": 0.1, "steal": 0.14, "ripoff": 0.16 },
-      "condition": [72, 13, 32, 97], "miles": [0.5, 1.4], "accident": 0.24, "hides": 0.35, "issue": 0.2,
+      "condition": [72, 13, 32, 97], "miles": [0.5, 1.4], "accident": 0.24, "hides": 0, "issue": 0.2,
       "flex": 0.55, "inspect": 300, "trade": true, "rateAdd": 0.005, "certified": 0
     },
     {
@@ -90,7 +90,7 @@
       ],
       "limit": [15000, 7500000],
       "asks": { "middle": 1.07, "spread": 0.05, "steal": 0.05, "ripoff": 0.1 },
-      "condition": [89, 6, 72, 100], "miles": [0.2, 1.0], "accident": 0.06, "hides": 0.05, "issue": 0.05,
+      "condition": [89, 6, 72, 100], "miles": [0.2, 1.0], "accident": 0.06, "hides": 0, "issue": 0.05,
       "flex": 0.36, "inspect": 900, "trade": true, "rateAdd": 0, "certified": 0
     }
   ],

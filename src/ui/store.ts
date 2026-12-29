@@ -3,7 +3,7 @@ import { firstPerson, headline } from '../engine/voice'
 import { useSyncExternalStore } from 'react'
 import { newLife, step, type Action, type Big, type LogEntry, type Life, type Setup } from '../engine'
 import { clearCurrent, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
-import { toPast, unpack, type PastLife } from '../save/format'
+import { toPast, unpack, type PastLife, renamed } from '../save/format'
 
 /** The four lists behind the bottom row, plus Profile behind your name. */
 export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
@@ -33,7 +33,7 @@ export async function boot() {
   let problem: string | null = null
   try {
     life = await loadCurrent()
-    past = await loadPast()
+    past = renamed(await loadPast())
   } catch (e) {
     problem = e instanceof Error ? e.message : 'Your saves could not be opened.'
   }

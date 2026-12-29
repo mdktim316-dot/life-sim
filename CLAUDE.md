@@ -8,7 +8,7 @@ Read `docs/DECISIONS.md` first, then `docs/SPEC.md`. **DECISIONS wins** where th
 - A `Life` is plain JSON. No classes, dates, functions or `undefined` holes in it.
 - No game text or numbers in code if they can live in `src/data`. Every number needs a `source`. Use `tuning` when it is our own number, and add a `check` note when a real number is not confirmed. Never invent a source.
 - All money is in 2027 dollars. The game never shows a calendar year.
-- Parody names come only from `src/data/names.json`. Fraud, crime and malpractice stories use the `fictional` lists there, never a parody of a real company.
+- Names come only from `src/data/names.json` and `src/data/colleges.json`. Companies, schools, hospitals, stores and dealers are real. Fraud, crime, malpractice, lawsuits and scandals only use the `fictional` lists (`{fictional}`, `{client}`, `{fictionalHospital}`). Never show a real one doing something wrong. No logos, no real people.
 - Event writing is serious, specific and short. No jokes about the names, no lectures, no em dashes. Choices are things a person would say or do.
 - No how-to detail for anything illegal. Show choices and consequences.
 - No backend, no accounts, no API keys, no trackers.

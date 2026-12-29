@@ -202,7 +202,7 @@ export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
           ) : (
             <div className="list">{rows.map(({ school: c, standing }) => (
               <button key={c.id} onClick={() => setPick(c.id)}>
-                <span>{c.name}<small>{programName(c.programId)}. {c.gpa ? `GPA ${c.gpa.toFixed(2)}` : 'Open to all'}{c.sat ? `, SAT ${c.sat}` : ''}{c.mcat ? `, MCAT ${c.mcat}` : ''}</small></span>
+                <span>{c.name}<small>{programName(c.programId)}. {c.gpa ? `GPA ${c.gpa.toFixed(2)}` : 'Open to all'}{c.sat ? `, SAT ${c.sat}` : ''}{c.mcat ? `, MCAT ${c.mcat}` : ''}{c.known && <em>Known for {c.known}</em>}</small></span>
                 <b>{short(quote(c).you)} a year<small><Status s={standing} word={word(c.id)} /></small></b>
               </button>
             ))}</div>
@@ -218,6 +218,7 @@ export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
             ? <button className="go" disabled={!canStart} onClick={() => { if (act({ t: 'enroll', id: c.id })) setPick(null) }}>{canStart ? 'Start here' : 'Accepted. You start after graduation'}</button>
             : <button className="go" disabled={!!block(c) || chosen.standing.status === 'no'} onClick={() => act({ t: 'applyCollege', id: c.id })}>{block(c) ?? (chosen.standing.status === 'no' ? 'Not yet' : 'Apply')}</button>}>
             <Status s={chosen.standing} word={yes ? 'Accepted' : undefined} />
+            {c.known && <p className="note">Known for {c.known}. Study that here and you meet more people and start at higher pay.</p>}
             <Needs s={chosen.standing} />
             <h3>What a year costs</h3>
             <Row label="Full price" note={`${money(q.tuition)} is tuition. The rest is housing, food and books`} value={money(q.budget)} />

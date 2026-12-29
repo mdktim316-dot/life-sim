@@ -99,6 +99,16 @@ export const citiesFile = z.looseObject({
     z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), transit: z.boolean(), old: z.literal(true) }),
   ])).min(10),
 })
+const names = z.array(z.string()).min(1)
+export const namesFile = z.strictObject({
+  note: z.string(), employers: z.record(z.string(), names), local: z.record(z.string(), z.strictObject({ hospital: names, corporate: names })),
+  schools: z.strictObject({ ivy: names, private: names, community: z.record(z.string(), z.string()), medical: names, stateMedical: z.record(z.string(), z.string()), k12: z.record(z.string(), names) }),
+  realEstate: z.record(z.string(), z.string()), carDealers: z.record(z.string(), z.string()), fictional: names, fictionalHospitals: names,
+})
+export const collegesFile = z.looseObject({
+  tiers: z.record(z.enum(['1', '2', '3']), z.strictObject({ gpa: z.number(), sat: z.number() })), fields: z.record(z.string(), names),
+  list: z.array(z.strictObject({ name: z.string(), state: z.string().length(2), tier: z.number().int().min(1).max(3), known: names, words: z.string() })).min(100),
+})
 export const familyFile = z.looseObject({ levels: z.record(z.enum(['poor', 'working', 'middle', 'upper', 'rich']), z.looseObject({ name: z.string(), detail: z.string(), homes: strings, area: z.string(), school: z.string(), allowance: z.tuple([z.number(), z.number()]) })) })
 export const clubsFile = z.looseObject({ clubs: z.array(z.strictObject({ id: z.string(), name: z.string(), where: z.array(z.enum(['middle', 'high', 'college', 'med'])).min(1), hours: z.number(), cost: z.number(), detail: z.string(), fx: byStat(z.number()), network: z.number().optional(), impact: z.number().optional(), research: z.number().optional() })).min(6) })
 export const taxesFile = z.looseObject({ federal: z.looseObject({ single: z.unknown() }) })

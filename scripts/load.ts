@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -56,12 +56,23 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('family.json', familyFile, files['family.json'])
   shape('clubs.json', clubsFile, files['clubs.json'])
   shape('activities.json', activitiesFile, files['activities.json'])
+  shape('names.json', namesFile, files['names.json'])
+  shape('colleges.json', collegesFile, files['colleges.json'])
+  const names = files['names.json']
+  // Anyone who does something wrong has to be made up
+  const taken = new Set([...Object.values(names.employers).flat(), ...Object.values(names.local).flatMap((l: any) => [...l.hospital, ...l.corporate]), ...names.schools.ivy, ...names.schools.private, ...Object.values(names.carDealers), ...Object.values(names.realEstate)] as string[])
+  for (const n of [...names.fictional, ...names.fictionalHospitals]) if (taken.has(n)) errors.push(`names.json: ${n} is real and cannot be in a wrongdoing list`)
+  for (const s of files['colleges.json'].list) for (const k of s.known) for (const m of files['colleges.json'].fields[k] ?? [null]) if (!files['majors.json'].majors.some((x: any) => x.id === m)) errors.push(`colleges.json ${s.name}: ${k} is not a field with majors`)
+  for (const d of files['dealers.json'].dealers) if (d.id !== 'private' && d.hides) errors.push(`dealers.json ${d.id}: a named dealer never hides anything`)
   // Ten cities to live in, two per cost tier, each with its state's taxes and schools
   const pick = files['cities.json'].cities.filter((c: any) => !c.old)
   for (const level of Object.keys(files['cities.json'].levels)) if (pick.filter((c: any) => c.level === level).length !== 2) errors.push(`cities.json: needs exactly two ${level} cities`)
   for (const c of pick) {
     if (!files['taxes.json'].states[c.state]) errors.push(`taxes.json: no state tax for ${c.state}`)
-    if (!files['names.json'].schools.public[c.state] || !files['names.json'].schools.community[c.state]) errors.push(`names.json: no public or community college for ${c.state}`)
+    if (!names.schools.community[c.state] || !names.schools.stateMedical[c.state]) errors.push(`names.json: no community college or medical school for ${c.state}`)
+    if (!names.local[c.id]) errors.push(`names.json: no local employers for ${c.id}`)
+    const mine = files['colleges.json'].list.filter((x: any) => x.state === c.state)
+    if (mine.length < 2 || !mine.some((x: any) => x.tier === 1)) errors.push(`colleges.json: ${c.state} needs two schools, one of them open to B students`)
   }
   const events = Object.entries(files).filter(([n]) => n.startsWith('events')).flatMap(([n, json]) => {
     shape(n, eventFile, json)
@@ -115,7 +126,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (!e.later && !e.careers.length) errors.push(`paths.json ${e.id}: opens no jobs`)
   }
   for (const j of ways.partTime.list) checkCond(`paths.json ${j.id}`, j.when)
-  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home'])
+  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'client', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home'])
   const parents = new Map<string, any>()
   for (const e of events) for (const c of e.choices ?? [e]) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
   // Nothing trivial: an event has to move something that matters, or lead somewhere

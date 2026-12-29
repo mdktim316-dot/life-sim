@@ -244,6 +244,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | cities[new_york] | Index is C2ER for Manhattan, early 2026 (227.6). Home value is Zillow for the whole city, September 2026. Rent is Zumper, October 2026. Everyday costs outside rent, pay level and property tax are estimates. | [link](https://www.coli.org/press-release-for-immediate-release-2026-coli-q1/) |
 | cities[san_francisco] | Home value is Zillow, June 2026. Rent is Zumper, March 2026. The index, everyday costs, pay level and property tax are estimates. | [link](https://www.zillow.com/sf-ca/home-values/) |
 
+## colleges.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | Reputations are common knowledge, not a ranking. GPA and SAT bars are our own simplified tiers, not published cutoffs. | tuning |
+
 ## dealers.json
 
 | Where | What to check | Source |

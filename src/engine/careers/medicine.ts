@@ -3,7 +3,7 @@ import type { Life, Opening } from '../types'
 import { band, bump, clamp, inline, money, round, say, uid, win, tell } from '../util'
 import { stream } from '../rng'
 import { atLeast, judge, missingLine, whole, type Standing } from '../req'
-import { jobTitle, payBand, takeJob } from '../systems/career'
+import { employerName, jobTitle, payBand, takeJob } from '../systems/career'
 import { startRepayment } from '../systems/loans'
 
 /** Where your board score is heading, from smarts, med school grades and research. */
@@ -60,7 +60,7 @@ export function matchDay(life: Life) {
 export function startResidency(life: Life, specialty: string, city: string) {
   const rng = stream(life, 'residency')
   life.edu.specialty = specialty
-  const hospital = rng.pick(NAMES.employers.hospital)
+  const hospital = employerName('hospital', city, rng)
   takeJob(life, { careerId: 'medicine', level: 0, title: jobTitle(life, 'medicine', 0, specialty), employer: hospital, pool: 'hospital', pay: careerById('medicine').levels[0].pay[1], city, stressShift: specialtyById(specialty).stress, specialty }, true)
   startRepayment(life)
   tell(life, 1, 'good', `You matched in ${inline(specialtyById(specialty).name)} at ${hospital} in ${cityById(city).name}. Residency pays ${money(careerById('medicine').levels[0].pay[1])} and takes ${specialtyById(specialty).years} years.`)
@@ -99,7 +99,8 @@ export function attendingCard(life: Life) {
     pay: round(band(payBand(life, 'medicine', 1, city, specialty), t), 1000), city, stressShift, status: 'open', specialty,
   })
   const small = rng.pick(PICKABLE.filter(c => c.level.endsWith('low') && c.id !== life.city)).id
-  const [a, b, c] = rng.shuffle(NAMES.employers.hospital)
+  const [a, c] = [...new Set([employerName('hospital', life.city, rng), ...rng.shuffle(NAMES.employers.hospital)])]
+  const b = employerName('hospital', small, rng)
   const base = specialtyById(specialty).stress
   const offers = [make(life.city, 0.12, base, a), make(small, 0.42, base + 5, b), make(life.city, 0, base - 9, c)]
   const notes = ['A busy teaching hospital. Good name, normal hours.', 'They are short on doctors and paying for it. More call.', 'Outpatient hours. Less money, more dinners at home.']

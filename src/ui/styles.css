@@ -206,6 +206,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
 .list button { display: flex; justify-content: space-between; align-items: center; gap: 14px; min-height: 54px; padding: 8px 0; border-bottom: 1px solid var(--line); font-weight: 500; }
 .list button:last-child { border-bottom: 0; }
 .list small { display: block; line-height: 1.35; }
+.list small em { display: block; font-style: normal; color: var(--own, var(--good)); }
 .list b { font-weight: 600; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
 .list button[aria-pressed]::before { content: ''; flex: none; width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--soft); }
 .list button[aria-pressed] > span { flex: 1; }

@@ -86,7 +86,7 @@ function Title() {
       {ask && <Sure title="Start over?" yes="Start a new life" text={`${life?.first} ${life?.last} is ${life?.age} and still going. Starting a new life replaces this one once you begin.`} onYes={() => go('setup')} onClose={() => setAsk(false)} />}
       {about && <Sheet title="About" onClose={() => setAbout(false)}>
         <p>All money is in 2027 dollars for your whole life, and investment returns are after inflation. Pay, taxes, tuition and loan rates come from published numbers where we could find them. The rest is our best estimate, and the math is simpler than real life.</p>
-        <p>Employers and schools are parodies. People, events and storylines are made up. Car names belong to their makers, who have nothing to do with this game.</p>
+        <p>This game is fiction and is not affiliated with, or approved by, any company, school, hospital, store or car maker named in it. Their names belong to them. The people, events and storylines are made up, and so is every organization in a story about fraud, crime, lawsuits or malpractice.</p>
         <p>This is a game, not financial advice. Your saves stay on this device.</p>
       </Sheet>}
     </div>

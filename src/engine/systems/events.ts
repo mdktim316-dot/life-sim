@@ -36,10 +36,11 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const siblings = alive(['sibling'])
   const car = life.garage[0]
   const house = (event.when.landlord ? life.homes.find(h => h.use === 'rent') : liveHome(life)) ?? life.homes[0]
+  const fictional = rng.pick(NAMES.fictional)
   const ctx: Ctx = {
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
-    school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carName(car.modelId) : 'car', home: house ? theHome(house.name).slice(4) : 'house', homeId: house?.id ?? '', fictional: rng.pick(NAMES.fictional), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
+    school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carName(car.modelId) : 'car', home: house ? theHome(house.name).slice(4) : 'house', homeId: house?.id ?? '', fictional, client: rng.pick(NAMES.fictional.filter(n => n !== fictional)), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
     coworker: rng.pick(['Dana', 'Marcus', 'Priya', 'Owen', 'Teresa', 'Kenji', 'Renee', 'Andre', 'Nora', 'Felix']), title: life.career.job ? inline(life.career.job.title) : '', ...carried,
   }
   for (const [key, amount] of Object.entries(event.amounts ?? {})) if (!(key in carried)) ctx[key] = String(amountOf(life, amount, rng, ctx))

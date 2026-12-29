@@ -58,6 +58,19 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - `sim/REPORT.md` has a table called "Who reaches the top" with hard workers, steady workers and coasters side by side.
 - Saves moved to version 4. An older save guesses its years of hard work from its latest performance.
 
+### Real names
+
+- Companies, schools, hospitals, stores and dealers use their real names. No logos, no real people. The About sheet says the game is fiction and is not affiliated with anyone in it.
+- Fraud, crime, malpractice, lawsuits and scandals only ever happen at made-up places: `{fictional}`, `{client}` and `{fictionalHospital}`. The data check fails if one of those names is also a real one. The fake vendor story now happens at a client, so your real employer has no part in it.
+- For the same reason, only private sellers hide a car's accidents now. A named dealer tells you what it knows. The inspection still finds worn parts anywhere.
+- `src/data/colleges.json` has the main public universities in all 50 states, two or three each, with what each is known for. Indiana University is known for business and Purdue for engineering. Studying what your school is known for adds 2 points of network a year and 3% to early pay.
+- Public schools come in three tiers: 3.00 GPA and 1080 SAT, 3.35 and 1220, 3.75 and 1370. Every state you can live in has at least one from the first tier.
+- In-state prices apply where you live now, and where you grew up until you turn 25.
+- Your list outside your state always has one public school from each tier, three private ones and three elite ones.
+- Employers lean local: Eli Lilly and IU Health in Indianapolis, Northwestern Memorial in Chicago, and so on. Some names sit in our own simplified groups, so a pay range is for the kind of company, not that company.
+- Part-time jobs and gigs name real places too.
+- Saves moved to version 5. Old parody names are swapped for the real ones, in past lives as well (`src/data/oldnames.json`).
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.
@@ -147,9 +160,7 @@ Events:
 
    Cardiology, orthopedics and all the others are cut.
 
-2. **Names.** Employers and schools use parody names a player recognizes right away, at the same prestige and pay tier as the real one (Deloot, Goldmine Sachs, Harvord, Ohio Stake, Mayonnaise Clinic). They all live in one editable file: `src/data/names.json`. No real logos. Cars and cities stay real.
-   - Fraud, crime and malpractice stories always use a **fully made-up company** that resembles nobody real (the `fictional` list in the same file). Never use a parody name there.
-   - Only the names are playful. The event writing stays serious.
+2. **Names.** Real names, see "Real names" under Phase 2. The parody names from Phase 1 are gone.
 3. **Publishing.** Merge to `main` and publish on GitHub Pages at the end of each phase.
 4. **Dying young without warning:** yes, but rare.
 5. **Undoing a year:** no. You can start a new life with the same setup.

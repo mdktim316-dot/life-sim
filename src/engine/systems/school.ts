@@ -1,4 +1,4 @@
-import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, balance, cityById, clubById, gradProgram, majorById, programName, schoolType } from '../data'
+import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, SCHOOL_EDGE, SCHOOL_TIERS, STATE_SCHOOLS, balance, cityById, clubById, gradProgram, knownFor, majorById, programName, schoolType, type StateSchool } from '../data'
 import type { Enrollment, Hours, Life, SchoolOffer, Study } from '../types'
 import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win, tell } from '../util'
 import { hash, Rng, stream } from '../rng'
@@ -6,7 +6,7 @@ import { collegeDegree, currentGpa } from '../cond'
 import { atLeast, gpaText, judge, missingLine, must, whole, type Need, type Standing } from '../req'
 import { addStudentLoan, startRepayment } from './loans'
 import { boardsAndRank, matchDay } from '../careers/medicine'
-import { graduationCard, refreshOpenings } from './career'
+import { employerName, graduationCard, refreshOpenings } from './career'
 import { charge } from './wallet'
 import { landOn } from './homes'
 import { partPay } from './hiring'
@@ -120,31 +120,35 @@ export function gedStanding(life: Life): Standing {
 }
 
 // ---- Choosing a school ----
-export interface College { id: string; programId: string; name: string; gpa: number; sat: number; clubs: number; mcat: number; cost: number }
+export interface College { id: string; programId: string; name: string; gpa: number; sat: number; clubs: number; mcat: number; cost: number; known?: string }
+/** Where you pay in-state prices: where you live, and where you grew up if you are still young. */
+export const homeStates = (life: Life) => [...new Set([cityById(life.city).state, ...(life.age < 25 ? [cityById(life.setup.city).state] : [])])]
 /** The schools on your list. The same seed and home city always give the same ones. */
 export function colleges(life: Life): College[] {
   const rng = new Rng(hash(`colleges|${life.seed}`))
   const s = NAMES.schools
-  const state = cityById(life.city).state
-  const pub = s.public as Record<string, string>
+  const home = homeStates(life)
   const make = (programId: string, name: string, i: number): College => {
     const n = schoolType(programId).needs
     return { id: `${programId}|${name}`, programId, name, gpa: n ? Math.min(3.95, Math.round((n.gpa + SCHOOLS.spread.gpa[i]) * 100) / 100) : 0, sat: n ? n.sat + SCHOOLS.spread.sat[i] : 0, clubs: n?.clubs ?? 0, mcat: 0, cost: 1 + (programId === 'ivy' ? 0 : SCHOOLS.spread.cost[i]) }
   }
+  const state = (programId: string, school: StateSchool, i: number): College => ({ ...make(programId, school.name, 0), ...SCHOOL_TIERS[school.tier], cost: 1 + SCHOOLS.spread.cost[i % 3], known: school.words })
+  const away = rng.shuffle(STATE_SCHOOLS.filter(x => !home.includes(x.state)))
   return [
-    make('community', (s.community as Record<string, string>)[state], 0), make('in_state', pub[state], 0),
-    ...rng.shuffle(Object.entries(pub).filter(([k]) => k !== state).map(([, v]) => v)).slice(0, 3).map((n, i) => make('out_state', n, i)),
+    make('community', (s.community as Record<string, string>)[home[0]], 0), ...STATE_SCHOOLS.filter(x => home.includes(x.state)).sort((a, b) => a.tier - b.tier).map((x, i) => state('in_state', x, i)),
+    ...[1, 2, 3].map((tier, i) => state('out_state', away.find(x => x.tier === tier)!, i)),
     ...rng.shuffle([...s.private]).slice(0, 3).map((n, i) => make('private', n, i)), ...rng.shuffle([...s.ivy]).slice(0, 3).map((n, i) => make('ivy', n, i)),
   ]
 }
 export function gradSchools(life: Life): College[] {
   const rng = new Rng(hash(`medschools|${life.seed}`))
   const med = gradProgram('med')!.needs
-  const pub = NAMES.schools.public as Record<string, string>
-  const names = [`${pub[cityById(life.city).state]} College of Medicine`, ...rng.shuffle([...NAMES.schools.medical]).slice(0, 2)]
+  const state = homeStates(life)[0]
+  const names = [(NAMES.schools.stateMedical as Record<string, string>)[state], ...rng.shuffle([...NAMES.schools.medical]).slice(0, 2)]
   const out: College[] = names.map((name, i) => ({ id: `med|${name}`, programId: 'med', name, gpa: med.gpa + SCHOOLS.medSpread.gpa[i], sat: 0, clubs: 0, mcat: med.mcat! + SCHOOLS.medSpread.mcat[i], cost: 1 + SCHOOLS.spread.cost[i] }))
-  out.push({ id: `macc|${collegeDegree(life)?.schoolName ?? life.edu.current?.schoolName ?? pub[cityById(life.city).state]}`, programId: 'macc', name: 'macc', gpa: gradProgram('macc')!.needs.gpa, sat: 0, clubs: 0, mcat: 0, cost: 1 })
-  return out.map(c => (c.name === 'macc' ? { ...c, name: c.id.slice(5) } : c))
+  const own = collegeDegree(life)?.schoolName ?? life.edu.current?.schoolName ?? STATE_SCHOOLS.find(x => x.state === state)!.name
+  out.push({ id: `macc|${own}`, programId: 'macc', name: own, gpa: gradProgram('macc')!.needs.gpa, sat: 0, clubs: 0, mcat: 0, cost: 1 })
+  return out
 }
 export const findSchool = (life: Life, id: string) => [...colleges(life), ...gradSchools(life)].find(c => c.id === id)
 
@@ -272,7 +276,7 @@ export function enroll(life: Life, programId: string, schoolName: string, major:
 export function majorCard(life: Life) {
   life.pending.push({
     id: uid(life, 'p'), kind: 'major', title: 'Choose a major', text: 'You can change it later. Switching after sophomore year costs you some credits.',
-    options: MAJORS.map(m => ({ id: m.id, label: m.name, detail: `${money(m.early)} early on, ${money(m.mid)} mid-career. ${m.hard >= 0.26 ? 'Very hard classes' : m.hard >= 0.18 ? 'Hard classes' : m.hard >= 0.1 ? 'Normal classes' : 'Easier classes'}` })),
+    options: MAJORS.map(m => ({ id: m.id, label: m.name, detail: `${money(m.early)} early on, ${money(m.mid)} mid-career. ${m.hard >= 0.26 ? 'Very hard classes' : m.hard >= 0.18 ? 'Hard classes' : m.hard >= 0.1 ? 'Normal classes' : 'Easier classes'}${knownFor(life.edu.current?.schoolName ?? '', m.id) ? '. Your school is known for this' : ''}` })),
   })
 }
 export function pickMajor(life: Life, id: string) {
@@ -304,7 +308,7 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
   now.credits += earnedCredits
   if (!grad || now.programId === 'macc') edu.credits += earnedCredits
   effortYear(life)
-  edu.network = clamp(edu.network + 2 + (edu.study === 'hard' ? 1.5 : 0), 0, 100)
+  edu.network = clamp(edu.network + 2 + (edu.study === 'hard' ? 1.5 : 0) + (knownFor(now.schoolName, now.major) ? SCHOOL_EDGE.network : 0), 0, 100)
   if (eduRank[edu.level] < 2) edu.level = 'some'
 
   // Paying for it: student work, then savings above a small cushion, then loans
@@ -386,10 +390,10 @@ function intern(life: Life, gpa: number) {
   if (s.status !== 'no' && rng.chance(s.odds)) {
     edu.internships.push(target)
     edu.network = clamp(edu.network + 9, 0, 100)
-    const pool = target === 'banking' ? NAMES.employers.big_bank : target === 'accounting' ? NAMES.employers.big_accounting : target === 'teaching' ? null : NAMES.employers.big_corporate
+    const pool = target === 'banking' ? 'big_bank' : target === 'accounting' ? 'big_accounting' : target === 'teaching' ? null : 'big_corporate'
     const pay = target === 'banking' ? 19000 : target === 'teaching' ? 1500 : 9000
     life.money.cash += pay * 0.6
-    tell(life, 2, 'good', pool ? `You landed a summer internship at ${rng.pick(pool)} and kept ${money(pay * 0.6)} of the pay.` : `You student-taught for a semester at ${NAMES.employers.school_district[0].replace('{city}', cityById(life.city).name)}.`)
+    tell(life, 2, 'good', pool ? `You landed a summer internship at ${employerName(pool, life.city, rng)} and kept ${money(pay * 0.6)} of the pay.` : `You student-taught for a semester at ${NAMES.employers.school_district[0].replace('{city}', cityById(life.city).name)}.`)
   } else say(life, 'info', `No ${target === 'banking' ? 'banking ' : ''}internship this summer. ${missingLine(s)}.`)
 }
 

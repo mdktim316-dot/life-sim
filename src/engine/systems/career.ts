@@ -1,5 +1,5 @@
 import {
-  CAREERS, EFFORTS, LADDERS, NAMES, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
+  CAREERS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
   type CareerDef, type LevelDef,
 } from '../data'
 import type { Effort, Job, Life, Opening, PendingOption } from '../types'
@@ -39,7 +39,7 @@ export function payBand(life: Life, careerId: string, level: number, city: strin
   const place = 1 + (cityPay(city) - 1) * def.cityAdjust
   const degree = collegeDegree(life)
   const bumpable = ['accounting', 'finance', 'field'].includes(def.group) && degree && life.career.expYears < 12
-  const school = bumpable ? 1 + schoolType(degree.schoolType).tuning.payBump : 1
+  const school = bumpable ? 1 + schoolType(degree.schoolType).tuning.payBump + (knownFor(degree.schoolName, degree.major) ? SCHOOL_EDGE.pay : 0) : 1
   return base.map(p => p * place * school) as [number, number, number]
 }
 
@@ -54,7 +54,9 @@ export function jobTitle(life: Life, careerId: string, level: number, specialty?
 }
 
 export function employerName(pool: string, city: string, rng: Rng): string {
-  const list = NAMES.employers[pool as keyof typeof NAMES.employers]
+  const here = (NAMES.local as Record<string, Record<string, string[]>>)[city]?.[pool === 'hospital' ? 'hospital' : pool.endsWith('_corporate') ? 'corporate' : '']
+  // Most hospitals are the ones in town, and about half the big offices are
+  const list = here && rng.chance(pool === 'hospital' ? 0.8 : 0.5) ? here : NAMES.employers[pool as keyof typeof NAMES.employers]
   return rng.pick(list).replace('{city}', cityById(city).name)
 }
 

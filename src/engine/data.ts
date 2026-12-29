@@ -22,6 +22,7 @@ import moneyEvents from '../data/events/money.json'
 import carEvents from '../data/events/cars.json'
 import everydayEvents from '../data/events/everyday.json'
 import childhoodEvents from '../data/events/childhood.json'
+import collegesFile from '../data/colleges.json'
 import teenEvents from '../data/events/teen.json'
 import homeEvents from '../data/events/home.json'
 import { catalogModel, isCatalog, type CarKind } from './catalog'
@@ -56,6 +57,14 @@ export interface SchoolType {
 export interface GradProgram { id: string; name: string; short: string; years: number; level: string; tuition: number; budget: number; needs: { gpa: number; mcat?: number }; majors: string[] | null; loan: string }
 
 export const NAMES = names
+/** Public universities, what they are known for and how hard they are to get into. */
+export interface StateSchool { name: string; state: string; tier: number; known: string[]; words: string }
+export const STATE_SCHOOLS = collegesFile.list as StateSchool[]
+export const SCHOOL_TIERS = collegesFile.tiers as Record<string, { gpa: number; sat: number }>
+export const SCHOOL_EDGE = collegesFile.edge
+export const stateSchool = (name: string) => STATE_SCHOOLS.find(s => s.name === name)
+/** True when a major is what the school is known for. */
+export const knownFor = (name: string, major: string | null | undefined) => !!major && !!stateSchool(name)?.known.some(k => (collegesFile.fields as Record<string, string[]>)[k].includes(major))
 export const CITY_LEVELS = citiesFile.levels
 export const TIERS = Object.keys(CITY_LEVELS) as Tier[]
 /** Every city, with its tier's numbers filling in anything it doesn't set itself. */

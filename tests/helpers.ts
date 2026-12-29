@@ -10,7 +10,7 @@ export function grad(over: Partial<Setup> = {}, seed = 5): Life {
   life.edu.level = 'bachelor'
   life.edu.credits = 120
   life.edu.hsGpa = 3.5
-  life.edu.degrees.push({ level: 'bachelor', schoolName: 'Illinoise', schoolType: 'in_state', major: 'accounting', gpa: 3.5, age: 22 })
+  life.edu.degrees.push({ level: 'bachelor', schoolName: 'University of Illinois', schoolType: 'in_state', major: 'accounting', gpa: 3.5, age: 22 })
   life.stats.discipline = 60
   life.housing = 'roommates'
   life.money.cash = 3000
@@ -20,7 +20,7 @@ export function grad(over: Partial<Setup> = {}, seed = 5): Life {
 export function worker(o: { pay?: number; careerId?: string; level?: number; seed?: number; perf?: number } = {}): Life {
   const life = grad({}, o.seed ?? 5)
   life.money.studentPlan = 'standard'
-  life.career.job = { careerId: o.careerId ?? 'public_tax', level: o.level ?? 0, title: 'Tax associate', employer: 'Deloot', pool: 'big_accounting', pay: o.pay ?? 75000, yearsAtLevel: 0, years: 0, startAge: 22, boss: 'Alex Rowe', stressShift: 0, specialty: null }
+  life.career.job = { careerId: o.careerId ?? 'public_tax', level: o.level ?? 0, title: 'Tax associate', employer: 'Deloitte', pool: 'big_accounting', pay: o.pay ?? 75000, yearsAtLevel: 0, years: 0, startAge: 22, boss: 'Alex Rowe', stressShift: 0, specialty: null }
   life.career.perf = o.perf ?? 55
   return life
 }

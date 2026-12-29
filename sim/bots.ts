@@ -18,7 +18,7 @@ export type Style = 'saver' | 'spender'
 export type Drive = 'hard' | 'steady' | 'coast'
 export const PATHS: PathId[] = ['accounting', 'banking', 'medicine', 'trade', 'teaching', 'retail', 'military']
 export const WEALTHS: Wealth[] = ['poor', 'working', 'middle', 'upper', 'rich']
-export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; drive?: Drive; onYear?: (life: Life) => void }
+export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; drive?: Drive; until?: number; onYear?: (life: Life) => void }
 
 export function setupFor(path: PathId, seed: number, o: BotOptions = {}): Setup {
   const rng = new Rng(hash(`bot|${path}|${seed}`))
@@ -114,7 +114,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
 
   const job = () => life.career.job
   answer()
-  while (!life.dead && life.age < 121) {
+  while (!life.dead && life.age < (o.until ?? 121)) {
     const m = life.money
     if (life.edu.k12 || life.edu.current) study()
     chaseMedicine()
@@ -221,7 +221,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     check(life)
     o.onYear?.(life)
   }
-  if (!life.dead) throw new Error('This life never ended')
+  if (!life.dead && !o.until) throw new Error('This life never ended')
   return life
 }
 

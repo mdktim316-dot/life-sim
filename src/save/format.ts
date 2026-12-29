@@ -1,4 +1,5 @@
 // What a save looks like on disk, and how old ones are brought up to date.
+import oldNames from '../data/oldnames.json'
 import { SAVE_VERSION, type Life, type Snapshot, type Summary } from '../engine'
 import type { Setup, Wealth } from '../engine'
 import { clean } from '../engine/advance'
@@ -55,7 +56,15 @@ export const migrations: Record<number, (life: any) => any> = {
     life.career.hard = Object.fromEntries(Object.entries(life.career.exp as Record<string, number>).map(([group, years]) => [group, Math.round(years * share)]))
     return life
   },
+  // Version 5: the parody names became the real ones, everywhere they were written down.
+  4: life => renamed(life),
 }
+/** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
+const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// These two are also an ordinary last name and an ordinary word, so only where a school or a store would be
+const SHARED = ['Browne', 'Lows']
+const OLD = new RegExp(`(?<![A-Za-z])(?:${Object.keys(oldNames.names).filter(n => !SHARED.includes(n)).sort((a, b) => b.length - a.length).map(escape).join('|')})(?![A-Za-z])|(?<=[|"]|\\b(?:at|into|from|joined) )(?:${SHARED.join('|')})(?![A-Za-z])`, 'g')
+export const renamed = <T>(value: T): T => JSON.parse(JSON.stringify(value).replace(OLD, name => (oldNames.names as Record<string, string>)[name]))
 const WEALTH: Record<string, Wealth> = { low: 'poor', modest: 'working', middle: 'middle', comfortable: 'upper', wealthy: 'rich' }
 /** The old records keep titles, not levels, so the safest reading is that every past job was the entry level. */
 function bestLevels(life: any): Record<string, number> {
