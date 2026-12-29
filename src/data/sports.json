@@ -1,6 +1,7 @@
 {
   "source": "tuning",
   "note": "School teams, recruiting and college ball. skill runs 0 to 100 on one scale from middle school to the pros, so a 40 stars in high school and sits in college. A year moves you toward what your work adds up to, and age decides how much of it has arrived.",
+  "moments": { "note": "The odds a year on a team brings something that only happens to people on teams. When it does, school waits its turn.", "odds": 0.55 },
   "women": ["basketball"],
   "men": ["football", "basketball"],
   "athletic": {

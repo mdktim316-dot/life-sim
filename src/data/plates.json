@@ -1,7 +1,7 @@
 {
   "source": "tuning",
   "note": "Vanity plates, earned for how a whole life turned out and kept across lives. 'plate' is what is stamped on it, eight characters at most. 'how' says exactly what it takes, so nothing is hidden. Every rule names one of the facts below, worked out in src/engine/plates.ts, and a min, a max or both. Challenges use the same rules. One is picked for the week, and everyone who starts it that week gets the same first day. A life that picks up a child of the last one gets credit only for what came after: money left to them, licenses and top jobs they already had do not count.",
-  "groups": { "money": "Money", "work": "Work", "cars": "Cars", "home": "Home", "people": "People", "life": "Life" },
+  "groups": { "money": "Money", "work": "Work", "cars": "Cars", "home": "Home", "people": "People", "sports": "Sports", "life": "Life" },
   "plates": [
     { "id": "million", "group": "money", "plate": "1 MIL", "name": "First million", "how": "Be worth $1 million at any point.", "rules": [{ "fact": "peakNet", "min": 1000000 }] },
     { "id": "ten_million", "group": "money", "plate": "10 MIL", "name": "Eight figures", "how": "Be worth $10 million at any point.", "rules": [{ "fact": "peakNet", "min": 10000000 }] },
@@ -50,7 +50,15 @@
     { "id": "score_800", "group": "life", "plate": "800 PTS", "name": "A life well lived", "how": "Score 800.", "rules": [{ "fact": "score", "min": 800 }] },
     { "id": "score_900", "group": "life", "plate": "900 PTS", "name": "One of the great ones", "how": "Score 900.", "rules": [{ "fact": "score", "min": 900 }] },
     { "id": "third_gen", "group": "people", "plate": "3RD GEN", "name": "Third generation", "how": "Keep one family going until you are playing the third generation.", "rules": [{ "fact": "gen", "min": 3 }] },
-    { "id": "fifth_gen", "group": "people", "plate": "5TH GEN", "name": "Old family", "how": "Keep one family going until you are playing the fifth generation.", "rules": [{ "fact": "gen", "min": 5 }] }
+    { "id": "fifth_gen", "group": "people", "plate": "5TH GEN", "name": "Old family", "how": "Keep one family going until you are playing the fifth generation.", "rules": [{ "fact": "gen", "min": 5 }] },
+    { "id": "letterman", "group": "sports", "plate": "LETTERMN", "name": "Four years of buses", "how": "Play four seasons on a high school team.", "rules": [{ "fact": "highSeasons", "min": 4 }] },
+    { "id": "full_ride", "group": "sports", "plate": "FREERIDE", "name": "Paid in full", "how": "Play college ball on a full scholarship.", "rules": [{ "fact": "fullRide", "min": 1 }] },
+    { "id": "drafted", "group": "sports", "plate": "DRAFTED", "name": "They called your name", "how": "Get drafted by a pro team.", "rules": [{ "fact": "drafted", "min": 1 }] },
+    { "id": "undrafted", "group": "sports", "plate": "NO CALL", "name": "The phone never rang", "how": "Go undrafted, and play a season in the pros anyway.", "rules": [{ "fact": "passedOver", "min": 1 }] },
+    { "id": "pro_ring", "group": "sports", "plate": "1 RING", "name": "One for the thumb", "how": "Win a title as a pro.", "rules": [{ "fact": "rings", "min": 1 }] },
+    { "id": "hall_of_fame", "group": "sports", "plate": "HALL", "name": "In bronze", "how": "Get voted into the Hall of Fame.", "rules": [{ "fact": "hall", "min": 1 }] },
+    { "id": "kept_it", "group": "sports", "plate": "KEPT IT", "name": "Kept it", "how": "Play eight seasons as a pro, never go broke and live to 70.", "rules": [{ "fact": "proSeasons", "min": 8 }, { "fact": "proBroke", "max": 0 }, { "fact": "age", "min": 70 }] },
+    { "id": "whistle", "group": "sports", "plate": "WHISTLE", "name": "Player, then coach", "how": "Play in the pros, then become a head coach.", "rules": [{ "fact": "proSeasons", "min": 1 }, { "fact": "headCoach", "min": 1 }] }
   ],
   "facts": {
     "peakNet": { "as": "money", "label": "Highest net worth" },
@@ -96,7 +104,16 @@
     "cpa": { "as": "yes", "label": "CPA license" },
     "doctor": { "as": "yes", "label": "Practicing medicine" },
     "comeback": { "as": "yes", "label": "Down and back up" },
-    "roofAgain": { "as": "yes", "label": "A home after none" }
+    "roofAgain": { "as": "yes", "label": "A home after none" },
+    "highSeasons": { "as": "count", "label": "High school seasons" },
+    "fullRide": { "as": "yes", "label": "Full scholarship" },
+    "drafted": { "as": "yes", "label": "Drafted" },
+    "passedOver": { "as": "yes", "label": "Made it undrafted" },
+    "proSeasons": { "as": "count", "label": "Seasons as a pro" },
+    "rings": { "as": "count", "label": "Pro titles" },
+    "hall": { "as": "yes", "label": "Hall of Fame" },
+    "proBroke": { "as": "count", "label": "Times you went broke as a pro" },
+    "headCoach": { "as": "yes", "label": "Head coach" }
   },
   "challenges": [
     { "id": "from_nothing", "name": "From nothing", "text": "You are born with no money behind you. Be worth $5 million.", "start": { "wealth": "poor" }, "rules": [{ "fact": "peakNet", "min": 5000000 }] },
@@ -116,6 +133,8 @@
     { "id": "in_uniform", "name": "In uniform", "text": "Serve 20 years in the military, the police or the fire department, and stay married for 30.", "start": { "wealth": "working" }, "rules": [{ "fact": "years_served", "min": 20 }, { "fact": "married", "min": 30 }] },
     { "id": "second_act", "name": "Second act", "text": "Reach the highest job in two careers.", "start": { "wealth": "middle" }, "rules": [{ "fact": "tops", "min": 2 }] },
     { "id": "and_kids", "name": "And kids", "text": "Run a business for 25 years, then hand it to one of your children.", "start": { "wealth": "working" }, "rules": [{ "fact": "ownYears", "min": 25 }, { "fact": "handedDown", "min": 1 }] },
-    { "id": "ten_doors", "name": "Ten front doors", "text": "Grow one business to ten locations.", "start": { "wealth": "middle" }, "rules": [{ "fact": "firmPlaces", "min": 10 }] }
+    { "id": "ten_doors", "name": "Ten front doors", "text": "Grow one business to ten locations.", "start": { "wealth": "middle" }, "rules": [{ "fact": "firmPlaces", "min": 10 }] },
+    { "id": "make_a_roster", "name": "Make a roster", "text": "You are born with no money behind you. Play five seasons as a pro and never go broke.", "start": { "wealth": "poor" }, "rules": [{ "fact": "proSeasons", "min": 5 }, { "fact": "proBroke", "max": 0 }] },
+    { "id": "ring_and_degree", "name": "The ring and the degree", "text": "Win a title as a pro, and finish a college degree.", "start": { "wealth": "working" }, "rules": [{ "fact": "rings", "min": 1 }, { "fact": "degrees", "min": 1 }] }
   ]
 }

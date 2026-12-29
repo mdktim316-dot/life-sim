@@ -43,7 +43,11 @@ export function factsOf(life: Life): Facts {
   const was = life.setup.from?.firm?.firm
   const best = career.best
   const grew = (now = 0, then = 0) => (now >= then * 1.5 ? now : 0)
+  const pro = life.sport.pro
   return {
+    highSeasons: life.sport.seasons.filter(s => s.at === 'high').length, fullRide: 'full_ride' in life.memory.flags ? 1 : 0,
+    drafted: pro?.pick ? 1 : 0, passedOver: pro && !pro.pick && pro.seasons > 0 ? 1 : 0, proSeasons: pro?.seasons ?? 0, rings: pro?.rings ?? 0, hall: pro?.hall === 'in' ? 1 : 0, proBroke: 'pro_broke' in life.memory.flags ? 1 : 0,
+    headCoach: level('coaching') >= careerById('coaching').levels.length - 1 && had('coaching') === undefined ? 1 : 0,
     gen: generation(life),
     age: life.age, score: life.dead?.score ?? scoreLife(life).total, bornInto: WEALTH.indexOf(life.wealth),
     peakNet: Math.max(netWorth(life) - left, ...snaps.map(net)), millionAt: snaps.find(s => net(s) >= 1000000)?.age ?? NEVER,

@@ -96,17 +96,20 @@ function neighborOf(life: Life, who: 'next' | 'upstairs') {
 export const fill = (text: string, ctx: Ctx) =>
   text.replace(/\{(\w+)\}/g, (_, key: string) => (key in ctx ? (/^-?\d+(\.\d+)?$/.test(ctx[key]) ? money(Number(ctx[key])) : ctx[key]) : key)).replace(/s's\b/g, 's\'').replace(/(^|[.!?]\s+|\."\s+)(your|an) /g, (_, a: string, b: string) => `${a}${b[0].toUpperCase()}${b.slice(1)} `)
 
+/** Money out of your pocket, and where it came from if that was not the bank */
+function hand(life: Life, n: number) {
+  const how = charge(life, n)
+  if (how === 'card') say(life, 'money', `You did not have ${money(n)} in the bank, so part of it went on the card.`)
+  if (how === 'investments') say(life, 'money', 'You sold investments to cover a bill.')
+  if (how === 'retirement') say(life, 'money', 'You took money out of your retirement savings to cover a bill.')
+}
+
 export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   for (const [key, by] of Object.entries(fx.stats ?? {})) bump(life, key as keyof Life['stats'], by as number)
   if (fx.cash !== undefined) {
     const n = amountOf(life, fx.cash, rng, ctx)
     if (n >= 0) life.money.cash += n
-    else {
-      const how = charge(life, -n)
-      if (how === 'card') say(life, 'money', `You did not have ${money(-n)} in the bank, so part of it went on the card.`)
-      if (how === 'investments') say(life, 'money', 'You sold investments to cover a bill.')
-      if (how === 'retirement') say(life, 'money', 'You took money out of your retirement savings to cover a bill.')
-    }
+    else hand(life, -n)
   }
   if (fx.medical !== undefined) {
     const bill = Math.abs(amountOf(life, fx.medical, rng, ctx))
@@ -293,7 +296,7 @@ function pickOutcome(life: Life, outcomes: Outcome[], boost: EventChoice['boost'
 }
 
 const toneKind: Record<string, LogKind> = { good: 'good', bad: 'bad', mixed: 'info' }
-function runOutcome(life: Life, event: GameEvent, o: Outcome, ctx: Ctx, rng: Rng, pick = '') {
+function runOutcome(life: Life, event: GameEvent, o: Outcome, ctx: Ctx, rng: Rng, pick = '', price = 0) {
   say(life, o.kind ?? (pick ? 'choice' : toneKind[event.tone]), fill(o.text, ctx), fill(event.title, ctx), pick)
   const entry = life.log[life.log.length - 1]
   const why = causeOf(life, event, ctx)
@@ -301,6 +304,8 @@ function runOutcome(life: Life, event: GameEvent, o: Outcome, ctx: Ctx, rng: Rng
   if (event.news) entry.rank = event.news
   const before = measure(life)
   const cash = life.money.cash
+  // The price on the button is what you pay. An outcome with its own cash says the whole amount itself, and 0 means it never left your hands
+  if (price && o.fx?.cash === undefined) hand(life, price)
   if (o.fx) applyFx(life, o.fx, rng, ctx)
   if (o.proceeds && life.money.cash > cash) {
     const total = Math.round(life.money.cash - cash)
@@ -340,6 +345,7 @@ function fire(life: Life, event: GameEvent, carried: Ctx = {}) {
     const cost = c.cost !== undefined ? Math.abs(amountOf(life, c.cost, rng, ctx)) : 0
     const broke = cost > 0 && cost > life.money.cash + Math.max(0, life.money.brokerage * 0.85)
     const blocked = c.when && !meets(life, c.when)
+    if (cost) ctx[`cost${i}`] = String(cost)
     return { id: String(i), label: fill(c.label, ctx), detail: c.detail ? fill(c.detail, ctx) : cost ? money(cost) : undefined, ...(broke ? { disabled: `You need ${money(cost)}` } : blocked ? { disabled: 'Not open to you' } : {}) }
   })
   const why = causeOf(life, event, ctx)
@@ -350,7 +356,9 @@ export function resolveEvent(life: Life, eventId: string, option: string, ctx: C
   const event = eventById(eventId)
   const choice = event.choices![Number(option)]
   const rng = new Rng(hash(`${life.seed}|${life.turn}|resolve|${event.id}|${option}`))
-  runOutcome(life, event, pickOutcome(life, choice.outcomes, choice.boost, rng), ctx, rng, fill(choice.label, ctx))
+  const outcome = pickOutcome(life, choice.outcomes, choice.boost, rng)
+  const price = choice.cost === undefined ? 0 : Number(ctx[`cost${option}`] ?? Math.abs(amountOf(life, choice.cost, rng, ctx)))
+  runOutcome(life, event, outcome, ctx, rng, fill(choice.label, ctx), price)
 }
 
 /** A story about someone stops when they are gone, or when you are not together anymore. */
@@ -367,7 +375,7 @@ function stillAround(life: Life, event: GameEvent, ctx: Ctx): boolean {
 /** Two of the long stories belong to each life, ones the last life did not have if possible. */
 function storiesFor(life: Life): string[] {
   const seen = life.setup.eventsSeen ?? []
-  const starts = EVENTS.filter(e => e.story?.part === 1)
+  const starts = EVENTS.filter(e => e.story?.part === 1 && !e.topic)
   return starts.map(e => ({ id: e.id, at: (seen.includes(e.id) ? 1 : 0) + (hash(`${life.seed}|${e.id}`) % 1000) / 1000 })).sort((a, b) => a.at - b.at).slice(0, balance(life).events.stories).map(x => x.id)
 }
 
@@ -407,6 +415,17 @@ function schoolMoment(life: Life, before: Map<string, number>): boolean {
   return true
 }
 
+/** Being on a team brings its own: bus rides, visits, coaches. When one comes, school waits its turn. */
+const TEAM = 'team'
+function teamMoment(life: Life, before: Map<string, number>): boolean {
+  if (!life.sport.team) return false
+  const rng = stream(life, 'teammoment')
+  if (!rng.chance(SPORTS.moments.odds)) return false
+  const open = EVENTS.filter(e => e.topic === TEAM && !e.scheduled && inThisLife(life, e) && life.memory.seen[e.id] === undefined && meets(life, e.when))
+  if (!open.length) return false
+  fire(life, rng.weighted(open, e => e.weight * unread(before, e.id)))
+  return true
+}
 /** What goes with playing for a living, and what is left when it stops. Drawn on its own, like school. */
 const PRO = 'pro'
 function proMoment(life: Life, before: Map<string, number>): boolean {
@@ -419,6 +438,9 @@ function proMoment(life: Life, before: Map<string, number>): boolean {
   fire(life, rng.weighted(open, e => e.weight * unread(before, e.id)))
   return true
 }
+
+/** Drawn on their own, so the rest of life never has to compete with them */
+const APART = new Set([MOMENT, TEAM, PRO])
 
 /** Old choices come back first, then up to two new events that fit your life. */
 export function eventsYear(life: Life) {
@@ -445,10 +467,10 @@ export function eventsYear(life: Life) {
   // The same kind of trouble waits a while before it comes back in a new form
   const busy = new Set(EVENTS.filter(e => e.topic && life.turn - (life.memory.seen[e.id] ?? -99) < ((cfg.gap as Record<string, number>)[e.topic] ?? cfg.gap.other)).map(e => e.topic!))
   if (life.memory.flags.burned === life.turn) burnedOut(life, before, rng)
-  if (count + shown + life.pending.length < cfg.maxPerYear + 1 && (schoolMoment(life, before) || proMoment(life, before))) count = Math.min(count, cfg.maxPerYear - 1)
+  if (count + shown + life.pending.length < cfg.maxPerYear + 1 && (teamMoment(life, before) || schoolMoment(life, before) || proMoment(life, before))) count = Math.min(count, cfg.maxPerYear - 1)
   for (let i = 0; i < count; i++) {
     const open = EVENTS.filter(e => {
-      if (e.scheduled || e.topic === MOMENT || e.topic === PRO || (e.story && !stories.includes(e.id))) return false
+      if (e.scheduled || APART.has(e.topic ?? '') || (e.story && !stories.includes(e.id))) return false
       // Not every life gets the same bad luck, or the same good luck
       if (!inThisLife(life, e)) return false
       // Grown-up events never reach a kid unless they say so

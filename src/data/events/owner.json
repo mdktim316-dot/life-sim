@@ -45,7 +45,7 @@
     { "id": "firm_payroll", "title": "Friday is payroll", "tone": "bad", "weight": 2.2, "when": { "places": [1, 6], "jobYears": [1, null] }, "amounts": { "short": { "income": 0.06, "min": 2500, "max": 60000 } },
       "text": "It is Wednesday. A customer who owes you says the check is in the mail. The account is {short} short of what Friday takes.",
       "choices": [
-        { "label": "Cover it out of your own pocket", "cost": "short", "outcomes": [{ "text": "Everybody got paid, and nobody knew. The check came the next Tuesday, all of it.", "fx": { "stats": { "stress": 5, "discipline": 2 }, "firm": { "rep": 3 }, "perf": 3 } }] },
+        { "label": "Cover it out of your own pocket", "cost": "short", "outcomes": [{ "text": "Everybody got paid, and nobody knew. The check came the next Tuesday, all of it.", "fx": { "cash": 0, "stats": { "stress": 5, "discipline": 2 }, "firm": { "rep": 3 }, "perf": 3 } }] },
         { "label": "Tell everyone the truth and ask for a week", "outcomes": [{ "p": 0.55, "text": "{coworker} said, \"Pay the ones with kids first.\" It was the quietest meeting you ever ran.", "fx": { "stats": { "stress": 6, "reputation": 2 }, "firm": { "rep": 1 } } }, { "p": 0.45, "text": "They were kind about it. Two of them had other jobs by the end of the month.", "fx": { "stats": { "stress": 8 }, "firm": { "rep": -7 } } }] },
         { "label": "Drive to the customer's office and wait", "outcomes": [{ "text": "You sat in the lobby for three hours. They wrote you a check so you would leave.", "fx": { "stats": { "stress": 4 }, "perf": 4 } }] }
       ] },

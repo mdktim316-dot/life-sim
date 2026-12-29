@@ -232,7 +232,7 @@ const four = z.tuple([z.number(), z.number(), z.number(), z.number()]).refine(b 
 const teamLevel = z.strictObject({ bars: four, try: z.strictObject({ athletic: z.number(), skill: z.number(), gpa: z.number() }), gpa: z.number(), games: z.record(sport, z.number().int()), scale: share, power: z.number() })
 const teamStat = z.tuple([z.string(), z.number(), z.number(), z.union([z.literal(0), z.literal(1), z.literal(-1), z.literal(-2)])])
 export const sportsFile = z.looseObject({
-  source: src, women: z.array(sport), men: z.array(sport), work: z.array(z.looseObject({ id: z.enum(['coast', 'practice', 'hard']), name: z.string(), detail: z.string(), base: z.number() })).length(3),
+  source: src, moments: z.strictObject({ note: z.string(), odds: z.number().min(0).max(1) }), women: z.array(sport), men: z.array(sport), work: z.array(z.looseObject({ id: z.enum(['coast', 'practice', 'hard']), name: z.string(), detail: z.string(), base: z.number() })).length(3),
   extras: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), skill: z.number(), hours: z.number(), cost: z.number(), stress: z.number(), fit: z.number(), hurt: z.number() })), roles: z.array(z.strictObject({ id: role, name: z.string(), pop: z.number(), happy: z.number(), share })).length(5),
   levels: z.strictObject({ note: z.string(), middle: teamLevel, high: teamLevel, juco: teamLevel }), tiers: z.array(z.looseObject({ tier: z.number().int(), name: z.string(), bars: four, try: z.number() })).length(5),
   styles: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), skill: z.number(), power: z.number(), stress: z.number(), happy: z.number() })).min(3),

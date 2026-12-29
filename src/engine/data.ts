@@ -48,6 +48,7 @@ import legacyEvents from '../data/events/legacy.json'
 import sagaEvents from '../data/events/sagas.json'
 import ownerEvents from '../data/events/owner.json'
 import proEvents from '../data/events/pros.json'
+import teamEvents from '../data/events/teams.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import newsFile from '../data/news.json'
 import heirsFile from '../data/heirs.json'
@@ -252,7 +253,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [proEvents, lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [proEvents, teamEvents, lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
 export const HEIRS = heirsFile

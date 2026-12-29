@@ -86,6 +86,17 @@ The request is in `docs/PHASE4.md`, word for word. Each step went out on its own
 - Check it with `npx tsx sim/pros.ts 24 60 football` (or `men`, `women`).
 - Save version 21.
 
+### Step 7: events and checks
+
+- **73 new events.** 38 for school teams, recruiting and college ball, 12 for pros and people who used to be, 11 for school life, and three stories of four parts each. The 26 pro events from step 6 are on top of that.
+- **Three stories.** "The other one" is a rival from high school who keeps turning up for twenty years. "The man with the keys" opens the gym at 5:30 for a middle schooler. "Section 112" is a kid who writes to a pro. Each follows you after the playing stops, and none of them depends on a choice you did not make.
+- **Being on a team brings its own year.** A team moment has a 55% chance each year on a team and is drawn before school moments, so a year has one or the other. The rest of life never competes with either.
+- **Eight sports plates:** four seasons of high school ball, a full scholarship, getting drafted, making it undrafted, a pro title, the Hall of Fame, keeping your money, and coming back as a head coach. 56 plates in all. Lives already finished earn them too, except the scholarship, which the game did not write down before.
+- **Two sports challenges:** make a roster from nothing without going broke, and win a title with a degree. 20 in all.
+- **The report** is `sim/SPORTS.md`, 1,260 lives. The casual player never turned pro. Everybody maxed out did, and so did 97 to 100% of the hard workers. 7 to 18% of them were ever a star. Nobody careful went broke, and neither did anyone who left the settings alone. Of the ones who lived like a star with a friend holding the money, 36% did in football and just over half in basketball.
+- **A price on a choice is now really paid.** Some event choices showed a price, checked you could afford it and never took the money. It was about 50 of them, mostly in family events, long stories and the pro events. The engine now takes the price on the button unless the outcome says its own amount, and a test covers every priced choice. A few loans that got paid back were also giving money instead of costing a little.
+- The report does not follow the money past five years after the last game, because a bot that works hard in coaching for twenty years can get rich a second time.
+
 ## Phase 4A: owning a business
 
 The request: income from your own business should have no cap, more locations should push it higher, and seven, eight and nine figures should stay rare. Also hiring, expansion, handing it to your kids, and a car dealership. It should be realistic, fun and simple.

@@ -353,6 +353,81 @@
         {"label": "Do one more of them tonight", "outcomes": [{"text": "You climbed to the roof of the science building with a flashlight and a sandwich. You crossed it out up there.", "fx": {"stats": {"happiness": 6, "stress": -3}, "pop": 1}}]},
         {"label": "Thank the people who got you here", "outcomes": [{"text": "You wrote nine letters. One professor kept hers in a frame.", "fx": {"prof": 14, "network": 4, "rel": {"parents": 5}, "stats": {"reputation": 2}}}]},
         {"label": "Leave the list for whoever gets the room", "outcomes": [{"text": "You added one line at the bottom and taped it back up.", "fx": {"stats": {"happiness": 4}, "impact": 1}}]}
+      ] },
+    { "id": "m_locker_note", "title": "It fell out of your locker", "topic": "school", "lives": 0.7, "tone": "mixed", "weight": 1.5, "when": {"age": [11, 14], "stage": ["middle"]},
+      "text": "It is a note, folded nine times. It says somebody thinks you are funny. It does not say who. Four people are watching you read it.",
+      "choices": [
+        {"label": "Smile and put it in your pocket", "outcomes": [{"text": "One of the four turned red. You did not say anything. You sat together in the spring.", "fx": {"newFriend": true, "stats": {"happiness": 4}}}]},
+        {"label": "Read it out loud", "outcomes": [{"text": "It got a big laugh. One of the four did not laugh, and changed lockers.", "fx": {"pop": 5, "stats": {"happiness": -2, "reputation": -2}}}]},
+        {"label": "Write one back and leave it where it was", "outcomes": [{"text": "You wrote notes for a year before you met. It turned out to be the quietest kid in band.", "fx": {"newFriend": true, "pop": 1, "stats": {"smarts": 0.4}}}]}
+      ] },
+    { "id": "m_project_partner", "title": "Partners are assigned", "topic": "school", "lives": 0.7, "tone": "mixed", "weight": 1.6, "when": {"age": [11, 14], "stage": ["middle"]},
+      "text": "You have been put with the kid nobody gets put with. The volcano is due in nine days. He has already drawn it to scale.",
+      "choices": [
+        {"label": "Go to his house on Saturday", "outcomes": [{"text": "His mother made enough food for a party. The volcano took the paint off the ceiling. You got the only A.", "fx": {"newFriend": true, "gpa": 0.1, "stats": {"happiness": 4}}}]},
+        {"label": "Split the work and meet once", "outcomes": [{"text": "It was a fine volcano. You passed him in the hall the next week, and he said your name, and you said his.", "fx": {"gpa": 0.06, "stats": {"discipline": 1}}}]},
+        {"label": "Ask the teacher for somebody else", "outcomes": [{"text": "She said yes, quietly. He heard. He did the whole thing alone, and it was better than yours.", "fx": {"pop": 1, "stats": {"reputation": -3, "happiness": -3}}}]}
+      ] },
+    { "id": "m_substitute", "title": "The substitute", "topic": "school", "lives": 0.6, "tone": "mixed", "weight": 1.3, "when": {"age": [11, 14], "stage": ["middle"]},
+      "text": "By ten o'clock everybody in the room is named Kevin. The substitute is about seventy, and she is writing down every Kevin.",
+      "choices": [
+        {"label": "Be Kevin", "outcomes": [{"text": "There were twenty-six Kevins and one letter home for each.", "fx": {"pop": 5, "stats": {"discipline": -2}}}]},
+        {"label": "Tell her your real name", "outcomes": [{"text": "She drew a small star next to it. The class booed. She has written you a letter for every program you ever applied to.", "fx": {"pop": -3, "gpa": 0.06, "network": 2}}]}
+      ] },
+    { "id": "h_first_paycheck_lunch", "title": "Off campus", "topic": "school", "lives": 0.7, "tone": "mixed", "weight": 1.4, "when": {"age": [15, 17], "stage": ["high"]},
+      "text": "Juniors can leave for lunch. You have fifty minutes, and one car, and six people who think that they called the front seat.",
+      "choices": [
+        {"label": "Drive the long way with the windows down", "outcomes": [{"text": "You were eleven minutes late. Nobody in that car remembers what you missed.", "fx": {"pop": 5, "gpa": -0.04, "stats": {"happiness": 6}}}]},
+        {"label": "Bring food back for the ones who can't go", "outcomes": [{"text": "It started as four orders. By May you had a list and a cooler.", "fx": {"pop": 6, "stats": {"reputation": 3, "happiness": 3}}}]},
+        {"label": "Use the hour in the library", "outcomes": [{"text": "It is very quiet at noon. You did a year of homework in there, and met the other two people who do that.", "fx": {"gpa": 0.14, "newFriend": true}}]}
+      ] },
+    { "id": "h_answer_key", "title": "Page four, folded", "topic": "school", "lives": 0.7, "tone": "bad", "weight": 1.5, "when": {"age": [14, 17], "stage": ["high"], "hasFriend": true},
+      "text": "{friend} has the answer key to Thursday's test. It is real. {friend} is offering, and already looks sick about it.",
+      "choices": [
+        {"label": "Talk {friend} into putting it back", "outcomes": [{"text": "You stood watch while {friend} slid it under the door. You both failed the same two questions, honestly.", "fx": {"rel": {"friend": 7}, "stats": {"discipline": 4}}}]},
+        {"label": "Look at it once", "outcomes": [{"text": "You got a 98, and so did nine others. They gave it again, in a different room, with a different test.", "fx": {"gpa": -0.12, "trouble": 1, "stats": {"stress": 6, "reputation": -3}}}]},
+        {"label": "Say no and never bring it up", "outcomes": [{"text": "{friend} got caught on Friday. You were not asked. You thought about whether to say something, and you still do.", "fx": {"rel": {"friend": -4}, "stats": {"discipline": 2, "stress": 3}}}]}
+      ] },
+    { "id": "h_new_kid", "title": "Third school this year", "topic": "school", "lives": 0.7, "tone": "good", "weight": 1.5, "when": {"age": [14, 17], "stage": ["high"]},
+      "text": "The new one is reading the back of a cereal bar like it is a book. It is the third school this year. There is an empty seat, and you are holding a tray.",
+      "choices": [
+        {"label": "Sit down", "outcomes": [{"text": "You got the whole story by Friday. You got a better one, about you, at a wedding, fifteen years later.", "fx": {"newFriend": true, "pop": -1, "stats": {"happiness": 4}}}]},
+        {"label": "Wave them over to your table", "outcomes": [{"text": "It was awkward for about four minutes. Then somebody asked about the second school.", "fx": {"newFriend": true, "pop": 3}}]},
+        {"label": "Look at your phone", "outcomes": [{"text": "By spring there was a fourth school.", "fx": {"stats": {"happiness": -3}, "pop": 1}}]}
+      ] },
+    { "id": "h_wrong_grade", "title": "They gave you somebody else's A", "topic": "school", "lives": 0.6, "tone": "mixed", "weight": 1.4, "when": {"age": [14, 17], "stage": ["high"], "gpa": [0, 3.6]},
+      "text": "Your report card has an A in chemistry. You did not get an A in chemistry. You barely got chemistry.",
+      "choices": [
+        {"label": "Tell the office", "outcomes": [{"text": "Somebody named almost what you are named had been crying in the counselor's office since Monday.", "fx": {"gpa": -0.05, "stats": {"reputation": 4, "discipline": 3, "happiness": 2}}}]},
+        {"label": "Wait for someone to notice", "outcomes": [{"text": "Someone noticed in six weeks. They asked you if you had. You looked at the ceiling.", "fx": {"gpa": -0.05, "stats": {"stress": 7, "reputation": -3}}}]},
+        {"label": "Ask the teacher how to earn it", "outcomes": [{"text": "She gave you a second notebook. You did both. It was a B, and it was all yours.", "fx": {"gpa": 0.16, "stats": {"smarts": 1, "discipline": 3}}}]}
+      ] },
+    { "id": "c_laundry", "title": "Somebody took your wash out", "topic": "school", "lives": 0.6, "tone": "mixed", "weight": 1.4, "when": {"campus": [1, 4], "housing": ["campus"], "age": [18, 26]},
+      "text": "Your clothes are on top of the machine, wet, folded very neatly. There is a note: \"You were 40 min over. I am sorry. I matched your socks.\"",
+      "choices": [
+        {"label": "Leave a note back", "outcomes": [{"text": "It went on for a month, note by note. It was the resident two doors down. You study together now.", "fx": {"newFriend": true, "stats": {"happiness": 4}}}]},
+        {"label": "Buy a timer", "outcomes": [{"text": "You have not been late for anything since. You would not have guessed that it started with socks.", "fx": {"stats": {"discipline": 4}}}]}
+      ] },
+    { "id": "c_office_hours", "title": "Nobody ever comes", "topic": "school", "lives": 0.7, "tone": "good", "weight": 1.7, "when": {"campus": [1, 3]},
+      "text": "Your professor has office hours, Tuesday at two. She is in there with the door open and a sandwich. In three years, she says, eleven people have come.",
+      "choices": [
+        {"label": "Ask the question you were embarrassed to ask", "outcomes": [{"text": "It was the right question. Half the class had it. She opened with it on Thursday and did not say who asked.", "fx": {"prof": 12, "gpa": 0.14}}]},
+        {"label": "Ask how she got here", "outcomes": [{"text": "It took an hour and involved a boat. She remembered your name for good.", "fx": {"prof": 10, "network": 4}}]},
+        {"label": "Keep walking", "outcomes": [{"text": "You waved. She waved the sandwich.", "fx": {"prof": 1, "stats": {"stress": 1}}}]}
+      ] },
+    { "id": "c_snow_day", "title": "Trays", "topic": "school", "lives": 0.6, "tone": "good", "weight": 1.3, "when": {"campus": [1, 4], "age": [18, 26]},
+      "text": "Classes are off. There are eleven inches of snow, one very steep hill and four hundred cafeteria trays.",
+      "choices": [
+        {"label": "Take a tray", "outcomes": [{"text": "You met half your floor at the bottom of that hill, most of them at speed.", "fx": {"newFriend": true, "pop": 6, "stats": {"happiness": 6}}}]},
+        {"label": "Take two trays and a dare", "outcomes": [{"text": "You were airborne for longer than you would like to talk about. They signed the cast.", "fx": {"pop": 10, "medical": [240, 1100], "stats": {"health": -4, "happiness": 4}}}]},
+        {"label": "Get ahead on your reading", "outcomes": [{"text": "You finished the whole week by the window, with the sound of people screaming happily outside.", "fx": {"gpa": 0.1, "stats": {"happiness": -1, "discipline": 2}}}]}
+      ] },
+    { "id": "c_first_gen", "title": "The form asks what your parents do", "topic": "school", "lives": 0.8, "tone": "mixed", "weight": 1.8, "when": {"campus": [1, 2], "wealth": ["poor", "working"], "hasParent": true},
+      "text": "Everybody at the table is talking about where their parents went. {parentName} has never been on a campus. {parentName} calls every Sunday and asks if you are eating.",
+      "choices": [
+        {"label": "Say it plainly", "outcomes": [{"text": "Two other people at the table put down their forks. \"Same,\" said one. You have a table now.", "fx": {"newFriend": true, "stats": {"happiness": 5, "reputation": 2}, "rel": {"parents": 3}}}]},
+        {"label": "Bring {parentRole} up for the weekend", "cost": 140, "outcomes": [{"text": "{parentName} walked the whole campus in good shoes, touched the library wall and took a picture of your name on a door.", "fx": {"rel": {"parents": 12}, "stats": {"happiness": 7}}}]},
+        {"label": "Change the subject", "outcomes": [{"text": "You are good at it. You called home that Sunday and stayed on a lot longer.", "fx": {"rel": {"parents": 4}, "stats": {"stress": 4}}}]}
       ] }
   ]
 }

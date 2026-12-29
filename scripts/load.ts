@@ -204,6 +204,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   // A school moment is drawn on its own, so it has to say which kind of school it belongs to
   for (const e of events) {
     if (e.topic === 'pro' && !e.when.play && !e.scheduled) errors.push(`event ${e.id}: a pro moment has to say when with play`)
+    if (e.topic === 'team' && !e.when.team && !e.when.teamAt && !e.scheduled) errors.push(`event ${e.id}: a team moment needs a team or where it plays`)
     if (e.topic === 'school' && !e.when.stage && !e.when.campus) errors.push(`event ${e.id}: a school moment needs a stage or a campus year`)
     for (const c of e.choices ?? [e]) for (const o of c.outcomes) if (o.fx?.club && !clubs.has(o.fx.club)) errors.push(`event ${e.id}: unknown club ${o.fx.club}`)
   }
@@ -298,7 +299,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)
     // Words about a business only mean something to somebody who owns one
     const owner = !!e.when.places || !!e.when.kin || (e.when.career?.length && e.when.career.every((id: string) => firms.kinds[id]))
-    const known = new Set([...words, ...(owner ? ['firm', 'place', 'places', 'staff'] : []), ...(e.when.team ? ['coach', 'team', 'sport', 'position', 'teammate'] : []), ...(e.when.play ? ['coach', 'team', 'league', 'sport', 'position', 'teammate', 'rookie', 'kinPay', 'habitCost'] : []), ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...Object.keys(e.amounts ?? {})])
+    const known = new Set([...words, ...(owner ? ['firm', 'place', 'places', 'staff'] : []), ...(e.when.team || e.when.teamAt ? ['coach', 'team', 'sport', 'position', 'teammate'] : []), ...(e.when.play ? ['coach', 'team', 'league', 'sport', 'position', 'teammate', 'rookie', 'kinPay', 'habitCost'] : []), ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...Object.keys(e.amounts ?? {})])
     // Whatever an earlier part of the story set is still there later on
     for (let up = parents.get(e.id), n = 0; up && n < 9; up = parents.get(up.id), n++) for (const w of [...Object.keys(up.amounts ?? {}), ...(up.cars ? ['oldCar', 'oldCarValue'] : [])]) known.add(w)
     for (const t of e.when.trend ?? []) if (!trends.has(t)) errors.push(`event ${e.id}: no trend called ${t}`)

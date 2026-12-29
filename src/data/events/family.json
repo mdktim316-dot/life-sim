@@ -128,7 +128,7 @@
     {"id": "inlaw_asks", "title": "Do not tell {partner}", "tone": "mixed", "weight": 0.96, "when": {"partner": ["spouse"], "age": [26, 75]}, "amounts": {"ask": [3000, 9500]},
       "text": "{partner}'s brother asks you to step outside. He is behind on something, he says, and it would only take {ask}. Then he says the part you were waiting for. \"Please do not tell {partner}.\"",
       "choices": [
-        {"label": "Lend it, and tell {partner} that night", "cost": "ask", "outcomes": [{"text": "{partner} was angry at him, not at you. He paid back most of it, a hundred dollars at a time.", "fx": {"cash": "ask*0.7", "rel": {"partner": 9, "inlaws": -4}}}]},
+        {"label": "Lend it, and tell {partner} that night", "cost": "ask", "outcomes": [{"text": "{partner} was angry at him, not at you. He paid back most of it, a hundred dollars at a time.", "fx": {"cash": "-ask*0.3", "rel": {"partner": 9, "inlaws": -4}}}]},
         {"label": "Lend it and keep the secret", "cost": "ask", "outcomes": [{"text": "He paid none of it back. {partner} found the transfer in March, and the money was the smaller problem.", "fx": {"stats": {"stress": 6}, "rel": {"partner": -19, "inlaws": 4}}}]},
         {"label": "Say no to him, and mean it kindly", "outcomes": [{"text": "He nodded for a long time. You told {partner} in the car, and {partner} held your hand the rest of the way.", "fx": {"rel": {"partner": 6, "inlaws": -9}}}]}
       ]},
@@ -142,7 +142,7 @@
     {"id": "your_name_their_bill", "title": "Your name, their bill", "tone": "bad", "weight": 1.1, "when": {"hasSibling": true, "age": [21, 70]},
       "text": "A collector calls about an electric account at an address you have never lived at. The birthday is yours. The address is {sibling}'s.",
       "choices": [
-        {"label": "Pay it, and drive over there", "cost": 1150, "outcomes": [{"p": 0.6, "text": "{sibling} had the lights off and a different excuse for every envelope. You sat on the step and made a plan with dates in it.", "fx": {"stats": {"stress": 5}, "rel": {"sibling": 5}}}, {"p": 0.4, "text": "{sibling} said thank you like it was a question. It happened once more, with the water.", "fx": {"cash": -700, "stats": {"stress": 7}, "rel": {"sibling": -4}}}]},
+        {"label": "Pay it, and drive over there", "cost": 1150, "outcomes": [{"p": 0.6, "text": "{sibling} had the lights off and a different excuse for every envelope. You sat on the step and made a plan with dates in it.", "fx": {"stats": {"stress": 5}, "rel": {"sibling": 5}}}, {"p": 0.4, "text": "{sibling} said thank you like it was a question. It happened once more, with the water.", "fx": {"cash": -1850, "stats": {"stress": 7}, "rel": {"sibling": -4}}}]},
         {"label": "Report it as fraud", "outcomes": [{"text": "Your credit was clean in ninety days. {sibling} has not come to a holiday since.", "fx": {"credit": 12, "stats": {"stress": 5}, "rel": {"sibling": -38}}}]},
         {"label": "Dispute it and give {sibling} a week to fix it", "outcomes": [{"p": 0.65, "text": "It took nine days. {sibling} sent a screenshot of the zero, and later, a real apology.", "fx": {"credit": -8, "stats": {"stress": 3}, "rel": {"sibling": -3}}}, {"p": 0.35, "text": "The week turned into six months, and your score took the hit.", "fx": {"credit": -55, "rel": {"sibling": -12}}}]}
       ]},
@@ -275,7 +275,7 @@
       "text": "{kid} found a house. It is small and it needs a roof, and {kid} loves it. They are {gap} short. {kid} is not asking. {kid} is showing you a napkin.",
       "choices": [
         {"label": "Give {kid} the money", "cost": "gap", "outcomes": [{"text": "You got a key, and a seat at the table that everyone calls yours.", "fx": {"stats": {"happiness": 5}, "rel": {"kid": 17}, "kid": {"happiness": 6}}}]},
-        {"label": "Lend it, on paper", "cost": "gap", "outcomes": [{"text": "There is a payment on the first of every month, with a heart in the memo line.", "fx": {"cash": "gap*0.8", "rel": {"kid": 7}, "kid": {"discipline": 4}}}]},
+        {"label": "Lend it, on paper", "cost": "gap", "outcomes": [{"text": "There is a payment on the first of every month, with a heart in the memo line.", "fx": {"cash": "-gap*0.2", "rel": {"kid": 7}, "kid": {"discipline": 4}}}]},
         {"label": "Tell {kid} to wait a year and save", "outcomes": [{"text": "Someone else bought the house. {kid} drives past it and does not say so.", "fx": {"rel": {"kid": -7}, "kid": {"discipline": 3}}}]}
       ]},
     {"id": "four_months", "title": "Four months", "tone": "bad", "weight": 1.08, "when": {"kidAge": [22, 60]},

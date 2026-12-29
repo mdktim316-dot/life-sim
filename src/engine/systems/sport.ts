@@ -452,6 +452,7 @@ export function arrive(life: Life, o: Offer) {
   const t = life.sport.team!
   t.coach = o.coach
   t.style = o.style
+  if (o.share >= 1) life.memory.flags.full_ride ??= life.turn
   life.sport.commit = null
   if (moved) say(life, 'choice', `You went through the transfer portal to play ${word(o.sport)} at ${o.school.name}.`)
 }
