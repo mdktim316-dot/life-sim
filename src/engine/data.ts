@@ -43,6 +43,7 @@ import commonEvents from '../data/events/common.json'
 import sagaEvents from '../data/events/sagas.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import newsFile from '../data/news.json'
+import heirsFile from '../data/heirs.json'
 import phrasesFile from '../data/phrases.json'
 import type { Cond, Effort, Fx, GameEvent, Habit, Kid, Life, Phase, StatKey, Wealth, Pronoun } from './types'
 
@@ -207,6 +208,7 @@ export const PART_TIME = paths.partTime.list as unknown as PartTime[]
 const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents] as unknown as { events: GameEvent[] }[]
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
+export const HEIRS = heirsFile
 export const NEWS = newsFile as unknown as { ok: string; items: Record<string, NewsItem> }
 export const PHRASES = phrasesFile as Record<'raise' | 'raiseNo' | 'recession' | 'recessionKid' | 'recessionUpper' | 'recovery' | 'burnedOut' | 'kidsNo' | 'cutBack' | 'missedPayments', string[]> & { source: string }
 export const EVENTS = eventFiles.flatMap(file => file.events)

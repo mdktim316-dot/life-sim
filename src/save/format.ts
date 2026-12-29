@@ -103,6 +103,8 @@ export const migrations: Record<number, (life: any) => any> = {
     delete life.love.want
     return life
   },
+  // Version 14: a life can pick up a child of the last one. Everything new is optional, so an older life only needs the number.
+  13: life => life,
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

@@ -1,7 +1,7 @@
 // Having kids, raising them and watching them leave. What they turn into comes from how you raise them, and a grown kid is a whole person.
 import { LOVE, NAMES, gradProgram, PEOPLE, SCHOOL_TYPES, STATE_SCHOOLS, cityById, type KidRaise } from '../data'
 import { hash, Rng, stream } from '../rng'
-import type { Kid, Life, Person, Pronoun } from '../types'
+import type { Kid, Life, Person, Pronoun, Wealth } from '../types'
 import { hasHealthCover } from '../cond'
 import { big, bump, clamp, inline, isMinor, lerp, money, say, tell, uid, news } from '../util'
 import { charge } from './wallet'
@@ -181,10 +181,9 @@ function grow(life: Life, p: Person, rng: Rng) {
   pull('health', 78, 0.15)
   k.fund = k.fund > 0 ? k.fund * (1 + 0.03 + life.world.stock * 0.4) : 0
 }
-const worthOf = (life: Life) => {
-  const pay = (life.career.job?.pay ?? 0) + spousePay(life)
-  return pay > 350000 ? 'rich' : pay > 170000 ? 'upper' : pay > 70000 ? 'middle' : pay > 38000 ? 'working' : 'poor'
-}
+/** What a household making this much looks like from a kid's bedroom. */
+export const levelOf = (pay: number): Wealth => pay > 350000 ? 'rich' : pay > 170000 ? 'upper' : pay > 70000 ? 'middle' : pay > 38000 ? 'working' : 'poor'
+const worthOf = (life: Life) => levelOf((life.career.job?.pay ?? 0) + spousePay(life))
 
 export function kidsYear(life: Life) {
   if (isMinor(life)) return
@@ -286,6 +285,7 @@ function college(life: Life, p: Person, rng: Rng) {
   bump(life, 'happiness', 5)
   const more = k.short ? undefined : LOVE.kidJobs.grad.find(x => k.stats.smarts >= x.smarts && k.stats.discipline >= x.discipline && rng.chance(x.odds))
   if (more) {
+    k.college = sc.name
     const program = gradProgram(more.program)!
     const places = NAMES.schools as unknown as { medical: string[]; graduate: Record<string, Record<string, string[]>> }
     k.school = { name: more.program === 'med' ? rng.pick(places.medical) : rng.pick(places.graduate[more.program].national), left: program.years, yearly: program.budget, share: 0, then: more.career }

@@ -1,0 +1,430 @@
+// Playing on as a child or grandchild. The last life says who they are, and this turns that into a life of its own.
+import { CITIES, EXAMS, FAMILY, HEIRS, HOMES, LOANS, LOVE, NAMES, PEOPLE, SCHOOL_TYPES, SPECIALTIES, STATE_SCHOOLS, balance, careerById, carModel, carName, cityById, gradProgram } from './data'
+import { hash, Rng } from './rng'
+import type { Ancestor, Car, EduLevel, Heir, Home, Kid, Life, Person, Pronoun, Role, Setup, Stage } from './types'
+import { article, findWork, firstName, kidsOf, settle, spouseOf, them, traitOf } from './systems/people'
+import { bump, clamp, lerp, money, netWorth, parentsOf, round, say, sum, tell, uid, win } from './util'
+import { factoryColors } from './systems/dealers'
+import { gradeOf, levelOf } from './systems/kids'
+import { theHome } from './systems/homes'
+import { pathCard, schoolFor } from './systems/child'
+import { makeOpening, refreshOpenings } from './systems/career'
+import { heirsOf } from './systems/score'
+import { fixPlace } from './systems/rentals'
+import { enroll } from './systems/school'
+import { addLoan } from './systems/loans'
+import { newCar } from './systems/cars'
+
+const H = HEIRS
+const put = (text: string, words: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(words[k]))
+const lastName = (p: Person) => p.name.split(' ').slice(1).join(' ')
+const schools = NAMES.schools as unknown as { ivy: string[]; medical: string[]; community: Record<string, string>; graduate: Record<string, { national?: string[]; state?: Record<string, string> }> }
+const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
+
+/** Everyone whose life you could pick up now that this one is over: kids first, then grandkids, oldest first. */
+export function heirsFor(life: Life): { person: Person; share: number; grand: boolean }[] {
+  if (!life.dead) return []
+  const shares = heirsOf(life)
+  const shareOf = (p: Person) => shares.find(s => s.person.id === p.id)?.share ?? 0
+  const list = (role: Role) => life.people.filter(p => p.role === role && p.alive && p.age <= H.most).sort((a, b) => b.age - a.age)
+  return [...list('child').map(person => ({ person, share: shareOf(person), grand: false })), ...list('grandchild').map(person => ({ person, share: shareOf(person), grand: true }))]
+}
+
+/** The start of that life. It holds everything it needs, so the same setup and seed always give the same life. */
+export function heirSetup(life: Life, id: string): Setup {
+  const pick = heirsFor(life).find(h => h.person.id === id)
+  if (!pick) throw new Error('Nobody by that name is left to play as.')
+  const { person, share, grand } = pick
+  const dead = life.dead!
+  const rng = new Rng(hash(`${life.seed}|heir|${id}`))
+  const you: Ancestor = { name: `${life.first} ${life.last}`, pronoun: life.pronoun, age: life.age, score: dead.score, title: dead.topTitle }
+  const stats = person.kid?.stats ?? rollStats(rng)
+  const [lo, hi] = H.rel.sibling
+  const [low, top] = H.rel.parent
+  // Not everyone in an old save has a pronoun this game still deals out
+  const sex = (p: Pronoun): Pronoun => (p === 'they' ? rng.pick(['she', 'he'] as const) : p)
+  const folk = (p: Person, role: Role, rel: number): Person => {
+    const { kid: _kid, of: _of, own: _own, since: _since, wed: _wed, note: _note, ...rest } = copy(p)
+    return { ...rest, role, rel: Math.round(rel) }
+  }
+  const as = (p: Pronoun): 'mother' | 'father' => (p === 'she' ? 'mother' : 'father')
+  const mate = spouseOf(life)
+  const people: Person[] = []
+  const pay: number[] = []
+  if (grand) {
+    const parent = life.people.find(p => p.id === person.of)
+    if (parent) {
+      const was = as(sex(parent.pronoun))
+      people.push({ ...folk(parent, was, rng.range(low, top)), estate: heirsOf(life).find(h => h.person.id === parent.id)?.share ?? 0 })
+      if (!parent.alive && people[0].gone !== undefined) people[0].gone = Math.max(0, person.age - (life.age - people[0].gone))
+      if (parent.mate) people.push({ id: 'mate', role: was === 'mother' ? 'father' : 'mother', name: parent.mate, pronoun: was === 'mother' ? 'he' : 'she', age: Math.max(18 + person.age, parent.age + rng.int(-4, 4)), rel: rng.int(low, top), alive: true, trait: '' })
+      pay.push((parent.work?.pay ?? parent.was?.pay ?? 0) * 1.6)
+    }
+    for (const p of life.people) if (p.role === 'grandchild' && p.of === person.of && p.id !== id && p.alive) people.push(folk(p, 'sibling', rng.range(lo, hi)))
+  } else {
+    people.push({ id: 'you', role: as(sex(life.pronoun)), name: you.name, pronoun: life.pronoun, age: life.age, rel: Math.round(person.rel), alive: false, gone: person.age, trait: traitFrom(life), work: null })
+    const known = life.people.find(p => p.id === person.kid?.other)
+    // Whoever you were married to at the end is still a parent to a child who has nobody else
+    const other = known?.alive ? known : person.age < 18 && mate ? mate : known
+    if (other) {
+      const role: Role = as(sex(other.pronoun))
+      const o = folk(other, role, rng.range(low, top))
+      if (!o.alive) o.gone = Math.max(0, person.age - (life.age - (o.gone ?? life.age)))
+      if (o.alive && other === mate) o.estate = heirsOf(life).find(h => h.person.id === mate.id)?.share ?? 0
+      people.push(o)
+    }
+    for (const p of kidsOf(life)) if (p.id !== id) people.push(folk(p, 'sibling', rng.range(lo, hi)))
+    // What the house made while they were small
+    pay.push(...life.snapshots.filter(s => s.age >= life.age - person.age && s.age <= life.age - person.age + 18).map(s => s.income))
+  }
+  // Their own kids, if they have any
+  const [near, far] = H.rel.child
+  const little = grand ? [] : (person.little ?? []).map((name, i) => {
+    const known = life.people.find(p => p.role === 'grandchild' && p.of === id && firstName(p) === name)
+    if (known && !known.alive) return null
+    return known ? folk(known, 'child', rng.range(near, far)) : { id: `little${i}`, role: 'child' as Role, name: `${name} ${lastName(person)}`, pronoun: PEOPLE.first.she.includes(name) ? 'she' as const : 'he' as const, age: clamp(person.age - 29 + rng.int(-2, 2), 0, person.age - 19), rel: rng.int(near, far), alive: true, trait: '' }
+  }).filter(p => p !== null)
+  const estate = Math.max(0, Math.round(netWorth(life)))
+  // A car with your name on it is a gift. Anything else comes out of your share
+  const gift = grand && !share
+  const room = gift ? estate * H.grandCar : share
+  const cars = person.age < 16 ? [] : life.garage.filter(c => !c.loanId && c.value > 0 && c.value <= room).sort((a, b) => b.value - a.value).slice(0, H.keep)
+  const town = cityById(life.city).old ? CITIES.find(c => !c.old && c.level === cityById(life.city).level)!.id : life.city
+  const home = person.age < 18 || mate || town !== life.city ? null : life.homes.find(h => h.use === 'live' && !h.loanId && h.value <= share) ?? null
+  const pronoun = sex(person.pronoun)
+  // Somebody who never found a footing still has a last job to name
+  const me = copy({ ...person, pronoun })
+  if (me.age >= 22 && !me.work && !me.was && !me.kid?.school) me.was = findWork(life, 'working', me.age, traitOf(me).drive, rng, LOVE.kidJobs.none as Record<string, number>)
+  const from: Heir = {
+    gen: (life.setup.from?.gen ?? 1) + 1, line: [...(life.setup.from?.line ?? []), you], role: grand ? (as(sex(life.pronoun)) === 'mother' ? 'grandmother' : 'grandfather') : as(sex(life.pronoun)), cause: dead.cause,
+    me, people: [...people, ...little], share: Math.round(share), estate, cars: copy(cars), home: home && copy(home), world: laterWorld(life, person.age),
+  }
+  return {
+    first: firstName(person), last: lastName(person) || life.last, pronoun, city: town, wealth: levelOf(pay.length ? sum(pay) / pay.length : 0),
+    stats: { happiness: Math.round(stats.happiness), health: Math.round(stats.health), smarts: Math.round(stats.smarts), looks: Math.round(stats.looks) }, from,
+  }
+}
+const traitFrom = (life: Life) => LOVE.traits[hash(`${life.seed}|self`) % LOVE.traits.length].id
+const rollStats = (rng: Rng): Kid['stats'] => {
+  const near = (n: number) => Math.round(clamp(rng.normal(n, 13), 10, 96))
+  return { health: near(76), happiness: near(66), smarts: near(56), looks: near(56), discipline: near(52) }
+}
+/** The same economy carries on. Home prices go back to where a life this young would find them, so no family drifts out of reach. */
+function laterWorld(life: Life, age: number): Heir['world'] {
+  const w = copy(life.world)
+  const back = life.age - age
+  w.homes = clamp(w.homes / Math.pow(1 + HOMES.market.trend, Math.max(0, life.turn - age)), 0.5, 2.4)
+  w.past = w.past.filter(p => p.age >= back).map(p => ({ ...p, age: p.age - back }))
+  w.recessions = 0
+  return w
+}
+
+/** Builds the years this person already lived. Runs inside newLife, on a blank life. */
+export function pickUp(life: Life, from: Heir) {
+  const rng = new Rng(hash(`heir|${life.seed}`))
+  const me = from.me
+  const adult = me.age >= 18
+  life.age = me.age
+  life.turn = me.age
+  life.startAge = me.age
+  life.world = copy(from.world)
+  const discipline = me.kid?.stats.discipline ?? rng.int(38, 66)
+  life.stats.discipline = clamp(discipline, 0, 100)
+  life.stats.health = clamp(life.stats.health - Math.max(0, me.age - H.wear.from) * H.wear.health, 20, 100)
+  life.stats.stress = adult ? 24 : 10
+  life.stats.happiness = clamp(life.stats.happiness - (from.role.startsWith('grand') ? H.grief.grand : H.grief.parent), 10, 100)
+  family(life, from, rng)
+  if (!parentsOf(life).length) life.memory.flags.inherited = life.turn
+  if (adult) grown(life, from, rng)
+  else small(life, me)
+  money_(life, from, rng)
+  opening(life, from)
+  if (adult) keepsakes(life, from)
+  else if (me.age >= 16) keepsakes(life, from)
+  if (adult) refreshOpenings(life)
+  // Whatever they already had is where they start, not something this life earned
+  const b = balance(life)
+  for (const n of b.milestones.net) if (netWorth(life) + from.share >= n) life.memory.flags[`net_${n}`] = life.turn
+  const job = life.career.job
+  if (job) life.memory.flags[`had_${job.careerId}`] = job.level
+  for (const l of life.career.licenses) life.memory.flags[`had_${l}`] = 1
+  life.tally.startNet = Math.round(netWorth(life))
+}
+
+function family(life: Life, from: Heir, rng: Rng) {
+  const ids: Record<string, string> = {}
+  for (const p of from.people) {
+    const id = uid(life, 'per')
+    ids[p.id] = id
+    const kid = p.role === 'child'
+    life.people.push(settle(life, { ...copy(p), id, ...(kid ? { kid: { other: null, from: 'birth', raise: 'steady', custody: 'full', fund: 0, stats: rollStats(new Rng(hash(`${life.seed}|own|${id}`))) } } : {}) }))
+  }
+  const me = from.me
+  if (me.mate) {
+    const [lo, hi] = H.rel.spouse
+    const oldest = Math.max(-1, ...life.people.filter(p => p.role === 'child').map(p => p.age))
+    // Married a year before the first kid, or some time in their late twenties or thirties
+    const wed = clamp(oldest >= 0 ? me.age - oldest - 1 : 24 + rng.int(0, 12), 20, Math.max(20, me.age - 1))
+    const pronoun: Pronoun = life.pronoun === 'she' ? 'he' : 'she'
+    const mate = settle(life, { id: uid(life, 'per'), role: 'spouse', name: me.mate, pronoun, age: Math.max(21, me.age + rng.int(-3, 3)), rel: rng.int(lo, hi), alive: true, trait: '', since: Math.max(18, wed - 2), wed })
+    const t = traitOf(mate)
+    mate.own = { saved: 0, debt: 0, habit: (['saver', 'even', 'spender'] as const)[rng.weighted([0, 1, 2], i => t.habit[i])], kids: me.age > 42 || oldest >= 0 ? 'open' : 'yes', bar: 50 }
+    life.people.push(mate)
+    Object.assign(life.love, { together: true, weddings: 1, hopes: 'no', start: from.share })
+    for (const p of life.people) if (p.role === 'child') p.kid!.other = mate.id
+  }
+  const [lo, hi] = H.rel.friend
+  for (let i = me.age < 5 ? 2 : me.age < 18 ? 1 : 0; i < 2; i++) {
+    const pronoun = rng.pick(['she', 'he'] as const)
+    const used = new Set(life.people.map(firstName).concat(life.first))
+    const age = me.age < 23 ? Math.max(me.age < 18 ? 3 : 18, me.age + rng.int(-1, 1)) : Math.max(20, me.age + rng.int(-5, 6))
+    life.people.push(settle(life, { id: uid(life, 'per'), role: 'friend', pronoun, name: `${rng.pick(PEOPLE.first[pronoun].filter(n => !used.has(n)))} ${rng.pick(PEOPLE.last)}`, age, rel: rng.int(lo, hi), alive: true, trait: '' }))
+  }
+}
+
+/** A child, a grade and a teacher who has been told. */
+function small(life: Life, me: Person) {
+  const stage: Stage | null = me.age < 5 ? null : me.age < 11 ? 'elementary' : me.age < 14 ? 'middle' : 'high'
+  if (!stage) return
+  const years = me.age - { elementary: 5, middle: 11, high: 14 }[stage]
+  const gpa = gpaOf(me)
+  life.edu.k12 = { stage, name: schoolFor(life, stage), last: me.age > 5 ? gpa : null, gpaSum: gpa * years, gpaYears: years }
+}
+/** Grades from how they turned out, on the scale a report card uses. */
+const gpaOf = (me: Person) => Math.round(clamp(2.2 + ((me.kid ? gradeOf(me) : 58) - 50) * 0.052, 1.2, 4) * 100) / 100
+
+const collegeType = (name: string) => (schools.ivy.includes(name) ? 'ivy' : Object.values(schools.community).includes(name) ? 'community' : 'in_state')
+/** Where a program like this is taught: the famous ones, and the ones near home. */
+const placesFor = (program: string) => (program === 'med' ? schools.medical : schools.graduate[program]?.national ?? [])
+const isGrad = (name: string) => ['med', ...Object.keys(schools.graduate)].some(p => placesFor(p).includes(name))
+/** The licenses a job like this one takes, by the level they reached. */
+function licensesFor(careerId: string, level: number): string[] {
+  const def = careerById(careerId)
+  const first = Math.min(...def.entries.map(e => e.level))
+  const doors = def.entries.filter(e => e.level === first)
+  const every = level >= first ? (doors[0].when.license ?? []).filter(l => doors.every(d => d.when.license?.includes(l))) : []
+  return [...new Set([...every, ...def.levels.slice(0, level + 1).flatMap(l => (l.needs?.license as string[] | undefined) ?? [])])]
+}
+const programFor = (license: string) => (license === 'physician' ? 'med' : EXAMS.find(e => e.license === license)?.after?.[0])
+
+function grown(life: Life, from: Heir, rng: Rng) {
+  const me = from.me
+  const { edu, career } = life
+  const kid = me.kid
+  const work = me.work ?? me.was ?? null
+  const gpa = gpaOf(me)
+  edu.level = 'hs'
+  edu.hsGpa = gpa
+  const state = cityById(life.city).state
+  const near = STATE_SCHOOLS.filter(s => s.state === state)
+  const local = () => rng.pick(near.length ? near : STATE_SCHOOLS).name
+  const degree = (level: EduLevel | 'certificate', programId: string, name: string, major: string | null, age: number) => {
+    edu.degrees.push({ level, schoolName: name, schoolType: programId, major, gpa: Math.max(2.2, gpa), age: Math.min(age, me.age) })
+    if (level !== 'certificate') edu.level = level
+  }
+  const major = (H.majors as Record<string, string>)[work?.careerId ?? kid?.school?.then ?? 'other'] ?? H.majors.other
+
+  // ---- Still in school ----
+  if (kid?.school && me.age < 40) {
+    const sc = kid.school
+    const next = sc.then ? LOVE.kidJobs.grad.find(g => g.career === sc.then)!.program : null
+    if (next) degree('bachelor', collegeType(kid.college ?? '') === 'ivy' ? 'ivy' : 'in_state', kid.college ?? kid.degree ?? local(), H.majors.medicine, 22)
+    const type = collegeType(sc.name)
+    const total = next ? gradProgram(next)!.years : SCHOOL_TYPES.find(t => t.id === type)!.years
+    const done = clamp(total - sc.left, 0, total - 1)
+    const quiet = life.log.length
+    life.housing = parentsOf(life).length ? 'parents' : 'roommates'
+    if (next === 'med') edu.premed = true
+    enroll(life, next ?? type, sc.name, next ? null : done >= 2 || type === 'community' ? H.majors[me.kid!.stats.smarts > 68 ? 'software' : 'other'] : null)
+    life.log.length = quiet
+    const now = edu.current!
+    Object.assign(now, { year: done + 1, credits: Math.min(done * 30, now.needed - 15), gpaSum: Math.max(2.2, gpa) * done, gpaYears: done })
+    life.housing = type === 'community' && !next ? life.housing : 'campus'
+    if (kid.debt) addLoan(life, 'federal', 'Federal student loans', Math.round(kid.debt), LOANS.student.undergradRate, H.loanYears * 12).status = 'school'
+    return
+  }
+  // ---- Finished high school, and nothing since ----
+  if (!work) {
+    life.housing = me.age < 24 && parentsOf(life).length ? 'parents' : 'roommates'
+    if (me.age < 24) return
+    career.unemployedYears = 1
+    return
+  }
+
+  // ---- A working life, up to today ----
+  const def = careerById(work.careerId)
+  const level = clamp(work.level, 0, def.levels.length - 1)
+  const licenses = licensesFor(work.careerId, level)
+  const program = licenses.map(programFor).map(id => (id ? gradProgram(id) : undefined)).find(p => p && ['professional', 'master'].includes(p.level)) ?? (work.careerId === 'medicine' ? gradProgram('med') : undefined)
+  const college = def.entries.filter(e => e.level === Math.min(...def.entries.map(x => x.level))).every(e => e.when.edu && !e.when.edu.includes('hs') && !e.when.edu.includes('associate')) || !!def.payFromMajor
+  const own = kid?.college ?? (kid?.degree && !isGrad(kid.degree) ? kid.degree : null)
+  let began = H.start.none
+  if (program || own || college || kid?.degree) {
+    const name = own ?? local()
+    const type = collegeType(name)
+    // A job that needs four years says more than the name on the letter
+    if (type === 'community' && !program && !college) {
+      degree('associate', 'community', name, major, 20)
+      began = H.start.trade
+    } else {
+      degree('bachelor', type === 'community' ? 'in_state' : type, type === 'community' ? local() : name, major, 22)
+      began = H.start.degree
+    }
+    if (program) {
+      const lists = placesFor(program.id)
+      degree(program.level as EduLevel, program.id, kid?.degree && lists.includes(kid.degree) ? kid.degree : lists.length ? rng.pick(lists) : name, program.major ?? null, 22 + program.years)
+      began += program.years
+    }
+  } else if (licenses.includes('nurse') || licenses.includes('journeyman')) began = H.start.trade
+  const years = Math.max(0, me.age - began)
+  const doctor = work.careerId === 'medicine'
+  const specialty = doctor ? (SPECIALTIES.find(s => s.title === work.title) ?? rng.pick(SPECIALTIES)) : null
+  if (specialty) {
+    edu.specialty = specialty.id
+    edu.boards = specialty.bar + 6
+  }
+  career.licenses = licenses
+  if (licenses.includes('cpa')) for (const id of ['FAR', 'AUD', 'REG', 'TCP']) career.cpa.passed[id] = 80
+  const stay = clamp(rng.int(1, 4), 0, years)
+  career.expYears = years
+  career.exp[def.group] = years
+  const asked = Math.max(0, ...def.levels.slice(0, level + 1).map(l => (l.needs?.hard as Record<string, number> | undefined)?.[def.group] ?? 0))
+  career.hard[def.group] = Math.min(years, Math.max(asked, Math.round(years * clamp((life.stats.discipline - 40) / 90, 0, 0.6))))
+  career.perf = Math.round(clamp(52 + (life.stats.discipline - 50) * 0.35 + rng.range(-5, 5), 38, 80))
+  edu.network = clamp(edu.network + years, 0, 70)
+  career.earnings = Array.from({ length: years }, (_, i) => Math.round(work.pay * lerp(0.6, 1, years < 2 ? 1 : i / (years - 1))))
+  const o = makeOpening(life, def, level, rng, specialty?.id ?? null)
+  if (me.work) {
+    const resident = doctor && level === 0
+    const title = resident || !work.title || doctor ? o.title : work.title
+    career.job = {
+      careerId: def.id, level, title, employer: o.employer, pool: o.pool, pay: Math.round(work.pay), yearsAtLevel: stay, years: resident ? Math.min(years, specialty!.years - 1) : Math.max(stay, Math.min(years, stay + level * 3)),
+      startAge: 0, boss: `${rng.pick(PEOPLE.first[rng.pick(['she', 'he'] as const)])} ${rng.pick(PEOPLE.last)}`, stressShift: o.stressShift, specialty: specialty?.id ?? null,
+    }
+    career.job.startAge = me.age - career.job.years
+    career.peakPay = career.job.pay
+    life.memory.flags[`held_${def.id}`] = level
+  } else {
+    career.history.push({ title: o.title, employer: o.employer, careerId: def.id, from: Math.max(18, me.age - Math.max(1, years)), to: me.age, lastPay: Math.round(work.pay), why: 'Laid off' })
+    career.unemployedYears = 1
+  }
+  life.housing = def.id === 'military' && me.work && !me.mate ? 'barracks' : me.age < 23 && !me.mate && parentsOf(life).length ? 'parents' : me.age < 27 && !me.mate ? 'roommates' : 'alone'
+}
+
+/** Savings, loans, credit and something to drive, about where their work and habits would have put them. */
+function money_(life: Life, from: Heir, rng: Rng) {
+  const me = from.me
+  const m = life.money
+  const job = life.career.job
+  const pay = job?.pay ?? me.was?.pay ?? 0
+  const years = life.career.expYears
+  if (me.age < 18) {
+    if (from.share > 0) m.trust = from.share
+    return
+  }
+  const t = traitOf(me)
+  const habit = LOVE.habits[(['saver', 'even', 'spender'] as const)[rng.weighted([0, 1, 2], i => t.habit[i])]]
+  const saved = pay * 0.8 * years * habit.save * rng.range(0.6, 1.3)
+  m.k401 = round(saved * H.save.retire, 100)
+  m.cash = round(saved * H.save.cash + (years ? 1500 : 400), 100) + Math.round(me.kid?.saved ?? 0)
+  m.brokerage = round(saved * (1 - H.save.retire - H.save.cash), 100)
+  m.basis = round(m.brokerage * 0.7, 100)
+  const [base, step, top] = H.save.credit
+  life.credit = Math.round(Math.min(top, base + years * step))
+  const left = clamp(1 - years / H.loanYears, 0, 1)
+  if (!life.edu.current && me.kid?.debt && left > 0) {
+    const grad = life.edu.degrees.length > 1
+    const loan = addLoan(life, grad ? 'grad' : 'federal', grad ? 'Graduate student loans' : 'Federal student loans', round(me.kid.debt * left, 100), grad ? LOANS.student.gradRate : LOANS.student.undergradRate, Math.max(12, Math.round(left * H.loanYears * 12)))
+    // Nobody pays a loan down on a resident's salary
+    if (job && job.careerId === 'medicine' && job.level === 0) loan.status = 'school'
+  }
+  if (job && !['barracks', 'parents'].includes(life.housing)) {
+    const model = carModel(rng.pick(FAMILY.firstCar.cars[pay > H.cars.nice ? 'nice' : pay > H.cars.family ? 'family' : 'old']))
+    life.garage.push(newCar(life, model.id, { color: rng.pick(factoryColors(model.id, false)), history: [{ age: life.age, text: 'Already yours' }] }))
+  }
+  m.cash += from.share
+  fixPlace(life)
+}
+
+/** The first page of the log: who died, where you are and what reached you. */
+function opening(life: Life, from: Heir) {
+  const L = H.lines
+  const you = from.line.at(-1)!
+  const words = { role: from.role, parent: you.name, cause: from.cause, at: you.age, age: life.age, city: cityById(life.city).name }
+  tell(life, 1, 'people', put(L.died, words))
+  const folks = parentsOf(life)
+  const other = folks[0]
+  const grand = from.role.startsWith('grand')
+  const job = life.career.job
+  const text = life.age < 18 ? put(L.small, { ...words, home: other ? put(grand ? L.still : L.with, { parent: folks.length > 1 ? 'parents' : other.role }) : L.aunt }) : life.edu.current ? put(L.student, { ...words, school: life.edu.current.schoolName }) : job ? put(L.work, { ...words, job: article(job.title) }) : life.age < 24 ? put(L.grown, words) : put(L.idle, words)
+  say(life, 'info', text)
+  if (from.share > 0) tell(life, 4, 'money', put(life.age < 18 ? L.trust : L.share, { amount: money(from.share) }))
+  else say(life, 'info', grand ? L.grand : L.nothing)
+  const owed = sum(life.money.loans.map(l => l.balance))
+  if (owed > 0) say(life, 'money', put(L.loan, { amount: money(owed) }))
+  if (life.age >= 18 && life.age < 24 && !job && !life.edu.current && !from.me.was) pathCard(life)
+}
+
+/** One thing out of the house, if there is one worth keeping. It goes in front of everything else. */
+function keepsakes(life: Life, from: Heir) {
+  if (!from.cars.length && !from.home) return
+  const C = H.card
+  const grand = !from.share
+  life.pending.unshift({
+    id: uid(life, 'p'), kind: 'keepsake', title: put(C.title, { role: from.role }), text: grand ? C.grand : C.share,
+    options: [
+      ...(from.home ? [{ id: 'home', label: put(C.home, { name: theHome(from.home.name) }), detail: put(C.homeNote, { value: money(from.home.value) }) }] : []),
+      ...from.cars.map((c, i) => ({ id: `car${i}`, label: put(C.car, { name: carName(c.modelId) }), detail: put(C.carNote, { miles: Math.round(c.miles).toLocaleString('en-US'), value: money(c.value) }) })),
+      { id: 'sell', label: grand ? C.grandSell : C.sell, detail: grand ? C.grandSellNote : put(C.sellNote, { amount: money(from.share) }) },
+    ],
+    data: { cars: copy(from.cars), home: copy(from.home), role: from.role, grand },
+  })
+}
+export function resolveKeepsake(life: Life, option: string, data: Record<string, unknown>) {
+  const C = H.card
+  const { role, grand } = data as { role: Heir['role']; grand: boolean }
+  const history = [{ age: life.age, text: put(C.history, { role }) }]
+  const pay = (value: number) => {
+    // Under 18 the share is still in the trust
+    if (life.money.trust) life.money.trust = Math.max(0, life.money.trust - value)
+    else life.money.cash -= Math.min(life.money.cash, value)
+  }
+  if (option === 'home') {
+    const home = data.home as Home
+    pay(home.value)
+    life.homes.push({ ...copy(home), id: uid(life, 'home'), boughtAge: life.age, paid: home.value, put: 0, lived: 0, use: 'live', loanId: null, history: [...home.history.slice(-3), ...history] })
+    life.housing = 'own'
+    tell(life, 1, 'home', put(C.keptHome, { name: theHome(home.name) }))
+    bump(life, 'happiness', 6)
+    return
+  }
+  if (option.startsWith('car')) {
+    const car = (data.cars as Car[])[Number(option.slice(3))]
+    if (!grand) pay(car.value)
+    life.garage.unshift({ ...copy(car), id: uid(life, 'car'), boughtAge: life.age, paid: 0, spent: 0, loanId: null, history: [...car.history.slice(-3), ...history] })
+    const name = carName(car.modelId)
+    tell(life, 1, 'car', put(C.keptCar, { role, name, them: them(you(life))[1] }))
+    win(life, `Kept your ${role}'s ${name}`, 30)
+    bump(life, 'happiness', 6)
+    return
+  }
+  say(life, 'choice', grand ? C.grandSold : C.sold)
+}
+const you = (life: Life) => life.setup.from!.line.at(-1)!
+
+/** Money left to someone under 18 grows a little and waits for their birthday. */
+export function trustYear(life: Life) {
+  const m = life.money
+  if (m.trust === undefined) return
+  m.trust = Math.round(m.trust * (1 + H.trust.rate + life.world.stock * H.trust.stock))
+  if (life.age < 18) return
+  const amount = m.trust
+  delete m.trust
+  if (amount < 1) return
+  m.cash += amount
+  tell(life, 4, 'money', put(H.lines.opened, { role: life.setup.from?.role ?? 'family', amount: money(amount) }))
+}
+export const familyLine = (life: Life): Ancestor[] => life.setup.from?.line ?? []
+export const generation = (life: Life) => life.setup.from?.gen ?? 1
+/** Money that was left to you, not made by you. */
+export const leftTo = (life: Life) => life.setup.from?.share ?? 0

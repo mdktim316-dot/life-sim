@@ -8,6 +8,7 @@ import { Bar, Row, Section } from '../parts'
 import { money } from '../format'
 import type { PastLife } from '../../save/format'
 import { ChallengeCard, LifePlates, shareLife } from '../Plates'
+import { CarryOn, FamilyLine } from '../Family'
 
 const verdict = (n: number) => (n >= 850 ? 'One of the great ones' : n >= 750 ? 'A life well lived' : n >= 620 ? 'A good life' : n >= 480 ? 'A life with real ups and downs' : n >= 330 ? 'A hard road' : 'It never quite came together')
 
@@ -20,6 +21,7 @@ export function SummaryScreen({ name, summary: s, snapshots, actions, life, past
         <strong>{s.score}<em> of 1,000</em></strong>
         <span className="muted">{verdict(s.score)}{best > 0 && (s.score > best ? `. Your best yet, up from ${best}` : best - s.score <= 60 && s.score < best ? `. ${best - s.score} short of your best` : '')}</span>
       </div>
+      <CarryOn life={life} />
       <div className="actions">{actions}<button className="ghost wide2" onClick={() => shareLife({ name, age: s.age, title: s.topTitle, score: s.score }, life)}>Share this life</button></div>
       <ChallengeCard life={life} />
       <LifePlates life={life} past={past} />
@@ -34,6 +36,7 @@ export function SummaryScreen({ name, summary: s, snapshots, actions, life, past
         <Row label="Left behind" note="After debts were settled" value={money(s.estate)} />
       </Section>
       {!!s.heirs?.length && <Section title="Family">{s.heirs.map(h => <Row key={h.person.id} label={h.person.name} note={`${roleName(h.person)}, ${h.person.age}. ${doing(h.person)}`} value={h.share >= 1 ? money(h.share) : 'Your things'} />)}</Section>}
+      <FamilyLine life={life} />
       {(s.wins.length > 0 || s.regrets.length > 0) && (
         <Section title="Looking back">
           {s.wins.length > 0 && <><h3>Proud of</h3><ul className="bullets">{s.wins.map((w, i) => <li key={i}>{w}</li>)}</ul></>}

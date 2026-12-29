@@ -1,6 +1,6 @@
 {
   "source": "tuning",
-  "note": "Vanity plates, earned for how a whole life turned out and kept across lives. 'plate' is what is stamped on it, eight characters at most. 'how' says exactly what it takes, so nothing is hidden. Every rule names one of the facts below, worked out in src/engine/plates.ts, and a min, a max or both. Challenges use the same rules. One is picked for the week, and everyone who starts it that week gets the same first day.",
+  "note": "Vanity plates, earned for how a whole life turned out and kept across lives. 'plate' is what is stamped on it, eight characters at most. 'how' says exactly what it takes, so nothing is hidden. Every rule names one of the facts below, worked out in src/engine/plates.ts, and a min, a max or both. Challenges use the same rules. One is picked for the week, and everyone who starts it that week gets the same first day. A life that picks up a child of the last one gets credit only for what came after: money left to them, licenses and top jobs they already had do not count.",
   "groups": { "money": "Money", "work": "Work", "cars": "Cars", "home": "Home", "people": "People", "life": "Life" },
   "plates": [
     { "id": "million", "group": "money", "plate": "1 MIL", "name": "First million", "how": "Be worth $1 million at any point.", "rules": [{ "fact": "peakNet", "min": 1000000 }] },
@@ -45,7 +45,9 @@
     { "id": "fit", "group": "life", "plate": "STILLFIT", "name": "Still running", "how": "Live to 75 with average health of 80.", "rules": [{ "fact": "health", "min": 80 }, { "fact": "age", "min": 75 }] },
     { "id": "goals", "group": "life", "plate": "5 GOALS", "name": "Said it, did it", "how": "Set five money goals and meet them.", "rules": [{ "fact": "goals", "min": 5 }] },
     { "id": "score_800", "group": "life", "plate": "800 PTS", "name": "A life well lived", "how": "Score 800.", "rules": [{ "fact": "score", "min": 800 }] },
-    { "id": "score_900", "group": "life", "plate": "900 PTS", "name": "One of the great ones", "how": "Score 900.", "rules": [{ "fact": "score", "min": 900 }] }
+    { "id": "score_900", "group": "life", "plate": "900 PTS", "name": "One of the great ones", "how": "Score 900.", "rules": [{ "fact": "score", "min": 900 }] },
+    { "id": "third_gen", "group": "people", "plate": "3RD GEN", "name": "Third generation", "how": "Keep one family going until you are playing the third generation.", "rules": [{ "fact": "gen", "min": 3 }] },
+    { "id": "fifth_gen", "group": "people", "plate": "5TH GEN", "name": "Old family", "how": "Keep one family going until you are playing the fifth generation.", "rules": [{ "fact": "gen", "min": 5 }] }
   ],
   "facts": {
     "peakNet": { "as": "money", "label": "Highest net worth" },
@@ -78,6 +80,7 @@
     "goals": { "as": "count", "label": "Goals met" },
     "missed": { "as": "count", "label": "Missed payments" },
     "carLevel": { "as": "count", "label": "Class of your best car" },
+    "gen": { "as": "count", "label": "Generation" },
     "bornInto": { "as": "count", "label": "Family wealth" },
     "happiness": { "as": "count", "label": "Average happiness" },
     "health": { "as": "count", "label": "Average health" },

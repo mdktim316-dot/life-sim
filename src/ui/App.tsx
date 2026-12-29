@@ -40,7 +40,7 @@ import { LadderScreen, LaddersScreen } from './screens/LadderScreen'
 import { EducationScreen } from './screens/EducationScreen'
 import { BusinessScreen, GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterScreen, SpecialScreen } from './screens/EarnScreens'
 import { Outcome, Pop, useRoll } from './Pop'
-import { birthSetup } from '../save/format'
+import { Again } from './Family'
 import { newsOf } from '../engine/result'
 import { useScreen } from './screen'
 import { act, back, begin, go, hush, newSeed, open, told, useGame, viewPast, type Page, type PageId } from './store'
@@ -56,7 +56,7 @@ export function App() {
       {g.route === 'past' && g.viewing && (
         <div className="screen">
           <header className="top"><button className="icon" aria-label="Back" onClick={() => viewPast(null)}>{icons.back}</button><h1>{g.viewing.name}</h1></header>
-          <SummaryScreen name={g.viewing.name} summary={g.viewing.summary} snapshots={g.viewing.snapshots} life={g.viewing.life} past={g.past} actions={<><button className="go" onClick={() => begin(birthSetup(g.viewing!.life.setup))}>New life, same setup</button><button className="ghost" onClick={() => exportLife(g.viewing!.life)}>Export</button></>} />
+          <SummaryScreen name={g.viewing.name} summary={g.viewing.summary} snapshots={g.viewing.snapshots} life={g.viewing.life} past={g.past} actions={<><Again life={g.viewing.life} /><button className="ghost" onClick={() => exportLife(g.viewing!.life)}>Export</button></>} />
         </div>
       )}
       {g.toast && <div className="toast" role="status">{g.toast}</div>}
@@ -97,7 +97,7 @@ function Title() {
           <button className={playing ? 'ghost' : 'go'} onClick={() => (playing ? setAsk(true) : go('setup'))}>New life<small>Start at birth. Everything else is up to you</small></button>
           <button className="ghost" onClick={() => setDare(true)}>This week: {weekly().name}<small>{weekly().text}</small></button>
         </div>
-        {past.length > 0 && <section className="past"><h2>Past lives</h2><div className="list">{[...past].sort((a, b) => b.score - a.score).map(p => <button key={p.id} onClick={() => viewPast(p)}><span>{p.name}, {p.age}<small>{p.title}, {short(p.netWorth)}</small></span><b>{p.score}</b></button>)}</div></section>}
+        {past.length > 0 && <section className="past"><h2>Past lives</h2><div className="list">{[...past].sort((a, b) => b.score - a.score).map(p => <button key={p.id} onClick={() => viewPast(p)}><span>{p.name}, {p.age}<small>{p.title}, {short(p.netWorth)}{p.life.setup.from ? `. Generation ${p.life.setup.from.gen}` : ''}</small></span><b>{p.score}</b></button>)}</div></section>}
         <div className="chips center"><button onClick={() => setWall(true)}>Plates {plates} of {PLATES.length}</button><ImportButton /><button onClick={() => go('art')}>Cars and homes</button><button onClick={() => setAbout(true)}>About</button></div>
       </main>
       {ask && <Sure title="Start over?" yes="Start a new life" text={`${life?.first} ${life?.last} is ${life?.age} and still going. Starting a new life replaces this one once you begin.`} onYes={() => go('setup')} onClose={() => setAsk(false)} />}
@@ -147,7 +147,7 @@ function Play() {
   if (life.dead) {
     return (
       <div className="screen">
-        <SummaryScreen name={`${life.first} ${life.last}`} summary={life.dead} snapshots={life.snapshots} life={life} past={past} actions={<><button className="go" onClick={() => begin(birthSetup(life.setup))}>{life.setup.challenge ? 'Try it again' : 'New life, same setup'}</button><button className="ghost" onClick={() => begin(randomSetup(newSeed()))}>Random life</button><button className="ghost last" onClick={() => go('title')}>Main menu</button></>} />
+        <SummaryScreen name={`${life.first} ${life.last}`} summary={life.dead} snapshots={life.snapshots} life={life} past={past} actions={<><Again life={life} /><button className="ghost" onClick={() => begin(randomSetup(newSeed()))}>Random life</button><button className="ghost last" onClick={() => go('title')}>Main menu</button></>} />
       </div>
     )
   }

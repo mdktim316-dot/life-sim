@@ -284,6 +284,10 @@ function choiceResult(a: Life, b: Life, option: string): Result {
     return t ? make(CARDS.track.yes, 'good', { name: t.name, reason: `${trackWords(t)}.${climbs(t)}` }) : make(CARDS.track.none, 'plain')
   }
   if (card.kind === 'firstcar' && b.garage.length > a.garage.length) return make(CARDS.car as unknown as Words, 'good')
+  if (card.kind === 'keepsake') {
+    const home = b.homes.length > a.homes.length
+    return option === 'sell' ? make(CARDS.keepsake.sell, 'plain') : make(CARDS.keepsake[home ? 'home' : 'car'], 'good', { name: home ? theHome(b.homes.at(-1)!.name) : carName(b.garage[0].modelId) })
+  }
   if (card.kind === 'partner' && y && x && y.level > x.level) return make(CARDS.partner as unknown as Words, 'good')
   if (card.kind === 'master' && option !== 'no') return b.career.licenses.length > a.career.licenses.length ? make(CARDS.exam.yes, 'good') : make(CARDS.exam.no, 'bad')
   if (b.edu.current && !a.edu.current) return make(CARDS.school as unknown as Words, 'good', { school: b.edu.current.schoolName })

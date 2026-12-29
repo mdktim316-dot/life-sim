@@ -33,6 +33,21 @@ export interface Setup {
   eventsSeen?: string[]
   /** The challenge this life was started for, from plates.json */
   challenge?: string
+  /** Set when this life picks up a child or grandchild of the last one */
+  from?: Heir
+}
+/** Everyone who came before in the family, oldest first. */
+export interface Ancestor { name: string; pronoun: Pronoun; age: number; score: number; title: string }
+/** What a child or grandchild takes along when their life becomes the one you play. */
+export interface Heir {
+  gen: number; line: Ancestor[]
+  role: 'mother' | 'father' | 'grandmother' | 'grandfather'; cause: string // who died, to them
+  me: Person
+  /** Family, already in the roles they have to you. The one who died is in here too */
+  people: Person[]
+  share: number; estate: number
+  cars: Car[]; home: Home | null // what you could keep in place of money
+  world: World
 }
 
 export interface Enrollment {
@@ -109,6 +124,7 @@ export interface Money {
   save: { k401: number; roth: number; brokerage: number } // share of gross pay
   studentPlan: 'auto' | 'standard' | 'income'; insured: boolean
   goals: Goal[]; sheet: YearSheet | null; bankruptAge: number | null; benefit: number; pension: number
+  trust?: number // left to you before you were 18, and out of reach until then
 }
 export interface Car {
   id: string; modelId: string; color: string; boughtAge: number; paid: number; value: number; miles: number
@@ -146,7 +162,7 @@ export type Habit = 'saver' | 'even' | 'spender'
 export interface Kid {
   other: string | null; from: 'birth' | 'adopted'; raise: 'easy' | 'steady' | 'push'; custody: 'full' | 'mine' | 'half' | 'theirs'; split?: number
   stats: { health: number; happiness: number; smarts: number; looks: number; discipline: number }
-  fund: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; short?: boolean; debt?: number; saved?: number
+  fund: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; college?: string; short?: boolean; debt?: number; saved?: number
 }
 export interface Person {
   id: string; role: Role; name: string; pronoun: Pronoun; age: number; rel: number; alive: boolean; note?: string
@@ -159,6 +175,7 @@ export interface Person {
   gone?: number // your age when they died
   kid?: Kid; of?: string // whose parent or child this is
   mate?: string; little?: string[] // who they married and their kids' names
+  estate?: number // what they were left, and will leave in turn
 }
 /** Your love life, and what you and someone else have agreed on. */
 export interface Love {
@@ -181,7 +198,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
+  id: string; why?: string; kind: 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {

@@ -471,6 +471,7 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .challenge ul { display: grid; gap: 7px; padding-top: 9px; } .challenge li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; } .challenge li b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; } .challenge i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .1); color: var(--soft); } .challenge i svg { width: 13px; height: 13px; } .challenge .ok i { background: var(--own); color: #0d241b; } .challenge .miss i { background: #5a2f27; color: #ffd9d0; }
 .options button em { display: inline-flex; align-items: center; gap: 3px; margin-left: 9px; font-style: normal; font-size: 13.5px; color: var(--good); } .options button em svg { width: 13px; height: 13px; }
 .nudge.dare { color: var(--road); }
+.actions.carry { grid-template-columns: 1fr; padding-bottom: 0; } .actions.carry + .actions { padding-top: 10px; }
 .actions .last { order: 1; } .actions .wide2:nth-child(odd) { grid-column: 1 / -1; }
 
 /* A phone on its side: the log on the left, everything you tap on the right */

@@ -2,7 +2,7 @@ import { trackLoad } from './tracks'
 import { FAMILY, PEOPLE, balance, careerById, cityById } from '../data'
 import deaths from '../../data/deaths.json'
 import type { Life, Pronoun } from '../types'
-import { big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, tell, news } from '../util'
+import { sum, big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, tell, news } from '../util'
 import { stream, type Rng } from '../rng'
 import { effortOf } from './career'
 import { garageJoy, garageLooks } from './cars'
@@ -172,7 +172,9 @@ function personDies(life: Life, p: Life['people'][number]) {
     life.memory.flags.inherited = life.turn
     const rng = stream(life, 'estate')
     const heirs = 1 + life.people.filter(x => x.role === 'sibling' && x.alive).length
-    const estate = Math.round((FAMILY.levels[life.wealth].inheritance * rng.range(0.4, 1.7)) / 500) * 500
+    // A parent whose own share is known leaves about that. Everyone else leaves what families like yours do
+    const kept = parents.filter(x => x.estate !== undefined)
+    const estate = Math.round((kept.length ? sum(kept.map(x => x.estate!)) * rng.range(0.55, 1.05) : FAMILY.levels[life.wealth].inheritance * rng.range(0.4, 1.7)) / 500) * 500
     const share = splitEstate(estate, 0, heirs)[0]
     if (share > 0) {
       life.money.cash += share

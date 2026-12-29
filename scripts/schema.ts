@@ -96,6 +96,14 @@ export const catalogFile = z.looseObject({
 })
 const paint = z.strictObject({ id: z.string().regex(/^[a-z0-9]+(_[a-z0-9]+)+$/), name: z.string(), hex: z.string().regex(/^#[0-9a-f]{6}$/i) })
 export const paintsFile = z.strictObject({ note: z.string(), makes: z.record(z.string(), z.array(paint).min(1)), models: z.record(z.string(), z.array(paint).min(1)), ...cited })
+const words = z.record(z.string(), z.string().min(3).max(130))
+/** Playing on as a child or grandchild. */
+export const heirsFile = z.strictObject({
+  source: z.string(), note: z.string(), most: z.number().int().min(30).max(75), start: z.strictObject({ none: z.number(), trade: z.number(), degree: z.number() }), majors: z.record(z.string(), z.string()),
+  save: z.strictObject({ retire: z.number(), cash: z.number(), credit: z.tuple([z.number(), z.number(), z.number()]) }), loanYears: z.number(), wear: z.strictObject({ from: z.number(), health: z.number() }),
+  cars: z.strictObject({ family: z.number(), nice: z.number() }), rel: z.record(z.string(), z.tuple([z.number(), z.number()])), grief: z.strictObject({ parent: z.number(), grand: z.number() }), grandCar: z.number().min(0).max(1), keep: z.number().int(),
+  trust: z.strictObject({ note: z.string(), rate: z.number(), stock: z.number() }), lines: words, card: words,
+})
 /** Cards for what happens to you. The words in braces are filled in by the engine. */
 export const newsFile = z.strictObject({
   source: z.string(), note: z.string(), ok: z.string(),

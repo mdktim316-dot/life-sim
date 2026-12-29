@@ -33,6 +33,7 @@ export function AssetsScreen({ life }: { life: Life }) {
         {life.age >= 12 && <MenuRow icon={icons.trend} title="Economy" note={economyNote(life)} onClick={() => open('economy')} />}
         {life.age >= 16 && <MenuRow icon={icons.goal} title="Goals" note={goals ? `${plural(goals, 'goal')} set` : 'Pick a number and an age'} onClick={() => open('goals')} />}
       </nav>
+      {!!m.trust && <Section title="Waiting for you"><Row label="In a trust" note={`Left by your ${life.setup.from?.role ?? 'family'}. Yours when you turn 18`} value={money(m.trust)} /></Section>}
     </Page>
   )
 }

@@ -18,6 +18,7 @@ import { goalsYear } from './systems/goals'
 import { partYear } from './systems/hiring'
 import { nestYear } from './systems/nest'
 import { offerTracks } from './systems/tracks'
+import { trustYear } from './heir'
 import { fixPlace } from './systems/rentals'
 import { meets } from './cond'
 import { summarize } from './systems/score'
@@ -42,6 +43,7 @@ export function advanceYear(life: Life) {
   life.age++
   habitsYear(life)
   economyYear(life)
+  trustYear(life)
 
   if (life.age <= 18 && !life.career.job && !life.edu.current && life.edu.level !== 'ged') {
     // Growing up. Your family carries the bills until you finish high school.

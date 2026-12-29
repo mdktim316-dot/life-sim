@@ -61,9 +61,9 @@ When done, tell me what changed, and also try to think of and research how other
 | 3. Housing and real consequences | done |
 | 4. Specialties | done |
 | 5. More variety | done, see `sim/REPEATS.md` |
-| 6. Car photos (new approach, see below) | the game side is ready, photos not added yet, not published |
+| 6. Car photos (new approach, see below) | the game side is ready. Wikimedia refuses downloads from the cloud machine this was built on, so the photos are still to come. The side-view drawings are live |
 | News pop-ups for things that happen to you, female or male only, opposite-gender dating | done |
-| Research: what keeps players | plates, weekly challenges and sharing are in. Playing on as your child is next |
+| Research: what keeps players | plates, weekly challenges, sharing and playing on as your child or grandchild are in |
 
 ## Step 6 was replaced
 

@@ -6,6 +6,7 @@ import { Bar, Page, Row, Section, Sure } from '../parts'
 import { GENDER, plural } from '../format'
 import { PLATES } from '../../engine/plates'
 import { ChallengeCard, platesFrom } from '../Plates'
+import { FamilyLine } from '../Family'
 import { abandon, go, importLife, open, toast, useGame } from '../store'
 
 const MAIN: [keyof Stats, string, string][] = [['happiness', 'Happiness', 'People, money worries, work and small joys'], ['health', 'Health', 'Food, sleep, stress and luck'], ['smarts', 'Smarts', 'School, study and curiosity'], ['looks', 'Looks', 'Genes, sleep and the gym']]
@@ -21,10 +22,11 @@ export function ProfileScreen({ life }: { life: Life }) {
       <Section title="Stats">{rows(MAIN)}</Section>
       <Section title="Character">{rows(MORE)}</Section>
       <Section title="Where you come from">
-        <Row label="Born in" value={cityById(life.setup.city).name} />
+        <Row label={life.setup.from ? 'Home' : 'Born in'} value={cityById(life.setup.city).name} />
         <Row label="Family wealth" note={FAMILY.levels[life.wealth].detail} value={FAMILY.levels[life.wealth].name} />
         {life.pronoun !== 'they' && <Row label="Gender" value={GENDER[life.pronoun]} />}
       </Section>
+      <FamilyLine life={life} />
       <Section title="Plates" aside={`${platesFrom(past).size} of ${PLATES.length}`}>
         <p className="note">What your lives have earned so far. This one counts once it is over.</p>
         <button className="ghost gapup" onClick={() => open('plates')}>See what each one takes</button>

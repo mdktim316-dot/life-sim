@@ -5,8 +5,9 @@ import { clamp, say, uid } from './util'
 import { birthStory } from './systems/child'
 import { settle } from './systems/people'
 import { snapshot } from './advance'
+import { pickUp } from './heir'
 
-export const SAVE_VERSION = 13
+export const SAVE_VERSION = 14
 
 export const noLove = (): Love => ({ hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
@@ -31,7 +32,7 @@ export function randomSetup(seed: number): Setup {
   return setup
 }
 
-/** Every life starts at birth. */
+/** Every life starts at birth, except one that picks up a child of the last. */
 export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life {
   const rng = new Rng(hash(`birth|${seed}`))
   const b = balance({ difficulty })
@@ -58,6 +59,11 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
     memory: { flags: {}, seen: {}, scheduled: [] }, pending: [], log: [], snapshots: [],
     tally: { impact: 0, interestPaid: 0, matchMissed: 0, accidentUntil: 0, earned: 0, startNet: 0, bestDeal: [], regrets: [], missedPayments: 0, rothYears: 0, trouble: 0 },
     dead: null, count: 0, history: [],
+  }
+  if (setup.from) {
+    pickUp(life, setup.from)
+    snapshot(life)
+    return life
   }
   life.people = parents(life, rng).map(p => settle(life, p))
   say(life, 'info', birthStory(life))

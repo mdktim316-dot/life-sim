@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { heirsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -77,6 +77,11 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'base'
   for (const key of Object.keys(drawn.trims)) if (!rows.find(r => r.id === key.split('/')[0])?.trims.some((t: any) => slug(t.name) === key.split('/')[1])) errors.push(`carart.json: ${key} is not a trim`)
   shape('news.json', newsFile, files['news.json'])
+  shape('heirs.json', heirsFile, files['heirs.json'])
+  for (const [job, major] of Object.entries(files['heirs.json'].majors as Record<string, string>)) {
+    if (job !== 'other' && !files['jobs.json'].careers.some((c: any) => c.id === job)) errors.push(`heirs.json: ${job} is not a career`)
+    if (!files['majors.json'].majors.some((m: any) => m.id === major)) errors.push(`heirs.json: ${major} is not a major`)
+  }
   // Plates and challenges only ask about facts the game works out, and no two plates say the same thing
   shape('plates.json', platesFile, files['plates.json'])
   const stamped = new Set<string>()

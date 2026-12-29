@@ -27,6 +27,7 @@ import { sellBrokerage } from './systems/wallet'
 import { resolveEvent } from './systems/events'
 import { doActivity, doWith } from './systems/activities'
 import { askOut, askPrenup, breakUp, divorce, matchmaker, moveInWith, propose, resolveLove, setHopes, wed } from './systems/love'
+import { resolveKeepsake } from './heir'
 import { adopt, clinic, fundKid, raiseKid, resolveBaby, resolveCollege } from './systems/kids'
 import { firstName, mateOf, spouseOf, spousePay } from './systems/people'
 
@@ -492,6 +493,9 @@ function choose(life: Life, option: string): string | null {
       break
     case 'firstcar':
       resolveFirstCar(life, option, (data.gifts ?? {}) as Record<string, { modelId: string; cash: number }>)
+      break
+    case 'keepsake':
+      resolveKeepsake(life, option, data)
       break
     case 'graduate':
       return graduateChoice(life, option, data.offers as unknown as Opening[])

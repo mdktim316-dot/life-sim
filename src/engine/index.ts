@@ -41,3 +41,4 @@ export function replay(life: Life): Life {
 export * from './types'
 export { newLife, randomSetup, rollField, setupFields, SAVE_VERSION, type SetupField } from './create'
 export { perform } from './actions'
+export { heirsFor, heirSetup } from './heir'
