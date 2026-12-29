@@ -1,0 +1,17 @@
+{
+  "source": "tuning",
+  "note": "One club or sport at a time. hours is per week in season. fx are added each year you stay in. years in any club count toward selective colleges.",
+  "clubs": [
+    { "id": "sports", "name": "A school team", "where": ["middle", "high"], "hours": 9, "cost": 350, "detail": "Practice every day, games on Fridays.", "fx": { "health": 2.2, "looks": 1, "discipline": 1.4, "happiness": 1 } },
+    { "id": "band", "name": "Band or choir", "where": ["middle", "high"], "hours": 6, "cost": 300, "detail": "Early rehearsals and one uniform that never fits.", "fx": { "smarts": 0.6, "happiness": 1.6, "discipline": 0.9 } },
+    { "id": "robotics", "name": "Robotics", "where": ["middle", "high"], "hours": 6, "cost": 150, "detail": "Weekends in the shop classroom.", "fx": { "smarts": 1.8, "discipline": 0.4 } },
+    { "id": "debate", "name": "Debate", "where": ["middle", "high", "college"], "hours": 6, "cost": 200, "detail": "Learn to argue either side in a borrowed blazer.", "fx": { "smarts": 1.2, "reputation": 1 }, "network": 2 },
+    { "id": "drama", "name": "Theater", "where": ["middle", "high", "college"], "hours": 7, "cost": 100, "detail": "Late nights before opening, and friends you keep.", "fx": { "happiness": 2, "looks": 0.6, "reputation": 0.5 } },
+    { "id": "council", "name": "Student government", "where": ["high", "college"], "hours": 4, "cost": 0, "detail": "Meetings, posters and learning who gets things done.", "fx": { "reputation": 1.8, "discipline": 0.4 }, "network": 4 },
+    { "id": "volunteer", "name": "Volunteering", "where": ["middle", "high", "college", "med"], "hours": 4, "cost": 0, "detail": "Food bank on Saturdays, a clinic later on.", "fx": { "reputation": 1.5, "happiness": 1 }, "impact": 0.8, "network": 1 },
+    { "id": "career", "name": "A career club", "where": ["college"], "hours": 5, "cost": 100, "detail": "Resume nights, mock interviews and alumni who answer email.", "fx": { "discipline": 0.6 }, "network": 13 },
+    { "id": "greek", "name": "Greek life", "where": ["college"], "hours": 8, "cost": 2200, "detail": "Instant friends, dues, and a network that outlasts college.", "fx": { "happiness": 3, "health": -0.8, "reputation": 0.4 }, "network": 9 },
+    { "id": "intramural", "name": "Intramural sports", "where": ["college", "med"], "hours": 4, "cost": 60, "detail": "Tuesday nights, no scouts, real competition.", "fx": { "health": 1.8, "happiness": 1.4 }, "network": 2 },
+    { "id": "research", "name": "A research lab", "where": ["college", "med"], "hours": 8, "cost": 0, "detail": "Unpaid hours for a professor who writes strong letters.", "fx": { "smarts": 1.3, "discipline": 0.6 }, "network": 6, "research": 1 }
+  ]
+}

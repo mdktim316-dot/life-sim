@@ -2,10 +2,13 @@
 
 export type StatKey = 'health' | 'happiness' | 'smarts' | 'looks' | 'discipline' | 'reputation' | 'stress'
 export type Stats = Record<StatKey, number>
-export type Wealth = 'low' | 'modest' | 'middle' | 'comfortable' | 'wealthy'
+export type Wealth = 'poor' | 'working' | 'middle' | 'upper' | 'rich'
 export type Pronoun = 'she' | 'he' | 'they'
 export type Lifestyle = 'frugal' | 'normal' | 'comfortable' | 'lavish'
-export type Housing = 'parents' | 'campus' | 'roommates' | 'alone'
+export type Housing = 'parents' | 'campus' | 'roommates' | 'alone' | 'barracks' | 'own'
+export type Study = 'slack' | 'coast' | 'hard'
+export type Hours = 'none' | 'few' | 'lots'
+export type Stage = 'elementary' | 'middle' | 'high'
 export type FreeTime = 'people' | 'fitness' | 'learning' | 'rest'
 export type Mix = 'growth' | 'balanced' | 'cautious'
 export type Phase = 'boom' | 'normal' | 'recession'
@@ -16,16 +19,8 @@ export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'c
 export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string }
 
 export interface Setup {
-  mode: 'eighteen' | 'grad'
-  first: string; last: string; pronoun: Pronoun
-  city: string; wealth: Wealth
-  stats: { smarts: number; discipline: number; looks: number; health: number }
-  // Custom at 18
-  path?: 'dropout' | 'work' | 'trade' | 'college'
-  apply?: string[] // school type ids, first choice first
-  major?: string
-  // New grad
-  schoolType?: string; cash?: number; loans?: number; carId?: string | null; gpa?: number; premed?: boolean
+  first: string; last: string; pronoun: Pronoun; city: string; wealth: Wealth
+  stats: { happiness: number; health: number; smarts: number; looks: number }
 }
 
 export interface Enrollment {
@@ -37,13 +32,18 @@ export interface Enrollment {
 }
 export interface Degree { level: EduLevel; schoolName: string; schoolType: string; major: string | null; gpa: number; age: number }
 
+/** Kindergarten through high school. */
+export interface K12 { stage: Stage; name: string; last: number | null; gpaSum: number; gpaYears: number }
+/** A school that said yes. id is "program|name". */
+export interface SchoolOffer { id: string; programId: string; schoolName: string; turn: number }
 export interface Education {
-  level: EduLevel; current: Enrollment | null; degrees: Degree[]; credits: number
-  effort: { grades: number; work: number; network: number; social: number }
+  level: EduLevel; k12: K12 | null; current: Enrollment | null; degrees: Degree[]; credits: number
+  study: Study; tutor: boolean; club: string | null; hours: Hours; clubYears: number; research: number
+  hsGpa: number | null; sat: number | null; satTries: number
   internships: string[]; internTarget: string; network: number
-  premed: boolean; mcat: number | null; studyMcat: boolean
-  accepted: { programId: string; schoolName: string } | null
-  tried: Record<string, number> // school type -> turn of last application
+  premed: boolean; mcat: number | null; mcatTries: number; studyMcat: boolean
+  offers: SchoolOffer[]
+  tried: Record<string, number> // school id -> turn of last application
   boards: number | null // medical licensing exam score
   specialty: string | null
 }
@@ -102,7 +102,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; kind: 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending'
+  id: string; kind: 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -111,7 +111,7 @@ export interface Snapshot {
 }
 export interface Tally {
   impact: number; interestPaid: number; matchMissed: number; accidentUntil: number; earned: number; startNet: number
-  bestDeal: { text: string; size: number }[]; regrets: { text: string; size: number }[]; missedPayments: number; rothYears: number
+  bestDeal: { text: string; size: number }[]; regrets: { text: string; size: number }[]; missedPayments: number; rothYears: number; trouble: number
 }
 export interface ScorePart { key: string; label: string; points: number; max: number; why: string }
 export interface Summary {
@@ -132,13 +132,18 @@ export type Action =
   | { t: 'age' }
   | { t: 'choose'; option: string }
   | { t: 'effort'; value: Effort }
-  | { t: 'schoolEffort'; value: Education['effort'] }
+  | { t: 'study'; value: Study }
+  | { t: 'tutor'; value: boolean }
+  | { t: 'club'; value: string | null }
+  | { t: 'hours'; value: Hours }
+  | { t: 'sat' }
   | { t: 'internTarget'; value: string }
   | { t: 'premed'; value: boolean }
   | { t: 'studyMcat'; value: boolean }
   | { t: 'cpaPlan'; sections: string[]; study: string }
   | { t: 'extraCover'; value: boolean }
-  | { t: 'applySchool'; programId: string; major: string | null }
+  | { t: 'applyCollege'; id: string }
+  | { t: 'enroll'; id: string }
   | { t: 'ged' }
   | { t: 'changeMajor'; major: string }
   | { t: 'leaveSchool' }
@@ -177,15 +182,15 @@ export interface Cond {
   level?: Range; jobYears?: Range; employed?: boolean; retired?: boolean; inSchool?: boolean; program?: string[]; resident?: boolean; attending?: boolean
   housing?: string[]; lifestyle?: string[]; freeTime?: string[]; flag?: string[]; notFlag?: string[]; economy?: string[]
   netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
-  hasParent?: boolean; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]
+  hasParent?: boolean; hasSibling?: boolean; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
 export interface Fx {
-  stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'all', number>>
+  stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'sibling' | 'all', number>>
   flag?: string[]; unflag?: string[]; impact?: number; perf?: number; network?: number; credit?: number; payPct?: number; losejob?: string; promote?: boolean
   carCondition?: number; carNote?: string; brokeragePct?: number; endFriend?: boolean; win?: string; regret?: string; accident?: boolean
-  toBrokerage?: Amount; newFriend?: boolean; offer?: boolean; bankruptcy?: boolean; mix?: Mix; gpa?: number
+  toBrokerage?: Amount; newFriend?: boolean; offer?: boolean; bankruptcy?: boolean; mix?: Mix; gpa?: number; trouble?: number
 }
 export interface Outcome { p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }
 export interface EventChoice { id?: string; label: string; detail?: string; when?: Cond; cost?: Amount; boost?: Partial<Record<StatKey, number>>; outcomes: Outcome[] }

@@ -1,4 +1,4 @@
-import { CITY_LEVELS, cityById } from './data'
+import { cityById } from './data'
 import type { Life, LogKind, StatKey } from './types'
 
 export const clamp = (n: number, lo: number, hi: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo)
@@ -18,8 +18,11 @@ export const withArticle = (title: string) => `${/^([aeio]|under|un[^i])/i.test(
 
 export function bump(life: Life, key: StatKey, by: number) { life.stats[key] = clamp(life.stats[key] + by, 0, 100) }
 
-export const cityCost = (id: string) => CITY_LEVELS[cityById(id).level].cost
-export const cityRent = (id: string) => CITY_LEVELS[cityById(id).level].rent
+export const cityCost = (id: string) => cityById(id).cost
+export const cityPay = (id: string) => cityById(id).pay
+/** Still growing up: school, allowance and somebody else paying the rent. */
+export const isMinor = (life: Life) => life.age < 18
+export const parentsOf = (life: Life) => life.people.filter(p => (p.role === 'mother' || p.role === 'father') && p.alive)
 
 /** A three point pay band: 0 is low, 0.5 is mid, 1 is high. */
 export function band(pay: readonly number[], t: number): number {

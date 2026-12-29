@@ -8,6 +8,8 @@ import majorsFile from '../data/majors.json'
 import jobs from '../data/jobs.json'
 import carsFile from '../data/cars.json'
 import people from '../data/people.json'
+import family from '../data/family.json'
+import clubsFile from '../data/clubs.json'
 import normal from '../data/balance/normal.json'
 import lifeEvents from '../data/events/life.json'
 import workEvents from '../data/events/work.json'
@@ -15,9 +17,11 @@ import careerEvents from '../data/events/careers.json'
 import moneyEvents from '../data/events/money.json'
 import carEvents from '../data/events/cars.json'
 import everydayEvents from '../data/events/everyday.json'
-import type { Cond, Effort, GameEvent, Life } from './types'
+import type { Cond, Effort, GameEvent, Life, StatKey } from './types'
 
-export interface City { id: string; name: string; state: string; level: 'low' | 'average' | 'high'; transit: boolean }
+export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
+export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean }
+export interface Club { id: string; name: string; where: string[]; hours: number; cost: number; detail: string; fx: Partial<Record<StatKey, number>>; network?: number; impact?: number; research?: number }
 export interface LevelDef {
   id: string; title: string; pay: [number, number, number]; bonus?: [number, number]; minYears: number; maxYears?: number
   promo: number; stress: number; needs?: Cond; special?: string; source: string
@@ -38,13 +42,18 @@ export interface CarModel {
 }
 export interface SchoolType {
   id: string; name: string; tuition: number; budget: number; net: number; years: number
-  tuning: { admit: number; needIndex: number; payBump: number; network: number; gradeEase: number; elite: number }
+  needs?: { gpa: number; sat: number; clubs: number }
+  tuning: { payBump: number; network: number; gradeEase: number; elite: number }
 }
-export interface GradProgram { id: string; name: string; short: string; years: number; level: string; tuition: number; budget: number; minGpa: number; majors: string[] | null; loan: string }
+export interface GradProgram { id: string; name: string; short: string; years: number; level: string; tuition: number; budget: number; needs: { gpa: number; mcat?: number }; majors: string[] | null; loan: string }
 
 export const NAMES = names
-export const CITIES = citiesFile.cities as City[]
 export const CITY_LEVELS = citiesFile.levels
+export const TIERS = Object.keys(CITY_LEVELS) as Tier[]
+/** Every city, with its tier's numbers filling in anything it doesn't set itself. */
+export const CITIES = citiesFile.cities.map(c => ({ ...CITY_LEVELS[c.level as Tier], ...c })) as City[]
+export const FAMILY = family
+export const CLUBS = clubsFile.clubs as Club[]
 export const TAXES = taxes
 export const LOANS = loans
 export const SCHOOLS = schools
@@ -81,6 +90,7 @@ export const careerById = index(CAREERS)
 export const majorById = index(MAJORS)
 export const carModel = index(CARS)
 export const schoolType = index(SCHOOL_TYPES)
+export const clubById = index(CLUBS)
 export const specialtyById = index(SPECIALTIES)
 export const eventById = index(EVENTS)
 export const gradProgram = (id: string) => GRAD_PROGRAMS.find(p => p.id === id)

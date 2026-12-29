@@ -1,57 +1,109 @@
 {
   "types": [
     {
-      "id": "community", "name": "Community college", "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
-      "tuition": 4210, "budget": 22000, "net": 16230, "years": 2,
-      "tuning": { "source": "tuning", "admit": 1, "needIndex": 0, "payBump": 0, "network": 0, "gradeEase": 0.12, "elite": 0 }
+      "id": "community",
+      "name": "Community college",
+      "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
+      "tuition": 4210,
+      "budget": 22000,
+      "net": 16230,
+      "years": 2,
+      "tuning": { "source": "tuning", "payBump": 0, "network": 0, "gradeEase": 0.12, "elite": 0 }
     },
     {
-      "id": "in_state", "name": "In-state public", "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
-      "tuition": 12290, "budget": 32030, "net": 21660, "years": 4,
-      "tuning": { "source": "tuning", "admit": 0.72, "needIndex": 50, "payBump": 0, "network": 4, "gradeEase": 0, "elite": 0.25 }
+      "id": "in_state",
+      "name": "In-state public",
+      "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
+      "tuition": 12290,
+      "budget": 32030,
+      "net": 21660,
+      "years": 4,
+      "tuning": { "source": "tuning", "payBump": 0, "network": 4, "gradeEase": 0, "elite": 0.25 },
+      "needs": { "source": "tuning", "gpa": 3.0, "sat": 1080, "clubs": 0 }
     },
     {
-      "id": "out_state", "name": "Out-of-state public", "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
-      "tuition": 32730, "budget": 52500, "net": 44000, "years": 4,
+      "id": "out_state",
+      "name": "Out-of-state public",
+      "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
+      "tuition": 32730,
+      "budget": 52500,
+      "net": 44000,
+      "years": 4,
       "check": "The 2026-27 full budget was not found. 2025-26 was $50,920; this adds about 3%. Net cost is an estimate.",
-      "tuning": { "source": "tuning", "admit": 0.66, "needIndex": 54, "payBump": 0, "network": 5, "gradeEase": 0, "elite": 0.3 }
+      "tuning": { "source": "tuning", "payBump": 0, "network": 5, "gradeEase": 0, "elite": 0.3 },
+      "needs": { "source": "tuning", "gpa": 3.3, "sat": 1190, "clubs": 0 }
     },
     {
-      "id": "private", "name": "Private college", "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
-      "tuition": 46350, "budget": 67610, "net": 38540, "years": 4,
-      "tuning": { "source": "tuning", "admit": 0.55, "needIndex": 60, "payBump": 0.03, "network": 9, "gradeEase": 0.04, "elite": 0.45 }
+      "id": "private",
+      "name": "Private college",
+      "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
+      "tuition": 46350,
+      "budget": 67610,
+      "net": 38540,
+      "years": 4,
+      "tuning": { "source": "tuning", "payBump": 0.03, "network": 9, "gradeEase": 0.04, "elite": 0.45 },
+      "needs": { "source": "tuning", "gpa": 3.6, "sat": 1300, "clubs": 1 }
     },
     {
-      "id": "ivy", "name": "Ivy-level", "source": "https://penntoday.upenn.edu/news/penn-trustees-approve-2026-2027-undergraduate-charges-and-financial-aid-budget",
-      "tuition": 73978, "budget": 99082, "net": 22800, "years": 4,
-      "tuning": { "source": "tuning", "admit": 0.05, "needIndex": 84, "payBump": 0.10, "network": 20, "gradeEase": 0.08, "elite": 1 }
+      "id": "ivy",
+      "name": "Ivy-level",
+      "source": "https://penntoday.upenn.edu/news/penn-trustees-approve-2026-2027-undergraduate-charges-and-financial-aid-budget",
+      "tuition": 73978,
+      "budget": 99082,
+      "net": 22800,
+      "years": 4,
+      "tuning": { "source": "tuning", "payBump": 0.1, "network": 20, "gradeEase": 0.08, "elite": 1 },
+      "needs": { "source": "tuning", "gpa": 3.9, "sat": 1480, "clubs": 3 },
+      "check": "The GPA and SAT needed at every school are our own round numbers, set so better-known schools ask for more."
     }
   ],
   "graduate": [
     {
-      "id": "macc", "name": "Master's in accounting", "short": "MAcc", "years": 1, "level": "master", "source": "tuning",
+      "id": "macc",
+      "name": "Master's in accounting",
+      "short": "MAcc",
+      "years": 1,
+      "level": "master",
+      "source": "tuning",
       "check": "One-year master's cost is an estimate.",
-      "tuition": 24000, "budget": 45000, "minGpa": 2.8, "majors": ["accounting"], "loan": "grad"
+      "tuition": 24000,
+      "budget": 45000,
+      "majors": ["accounting"],
+      "loan": "grad",
+      "needs": { "gpa": 2.8 }
     },
     {
-      "id": "med", "name": "Medical school", "short": "MD", "years": 4, "level": "professional",
+      "id": "med",
+      "name": "Medical school",
+      "short": "MD",
+      "years": 4,
+      "level": "professional",
       "source": "https://www.kaptest.com/study/mcat/whats-the-real-cost-of-medical-school/",
-      "tuition": 43648, "budget": 75654, "minGpa": 3.0, "majors": null, "loan": "professional"
+      "tuition": 43648,
+      "budget": 75654,
+      "majors": null,
+      "loan": "professional",
+      "needs": { "gpa": 3.6, "mcat": 508 },
+      "check": "Accepted students average about a 3.77 GPA and a 512 MCAT (AAMC). We ask for a little less at the easier schools and more at the famous ones."
     }
   ],
   "ged": { "source": "tuning", "check": "GED test fees vary by state.", "cost": 180 },
-  "aid": {
+  "studentJob": { "source": "tuning", "few": 6000, "lots": 14000 },
+  "medSchool": { "source": "tuning", "note": "Cost of one application cycle.", "applyCost": 3500 },
+  "spread": {
     "source": "tuning",
-    "note": "Share of (budget minus average net) you receive as grants, and the share of the remaining bill your family pays.",
-    "low": { "grantBoost": 1.45, "familyPays": 0.02 }, "modest": { "grantBoost": 1.25, "familyPays": 0.10 }, "middle": { "grantBoost": 1.0, "familyPays": 0.25 },
-    "comfortable": { "grantBoost": 0.55, "familyPays": 0.60 }, "wealthy": { "grantBoost": 0.0, "familyPays": 1.0 },
-    "meritMax": 0.18
+    "note": "How much the second and third school of a type differ from the first: GPA, SAT and yearly cost.",
+    "gpa": [0, -0.1, 0.05],
+    "sat": [0, -60, 40],
+    "cost": [0, -0.07, 0.06]
   },
-  "studentJob": { "source": "tuning", "payPerPoint": 2600 },
-  "medSchool": {
+  "medSpread": { "source": "tuning", "gpa": [0, 0.08, 0.2], "mcat": [0, 3, 8] },
+  "aid": { "source": "tuning", "meritMax": 0.18 },
+  "close": { "source": "tuning", "note": "How far below a requirement still counts as a close call.", "gpa": 0.12, "sat": 50, "mcat": 3 },
+  "exams": {
     "source": "tuning",
-    "check": "Acceptance odds are shaped on the AAMC MCAT and GPA grid (about 45% of applicants overall, 60% to 75% for strong scores), but the exact cells could not be confirmed.",
-    "baseLogit": -0.2, "gpaCenter": 3.67, "gpaWeight": 3.4, "mcatCenter": 506, "mcatWeight": 0.155, "reapplyWeight": 0.5, "applyCost": 3500,
-    "privateBudget": 106787
+    "check": "SAT and MCAT scores are our own formula from smarts, grades and study.",
+    "sat": { "base": 760, "smarts": 5, "gpa": 110, "hard": 45, "tutor": 45, "retake": 30, "maxRetakes": 4, "noise": 14, "fee": 70 },
+    "mcat": { "base": 489, "smarts": 0.13, "gpa": 9, "hard": 8, "tutor": 3, "retake": 3, "maxRetakes": 3, "noise": 1.2, "fee": 355 }
   }
 }
