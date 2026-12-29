@@ -4,7 +4,7 @@ import {
 } from '../data'
 import { placeMood } from './rentals'
 import type { Effort, Job, Life, Opening, PendingOption } from '../types'
-import { band, bandPosition, big, bump, clamp, cityPay, firmValue, fresh, inline, lerp, money, regret, round, say, uid, win, withArticle, tell } from '../util'
+import { band, bandPosition, big, bump, clamp, cityPay, firmValue, fresh, inline, lerp, money, regret, round, say, uid, win, withArticle, tell, news } from '../util'
 import { stream, type Rng } from '../rng'
 import { collegeDegree, currentGpa, isResident, meets } from '../cond'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
@@ -209,6 +209,7 @@ function closeFirm(life: Life) {
   const job = life.career.job!
   const loan = life.money.loans.find(l => l.name === FIRM_LOAN && l.balance > 0)
   tell(life, 2, 'bad', `You had to close ${job.employer}. ${life.world.phase === 'recession' ? 'Customers stopped spending' : 'Two slow quarters in a row emptied the account'}${loan ? `, and you still owe ${money(loan.balance)} on the loan` : ''}.`)
+  news(life, 'closed', { employer: job.employer })
   regret(life, `${job.employer} did not make it`, 35)
   bump(life, 'happiness', -13)
   bump(life, 'stress', 10)
@@ -227,7 +228,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
     life.city = o.city
     leaveTown(life)
   }
-  const who = rng.pick(['she', 'he', 'they'] as const)
+  const who = rng.pick(['she', 'he'] as const)
   const boss = `${rng.pick(PEOPLE.first[who])} ${rng.pick(PEOPLE.last)}`
   const job: Job = {
     careerId: o.careerId, level: o.level, title: o.title, employer: o.employer, pool: o.pool, pay: o.pay, yearsAtLevel: 0, years: 0,
@@ -335,6 +336,7 @@ export function workYear(life: Life): WorkYear {
 
   if (def.maxAge && life.age >= def.maxAge) {
     tell(life, 1, 'work', def.out!)
+    news(life, 'ageLimit')
     const half = job.pay * 0.5
     endJob(life, 'Reached the age limit')
     return { salary: half, bonus: 0, other: 0 }
@@ -391,6 +393,7 @@ export function workYear(life: Life): WorkYear {
   const layoff = def.selfEmployed ? 0 : def.layoff * eco.layoff * mood.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6) * (track && !career.training ? track.layoff * (2 - Math.max(0.4, season)) : 1)
   if (!def.selfEmployed && career.perf < w.firePerf && rng.chance(0.45)) {
     tell(life, 2, 'bad', `You were fired from ${job.employer}. ${job.boss} said your work had not been there for a while, and you could not really argue.`)
+    news(life, 'fired', { employer: job.employer })
     regret(life, `Fired from ${job.employer}`, 35)
     bump(life, 'happiness', -12)
     bump(life, 'reputation', -7)
@@ -401,6 +404,7 @@ export function workYear(life: Life): WorkYear {
     const severance = round(job.pay * w.severance, 100)
     const ui = Math.min(18000, job.pay * w.unemploymentPay)
     tell(life, 2, 'bad', `You were laid off from ${job.employer} with ${money(severance)} in severance. They cut ${life.world.phase === 'recession' ? 'a tenth of the company' : 'your whole team'}.`)
+    news(life, 'laidOff', { employer: job.employer })
     bump(life, 'happiness', -10)
     bump(life, 'stress', 10)
     endJob(life, 'Laid off')
@@ -431,6 +435,7 @@ export function workYear(life: Life): WorkYear {
   if (lv.maxYears && job.yearsAtLevel >= lv.maxYears && step?.standing.status !== 'ready') {
     const severance = round(job.pay * 0.25, 1000)
     tell(life, 2, 'bad', `You were not promoted at ${job.employer}, and it was up or out. ${step ? `${missingLine(step.standing)}. ` : ''}They paid you ${money(severance)} to leave quietly.`)
+    news(life, 'laidOff', { employer: job.employer })
     bump(life, 'happiness', -8)
     endJob(life, 'Not promoted')
     return { salary, bonus, other: severance }

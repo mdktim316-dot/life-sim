@@ -3,7 +3,7 @@ import { FAMILY, NAMES, balance, carModel, cityById } from '../data'
 import { newCar } from './cars'
 import { factoryColors } from './dealers'
 import type { Life, PendingOption, Stage } from '../types'
-import { big, bump, clamp, money, parentsOf, round, say, uid, win, tell } from '../util'
+import { big, bump, clamp, money, parentsOf, round, say, uid, win, tell, news } from '../util'
 import { stream } from '../rng'
 import { colleges, costQuote, effortYear, family, gradeTarget, highSchoolGpa, offersOpen, schoolStanding, tutorDeal } from './school'
 import { makeOpening, refreshOpenings } from './career'
@@ -182,6 +182,7 @@ function finishHighSchool(life: Life) {
   if (gpa < 1.2) {
     life.edu.level = 'none'
     tell(life, 1, 'bad', `You did not have the credits to graduate from ${k.name}. The GED gets you the same doors.`)
+    news(life, 'noDiploma')
   } else {
     life.edu.level = 'hs'
     tell(life, 1, 'good', `You graduated from ${k.name} with a ${gpa.toFixed(2)} GPA.${gpa >= 3.85 ? ' You gave a short speech and meant most of it.' : ''}`)

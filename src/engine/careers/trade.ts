@@ -2,7 +2,7 @@ import { APPRENTICE } from '../data'
 import type { Life } from '../types'
 import type { Rng } from '../rng'
 import { stream } from '../rng'
-import { bump, money, say, uid, win, tell } from '../util'
+import { bump, money, say, uid, win, tell, news } from '../util'
 import { atLeast, judge, whole, type Standing } from '../req'
 import { promote, type WorkYear } from '../systems/career'
 
@@ -21,11 +21,13 @@ export function apprenticeYear(life: Life, rng: Rng, salary: number): WorkYear {
     if (rng.chance(tradeStanding(life, 'journeyman').odds)) {
       life.career.licenses.push('journeyman')
       tell(life, 2, 'good', 'You passed the journeyman exam. Eight thousand hours, and now the license has your name on it.')
+      news(life, 'examPassed', { exam: 'the journeyman exam' })
       win(life, 'Earned a journeyman license with no student debt', 45)
       promote(life)
     } else {
       life.memory.flags.journeyman_tries = (life.memory.flags.journeyman_tries ?? 0) + 1
       tell(life, 2, 'bad', 'You missed the journeyman exam by a few questions. You stay on apprentice pay and sit for it again next year, knowing what is on it.')
+      news(life, 'examFailed', { exam: 'the journeyman exam' })
     }
   } else {
     job.pay = Math.round(job.pay * (1 + APPRENTICE.yearlyStep))
@@ -54,11 +56,13 @@ export function resolveMaster(life: Life, option: string) {
     life.career.licenses.push('master_electrician')
     life.career.job!.pay = Math.round(life.career.job!.pay * 1.06)
     tell(life, 2, 'good', 'You passed the exam and became a master electrician. You can pull your own permits now, and going out on your own is a real option.')
+    news(life, 'examPassed', { exam: 'the master exam' })
     win(life, 'Became a master electrician', 55)
     bump(life, 'reputation', 7)
     bump(life, 'happiness', 6)
   } else {
     life.career.masterTries++
     tell(life, 2, 'bad', 'You failed the master exam. Grounding and motor loads got you. You can sit again next year.')
+    news(life, 'examFailed', { exam: 'the master exam' })
   }
 }

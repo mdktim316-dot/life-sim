@@ -1,6 +1,6 @@
 import { CPA, LOANS, PARTNERSHIP } from '../data'
 import type { Life } from '../types'
-import { anNumber, bump, clamp, money, round, say, uid, win, tell } from '../util'
+import { anNumber, bump, clamp, money, round, say, uid, win, tell, news, big } from '../util'
 import { atLeast, judge, whole, type Standing } from '../req'
 import { stream } from '../rng'
 import { collegeDegree } from '../cond'
@@ -53,6 +53,7 @@ export function cpaYear(life: Life) {
     }
     if (passed.length || failed.length) {
       say(life, passed.length >= failed.length ? 'good' : 'bad', `${passed.length ? `You passed ${passed.join(' and ')} on the CPA exam` : ''}${passed.length && failed.length ? ', but ' : ''}${failed.length ? `${passed.length ? 'you' : 'You'} failed ${failed.join(' and ')}${passed.length ? '' : ' on the CPA exam'}. What you learned counts next time` : ''}. Fees and materials came to ${money(cost)}.`)
+      news(life, !failed.length ? 'examPassed' : !passed.length ? 'examFailed' : 'examMixed', { exam: failed.length && passed.length ? 'your CPA sections' : [...passed, ...failed].map(x => x.split(' ')[0]).join(' and ') })
       bump(life, 'happiness', passed.length * 3 - failed.length * 2)
     }
   }
@@ -63,6 +64,7 @@ export function cpaYear(life: Life) {
         delete cpa.passed[id]
         cpa.prep[id] = Math.max(cpa.prep[id] ?? 0, 16)
         say(life, 'bad', `Your ${id} credit expired. You did not finish the other sections inside the window, so you have to pass it again. Most of it will come back to you.`)
+        news(life, 'creditExpired', { exam: id })
       }
     }
   }
@@ -73,6 +75,7 @@ export function cpaYear(life: Life) {
     if (enough) {
       life.career.licenses.push('cpa')
       tell(life, 2, 'good', `You are a licensed CPA after ${cpa.attempts} exam sittings.`)
+      big(life, { kind: 'license', head: 'CPA', sub: 'All four sections, and the license is yours' })
       win(life, 'Earned the CPA license', 50)
       bump(life, 'happiness', 10)
       bump(life, 'reputation', 7)

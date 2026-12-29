@@ -3,6 +3,7 @@
 export type StatKey = 'health' | 'happiness' | 'smarts' | 'looks' | 'discipline' | 'reputation' | 'stress'
 export type Stats = Record<StatKey, number>
 export type Wealth = 'poor' | 'working' | 'middle' | 'upper' | 'rich'
+/** Everyone new is one of the first two. `they` only lives on in saves from before version 13. */
 export type Pronoun = 'she' | 'he' | 'they'
 export type Lifestyle = 'frugal' | 'normal' | 'comfortable' | 'lavish'
 export type Housing = 'parents' | 'campus' | 'roommates' | 'alone' | 'barracks' | 'own' | 'couch' | 'homeless'
@@ -17,7 +18,8 @@ export type Effort = 'low' | 'mid' | 'high'
 export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'car' | 'home' | 'choice' | 'people' | 'death'
 
 /** A moment big enough to stop for: it pops up first, then stays in the log. */
-export interface Big { kind: 'promotion' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license' | 'birth' | 'wedding'; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number }
+/** Something worth stopping for. `news` is what happens to you: it waits for a tap, its words are in news.json under `id`, and `more` counts the log lines after it that belong to the same story. */
+export interface Big { kind: 'news' | 'promotion' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license' | 'birth' | 'wedding'; id?: string; more?: number; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number }
 export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big; rank?: number
   /** The old choice behind it, without the "Because": "you stopped servicing the car at 31" */
   why?: string }
@@ -160,7 +162,7 @@ export interface Person {
 }
 /** Your love life, and what you and someone else have agreed on. */
 export interface Love {
-  want: 'she' | 'he' | 'any'; hopes: 'no' | 'open' | 'yes'; together: boolean; prenup: boolean
+  hopes: 'no' | 'open' | 'yes'; together: boolean; prenup: boolean
   start: number; brought: number // net worth on the wedding day, yours and theirs
   asked: { turn: number; ids: string[] }; matched: number; weddings: number
   adopt: { kind: 'foster' | 'private'; turn: number } | null
@@ -224,7 +226,6 @@ export type Action =
   | { t: 'do'; id: string }
   | { t: 'with'; id: string; who: string }
   | { t: 'internTarget'; value: string }
-  | { t: 'want'; value: Love['want'] }
   | { t: 'askOut'; who: string }
   | { t: 'matchmaker' }
   | { t: 'moveIn' }

@@ -1,7 +1,7 @@
 import { EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, balance, careerById, carModel, carName, cityById, eventById } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
-import { big, bump, clamp, fresh, inline, isMinor, lerp, money, regret, round, say, tell, uid, win } from '../util'
+import { big, bump, clamp, fresh, inline, isMinor, lerp, money, regret, round, say, tell, uid, win, news } from '../util'
 import { hash, Rng, stream } from '../rng'
 import { hasHealthCover, isResident, meets } from '../cond'
 import { addLoan } from './loans'
@@ -230,7 +230,7 @@ function changes(a: ReturnType<typeof measure>, b: ReturnType<typeof measure>): 
 export function meetSomeone(life: Life, rng: Rng) {
   if (life.people.filter(p => p.role === 'friend' && p.alive).length >= 5) return
   const used = new Set(life.people.map(p => p.name.split(' ')[0]).concat(life.first))
-  const pronoun = rng.weighted(['she', 'he', 'they'] as const, p => (p === 'they' ? 0.12 : 1))
+  const pronoun = rng.pick(['she', 'he'] as const)
   const first = rng.pick(PEOPLE.first[pronoun].filter(n => !used.has(n)))
   meetPerson(life, 'friend', pronoun, `${first} ${rng.pick(PEOPLE.last)}`, life.age < 23 ? Math.max(0, life.age + rng.int(-1, 1)) : Math.max(18, life.age + rng.int(-5, 6)), rng.int(46, 60))
   say(life, 'people', `You have a new friend, ${first}.`)
@@ -342,7 +342,10 @@ const unread = (before: Map<string, number>, id: string) => { const at = before.
 /** Three years of running hot always end in a decision, and never the same one twice. */
 function burnedOut(life: Life, before: Map<string, number>, rng: Rng) {
   const open = EVENTS.filter(e => e.topic === 'stress' && !e.scheduled && fits(life, e) && life.memory.seen[e.id] === undefined && meets(life, { ...e.when, stats: undefined, habit: undefined }))
-  if (!open.length) return tell(life, 1, 'bad', fresh(life, rng, PHRASES.burnedOut))
+  if (!open.length) {
+    tell(life, 1, 'bad', fresh(life, rng, PHRASES.burnedOut))
+    return news(life, 'burnedOut')
+  }
   fire(life, rng.weighted(open, e => e.weight * unread(before, e.id)))
   const card = life.pending[life.pending.length - 1]
   if (card && !card.why) card.why = 'you ran hot for three years, and your health and your work both slipped'

@@ -41,6 +41,7 @@ import { EducationScreen } from './screens/EducationScreen'
 import { BusinessScreen, GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterScreen, SpecialScreen } from './screens/EarnScreens'
 import { Outcome, Pop, useRoll } from './Pop'
 import { birthSetup } from '../save/format'
+import { newsOf } from '../engine/result'
 import { useScreen } from './screen'
 import { act, back, begin, go, hush, newSeed, open, told, useGame, viewPast, type Page, type PageId } from './store'
 
@@ -134,7 +135,7 @@ function Wallet({ life, away }: { life: Life; away: boolean }) {
 }
 /** The main screen: who you are, the log, five things to tap and four bars. Everything else opens on top of it. */
 function Play() {
-  const { life: maybe, past, stack, pop, result, telling } = useGame()
+  const { life: maybe, past, stack, pop, result, news, telling } = useGame()
   const { wide } = useScreen()
   const life = maybe!
   // Esc goes back one step, the way it does everywhere else on a laptop. A sheet or a pop-up handles its own
@@ -177,7 +178,7 @@ function Play() {
       </div>
       {page ? <div className="cover" key={stack.length === 1 ? page.id : 'deep'}><Opened life={life} page={page} /></div>
         : wide && <aside className="cover rest" key="rest"><Opened life={life} page={{ id: 'assets' }} /></aside>}
-      {result ? <Outcome key={life.history.length} r={result} /> : pop ? <Pop key={pop.head} big={pop} /> : !telling && life.pending.length > 0 && <PendingSheet life={life} />}
+      {result ? <Outcome key={life.history.length} r={result} /> : news !== null ? <Outcome key={`n${news}`} r={newsOf(life, news)} news /> : pop ? <Pop key={`${pop.head}${life.age}`} big={pop} /> : !telling && life.pending.length > 0 && <PendingSheet life={life} />}
     </div>
   )
 }

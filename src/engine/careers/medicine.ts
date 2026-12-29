@@ -1,6 +1,6 @@
 import { BOARDS, NAMES, PICKABLE, SPECIALTIES, careerById, cityById, specialtyById } from '../data'
 import type { Life, Opening } from '../types'
-import { band, bump, clamp, inline, money, round, say, uid, win, tell } from '../util'
+import { band, bump, clamp, inline, money, round, say, uid, win, tell, news } from '../util'
 import { stream } from '../rng'
 import { atLeast, judge, missingLine, whole, type Standing } from '../req'
 import { employerName, jobTitle, payBand, takeJob } from '../systems/career'
@@ -45,6 +45,7 @@ export function matchDay(life: Life) {
     return
   }
   tell(life, 1, 'bad', `You did not match in ${inline(s.name)}. ${missingLine(st)}. Your classmates were opening envelopes down the hall.`)
+  news(life, 'notMatched')
   bump(life, 'happiness', -10)
   bump(life, 'stress', 6)
   life.pending.push({
@@ -64,6 +65,7 @@ export function startResidency(life: Life, specialty: string, city: string) {
   takeJob(life, { careerId: 'medicine', level: 0, title: jobTitle(life, 'medicine', 0, specialty), employer: hospital, pool: 'hospital', pay: careerById('medicine').levels[0].pay[1], city, stressShift: specialtyById(specialty).stress, specialty }, true)
   startRepayment(life)
   tell(life, 1, 'good', `You matched in ${inline(specialtyById(specialty).name)} at ${hospital} in ${cityById(city).name}. Residency pays ${money(careerById('medicine').levels[0].pay[1])} and takes ${specialtyById(specialty).years} years.`)
+  news(life, 'matched', { employer: hospital })
   bump(life, 'happiness', 9)
   win(life, `Matched in ${inline(specialtyById(specialty).name)}`, 55)
 }

@@ -5,9 +5,10 @@ import { CarArt } from './CarArt'
 import { HomeArt } from './HomeArt'
 import { money, short } from './format'
 import { Needs } from './parts'
-import { finish, onward, popped, stay, type PageId } from './store'
+import { NEWS } from '../engine/data'
+import { finish as close_, onward, popped, stay, type PageId } from './store'
 
-const TITLE: Record<Big['kind'], string> = { promotion: 'Promoted', job: 'New job', graduation: 'Graduated', car: 'New keys', home: 'Welcome home', milestone: 'Net worth', license: 'Licensed', birth: 'A new arrival', wedding: 'Just married' }
+const TITLE: Record<Exclude<Big['kind'], 'news'>, string> = { promotion: 'Promoted', job: 'New job', graduation: 'Graduated', car: 'New keys', home: 'Welcome home', milestone: 'Net worth', license: 'Licensed', birth: 'A new arrival', wedding: 'Just married' }
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Follows a number to its new value. While you are looking at something else it waits, so you see it move when you come back. */
@@ -58,7 +59,26 @@ const Odometer = ({ to }: { to: number }) => {
   const digits = Math.round(to).toLocaleString('en-US')
   return <div className="odo" aria-hidden="true"><span>$</span>{[...digits].map((d, i) => (/\d/.test(d) ? <b key={i}><i style={{ '--d': Number(d), '--i': i } as CSSProperties}>{Array.from({ length: 20 }, (_, n) => <u key={n}>{n % 10}</u>)}</i></b> : <span key={i}>{d}</span>))}</div>
 }
-const Art = ({ big }: { big: Big }) => (
+/** One small drawing per kind of news. */
+const NEWS_ART: Record<string, React.ReactNode> = {
+  heart: <g className="beat"><path d="M60 76S20 53 20 29a20 20 0 0 1 40-5 20 20 0 0 1 40 5c0 24-40 47-40 47Z" className="heart" /></g>,
+  broken: <g className="split"><path d="M57 74S20 52 20 29a20 20 0 0 1 38-9l-9 15 13 11-9 13Z" /><path d="M65 73s35-21 35-44a20 20 0 0 0-37-10l-7 15 14 11-9 14Z" /></g>,
+  candle: <g className="candle"><path d="M60 6c9 11 12 16 12 22a12 12 0 0 1-24 0c0-6 3-11 12-22Z" className="flame" /><path d="M60 34v9" className="wick" /><rect x="48" y="43" width="24" height="36" rx="3" /></g>,
+  box: <g className="box"><path d="M42 30V12h9v18M56 30V5l14 4v21M75 30l5-19 9 3-4 16" className="things" /><path d="M22 34h76l-6 44H28Z" /><path d="M18 26h84v12H18Z" className="lid" /><path d="M50 52h20" className="grip" /></g>,
+  house: <g className="house"><path d="M60 8 12 42h11v36h74V42h11Z" /><path d="M51 78V54h18v24Z" className="door" /></g>,
+  letter: <g className="letter"><rect x="28" y="6" width="64" height="74" rx="4" /><path d="M39 22h30M39 36h42M39 48h42M39 60h24" /></g>,
+  coin: <g className="coins"><ellipse cx="60" cy="66" rx="36" ry="11" /><ellipse cx="60" cy="50" rx="36" ry="11" /><ellipse cx="60" cy="34" rx="36" ry="11" /><ellipse cx="60" cy="18" rx="36" ry="11" className="top" /></g>,
+  star: <g className="beat"><path d="m60 5 11 25 27 3-20 18 6 27-24-14-24 14 6-27-20-18 27-3Z" className="starry" /></g>,
+}
+const AS: Record<string, Big['kind']> = { cap: 'graduation', baby: 'birth', rings: 'wedding' }
+function Art({ big }: { big: Big }) {
+  if (big.kind !== 'news') return <Picture big={big} />
+  const art = NEWS.items[big.id ?? '']?.art ?? ''
+  if (AS[art]) return <Picture big={{ ...big, kind: AS[art] }} />
+  if (art === 'car') return big.art ? <span className={`popart car lost ${big.id}`} aria-hidden="true"><CarArt id={big.art} color={big.color ?? 'silver'} /></span> : null
+  return NEWS_ART[art] ? <span className="popart news" aria-hidden="true"><svg viewBox="0 0 120 84">{NEWS_ART[art]}</svg></span> : null
+}
+const Picture = ({ big }: { big: Big }) => (
   <span className={`popart ${big.kind}`} aria-hidden="true">
     {big.kind === 'car' && big.art && <CarArt id={big.art} color={big.color ?? 'silver'} />}
     {big.kind === 'home' && big.art && <HomeArt typeId={big.art} color={big.color ?? 'cream'} look={big.look} city={big.city} garage={big.garage} />}
@@ -70,12 +90,17 @@ const Art = ({ big }: { big: Big }) => (
   </span>
 )
 /** The answer to something you just did: what happened, what it changed and why. Done always goes back to the main screen. */
-export function Outcome({ r }: { r: Result }) {
+export function Outcome({ r, news }: { r: Result; news?: boolean }) {
+  // News is read, not finished: the year picks up where it stopped
+  // The Age button sits under this card, so a tap already on its way must not close it unread
+  const [came] = useState(() => performance.now())
+  const early = () => !!news && performance.now() - came < 550
+  const finish = () => { if (!early()) (news ? popped : close_)() }
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => { box.current?.focus({ preventScroll: true }) }, [])
   const cash = r.changes.filter(c => c.money)
   const chips = r.changes.filter(c => !c.money)
-  const done = <button key="done" className={r.lead || r.next ? 'ghost' : 'go'} onClick={finish}>{RESULT_WORDS.done}</button>
+  const done = <button key="done" className={r.lead || r.next ? 'ghost' : 'go'} onClick={finish}>{news ? NEWS.ok : RESULT_WORDS.done}</button>
   return (
     <div className="veil center" onKeyDown={e => e.key === 'Escape' && finish()}>
       <div className={`outcome ${r.tone}`} role="alertdialog" aria-modal="true" aria-label={r.title} tabIndex={-1} ref={box}>
@@ -93,7 +118,7 @@ export function Outcome({ r }: { r: Result }) {
         </div>
         <footer>
           {r.stay && !r.lead && <button className="ghost" onClick={stay}>{r.stay}</button>}
-          {r.next && <button className="go second" onClick={() => onward(r.next!.page as PageId)}>{r.next.label}</button>}
+          {r.next && <button className="go second" onClick={() => { if (!early()) onward(r.next!.page as PageId) }}>{r.next.label}</button>}
           {r.lead && <button className="go second" onClick={stay}>{r.stay}</button>}
           {done}
         </footer>
@@ -112,7 +137,7 @@ export function Pop({ big }: { big: Big }) {
       <span className="rays" aria-hidden="true" />
       <span className="popcard">
         <Art big={big} />
-        <small>{TITLE[big.kind]}</small>
+        <small>{big.kind !== 'news' && TITLE[big.kind]}</small>
         {big.kind !== 'milestone' && <strong>{big.head}</strong>}
         {big.from !== undefined && big.to !== undefined && big.kind === 'promotion' ? <span className="popsub">{big.sub}<b>{short(big.from)} to <Roll from={big.from} to={big.to} show={n => money(Math.round(n / 50) * 50)} /></b></span> : big.sub && big.kind !== 'milestone' && <span className="popsub">{big.sub}</span>}
         {big.kind === 'milestone' && <span className="popsub">You passed {big.head}</span>}

@@ -1,8 +1,8 @@
 // Dating, engagement, weddings, marriage and divorce. Romance is adults only and stays off the page.
 import { LOVE, PEOPLE, PHRASES } from '../data'
 import { hash, Rng, stream } from '../rng'
-import type { Life, Person, Pronoun } from '../types'
-import { big, bump, cityCost, clamp, fresh, money, netWorth, parentsOf, regret, round, say, tell, uid, win } from '../util'
+import type { Life, Person } from '../types'
+import { big, bump, cityCost, clamp, fresh, money, netWorth, parentsOf, regret, round, say, tell, uid, win, news } from '../util'
 import { TIERS, article, doing, findWork, firstName, kidsOf, littleOnes, mateOf, meetPerson, payOf, pronounWord, spouseOf, them, traitOf, joinMoney } from './people'
 import { fertile, mateBaby } from './kids'
 import { addLoan } from './loans'
@@ -14,8 +14,7 @@ const lines = (life: Life, rng: Rng, key: keyof typeof LOVE.lines, name: string)
 /** Someone you could run into this year. The same year always has the same people in it. */
 function stranger(life: Life, key: string, pick = false): Person {
   const rng = new Rng(hash(`${life.seed}|${life.turn}|date|${key}`))
-  const want = life.love.want
-  const pronoun = rng.weighted(['she', 'he', 'they'] as Pronoun[], p => (want === 'any' ? (p === 'they' ? 0.1 : 1) : p === want ? 1 : 0))
+  const pronoun: 'she' | 'he' = life.pronoun === 'she' ? 'he' : life.pronoun === 'he' ? 'she' : rng.pick(['she', 'he'] as const)
   const gap = 3 + Math.max(0, life.age - 24) * 0.22
   const age = Math.round(clamp(life.age + rng.range(-gap, gap * 0.9), Math.max(18, life.age * 0.62), 92))
   const trait = rng.pick(LOVE.traits)
@@ -72,6 +71,7 @@ export function askOut(life: Life, id: string): string | null {
 export function startSeeing(life: Life, p: Person, rng: Rng) {
   life.people.push({ ...p, id: uid(life, 'per'), role: 'partner', rel: rng.int(54, 66), since: life.age })
   tell(life, 1, 'good', `${lines(life, rng, 'firstDate', firstName(p))} We are seeing each other now.`)
+  news(life, 'dating', { name: firstName(p) })
   bump(life, 'happiness', 5)
 }
 export function matchmaker(life: Life): string | null {
@@ -111,6 +111,7 @@ export function moveInWith(life: Life): string | null {
   liveTogether(life)
   p.rel = clamp(p.rel + 4, 0, 100)
   tell(life, 1, 'people', lines(life, stream(life, 'movein'), 'together', firstName(p)))
+  news(life, 'movedIn', { name: firstName(p) })
   bump(life, 'happiness', 4)
   return null
 }
@@ -215,6 +216,7 @@ export function breakUp(life: Life, theirs = false): string | null {
   if (!p || p.role === 'spouse') return p ? 'You are married. That takes a divorce.' : 'You are not seeing anyone.'
   const rng = stream(life, 'breakup')
   tell(life, 1, theirs ? 'bad' : 'people', lines(life, rng, theirs ? 'drift' : 'you', firstName(p)))
+  news(life, theirs ? 'dumped' : 'ended', { name: firstName(p) })
   bump(life, 'happiness', theirs ? (p.role === 'fiance' ? -12 : -8) : -5)
   part(life, p)
   return null
@@ -293,6 +295,7 @@ export function divorce(life: Life, wayId: string, custody: 'mine' | 'half' | 't
   }
   const years = yearsMarried(life, p)
   tell(life, 1, 'bad', `You and ${name} divorced after ${years < 1 ? 'less than a year' : `${years} year${years === 1 ? '' : 's'}`}. ${name} left with ${money(s.theirs)}, and the lawyers cost ${money(s.fee)}.${way.swing ? (swing > 0 ? ' The judge did not see it your way.' : ' The judge saw it your way.') : ''}`)
+  news(life, 'divorced', { name })
   if (kids.length) say(life, 'people', got === 'mine' ? 'The kids live with you most of the time.' : got === 'half' ? `The kids split their weeks down the middle.${custody === 'mine' ? ' You asked for more, and the court wanted to see you closer to them first.' : ''}` : `The kids live with ${name}. You get every other weekend and Wednesdays.`)
   if (s.alimony) {
     life.love.alimony = { yearly: s.alimony, until: life.age + s.years }
@@ -338,7 +341,7 @@ export function loveYear(life: Life) {
     const job = who.work ? ` ${firstName(who)} is ${who.age} and works as ${article(doing(who))}.` : ` ${firstName(who)} is ${who.age}.`
     life.pending.push({
       id: uid(life, 'p'), kind: 'meet', title: 'Someone new', text: `${rng.pick(LOVE.scenes).replaceAll('{name}', who.name)}${job} ${traitOf(who).line}`,
-      options: [{ id: 'ask', label: `Ask ${firstName(who)} to dinner` }, { id: 'pass', label: 'Say it was nice to meet them' }], data: { who: who as unknown as Record<string, unknown> },
+      options: [{ id: 'ask', label: `Ask ${firstName(who)} to dinner` }, { id: 'pass', label: `Say it was nice to meet ${them(who)[1]}` }], data: { who: who as unknown as Record<string, unknown> },
     })
     return
   }
@@ -442,6 +445,7 @@ export function resolveLove(life: Life, kind: string, option: string, data: Reco
     liveTogether(life)
     close(5)
     tell(life, 1, 'people', lines(life, rng, 'together', name))
+    news(life, 'movedIn', { name })
     bump(life, 'happiness', 4)
   } else if (option === 'later') {
     close(-8)

@@ -1,7 +1,7 @@
 // License exams: the bar, the boards and the rest. You sit for one as soon as you qualify, and again each year until you pass.
 import { EXAMS, LICENSES, type Exam } from '../data'
 import type { Life } from '../types'
-import { big, bump, clamp, inline, money, tell, win } from '../util'
+import { big, bump, clamp, inline, money, tell, win, news } from '../util'
 import { stream } from '../rng'
 import { meets } from '../cond'
 import { atLeast, judge, whole, type Standing } from '../req'
@@ -41,6 +41,7 @@ export function sitExam(life: Life, e: Exam) {
     const score = examScore(life, e)
     life.career.tries[e.id] = tries + 1
     tell(life, 2, 'bad', `You failed ${e.name} with a ${Math.min(score, e.need - 1)}, and you needed ${e.need}. You sit for it again next year, knowing what is on it. The fee was ${money(e.fee)}.`)
+    news(life, 'examFailed', { exam: e.name })
     bump(life, 'happiness', -6)
     bump(life, 'stress', 4)
   }

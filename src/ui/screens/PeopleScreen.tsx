@@ -162,7 +162,6 @@ export function DatingScreen({ life }: { life: Life }) {
   return (
     <Page title="Dating">
       {mate ? <Section title="You are seeing someone"><div className="list people"><PersonRow p={mate} /></div></Section> : <>
-        <Section title="Who you would like to meet"><Pick label="Who you would like to meet" value={life.love.want} options={[{ id: 'she', label: 'Women' }, { id: 'he', label: 'Men' }, { id: 'any', label: 'Anyone' }]} onPick={value => act({ t: 'want', value })} /></Section>
         <Section title="Around this year">
           <div className="dates">
             {people.map(p => {

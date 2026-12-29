@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { randomSetup, rollField, type Pronoun, type Setup, type SetupField, type Wealth } from '../../engine'
+import { randomSetup, rollField, type Setup, type SetupField, type Wealth } from '../../engine'
 import { FAMILY, cityById } from '../../engine/data'
 import { icons } from '../icons'
 import { Pick, Section, Sheet, Slide } from '../parts'
@@ -27,7 +27,7 @@ export function SetupScreen() {
           </div>
         </Section>
         <Section title="Gender" aside={roll('pronoun', 'gender')}>
-          <Pick label="Gender" value={s.pronoun} onPick={pronoun => put({ pronoun })} options={(Object.keys(GENDER) as Pronoun[]).map(id => ({ id, label: GENDER[id] }))} />
+          <Pick label="Gender" value={s.pronoun} onPick={pronoun => put({ pronoun })} options={(['she', 'he'] as const).map(id => ({ id, label: GENDER[id] }))} />
         </Section>
         <Section title="City" aside={roll('city', 'city')}>
           <button className="choose" onClick={() => setCities(true)}><span><b>{cityById(s.city).name}</b><small>{cityLine(s.city)}</small></span><em>Compare</em></button>

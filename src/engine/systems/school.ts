@@ -1,6 +1,6 @@
 import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, SCHOOL_EDGE, SCHOOL_TIERS, STATE_SCHOOLS, balance, cityById, clubById, gradProgram, knownFor, majorById, programName, schoolType, type GradProgram, type StateSchool, type TestId } from '../data'
 import type { Enrollment, Hours, Life, SchoolOffer, Study } from '../types'
-import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win, tell } from '../util'
+import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win, tell, news } from '../util'
 import { hash, Rng, stream } from '../rng'
 import { collegeDegree, currentGpa } from '../cond'
 import { atLeast, gpaText, judge, missingLine, must, whole, type Need, type Standing } from '../req'
@@ -405,6 +405,7 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
     now.probation++
     if (now.probation >= cfg.probationYears) {
       tell(life, 2, 'bad', `${now.schoolName} dismissed you for low grades. The credits stay on your record${life.money.loans.length ? ' and so do the loans' : ''}.`)
+      news(life, 'dismissed', { school: now.schoolName })
       life.tally.regrets.push({ text: `Failed out of ${now.schoolName}`, size: 40 })
       bump(life, 'happiness', -14)
       finishSchool(life)

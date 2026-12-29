@@ -23,7 +23,7 @@ export function ProfileScreen({ life }: { life: Life }) {
       <Section title="Where you come from">
         <Row label="Born in" value={cityById(life.setup.city).name} />
         <Row label="Family wealth" note={FAMILY.levels[life.wealth].detail} value={FAMILY.levels[life.wealth].name} />
-        <Row label="Gender" value={GENDER[life.pronoun]} />
+        {life.pronoun !== 'they' && <Row label="Gender" value={GENDER[life.pronoun]} />}
       </Section>
       <Section title="Plates" aside={`${platesFrom(past).size} of ${PLATES.length}`}>
         <p className="note">What your lives have earned so far. This one counts once it is over.</p>

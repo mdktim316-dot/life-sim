@@ -96,9 +96,6 @@ function run(life: Life, action: Action): string | null {
       return doActivity(life, action.id)
     case 'with':
       return doWith(life, action.id, action.who)
-    case 'want':
-      life.love.want = action.value
-      return null
     case 'askOut': return askOut(life, action.who)
     case 'matchmaker': return matchmaker(life)
     case 'moveIn': return moveInWith(life)

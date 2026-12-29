@@ -3,7 +3,7 @@ import { LOVE, NAMES, gradProgram, PEOPLE, SCHOOL_TYPES, STATE_SCHOOLS, cityById
 import { hash, Rng, stream } from '../rng'
 import type { Kid, Life, Person, Pronoun } from '../types'
 import { hasHealthCover } from '../cond'
-import { big, bump, clamp, inline, isMinor, lerp, money, say, tell, uid } from '../util'
+import { big, bump, clamp, inline, isMinor, lerp, money, say, tell, uid, news } from '../util'
 import { charge } from './wallet'
 import { article, doing, line, findWork, firstName, freshName, kidsOf, littleOnes, mateOf, meetPerson, ownYear, pronounWord, spousePay, traitOf } from './people'
 
@@ -269,6 +269,7 @@ function college(life: Life, p: Person, rng: Rng) {
   if (sc.left > 0 && k.stats.discipline < 36 && rng.chance(0.3)) {
     delete k.school
     tell(life, 1, 'bad', `${name} dropped out of ${sc.name} and came home with a laundry bag and no plan.`)
+    news(life, 'kidOut', { name })
     return firstJob(life, p, rng, 'none')
   }
   if (sc.left > 0) return
@@ -276,10 +277,12 @@ function college(life: Life, p: Person, rng: Rng) {
   delete k.school
   if (sc.then) {
     tell(life, 1, 'good', `${name} graduated from ${sc.name}. You cried at the part where they read the names.`)
+    news(life, 'kidGrad', { name })
     bump(life, 'happiness', 6)
     return firstJob(life, p, rng, 'degree', sc.then)
   }
   tell(life, 1, 'good', line(life, rng, 'grad', { name, school: sc.name }))
+  news(life, 'kidGrad', { name })
   bump(life, 'happiness', 5)
   const more = k.short ? undefined : LOVE.kidJobs.grad.find(x => k.stats.smarts >= x.smarts && k.stats.discipline >= x.discipline && rng.chance(x.odds))
   if (more) {

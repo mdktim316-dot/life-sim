@@ -98,6 +98,11 @@ export const migrations: Record<number, (life: any) => any> = {
     if (['homeless', 'couch'].includes(life.housing)) life.memory.flags.slept_out ??= life.age
     return life
   },
+  // Version 13: who you meet comes from who you are, so there is no setting for it. People already in a life stay who they are.
+  12: life => {
+    delete life.love.want
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -113,10 +118,12 @@ function bestLevels(life: any): Record<string, number> {
   return out
 }
 /** Turns any older start screen into the one we have now, so "same setup" still works on every past life. */
-export function birthSetup(old: any): Setup {
+export function birthSetup(from: any): Setup {
+  // Every new life is female or male
+  const old = from?.pronoun === 'they' ? { ...from, pronoun: `${from.first}${from.last}`.length % 2 ? 'she' : 'he' } : from
   if (!old?.mode) return old as Setup
-  const from = CITIES.find(c => c.id === old.city)
-  const city = from && !from.old ? from.id : (PICKABLE.find(c => c.level === from?.level) ?? PICKABLE[0]).id
+  const town = CITIES.find(c => c.id === old.city)
+  const city = town && !town.old ? town.id : (PICKABLE.find(c => c.level === town?.level) ?? PICKABLE[0]).id
   return { first: old.first, last: old.last, pronoun: old.pronoun, city, wealth: WEALTH[old.wealth] ?? old.wealth, stats: { happiness: 60, health: old.stats.health, smarts: old.stats.smarts, looks: old.stats.looks } }
 }
 

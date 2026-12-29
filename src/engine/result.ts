@@ -1,6 +1,6 @@
 // What came of a decision: the answer, what it changed and why. Worked out from the life before and after, so nothing extra is saved.
 import text from '../data/results.json'
-import { ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
+import { NEWS, ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
 import type { Action, Big, Life, Person, Place, StatKey } from './types'
 import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from './util'
 import { currentGpa } from './cond'
@@ -263,12 +263,14 @@ function choiceResult(a: Life, b: Life, option: string): Result {
   const [x, y] = [a.career.job, b.career.job]
   const hired = !!y && (!x || x.employer !== y.employer || x.careerId !== y.careerId)
   const base = { pick, story: lines.map(e => told(e.text)), changes: changesOf(a, b), needs: [], big: lines.find(e => e.big)?.big, ...(card.why ? { because: card.why } : {}) }
+  // What came of it says more than "decided"
+  const item = base.big?.kind === 'news' ? NEWS.items[base.big.id ?? ''] : undefined
   const make = (w: Words, tone: Tone, words: Record<string, string> = {}): Result => ({ ...base, tone, stamp: w.stamp, title: put(w.title, words), ...(w.why ? { why: put(w.why, words) } : {}), ...(w.stay ? { stay: w.stay } : {}) })
   if (card.kind === 'event') {
     const said = lines.find(e => e.pick)
     const fx = changesOf(a, b).filter(c => c.tone !== 'plain')
     const tone: Tone = said?.kind === 'good' || (fx.length > 0 && fx.every(c => c.tone === 'good')) ? 'good' : said?.kind === 'bad' || (fx.length > 0 && fx.every(c => c.tone === 'bad')) ? 'bad' : 'plain'
-    return { ...base, tone, stamp: '', title: card.title, why: tipped(a, card, option, said?.text ?? '') }
+    return { ...base, tone, stamp: item?.stamp ?? '', title: card.title, why: tipped(a, card, option, said?.text ?? '') }
   }
   const employer = cap(y?.employer ?? '')
   if (card.kind === 'offer') {
@@ -286,6 +288,7 @@ function choiceResult(a: Life, b: Life, option: string): Result {
   if (card.kind === 'master' && option !== 'no') return b.career.licenses.length > a.career.licenses.length ? make(CARDS.exam.yes, 'good') : make(CARDS.exam.no, 'bad')
   if (b.edu.current && !a.edu.current) return make(CARDS.school as unknown as Words, 'good', { school: b.edu.current.schoolName })
   if (hired) return make(CARDS.job as unknown as Words, 'good', { employer })
+  if (item) return { ...base, tone: item.tone, stamp: item.stamp, title: base.big!.head }
   return make(CARDS.other as unknown as Words, lines.some(e => e.kind === 'good') ? 'good' : lines.some(e => e.kind === 'bad') ? 'bad' : 'plain', { title: card.title })
 }
 
@@ -310,6 +313,16 @@ export function resultOf(a: Life, b: Life, action: Action): Result | null {
     big: lines.find(e => e.big)?.big, ...(w.stay ? { stay: w.stay } : {}), ...(w.lead ? { lead: true } : {}), ...(w.next ? { next: { page: w.next[0], label: w.next[1] } } : {}),
   }
 }
+/** Something that happened to you, at one place in the log. */
+export function newsOf(life: Life, at: number): Result {
+  const e = life.log[at]
+  const big = e.big!
+  const item = NEWS.items[big.id ?? '']
+  return {
+    tone: item?.tone ?? 'plain', stamp: item?.stamp ?? '', title: big.head, story: life.log.slice(at, at + 1 + (big.more ?? 0)).map(x => told(x.text)), changes: [], needs: [], big,
+    ...(e.why ? { because: e.why } : {}), ...(item?.next && life.age >= 16 ? { next: { page: item.next[0], label: item.next[1] } } : {}),
+  }
+}
 /** Something the rules would not let through. It still gets a straight answer. */
 export function refusal(life: Life, action: Action, error: string): Result {
   // The rule that stopped you says it best, unless it was a checklist
@@ -330,7 +343,6 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'lifestyle': { const free = freeCash(b); return say(free < 0 ? 'lifestyleShort' : 'lifestyle', { label: cap(action.value), free: money(Math.abs(free)) }) }
     case 'club': return action.value ? say('clubOn', { label: inline(clubById(action.value).name), hours: String(clubById(action.value).hours) }) : say('clubOff')
     case 'internTarget': return say('internTarget', { label: { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in' }[action.value] ?? 'an internship in your field' })
-    case 'want': return say('want', { label: { she: 'women', he: 'men', any: 'anyone' }[action.value] })
     case 'raise': { const p = b.people.find(x => x.id === action.who); return p ? say('raise', { who: firstName(p), label: { easy: 'an easygoing hand', steady: 'a steady hand', push: 'a push' }[action.value] }) : null }
     case 'studyTest': return action.value ? say('studyTestOn', { label: testInfo(action.value as 'lsat').name }) : say('studyTestOff')
     case 'studyMcat': return action.value ? say('studyTestOn', { label: 'MCAT' }) : say('studyTestOff')

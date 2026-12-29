@@ -3,7 +3,7 @@ import { RENTALS, carName } from '../data'
 import type { Life, Nest, Pending, Person } from '../types'
 import { atLeast, judge, whole, type Need, type Standing } from '../req'
 import { hash, Rng } from '../rng'
-import { bump, clamp, money, parentsOf, say, tell, uid } from '../util'
+import { bump, clamp, money, parentsOf, say, tell, uid, news } from '../util'
 import { firstName, mateOf, payOf, roleName, traitOf } from './people'
 import { bare, fixPlace, moveInCost, rent, rentalStanding, rentals, short, sleepAt } from './rentals'
 import { charge } from './wallet'
@@ -43,6 +43,7 @@ export function nestYear(life: Life) {
     else {
       Object.assign(n, { stage: 'notice', due: life.turn + 1 })
       tell(life, 1, 'home', 'The family house is going on the market. You have a year to find somewhere else.')
+      news(life, 'familyHouse')
     }
     return
   }

@@ -1,7 +1,7 @@
-import { HOMES, LOANS, LOVE, MALPRACTICE, PHRASES, TAXES, balance, careerById, cityById } from '../data'
+import { HOMES, LOANS, LOVE, MALPRACTICE, PHRASES, TAXES, balance, carName, careerById, cityById } from '../data'
 import type { Life, Loan, YearSheet } from '../types'
 import { stream } from '../rng'
-import { because, bump, cityCost, clamp, fresh, money, parentsOf, regret, say, sum, win, tell } from '../util'
+import { because, bump, cityCost, clamp, fresh, money, parentsOf, regret, say, sum, win, tell, news } from '../util'
 import { family } from './school'
 import { isAttending } from '../cond'
 import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateOf, stateTax } from './taxes'
@@ -248,6 +248,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
       if (behind >= 2) {
         delete life.memory.flags.rent_behind
         tell(life, 1, 'bad', `You were evicted from ${life.place ? `the ${short(life.place)} in ${life.place.hood}` : 'your apartment'}. The notice was yellow and the locksmith was on time.`)
+        news(life, 'evicted')
         because(life, 'you were two years behind on rent')
         life.credit = clamp(life.credit - 45, 300, 850)
         nowhere(life, 'Everything on the sidewalk', 'Your things are on the sidewalk and it is going to rain. You have until dark to work out where you are sleeping.', 'you were two years behind on rent')
@@ -338,6 +339,7 @@ function payDebts(life: Life, bill: { plan: 'standard' | 'income'; yearly: numbe
       loan.years = (loan.years ?? 0) + 1
       if (loan.years >= LOANS.incomeBased.forgiveYears && loan.balance > 0) {
         tell(life, 4, 'good', `After ${LOANS.incomeBased.forgiveYears} years of payments, the last ${money(loan.balance)} of your ${loan.name.toLowerCase()} was forgiven.`)
+        news(life, 'forgiven')
         loan.balance = 0
       }
     } else {
@@ -362,6 +364,7 @@ export function loanDone(life: Life, loan: Loan) {
     const home = life.homes.find(h => h.loanId === loan.id)
     if (home) home.loanId = null
     tell(life, 4, 'good', `You paid off the mortgage on ${home ? theHome(home.name) : 'the house'}. No bank has a claim on it anymore. It cost ${money(loan.interestPaid)} in interest.`)
+    news(life, 'paidOff', { home: home ? theHome(home.name) : 'the house' })
     win(life, `Paid off ${home ? theHome(home.name) : 'a mortgage'}`, 48)
     bump(life, 'happiness', 8)
     bump(life, 'stress', -6)
@@ -395,7 +398,10 @@ function missPayments(life: Life, missed: Loan[]) {
     if (home) {
       named = true
       if (loan.missed >= HOMES.costs.missesToLose) foreclose(life, home)
-      else tell(life, 4, 'bad', `You missed payments on ${theHome(home.name)}. The bank's letter used the word foreclosure. Miss another year and they take it. You could still sell it or refinance first.`)
+      else {
+        tell(life, 4, 'bad', `You missed payments on ${theHome(home.name)}. The bank's letter used the word foreclosure. Miss another year and they take it. You could still sell it or refinance first.`)
+        news(life, 'homeAtRisk', { home: theHome(home.name) })
+      }
       continue
     }
     const car = loan.kind === 'auto' ? life.garage.find(c => c.loanId === loan.id) : undefined
@@ -406,6 +412,7 @@ function missPayments(life: Life, missed: Loan[]) {
       const left = Math.max(0, loan.balance - auction)
       if (left > 0) addLoan(life, 'personal', 'Repossession balance', left, LOANS.personal.rate, 60)
       tell(life, 4, 'bad', `You missed payments and the bank took the car. It went to auction for ${money(auction)}${left > 0 ? `, and you still owe ${money(left)}` : ''}.`)
+      news(life, 'repossessed', { car: carName(car.modelId) }, { art: car.modelId, color: car.color })
       regret(life, 'Had a car repossessed', 40)
       named = true
     } else if (loan.missed >= 3 && (loan.kind === 'personal' || loan.kind === 'medical' || loan.kind === 'practice')) {

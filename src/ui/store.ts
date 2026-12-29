@@ -14,6 +14,10 @@ export type PageId = TabId | 'plates' | 'economy' | 'school' | 'education' | 'co
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past' | 'art'
 interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; storage: boolean; pop: Big | null; result: Result | null
+  /** The line in the log a card is open for. It waits for a tap */
+  news: number | null
+  /** Lines worth stopping for that have not had their turn. Tapping ahead never skips one */
+  due: number[]
   /** The first log line you have not watched arrive yet */
   from: number
   /** The year is being told one line at a time */
@@ -22,7 +26,7 @@ interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife
   beat: number
 }
 
-let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, storage: true, pop: null, result: null, from: 0, telling: false, beat: 0 }
+let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, storage: true, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -68,6 +72,8 @@ export function act(action: Action): boolean {
   const was = state.life
   if (!was) return false
   if (state.telling) told()
+  // The tap that hurried the year along does not start the next one
+  if (action.t === 'age' && (state.pop || state.news !== null)) return false
   const r = step(was, action)
   if (r.error) {
     if (action.t === 'age') toast(r.error)
@@ -78,7 +84,7 @@ export function act(action: Action): boolean {
   const from = settled() ? was.log.length : Math.min(state.from, was.log.length)
   const aged = action.t === 'age' && !life.dead
   const result = resultOf(was, life, action)
-  set({ life, result, from, pop: null, telling: aged, ...(aged || life.dead ? { stack: [] } : {}), ...(aged ? { beat: state.beat + 1 } : {}) })
+  set({ life, result, from, pop: null, news: null, due: aged ? worthStopping(life, was.log.length) : [], telling: aged, ...(aged || life.dead ? { stack: [] } : {}), ...(aged ? { beat: state.beat + 1 } : {}) })
   const line = result ? null : settingLine(life, action)
   if (line) toast(line)
   queue(() => saveCurrent(life))
@@ -98,12 +104,27 @@ export function stay() {
 }
 const there = (page?: Page) => page?.id === 'listing' ? !!findListing(state.life!, page.arg ?? '') : page?.id === 'homelisting' ? !!findHome(state.life!, page.arg ?? '') : true
 /** The pop-up's other way out, like My School after you pick a path. */
-export const onward = (id: PageId, arg?: string) => set({ result: null, stack: [...state.stack.filter(p => p.id !== id), { id, arg }] })
+export function onward(id: PageId, arg?: string) {
+  set({ result: null, news: null, telling: false, stack: [...state.stack.filter(p => p.id !== id), { id, arg }] })
+  nextUp()
+}
 /** The whole year is on the page. A tap gets here early. */
-export const told = () => set({ telling: false, pop: null })
+export function told() {
+  set({ telling: false })
+  if (!state.pop && state.news === null) nextUp()
+}
+const worthStopping = (life: Life, from: number) => life.log.map((e, i) => ({ e, i })).filter(x => x.i >= from && x.e.big).sort((a, b) => (a.e.rank ?? 9) - (b.e.rank ?? 9)).map(x => x.i)
 /** A line worth stopping for just landed. */
-export const show = (pop: Big) => set({ pop })
-export const popped = () => set({ pop: null })
+export function show(at: number) {
+  const big = state.life!.log[at].big!
+  set({ due: state.due.filter(i => i !== at), ...(big.kind === 'news' ? { news: at } : { pop: big }) })
+}
+const nextUp = () => { if (state.due.length) show(state.due[0]) }
+/** That one is read. The year goes on, or the next one comes up. */
+export function popped() {
+  set({ pop: null, news: null })
+  if (!state.telling) nextUp()
+}
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
 /** The homes agents have shown on this phone lately. It outlives any one life, so the next one starts with different houses. */
 const SEEN = 'odometer-homes'
@@ -132,7 +153,7 @@ function sawEvents(life: Life | null) {
 export function begin(setup: Setup, seed = newSeed()) {
   sawEvents(state.life)
   const life = newLife({ ...setup, homesSeen: homesSeen(), eventsSeen: eventsSeen() }, seed)
-  set({ life, route: 'play', stack: [], pop: null, result: null, from: 0, telling: true, beat: state.beat + 1 })
+  set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], from: 0, telling: true, beat: state.beat + 1 })
   queue(() => saveCurrent(life))
 }
 export const go = (route: Route) => set({ route })
@@ -150,7 +171,7 @@ export function abandon() {
 export function importLife(text: string) {
   try {
     const life = unpack(text)
-    set({ life, route: 'play', stack: [], pop: null, result: null, from: life.log.length, telling: false, beat: state.beat + 1 })
+    set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], from: life.log.length, telling: false, beat: state.beat + 1 })
     queue(() => saveCurrent(life))
     toast(`Loaded ${life.first} ${life.last}, ${life.age}.`)
   } catch (e) {

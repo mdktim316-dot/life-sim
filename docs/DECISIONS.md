@@ -163,6 +163,15 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - **Openings put what you trained for first,** so a new teacher always sees teaching jobs even with this many careers.
 - **The balance report** now plays 24 plans. The newer ones and the easygoing ones get fewer lives each, so it finishes in a few minutes.
 
+## Phase 3: news you cannot miss, and who you can be
+
+- **News cards.** The owner lost a car and only the log said so. Now 37 kinds of news stop the year with a card that waits for a tap: a stolen, totaled, scrapped or repossessed car, a crash, a new relationship, a breakup, a divorce, moving in together, a death, an inheritance, a layoff or firing, an eviction, a foreclosure, exam results, a kid's graduation or wedding, a grandchild, a met goal and more. They average about one every three and a half years.
+- Tapping ahead no longer skips anything. The rest of the year appears at once, and each card still gets its turn. A card ignores taps for its first half second, because the Age button sits under it.
+- A friend you had drifted away from is still only a line in the log.
+- **Gender.** The owner asked to remove the nonbinary option and same-gender dating. New lives are female or male, everyone the game makes up is one or the other, and a player only meets the opposite gender. The setting for who you want to meet is gone.
+- Saves from before this keep every person as they were, relationships included. Starting "same setup" from an old nonbinary life picks female or male.
+- Left alone: a sibling, friend or grown kid can still marry someone of the same gender now and then, since that is not the player dating.
+
 ## Phase 3: reasons to play another life
 
 The owner asked for the pull that keeps people in games like BitLife, without the parts that annoy them.

@@ -2,7 +2,7 @@ import { trackLoad } from './tracks'
 import { FAMILY, PEOPLE, balance, careerById, cityById } from '../data'
 import deaths from '../../data/deaths.json'
 import type { Life, Pronoun } from '../types'
-import { big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, tell } from '../util'
+import { big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, tell, news } from '../util'
 import { stream, type Rng } from '../rng'
 import { effortOf } from './career'
 import { garageJoy, garageLooks } from './cars'
@@ -11,7 +11,7 @@ import { hasHealthCover } from '../cond'
 import { CPA } from '../data'
 import { timeRoom } from './time'
 import { placeMood } from './rentals'
-import { closeness, kidsOf, littleOnes, mateOf, meetPerson, ownYear, roleName } from './people'
+import { closeness, kidsOf, littleOnes, mateOf, meetPerson, ownYear, roleName, firstName } from './people'
 import { widowed } from './love'
 
 /** Stress, health, happiness and the slow drift of everything else. */
@@ -152,6 +152,7 @@ function personDies(life: Life, p: Life['people'][number]) {
   for (const k of kidsOf(life)) if (k.kid?.other === p.id) k.kid.custody = 'full'
   if (p.role === 'grandchild' || p.role === 'inlaw') {
     tell(life, 1, 'bad', `Your ${role} ${p.name} died at ${p.age}.`)
+    news(life, 'died', { name: `Your ${role}` })
     bump(life, 'happiness', p.role === 'grandchild' ? -18 : -3)
     return
   }
@@ -161,6 +162,8 @@ function personDies(life: Life, p: Life['people'][number]) {
     ? `Your ${role} ${p.name} died at ${p.age}. You talked most weeks, and the house was full at the service.`
     : p.rel >= 35 ? `Your ${role} ${p.name} died at ${p.age}. You had meant to call more often.`
     : `Your ${role} ${p.name} died at ${p.age}. You had not really talked in years, and now you would not.`)
+  // A friend you had lost touch with is a line in the log. Everyone else stops the year
+  if (p.rel >= 35 || !['friend', 'ex'].includes(p.role)) news(life, 'died', { name: ['friend', 'ex'].includes(p.role) ? firstName(p) : `Your ${role}` })
   bump(life, 'happiness', p.role === 'friend' ? -8 : p.role === 'ex' ? -4 : p.role === 'child' ? -26 : -13)
   if (isMinor(life) && (p.role === 'mother' || p.role === 'father') && !parentsOf(life).length) tell(life, 1, 'people', 'Your aunt came for the funeral and stayed. You finished growing up at her table.')
   if (p.rel < 35 && p.role !== 'friend' && p.role !== 'ex') life.tally.regrets.push({ text: `Never made things right with your ${role}`, size: 38 })
@@ -174,6 +177,7 @@ function personDies(life: Life, p: Life['people'][number]) {
     if (share > 0) {
       life.money.cash += share
       tell(life, 4, 'money', `Your parents' estate was settled. ${heirs > 1 ? `Split ${heirs} ways, your` : 'Your'} share came to ${money(share)}.`)
+      news(life, 'estate', { amount: money(share) })
     }
   }
 }

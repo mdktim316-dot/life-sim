@@ -2,7 +2,7 @@
 import { AGENTS, HOMES, NAMES, agentById, balance, cityById, homeNoun, homeType, regionOf, renovationById, type Agent, type AgentId, type HomeType, type Renovation } from '../data'
 import type { Home, HomeUse, Life, Loan } from '../types'
 import { Rng, hash, stream } from '../rng'
-import { big, bump, clamp, lerp, money, regret, round, say, sum, uid, win, tell } from '../util'
+import { big, bump, clamp, lerp, money, regret, round, say, sum, uid, win, tell, news } from '../util'
 import { addLoan, isFederal, monthlyPayment, tierRate, totalInterest, turnedDown } from './loans'
 import { atLeast, must, whole, type Need } from '../req'
 import { charge } from './wallet'
@@ -514,6 +514,7 @@ export function foreclose(life: Life, home: Home, taxes = false) {
   else life.money.cash += -left
   life.credit = clamp(life.credit - 90, 300, 850)
   tell(life, 4, 'bad', `${taxes ? `The county took ${theHome(home.name)} over unpaid taxes and bills` : `The bank foreclosed on ${theHome(home.name)}`}. ${lived ? 'A deputy taped the notice to your front door, and you had two weeks to be out. ' : ''}It sold at auction for ${money(auction)}${left > 0 ? `, and you still owe ${money(left)}` : owed > 0 ? `. ${money(-left)} was left for you` : ''}.`)
+  news(life, 'foreclosed', { home: theHome(home.name) })
   if (lived) nowhere(life, 'Two weeks to be out', 'The deputy was polite about it. You have two weeks, and most of what you own will not fit wherever you go next.', 'the house was taken')
   regret(life, `Lost ${theHome(home.name)}`, 72)
   bump(life, 'happiness', lived ? -14 : -6)

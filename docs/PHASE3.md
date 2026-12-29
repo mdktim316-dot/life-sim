@@ -62,6 +62,7 @@ When done, tell me what changed, and also try to think of and research how other
 | 4. Specialties | done |
 | 5. More variety | done, see `sim/REPEATS.md` |
 | 6. Car photos (new approach, see below) | the game side is ready, photos not added yet, not published |
+| News pop-ups for things that happen to you, female or male only, opposite-gender dating | done |
 | Research: what keeps players | plates, weekly challenges and sharing are in. Playing on as your child is next |
 
 ## Step 6 was replaced

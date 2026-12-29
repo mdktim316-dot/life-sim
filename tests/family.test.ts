@@ -48,11 +48,11 @@ describe('dating', () => {
       for (const p of around(life)) expect(p.age).toBeGreaterThanOrEqual(18)
     }
   })
-  it('shows you who you asked to meet, and everyone has a personality and a life', () => {
+  it('introduces men to women and women to men, and everyone has a personality and a life', () => {
     for (const want of ['she', 'he'] as const) for (let seed = 1; seed < 30; seed++) {
       const life = worker({ seed })
       life.age = life.turn = 30
-      life.love.want = want
+      life.pronoun = want === 'she' ? 'he' : 'she'
       for (const p of around(life)) {
         expect(p.pronoun).toBe(want)
         expect(LOVE.traits.some(t => t.id === p.trait)).toBe(true)
@@ -146,8 +146,10 @@ describe('marriage', () => {
     expect(own.share).toBeCloseTo(0.25)
     expect(own.theirs).toBeLessThan(half.theirs)
     const before = netWorth(life)
+    // The debt they came with leaves with them
+    const debt = life.money.loans.filter(l => l.whose === spouseOf(life)!.id).reduce((a, l) => a + l.balance, 0)
     expect(perform(life, { t: 'divorce', way: 'mediate', custody: 'half' })).toBeNull()
-    expect(before - netWorth(life)).toBeGreaterThan(own.theirs * 0.9)
+    expect(Math.abs(before - netWorth(life) - (own.theirs - debt + own.fee))).toBeLessThan(5)
     expect(life.people.some(p => p.role === 'ex')).toBe(true)
     expect(life.people.some(p => p.role === 'inlaw')).toBe(false)
     expect(spouseOf(life)).toBeUndefined()

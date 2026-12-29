@@ -1,4 +1,4 @@
-import { careerById, cityById } from './data'
+import { NEWS, careerById, cityById } from './data'
 import type { Rng } from './rng'
 import type { Big, Life, LogKind, StatKey } from './types'
 
@@ -33,6 +33,12 @@ export function tell(life: Life, rank: 1 | 2 | 3 | 4, kind: LogKind, text: strin
 export function because(life: Life, why: string) { life.log[life.log.length - 1].why = why }
 /** Marks the line just written as a big moment. */
 export function big(life: Life, b: Big) { life.log[life.log.length - 1].big = b }
+/** Stops the year on a line in the log: what happened, in a card that waits for a tap. Without `at` it is the line just written. */
+export function news(life: Life, id: string, words: Record<string, string> = {}, art: Pick<Big, 'art' | 'color'> = {}, at = life.log.length - 1) {
+  const head = NEWS.items[id].title.replace(/\{(\w+)\}/g, (_, k: string) => words[k])
+  const more = life.log.length - 1 - at
+  life.log[at].big = { kind: 'news', id, head: head[0].toUpperCase() + head.slice(1), ...art, ...(more ? { more } : {}) }
+}
 const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU|English|M&A|SALT|SEC|SWAT|K-9)$/
 /** Job titles mid-sentence: lowercase, except the parts that are always capitals. */
 export const inline = (title: string) => title.split(' ').map(w => (KEEP.test(w.replace(/,$/, '')) ? w : w.toLowerCase())).join(' ')

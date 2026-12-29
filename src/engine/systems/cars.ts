@@ -2,7 +2,7 @@ import { isCatalog, marketValue, yearlyMiles } from '../catalog'
 import { mateReacts, spousePay } from './people'
 import { DEALING, LOANS, UPGRADES, balance, carModel, carName, cityById, dealerById, homeType, type CarModel, type DealerId, type Upgrade } from '../data'
 import type { Car, Life } from '../types'
-import { because, big, bump, clamp, money, regret, round, say, uid, win, tell } from '../util'
+import { because, big, bump, clamp, money, regret, round, say, uid, win, tell, news } from '../util'
 import { stream } from '../rng'
 import { atLeast, must, whole, type Need } from '../req'
 import { addLoan, autoRate, monthlyPayment, totalInterest, turnedDown } from './loans'
@@ -256,7 +256,9 @@ export function totalCar(life: Life, car: Car, how: string) {
   removeCar(life, car, payout, how)
   if (payout >= owed) life.money.cash += payout - owed
   else charge(life, owed - payout)
-  tell(life, 4, 'bad', car.coverage === 'full'
+  tell(life, 4, 'bad', car.coverage === 'full' && payout <= 0
+    ? `The ${carName(car.modelId)} was worth less than your deductible, so insurance paid nothing.${owed > 0 ? ` You still owed ${money(owed)}.` : ''}`
+    : car.coverage === 'full'
     ? `Insurance paid ${money(payout)} for the ${carName(car.modelId)} after your deductible.${owed > payout ? ` You still owed ${money(owed - payout)} more than that, and it came out of your pocket.` : ''}`
     : `You only carried liability, so you got nothing for the ${carName(car.modelId)}.${owed > 0 ? ` The lender still wanted ${money(owed)}.` : ''}`)
   if (car.coverage !== 'full' && car.value > 5000) regret(life, `Lost the ${carName(car.modelId)} without full coverage`, 25)
@@ -297,6 +299,7 @@ export function carsYear(life: Life): number {
       }
       if (car.condition < 25 && rng.chance(0.4)) {
         say(life, 'bad', `You sent the ${carName(car.modelId)} to the scrapyard at ${Math.round(car.miles / 1000)},000 miles.`)
+        news(life, 'scrapped', { car: carName(car.modelId) }, look(car))
         const owed = dropCarLoan(life, car)
         if (owed > 0) charge(life, owed)
         removeCar(life, car, 0, 'Scrapped')
@@ -312,12 +315,15 @@ export function carsYear(life: Life): number {
     else if (rng.chance(cfg.theft * theftOdds(life) * (cityById(life.city).level === 'very_high' ? 1.8 : cityById(life.city).level === 'high' ? 1.4 : 1))) {
       tell(life, 4, 'bad', `Somebody stole the ${carName(main.modelId)}. The police took a report and wished you luck.`)
       if (life.place && where(life).safety < 45) because(life, `you park on the street in ${life.place.hood}`)
+      const at = life.log.length - 1
       totalCar(life, main, 'Stolen')
+      news(life, 'stolen', { car: carName(main.modelId) }, look(main), at)
     }
   }
   return total
 }
 
+const look = (car: Car) => ({ art: car.modelId, color: car.color })
 export function accident(life: Life, car: Car, atFault: boolean, severity: number, story?: string) {
   const cfg = balance(life).carInsurance
   if (atFault) life.tally.accidentUntil = life.turn + cfg.accidentYears + 1
@@ -325,7 +331,9 @@ export function accident(life: Life, car: Car, atFault: boolean, severity: numbe
   if (severity > 0.8) {
     tell(life, 4, 'bad', `${line} The ${carName(car.modelId)} was totaled.${story === undefined ? ' You walked away sore and shaking.' : ''}`.trim())
     bump(life, 'health', -4)
+    const at = life.log.length - 1
     totalCar(life, car, 'Totaled')
+    news(life, 'totaled', { car: carName(car.modelId) }, look(car), at)
   } else {
     const damage = round(clamp(car.value * (0.08 + severity * 0.35), 600, 40000), 50)
     const cost = !atFault ? 0 : car.coverage === 'full' ? Math.min(damage, cfg.deductible) : damage
@@ -335,6 +343,7 @@ export function accident(life: Life, car: Car, atFault: boolean, severity: numbe
     car.value = isCatalog(car.modelId) ? carWorth(car) : Math.round(car.value * (0.95 - severity * 0.06))
     car.history.push({ age: life.age, text: `${atFault ? 'At-fault crash' : 'Hit by another driver'}, ${money(damage)} in damage` })
     say(life, 'bad', `${line} ${money(damage)} in damage to the ${carName(car.modelId)}. ${!atFault ? 'Their insurance paid.' : car.coverage === 'full' ? `Insurance covered all but ${money(cost)}, and your rate jumps for three years.` : `With liability only, all of it was yours, and your rate jumps for three years.`}`.trim())
+    news(life, 'crash', {}, look(car))
   }
   bump(life, 'stress', 4)
 }

@@ -86,7 +86,7 @@ const Past = memo(({ y, life }: { y: Year; life: Life }) => (
 const pace = (lines: number) => Math.min(430, Math.max(170, 2600 / Math.max(1, lines)))
 /** Every year of your life, oldest first. A new year is told one line at a time and the page follows it down. Nothing you just did can land out of sight. */
 export function LifeLog({ life }: { life: Life }) {
-  const { telling, from, beat, result, pop } = useGame()
+  const { telling, from, beat, result, pop, news } = useGame()
   const box = useRef<HTMLElement>(null)
   const now = useRef<HTMLElement>(null)
   const years = useMemo(() => {
@@ -107,16 +107,16 @@ export function LifeLog({ life }: { life: Life }) {
   const [at, setAt] = useState(beat)
   if (at !== beat) { setAt(beat); setSaid(0) }
   useEffect(() => {
-    if (!telling || pop) return
+    if (!telling || pop || news !== null) return
     if (still()) return told()
     const next = year.list[said]
     const timer = setTimeout(() => {
       if (!next) return told()
       setSaid(said + 1)
-      if (next.e.big) show(next.e.big)
+      if (next.e.big && next.i >= from) show(next.i)
     }, said === 0 ? 420 : next ? pace(year.list.length) : 320)
     return () => clearTimeout(timer)
-  }, [telling, said, pop, year])
+  }, [telling, said, pop, news, year])
   // A pop-up is still open: what it did shows up here once you close it
   const list = telling ? year.list.slice(0, said) : result ? year.list.filter(x => x.i < from) : year.list
   const isNew = (i: number) => i >= from

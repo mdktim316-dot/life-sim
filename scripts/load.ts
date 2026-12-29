@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { carPhotosFile, platesFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -76,6 +76,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   }
   const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'base'
   for (const key of Object.keys(drawn.trims)) if (!rows.find(r => r.id === key.split('/')[0])?.trims.some((t: any) => slug(t.name) === key.split('/')[1])) errors.push(`carart.json: ${key} is not a trim`)
+  shape('news.json', newsFile, files['news.json'])
   // Plates and challenges only ask about facts the game works out, and no two plates say the same thing
   shape('plates.json', platesFile, files['plates.json'])
   const stamped = new Set<string>()

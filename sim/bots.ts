@@ -184,7 +184,6 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
   /** Date, marry and raise two kids, with a call or a dinner for everyone in the house each year. */
   const home = () => {
     if (!o.family || life.age < 18) return
-    if (life.age === 18) act({ t: 'want', value: seed % 5 ? (life.pronoun === 'she' ? 'he' : 'she') : 'any' })
     if (life.age < 24) return
     let mate = mateOf(life)
     if (!mate) {

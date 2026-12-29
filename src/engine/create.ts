@@ -1,4 +1,4 @@
-import { FAMILY, PEOPLE, PICKABLE, balance } from './data'
+import { FAMILY, PEOPLE, PICKABLE, balance, firstNames } from './data'
 import type { Life, Love, Person, Pronoun, Setup, Wealth } from './types'
 import { hash, Rng } from './rng'
 import { clamp, say, uid } from './util'
@@ -6,9 +6,9 @@ import { birthStory } from './systems/child'
 import { settle } from './systems/people'
 import { snapshot } from './advance'
 
-export const SAVE_VERSION = 12
+export const SAVE_VERSION = 13
 
-export const noLove = (): Love => ({ want: 'any', hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
+export const noLove = (): Love => ({ hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
 export const setupFields = ['name', 'pronoun', 'city', 'wealth', 'happiness', 'health', 'smarts', 'looks'] as const
 export type SetupField = (typeof setupFields)[number]
@@ -17,8 +17,8 @@ export function rollField(setup: Setup, field: SetupField, seed: number): Setup 
   const rng = new Rng(hash(`${field}|${seed}`))
   const odds = FAMILY.randomOdds
   switch (field) {
-    case 'name': return { ...setup, first: rng.pick(PEOPLE.first[setup.pronoun]), last: rng.pick(PEOPLE.last) }
-    case 'pronoun': return { ...setup, pronoun: rng.weighted(['she', 'he', 'they'] as Pronoun[], p => (p === 'they' ? 0.12 : 1)) }
+    case 'name': return { ...setup, first: rng.pick(firstNames(setup.pronoun)), last: rng.pick(PEOPLE.last) }
+    case 'pronoun': return { ...setup, pronoun: rng.pick(['she', 'he'] as Pronoun[]) }
     case 'city': return { ...setup, city: rng.pick(PICKABLE).id }
     case 'wealth': return { ...setup, wealth: rng.weighted(Object.keys(odds) as Wealth[], w => odds[w]) }
     default: return { ...setup, stats: { ...setup.stats, [field]: Math.round(clamp(rng.normal(56, 19), 5, 100)) } }

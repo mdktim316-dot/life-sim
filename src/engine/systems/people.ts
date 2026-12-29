@@ -1,8 +1,8 @@
 // Everyone in your life: who they are, what they do for work and how their own year went.
-import { LOVE, PEOPLE, SPECIALTIES, careerById, type Trait } from '../data'
+import { LOVE, PEOPLE, SPECIALTIES, careerById, type Trait, firstNames } from '../data'
 import { hash, Rng, stream } from '../rng'
 import type { Life, Person, PersonWork, Pronoun, Role } from '../types'
-import { band, bump, cityCost, cityPay, clamp, fresh, inline, money, netWorth, round, say, sum, tell, uid } from '../util'
+import { band, bump, cityCost, cityPay, clamp, fresh, inline, money, netWorth, round, say, sum, tell, uid, news } from '../util'
 import { addLoan } from './loans'
 import { placeMood } from './rentals'
 import { fieldMood } from './economy'
@@ -53,7 +53,7 @@ export function line(life: Life, rng: Rng, key: keyof typeof LOVE.lines, words: 
   // A blank that opens a sentence takes a capital
   return text.replace(/([.!?] )([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
 }
-export function freshName(life: Life, pronoun: Pronoun, rng: Rng, list = PEOPLE.first[pronoun]): string {
+export function freshName(life: Life, pronoun: Pronoun, rng: Rng, list = firstNames(pronoun)): string {
   const used = new Set(life.people.map(firstName).concat(life.first))
   const left = list.filter(n => !used.has(n))
   return rng.pick(left.length ? left : list)
@@ -143,6 +143,7 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
     p.work = null
     if (home) {
       tell(life, 2, 'bad', `${name} was laid off. That was ${money(p.was.pay)} a year we both counted on.`)
+      news(life, 'mateLaidOff', { name })
       bump(life, 'stress', 5)
     }
     return
@@ -162,6 +163,7 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
     p.mate = `${freshName(life, pr, rng)} ${rng.pick(PEOPLE.last)}`
     if (p.role === 'child') {
       tell(life, 1, 'good', line(life, rng, 'childWed', { name, mate: p.mate }))
+      news(life, 'childWed', { name })
       bump(life, 'happiness', 6)
     } else if (p.role === 'sibling' && p.rel >= 25) say(life, 'people', rng.chance(0.5) ? `${name} married ${p.mate}. You stood up front.` : `${name} married ${p.mate}. You caught the end of the bouquet toss with your face.`)
   } else if (p.mate && p.age <= 43 && (p.little?.length ?? 0) < 3 && rng.chance(0.13)) {
@@ -171,6 +173,7 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
     if (p.role === 'child') {
       if (life.people.filter(x => x.role === 'grandchild').length < 6) meetPerson(life, 'grandchild', pr, `${baby} ${p.name.split(' ').slice(1).join(' ')}`, 0, 58, { of: p.id })
       tell(life, 1, 'good', `You are a grandparent. ${name} had a ${pronounWord({ pronoun: pr }, 'girl', 'boy', 'baby')} and named ${them({ pronoun: pr })[1]} ${baby}.`)
+      news(life, 'grandchild', { name: baby })
       bump(life, 'happiness', 7)
     } else if (p.role === 'sibling' && p.rel >= 25) say(life, 'people', `${name} had a baby, ${baby}. ${life.people.some(x => x.role === 'sibling' && (x.little?.length ?? 0) > (x === p ? 1 : 0)) ? 'One more name for the birthday list.' : `That makes you ${article(life.pronoun === 'she' ? 'aunt' : life.pronoun === 'he' ? 'uncle' : 'favorite relative')}.`}`)
   }

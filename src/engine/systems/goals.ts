@@ -1,6 +1,6 @@
 import { HOMES, LOANS, balance, carModel } from '../data'
 import type { Goal, GoalKind, Life } from '../types'
-import { bump, clamp, invested, money, netWorth, say, totalDebt, win, tell } from '../util'
+import { bump, clamp, invested, money, netWorth, say, totalDebt, win, tell, news } from '../util'
 import { rothLimit } from './taxes'
 
 export const GOAL_KINDS: { kind: GoalKind; label: string; hint: string; money: boolean }[] = [
@@ -29,6 +29,7 @@ const meet = (life: Life, g: Goal) => {
   g.status = 'met'
   g.metAge = life.age
   tell(life, 4, 'good', `You met a goal: ${goalName(g)}.`)
+  news(life, 'goal')
   win(life, `Met a goal: ${goalName(g)}`, 45)
   bump(life, 'happiness', 6)
 }

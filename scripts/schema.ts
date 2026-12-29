@@ -96,6 +96,11 @@ export const catalogFile = z.looseObject({
 })
 const paint = z.strictObject({ id: z.string().regex(/^[a-z0-9]+(_[a-z0-9]+)+$/), name: z.string(), hex: z.string().regex(/^#[0-9a-f]{6}$/i) })
 export const paintsFile = z.strictObject({ note: z.string(), makes: z.record(z.string(), z.array(paint).min(1)), models: z.record(z.string(), z.array(paint).min(1)), ...cited })
+/** Cards for what happens to you. The words in braces are filled in by the engine. */
+export const newsFile = z.strictObject({
+  source: z.string(), note: z.string(), ok: z.string(),
+  items: z.record(z.string(), z.strictObject({ stamp: z.string().max(14), tone: z.enum(['good', 'bad', 'plain']), title: z.string().max(40), art: z.enum(['car', 'heart', 'broken', 'candle', 'box', 'house', 'letter', 'coin', 'baby', 'rings', 'cap', 'star']), next: z.tuple([z.string(), z.string().max(20)]).optional() })),
+})
 const plateRule = z.strictObject({ fact: z.string(), min: z.number().optional(), max: z.number().optional() }).refine(r => r.min !== undefined || r.max !== undefined, 'a rule needs a min or a max')
 export const platesFile = z.strictObject({
   source: z.string(), note: z.string(), groups: z.record(z.string(), z.string()),
