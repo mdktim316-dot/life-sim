@@ -1,0 +1,74 @@
+{
+  "id": "normal", "name": "Normal", "source": "tuning",
+  "start": {
+    "source": "tuning",
+    "cashAt18": { "low": 400, "modest": 1200, "middle": 3000, "comfortable": 8000, "wealthy": 25000 },
+    "statBase": 40, "statBudget": 75, "statMin": 20, "statMax": 95,
+    "wealthOdds": { "low": 0.18, "modest": 0.27, "middle": 0.35, "comfortable": 0.16, "wealthy": 0.04 },
+    "inheritance": { "low": 0, "modest": 12000, "middle": 70000, "comfortable": 260000, "wealthy": 1400000 }
+  },
+  "living": {
+    "source": "https://fred.stlouisfed.org/data/CXUTOTALEXPLB0502M",
+    "check": "One person spent $48,794 in 2024 including rent. The split across lifestyle levels is our own.",
+    "frugal": { "base": 14500, "pct": 0, "happy": -5, "stress": 2 },
+    "normal": { "base": 22000, "pct": 0.01, "happy": 0, "stress": 0 },
+    "comfortable": { "base": 32000, "pct": 0.05, "happy": 5, "stress": -2 },
+    "lavish": { "base": 52000, "pct": 0.16, "happy": 8, "stress": -2 }
+  },
+  "housing": {
+    "source": "https://www.credaily.com/?p=223535", "check": "The national one-bedroom average was $1,665 a month. The other shares are our own.",
+    "aloneRent": 19980, "roommatesShare": 0.55, "parentsCost": 2400, "parentsMaxAge": 29,
+    "alone": { "happy": 2, "rel": 0 }, "roommates": { "happy": 0, "rel": 2 }, "parents": { "happy": -3, "rel": 1 }, "campus": { "happy": 2, "rel": 3 }
+  },
+  "transit": { "source": "tuning", "cityCost": 1400, "noCarCost": 2600, "noCarHappy": -5, "noCarPerf": -4 },
+  "healthInsurance": { "source": "tuning", "check": "Premiums and the out-of-pocket cap are estimates.", "employer": 1900, "market": 6200, "marketMaxPct": 0.085, "parentsUntil": 26, "outOfPocketMax": 7500, "medicareAge": 65, "medicare": 3200 },
+  "carInsurance": {
+    "source": "https://www.nerdwallet.com/insurance/auto/average-car-insurance-cost",
+    "check": "National averages are $2,357 full and $650 minimum. Age steps are our own, using reports that 18 year olds pay nearly three times a 30 year old.",
+    "full": 2357, "liability": 650, "accident": 1.49, "accidentYears": 3, "deductible": 1000,
+    "age": [ { "upTo": 18, "mult": 2.7 }, { "upTo": 21, "mult": 2.1 }, { "upTo": 24, "mult": 1.55 }, { "upTo": 29, "mult": 1.15 }, { "upTo": 69, "mult": 1.0 }, { "upTo": null, "mult": 1.25 } ],
+    "city": { "low": 0.85, "average": 1.0, "high": 1.25 }
+  },
+  "carLife": {
+    "source": "tuning", "milesPerYear": 11500, "sellShare": 0.94, "tradeShare": 0.86,
+    "care": {
+      "full": { "cost": 1.0, "condition": -2.2, "name": "By the book" }, "basic": { "cost": 0.55, "condition": -5, "name": "Oil changes only" }, "skip": { "cost": 0.08, "condition": -11, "name": "Skip it" }
+    },
+    "breakdownBase": 0.05, "accident": 0.035, "youngAccident": 0.065, "theft": 0.006, "joyFade": 0.8, "maxCars": 3
+  },
+  "economy": {
+    "source": "tuning", "check": "Shaped so the stock index compounds near 7% a year after inflation over long stretches.",
+    "phases": {
+      "boom": { "name": "Boom", "stock": [0.165, 0.12], "bond": [0.012, 0.04], "layoff": 0.55, "hire": 1.12, "raise": 1.15, "bonus": 1.2, "next": { "boom": 0.45, "normal": 0.42, "recession": 0.13 } },
+      "normal": { "name": "Steady", "stock": [0.09, 0.145], "bond": [0.02, 0.045], "layoff": 1, "hire": 1, "raise": 1, "bonus": 1, "next": { "boom": 0.25, "normal": 0.63, "recession": 0.12 } },
+      "recession": { "name": "Recession", "stock": [-0.17, 0.16], "bond": [0.035, 0.05], "layoff": 3.0, "hire": 0.55, "raise": 0.35, "bonus": 0.55, "next": { "boom": 0.08, "normal": 0.6, "recession": 0.32 } }
+    },
+    "rebound": 0.07, "cashReturn": 0.005,
+    "mix": { "growth": 1.0, "balanced": 0.7, "cautious": 0.4 }
+  },
+  "work": {
+    "source": "tuning", "raise": [0.02, 0.05], "raiseTopSlow": 0.9, "promoScale": 1, "layoffScale": 1, "firePerf": 22,
+    "severance": 0.18, "unemploymentPay": 0.12, "maxApplications": 3, "counterWin": 0.55, "counterLose": 0.1, "counterBump": [0.03, 0.08],
+    "stuckYears": 4, "stuckFade": 0.72
+  },
+  "school": {
+    "source": "tuning", "admitScale": 1, "effortPoints": 10, "gpaBase": 0.95, "gpaSmarts": 0.0165, "gpaDiscipline": 0.0085, "gpaEffort": 0.155, "gpaStress": 0.004, "gpaNoise": 0.24,
+    "failGpa": 1.6, "probationYears": 2, "internBase": 0.3
+  },
+  "stats": {
+    "source": "tuning", "stressPull": 0.55, "happyPull": 0.4, "happyBase": 54, "stressScale": 1, "burnout": 78,
+    "relDecay": 3.2, "relPeople": 7.5, "learn": 0.8, "fitness": 1.5, "rest": 9
+  },
+  "credit": { "source": "tuning", "start": 660, "pull": 0.3, "recoverScale": 1, "missHit": 70, "newLoanHit": 9, "bankruptcy": 470, "bankruptcyYears": 7 },
+  "events": { "source": "tuning", "count": [0.24, 0.46, 0.3], "badWeight": 1, "goodWeight": 1, "maxPerYear": 2 },
+  "death": {
+    "source": "https://www.ssa.gov/oact/STATS/table4c6.html", "check": "Ages 18, 25, 35, 45, 55, 65, 75, 80 and 100+ are filled in between confirmed rows.",
+    "he": [ [18, 0.0009], [20, 0.001235], [30, 0.002085], [40, 0.003115], [50, 0.005126], [60, 0.011337], [70, 0.022903], [80, 0.0565], [85, 0.0927], [90, 0.1595], [95, 0.2623], [100, 0.38], [110, 0.75] ],
+    "she": [ [18, 0.0004], [20, 0.000441], [30, 0.000878], [40, 0.001643], [50, 0.00303], [60, 0.006923], [70, 0.014769], [80, 0.0415], [85, 0.0718], [90, 0.1292], [95, 0.2168], [100, 0.33], [110, 0.75] ]
+  },
+  "deathRules": { "source": "tuning", "healthCenter": 66, "healthSpread": 24, "youngCap": 1.4 },
+  "score": {
+    "source": "tuning", "wealth": 200, "happiness": 250, "health": 150, "relationships": 150, "goals": 100, "impact": 150,
+    "wealthFloor": 10000, "wealthTop": 6000000, "fullAge": 86, "impactFull": 95, "noGoals": 0.35
+  }
+}

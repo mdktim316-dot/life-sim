@@ -1,0 +1,78 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { carsFile, citiesFile, effortGroup, eventFile, jobsFile, majorsFile, taxesFile, walkSources } from './schema'
+
+export const ROOT = join(import.meta.dirname, '..')
+const DATA = join(ROOT, 'src/data')
+const walk = (dir: string): string[] => readdirSync(dir).flatMap(f => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : f.endsWith('.json') ? [join(dir, f)] : []))
+export const dataFiles = () => walk(DATA).map(path => ({ name: relative(DATA, path), json: JSON.parse(readFileSync(path, 'utf8')) as Record<string, any> }))
+
+export function checkAll(): { errors: string[]; notes: { file: string; path: string; source: string; check: string }[]; counts: Record<string, number> } {
+  const errors: string[] = []
+  const notes: { file: string; path: string; source: string; check: string }[] = []
+  const files = Object.fromEntries(dataFiles().map(f => [f.name, f.json]))
+  const shape = (name: string, schema: { safeParse: (v: unknown) => { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } } }, value: unknown) => {
+    const r = schema.safeParse(value)
+    if (!r.success) for (const i of r.error!.issues.slice(0, 20)) errors.push(`${name}: ${i.path.join('.')} ${i.message}`)
+  }
+  for (const [name, json] of Object.entries(files)) {
+    const walked = walkSources(name, json)
+    errors.push(...walked.missing.map(m => `${m} has a number with no source`))
+    notes.push(...walked.notes.map(n => ({ file: name, ...n })))
+    if (JSON.stringify(json).includes('\u2014')) errors.push(`${name}: uses an em dash`)
+  }
+  shape('jobs.json', jobsFile, files['jobs.json'])
+  for (const [id, group] of Object.entries(files['jobs.json'].efforts)) if (id !== 'source' && id !== 'check') shape(`jobs.json efforts.${id}`, effortGroup, group)
+  shape('cars.json', carsFile, files['cars.json'])
+  shape('majors.json', majorsFile, files['majors.json'])
+  shape('cities.json', citiesFile, files['cities.json'])
+  shape('taxes.json', taxesFile, files['taxes.json'])
+  const events = Object.entries(files).filter(([n]) => n.startsWith('events')).flatMap(([n, json]) => {
+    shape(n, eventFile, json)
+    return json.events as any[]
+  })
+
+  // Names that point at other names have to exist
+  const ids = (list: { id: string }[]) => new Set(list.map(x => x.id))
+  const careers = files['jobs.json'].careers as any[]
+  const careerIds = ids(careers)
+  const groups = new Set(careers.map(c => c.group))
+  const majors = ids(files['majors.json'].majors)
+  const cities = ids(files['cities.json'].cities)
+  const employers = files['names.json'].employers
+  const eventIds = ids(events)
+  if (eventIds.size !== events.length) errors.push('events: two events share an id')
+  const checkCond = (where: string, c: any) => {
+    for (const g of c?.group ?? []) if (!groups.has(g)) errors.push(`${where}: unknown career group ${g}`)
+    for (const g of c?.career ?? []) if (!careerIds.has(g)) errors.push(`${where}: unknown career ${g}`)
+    for (const g of c?.major ?? []) if (!majors.has(g)) errors.push(`${where}: unknown major ${g}`)
+    for (const g of Object.keys(c?.exp ?? {})) if (!groups.has(g)) errors.push(`${where}: unknown experience ${g}`)
+  }
+  for (const c of careers) {
+    for (const p of c.pools) if (!employers[p.pool]) errors.push(`jobs.json ${c.id}: unknown employer pool ${p.pool}`)
+    for (const id of c.onlyCities ?? []) if (!cities.has(id)) errors.push(`jobs.json ${c.id}: unknown city ${id}`)
+    for (const e of c.entries) {
+      checkCond(`jobs.json ${c.id}`, e.when)
+      if (!c.levels[e.level]) errors.push(`jobs.json ${c.id}: no level ${e.level}`)
+    }
+  }
+  const words = new Set(['friend', 'parent', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'fictionalHospital', 'coworker', 'title'])
+  const parents = new Map<string, any>()
+  for (const e of events) for (const c of e.choices ?? []) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
+  for (const e of events) {
+    checkCond(`event ${e.id}`, e.when)
+    const known = new Set([...words, ...Object.keys(e.amounts ?? {}), ...Object.keys(parents.get(e.id)?.amounts ?? {})])
+    for (const m of JSON.stringify(e).matchAll(/\{(\w+)\}/g)) if (!known.has(m[1])) errors.push(`event ${e.id}: unknown word {${m[1]}}`)
+    const named = (a: unknown) => typeof a === 'string' && !known.has(a.replace(/^-/, '').split('*')[0]) && errors.push(`event ${e.id}: unknown amount ${a}`)
+    for (const c of [...(e.choices ?? []), e]) {
+      named(c.cost)
+      for (const o of c.outcomes ?? []) {
+        named(o.fx?.cash), named(o.fx?.medical), named(o.fx?.loan), named(o.fx?.toBrokerage)
+        if (o.follow && !eventIds.has(o.follow.event)) errors.push(`event ${e.id}: follows an unknown event ${o.follow.event}`)
+      }
+    }
+    if (e.scheduled && !parents.has(e.id)) errors.push(`event ${e.id}: is scheduled but nothing leads to it`)
+    if (!e.scheduled && e.weight <= 0) errors.push(`event ${e.id}: can never happen`)
+  }
+  return { errors, notes, counts: { events: events.length, choices: events.filter(e => e.choices).length, careers: careers.length, majors: majors.size, cities: cities.size } }
+}

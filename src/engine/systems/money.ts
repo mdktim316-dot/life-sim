@@ -1,0 +1,328 @@
+import { LOANS, MALPRACTICE, TAXES, balance, careerById } from '../data'
+import type { Life, Loan, YearSheet } from '../types'
+import { bump, cityCost, cityRent, clamp, money, regret, say, sum, win } from '../util'
+import { isAttending } from '../cond'
+import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateOf, stateTax } from './taxes'
+import { addLoan, incomePlanYearly, isFederal, payYear } from './loans'
+import { cardLimit, sellBrokerage } from './wallet'
+import { portfolioReturn } from './economy'
+import { removeCar } from './cars'
+import type { WorkYear } from './career'
+
+export function housingCost(life: Life): number {
+  const h = balance(life).housing
+  if (life.housing === 'campus') return 0
+  if (life.housing === 'parents') return h.parentsCost
+  const rent = h.aloneRent * cityRent(life.city) * (life.housing === 'roommates' ? h.roommatesShare : 1)
+  const taste = { frugal: 0.9, normal: 1, comfortable: 1.2, lavish: 1.6 }[life.lifestyle]
+  return rent * taste
+}
+export function livingCost(life: Life, gross: number): number {
+  const l = balance(life).living[life.lifestyle]
+  const home = life.housing === 'parents' ? 0.72 : 1
+  return (l.base * cityCost(life.city)) * home + gross * l.pct
+}
+export function healthCost(life: Life, gross: number): number {
+  const h = balance(life).healthInsurance
+  const job = life.career.job
+  if (life.age >= h.medicareAge) return h.medicare
+  if (job && !careerById(job.careerId).selfEmployed) return life.age < h.parentsUntil && ['middle', 'comfortable', 'wealthy'].includes(life.wealth) ? 0 : h.employer
+  if (life.age < h.parentsUntil || life.edu.current) return 0
+  return life.money.insured ? Math.min(h.market, gross * h.marketMaxPct) : 0
+}
+export const matchTerms = (life: Life) => (life.career.job ? careerById(life.career.job.careerId).match : { rate: 0, upTo: 0 })
+
+/** Which federal repayment plan is in effect this year, and the yearly amount on it. */
+export function studentBill(life: Life, gross: number): { plan: 'standard' | 'income'; yearly: number } {
+  const loans = life.money.loans.filter(l => isFederal(l) && l.status === 'repay')
+  const standard = sum(loans.map(l => Math.min(l.payment * 12, l.balance * (1 + l.rate))))
+  const income = Math.min(incomePlanYearly(gross), sum(loans.map(l => l.balance * (1 + l.rate))))
+  if (!loans.length) return { plan: 'standard', yearly: 0 }
+  const plan = life.money.studentPlan
+  if (plan === 'income' || (plan === 'auto' && standard > gross * 0.11 && income < standard)) return { plan: 'income', yearly: income }
+  return { plan: 'standard', yearly: standard }
+}
+export const otherBills = (life: Life) => sum(life.money.loans.filter(l => l.status === 'repay' && !isFederal(l)).map(l => Math.min(l.payment * 12, l.balance * (1 + l.rate))))
+
+/** The yearly money screen: in, taxes, living, debt, savings, what's left. */
+export function moneyYear(life: Life, work: WorkYear, school: { earned: number; borrowed: number; paid: number }, carCosts: number) {
+  const m = life.money
+  const def = life.career.job ? careerById(life.career.job.careerId) : null
+  const wages = work.salary + work.bonus
+  const state = stateOf(life.city)
+  const inSchool = !!life.edu.current || school.paid > 0
+  life.career.earnings.push(wages)
+
+  // Social Security and pension
+  if (life.age === TAXES.socialSecurity.claimAge) {
+    m.benefit = Math.round(socialSecurity(life.career.earnings))
+    if (m.benefit > 0) say(life, 'money', `Social Security starts: ${money(m.benefit)} a year, based on your 35 best years.`)
+  }
+  const benefit = life.age >= TAXES.socialSecurity.claimAge ? m.benefit : 0
+  const pension = life.career.retired && life.age >= 60 ? m.pension : 0
+  const other = work.other + benefit + pension
+  const taxedOther = work.other + benefit * TAXES.socialSecurity.taxableShare + pension
+  const gross = wages + other
+
+  // Saving at work comes out before tax
+  const k401 = wages > 0 ? Math.min(k401Limit(life.age), wages * m.save.k401) : 0
+  const match = matchTerms(life)
+  const fullMatch = wages * match.upTo * match.rate
+  const matched = Math.min(k401, wages * match.upTo) * match.rate
+  const matchMissed = Math.max(0, fullMatch - matched)
+  if (matchMissed > 1) life.tally.matchMissed += matchMissed
+
+  const taxable = wages + taxedOther - k401
+  let fedTax = federalTax(taxable)
+  const payroll = payrollTax(wages, !!def?.selfEmployed)
+  let stTax = stateTax(taxable, state)
+
+  const housing = inSchool && life.edu.current?.level !== 'associate' && life.housing === 'campus' ? 0 : inSchool ? 0 : housingCost(life)
+  // With no paycheck and little in the bank, people cut back whether they planned to or not
+  const broke = !life.career.job && !life.career.retired && m.cash + m.brokerage < 25000
+  const living = inSchool ? 0 : livingCost(life, gross) * (broke ? 0.62 : 1)
+  const health = healthCost(life, gross) + (life.career.extraCover && isAttending(life) ? MALPRACTICE.extraCover : 0)
+  const familyCars = inSchool ? { low: 0.1, modest: 0.35, middle: 0.75, comfortable: 1, wealthy: 1 }[life.wealth] : 0
+  const cars = carCosts * (1 - familyCars)
+  const bill = studentBill(life, gross)
+  const cardMin = m.card * LOANS.cardRules.minPayPct
+  const cardInterest = m.card * LOANS.card.rate
+  m.card += cardInterest
+  life.tally.interestPaid += cardInterest
+
+  let available = gross - k401 - fedTax - payroll - stTax - housing - living - health - cars
+  const debtDue = bill.yearly + otherBills(life) + cardMin
+  let shortage = Math.max(0, debtDue - available)
+  let borrowed = school.borrowed
+  const startCash = m.cash
+
+  if (shortage > 0) {
+    // Cash first, then investments, then retirement accounts if you are old enough or retired, then the card
+    const fromCash = Math.min(m.cash, shortage)
+    m.cash -= Math.max(0, fromCash)
+    shortage -= Math.max(0, fromCash)
+    available += Math.max(0, fromCash)
+    if (shortage > 0 && m.brokerage > 0) {
+      const got = sellBrokerage(life, shortage / 0.88, TAXES.capitalGains.rate)
+      const used = Math.min(got, shortage)
+      m.cash += got - used
+      shortage -= used
+      available += used
+    }
+    const free = life.age >= TAXES.retirement.penaltyFreeAge
+    if (shortage > 0 && (free || life.career.retired) && m.k401 > 0) {
+      const need = grossUp(shortage, taxable, state, free ? 0 : TAXES.retirement.earlyPenalty)
+      const take = Math.min(need, m.k401)
+      const net = shortage * (take / need)
+      m.k401 -= take
+      const extraFed = federalTax(taxable + take) - fedTax + (free ? 0 : take * TAXES.retirement.earlyPenalty)
+      const extraState = stateTax(taxable + take, state) - stTax
+      fedTax += extraFed
+      stTax += extraState
+      shortage -= net
+      available += net
+      if (!free) regret(life, 'Paid early withdrawal penalties to get by', 18)
+    }
+    if (shortage > 0 && (free || life.career.retired) && m.roth > 0) {
+      const take = Math.min(shortage, m.roth)
+      m.roth -= take
+      m.rothBasis = Math.max(0, m.rothBasis - take)
+      shortage -= take
+      available += take
+    }
+    if (shortage > 1) {
+      const room = Math.max(0, cardLimit(life) - m.card)
+      const take = Math.min(room, shortage)
+      m.card += take
+      shortage -= take
+      available += take
+      borrowed += take
+      if (take > 500) say(life, 'money', `Money ran out before the year did. ${money(take)} went on the credit card at ${(LOANS.card.rate * 100).toFixed(1)}%.`)
+    }
+  }
+
+  // Debt payments, or missed ones
+  let paidDebt = 0
+  let interest = cardInterest
+  const canPay = available >= debtDue - 2
+  if (canPay) {
+    const result = payLoans(life, bill)
+    paidDebt = result.paid + cardMin
+    interest += result.interest
+    m.card = Math.max(0, m.card - cardMin)
+    available -= result.paid + cardMin
+  } else {
+    missPayments(life)
+    available = Math.max(-1e9, available)
+    if (available < 0) {
+      // Rent and food still have to be covered somehow
+      const old = m.loans.find(l => l.name === 'Past-due bills')
+      const firstTime = !old
+      const owed = -available + (old?.balance ?? 0)
+      if (old) m.loans = m.loans.filter(l => l !== old)
+      addLoan(life, 'personal', 'Past-due bills', owed, LOANS.personal.rate, 60)
+      borrowed += -available
+      available = 0
+      if (life.housing !== 'parents' && life.age <= balance(life).housing.parentsMaxAge && life.people.some(p => p.role !== 'friend' && p.alive)) {
+        life.housing = 'parents'
+        say(life, 'bad', 'You could not make rent. You moved back in with your parents.')
+        bump(life, 'happiness', -8)
+      } else {
+        if (life.housing === 'alone') life.housing = 'roommates'
+        if (firstTime) say(life, 'bad', 'You fell behind on rent and bills. Collectors have your number now.')
+        bump(life, 'happiness', -8)
+        bump(life, 'stress', 10)
+      }
+    }
+  }
+
+  // What is left: card first, then the saving you set up, then the bank
+  const cardPaid = Math.min(m.card, Math.max(0, available))
+  m.card -= cardPaid
+  available -= cardPaid
+  const rothCap = Math.min(rothLimit(life.age, taxable), wages)
+  const roth = wages > 0 ? Math.min(rothCap * m.save.roth, Math.max(0, available)) : 0
+  available -= roth
+  const brokerage = Math.min(gross * m.save.brokerage, Math.max(0, available))
+  available -= brokerage
+  m.cash += available
+  if (m.card > 0 && m.cash > 2500) {
+    const pay = Math.min(m.card, m.cash - 2500)
+    m.card -= pay
+    m.cash -= pay
+  }
+
+  // Market returns, with new money in for half the year on average
+  const r = portfolioReturn(life)
+  const before = m.k401 + m.roth + m.brokerage
+  m.k401 = Math.max(0, m.k401 * (1 + r) + (k401 + matched) * (1 + r / 2))
+  m.roth = Math.max(0, m.roth * (1 + r) + roth * (1 + r / 2))
+  m.brokerage = Math.max(0, m.brokerage * (1 + r) + brokerage * (1 + r / 2))
+  m.rothBasis += roth
+  m.basis += brokerage
+  m.cash += Math.max(0, m.cash) * balance(life).economy.cashReturn
+  const growth = m.k401 + m.roth + m.brokerage - before - k401 - matched - roth - brokerage
+
+  life.tally.earned += wages
+  if (roth > 0 && rothLimit(life.age, taxable) > 0 && roth >= Math.min(rothCap, rothLimit(life.age, taxable)) - 1) life.tally.rothYears++
+  const sheet: YearSheet = {
+    age: life.age, salary: Math.round(work.salary + (inSchool ? school.earned : 0)), bonus: work.bonus, other: Math.round(other), k401: Math.round(k401), match: Math.round(matched), matchMissed: Math.round(matchMissed),
+    fedTax: Math.round(fedTax), payroll: Math.round(payroll), stateTax: Math.round(stTax), housing: Math.round(housing), living: Math.round(living), health: Math.round(health), cars: Math.round(cars),
+    school: Math.round(school.paid), debt: Math.round(paidDebt), interest: Math.round(interest), roth: Math.round(roth), brokerage: Math.round(brokerage), cardPaid: Math.round(cardPaid), left: Math.round(m.cash - startCash), growth: Math.round(growth), borrowed: Math.round(borrowed),
+  }
+  m.sheet = sheet
+  if (matchMissed > 400 && life.career.job && life.career.job.years === 2) {
+    say(life, 'money', `Your employer offered ${money(fullMatch)} in 401(k) match last year and you left ${money(matchMissed)} of it behind.`)
+  }
+}
+
+function payLoans(life: Life, bill: { plan: 'standard' | 'income'; yearly: number }): { paid: number; interest: number } {
+  const m = life.money
+  let paid = 0
+  let interest = 0
+  const federal = m.loans.filter(l => isFederal(l) && l.status === 'repay')
+  const fedTotal = sum(federal.map(l => l.balance))
+  for (const loan of [...m.loans]) {
+    if (loan.status === 'school') {
+      loan.balance *= 1 + loan.rate
+      continue
+    }
+    if (isFederal(loan) && bill.plan === 'income') {
+      const share = fedTotal > 0 ? (bill.yearly * loan.balance) / fedTotal : 0
+      const before = loan.balance
+      const result = payYear(loan, share / 12)
+      // On the income plan, interest your payment doesn't cover is waived
+      if (loan.balance > before) loan.balance = before
+      paid += result.paid
+      interest += Math.min(result.interest, result.paid)
+      loan.years = (loan.years ?? 0) + 1
+      if (loan.years >= LOANS.incomeBased.forgiveYears && loan.balance > 0) {
+        say(life, 'good', `After ${LOANS.incomeBased.forgiveYears} years of payments, the last ${money(loan.balance)} of your ${loan.name.toLowerCase()} was forgiven.`)
+        loan.balance = 0
+      }
+    } else {
+      const result = payYear(loan)
+      if (loan.monthsLeft <= 0 && loan.balance > 0) {
+        loan.monthsLeft = 24
+        loan.payment = Math.max(loan.payment, loan.balance / 20)
+      }
+      paid += result.paid
+      interest += result.interest
+    }
+    loan.missed = 0
+    if (loan.balance <= 0) loanDone(life, loan)
+  }
+  life.tally.interestPaid += interest
+  return { paid, interest }
+}
+
+export function loanDone(life: Life, loan: Loan) {
+  const m = life.money
+  m.loans = m.loans.filter(l => l !== loan)
+  const years = Math.round(loan.months / 12)
+  if (loan.kind === 'auto') {
+    const car = life.garage.find(c => c.loanId === loan.id)
+    if (car) car.loanId = null
+    say(life, 'money', `You made the last payment on the ${loan.name.replace(' loan', '')}. That ${loan.months}-month loan cost you ${money(loan.interestPaid)} in interest${loan.months > 36 && loan.bestCase && loan.interestPaid > loan.bestCase * 1.25 ? `. A 36-month loan would have cost about ${money(loan.bestCase)}` : ''}.`)
+  } else if (isFederal(loan) || loan.kind === 'private') {
+    say(life, 'good', `Your ${loan.name.toLowerCase()} are paid off. ${money(loan.interestPaid)} of what you paid was interest.`)
+    win(life, `Paid off ${money(loan.original)} in student loans`, loan.original > 100000 ? 60 : 35)
+    bump(life, 'happiness', 4)
+  } else say(life, 'money', `You finished paying off the ${loan.name.toLowerCase()}. It cost ${money(loan.interestPaid)} in interest${years > 1 ? '' : ''}.`)
+}
+
+function missPayments(life: Life) {
+  const m = life.money
+  life.credit = clamp(life.credit - balance(life).credit.missHit, 300, 850)
+  life.tally.missedPayments++
+  let named = false
+  for (const loan of [...m.loans]) {
+    if (loan.status !== 'repay') continue
+    loan.missed++
+    loan.balance *= 1 + loan.rate
+    if (loan.kind === 'auto' && loan.missed >= 1) {
+      const car = life.garage.find(c => c.loanId === loan.id)
+      if (car) {
+        const auction = car.value * 0.6
+        m.loans = m.loans.filter(l => l !== loan)
+        removeCar(life, car, auction, 'Repossessed')
+        const left = Math.max(0, loan.balance - auction)
+        if (left > 0) m.loans.push({ ...loan, id: `loan${++life.count}`, kind: 'personal', name: 'Repossession balance', balance: left, original: left, months: 48, monthsLeft: 48, payment: left / 36, carId: undefined, missed: 0 })
+        say(life, 'bad', `You missed payments and the bank took the car. It went to auction for ${money(auction)}, and you still owe ${money(left)}.`)
+        regret(life, 'Had a car repossessed', 40)
+        named = true
+      }
+    }
+  }
+  if (!named && life.memory.flags.missed_last !== life.turn - 1) say(life, 'bad', 'You missed payments this year. Your credit score took the hit.')
+  life.memory.flags.missed_last = life.turn
+  bump(life, 'stress', 8)
+}
+
+export function bankruptcy(life: Life) {
+  const m = life.money
+  const wiped = m.card + sum(m.loans.filter(l => !['federal', 'grad', 'private', 'auto'].includes(l.kind)).map(l => l.balance))
+  m.card = 0
+  m.loans = m.loans.filter(l => ['federal', 'grad', 'private', 'auto'].includes(l.kind))
+  m.cash = Math.min(m.cash, 5000)
+  m.brokerage = 0
+  m.basis = 0
+  m.bankruptAge = life.age
+  life.credit = balance(life).credit.bankruptcy
+  say(life, 'bad', `You filed for bankruptcy. ${money(wiped)} in debt was wiped out, along with most of what you had saved outside retirement. Student loans don't go away. It stays on your record for years.`)
+  regret(life, 'Filed for bankruptcy', 60)
+  bump(life, 'happiness', -8)
+  bump(life, 'stress', -8)
+  bump(life, 'reputation', -6)
+}
+
+export function creditYear(life: Life) {
+  const c = balance(life).credit
+  const m = life.money
+  const years = clamp(life.age - 18, 0, 25)
+  const usage = m.card / Math.max(500, cardLimit(life))
+  const bankrupt = m.bankruptAge !== null && life.age - m.bankruptAge < c.bankruptcyYears
+  const target = 672 + years * 5.2 + (m.loans.some(l => l.status === 'repay') ? 12 : 0) - clamp(usage, 0, 1.2) * 130 - (bankrupt ? 120 : 0) + (life.stats.discipline - 50) * 0.5
+  const speed = target > life.credit ? c.pull * c.recoverScale : c.pull * 1.3
+  life.credit = clamp(life.credit + (target - life.credit) * speed, 300, 850)
+}

@@ -1,0 +1,195 @@
+// Every type the engine works with. A Life is plain JSON so it can be saved, exported and replayed.
+
+export type StatKey = 'health' | 'happiness' | 'smarts' | 'looks' | 'discipline' | 'reputation' | 'stress'
+export type Stats = Record<StatKey, number>
+export type Wealth = 'low' | 'modest' | 'middle' | 'comfortable' | 'wealthy'
+export type Pronoun = 'she' | 'he' | 'they'
+export type Lifestyle = 'frugal' | 'normal' | 'comfortable' | 'lavish'
+export type Housing = 'parents' | 'campus' | 'roommates' | 'alone'
+export type FreeTime = 'people' | 'fitness' | 'learning' | 'rest'
+export type Mix = 'growth' | 'balanced' | 'cautious'
+export type Phase = 'boom' | 'normal' | 'recession'
+export type EduLevel = 'none' | 'ged' | 'hs' | 'some' | 'associate' | 'bachelor' | 'master' | 'professional'
+export type Effort = 'low' | 'mid' | 'high'
+export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'car' | 'choice' | 'people' | 'death'
+
+export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string }
+
+export interface Setup {
+  mode: 'eighteen' | 'grad'
+  first: string; last: string; pronoun: Pronoun
+  city: string; wealth: Wealth
+  stats: { smarts: number; discipline: number; looks: number; health: number }
+  // Custom at 18
+  path?: 'dropout' | 'work' | 'trade' | 'college'
+  apply?: string[] // school type ids, first choice first
+  major?: string
+  // New grad
+  schoolType?: string; cash?: number; loans?: number; carId?: string | null; gpa?: number; premed?: boolean
+}
+
+export interface Enrollment {
+  programId: string // school type id, or a graduate program id
+  level: 'associate' | 'bachelor' | 'master' | 'professional'
+  schoolName: string; major: string | null; year: number; credits: number; needed: number
+  gpaSum: number; gpaYears: number; probation: number
+  yearlyCost: number; familyShare: number; tuition: number
+}
+export interface Degree { level: EduLevel; schoolName: string; schoolType: string; major: string | null; gpa: number; age: number }
+
+export interface Education {
+  level: EduLevel; current: Enrollment | null; degrees: Degree[]; credits: number
+  effort: { grades: number; work: number; network: number; social: number }
+  internships: string[]; internTarget: string; network: number
+  premed: boolean; mcat: number | null; studyMcat: boolean
+  accepted: { programId: string; schoolName: string } | null
+  tried: Record<string, number> // school type -> turn of last application
+  boards: number | null // medical licensing exam score
+  specialty: string | null
+}
+
+export interface Job {
+  careerId: string; level: number; title: string; employer: string; pool: string
+  pay: number; yearsAtLevel: number; years: number; startAge: number; boss: string; stressShift: number
+  specialty?: string | null
+}
+export interface JobRecord { title: string; employer: string; careerId: string; from: number; to: number; lastPay: number; why: string }
+export interface Opening {
+  id: string; careerId: string; level: number; title: string; employer: string; pool: string
+  pay: number; city: string; odds: number; stressShift: number; status: 'open' | 'rejected'; specialty?: string | null
+}
+export interface Career {
+  job: Job | null; history: JobRecord[]; exp: Record<string, number>; expYears: number
+  licenses: string[]; effort: Effort; perf: number; openings: Opening[]; applied: number
+  cpa: { passed: Record<string, number>; sections: string[]; study: string; attempts: number }
+  extraCover: boolean; retired: boolean; retiredAge: number | null; unemployedYears: number
+  peakPay: number; masterTries: number; passedOver: number; earnings: number[] // yearly wages for Social Security
+}
+
+export type LoanKind = 'federal' | 'grad' | 'private' | 'auto' | 'personal' | 'medical' | 'practice'
+export interface Loan {
+  id: string; kind: LoanKind; name: string; original: number; balance: number; rate: number
+  months: number; monthsLeft: number; payment: number; interestPaid: number
+  status: 'school' | 'repay'; missed: number; carId?: string; years?: number; bestCase?: number
+}
+export interface Goal { id: string; kind: GoalKind; target: number; byAge: number; status: 'open' | 'met' | 'missed'; metAge?: number; streak?: number; carId?: string; setAge: number }
+export type GoalKind = 'networth' | 'maxroth' | 'cash' | 'debtfree' | 'carcash' | 'retire' | 'salary'
+
+export interface YearSheet {
+  age: number; salary: number; bonus: number; other: number; k401: number; match: number; matchMissed: number
+  fedTax: number; payroll: number; stateTax: number; housing: number; living: number; health: number; cars: number; school: number
+  debt: number; interest: number; roth: number; brokerage: number; cardPaid: number; left: number; growth: number; borrowed: number
+}
+export interface Money {
+  cash: number; brokerage: number; basis: number; k401: number; roth: number; rothBasis: number
+  firmCapital: number; card: number; loans: Loan[]; mix: Mix
+  save: { k401: number; roth: number; brokerage: number } // share of gross pay
+  studentPlan: 'auto' | 'standard' | 'income'; insured: boolean
+  goals: Goal[]; sheet: YearSheet | null; bankruptAge: number | null; benefit: number; pension: number
+}
+export interface Car {
+  id: string; modelId: string; color: string; boughtAge: number; paid: number; value: number; miles: number
+  condition: number; age: number; care: 'full' | 'basic' | 'skip'; coverage: 'full' | 'liability'; loanId: string | null
+  history: { age: number; text: string }[]; spent: number
+}
+export interface CarRecord { modelId: string; color: string; from: number; to: number; paid: number; sold: number; why: string }
+export interface Person { id: string; role: 'mother' | 'father' | 'friend' | 'sibling'; name: string; pronoun: Pronoun; age: number; rel: number; alive: boolean; note?: string }
+export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number }
+
+export interface Memory {
+  flags: Record<string, number>; seen: Record<string, number>
+  scheduled: { event: string; turn: number; ctx: Record<string, string> }[]
+}
+export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
+export interface Pending {
+  id: string; kind: 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending'
+  title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
+}
+export interface Snapshot {
+  age: number; netWorth: number; cash: number; invested: number; debt: number; cars: number; income: number
+  happiness: number; health: number; stress: number; rel: number; phase: Phase
+}
+export interface Tally {
+  impact: number; interestPaid: number; matchMissed: number; accidentUntil: number; earned: number; startNet: number
+  bestDeal: { text: string; size: number }[]; regrets: { text: string; size: number }[]; missedPayments: number; rothYears: number
+}
+export interface ScorePart { key: string; label: string; points: number; max: number; why: string }
+export interface Summary {
+  age: number; cause: string; obituary: string[]; score: number; parts: ScorePart[]; peakNet: number; peakAge: number; finalNet: number
+  estate: number; wins: string[]; regrets: string[]; careerPath: JobRecord[]; carsOwned: CarRecord[]; topTitle: string
+}
+export interface Life {
+  saveVersion: number; id: string; seed: number; difficulty: string; setup: Setup
+  turn: number; startAge: number; age: number; city: string; wealth: Wealth
+  first: string; last: string; pronoun: Pronoun; stats: Stats; credit: number
+  housing: Housing; lifestyle: Lifestyle; freeTime: FreeTime
+  edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]
+  people: Person[]; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
+  tally: Tally; dead: Summary | null; count: number; history: Action[]
+}
+
+export type Action =
+  | { t: 'age' }
+  | { t: 'choose'; option: string }
+  | { t: 'effort'; value: Effort }
+  | { t: 'schoolEffort'; value: Education['effort'] }
+  | { t: 'internTarget'; value: string }
+  | { t: 'premed'; value: boolean }
+  | { t: 'studyMcat'; value: boolean }
+  | { t: 'cpaPlan'; sections: string[]; study: string }
+  | { t: 'extraCover'; value: boolean }
+  | { t: 'applySchool'; programId: string; major: string | null }
+  | { t: 'ged' }
+  | { t: 'changeMajor'; major: string }
+  | { t: 'leaveSchool' }
+  | { t: 'applyJob'; openingId: string }
+  | { t: 'quitJob' }
+  | { t: 'retire' }
+  | { t: 'lifestyle'; value: Lifestyle }
+  | { t: 'housing'; value: Housing }
+  | { t: 'freeTime'; value: FreeTime }
+  | { t: 'move'; city: string }
+  | { t: 'save'; key: 'k401' | 'roth' | 'brokerage'; value: number }
+  | { t: 'mix'; value: Mix }
+  | { t: 'studentPlan'; value: Money['studentPlan'] }
+  | { t: 'insured'; value: boolean }
+  | { t: 'prepay'; loanId: string; amount: number }
+  | { t: 'payCard'; amount: number }
+  | { t: 'refinance'; loanId: string }
+  | { t: 'invest'; amount: number } // cash to brokerage, negative sells
+  | { t: 'withdraw401k'; amount: number }
+  | { t: 'withdrawRoth'; amount: number }
+  | { t: 'bankruptcy' }
+  | { t: 'addGoal'; kind: GoalKind; target: number; byAge: number; carId?: string }
+  | { t: 'dropGoal'; id: string }
+  | { t: 'buyCar'; modelId: string; color: string; pay: 'cash' | 'loan'; down: number; months: number; tradeIn: string | null }
+  | { t: 'sellCar'; carId: string }
+  | { t: 'carCare'; carId: string; value: Car['care'] }
+  | { t: 'carCoverage'; carId: string; value: Car['coverage'] }
+
+export interface StepResult { state: Life; events: LogEntry[]; error?: string }
+
+// ---- Conditions and effects shared by jobs and events ----
+export type Range = [number, number | null]
+export interface Cond {
+  age?: Range; edu?: string[]; major?: string[]; gpa?: Range; network?: Range; internship?: string[]; exp?: Record<string, number>
+  expYears?: number; expYearsMax?: number; license?: string[]; notLicense?: string[]; cash?: Range; perf?: Range; group?: string[]; career?: string[]
+  level?: Range; jobYears?: Range; employed?: boolean; retired?: boolean; inSchool?: boolean; program?: string[]; resident?: boolean; attending?: boolean
+  housing?: string[]; lifestyle?: string[]; freeTime?: string[]; flag?: string[]; notFlag?: string[]; economy?: string[]
+  netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
+  hasParent?: boolean; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]
+}
+/** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
+export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
+export interface Fx {
+  stats?: Partial<Record<StatKey, number>>; cash?: Amount; medical?: Amount; loan?: Amount; rel?: Partial<Record<'friend' | 'parents' | 'all', number>>
+  flag?: string[]; unflag?: string[]; impact?: number; perf?: number; network?: number; credit?: number; payPct?: number; losejob?: string; promote?: boolean
+  carCondition?: number; carNote?: string; brokeragePct?: number; endFriend?: boolean; win?: string; regret?: string; accident?: boolean
+  toBrokerage?: Amount; newFriend?: boolean; offer?: boolean; mix?: Mix; gpa?: number
+}
+export interface Outcome { p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }
+export interface EventChoice { id?: string; label: string; detail?: string; when?: Cond; cost?: Amount; boost?: Partial<Record<StatKey, number>>; outcomes: Outcome[] }
+export interface GameEvent {
+  id: string; title: string; text: string; when: Cond; weight: number; tone: 'good' | 'bad' | 'mixed'; scheduled?: boolean; repeat?: number
+  choices?: EventChoice[]; outcomes?: Outcome[]; amounts?: Record<string, Amount>
+}

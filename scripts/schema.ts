@@ -1,0 +1,83 @@
+// Shape rules for every data file. Used by the build and the tests, never shipped to the phone.
+import { z } from 'zod'
+
+const src = z.string().refine(s => s === 'tuning' || /^https?:\/\//.test(s), 'source must be a URL or "tuning"')
+const cited = { source: src.optional(), check: z.string().optional() }
+const share = z.number().min(0).max(1)
+const pay = z.number().positive()
+const range = z.tuple([z.number(), z.number().nullable()])
+const stat = z.enum(['health', 'happiness', 'smarts', 'looks', 'discipline', 'reputation', 'stress'])
+const byStat = <T extends z.ZodType>(t: T) => z.partialRecord(stat, t)
+const strings = z.array(z.string()).min(1)
+
+export const cond = z.strictObject({
+  age: range, edu: strings, major: strings, gpa: range, network: range, internship: strings, exp: z.record(z.string(), z.number()), expYears: z.number(), expYearsMax: z.number(),
+  license: strings, notLicense: strings, cash: range, perf: range, group: strings, career: strings, level: range, jobYears: range, employed: z.boolean(), retired: z.boolean(), inSchool: z.boolean(),
+  program: strings, resident: z.boolean(), attending: z.boolean(), housing: strings, lifestyle: strings, freeTime: strings, flag: strings, notFlag: strings, economy: z.array(z.enum(['boom', 'normal', 'recession'])),
+  netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
+  stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, coverage: strings,
+}).partial()
+const amount = z.union([z.number(), z.string().regex(/^-?\w+(\*[\d.]+)?$/), range, z.strictObject({ income: z.number(), cash: z.number(), brokerage: z.number(), min: z.number(), max: z.number() }).partial()])
+const fx = z.strictObject({
+  stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'all']), z.number()), flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
+  network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
+  regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(),
+}).partial()
+const kind = z.enum(['good', 'bad', 'info', 'money', 'work', 'school', 'car', 'choice', 'people'])
+const outcomes = z.array(z.strictObject({ p: share.optional(), text: z.string().min(8), fx: fx.optional(), kind: kind.optional(), follow: z.strictObject({ event: z.string(), in: z.tuple([z.number().int().min(1), z.number().int()]) }).optional() })).min(1)
+  .refine(list => list.length === 1 || Math.abs(list.reduce((a, o) => a + (o.p ?? 0), 0) - 1) < 0.011, 'outcome odds must add up to 1')
+export const eventFile = z.strictObject({
+  source: src,
+  events: z.array(z.strictObject({
+    id: z.string().regex(/^[a-z0-9_]+$/), title: z.string().max(48), text: z.string(), when: cond, weight: z.number().min(0), tone: z.enum(['good', 'bad', 'mixed']), scheduled: z.boolean().optional(), repeat: z.number().optional(),
+    amounts: z.record(z.string(), amount).optional(), outcomes: outcomes.optional(),
+    choices: z.array(z.strictObject({ label: z.string().max(64), detail: z.string().max(64).optional(), when: cond.optional(), cost: amount.optional(), boost: byStat(z.number()).optional(), outcomes })).min(2).max(4).optional(),
+  }).refine(e => !!e.choices !== !!e.outcomes, 'an event has choices or outcomes, not both')),
+})
+
+const bracket = z.array(z.object({ upTo: z.number().nullable(), rate: share })).min(1)
+const effort = z.strictObject({ id: z.enum(['low', 'mid', 'high']), label: z.string(), detail: z.string(), perf: z.number(), stress: z.number(), happy: z.number(), rel: z.number(), pay: z.number(), health: z.number() })
+const level = z.strictObject({
+  id: z.string(), title: z.string(), pay: z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high'), bonus: z.tuple([z.number(), z.number()]).optional(), minYears: z.number(), maxYears: z.number().optional(),
+  promo: share, stress: z.number().min(0).max(100), needs: cond.optional(), special: z.enum(['apprentice', 'resident', 'specialtyPay', 'partner', 'early', 'between', 'mid']).optional(), ...cited,
+})
+const career = z.strictObject({
+  id: z.string(), group: z.string(), name: z.string(), effort: z.string(), blurb: z.string(), pools: z.array(z.strictObject({ pool: z.string(), weight: z.number(), shift: z.number(), bar: z.number(), stress: z.number() })).min(1),
+  cityAdjust: z.number(), onlyCities: strings.optional(), layoff: share, match: z.strictObject({ rate: share, upTo: share }), impact: z.number(), joy: z.number(), pension: z.number().optional(), selfEmployed: z.boolean().optional(),
+  swing: z.number().optional(), startCost: z.number().optional(), payFromMajor: z.boolean().optional(), entries: z.array(z.strictObject({ level: z.number().int(), odds: share, elite: z.boolean().optional(), when: cond })).min(1), levels: z.array(level).min(1), ...cited,
+})
+export const jobsFile = z.looseObject({ efforts: z.record(z.string(), z.unknown()), careers: z.array(career).min(1), specialties: z.array(z.strictObject({ id: z.string(), name: z.string(), title: z.string(), pay, years: z.number().int(), matchRate: share, bar: z.number(), stress: z.number(), ...cited })).length(5) })
+export const effortGroup = z.looseObject({ title: z.string(), options: z.array(effort).length(3) })
+export const carsFile = z.looseObject({
+  colors: z.array(z.looseObject({ id: z.string(), hex: z.string().regex(/^#[0-9a-f]{6}$/i) })).min(4),
+  models: z.array(z.strictObject({
+    id: z.string(), level: z.number().int(), name: z.string(), body: z.enum(['compact', 'suv', 'sedan', 'sport_sedan', 'mid_engine', 'mid_engine_wide']), isNew: z.boolean(), price: pay, miles: z.number().min(0), age: z.number().min(0),
+    feel: z.string(), react: z.string(), maintain: pay, fuel: pay, insure: pay, reliability: z.number().min(0).max(100), looks: z.number(), joy: z.number(), drop: share, firstDrop: share, floor: z.number(), hp: pay, zero60: pay, ...cited,
+  })).length(7),
+})
+export const majorsFile = z.looseObject({ majors: z.array(z.strictObject({ id: z.string(), name: z.string(), early: pay, mid: pay, hard: share, field: z.string(), jobs: z.array(z.string()).length(4), ...cited })).min(10) })
+export const citiesFile = z.looseObject({ levels: z.record(z.string(), z.unknown()), cities: z.array(z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['low', 'average', 'high']), transit: z.boolean() })).min(10) })
+export const taxesFile = z.looseObject({ federal: z.looseObject({ single: z.unknown() }) })
+export { bracket, src }
+
+/** Every number has to sit under a `source`. Returns the paths of any that don't, plus every note to check. */
+export function walkSources(file: string, node: unknown): { missing: string[]; notes: { path: string; source: string; check: string }[] } {
+  const missing: string[] = []
+  const notes: { path: string; source: string; check: string }[] = []
+  const visit = (value: unknown, path: string, source: string | null) => {
+    if (typeof value === 'number') {
+      if (!source) missing.push(path)
+      return
+    }
+    if (Array.isArray(value)) return value.forEach((v, i) => visit(v, `${path}[${(v as { id?: string })?.id ?? i}]`, source))
+    if (value && typeof value === 'object') {
+      const o = value as Record<string, unknown>
+      const here = typeof o.source === 'string' ? o.source : source
+      if (typeof o.source === 'string' && !src.safeParse(o.source).success) missing.push(`${path}.source`)
+      if (typeof o.check === 'string') notes.push({ path, source: here ?? 'none', check: o.check })
+      for (const [k, v] of Object.entries(o)) if (k !== 'source' && k !== 'check') visit(v, path ? `${path}.${k}` : k, here)
+    }
+  }
+  visit(node, '', null)
+  return { missing: missing.map(p => `${file}: ${p}`), notes }
+}

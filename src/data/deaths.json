@@ -1,0 +1,8 @@
+{
+  "note": "Causes of death by age. weak causes are used when health was poor.",
+  "young": ["a car accident on an ordinary Tuesday", "a heart condition nobody had found", "a brain aneurysm", "a sudden infection that turned into sepsis"],
+  "middle": ["a heart attack", "pancreatic cancer", "a stroke", "a car accident", "colon cancer found late"],
+  "old": ["heart disease", "cancer", "a stroke", "pneumonia", "complications after a fall", "kidney failure"],
+  "veryOld": ["old age, asleep at home", "heart failure", "pneumonia", "a short illness, with time to say goodbye"],
+  "weak": ["a heart attack after years of warning signs", "liver failure", "complications of diabetes", "heart failure"]
+}

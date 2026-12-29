@@ -1,0 +1,77 @@
+import { careerById, carModel } from './data'
+import type { Cond, Life, Range, StatKey } from './types'
+import { invested, netWorth } from './util'
+
+const inRange = (n: number, range?: Range) => !range || (n >= range[0] && (range[1] === null || n <= range[1]))
+const has = (list: string[] | undefined, value: string) => !list || list.includes(value)
+
+export const latestDegree = (life: Life) => life.edu.degrees[life.edu.degrees.length - 1] ?? null
+export const collegeDegree = (life: Life) => life.edu.degrees.find(d => d.level === 'bachelor') ?? null
+export const currentGpa = (life: Life) => {
+  const now = life.edu.current
+  if (now && now.gpaYears > 0) return now.gpaSum / now.gpaYears
+  return latestDegree(life)?.gpa ?? 0
+}
+export const isResident = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level === 0
+export const isAttending = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level > 0
+
+/** One small language for "who qualifies", shared by job requirements and events. */
+export function meets(life: Life, c: Cond): boolean {
+  const { edu, career, money } = life
+  const job = career.job
+  const def = job ? careerById(job.careerId) : null
+  if (!inRange(life.age, c.age)) return false
+  if (c.edu && !c.edu.includes(edu.level)) return false
+  if (c.major) {
+    const major = edu.current?.major ?? collegeDegree(life)?.major ?? latestDegree(life)?.major ?? ''
+    if (!major || !c.major.includes(major)) return false
+  }
+  if (c.gpa && !inRange(currentGpa(life), c.gpa)) return false
+  if (!inRange(edu.network, c.network)) return false
+  if (c.internship && !c.internship.some(i => edu.internships.includes(i))) return false
+  if (c.exp && !Object.entries(c.exp).every(([group, years]) => (career.exp[group] ?? 0) >= years)) return false
+  if (c.expYears !== undefined && career.expYears < c.expYears) return false
+  if (c.expYearsMax !== undefined && career.expYears > c.expYearsMax) return false
+  if (c.license && !c.license.every(l => career.licenses.includes(l))) return false
+  if (c.notLicense && c.notLicense.some(l => career.licenses.includes(l))) return false
+  if (!inRange(money.cash, c.cash)) return false
+  if (!inRange(career.perf, c.perf)) return false
+  if (c.employed !== undefined && c.employed !== !!job) return false
+  if (c.retired !== undefined && c.retired !== career.retired) return false
+  if (c.group && !(def && c.group.includes(def.group))) return false
+  if (c.career && !(job && c.career.includes(job.careerId))) return false
+  if (c.level && !(job && inRange(job.level, c.level))) return false
+  if (c.jobYears && !(job && inRange(job.years, c.jobYears))) return false
+  if (c.inSchool !== undefined && c.inSchool !== !!edu.current) return false
+  if (c.program && !(edu.current && c.program.includes(edu.current.programId))) return false
+  if (c.resident !== undefined && c.resident !== isResident(life)) return false
+  if (c.attending !== undefined && c.attending !== isAttending(life)) return false
+  if (!has(c.housing, life.housing) || !has(c.lifestyle, life.lifestyle) || !has(c.freeTime, life.freeTime)) return false
+  if (!has(c.wealth, life.wealth) || !has(c.effort, career.effort) || !has(c.economy, life.world.phase)) return false
+  if (c.flag && !c.flag.every(f => f in life.memory.flags)) return false
+  if (c.notFlag && c.notFlag.some(f => f in life.memory.flags)) return false
+  if (c.netWorth && !inRange(netWorth(life), c.netWorth)) return false
+  if (c.income && !inRange(money.sheet ? money.sheet.salary + money.sheet.bonus : (job?.pay ?? 0), c.income)) return false
+  if (c.invested && !inRange(invested(life), c.invested)) return false
+  if (c.k401 && !inRange(money.k401, c.k401)) return false
+  if (c.debt && !Object.entries(c.debt).every(([kind, min]) => (kind === 'card' ? money.card : money.loans.filter(l => (kind === 'student' ? ['federal', 'grad', 'private'].includes(l.kind) : l.kind === kind)).reduce((a, l) => a + l.balance, 0)) >= min)) return false
+  const car = life.garage[0]
+  if (c.car !== undefined && c.car !== !!car) return false
+  if (c.carLevel && !(car && inRange(Math.max(...life.garage.map(g => carModel(g.modelId).level)), c.carLevel))) return false
+  if (c.carCondition && !(car && inRange(car.condition, c.carCondition))) return false
+  if (c.coverage && !(car && c.coverage.includes(car.coverage))) return false
+  if (c.hasFriend !== undefined && c.hasFriend !== life.people.some(p => p.role === 'friend' && p.alive)) return false
+  if (c.hasParent !== undefined && c.hasParent !== life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) return false
+  if (!inRange(life.credit, c.credit)) return false
+  if (c.insured !== undefined && c.insured !== hasHealthCover(life)) return false
+  if (c.stats) for (const [key, range] of Object.entries(c.stats)) if (!inRange(life.stats[key as StatKey], range as Range)) return false
+  return true
+}
+
+/** Covered by a job, a parent's plan (under 26), Medicare, a school plan, or a plan you buy yourself. */
+export function hasHealthCover(life: Life): boolean {
+  const job = life.career.job
+  if (life.age >= 65 || life.age < 26 || life.edu.current) return true
+  if (job && !careerById(job.careerId).selfEmployed) return true
+  return life.money.insured
+}

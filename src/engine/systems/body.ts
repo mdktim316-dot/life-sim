@@ -1,0 +1,166 @@
+import { balance, careerById, cityById } from '../data'
+import deaths from '../../data/deaths.json'
+import type { Life, Pronoun } from '../types'
+import { clamp, lerp, relAverage, say, totalDebt, bump, money } from '../util'
+import { stream, type Rng } from '../rng'
+import { effortOf } from './career'
+import { garageJoy, garageLooks } from './cars'
+import { hasHealthCover } from '../cond'
+import { CPA } from '../data'
+
+/** Stress, health, happiness and the slow drift of everything else. */
+export function bodyYear(life: Life) {
+  const cfg = balance(life).stats
+  const b = balance(life)
+  const rng = stream(life, 'body')
+  const s = life.stats
+  const job = life.career.job
+  const effort = effortOf(life)
+  const def = job ? careerById(job.careerId) : null
+  const level = def && job ? def.levels[job.level] : null
+  const income = life.money.sheet ? Math.max(12000, life.money.sheet.salary + life.money.sheet.bonus + life.money.sheet.other) : 30000
+  const debtWeight = clamp((totalDebt(life) / income) * 5, 0, 14) + clamp((life.money.card / income) * 40, 0, 12)
+
+  // Stress is pulled toward what your life demands this year
+  let target = 26 + debtWeight + b.living[life.lifestyle].stress
+  if (level && job) target = level.stress + job.stressShift + (effort?.stress ?? 0) + debtWeight * 0.7 + b.living[life.lifestyle].stress - (s.discipline - 50) * 0.1 - Math.min(5, job.yearsAtLevel) * 0.8
+  else if (life.edu.current) target = 40 + (life.edu.effort.grades + life.edu.effort.work - 5) * 2.4 + (life.edu.premed ? 5 : 0) + (life.edu.current.programId === 'med' ? 17 : 0) + (life.edu.studyMcat ? 5 : 0) + debtWeight * 0.3
+  else if (!life.career.retired) target = 56 + debtWeight
+  if (life.freeTime === 'rest') target -= cfg.rest
+  if (life.freeTime === 'fitness') target -= 4
+  if (life.freeTime === 'people') target -= 3
+  const study = CPA.study.find(x => x.id === life.career.cpa.study)
+  if (study && life.career.cpa.sections.length) target += study.stress
+  if (life.money.cash < 500) target += 6
+  target = target * cfg.stressScale + rng.normal(0, 3)
+  s.stress = clamp(lerp(s.stress, clamp(target, 0, 100), cfg.stressPull), 0, 100)
+
+  // Health
+  let health = life.age < 30 ? 0.1 : life.age < 45 ? -0.25 : life.age < 60 ? -0.55 : life.age < 75 ? -0.95 : -1.6
+  health -= Math.max(0, s.stress - 62) * 0.075
+  if (life.freeTime === 'fitness') health += cfg.fitness
+  if (life.freeTime === 'rest') health += 0.5
+  if (life.lifestyle === 'frugal') health -= 0.15
+  if (!hasHealthCover(life)) health -= 0.5
+  health += (effort?.health ?? 0) + (70 - s.health) * 0.02 + rng.normal(0, 0.8)
+  bump(life, 'health', health)
+
+  // Happiness drifts toward how life actually is
+  const rel = relAverage(life)
+  let joy = cfg.happyBase + (rel - 50) * 0.28 + (s.health - 65) * 0.16 - Math.max(0, s.stress - 45) * 0.42 + garageJoy(life)
+  joy += b.living[life.lifestyle].happy + b.housing[life.housing].happy + (def?.joy ?? 0) + (effort?.happy ?? 0)
+  if (!job && !life.edu.current && !life.career.retired) joy -= 13
+  if (life.career.retired) joy += 5
+  if (!life.garage.length && !cityById(life.city).transit && !life.edu.current) joy += b.transit.noCarHappy
+  if (life.money.card > income * 0.15) joy -= 5
+  if (life.age > 30 && life.housing === 'parents') joy -= 5
+  if (life.freeTime === 'people') joy += 2
+  s.happiness = clamp(lerp(s.happiness, clamp(joy + rng.normal(0, 4), 2, 100), cfg.happyPull), 0, 100)
+
+  // Slow movers
+  if (life.freeTime === 'learning') bump(life, 'smarts', cfg.learn)
+  if (life.freeTime === 'learning') bump(life, 'discipline', 0.4)
+  if (life.age > 60) bump(life, 'smarts', -0.25)
+  bump(life, 'looks', (life.age < 28 ? 0.1 : life.age < 50 ? -0.45 : -0.8) + (life.freeTime === 'fitness' ? 0.7 : 0))
+  if (job) bump(life, 'reputation', (life.career.perf - 50) * 0.028 + (garageLooks(life) > 8 ? 0.15 : 0))
+  s.reputation = clamp(lerp(s.reputation, 50, 0.02), 0, 100)
+  if (life.career.effort === 'high') bump(life, 'discipline', 0.25)
+
+  // Long stretches of high stress come due
+  const flags = life.memory.flags
+  if (s.stress >= cfg.burnout) flags.hot_years = (flags.hot_years ?? 0) + 1
+  else if (flags.hot_years) flags.hot_years = Math.max(0, flags.hot_years - 1)
+  if ((flags.hot_years ?? 0) >= 3) {
+    flags.hot_years = 0
+    bump(life, 'health', -6)
+    bump(life, 'happiness', -8)
+    life.career.perf = clamp(life.career.perf - 8, 0, 100)
+    say(life, 'bad', 'Three years of running hot caught up with you. You stopped sleeping, your work slipped, and your doctor used the word burnout.')
+    life.tally.regrets.push({ text: 'Ran on stress until it broke your health', size: 30 })
+  }
+  life.tally.impact += job ? (def!.impact * (0.6 + life.career.perf / 125)) : 0
+}
+
+export function peopleYear(life: Life) {
+  const cfg = balance(life).stats
+  const rng = stream(life, 'people')
+  const effort = effortOf(life)
+  const study = life.career.cpa.sections.length ? (CPA.study.find(x => x.id === life.career.cpa.study)?.rel ?? 0) : 0
+  const h = balance(life).housing[life.housing].rel
+  for (const p of life.people) {
+    if (!p.alive) continue
+    p.age++
+    const pull = (52 - p.rel) * 0.05
+    p.rel = clamp(p.rel - cfg.relDecay + pull + (life.freeTime === 'people' ? cfg.relPeople : 1.6) + (effort?.rel ?? 0) * 0.6 + study * 0.4 + h * 0.5 + (life.edu.current ? life.edu.effort.social * 0.8 : 0) + rng.normal(0, 2.4), 0, 100)
+    if (rng.chance(deathRate(life, p.age, p.pronoun) * (p.role === 'friend' ? 0.8 : 1))) personDies(life, p)
+  }
+  const friends = life.people.filter(p => p.role === 'friend' && p.alive)
+  const lost = friends.find(p => p.rel < 8)
+  if (lost) {
+    life.people = life.people.filter(p => p !== lost)
+    say(life, 'people', `You and ${lost.name} have not spoken in over a year. Nobody decided it. It just happened.`)
+  }
+}
+
+function personDies(life: Life, p: Life['people'][number]) {
+  p.alive = false
+  const role = p.role === 'mother' ? 'mother' : p.role === 'father' ? 'father' : p.role === 'sibling' ? 'sibling' : 'friend'
+  say(life, 'people', p.rel >= 60
+    ? `Your ${role} ${p.name} died at ${p.age}. You were close, and the house was full at the service.`
+    : p.rel >= 35 ? `Your ${role} ${p.name} died at ${p.age}. You had meant to call more often.`
+    : `Your ${role} ${p.name} died at ${p.age}. You had not really talked in years, and now you would not.`)
+  bump(life, 'happiness', role === 'friend' ? -8 : -13)
+  if (p.rel < 35 && role !== 'friend') life.tally.regrets.push({ text: `Never made things right with your ${role}`, size: 38 })
+  const parents = life.people.filter(x => x.role === 'mother' || x.role === 'father')
+  if (role !== 'friend' && parents.length && parents.every(x => !x.alive) && !('inherited' in life.memory.flags)) {
+    life.memory.flags.inherited = life.turn
+    const rng = stream(life, 'estate')
+    const heirs = 1 + life.people.filter(x => x.role === 'sibling' && x.alive).length
+    const estate = Math.round((balance(life).start.inheritance[life.wealth] * rng.range(0.4, 1.7)) / 500) * 500
+    const share = splitEstate(estate, 0, heirs)[0]
+    if (share > 0) {
+      life.money.cash += share
+      say(life, 'money', `Your parents' estate was settled. ${heirs > 1 ? `Split ${heirs} ways, your` : 'Your'} share came to ${money(share)}.`)
+    }
+  }
+}
+/** Assets pay debts first. What remains is split evenly, to the dollar. */
+export function splitEstate(assets: number, debts: number, heirs: number): number[] {
+  const net = Math.max(0, Math.floor(assets - debts))
+  if (heirs <= 0) return []
+  const each = Math.floor(net / heirs)
+  return Array.from({ length: heirs }, (_, i) => each + (i < net - each * heirs ? 1 : 0))
+}
+
+export function deathRate(life: Pick<Life, 'difficulty'>, age: number, pronoun: Pronoun): number {
+  const d = balance(life).death
+  const read = (table: number[][]) => {
+    if (age <= table[0][0]) return table[0][1]
+    for (let i = 1; i < table.length; i++) if (age <= table[i][0]) {
+      const [a0, q0] = table[i - 1]
+      const [a1, q1] = table[i]
+      return Math.exp(lerp(Math.log(q0), Math.log(q1), (age - a0) / (a1 - a0)))
+    }
+    return 0.8
+  }
+  if (pronoun === 'she') return read(d.she)
+  if (pronoun === 'he') return read(d.he)
+  return (read(d.she) + read(d.he)) / 2
+}
+
+/** Returns a cause of death, or null if you live another year. */
+export function deathCheck(life: Life): string | null {
+  const rules = balance(life).deathRules
+  const rng = stream(life, 'death')
+  const base = deathRate(life, life.age, life.pronoun)
+  let mult = Math.exp((rules.healthCenter - life.stats.health) / rules.healthSpread)
+  if (life.age < 40) mult = Math.min(mult, rules.youngCap)
+  if (life.stats.health <= 1 && life.age >= 40) mult = 60
+  if (!rng.chance(clamp(base * mult, 0, 0.97))) return null
+  return cause(life, rng)
+}
+function cause(life: Life, rng: Rng): string {
+  const weak = life.stats.health < 32 && life.age >= 38
+  if (weak && rng.chance(0.6)) return rng.pick(deaths.weak)
+  return rng.pick(life.age < 40 ? deaths.young : life.age < 62 ? deaths.middle : life.age < 84 ? deaths.old : deaths.veryOld)
+}

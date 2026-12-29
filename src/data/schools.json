@@ -1,0 +1,57 @@
+{
+  "types": [
+    {
+      "id": "community", "name": "Community college", "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
+      "tuition": 4210, "budget": 22000, "net": 16230, "years": 2,
+      "tuning": { "source": "tuning", "admit": 1, "needIndex": 0, "payBump": 0, "network": 0, "gradeEase": 0.12, "elite": 0 }
+    },
+    {
+      "id": "in_state", "name": "In-state public", "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
+      "tuition": 12290, "budget": 32030, "net": 21660, "years": 4,
+      "tuning": { "source": "tuning", "admit": 0.72, "needIndex": 50, "payBump": 0, "network": 4, "gradeEase": 0, "elite": 0.25 }
+    },
+    {
+      "id": "out_state", "name": "Out-of-state public", "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
+      "tuition": 32730, "budget": 52500, "net": 44000, "years": 4,
+      "check": "The 2026-27 full budget was not found. 2025-26 was $50,920; this adds about 3%. Net cost is an estimate.",
+      "tuning": { "source": "tuning", "admit": 0.66, "needIndex": 54, "payBump": 0, "network": 5, "gradeEase": 0, "elite": 0.3 }
+    },
+    {
+      "id": "private", "name": "Private college", "source": "https://research.collegeboard.org/trends/college-pricing/highlights",
+      "tuition": 46350, "budget": 67610, "net": 38540, "years": 4,
+      "tuning": { "source": "tuning", "admit": 0.55, "needIndex": 60, "payBump": 0.03, "network": 9, "gradeEase": 0.04, "elite": 0.45 }
+    },
+    {
+      "id": "ivy", "name": "Ivy-level", "source": "https://penntoday.upenn.edu/news/penn-trustees-approve-2026-2027-undergraduate-charges-and-financial-aid-budget",
+      "tuition": 73978, "budget": 99082, "net": 22800, "years": 4,
+      "tuning": { "source": "tuning", "admit": 0.05, "needIndex": 84, "payBump": 0.10, "network": 20, "gradeEase": 0.08, "elite": 1 }
+    }
+  ],
+  "graduate": [
+    {
+      "id": "macc", "name": "Master's in accounting", "short": "MAcc", "years": 1, "level": "master", "source": "tuning",
+      "check": "One-year master's cost is an estimate.",
+      "tuition": 24000, "budget": 45000, "minGpa": 2.8, "majors": ["accounting"], "loan": "grad"
+    },
+    {
+      "id": "med", "name": "Medical school", "short": "MD", "years": 4, "level": "professional",
+      "source": "https://www.kaptest.com/study/mcat/whats-the-real-cost-of-medical-school/",
+      "tuition": 43648, "budget": 75654, "minGpa": 3.0, "majors": null, "loan": "professional"
+    }
+  ],
+  "ged": { "source": "tuning", "check": "GED test fees vary by state.", "cost": 180 },
+  "aid": {
+    "source": "tuning",
+    "note": "Share of (budget minus average net) you receive as grants, and the share of the remaining bill your family pays.",
+    "low": { "grantBoost": 1.45, "familyPays": 0.02 }, "modest": { "grantBoost": 1.25, "familyPays": 0.10 }, "middle": { "grantBoost": 1.0, "familyPays": 0.25 },
+    "comfortable": { "grantBoost": 0.55, "familyPays": 0.60 }, "wealthy": { "grantBoost": 0.0, "familyPays": 1.0 },
+    "meritMax": 0.18
+  },
+  "studentJob": { "source": "tuning", "payPerPoint": 2600 },
+  "medSchool": {
+    "source": "tuning",
+    "check": "Acceptance odds are shaped on the AAMC MCAT and GPA grid (about 45% of applicants overall, 60% to 75% for strong scores), but the exact cells could not be confirmed.",
+    "baseLogit": -0.2, "gpaCenter": 3.67, "gpaWeight": 3.4, "mcatCenter": 506, "mcatWeight": 0.155, "applyCost": 3500,
+    "privateBudget": 106787
+  }
+}

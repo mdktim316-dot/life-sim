@@ -1,0 +1,59 @@
+{
+  "note": "The car ladder. value drops by drop each year (firstDrop in the first year if new) down to floor. maintain is a normal year of upkeep. feel is what owning it is like.",
+  "colors": [
+    { "id": "white", "name": "White", "hex": "#e9edf0" }, { "id": "silver", "name": "Silver", "hex": "#aab4bd" }, { "id": "black", "name": "Black", "hex": "#2b3036" },
+    { "id": "blue", "name": "Deep blue", "hex": "#2f63c9" }, { "id": "red", "name": "Red", "hex": "#cf3038" }, { "id": "green", "name": "Forest green", "hex": "#2f7a56" },
+    { "id": "yellow", "name": "Yellow", "hex": "#f0bf2c" }, { "id": "orange", "name": "Orange", "hex": "#e8712a" }
+  ],
+  "models": [
+    {
+      "id": "civic_2005", "level": 1, "name": "2005 Honda Civic", "body": "compact", "isNew": false, "price": 4000, "miles": 164000, "age": 22,
+      "feel": "It starts every morning. Nobody looks twice, and that is fine.",
+      "react": "Friends ask for rides. Nobody asks what you drive.",
+      "maintain": 540, "fuel": 1650, "insure": 0.72, "reliability": 74, "looks": 0, "joy": 2, "drop": 0.09, "firstDrop": 0, "floor": 900, "hp": 115, "zero60": 9.6,
+      "source": "tuning", "check": "Price is from the brief. Running costs start from RepairPal's $368 a year average, raised for age."
+    },
+    {
+      "id": "corolla_2012", "level": 2, "name": "2012 Toyota Corolla", "body": "compact", "isNew": false, "price": 8500, "miles": 112000, "age": 15,
+      "feel": "The heat works, the radio works, and the mechanic barely knows your name.",
+      "react": "Your parents approve.",
+      "maintain": 480, "fuel": 1650, "insure": 0.78, "reliability": 88, "looks": 1, "joy": 3, "drop": 0.09, "firstDrop": 0, "floor": 1500, "hp": 132, "zero60": 9.8,
+      "source": "tuning", "check": "Price is from the brief. Running costs start from RepairPal's $362 a year average, raised for age."
+    },
+    {
+      "id": "grand_cherokee_2016", "level": 3, "name": "2016 Jeep Grand Cherokee", "body": "suv", "isNew": false, "price": 14000, "miles": 98000, "age": 11,
+      "feel": "Room for everything you own. It drinks gas and has opinions about its own electronics.",
+      "react": "You are now the person who helps people move.",
+      "maintain": 1050, "fuel": 2650, "insure": 0.95, "reliability": 60, "looks": 2, "joy": 5, "drop": 0.12, "firstDrop": 0, "floor": 2200, "hp": 295, "zero60": 7.3,
+      "source": "tuning", "check": "Price is from the brief. Running costs start from RepairPal's $666 a year average, raised for age."
+    },
+    {
+      "id": "bmw3_2020", "level": 4, "name": "2020 BMW 3 Series", "body": "sedan", "isNew": false, "price": 22000, "miles": 69000, "age": 7,
+      "feel": "The steering talks to you. So does the dealer, about oil gaskets.",
+      "react": "Coworkers notice it in the lot. One of them asks what you make.",
+      "maintain": 1650, "fuel": 2100, "insure": 1.15, "reliability": 66, "looks": 4, "joy": 8, "drop": 0.13, "firstDrop": 0, "floor": 3500, "hp": 255, "zero60": 5.6,
+      "source": "https://www.kbb.com/bmw/3series/2020/330i-sedan-4d", "check": "Private-party values run $17,000 to $20,000, with dealers higher. Upkeep is an estimate."
+    },
+    {
+      "id": "c43_2023", "level": 5, "name": "2023 Mercedes-AMG C43", "body": "sport_sedan", "isNew": false, "price": 42000, "miles": 33000, "age": 4,
+      "feel": "Quiet when you want it, violent when you don't. Every service has a comma in it.",
+      "react": "Valets park it out front. Your landlord notices too.",
+      "maintain": 2300, "fuel": 2700, "insure": 1.45, "reliability": 62, "looks": 6, "joy": 11, "drop": 0.15, "firstDrop": 0, "floor": 7000, "hp": 402, "zero60": 4.5,
+      "source": "https://www.kbb.com/cars-for-sale/vehicle/745632365", "check": "Asking prices ran $41,000 to $55,000. Upkeep is an estimate."
+    },
+    {
+      "id": "c8_2021", "level": 6, "name": "2021 Corvette C8 Stingray", "body": "mid_engine", "isNew": false, "price": 62000, "miles": 21000, "age": 6,
+      "feel": "The engine sits a foot behind your head. Every on-ramp is an event.",
+      "react": "Strangers film it. Kids wave. People at gas stations want to talk.",
+      "maintain": 1500, "fuel": 2700, "insure": 1.6, "reliability": 76, "looks": 10, "joy": 17, "drop": 0.065, "firstDrop": 0, "floor": 26000, "hp": 490, "zero60": 2.9,
+      "source": "https://www.cars.com/shopping/chevrolet-corvette-2021/", "check": "Listing average was $61,919. Upkeep and depreciation are estimates."
+    },
+    {
+      "id": "z06_2027", "level": 7, "name": "2027 Corvette C8 Z06", "body": "mid_engine_wide", "isNew": true, "price": 121700, "miles": 12, "age": 0,
+      "feel": "A flat-plane V8 that screams to 8,600. It sounds like nothing else you will ever own.",
+      "react": "People who know cars go quiet. People who don't still pull out a phone.",
+      "maintain": 2600, "fuel": 3200, "insure": 2.2, "reliability": 74, "looks": 12, "joy": 22, "drop": 0.06, "firstDrop": 0.12, "floor": 60000, "hp": 670, "zero60": 2.6,
+      "source": "https://www.cars.com/articles/how-much-is-the-2027-chevrolet-corvette-526691/", "check": "Cars.com lists $121,395 and Chevrolet has shown $122,800. Upkeep and depreciation are estimates."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "first": {
+    "she": ["Maya", "Elena", "Priya", "Grace", "Naomi", "Tessa", "Aaliyah", "Hannah", "Lucia", "Renee", "Mei", "Fatima", "Chloe", "Dana", "Imani", "Rosa", "Nora", "Keisha", "Ingrid", "Leah", "Sofia", "Camille", "Joy", "Amara", "Bridget", "Yuna"],
+    "he": ["Marcus", "Diego", "Owen", "Ravi", "Caleb", "Isaiah", "Tomas", "Andre", "Kenji", "Peter", "Malik", "Luca", "Victor", "Noah", "Hassan", "Eli", "Dmitri", "Julian", "Sean", "Omar", "Theo", "Wesley", "Jamal", "Anton", "Felix", "Hugo"],
+    "they": ["Riley", "Jordan", "Avery", "Quinn", "Rowan", "Sage", "Emerson", "Kai", "Alex", "Morgan", "Casey", "Skyler", "Reese", "Finley"]
+  },
+  "parents": {
+    "she": ["Linda", "Carmen", "Denise", "Patricia", "Soo-jin", "Angela", "Marta", "Yolanda", "Beth", "Anita", "Colleen", "Teresa"],
+    "he": ["Robert", "James", "Hector", "Raymond", "Curtis", "Alan", "Miguel", "Dennis", "Samuel", "Walter", "Arturo", "Glenn"]
+  },
+  "last": ["Alvarez", "Bennett", "Carter", "Delgado", "Ellison", "Foster", "Garrity", "Haddad", "Ibarra", "Jensen", "Kowalski", "Lindqvist", "Mbeki", "Nakamura", "Okafor", "Patel", "Quintero", "Rosen", "Santos", "Tran", "Underwood", "Vasquez", "Whitfield", "Xiong", "Yates", "Zimmer", "Brooks", "Chen", "Dalton", "Reyes", "Hayes", "Moreau", "Singh", "Callahan", "Duarte", "Freeman"]
+}

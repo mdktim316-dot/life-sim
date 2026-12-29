@@ -1,0 +1,86 @@
+// The only place the engine touches the data files.
+import names from '../data/names.json'
+import citiesFile from '../data/cities.json'
+import taxes from '../data/taxes.json'
+import loans from '../data/loans.json'
+import schools from '../data/schools.json'
+import majorsFile from '../data/majors.json'
+import jobs from '../data/jobs.json'
+import carsFile from '../data/cars.json'
+import people from '../data/people.json'
+import normal from '../data/balance/normal.json'
+import lifeEvents from '../data/events/life.json'
+import workEvents from '../data/events/work.json'
+import careerEvents from '../data/events/careers.json'
+import moneyEvents from '../data/events/money.json'
+import carEvents from '../data/events/cars.json'
+import type { Cond, Effort, GameEvent, Life } from './types'
+
+export interface City { id: string; name: string; state: string; level: 'low' | 'average' | 'high'; transit: boolean }
+export interface LevelDef {
+  id: string; title: string; pay: [number, number, number]; bonus?: [number, number]; minYears: number; maxYears?: number
+  promo: number; stress: number; needs?: Cond; special?: string; source: string
+}
+export interface CareerDef {
+  id: string; group: string; name: string; effort: string; blurb: string
+  pools: { pool: string; weight: number; shift: number; bar: number; stress: number }[]
+  cityAdjust: number; onlyCities?: string[]; layoff: number; match: { rate: number; upTo: number }; impact: number; joy: number
+  pension?: number; selfEmployed?: boolean; swing?: number; startCost?: number; payFromMajor?: boolean
+  entries: { level: number; odds: number; elite?: boolean; when: Cond }[]; levels: LevelDef[]
+}
+export interface EffortOption { id: Effort; label: string; detail: string; perf: number; stress: number; happy: number; rel: number; pay: number; health: number }
+export interface Major { id: string; name: string; early: number; mid: number; hard: number; field: string; jobs: string[] }
+export interface Specialty { id: string; name: string; title: string; pay: number; years: number; matchRate: number; bar: number; stress: number }
+export interface CarModel {
+  id: string; level: number; name: string; body: string; isNew: boolean; price: number; miles: number; age: number; feel: string; react: string
+  maintain: number; fuel: number; insure: number; reliability: number; looks: number; joy: number; drop: number; firstDrop: number; floor: number; hp: number; zero60: number
+}
+export interface SchoolType {
+  id: string; name: string; tuition: number; budget: number; net: number; years: number
+  tuning: { admit: number; needIndex: number; payBump: number; network: number; gradeEase: number; elite: number }
+}
+export interface GradProgram { id: string; name: string; short: string; years: number; level: string; tuition: number; budget: number; minGpa: number; majors: string[] | null; loan: string }
+
+export const NAMES = names
+export const CITIES = citiesFile.cities as City[]
+export const CITY_LEVELS = citiesFile.levels
+export const TAXES = taxes
+export const LOANS = loans
+export const SCHOOLS = schools
+export const SCHOOL_TYPES = schools.types as SchoolType[]
+export const GRAD_PROGRAMS = schools.graduate as GradProgram[]
+export const MAJORS = majorsFile.majors as Major[]
+export const CAREERS = jobs.careers as unknown as CareerDef[]
+export const EFFORTS = jobs.efforts as unknown as Record<string, { title: string; options: EffortOption[] }>
+export const SPECIALTIES = jobs.specialties as Specialty[]
+export const RESIDENT_PAY = jobs.residentPay.byYear
+export const APPRENTICE = jobs.apprenticeship
+export const CPA = jobs.cpa
+export const PARTNERSHIP = jobs.partnership
+export const MALPRACTICE = jobs.malpractice
+export const CARS = carsFile.models as CarModel[]
+export const COLORS = carsFile.colors
+export const PEOPLE = people
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents] as unknown as { events: GameEvent[] }[]
+export const EVENTS = eventFiles.flatMap(file => file.events)
+
+const PROFILES: Record<string, typeof normal> = { normal }
+export const balance = (life: Pick<Life, 'difficulty'>) => PROFILES[life.difficulty] ?? normal
+
+const index = <T extends { id: string }>(list: T[]) => {
+  const map = new Map(list.map(item => [item.id, item]))
+  return (id: string): T => {
+    const found = map.get(id)
+    if (!found) throw new Error(`Unknown id: ${id}`)
+    return found
+  }
+}
+export const cityById = index(CITIES)
+export const careerById = index(CAREERS)
+export const majorById = index(MAJORS)
+export const carModel = index(CARS)
+export const schoolType = index(SCHOOL_TYPES)
+export const specialtyById = index(SPECIALTIES)
+export const eventById = index(EVENTS)
+export const gradProgram = (id: string) => GRAD_PROGRAMS.find(p => p.id === id)
+export const programName = (id: string) => gradProgram(id)?.name ?? schoolType(id).name

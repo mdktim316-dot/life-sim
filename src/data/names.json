@@ -1,0 +1,42 @@
+{
+  "note": "Every parody name in the game lives here. Edit freely. 'fictional' names are for fraud, crime and malpractice stories and must not resemble a real company.",
+  "employers": {
+    "big_accounting": ["Deloot", "PricewaterhouseCoupons", "Ernest & Younger", "KPMGee"],
+    "mid_accounting": ["RSMeh", "Grant Thorntongue", "BDOh", "CliftonLarsonAllin", "Crow & Co.", "Baker Tilly-Dally", "Moss Atoms", "CBIZzy"],
+    "local_accounting": ["Jackson Hewnit", "Libertea Tax", "H&R Blockhead", "Main Streat CPAs"],
+    "big_bank": ["Goldmine Sachs", "J.P. Moregain", "Morgan Stanlee", "Bank of Amerigo", "Citigroupie", "Barkleys"],
+    "mid_bank": ["Houlihan Lowkey", "Piper Sandlot", "Jeffrease", "William Blare", "Raymond Shames", "Evercorn", "Lazarred"],
+    "private_equity": ["Blackstove", "KKArrr", "Carlyled Group", "Apollow", "Warburg Pinkish"],
+    "big_corporate": ["Proctor & Gambol", "Coca-Coma", "General Electrick", "Fjord Motor", "Nikey", "Johnson & Johnsome", "FedUp", "Disknee", "Pepsicoo", "Boing", "Gaggle", "Microsift", "Amazin"],
+    "mid_corporate": ["Goodyarn Tire", "Hormell Foods", "Sherwin-Willing", "Whirlpuddle", "Rubbermade", "Steelcased", "Clorocks", "Kellogs & Sons", "Harley-Davidsson", "Campbull Soup"],
+    "hospital": ["Mayonnaise Clinic", "Cleveland Cynic", "Johns Hopskins", "Mass Generous", "Mount Sinus", "Cedars-Sinapse", "Kaiser Permanently", "Ascendshun Health", "HCAye Healthcare"],
+    "retail": ["Wallmarket", "Targette", "Best Bye", "Home Despot", "Costgo", "Old Gravy", "Krogre", "Dollar Genial", "TJ Maxxed", "Wallgreens", "Lows"],
+    "electrical": ["Mister Sparkly", "Rosendint Electric", "EMCORk", "I.E.Yes Residential", "Local 26½", "Quantar Services", "Cupertino Electrick"],
+    "school_district": ["{city} Publick Schools"],
+    "self": ["your own truck"]
+  },
+  "schools": {
+    "ivy": ["Harvord", "Yail", "Princetown", "Stanfurd", "Kornell", "Browne", "Dartmyth", "Columbeea", "Penn-ultimate", "MIT-ish", "Dook"],
+    "private": ["Notre Dime", "Bawston College", "Villanoval", "NYEw", "Syracruise", "Baylore", "Marquet", "Tulame", "Fordhamster", "Pepperdime"],
+    "public": {
+      "AZ": "Arid Zona State", "CA": "UC Berserkley", "CO": "Colorado Bolder", "FL": "University of Floorida",
+      "GA": "University of Gorgia", "IL": "University of Illinoise", "IN": "Purdoo", "LA": "LS-Ewe",
+      "MA": "UMass Amburst", "MI": "University of Mishigan", "MN": "University of Minnesoda", "MO": "Mizzoops",
+      "NC": "NC Slate", "NJ": "Rutgurrs", "NV": "UNLVee", "NY": "Stony Crook", "OH": "Ohio Stake",
+      "OR": "Oregano State", "PA": "Pencil State", "TN": "University of Tennisee", "TX": "Texas Eh & Em",
+      "UT": "University of Utaw", "VA": "Virginia Techno", "WA": "University of Washingtub", "WI": "University of Wisconsink"
+    },
+    "community": {
+      "AZ": "Maricopia Community College", "CA": "Santa Moniker College", "CO": "Front Rage Community College", "FL": "Miami Dayed College",
+      "GA": "Georgia Paramitre College", "IL": "College of DuPaged", "IN": "Ivy Tack", "LA": "Delgadon't Community College",
+      "MA": "Bunker Hilly Community College", "MI": "Macomber Community College", "MN": "Normandull Community College", "MO": "St. Louie Community College",
+      "NC": "Wake Teck", "NJ": "Bergin Community College", "NV": "College of Southern Nevadda", "NY": "Nassaw Community College", "OH": "Columbust State",
+      "OR": "Portlund Community College", "PA": "Montco Commuter College", "TN": "Nashville Stake", "TX": "Lone Stair College",
+      "UT": "Salt Lick Community College", "VA": "NoVah Community College", "WA": "Bellevoo College", "WI": "Madison Areah College"
+    },
+    "medical": ["Harvord Medical", "Johns Hopskins School of Medicine", "Mayonnaise Clinic School of Medicine", "Kornell Weill-ish Medical", "Tulame School of Medicine", "Mount Sinus School of Medicine"]
+  },
+  "dealers": ["CarMacks", "Carvanna", "AutoNotion", "Hendrik Motors"],
+  "fictional": ["Halvern Supply", "Orrin Valley Foods", "Tressel Boone Logistics", "Castellane Interiors", "Dunmarsh Holdings", "Pell Harbor Marine", "Averline Textiles"],
+  "fictionalHospitals": ["Corwin Ridge Medical Center", "Tamsin Valley Hospital", "Eastmere General"]
+}

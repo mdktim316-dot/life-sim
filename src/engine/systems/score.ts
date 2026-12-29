@@ -1,0 +1,78 @@
+import { balance, careerById, carModel, cityById, majorById } from '../data'
+import type { Life, ScorePart, Summary } from '../types'
+import { clamp, inline, money, netWorth, sum } from '../util'
+import { goalName } from './goals'
+
+const average = (list: number[]) => (list.length ? sum(list) / list.length : 0)
+
+export function scoreLife(life: Life): { total: number; parts: ScorePart[] } {
+  const c = balance(life).score
+  const snaps = life.snapshots
+  const peak = Math.max(0, ...snaps.map(s => s.netWorth))
+  const last = netWorth(life)
+  const wealthOf = (n: number) => clamp(Math.log(Math.max(n, 1) / c.wealthFloor) / Math.log(c.wealthTop / c.wealthFloor), 0, 1)
+  const rise = { low: 0.1, modest: 0.06, middle: 0.02, comfortable: 0, wealthy: -0.06 }[life.wealth]
+  const wealth = clamp(wealthOf(peak) * 0.55 + wealthOf(last) * 0.45 + (peak > 100000 ? rise : 0), 0, 1)
+  const happy = average(snaps.map(s => s.happiness))
+  const health = average(snaps.map(s => s.health))
+  const rel = average(snaps.map(s => s.rel))
+  const goals = life.money.goals.filter(g => g.status !== 'open')
+  const met = goals.filter(g => g.status === 'met').length
+  const goalShare = goals.length ? clamp((met / goals.length) * (0.55 + Math.min(met, 3) * 0.15), 0, 1) : c.noGoals
+  const impact = clamp(life.tally.impact / c.impactFull, 0, 1)
+  const parts: ScorePart[] = [
+    { key: 'happiness', label: 'Happiness', max: c.happiness, points: c.happiness * clamp((happy - 22) / 56, 0, 1), why: `Averaged ${Math.round(happy)} out of 100 over your life` },
+    { key: 'wealth', label: 'Wealth', max: c.wealth, points: c.wealth * wealth, why: `Peaked at ${money(peak)}, ended with ${money(last)}` },
+    { key: 'health', label: 'Health', max: c.health, points: c.health * (clamp((life.age - 18) / (c.fullAge - 18), 0, 1) * 0.65 + clamp((health - 25) / 55, 0, 1) * 0.35), why: `Lived to ${life.age} with average health of ${Math.round(health)}` },
+    { key: 'relationships', label: 'Relationships', max: c.relationships, points: c.relationships * clamp((rel - 15) / 62, 0, 1), why: `Closeness averaged ${Math.round(rel)} out of 100` },
+    { key: 'impact', label: 'Impact', max: c.impact, points: c.impact * impact, why: impact > 0.75 ? 'Many people are better off because you were here' : impact > 0.4 ? 'You left things better than you found them' : 'Few people outside your circle felt the difference' },
+    { key: 'goals', label: 'Goals', max: c.goals, points: c.goals * goalShare, why: goals.length ? `Met ${met} of ${goals.length}` : 'You never set any' },
+  ].map(p => ({ ...p, points: Math.round(p.points) }))
+  return { total: clamp(sum(parts.map(p => p.points)), 0, 1000), parts }
+}
+
+const pro = { she: ['She', 'her', 'was'], he: ['He', 'his', 'was'], they: ['They', 'their', 'were'] } as const
+
+/** An obituary built only from things that really happened. */
+export function summarize(life: Life, cause: string): Summary {
+  const { total, parts } = scoreLife(life)
+  const [They, their, were] = pro[life.pronoun]
+  const verb = (one: string, many: string) => (life.pronoun === 'they' ? many : one)
+  const snaps = life.snapshots
+  const peakSnap = snaps.reduce((a, b) => (b.netWorth > a.netWorth ? b : a), snaps[0])
+  const jobs = [...life.career.history]
+  if (life.career.job) jobs.push({ title: life.career.job.title, employer: life.career.job.employer, careerId: life.career.job.careerId, from: life.career.job.startAge, to: life.age, lastPay: life.career.job.pay, why: 'Still working' })
+  const groups = new Map<string, number>()
+  for (const j of jobs) groups.set(careerById(j.careerId).name, (groups.get(careerById(j.careerId).name) ?? 0) + (j.to - j.from))
+  const main = [...groups.entries()].sort((a, b) => b[1] - a[1])[0]
+  const top = [...jobs].sort((a, b) => b.lastPay - a.lastPay)[0]
+  const name = `${life.first} ${life.last}`
+  const degree = [...life.edu.degrees].reverse().find(d => d.level !== 'associate') ?? life.edu.degrees[0]
+  const lines: string[] = []
+  lines.push(`${name}, ${life.age}, died of ${cause} in ${cityById(life.city).name}.`)
+  if (degree) lines.push(`${They} graduated from ${degree.schoolName}${degree.schoolType === 'med' ? ' with a medical degree' : degree.major ? ` with a degree in ${majorById(degree.major).name.toLowerCase()}` : ''} at ${degree.age}${main ? `, then spent ${main[1]} years in ${main[0].toLowerCase()}` : ''}.`)
+  else if (main) lines.push(`${They} never finished a degree and spent ${main[1]} years in ${main[0].toLowerCase()}.`)
+  if (top) lines.push(`${They} rose as far as ${inline(top.title)} at ${top.employer.replace(/^your own truck$/, `${their} own shop`)}, making ${money(top.lastPay)} a year at the top.`)
+  const wins = [...life.tally.bestDeal].sort((a, b) => b.size - a.size)
+  const regrets = [...life.tally.regrets].sort((a, b) => b.size - a.size)
+  const uniq = (l: { text: string }[]) => [...new Set(l.map(x => x.text))]
+  const allCars = [...life.pastCars, ...life.garage.map(c => ({ modelId: c.modelId, color: c.color, from: c.boughtAge, to: life.age, paid: c.paid, sold: c.value, why: 'Kept to the end' }))].sort((a, b) => a.from - b.from)
+  const bestCar = [...allCars].sort((a, b) => carModel(b.modelId).level - carModel(a.modelId).level)[0]
+  const longCar = [...allCars].sort((a, b) => b.to - b.from - (a.to - a.from))[0]
+  if (bestCar && carModel(bestCar.modelId).level >= 5) lines.push(`People who knew ${life.pronoun === 'they' ? 'them' : life.pronoun === 'he' ? 'him' : 'her'} remember the ${carModel(bestCar.modelId).name}.`)
+  else if (longCar && longCar.to - longCar.from >= 12) lines.push(`${They} drove the same ${carModel(longCar.modelId).name} for ${longCar.to - longCar.from} years.`)
+  const friends = life.people.filter(p => p.alive && p.rel >= 45)
+  const close = life.people.filter(p => p.rel >= 60)
+  if (friends.length) lines.push(`${They} ${verb('is', 'are')} survived by ${friends.slice(0, 3).map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`)
+  else lines.push(close.length ? `Most of the people ${verb('she', 'they').replace('she', life.pronoun)} loved had gone first.` : `The service was small.`)
+  const net = netWorth(life)
+  if (net > 1000000) lines.push(`${They} left an estate of ${money(net)}.`)
+  else if (net < -5000) lines.push(`${They} died owing ${money(-net)} more than ${life.pronoun} owned.`)
+  const happy = average(snaps.map(s => s.happiness))
+  lines.push(happy >= 66 ? `By every account, ${life.pronoun} ${were} happy.` : happy >= 50 ? `It was, on balance, a good life.` : happy >= 38 ? `It was not an easy life, and ${life.pronoun} did not pretend otherwise.` : `Friends say ${life.pronoun} never seemed to find what ${life.pronoun} ${were} looking for.`)
+  const metGoals = life.money.goals.filter(g => g.status === 'met').map(goalName)
+  return {
+    age: life.age, cause, obituary: lines, score: total, parts, peakNet: Math.round(peakSnap?.netWorth ?? 0), peakAge: peakSnap?.age ?? life.age, finalNet: Math.round(net),
+    estate: Math.max(0, Math.round(net)), wins: [...new Set([...uniq(wins), ...metGoals.map(g => `Met a goal: ${g}`)])].slice(0, 6), regrets: uniq(regrets).slice(0, 5), careerPath: jobs, carsOwned: allCars, topTitle: top?.title ?? 'Never held a job',
+  }
+}

@@ -1,0 +1,44 @@
+import { CITY_LEVELS, cityById } from './data'
+import type { Life, LogKind, StatKey } from './types'
+
+export const clamp = (n: number, lo: number, hi: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo)
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+export const round = (n: number, to = 1) => Math.round(n / to) * to
+export const logistic = (x: number) => 1 / (1 + Math.exp(-x))
+export const sum = (list: number[]) => list.reduce((a, b) => a + b, 0)
+export const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-US')}`
+
+export function say(life: Life, kind: LogKind, text: string, title?: string, pick?: string) {
+  life.log.push({ age: life.age, kind, text, ...(title ? { title } : {}), ...(pick ? { pick } : {}) })
+}
+const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU)$/
+/** Job titles mid-sentence: lowercase, except the parts that are always capitals. */
+export const inline = (title: string) => title.split(' ').map(w => (KEEP.test(w.replace(/,$/, '')) ? w : w.toLowerCase())).join(' ')
+export const withArticle = (title: string) => `${/^([aeio]|under|un[^i])/i.test(title) && !/^(one)/i.test(title) ? 'an' : 'a'} ${inline(title)}`
+
+export function bump(life: Life, key: StatKey, by: number) { life.stats[key] = clamp(life.stats[key] + by, 0, 100) }
+
+export const cityCost = (id: string) => CITY_LEVELS[cityById(id).level].cost
+export const cityRent = (id: string) => CITY_LEVELS[cityById(id).level].rent
+
+/** A three point pay band: 0 is low, 0.5 is mid, 1 is high. */
+export function band(pay: readonly number[], t: number): number {
+  const p = clamp(t, 0, 1)
+  return p < 0.5 ? lerp(pay[0], pay[1], p * 2) : lerp(pay[1], pay[2], (p - 0.5) * 2)
+}
+export function bandPosition(pay: readonly number[], amount: number): number {
+  if (amount <= pay[1]) return clamp((amount - pay[0]) / Math.max(1, pay[1] - pay[0]), 0, 1) * 0.5
+  return 0.5 + clamp((amount - pay[1]) / Math.max(1, pay[2] - pay[1]), 0, 1) * 0.5
+}
+export const uid = (life: Life, prefix: string) => `${prefix}${++life.count}`
+export const invested = (life: Life) => life.money.brokerage + life.money.k401 + life.money.roth + life.money.firmCapital
+export const totalDebt = (life: Life) => life.money.card + sum(life.money.loans.map(l => l.balance))
+export const carsValue = (life: Life) => sum(life.garage.map(c => c.value))
+export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) - totalDebt(life)
+export const relAverage = (life: Life) => {
+  const alive = life.people.filter(p => p.alive)
+  return alive.length ? sum(alive.map(p => p.rel)) / alive.length : 30
+}
+export function regret(life: Life, text: string, size: number) { life.tally.regrets.push({ text, size }) }
+export function win(life: Life, text: string, size: number) { life.tally.bestDeal.push({ text, size }) }
+export const eduRank: Record<string, number> = { none: 0, ged: 1, hs: 1, some: 2, associate: 3, bachelor: 4, master: 5, professional: 6 }

@@ -1,0 +1,61 @@
+{
+  "year": 2027,
+  "source": "https://quantcalc.app/tax-brackets-2027/",
+  "federal": {
+    "source": "https://quantcalc.app/tax-brackets-2027/",
+    "standardDeduction": { "single": 16600, "married": 33200 },
+    "single": [
+      { "upTo": 12800, "rate": 0.10 }, { "upTo": 52025, "rate": 0.12 }, { "upTo": 109125, "rate": 0.22 },
+      { "upTo": 208325, "rate": 0.24 }, { "upTo": 264550, "rate": 0.32 }, { "upTo": 661375, "rate": 0.35 }, { "upTo": null, "rate": 0.37 }
+    ],
+    "married": [
+      { "upTo": 25600, "rate": 0.10 }, { "upTo": 104050, "rate": 0.12 }, { "upTo": 218250, "rate": 0.22 },
+      { "upTo": 416650, "rate": 0.24 }, { "upTo": 529100, "rate": 0.32 }, { "upTo": 793650, "rate": 0.35 }, { "upTo": null, "rate": 0.37 }
+    ]
+  },
+  "payroll": {
+    "source": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
+    "socialSecurityRate": 0.062, "wageBase": 192300, "medicareRate": 0.0145,
+    "extraMedicareRate": 0.009, "extraMedicareOver": 200000
+  },
+  "capitalGains": { "source": "tuning", "check": "Simplified to one 15% long-term rate for everyone. The real rate is 0%, 15% or 20% by income.", "rate": 0.15 },
+  "retirement": {
+    "source": "https://irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
+    "k401Limit": 25500, "k401CatchUp": 8500, "iraLimit": 7500, "iraCatchUp": 1100, "catchUpAge": 50,
+    "rothPhaseOutSingle": [158000, 173000], "rothPhaseOutMarried": [250000, 260000],
+    "earlyPenalty": 0.10, "penaltyFreeAge": 60
+  },
+  "socialSecurity": {
+    "source": "tuning",
+    "check": "Bend points are the 2026 figures; the 2027 ones could not be confirmed. Everyone claims at 67.",
+    "bendPoints": [1286, 7749], "rates": [0.9, 0.32, 0.15], "claimAge": 67, "topYears": 35, "taxableShare": 0.85
+  },
+  "states": {
+    "NY": { "rate": 0.050, "high": 0.0685, "source": "tuning", "check": "Blended rate, not the real brackets" },
+    "CA": { "rate": 0.048, "high": 0.103, "source": "tuning", "check": "Blended rate, not the real brackets" },
+    "MA": { "rate": 0.050, "high": 0.050, "source": "tuning", "check": "Flat 5%, not confirmed for 2027" },
+    "WA": { "rate": 0, "high": 0, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" },
+    "FL": { "rate": 0, "high": 0, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" },
+    "TX": { "rate": 0, "high": 0, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" },
+    "NV": { "rate": 0, "high": 0, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" },
+    "TN": { "rate": 0, "high": 0, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" },
+    "NJ": { "rate": 0.035, "high": 0.0637, "source": "tuning", "check": "Blended rate, not the real brackets" },
+    "IL": { "rate": 0.0495, "high": 0.0495, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
+    "PA": { "rate": 0.0307, "high": 0.0307, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
+    "CO": { "rate": 0.044, "high": 0.044, "source": "https://taxfoundation.org/wp-content/uploads/2026/05/TaxFoundation_FactsFigures26-5-28.pdf" },
+    "GA": { "rate": 0.0509, "high": 0.0509, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
+    "AZ": { "rate": 0.025, "high": 0.025, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
+    "MN": { "rate": 0.062, "high": 0.0985, "source": "tuning", "check": "Blended rate, not the real brackets" },
+    "OR": { "rate": 0.080, "high": 0.099, "source": "tuning", "check": "Blended rate, not the real brackets" },
+    "NC": { "rate": 0.0399, "high": 0.0399, "source": "https://taxfoundation.org/research/all/state/2026-state-tax-changes/" },
+    "UT": { "rate": 0.045, "high": 0.045, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
+    "VA": { "rate": 0.050, "high": 0.0575, "source": "tuning", "check": "Blended rate, not the real brackets" },
+    "OH": { "rate": 0.0275, "high": 0.0275, "source": "https://taxfoundation.org/research/all/state/2026-state-tax-changes/" },
+    "IN": { "rate": 0.0295, "high": 0.0295, "source": "https://taxfoundation.org/research/all/state/2026-state-tax-changes/" },
+    "MO": { "rate": 0.043, "high": 0.047, "source": "tuning", "check": "Blended rate, not the real brackets" },
+    "MI": { "rate": 0.0425, "high": 0.0425, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
+    "WI": { "rate": 0.045, "high": 0.0765, "source": "tuning", "check": "Blended rate, not the real brackets" },
+    "LA": { "rate": 0.030, "high": 0.030, "source": "tuning", "check": "Flat rate, not confirmed for 2027" }
+  },
+  "stateRules": { "source": "tuning", "exempt": 10000, "highOver": 250000 }
+}

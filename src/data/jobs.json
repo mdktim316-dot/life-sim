@@ -1,0 +1,344 @@
+{
+  "note": "One engine runs every career. pay is [low, mid, high] for the level. promo is the yearly chance of moving up once minYears is met, for a solid performer in a normal economy. needs is what the level requires.",
+  "efforts": {
+    "general": {
+      "title": "Effort at work", "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Do the job, go home on time.", "perf": -9, "stress": -9, "happy": 2, "rel": 2, "pay": 0, "health": 0 },
+        { "id": "mid", "label": "Steady", "detail": "Reliable, sane hours.", "perf": 0, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Push", "detail": "Volunteer for the hard projects.", "perf": 10, "stress": 13, "happy": -2, "rel": -3, "pay": 0, "health": -0.4 }
+      ]
+    },
+    "accounting": {
+      "title": "Busy season", "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Protect your evenings", "detail": "50 hour weeks from January to April. People will notice.", "perf": -9, "stress": -9, "happy": 2, "rel": 2, "pay": 0, "health": 0 },
+        { "id": "mid", "label": "Pull your weight", "detail": "60 hours and most Saturdays.", "perf": 0, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "First in, last out", "detail": "75 hours. Better reviews, and nobody at home sees you until May.", "perf": 11, "stress": 15, "happy": -3, "rel": -5, "pay": 0.02, "health": -0.6 }
+      ]
+    },
+    "banking": {
+      "title": "Deal season", "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Guard your weekends", "detail": "Still 65 hours. Your ranking will show it.", "perf": -12, "stress": -10, "happy": 2, "rel": 2, "pay": 0, "health": 0.2 },
+        { "id": "mid", "label": "Keep pace", "detail": "80 hours, phone always on.", "perf": 0, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Never say no", "detail": "100 hours. Top bucket bonus or a breakdown.", "perf": 11, "stress": 14, "happy": -4, "rel": -6, "pay": 0, "health": -1.2 }
+      ]
+    },
+    "medicine": {
+      "title": "Call and nights", "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Light call", "detail": "Trade away nights where you can. Slightly less pay.", "perf": -5, "stress": -11, "happy": 2, "rel": 3, "pay": -0.06, "health": 0.2 },
+        { "id": "mid", "label": "Fair share", "detail": "The standard rotation.", "perf": 0, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Extra nights", "detail": "Pick up shifts for more money and more practice.", "perf": 6, "stress": 14, "happy": -3, "rel": -5, "pay": 0.13, "health": -0.8 }
+      ]
+    },
+    "trade": {
+      "title": "Overtime", "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Straight 40s", "detail": "Home for dinner. No overtime pay.", "perf": -3, "stress": -7, "happy": 3, "rel": 3, "pay": 0, "health": 0.1 },
+        { "id": "mid", "label": "Some overtime", "detail": "A long day or two each week.", "perf": 2, "stress": 0, "happy": 0, "rel": 0, "pay": 0.09, "health": -0.2 },
+        { "id": "high", "label": "Every hour offered", "detail": "Six days a week at time and a half. Your back keeps count.", "perf": 7, "stress": 12, "happy": -3, "rel": -5, "pay": 0.26, "health": -1.0 }
+      ]
+    },
+    "retail": {
+      "title": "Hours and shifts", "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Set hours only", "detail": "No call-ins, no closing shifts.", "perf": -8, "stress": -8, "happy": 3, "rel": 2, "pay": -0.04, "health": 0 },
+        { "id": "mid", "label": "Take what's posted", "detail": "Weekends included.", "perf": 0, "stress": 0, "happy": 0, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Cover every gap", "detail": "Holidays, truck days, doubles. This is how people get promoted.", "perf": 11, "stress": 12, "happy": -3, "rel": -4, "pay": 0.11, "health": -0.4 }
+      ]
+    },
+    "teaching": {
+      "title": "Outside the classroom", "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Contract hours", "detail": "Grade what you can, leave the rest.", "perf": -6, "stress": -10, "happy": 1, "rel": 2, "pay": 0, "health": 0 },
+        { "id": "mid", "label": "Run a club", "detail": "A small stipend and long Tuesdays.", "perf": 2, "stress": 0, "happy": 2, "rel": 0, "pay": 0.03, "health": 0 },
+        { "id": "high", "label": "Everything they ask", "detail": "Coaching, tutoring, summer school.", "perf": 9, "stress": 13, "happy": 1, "rel": -3, "pay": 0.12, "health": -0.4 }
+      ]
+    }
+  },
+  "careers": [
+    {
+      "id": "public_tax", "group": "accounting", "name": "Public accounting, tax", "effort": "accounting",
+      "blurb": "Returns, deadlines and clients who call in March. The CPA license opens the manager door.",
+      "pools": [ { "pool": "big_accounting", "weight": 3, "shift": 0.12, "bar": 0.12, "stress": 5 }, { "pool": "mid_accounting", "weight": 4, "shift": 0, "bar": 0, "stress": 0 }, { "pool": "local_accounting", "weight": 2, "shift": -0.22, "bar": -0.15, "stress": -6 } ],
+      "cityAdjust": 1, "layoff": 0.018, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 0.5, "joy": 0, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.75, "when": { "edu": ["bachelor", "master"], "major": ["accounting"] } },
+        { "level": 0, "odds": 0.22, "when": { "edu": ["bachelor", "master"], "major": ["finance", "economics", "information_systems"] } },
+        { "level": 1, "odds": 0.5, "when": { "exp": { "accounting": 3 } } },
+        { "level": 2, "odds": 0.3, "when": { "exp": { "accounting": 6 }, "license": ["cpa"] } },
+        { "level": 3, "odds": 0.12, "when": { "exp": { "accounting": 10 }, "license": ["cpa"] } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Tax associate", "pay": [63750, 75750, 87500], "minYears": 2, "promo": 0.5, "stress": 58, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "senior", "title": "Senior tax associate", "pay": [78500, 96500, 111500], "minYears": 2, "promo": 0.36, "stress": 62, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "manager", "title": "Tax manager", "pay": [104250, 124000, 143250], "minYears": 3, "promo": 0.26, "stress": 65, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "senior_manager", "title": "Senior tax manager", "pay": [126500, 143500, 160250], "minYears": 3, "promo": 0.17, "stress": 68, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "director", "title": "Tax director", "pay": [148000, 184750, 224250], "minYears": 2, "promo": 0.075, "stress": 69, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "partner", "title": "Tax partner", "pay": [250000, 385000, 600000], "minYears": 99, "promo": 0, "stress": 72, "needs": { "license": ["cpa"], "expYears": 12 }, "special": "partner", "source": "tuning", "check": "Partner pay is the range from the brief, without a link." }
+      ]
+    },
+    {
+      "id": "public_audit", "group": "accounting", "name": "Public accounting, audit", "effort": "accounting",
+      "blurb": "You check other companies' numbers. Travel, checklists and a fast education in how businesses really work.",
+      "pools": [ { "pool": "big_accounting", "weight": 4, "shift": 0.12, "bar": 0.12, "stress": 5 }, { "pool": "mid_accounting", "weight": 4, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 1, "layoff": 0.02, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 0.5, "joy": 0, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.78, "when": { "edu": ["bachelor", "master"], "major": ["accounting"] } },
+        { "level": 0, "odds": 0.2, "when": { "edu": ["bachelor", "master"], "major": ["finance", "economics"] } },
+        { "level": 1, "odds": 0.45, "when": { "exp": { "accounting": 3 } } },
+        { "level": 2, "odds": 0.28, "when": { "exp": { "accounting": 6 }, "license": ["cpa"] } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Audit associate", "pay": [58750, 70750, 82500], "minYears": 2, "promo": 0.52, "stress": 58, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "senior", "title": "Senior audit associate", "pay": [74250, 88000, 97500], "minYears": 2, "promo": 0.36, "stress": 63, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "manager", "title": "Audit manager", "pay": [98750, 115750, 133750], "minYears": 3, "promo": 0.25, "stress": 66, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "senior_manager", "title": "Senior audit manager", "pay": [142750, 182750, 222750], "minYears": 3, "promo": 0.15, "stress": 69, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "director", "title": "Audit director", "pay": [165000, 205000, 245000], "minYears": 2, "promo": 0.07, "stress": 70, "needs": { "license": ["cpa"] }, "source": "tuning", "check": "The Robert Half 2027 audit director range could not be found." },
+        { "id": "partner", "title": "Audit partner", "pay": [240000, 360000, 550000], "minYears": 99, "promo": 0, "stress": 73, "needs": { "license": ["cpa"], "expYears": 12 }, "special": "partner", "source": "tuning", "check": "Partner pay is the range from the brief, without a link." }
+      ]
+    },
+    {
+      "id": "industry_accounting", "group": "accounting", "name": "Corporate accounting", "effort": "general",
+      "blurb": "One company's books, month after month. Better hours than public, and a ladder that can end at CFO.",
+      "pools": [ { "pool": "big_corporate", "weight": 3, "shift": 0.08, "bar": 0.08, "stress": 2 }, { "pool": "mid_corporate", "weight": 5, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 1, "layoff": 0.024, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 0.5, "joy": 2, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.7, "when": { "edu": ["bachelor", "master"], "major": ["accounting", "finance", "economics"] } },
+        { "level": 0, "odds": 0.25, "when": { "edu": ["associate"] } },
+        { "level": 1, "odds": 0.75, "when": { "exp": { "accounting": 1 } } },
+        { "level": 2, "odds": 0.75, "when": { "exp": { "accounting": 3 } } },
+        { "level": 3, "odds": 0.6, "when": { "exp": { "accounting": 6 } } },
+        { "level": 4, "odds": 0.4, "when": { "exp": { "accounting": 9 }, "license": ["cpa"] } },
+        { "level": 5, "odds": 0.22, "when": { "exp": { "accounting": 12 }, "license": ["cpa"] } }
+      ],
+      "levels": [
+        { "id": "entry", "title": "Entry-level accountant", "pay": [55750, 63000, 70000], "minYears": 1, "promo": 0.6, "stress": 42, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "staff", "title": "Staff accountant", "pay": [67000, 76500, 89500], "minYears": 2, "promo": 0.4, "stress": 44, "source": "https://www.roberthalf.com/us/en/insights/research/finance-and-accounting-salary-trends" },
+        { "id": "senior", "title": "Senior accountant", "pay": [81500, 96750, 111250], "minYears": 3, "promo": 0.24, "stress": 47, "source": "https://www.roberthalf.com/us/en/insights/career-development/whats-the-typical-senior-accountant-salary" },
+        { "id": "manager", "title": "Accounting manager", "pay": [98250, 115000, 128500], "minYears": 3, "promo": 0.19, "stress": 52, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "assistant_controller", "title": "Assistant controller", "pay": [95500, 124500, 144250], "minYears": 2, "promo": 0.17, "stress": 54, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "divisional_controller", "title": "Divisional controller", "pay": [124750, 163750, 178750], "minYears": 3, "promo": 0.13, "stress": 57, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "controller", "title": "Corporate controller", "pay": [154500, 187500, 216250], "minYears": 4, "promo": 0.055, "stress": 61, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "cfo", "title": "Chief financial officer", "pay": [215000, 273250, 326250], "minYears": 99, "promo": 0, "stress": 66, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" }
+      ]
+    },
+    {
+      "id": "investment_banking", "group": "banking", "name": "Investment banking", "effort": "banking",
+      "blurb": "Deals, models and very little sleep. A yearly bonus decided by the market and your ranking. Most people leave early.",
+      "pools": [ { "pool": "big_bank", "weight": 4, "shift": 0.05, "bar": 0.02, "stress": 2 }, { "pool": "mid_bank", "weight": 3, "shift": -0.25, "bar": -0.02, "stress": 0 } ],
+      "cityAdjust": 0, "onlyCities": ["new_york", "san_francisco", "chicago"], "layoff": 0.05, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 0.25, "joy": -2, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.42, "elite": true, "when": { "edu": ["bachelor", "master"], "gpa": [3.5, 4], "network": [30, 100], "internship": ["banking"], "expYearsMax": 3 } },
+        { "level": 0, "odds": 0.05, "elite": true, "when": { "edu": ["bachelor", "master"], "gpa": [3.6, 4], "network": [45, 100], "expYearsMax": 3 } },
+        { "level": 1, "odds": 0.25, "elite": true, "when": { "exp": { "banking": 2 } } },
+        { "level": 2, "odds": 0.15, "elite": true, "when": { "exp": { "banking": 6 } } }
+      ],
+      "levels": [
+        { "id": "analyst", "title": "Investment banking analyst", "pay": [100000, 112500, 125000], "bonus": [0.55, 0.88], "minYears": 2, "maxYears": 3, "promo": 0.3, "stress": 78, "source": "https://mergersandinquisitions.com/investment-banker-salary/" },
+        { "id": "associate", "title": "Investment banking associate", "pay": [175000, 200000, 225000], "bonus": [0.55, 1.25], "minYears": 3, "maxYears": 5, "promo": 0.24, "stress": 77, "source": "https://mergersandinquisitions.com/investment-banker-salary/" },
+        { "id": "vp", "title": "Vice president, investment banking", "pay": [250000, 275000, 300000], "bonus": [1.0, 1.7], "minYears": 3, "maxYears": 7, "promo": 0.2, "stress": 76, "source": "https://mergersandinquisitions.com/investment-banker-salary/" },
+        { "id": "director", "title": "Director, investment banking", "pay": [300000, 325000, 350000], "bonus": [1.2, 1.6], "minYears": 2, "maxYears": 8, "promo": 0.15, "stress": 75, "source": "https://mergersandinquisitions.com/investment-banker-salary/" },
+        { "id": "md", "title": "Managing director", "pay": [400000, 500000, 600000], "bonus": [1.2, 2.6], "minYears": 99, "promo": 0, "stress": 77, "source": "https://mergersandinquisitions.com/investment-banker-salary/" }
+      ]
+    },
+    {
+      "id": "corporate_finance", "group": "finance", "name": "Corporate finance", "effort": "general",
+      "blurb": "Budgets, forecasts and explaining variances. Calmer than a bank and always in demand.",
+      "pools": [ { "pool": "big_corporate", "weight": 4, "shift": 0.08, "bar": 0.08, "stress": 2 }, { "pool": "mid_corporate", "weight": 4, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 1, "layoff": 0.028, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 0.4, "joy": 1, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.62, "when": { "edu": ["bachelor", "master"], "major": ["finance", "economics", "accounting"] } },
+        { "level": 0, "odds": 0.2, "when": { "edu": ["bachelor", "master"], "gpa": [3.3, 4] } },
+        { "level": 1, "odds": 0.65, "when": { "exp": { "finance": 3 } } },
+        { "level": 1, "odds": 0.85, "when": { "exp": { "banking": 1 } } },
+        { "level": 1, "odds": 0.4, "when": { "exp": { "accounting": 4 } } },
+        { "level": 2, "odds": 0.45, "when": { "exp": { "finance": 6 } } },
+        { "level": 2, "odds": 0.65, "when": { "exp": { "banking": 4 } } },
+        { "level": 3, "odds": 0.4, "when": { "exp": { "banking": 7 } } },
+        { "level": 3, "odds": 0.25, "when": { "exp": { "finance": 11 } } }
+      ],
+      "levels": [
+        { "id": "analyst", "title": "Financial analyst", "pay": [68000, 83000, 97000], "minYears": 2, "promo": 0.4, "stress": 46, "source": "https://www.roberthalf.com/us/en/insights/research/finance-and-accounting-salary-trends", "check": "Only the $83,000 midpoint is confirmed. The low and high ends are estimates." },
+        { "id": "senior", "title": "Senior financial analyst", "pay": [88000, 102740, 121000], "minYears": 3, "promo": 0.24, "stress": 49, "source": "https://www.bls.gov/ooh/business-and-financial/financial-analysts.htm", "check": "Midpoint is the BLS median for all analysts. The low and high ends are estimates." },
+        { "id": "manager", "title": "Finance manager", "pay": [112000, 132000, 155000], "minYears": 3, "promo": 0.18, "stress": 54, "source": "tuning", "check": "Robert Half finance manager range could not be found." },
+        { "id": "director", "title": "Director of finance", "pay": [145000, 175000, 210000], "minYears": 4, "promo": 0.09, "stress": 59, "source": "tuning", "check": "Robert Half director of finance range could not be found." },
+        { "id": "vp", "title": "Vice president of finance", "pay": [185000, 230000, 285000], "minYears": 99, "promo": 0, "stress": 64, "source": "tuning", "check": "Robert Half VP finance range could not be found." }
+      ]
+    },
+    {
+      "id": "corporate_development", "group": "banking", "name": "Corporate development", "effort": "general",
+      "blurb": "You buy companies for one company. Bankers take the pay cut for the weekends.",
+      "pools": [ { "pool": "big_corporate", "weight": 1, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 0.6, "layoff": 0.035, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 0.3, "joy": 3, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.6, "when": { "exp": { "banking": 2 } } },
+        { "level": 1, "odds": 0.4, "when": { "exp": { "banking": 5 } } },
+        { "level": 2, "odds": 0.25, "when": { "exp": { "banking": 9 } } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Corporate development associate", "pay": [125000, 150000, 180000], "minYears": 3, "promo": 0.25, "stress": 54, "source": "tuning", "check": "Corporate development pay could not be confirmed." },
+        { "id": "director", "title": "Director, corporate development", "pay": [195000, 235000, 285000], "minYears": 4, "promo": 0.1, "stress": 58, "source": "tuning", "check": "Corporate development pay could not be confirmed." },
+        { "id": "head", "title": "Head of corporate development", "pay": [290000, 360000, 450000], "minYears": 99, "promo": 0, "stress": 62, "source": "tuning", "check": "Corporate development pay could not be confirmed." }
+      ]
+    },
+    {
+      "id": "private_equity", "group": "banking", "name": "Private equity", "effort": "banking",
+      "blurb": "The exit every analyst talks about. Fewer seats, longer memory, and a share of the upside if you last.",
+      "pools": [ { "pool": "private_equity", "weight": 1, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 0, "onlyCities": ["new_york", "san_francisco", "boston", "chicago"], "layoff": 0.05, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 0.2, "joy": 0, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.16, "elite": true, "when": { "exp": { "banking": 2 }, "perf": [62, 100] } },
+        { "level": 1, "odds": 0.06, "elite": true, "when": { "exp": { "banking": 7 }, "perf": [65, 100] } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Private equity associate", "pay": [140000, 155000, 172000], "bonus": [0.4, 0.85], "minYears": 3, "maxYears": 5, "promo": 0.2, "stress": 71, "source": "tuning", "check": "Totals are set near self-reported averages of $229,000 to $272,000 on a forum." },
+        { "id": "vp", "title": "Vice president, private equity", "pay": [225000, 260000, 300000], "bonus": [0.7, 1.4], "minYears": 4, "maxYears": 8, "promo": 0.11, "stress": 70, "source": "tuning", "check": "Private equity VP pay could not be confirmed." },
+        { "id": "partner", "title": "Partner, private equity", "pay": [450000, 600000, 800000], "bonus": [0.8, 3.0], "minYears": 99, "promo": 0, "stress": 71, "source": "tuning", "check": "Private equity partner pay could not be confirmed." }
+      ]
+    },
+    {
+      "id": "medicine", "group": "medicine", "name": "Medicine", "effort": "medicine",
+      "blurb": "Four years of medical school, three to six of residency, then one of the best paid jobs in the country.",
+      "pools": [ { "pool": "hospital", "weight": 1, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 0.15, "layoff": 0.004, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 2.2, "joy": 6, "source": "tuning",
+      "entries": [ { "level": 1, "odds": 0.95, "when": { "license": ["physician"] } } ],
+      "levels": [
+        { "id": "resident", "title": "Resident", "pay": [68166, 68166, 68166], "minYears": 99, "promo": 0, "stress": 76, "special": "resident", "source": "https://ama-assn.org/medical-residents/residency-life/resident-physician-pay-still-rising-growth-trails-inflation" },
+        { "id": "attending", "title": "Attending", "pay": [0.78, 1.0, 1.28], "minYears": 9, "promo": 0.06, "stress": 60, "special": "specialtyPay", "source": "tuning", "check": "New attendings start near 80% of the specialty average." },
+        { "id": "chief", "title": "Department chief", "pay": [1.12, 1.25, 1.45], "minYears": 99, "promo": 0, "stress": 65, "special": "specialtyPay", "source": "tuning", "check": "Chief premium is an estimate." }
+      ]
+    },
+    {
+      "id": "electrician", "group": "trade", "name": "Electrician", "effort": "trade",
+      "blurb": "Paid from day one, no tuition, and a license at the end of it.",
+      "pools": [ { "pool": "electrical", "weight": 1, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 1, "layoff": 0.035, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 1.1, "joy": 4, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.62, "when": { "edu": ["ged", "hs", "some", "associate", "bachelor", "master"] } },
+        { "level": 1, "odds": 0.92, "when": { "license": ["journeyman"] } },
+        { "level": 2, "odds": 0.55, "when": { "license": ["master_electrician"] } }
+      ],
+      "levels": [
+        { "id": "apprentice", "title": "Apprentice electrician", "pay": [41800, 42640, 43400], "minYears": 99, "promo": 0, "stress": 40, "special": "apprentice", "source": "https://hirevets.shrm.org/jobs/63f39a26932fba001d600797", "check": "First-year pay matches one union local ($20.86 an hour) and the BLS 10th percentile." },
+        { "id": "journeyman", "title": "Journeyman electrician", "pay": [57500, 65500, 80000], "minYears": 4, "promo": 0.24, "stress": 41, "needs": { "license": ["journeyman"] }, "source": "https://www.bls.gov/OOH/construction-and-extraction/electricians.htm", "check": "Built around the $63,190 median and $83,940 75th percentile." },
+        { "id": "foreman", "title": "Electrical foreman", "pay": [78000, 91000, 108510], "minYears": 4, "promo": 0.1, "stress": 50, "needs": { "license": ["journeyman"] }, "source": "https://fourweekmba.com/electrician-pay-top-10-percent-108510-1-7x-median-63190-bls-2025/" },
+        { "id": "superintendent", "title": "Electrical superintendent", "pay": [102000, 118000, 140000], "minYears": 99, "promo": 0, "stress": 57, "source": "tuning", "check": "Superintendent pay is an estimate." }
+      ]
+    },
+    {
+      "id": "electrical_contractor", "group": "trade", "name": "Independent electrical contractor", "effort": "trade",
+      "blurb": "Your name on the truck. Good years are very good. Slow years come out of your own pocket.",
+      "pools": [ { "pool": "self", "weight": 1, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 1, "layoff": 0, "match": { "rate": 0, "upTo": 0 }, "impact": 1.3, "joy": 8, "selfEmployed": true, "swing": 0.22, "startCost": 28000, "source": "tuning",
+      "entries": [ { "level": 0, "odds": 1, "when": { "license": ["master_electrician"], "cash": [28000, null] } } ],
+      "levels": [
+        { "id": "owner", "title": "Electrical contractor", "pay": [68000, 94000, 128000], "minYears": 5, "promo": 0.1, "stress": 55, "source": "tuning", "check": "Self-employed electrician income is an estimate. Phase 4 adds full business ownership." },
+        { "id": "crew", "title": "Electrical contractor with a crew", "pay": [115000, 158000, 220000], "minYears": 99, "promo": 0, "stress": 62, "source": "tuning", "check": "Self-employed electrician income is an estimate. Phase 4 adds full business ownership." }
+      ]
+    },
+    {
+      "id": "retail", "group": "retail", "name": "Retail", "effort": "retail",
+      "blurb": "Always hiring. Low pay at the bottom, a real ladder for people who stay and show up.",
+      "pools": [ { "pool": "retail", "weight": 1, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 1, "layoff": 0.04, "match": { "rate": 0.5, "upTo": 0.04 }, "impact": 0.35, "joy": -2, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 1, "when": {} },
+        { "level": 1, "odds": 0.6, "when": { "exp": { "retail": 2 } } },
+        { "level": 2, "odds": 0.35, "when": { "exp": { "retail": 5 } } },
+        { "level": 2, "odds": 0.3, "when": { "edu": ["bachelor", "master"] } },
+        { "level": 3, "odds": 0.25, "when": { "exp": { "retail": 9 } } }
+      ],
+      "levels": [
+        { "id": "associate", "title": "Sales associate", "pay": [26000, 28200, 33500], "minYears": 1, "promo": 0.34, "stress": 40, "source": "https://www.bls.gov/ooh/sales/retail-sales-workers.htm" },
+        { "id": "lead", "title": "Shift lead", "pay": [32000, 35500, 40000], "minYears": 2, "promo": 0.22, "stress": 45, "source": "https://www.onetonline.org/link/localwages/41-1011.00" },
+        { "id": "assistant", "title": "Assistant store manager", "pay": [38590, 45500, 54000], "minYears": 2, "promo": 0.15, "stress": 54, "source": "https://www.onetonline.org/link/localwages/41-1011.00" },
+        { "id": "manager", "title": "Store manager", "pay": [52000, 62130, 77080], "minYears": 4, "promo": 0.06, "stress": 59, "source": "https://www.onetonline.org/link/localwages/41-1011.00" },
+        { "id": "district", "title": "District manager", "pay": [84000, 102000, 128000], "minYears": 99, "promo": 0, "stress": 62, "source": "tuning", "check": "District manager pay is an estimate." }
+      ]
+    },
+    {
+      "id": "office", "group": "office", "name": "Office administration", "effort": "general",
+      "blurb": "Scheduling, invoices and being the person who knows where everything is.",
+      "pools": [ { "pool": "mid_corporate", "weight": 1, "shift": 0, "bar": 0, "stress": 0 }, { "pool": "big_corporate", "weight": 1, "shift": 0.05, "bar": 0.05, "stress": 0 } ],
+      "cityAdjust": 1, "layoff": 0.03, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 0.35, "joy": 0, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.55, "when": { "edu": ["ged", "hs", "some", "associate", "bachelor", "master"] } },
+        { "level": 1, "odds": 0.6, "when": { "edu": ["associate", "bachelor", "master"] } },
+        { "level": 1, "odds": 0.55, "when": { "exp": { "office": 3 } } },
+        { "level": 2, "odds": 0.35, "when": { "exp": { "office": 7 } } }
+      ],
+      "levels": [
+        { "id": "assistant", "title": "Office assistant", "pay": [35000, 39500, 45000], "minYears": 2, "promo": 0.3, "stress": 36, "source": "tuning", "check": "Office pay is an estimate until Phase 2." },
+        { "id": "administrator", "title": "Office administrator", "pay": [44000, 50500, 58500], "minYears": 3, "promo": 0.17, "stress": 40, "source": "tuning", "check": "Office pay is an estimate until Phase 2." },
+        { "id": "manager", "title": "Office manager", "pay": [57000, 66000, 78000], "minYears": 5, "promo": 0.07, "stress": 48, "source": "tuning", "check": "Office pay is an estimate until Phase 2." },
+        { "id": "operations", "title": "Operations manager", "pay": [78000, 92000, 112000], "minYears": 99, "promo": 0, "stress": 55, "source": "tuning", "check": "Office pay is an estimate until Phase 2." }
+      ]
+    },
+    {
+      "id": "teacher", "group": "teaching", "name": "Teaching", "effort": "teaching",
+      "blurb": "Thirty kids at a time, summers you mostly spend preparing, and a pension at the end.",
+      "pools": [ { "pool": "school_district", "weight": 1, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 1, "layoff": 0.008, "match": { "rate": 0, "upTo": 0 }, "pension": 0.019, "impact": 2.0, "joy": 6, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.88, "when": { "edu": ["bachelor", "master"], "major": ["education"] } },
+        { "level": 0, "odds": 0.42, "when": { "edu": ["bachelor", "master"] } }
+      ],
+      "levels": [
+        { "id": "teacher", "title": "Teacher", "pay": [45500, 48780, 53500], "minYears": 5, "promo": 0.3, "stress": 57, "source": "https://www.bls.gov/ooh/education-training-and-library/high-school-teachers.htm" },
+        { "id": "veteran", "title": "Senior teacher", "pay": [60000, 72040, 90000], "minYears": 5, "promo": 0.07, "stress": 54, "source": "https://www.bls.gov/ooh/education-training-and-library/high-school-teachers.htm" },
+        { "id": "assistant_principal", "title": "Assistant principal", "pay": [82000, 92000, 104000], "minYears": 3, "promo": 0.18, "stress": 61, "source": "tuning", "check": "Assistant principal pay is an estimate." },
+        { "id": "principal", "title": "Principal", "pay": [94000, 105870, 128000], "minYears": 99, "promo": 0, "stress": 64, "source": "https://www.bls.gov/ooh/management/elementary-middle-and-high-school-principals.htm" }
+      ]
+    },
+    {
+      "id": "field", "group": "field", "name": "Work in your field", "effort": "general",
+      "blurb": "A professional job that uses your degree. Pay follows your major. Phase 2 splits this into full careers.",
+      "pools": [ { "pool": "big_corporate", "weight": 3, "shift": 0.08, "bar": 0.08, "stress": 2 }, { "pool": "mid_corporate", "weight": 4, "shift": 0, "bar": 0, "stress": 0 } ],
+      "cityAdjust": 1, "layoff": 0.03, "match": { "rate": 0.5, "upTo": 0.06 }, "impact": 0.7, "joy": 2, "payFromMajor": true, "source": "tuning",
+      "entries": [
+        { "level": 0, "odds": 0.72, "when": { "edu": ["bachelor", "master"] } },
+        { "level": 1, "odds": 0.6, "when": { "exp": { "field": 4 } } },
+        { "level": 2, "odds": 0.4, "when": { "exp": { "field": 9 } } }
+      ],
+      "levels": [
+        { "id": "junior", "title": "Junior", "pay": [0.86, 1.0, 1.16], "minYears": 2, "promo": 0.38, "stress": 45, "special": "early", "source": "tuning" },
+        { "id": "mid", "title": "Mid-level", "pay": [0.92, 1.05, 1.18], "minYears": 3, "promo": 0.24, "stress": 48, "special": "between", "source": "tuning" },
+        { "id": "senior", "title": "Senior", "pay": [0.9, 1.02, 1.18], "minYears": 5, "promo": 0.08, "stress": 52, "special": "mid", "source": "tuning" },
+        { "id": "lead", "title": "Lead", "pay": [1.18, 1.34, 1.6], "minYears": 99, "promo": 0, "stress": 58, "special": "mid", "source": "tuning" }
+      ]
+    }
+  ],
+  "specialties": [
+    { "id": "pediatrics", "name": "Pediatrics", "title": "Pediatrician", "pay": 266000, "years": 3, "matchRate": 0.97, "bar": 240, "stress": -2, "source": "https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/", "check": "The average match rate is an estimate." },
+    { "id": "family", "name": "Family medicine", "title": "Family doctor", "pay": 288000, "years": 3, "matchRate": 0.94, "bar": 240, "stress": 0, "source": "https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/", "check": "Pay is from the brief. The average match rate is an estimate, set just below pediatrics as decided." },
+    { "id": "obgyn", "name": "OB-GYN", "title": "OB-GYN", "pay": 390000, "years": 4, "matchRate": 0.9, "bar": 246, "stress": 7, "source": "https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/", "check": "Pay is from the brief. The average match rate is an estimate." },
+    { "id": "anesthesiology", "name": "Anesthesiology", "title": "Anesthesiologist", "pay": 543000, "years": 4, "matchRate": 0.874, "bar": 249, "stress": 4, "source": "https://www.nrmp.org/wp-content/uploads/2026/07/MD-Senior_Charting-Outcomes_FINAL.pdf", "check": "The match rate (1,518 matched, 219 did not) is NRMP. Pay is from the brief and could not be re-confirmed." },
+    { "id": "plastic", "name": "Plastic surgery", "title": "Plastic surgeon", "pay": 554000, "years": 6, "matchRate": 0.62, "bar": 256, "stress": 6, "source": "https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/", "check": "Pay is from the brief. The match rate is an estimate." }
+  ],
+  "residentPay": { "source": "https://ama-assn.org/medical-residents/residency-life/resident-physician-pay-still-rising-growth-trails-inflation", "check": "Years 5 and 6 come from a secondary article.", "byYear": [68166, 70499, 73301, 77593, 81807, 84744] },
+  "apprenticeship": { "source": "tuning", "check": "Yearly steps are based on one union local at about 53%, 58% and 60% of journeyman pay.", "years": 4, "yearlyStep": 0.065, "journeymanPass": 0.78, "masterYears": 4, "masterPass": 0.58, "examFee": 250 },
+  "cpa": {
+    "source": "tuning",
+    "check": "Pass rates are the 2026 AICPA figures from the brief. The section fee is an estimate. The 30-month credit window is what most states use.",
+    "sections": [
+      { "id": "FAR", "name": "Financial Accounting and Reporting", "pass": 0.44, "core": true },
+      { "id": "AUD", "name": "Auditing and Attestation", "pass": 0.50, "core": true },
+      { "id": "REG", "name": "Taxation and Regulation", "pass": 0.66, "core": true },
+      { "id": "BAR", "name": "Business Analysis and Reporting", "pass": 0.44, "core": false },
+      { "id": "ISC", "name": "Information Systems and Controls", "pass": 0.69, "core": false },
+      { "id": "TCP", "name": "Tax Compliance and Planning", "pass": 0.80, "core": false }
+    ],
+    "fee": 390, "reviewCourse": 1800, "creditYears": 3, "hoursNeeded": 150, "expYears": 1, "expYearsAlt": 2,
+    "study": [
+      { "id": "none", "label": "Not this year", "hours": 0, "boost": 0, "stress": 0, "rel": 0 },
+      { "id": "light", "label": "Light", "hours": 8, "boost": -0.45, "stress": 4, "rel": -1 },
+      { "id": "steady", "label": "Steady", "hours": 15, "boost": 0.15, "stress": 9, "rel": -2 },
+      { "id": "all_in", "label": "All in", "hours": 25, "boost": 0.75, "stress": 16, "rel": -5 }
+    ]
+  },
+  "partnership": { "source": "tuning", "check": "Buy-in amounts are estimates.", "buyIn": [180000, 380000] },
+  "malpractice": { "source": "tuning", "check": "Extra cover cost is an estimate.", "extraCover": 6500 }
+}

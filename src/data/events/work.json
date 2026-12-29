@@ -1,0 +1,88 @@
+{
+  "source": "tuning",
+  "events": [
+    { "id": "boss_credit", "title": "Your slide, their name", "tone": "mixed", "weight": 1.2, "repeat": 14, "when": { "employed": true, "group": ["accounting", "finance", "banking", "office", "field"], "jobYears": [1, null] },
+      "text": "{boss} presents your work to leadership and says I the whole way through. Afterward someone tells {bossFirst} it was brilliant. {bossFirst} looks at you for half a second and says thanks.",
+      "choices": [
+        { "label": "Raise it privately", "boost": { "reputation": 0.006 }, "outcomes": [ { "p": 0.58, "text": "{bossFirst} went red and said you were right. At the next meeting you did the talking.", "fx": { "stats": { "reputation": 6, "happiness": 2 }, "perf": 4 } }, { "p": 0.42, "text": "{bossFirst} said this was a team, and that you should think about whether you were being a team player. You were left off the next project.", "fx": { "stats": { "reputation": -2, "happiness": -4, "stress": 4 }, "perf": -4 } } ] },
+        { "label": "Go over their head", "outcomes": [ { "p": 0.35, "text": "It turned out you were the third person to say so. {bossFirst} was moved to another group by spring.", "fx": { "stats": { "reputation": 9 }, "perf": 7 } }, { "p": 0.65, "text": "The meeting was polite and nothing happened, except that {bossFirst} knew by the next morning.", "fx": { "stats": { "reputation": -6, "stress": 8, "happiness": -4 }, "perf": -9 } } ] },
+        { "label": "Let it go, and keep a file", "outcomes": [ { "text": "You started saving drafts with dates on them. It did not fix anything, but you stopped feeling crazy.", "fx": { "stats": { "happiness": -2, "discipline": 2 } } } ] }
+      ] },
+    { "id": "coworker_mistake", "title": "{coworker} made a mistake", "tone": "mixed", "weight": 1, "repeat": 18, "when": { "employed": true, "group": ["accounting", "finance", "banking", "office", "field", "teaching"], "jobYears": [1, null] },
+      "text": "{coworker} catches you by the elevators, pale. A report went out with last quarter's numbers in it, and nobody has noticed yet. They have two kids and one warning already. They ask you to say nothing.",
+      "choices": [
+        { "label": "Say nothing", "outcomes": [ { "text": "You said nothing. {coworker} has been very nice to you since, which is somehow worse.", "fx": { "stats": { "stress": 4 } }, "follow": { "event": "mistake_found", "in": [1, 3] } } ] },
+        { "label": "Help them fix it and tell {bossFirst} together", "outcomes": [ { "p": 0.8, "text": "You sat next to {coworker} while they said it. {bossFirst} was angry for about ten minutes, and then just wanted the corrected version.", "fx": { "stats": { "reputation": 6, "happiness": 2 }, "perf": 3, "impact": 1 } }, { "p": 0.2, "text": "{coworker} was let go anyway. They thanked you, which you were not ready for.", "fx": { "stats": { "reputation": 3, "happiness": -6 } } } ] },
+        { "label": "Report it yourself", "outcomes": [ { "text": "You were right to, and everyone knew who had done it. Lunch got quieter.", "fx": { "stats": { "reputation": 2, "happiness": -4 }, "perf": 5 } } ] }
+      ] },
+    { "id": "mistake_found", "title": "The old report", "tone": "mixed", "weight": 0, "scheduled": true, "when": { "employed": true },
+      "text": "", "outcomes": [ { "p": 0.5, "text": "Somebody finally found the bad numbers. When they asked who knew, {coworker} looked at the table, and then at you. It went in your file.", "kind": "bad", "fx": { "perf": -12, "stats": { "reputation": -9, "stress": 6 }, "regret": "Kept quiet about a coworker's mistake and got caught" } }, { "p": 0.5, "text": "Nobody ever found the bad numbers. {coworker} transferred out and left you a plant.", "fx": { "stats": { "stress": -2 } } } ] },
+    { "id": "salary_leak", "title": "What {coworker} makes", "tone": "mixed", "weight": 1.3, "repeat": 10, "when": { "employed": true, "group": ["accounting", "finance", "office", "field", "retail"], "jobYears": [1, null] },
+      "text": "A spreadsheet goes out with one tab too many. {coworker} started after you, does the same job, and makes about 12% more. Half the floor has already seen it.",
+      "choices": [
+        { "label": "Ask {bossFirst} for a raise", "boost": { "reputation": 0.004, "discipline": 0.002 }, "outcomes": [ { "p": 0.5, "text": "You brought numbers and kept your voice even. {bossFirst} came back a week later with most of it.", "fx": { "payPct": 0.075, "stats": { "happiness": 5, "reputation": 2 } } }, { "p": 0.32, "text": "{bossFirst} got you a token bump and told you the budget was closed until next year.", "fx": { "payPct": 0.02, "stats": { "happiness": -1 } } }, { "p": 0.18, "text": "{bossFirst} was more interested in how you got the file. The raise did not come up again.", "fx": { "perf": -5, "stats": { "happiness": -4, "reputation": -3 } } } ] },
+        { "label": "Quietly get an outside offer", "outcomes": [ { "p": 0.45, "text": "You had an offer in hand by June and let it be known. They matched it in a day, which told you they could have all along.", "fx": { "payPct": 0.11, "stats": { "happiness": 3, "reputation": -2 } } }, { "p": 0.55, "text": "The interviews went nowhere, and someone's cousin worked at one of the places. People have started asking if you are happy here.", "fx": { "stats": { "stress": 5, "reputation": -3 }, "perf": -4 } } ] },
+        { "label": "Wish you had not looked", "outcomes": [ { "text": "You closed the file. You think about the number more than you would like.", "fx": { "stats": { "happiness": -5 } } } ] }
+      ] },
+    { "id": "vendor_numbers", "title": "Invoices from {fictional}", "tone": "bad", "weight": 0.8, "when": { "employed": true, "group": ["accounting", "finance", "office", "retail", "field"], "jobYears": [2, null] },
+      "text": "The invoices from {fictional} are always round numbers, and always just under the amount that needs a second signature. You look up the address. It is a mailbox store. The person who approves them has lunch with {bossFirst} most days.",
+      "choices": [
+        { "label": "Report it through the hotline", "outcomes": [ { "p": 0.7, "text": "Two people in suits spent a month on the fourth floor. The approver left in a hurry and the amount had seven digits. Nobody said your name out loud, but {bossFirst}'s boss shook your hand a second longer than normal.", "fx": { "perf": 11, "stats": { "reputation": 12, "stress": 6 }, "impact": 5, "win": "Uncovered a fake vendor at work" } }, { "p": 0.3, "text": "The hotline was supposed to be anonymous. Your next review was the worst you have ever had, and it did not mention why.", "fx": { "perf": -15, "stats": { "stress": 12, "happiness": -7 }, "impact": 4 } } ] },
+        { "label": "Ask {bossFirst} about it", "outcomes": [ { "p": 0.4, "text": "{bossFirst} went still, then picked up the phone and called legal with you in the room. It had been going on for three years.", "fx": { "perf": 8, "stats": { "reputation": 7 }, "impact": 3 } }, { "p": 0.6, "text": "{bossFirst} said it was handled. The next invoice was for a different round number.", "fx": { "stats": { "stress": 6 } }, "follow": { "event": "vendor_breaks", "in": [1, 3] } } ] },
+        { "label": "It is above your pay grade", "outcomes": [ { "text": "You approved the next one, because it was in your queue and it was late.", "fx": { "stats": { "stress": 5 } }, "follow": { "event": "vendor_breaks", "in": [1, 3] } } ] }
+      ] },
+    { "id": "vendor_breaks", "title": "Investigators on the fourth floor", "tone": "bad", "weight": 0, "scheduled": true, "when": { "employed": true },
+      "text": "", "outcomes": [ { "p": 0.45, "text": "The {fictional} invoices finally came apart, and yours were some of the initials on them. You were not charged with anything. You were just no longer needed.", "fx": { "losejob": "Let go in a fraud investigation", "stats": { "reputation": -16, "stress": 15, "happiness": -14 }, "regret": "Looked away from fake invoices" } }, { "p": 0.55, "text": "The {fictional} story broke, and you spent two days in a conference room explaining what you knew and when. They believed you. It did not feel like winning.", "fx": { "stats": { "reputation": -6, "stress": 9, "happiness": -5 }, "perf": -7 } } ] },
+    { "id": "big_room", "title": "The big room", "tone": "mixed", "weight": 1.2, "repeat": 9, "when": { "employed": true, "group": ["accounting", "finance", "banking", "field", "office"] },
+      "text": "The person who was supposed to present is stuck in an airport. {boss} looks around the table and stops at you. It is in forty minutes, and the people in that room decide things.",
+      "choices": [
+        { "label": "Do it", "boost": { "smarts": 0.006, "discipline": 0.005 }, "outcomes": [ { "p": 0.58, "text": "You lost your place once and got it back. A woman at the end of the table asked a hard question, and you had the answer. She wrote down your name.", "fx": { "perf": 9, "stats": { "reputation": 8, "happiness": 5 } } }, { "p": 0.42, "text": "You read the slides. You knew you were reading the slides. Somebody checked their phone, and then everybody did.", "fx": { "perf": -4, "stats": { "happiness": -5, "stress": 4 } } } ] },
+        { "label": "Suggest {coworker}", "outcomes": [ { "text": "{coworker} was good up there. Really good. You clapped with everyone else.", "fx": { "perf": -2, "stats": { "happiness": -2 } } } ] }
+      ] },
+    { "id": "mentor", "title": "Lunch upstairs", "tone": "good", "weight": 0.9, "when": { "employed": true, "age": [22, 40], "perf": [50, 100], "notFlag": ["mentor"] },
+      "text": "", "outcomes": [ { "text": "Someone two levels up asked you to lunch and asked real questions. She has done it every month since, and she has never once let you pay. She says your name in rooms you are not in.", "fx": { "perf": 7, "stats": { "reputation": 8, "happiness": 4 }, "flag": ["mentor"] } } ] },
+    { "id": "layoff_rumors", "title": "Closed doors", "tone": "bad", "weight": 3, "repeat": 8, "when": { "employed": true, "economy": ["recession"], "group": ["accounting", "finance", "banking", "office", "field", "retail"] },
+      "text": "HR has booked every conference room on the floor for Thursday. {employer} is offering a package to anyone who volunteers to go: four months of pay, no questions asked.",
+      "amounts": { "package": { "income": 0.33 } },
+      "choices": [
+        { "label": "Take the package", "detail": "{package}, and you are out of a job", "outcomes": [ { "text": "You signed on Wednesday and slept better than you had in weeks. Then it was Monday.", "fx": { "cash": "package", "losejob": "Took a buyout" } } ] },
+        { "label": "Make yourself hard to cut", "outcomes": [ { "text": "You were in before {bossFirst} and out after. On Thursday the calls went down the row and skipped you.", "fx": { "perf": 9, "stats": { "stress": 9, "health": -2 } } } ] },
+        { "label": "Keep your head down", "outcomes": [ { "p": 0.72, "text": "They called eleven people. You were not one of them. You heard the boxes being taped.", "fx": { "stats": { "stress": 5, "happiness": -3 } } }, { "p": 0.28, "text": "Your phone rang at 10:15. The person from HR had tissues on the table already.", "fx": { "losejob": "Laid off", "stats": { "stress": 10, "happiness": -10 } } } ] }
+      ] },
+    { "id": "wrong_file", "title": "Sent", "tone": "bad", "weight": 1, "repeat": 15, "when": { "employed": true, "group": ["accounting", "finance", "banking", "field", "office"] },
+      "text": "You hit send and then read the file name. The client has just received an internal draft with your team's honest notes about the client.",
+      "choices": [
+        { "label": "Call them before they open it", "boost": { "reputation": 0.005 }, "outcomes": [ { "p": 0.62, "text": "You told them exactly what happened and asked them to delete it. There was a long silence, and then a laugh. They asked for you by name on the next job.", "fx": { "stats": { "reputation": 5, "stress": 3 }, "perf": 2 } }, { "p": 0.38, "text": "They had already read it. They were very calm about it, and took their business somewhere else in the fall.", "fx": { "perf": -11, "stats": { "reputation": -5, "stress": 8 } } } ] },
+        { "label": "Hope they don't notice", "outcomes": [ { "p": 0.4, "text": "They never said a word. You aged a year in a week.", "fx": { "stats": { "stress": 8 } } }, { "p": 0.6, "text": "They noticed. They sent it to {boss} with one line at the top.", "fx": { "perf": -15, "stats": { "reputation": -8, "stress": 10, "happiness": -5 } } } ] }
+      ] },
+    { "id": "missed_birthday", "title": "Seven o'clock", "tone": "mixed", "weight": 1.2, "repeat": 9, "when": { "employed": true, "hasFriend": true, "effort": ["mid", "high"], "group": ["accounting", "finance", "banking", "medicine", "field"] },
+      "text": "{friend}'s birthday dinner is at seven. At five-thirty something lands on your desk that has to be done tonight, or at least somebody says it does.",
+      "choices": [
+        { "label": "Go to dinner", "outcomes": [ { "p": 0.6, "text": "It could wait after all. Nobody mentioned it in the morning.", "fx": { "rel": { "friend": 9 }, "stats": { "happiness": 4, "stress": -2 } } }, { "p": 0.4, "text": "You had a good night. In the morning there was a note on your chair.", "fx": { "rel": { "friend": 9 }, "perf": -6, "stats": { "happiness": 1, "stress": 4 } } } ] },
+        { "label": "Stay and finish", "outcomes": [ { "text": "You finished at 10:40. You sent {friend} a text with too many exclamation points.", "fx": { "rel": { "friend": -9 }, "perf": 5, "stats": { "stress": 4, "happiness": -3 } } } ] }
+      ] },
+    { "id": "friend_referral", "title": "Put in a word", "tone": "mixed", "weight": 0.8, "when": { "employed": true, "hasFriend": true, "expYears": 5, "group": ["accounting", "finance", "banking", "office", "field", "trade", "retail"] },
+      "text": "{friend} has been out of work for months and asks you to put in a word. You like {friend} very much. You would not, if you are honest, want to work with them.",
+      "choices": [
+        { "label": "Recommend them", "outcomes": [ { "p": 0.5, "text": "{friend} surprised everybody, you most of all. They have been early every day.", "fx": { "rel": { "friend": 14 }, "stats": { "reputation": 4, "happiness": 4 } } }, { "p": 0.5, "text": "{friend} lasted four months. {boss} has not said anything about it, but has stopped asking who you know.", "fx": { "rel": { "friend": -6 }, "stats": { "reputation": -7 }, "perf": -3 } } ] },
+        { "label": "Be honest with them", "outcomes": [ { "p": 0.5, "text": "You told {friend} what you would want to hear. They were angry, and then they rewrote their resume with you at your kitchen table.", "fx": { "rel": { "friend": 4 } } }, { "p": 0.5, "text": "{friend} said they were glad to know what you really thought.", "fx": { "rel": { "friend": -19 }, "stats": { "happiness": -3 } } } ] },
+        { "label": "Say there are no openings", "outcomes": [ { "text": "There were two on the website. {friend} can read a website.", "fx": { "rel": { "friend": -9 } } } ] }
+      ] },
+    { "id": "month_four", "title": "Month four", "tone": "bad", "weight": 4, "repeat": 2, "when": { "employed": false, "retired": false, "inSchool": false, "age": [18, 66] },
+      "text": "You have a routine now: coffee, job boards, a walk so you can say you left the house. A neighbor asks what you do, and you say you are between things.",
+      "amounts": { "gig": [6500, 13000] },
+      "choices": [
+        { "label": "Drive and deliver to cover the bills", "outcomes": [ { "text": "You learned which buildings have working elevators. It was not what you went to school for, or didn't, but the lights stayed on.", "fx": { "cash": "gig", "stats": { "stress": 4, "discipline": 1 }, "perf": -1 } } ] },
+        { "label": "Call everyone you ever worked with", "outcomes": [ { "text": "Most did not call back. Two did, and one of those two knew someone.", "fx": { "offer": true, "stats": { "reputation": 9, "happiness": -1 }, "perf": 8, "network": 8 } } ] },
+        { "label": "Use the time to learn something", "outcomes": [ { "text": "You finished a certificate course at the kitchen table. It gave you something to say in interviews besides the truth.", "fx": { "stats": { "smarts": 3, "happiness": 2 }, "perf": 5 } } ] }
+      ] },
+    { "id": "good_team", "title": "The good year", "tone": "good", "weight": 0.9, "repeat": 12, "when": { "employed": true, "jobYears": [2, null] },
+      "text": "", "outcomes": [ { "text": "You did not notice it while it was happening. Good people, a boss who fixed problems instead of finding them, work that meant something by Friday. You will compare every other job to this year.", "fx": { "perf": 5, "stats": { "happiness": 7, "stress": -5 } } } ] },
+    { "id": "young_hire", "title": "The new hire", "tone": "good", "weight": 1, "repeat": 12, "when": { "employed": true, "expYears": 8 },
+      "text": "The new hire asks a question that is really six questions. You remember being that lost. You also remember how much you have to do today.",
+      "choices": [
+        { "label": "Close your laptop and teach", "outcomes": [ { "text": "It cost you the afternoon and most of the ones after that. A year later they run their own projects, and they explain things the way you do.", "fx": { "impact": 5, "stats": { "happiness": 4, "reputation": 4 }, "perf": -1 } } ] },
+        { "label": "Point them to the manual", "outcomes": [ { "text": "The manual is four hundred pages and wrong in places. They figured it out, or they figured out not to ask.", "fx": { "perf": 2 } } ] }
+      ] }
+  ]
+}
