@@ -212,7 +212,7 @@ export interface Cond {
   level?: Range; jobYears?: Range; employed?: boolean; retired?: boolean; inSchool?: boolean; program?: string[]; resident?: boolean; attending?: boolean
   housing?: string[]; lifestyle?: string[]; freeTime?: string[]; flag?: string[]; notFlag?: string[]; economy?: string[]
   netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
-  hasParent?: boolean; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; homeCondition?: Range
+  hasParent?: boolean; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; yard?: boolean; homeCondition?: Range
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }

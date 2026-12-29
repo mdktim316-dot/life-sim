@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Life } from '../../engine'
-import { COLORS, DEALERS, DEALING, LOANS, carModel, carName, dealerById, dealerName, type DealerId } from '../../engine/data'
+import { DEALERS, DEALING, LOANS, carModel, carName, dealerById, dealerName, type DealerId } from '../../engine/data'
 import { carQuote, carTerms, garageSpots } from '../../engine/systems/cars'
 import { colorName, dealWord, findListing, inspectionCost, listings, report, type Listing } from '../../engine/systems/dealers'
 import { CarArt } from '../CarArt'
@@ -170,4 +170,3 @@ function BuySheet({ life, l, onClose }: { life: Life; l: Listing; onClose: () =>
     sayLast('car')
   }
 }
-export const paint = (id: string) => COLORS.find(c => c.id === id)?.name

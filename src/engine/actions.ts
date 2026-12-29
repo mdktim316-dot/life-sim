@@ -317,7 +317,7 @@ export function perform(life: Life, action: Action): string | null {
       if (m.goals.filter(g => g.status === 'open').length >= 4) return 'Four goals at a time is plenty.'
       if (action.byAge <= life.age) return 'Pick an age that is still ahead of you.'
       if (m.goals.some(g => g.status === 'open' && g.kind === action.kind && g.target === action.target && g.carId === action.carId)) return 'You are already working on that one.'
-      m.goals.push({ id: uid(life, 'g'), kind: action.kind, target: action.target, byAge: action.byAge, status: 'open', setAge: life.age, carId: action.carId, streak: 0 })
+      m.goals.push({ id: uid(life, 'g'), kind: action.kind, target: action.target, byAge: action.byAge, status: 'open', setAge: life.age, ...(action.carId ? { carId: action.carId } : {}), streak: 0 })
       return null
     case 'dropGoal':
       m.goals = m.goals.filter(g => g.id !== action.id)

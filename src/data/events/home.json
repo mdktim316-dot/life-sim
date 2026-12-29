@@ -9,21 +9,21 @@
         {"label": "Ask to make it a loan", "outcomes": [{"text": "You wrote it up at the kitchen table, two percent, and you all signed. They respected it more than you expected. You pay it down every month without being asked.", "fx": {"cash": "gift*0.8", "stats": {"discipline": 2}, "rel": {"parents": 8}}}]},
         {"label": "Say you want to do it yourself", "outcomes": [{"text": "They tore it up slowly. Your {parentRole} told a neighbor about it, and it was not a complaint.", "fx": {"stats": {"discipline": 3, "reputation": 1}, "rel": {"parents": 5}}}]}
       ] },
-    {"id": "oak_tree", "title": "The oak came down", "tone": "bad", "weight": 1.4, "repeat": 20, "when": {"livesInHome": true, "age": [20, 95]},
+    {"id": "oak_tree", "title": "The oak came down", "tone": "bad", "weight": 1.4, "repeat": 20, "when": {"livesInHome": true, "yard": true, "age": [20, 95]},
       "text": "It came down at four in the morning, in the wind, and it is lying across the back corner of the {home}. You can see sky from the upstairs hall. The insurance company says it will be a week.",
       "amounts": {"roof": [4200, 9800]},
       "choices": [
         {"label": "Pay a crew to start today", "detail": "Up to {roof} now, some of it back later", "cost": "roof", "outcomes": [{"text": "They had a tarp on it by noon and new rafters by Friday. The insurance paid back some of it in the spring.", "fx": {"cash": "-roof*0.6", "stats": {"stress": 3}, "homeCondition": 3}}]},
         {"label": "Tarp it yourself and wait", "outcomes": [{"text": "The tarp held for five days and it rained for six. They covered the roof. They did not cover the ceiling under it.", "fx": {"cash": "-roof*0.3", "stats": {"health": -1, "stress": 6}, "homeCondition": -9}}]}
       ] },
-    {"id": "water_line", "title": "An inch of water", "tone": "bad", "weight": 1.3, "repeat": 22, "when": {"livesInHome": true, "age": [20, 95]},
+    {"id": "water_line", "title": "An inch of water", "tone": "bad", "weight": 1.3, "repeat": 22, "when": {"livesInHome": true, "yard": true, "age": [20, 95]},
       "text": "You step off the last stair into an inch of water. The pipe is older than you are. The plumber can patch it today or replace the whole run by Thursday.",
       "amounts": {"pipe": [2600, 6200]},
       "choices": [
         {"label": "Replace the whole run", "detail": "{pipe}", "cost": "pipe", "outcomes": [{"text": "They cut four holes in the wall and closed up three of them well. You will never think about it again, which was the point.", "fx": {"cash": "-pipe", "stats": {"stress": 1}, "homeCondition": 5}}]},
         {"label": "Patch it", "outcomes": [{"p": 0.45, "text": "The patch held. You walk past it with one hand on the wall, listening.", "fx": {"cash": -380, "stats": {"stress": 2}}}, {"p": 0.55, "text": "The patch held until you were away for a weekend. The floor had to come up.", "fx": {"cash": "-pipe*1.7", "stats": {"stress": 7}, "homeCondition": -10}}]}
       ] },
-    {"id": "road_plan", "title": "The orange map", "tone": "mixed", "weight": 1.2, "repeat": 30, "when": {"ownsHome": true, "age": [24, 85]},
+    {"id": "road_plan", "title": "The orange map", "tone": "mixed", "weight": 1.2, "repeat": 30, "when": {"ownsHome": true, "yard": true, "age": [24, 85]},
       "text": "There is a map taped to the door of the town hall, with a wide orange line on it. The line is a road, and it is two hundred feet from your {home}. The meeting is on a Wednesday.",
       "choices": [
         {"label": "Go and speak, with your neighbors", "outcomes": [{"p": 0.55, "text": "Sixty people came. An engineer who lived on your street had measured everything. They moved the line half a mile, and now you all know each other's names.", "fx": {"stats": {"reputation": 2}, "homeValuePct": 0.03, "impact": 6, "newFriend": true}}, {"p": 0.45, "text": "You all spoke, and they thanked you, and they voted. You can hear it from the kitchen now, like a river that never freezes.", "fx": {"stats": {"happiness": -3}, "homeValuePct": -0.09, "impact": 2}}]},
@@ -34,7 +34,7 @@
       "outcomes": [
         {"text": "They opened a new elementary school six blocks from your {home}. There are strollers on the sidewalk, and three letters in your mailbox from people who want to buy.", "fx": {"homeValuePct": 0.07}}
       ] },
-    {"id": "fence_line", "title": "Eighteen inches", "tone": "mixed", "weight": 1.1, "repeat": 25, "when": {"livesInHome": true, "age": [22, 90]},
+    {"id": "fence_line", "title": "Eighteen inches", "tone": "mixed", "weight": 1.1, "repeat": 25, "when": {"livesInHome": true, "yard": true, "age": [22, 90]},
       "text": "Your neighbor had the lot surveyed. The fence between you is eighteen inches onto their side, and it has been there for thirty years. They are standing in your driveway with the paper.",
       "choices": [
         {"label": "Split the cost of a new one", "detail": "$1,900 for your half", "cost": 1900, "outcomes": [{"text": "You dug the holes together over two weekends. They have a key now, and they get your mail when you are gone.", "fx": {"cash": -1900, "newFriend": true, "homeCondition": 2}}]},

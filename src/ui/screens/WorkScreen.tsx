@@ -100,7 +100,7 @@ function JobNow({ life }: { life: Life }) {
         <div className="meter wide"><span>Pay range</span><Bar value={bandPosition(band, job.pay)} max={1} tone="own" /><b>{pct(bandPosition(band, job.pay))}</b></div>
         <p className="note">This level pays {money(band[0])} to {money(band[2])} here. You can ask once a year.</p>
         {raise.status !== 'ready' && <Needs s={raise} />}
-        <button className="ghost" disabled={raise.status === 'no'} onClick={() => act({ t: 'askRaise' })}>Ask for a raise</button>
+        <button className="ghost gapup" disabled={raise.status === 'no'} onClick={() => act({ t: 'askRaise' })}>Ask for a raise</button>
       </Section>}
       {!def.selfEmployed && <Section title="The rest"><Row label="Your boss" value={job.boss} /><Row label="Reviews" value={reviewWord(life.career.perf)} /></Section>}
     </>

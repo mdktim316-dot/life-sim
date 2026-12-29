@@ -79,7 +79,7 @@
         {"label": "Be honest with them", "outcomes": [{"p": 0.5, "text": "You told {friend} what you would want to hear. They were angry, and then they rewrote their resume with you at your kitchen table.", "fx": {"rel": {"friend": 4}}}, {"p": 0.5, "text": "{friend} said they were glad to know what you really thought.", "fx": {"rel": {"friend": -19}, "stats": {"happiness": -3}}}]},
         {"label": "Say there are no openings", "outcomes": [{"text": "There were two on the website. {friend} can read a website.", "fx": {"rel": {"friend": -9}}}]}
       ] },
-    {"id": "month_four", "title": "Month four", "tone": "bad", "weight": 4, "repeat": 2, "when": {"employed": false, "retired": false, "inSchool": false, "age": [18, 66]},
+    {"id": "month_four", "title": "Month four", "tone": "bad", "weight": 4, "repeat": 2, "when": {"employed": false, "retired": false, "inSchool": false, "age": [19, 66]},
       "text": "You have a routine now: coffee, job boards, a walk so you can say you left the house. A neighbor asks what you do, and you say you are between things.",
       "amounts": {"gig": [6500, 13000]},
       "choices": [

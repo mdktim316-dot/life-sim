@@ -14,11 +14,12 @@ export function ActivityList({ life, menu }: { life: Life; menu: Activity['menu'
       {activitiesFor(life, menu).map(a => {
         const done = doneThisYear(life, a.id)
         const cost = activityCost(life, a)
-        const block = activityBlock(life, a)
+        const block = done ? null : activityBlock(life, a)
+        const poor = !!block && cost > life.money.cash
         return (
           <button key={a.id} className={done ? 'done' : ''} disabled={done} onClick={() => act({ t: 'do', id: a.id })}>
             <span>{a.name}<small>{a.detail}. {effects(a)}</small></span>
-            <b>{done ? 'Done' : cost ? money(cost) : 'Free'}<small className={block && !done ? 'bad' : ''}>{done ? 'this year' : a.hours ? `${a.hours} h a week` : ''}</small></b>
+            <b className={poor ? 'bad' : ''}>{done ? 'Done' : cost ? money(cost) : 'Free'}<small className={block && !poor ? 'bad' : ''}>{done ? 'this year' : a.hours ? `${a.hours} h a week` : ''}</small></b>
           </button>
         )
       })}

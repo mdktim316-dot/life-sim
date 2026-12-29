@@ -59,7 +59,7 @@
         {"label": "Say you will find a way", "outcomes": [{"text": "Your {parentRole} started to say something and stopped. You opened a spreadsheet that night with a column for scholarships.", "fx": {"stats": {"discipline": 4, "stress": 4}, "rel": {"parents": 9}, "flag": ["fund_low"]}}]},
         {"label": "Ask why they didn't tell you sooner", "outcomes": [{"text": "They had meant to, every month, for a year and a half. Nobody in the room was wrong, and nobody felt better.", "fx": {"stats": {"happiness": -4, "stress": 6}, "rel": {"parents": -8}, "flag": ["fund_low"]}}]}
       ] },
-    {"id": "b_plus", "title": "The B plus", "tone": "mixed", "weight": 1.6, "when": {"age": [14, 17], "wealth": ["upper", "rich"], "hasParent": true, "inSchool": true},
+    {"id": "b_plus", "title": "The B plus", "tone": "mixed", "weight": 1.6, "when": {"age": [14, 17], "wealth": ["upper", "rich"], "hasParent": true, "inSchool": true, "gpa": [2.5, 3.9]},
       "text": "It is one B plus. It is on the kitchen island when you come down, with a tutor's card next to it. The tutor's students go to schools that have songs about them.",
       "choices": [
         {"label": "Take the tutor", "outcomes": [{"text": "She was excellent and slightly frightening. It was not a B plus the next time. You did not go anywhere on a Sunday until June.", "fx": {"stats": {"happiness": -3, "stress": 7}, "rel": {"parents": 3}, "gpa": 0.12}}]},
@@ -186,7 +186,7 @@
       "text": "Your grandfather's funeral is on Saturday. The minister never met him. Your family keeps looking around the kitchen for somebody who can stand up and talk.",
       "choices": [
         {"label": "Say you will do it", "outcomes": [{"text": "You talked about the way he salted a tomato. Your voice went once, in the middle. People you did not know held your hand afterward and told you more.", "fx": {"stats": {"discipline": 2, "reputation": 4, "stress": 3}, "rel": {"all": 6}}}]},
-        {"label": "Sit beside your {parentRole}", "outcomes": [{"text": "You had never seen your {parentRole} cry like that. You held their coat, and then their hand, and did not let go in the car.", "fx": {"stats": {"happiness": -3}, "rel": {"parents": 11}}}]},
+        {"label": "Sit beside your {parentRole}", "outcomes": [{"text": "You had never seen your {parentRole} cry like that. You carried the coats. Then you held a hand, and did not let go of it in the car.", "fx": {"stats": {"happiness": -3}, "rel": {"parents": 11}}}]},
         {"label": "Say you have a test", "outcomes": [{"text": "You did have a test. You got an eighty-eight.", "fx": {"stats": {"happiness": -4}, "rel": {"parents": -10}, "gpa": 0.03, "regret": "Missed your grandfather's funeral for a test"}}]}
       ] },
     {"id": "braces", "title": "Two years of metal", "tone": "mixed", "weight": 1.2, "when": {"age": [11, 14], "wealth": ["middle", "upper", "rich"]},

@@ -1,10 +1,10 @@
 # Odometer
 
-A text-based life simulator about careers, money and cars, made to be played on a phone. Pick a start, make a few choices, tap **Age up**, and live with it.
+A text-based life simulator about careers, money and cars, made to be played on a phone. You are born, you make a few choices, you tap **Age up**, and you live with it. School, work, cars and homes all happen as you go.
 
 **Play it:** https://mdktim316-dot.github.io/life-sim/
 
-On an iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. On Android, open it in Chrome and pick **Install app**. After the first visit it works with no signal. Your life saves on your device after every tap. Export a copy from the **You** tab if you want a backup or want to move it to another phone.
+On an iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. On Android, open it in Chrome and pick **Install app**. After the first visit it works with no signal. Your life saves on your device after every tap. Export a copy from the **Profile** tab if you want a backup or want to move it to another phone.
 
 ## Run it on a computer
 
@@ -27,9 +27,13 @@ Everything the game says and every number it uses is in `src/data`.
 | File | What is in it |
 | --- | --- |
 | `names.json` | Every employer, school and dealer name, plus the made-up companies used in fraud and malpractice stories |
-| `jobs.json` | Careers, titles, pay ranges, promotion odds, stress |
-| `schools.json`, `majors.json` | Tuition, admission, pay by major, medical specialties, CPA rules |
-| `cars.json` | The lineup, prices, how fast each one loses value |
+| `family.json` | The five family wealth levels, allowance, college help and the first car |
+| `cities.json` | The ten cities, their rent, home prices and pay |
+| `jobs.json` | Careers, titles, pay, and what each job and promotion asks for |
+| `schools.json`, `majors.json`, `clubs.json` | Tuition, what each school asks for, majors, medical specialties, CPA rules, clubs |
+| `activities.json` | Everything under Mind and Body and Give back |
+| `catalog.json`, `dealers.json`, `cars.json` | Real car models with prices by year, the six dealers and what they stock, repairs and upgrades |
+| `homes.json` | Home types, the five agents, mortgages, renovations and upkeep |
 | `taxes.json`, `loans.json` | Brackets, limits and interest rates |
 | `events/*.json` | Every event, choice and outcome |
 | `balance/normal.json` | Living costs, the economy, health, luck, scoring |
@@ -47,7 +51,7 @@ npm run check:data
 | Command | What it does |
 | --- | --- |
 | `npm test` | Unit tests |
-| `npm run sim` | Plays 12,000 lives and rewrites [sim/REPORT.md](sim/REPORT.md) |
+| `npm run sim` | Plays 14,000 lives and rewrites [sim/REPORT.md](sim/REPORT.md) |
 | `npm run sim -- 150` | A quick version, written to `sim/report-quick.md` |
 | `npm run check:list` | Rebuilds NEEDS_CHECKING.md from the notes in the data files |
 | `npm run build` | Checks everything and builds the site into `dist` |

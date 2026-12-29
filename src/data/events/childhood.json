@@ -1,7 +1,7 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "new_baby", "title": "Somebody new", "tone": "good", "weight": 1.5, "when": {"age": [2, 9], "hasParent": true, "hasSibling": false},
+    {"id": "new_baby", "title": "Somebody new", "tone": "good", "weight": 1.5, "when": {"age": [2, 9], "parents": [2, 2], "hasSibling": false},
       "text": "",
       "outcomes": [
         {"text": "Your parents came home from the hospital walking slowly and talking in whispers. They sat you on the couch, put a pillow under your arm and let you hold the baby for eleven seconds.", "fx": {"stats": {"happiness": 2}, "rel": {"parents": -3}, "baby": true}}
@@ -38,10 +38,10 @@
       "outcomes": [
         {"text": "The gate was open for as long as it takes to answer a door. You broke your collarbone and got a scar through your eyebrow. Your parents still tell it differently from each other.", "fx": {"stats": {"health": -4, "looks": -1}, "rel": {"parents": 3}}}
       ] },
-    {"id": "sitter_grandma", "title": "Your grandmother's kitchen", "tone": "good", "weight": 1, "when": {"age": [2, 5], "wealth": ["poor", "working", "middle"]},
+    {"id": "sitter_grandma", "title": "Your grandmother's kitchen", "tone": "good", "weight": 1, "when": {"age": [2, 5], "wealth": ["poor", "working", "middle"], "notFlag": ["grandma"]},
       "text": "",
       "outcomes": [
-        {"text": "Child care cost more than rent, so your grandmother took you. You learned to count with dry beans and to stay quiet during her show.", "fx": {"stats": {"happiness": 3, "smarts": 2}, "rel": {"all": 3}}, "follow": {"event": "grandma_gone", "in": [6, 13]}}
+        {"text": "Child care cost more than rent, so your grandmother took you. You learned to count with dry beans and to stay quiet during her show.", "fx": {"stats": {"happiness": 3, "smarts": 2}, "rel": {"all": 3}, "flag": ["grandma"]}, "follow": {"event": "grandma_gone", "in": [6, 13]}}
       ] },
     {"id": "nanny_leaves", "title": "Rosa's last day", "tone": "bad", "weight": 1.3, "when": {"age": [4, 8], "wealth": ["rich"]},
       "text": "Rosa has picked you up, fed you and put you to bed since before you can remember. Today there is a cake, and your parents are talking about a tutor who speaks French.",
@@ -150,13 +150,13 @@
       "outcomes": [
         {"text": "You spent August on a boat with people whose names were on buildings. A man who runs a bank taught you backgammon and told you to call him when you were older. He meant it. Your parents were mostly on the phone.", "fx": {"stats": {"smarts": 1}, "rel": {"parents": -4}, "network": 9}}
       ] },
-    {"id": "empty_seats", "title": "Two seats in the third row", "tone": "bad", "weight": 1.6, "when": {"age": [7, 14], "wealth": ["upper", "rich"], "hasParent": true},
+    {"id": "empty_seats", "title": "Two seats in the third row", "tone": "bad", "weight": 1.6, "when": {"age": [7, 14], "wealth": ["upper", "rich"], "parents": [2, 2]},
       "text": "It is your concert, and you saved two seats in the third row with your coat. At intermission your phone has a message. The meeting ran long, and they are so sorry, and they have sent flowers.",
       "choices": [
         {"label": "Tell them how it felt", "outcomes": [{"p": 0.6, "text": "You said it in one sentence, without crying. Neither of them had an answer. They were in the third row the next time, and the time after that.", "fx": {"stats": {"happiness": 3}, "rel": {"parents": 10}}}, {"p": 0.4, "text": "They explained who pays for the lessons. You did not bring it up again.", "fx": {"stats": {"happiness": -4}, "rel": {"parents": -9}}}]},
         {"label": "Say it was fine", "outcomes": [{"text": "You got good at saying it was fine. They got good at believing you.", "fx": {"stats": {"happiness": -4, "discipline": 1}, "rel": {"parents": -6}}}]}
       ] },
-    {"id": "boarding", "title": "The brochure on your pillow", "tone": "mixed", "weight": 1.3, "when": {"age": [11, 14], "wealth": ["upper", "rich"], "inSchool": true},
+    {"id": "boarding", "title": "The brochure on your pillow", "tone": "mixed", "weight": 1.3, "when": {"age": [11, 14], "wealth": ["upper", "rich"], "inSchool": true, "parents": [2, 2]},
       "text": "The brochure has a boathouse on the front. Your parents both went away at your age, and they say it was the making of them. They say it is your decision. There is a deposit in already.",
       "choices": [
         {"label": "Pack a trunk and go", "outcomes": [{"text": "For a month you ate with your eyes on your plate. By spring you knew people whose parents ran things, and you could write a paper in a night. You came home for Thanksgiving as a guest.", "fx": {"stats": {"happiness": -4, "smarts": 4, "discipline": 3}, "rel": {"parents": -7}, "newSchool": true, "network": 14, "newFriend": true}}]},
@@ -267,7 +267,7 @@
         {"label": "Knock on every door", "outcomes": [{"text": "You had nine regulars by July and a notebook with what each one liked. You spent it slower than you made it, because now you knew how long it took.", "fx": {"cash": "lawns", "stats": {"health": 2, "discipline": 5, "reputation": 2}}}]},
         {"label": "Do just his", "outcomes": [{"text": "He paid you in root beer and stories about the Navy. He talked to your principal once, later, when you needed someone to.", "fx": {"stats": {"health": 1, "happiness": 2}, "rel": {"all": 1}, "trouble": -1}}]}
       ] },
-    {"id": "travel_team", "title": "The coach has a card", "tone": "mixed", "weight": 1.4, "when": {"age": [9, 13], "stats": {"health": [58, 100]}, "wealth": ["working", "middle", "upper", "rich"]},
+    {"id": "travel_team", "title": "The coach has a card", "tone": "mixed", "weight": 1.4, "when": {"age": [9, 13], "stats": {"health": [58, 100]}, "wealth": ["working", "middle"]},
       "text": "A man in a windbreaker has been to three of your games. He coaches a travel team. It is a real team, with real scouts, and it costs more than your family's last vacation.",
       "choices": [
         {"label": "Ask your parents", "outcomes": [{"p": 0.6, "text": "They looked at each other and said yes. You spent every weekend in a van, and you got very good, and your {parentRole} learned to sleep sitting up.", "fx": {"stats": {"health": 6, "discipline": 4, "stress": 2}, "rel": {"parents": 3}, "newFriend": true}}, {"p": 0.4, "text": "They showed you the number and then the other numbers. You said you understood, and you mostly did.", "fx": {"stats": {"happiness": -4, "discipline": 1}, "rel": {"parents": 3}}}]},
@@ -284,7 +284,7 @@
       "choices": [
         {"label": "Read your way across the chart", "outcomes": [{"text": "You read sixty-one books, and the librarian started keeping things behind the desk for you. In September you were ahead of kids who had gone to camp.", "fx": {"stats": {"smarts": 6, "discipline": 3}, "gpa": 0.05}}]},
         {"label": "Live at the hoop", "outcomes": [{"text": "You could dribble with both hands by August. The older kids let you play when they were one short, and then when they weren't.", "fx": {"stats": {"health": 5, "happiness": 4}, "newFriend": true}}]},
-        {"label": "Look after the little kids", "outcomes": [{"text": "You were eleven and in charge of four children and a stroller. Their mothers paid you in dinner and, on Fridays, in cash.", "fx": {"cash": 180, "stats": {"discipline": 4, "stress": 2}, "rel": {"all": 3}}}]}
+        {"label": "Look after the little kids", "outcomes": [{"text": "All summer you were in charge of four children and a stroller. Their mothers paid you in dinner and, on Fridays, in cash.", "fx": {"cash": 180, "stats": {"discipline": 4, "stress": 2}, "rel": {"all": 3}}}]}
       ] },
     {"id": "camp_pick", "title": "Pick one camp", "tone": "good", "weight": 1.5, "when": {"age": [9, 13], "wealth": ["middle", "upper", "rich"]},
       "text": "Your parents have the summer planned in colored blocks. There is one open block. It can be the science camp, the sleepaway camp, or nothing at all.",
@@ -299,11 +299,11 @@
         {"label": "Ask what every part does", "outcomes": [{"text": "He told you, all of it, and by fall he was the one holding the light. You can hear a bad belt from across a parking lot.", "fx": {"stats": {"smarts": 2, "discipline": 3}, "rel": {"all": 2}, "flag": ["wrench"], "win": "Learned to fix a car from your uncle"}}]},
         {"label": "Hold the light", "outcomes": [{"text": "You held it for two hours and got a hamburger. The truck started. You could not have said why.", "fx": {"stats": {"happiness": 2}, "rel": {"all": 2}}}]}
       ] },
-    {"id": "grandma_moves", "title": "Your room, for now", "tone": "mixed", "weight": 1.2, "when": {"age": [6, 14]},
+    {"id": "grandma_moves", "title": "Your room, for now", "tone": "mixed", "weight": 1.2, "when": {"age": [6, 14], "notFlag": ["grandma"]},
       "text": "Your grandmother can't manage the stairs at her place anymore. She is coming to live with you, and yours is the bedroom on the ground floor.",
       "choices": [
-        {"label": "Carry her boxes in", "outcomes": [{"text": "You slept on the couch for two years. She told you things about your parents that they would have paid to keep quiet, and she never once lost at cards.", "fx": {"stats": {"health": -1, "happiness": 3}, "rel": {"parents": 8}}, "follow": {"event": "grandma_gone", "in": [4, 9]}}]},
-        {"label": "Ask why it has to be yours", "outcomes": [{"text": "She heard you. She offered to take the couch, and your {parentRole} looked at you until you carried the boxes in. It was a long time before you could look at her.", "fx": {"stats": {"happiness": -3, "stress": 3}, "rel": {"parents": -6}}, "follow": {"event": "grandma_gone", "in": [4, 9]}}]}
+        {"label": "Carry her boxes in", "outcomes": [{"text": "You slept on the couch for two years. She told you things about your parents that they would have paid to keep quiet, and she never once lost at cards.", "fx": {"stats": {"health": -1, "happiness": 3}, "rel": {"parents": 8}, "flag": ["grandma"]}, "follow": {"event": "grandma_gone", "in": [4, 9]}}]},
+        {"label": "Ask why it has to be yours", "outcomes": [{"text": "She heard you. She offered to take the couch, and your {parentRole} looked at you until you carried the boxes in. It was a long time before you could look at her.", "fx": {"stats": {"happiness": -3, "stress": 3}, "rel": {"parents": -6}, "flag": ["grandma"]}, "follow": {"event": "grandma_gone", "in": [4, 9]}}]}
       ] },
     {"id": "grandma_gone", "title": "The good suit", "tone": "bad", "weight": 0, "scheduled": true, "when": {"age": [8, 26]},
       "text": "",

@@ -49,7 +49,7 @@ export function childYear(life: Life) {
     if (edu.k12.stage === 'elementary') bump(life, 'smarts', (100 - life.stats.smarts) * 0.012)
     else {
       effortYear(life)
-      const move = before === null ? '' : gpa > before + 0.12 ? ', up from last year' : gpa < before - 0.12 ? ', down from last year' : ''
+      const move = before === null || life.age === 12 ? '' : gpa > before + 0.12 ? ', up from last year' : gpa < before - 0.12 ? ', down from last year' : ''
       say(life, 'school', `${gradeName(life.age - 1)}: ${gpa.toFixed(2)} GPA, mostly ${letter(gpa)}s${move}.`)
       if (gpa >= 3.7) for (const p of parentsOf(life)) p.rel = clamp(p.rel + 1.5, 0, 100)
       if (gpa < 1.5) {
@@ -227,6 +227,6 @@ export function birthStory(life: Life): string {
   const father = life.people.find(p => p.role === 'father')
   const older = life.people.filter(p => p.role === 'sibling').length
   const who = mother && father ? `${mother.name.split(' ')[0]} and ${father.name.split(' ')[0]}` : (mother ?? father)?.name.split(' ')[0] ?? 'your aunt'
-  return `You were born in ${cityById(life.city).name} to ${who}${older ? `, with ${older === 1 ? 'an older sibling' : `${older} older siblings`} already at home` : ''}. Home was ${rng.pick(f.homes)}, in ${f.area}.`
+  return `You were born in ${cityById(life.city).name} to ${who}${older ? `, with ${older === 1 ? 'an older sibling' : `${older} older siblings`} already at home` : ''}. Home was ${rng.pick(f.homes)}, ${f.area}.`
 }
 export { tutorDeal }

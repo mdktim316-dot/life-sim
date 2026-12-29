@@ -60,7 +60,7 @@
     "source": "tuning",
     "milesPerYear": 11500,
     "sellShare": 0.94,
-    "tradeShare": 0.86, "wrench": 0.75,
+    "tradeShare": 0.86, "wrench": 0.75, "notable": 1800,
     "care": {
       "full": { "cost": 1.0, "condition": -2.2, "name": "By the book" },
       "basic": { "cost": 0.55, "condition": -5, "name": "Oil changes only" },

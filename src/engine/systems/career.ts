@@ -344,7 +344,7 @@ export function promote(life: Life) {
   job.pay = round(Math.max(before * 1.05, band(range, t)), 250)
   life.career.peakPay = Math.max(life.career.peakPay, job.pay)
   life.career.passedOver = 0
-  say(life, 'good', `Promoted to ${inline(job.title)} at ${job.employer}. Your pay goes from ${money(before)} to ${money(job.pay)}.`)
+  say(life, 'good', `${careerById(job.careerId).selfEmployed ? `Your own business grew: ${inline(job.title)}` : `Promoted to ${inline(job.title)} at ${job.employer}`}. Your pay goes from ${money(before)} to ${money(job.pay)}.`)
   win(life, `Made ${inline(job.title)}`, 25 + job.level * 9)
   bump(life, 'happiness', 6)
   bump(life, 'reputation', 4)

@@ -263,7 +263,8 @@ export function carsYear(life: Life): number {
       const part = rng.pick(model.level <= 3 ? ['alternator', 'transmission', 'water pump', 'suspension', 'starter', 'head gasket'] : ['cooling system', 'electronics', 'transmission', 'suspension', 'turbo', 'clutch'])
       const fixed = model.level >= 6 && part === 'turbo' ? 'cooling system' : part
       car.history.push({ age: life.age, text: `${fixed[0].toUpperCase()}${fixed.slice(1)} repair, ${money(cost)}` })
-      say(life, 'car', `The ${carName(car.modelId)} needed ${fixed} work. ${money(cost)}${car.care === 'skip' ? ', and the mechanic asked when it was last serviced' : ''}.`)
+      // Small repairs live in the car's own history. Only the ones you would remember make the story of the year
+      if (cost >= cfg.notable || cost > (life.money.sheet?.salary ?? 0) * 0.04 || car.care === 'skip') say(life, 'car', `The ${carName(car.modelId)} needed ${fixed} work. ${money(cost)}${car.care === 'skip' ? ', and the mechanic asked when it was last serviced' : ''}.`)
       if (car.condition < 25 && rng.chance(0.4)) {
         say(life, 'bad', `It was not worth fixing again. The ${carName(car.modelId)} went to the scrapyard at ${Math.round(car.miles / 1000)},000 miles.`)
         const owed = dropCarLoan(life, car)

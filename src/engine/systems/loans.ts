@@ -76,7 +76,7 @@ export function incomePlanYearly(income: number): number {
 export function addLoan(life: Life, kind: LoanKind, name: string, amount: number, rate: number, months: number, carId?: string): Loan {
   const loan: Loan = {
     id: uid(life, 'loan'), kind, name, original: amount, balance: amount, rate, months, monthsLeft: months,
-    payment: monthlyPayment(amount, rate, months), interestPaid: 0, status: 'repay', missed: 0, carId,
+    payment: monthlyPayment(amount, rate, months), interestPaid: 0, status: 'repay', missed: 0, ...(carId ? { carId } : {}),
   }
   life.money.loans.push(loan)
   return loan

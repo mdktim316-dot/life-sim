@@ -64,6 +64,19 @@ Homes:
 - Home prices follow the economy at a distance: up in a boom, down in a recession, and slowly back to normal.
 - New goal: own a home worth a set amount.
 
+Events:
+
+- Every event has to move something real: money, career, family, friends, health, school, looks, reputation, a car or a home, or set up something later. The data check fails the build if one does not.
+- What changed is listed in a few words under each story, like "Health -4, Parents +3".
+- About 100 stories are only for growing up. Around 20 happen in one childhood. Each kind of family has its own, and each club has one.
+- Some come back years later: the kid you sat with at lunch, a teacher who noticed you, money your parents borrowed.
+- Your family's money can move a level while you grow up, when a parent loses or gets a job. It never touches your own choices or closes a career.
+- A bad year for your parents can cut the college account in half. Grants and loans still cover any school you get into.
+- Learning to fix cars as a kid cuts your upkeep costs by a quarter for life.
+- Events never say anything about dating, drugs or crime before 18.
+- A quiet year gets one line: what came in and which way your net worth moved, or the grade you were in.
+- Small car repairs go in the car's own history instead of the year's story.
+
 ## From the owner, Phase 1
 
 1. **Doctors.** Five specialties only, all in Phase 1, as a ladder from lowest to highest pay. Each asks for more than the one before.

@@ -1,4 +1,4 @@
-import { careerById, carModel } from './data'
+import { careerById, carModel, homeType } from './data'
 import type { Cond, Life, Range, StatKey } from './types'
 import { invested, netWorth } from './util'
 
@@ -76,6 +76,7 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.ownsHome !== undefined && c.ownsHome !== life.homes.length > 0) return false
   if (c.livesInHome !== undefined && c.livesInHome !== (life.housing === 'own')) return false
   if (c.landlord !== undefined && c.landlord !== life.homes.some(h => h.use === 'rent')) return false
+  if (c.yard && !(life.homes.length && homeType((life.homes.find(h => h.use === 'live') ?? life.homes[0]).typeId).drive > 0)) return false
   if (c.homeCondition && !(life.homes[0] && inRange(life.homes[0].condition, c.homeCondition))) return false
   if (c.stats) for (const [key, range] of Object.entries(c.stats)) if (!inRange(life.stats[key as StatKey], range as Range)) return false
   return true
