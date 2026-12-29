@@ -20,6 +20,11 @@ export function randomSetup(mode: Setup['mode'], seed: number): Setup {
   const cuts = keys.map(() => 0.5 + rng.next())
   const total = cuts.reduce((a, c) => a + c, 0)
   const stats = Object.fromEntries(keys.map((k, i) => [k, Math.round(clamp(b.statBase + (b.statBudget * cuts[i]) / total, b.statMin, b.statMax))])) as Setup['stats']
+  // Rounding can land a point or two off the budget, so settle up on the biggest or smallest stat
+  for (let left = b.statBudget - keys.reduce((a, k) => a + stats[k] - b.statBase, 0); left !== 0; left -= Math.sign(left)) {
+    const by = [...keys].sort((x, y) => stats[x] - stats[y])
+    stats[left > 0 ? by[0] : by[3]] += Math.sign(left)
+  }
   const major = rng.pick(MAJORS).id
   const strong = stats.smarts * 0.65 + stats.discipline * 0.35
   const schoolType = strong > 66 && rng.chance(0.14) ? 'ivy' : rng.weighted(['in_state', 'out_state', 'private'], s => (s === 'in_state' ? 6 : s === 'private' ? 2.5 : 1.5))

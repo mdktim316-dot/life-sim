@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EVENTS } from '../src/engine/data'
-import { newLife, perform, randomSetup, replay, step, type Action, type Life } from '../src/engine'
+import { newLife, perform, randomSetup, replay, statsLeft, step, type Action, type Life } from '../src/engine'
 import { hash, Rng } from '../src/engine/rng'
 import { check, playLife } from '../sim/bots'
 import { checkAll } from '../scripts/load'
@@ -86,6 +86,14 @@ describe('whole lives', () => {
     const later = new Set(EVENTS.filter(e => e.scheduled).map(e => e.id))
     for (let seed = 1; seed <= 40; seed++) if (Object.keys(playLife('accounting', 'saver', seed).memory.seen).some(id => later.has(id))) seen++
     expect(seen).toBeGreaterThan(15)
+  })
+  it('always roll a random start that spends the point budget exactly', () => {
+    for (let seed = 1; seed <= 1500; seed++) for (const mode of ['grad', 'eighteen'] as const) {
+      const setup = randomSetup(mode, seed)
+      expect(statsLeft(setup)).toBe(0)
+      for (const v of Object.values(setup.stats)) expect(v).toBeGreaterThanOrEqual(20)
+      for (const v of Object.values(setup.stats)) expect(v).toBeLessThanOrEqual(95)
+    }
   })
   it('rarely end before 40', () => {
     let young = 0

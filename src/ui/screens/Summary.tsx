@@ -1,0 +1,39 @@
+import type { Snapshot, Summary } from '../../engine'
+import { carModel } from '../../engine/data'
+import { CarArt } from '../CarArt'
+import { NetWorthChart } from '../NetWorthChart'
+import { Bar, Row, Section } from '../parts'
+import { money } from '../format'
+
+const verdict = (n: number) => (n >= 850 ? 'One of the great ones' : n >= 750 ? 'A life well lived' : n >= 620 ? 'A good life' : n >= 480 ? 'A life with real ups and downs' : n >= 330 ? 'A hard road' : 'It never quite came together')
+
+export function SummaryScreen({ name, summary: s, snapshots, actions }: { name: string; summary: Summary; snapshots: Snapshot[]; actions: React.ReactNode }) {
+  return (
+    <main className="page summary">
+      <div className="hero end">
+        <small>{name}, {s.age}. {s.topTitle}</small>
+        <strong>{s.score}<em> of 1,000</em></strong>
+        <span className="muted">{verdict(s.score)}</span>
+      </div>
+      <div className="actions">{actions}</div>
+      <section className="obit">{s.obituary.map((p, i) => <p key={i}>{p}</p>)}</section>
+      <Section title="How the score breaks down">
+        {s.parts.map(p => <div className="meter stat" key={p.key}><span>{p.label}<small>{p.why}</small></span><Bar value={p.points} max={p.max} tone="own" /><b>{Math.round(p.points)}<small> of {p.max}</small></b></div>)}
+      </Section>
+      <Section title="Net worth">
+        {snapshots.length > 1 && <NetWorthChart data={snapshots} />}
+        <Row label="Highest" note={`At ${s.peakAge}`} value={money(s.peakNet)} />
+        <Row label="At the end" value={money(s.finalNet)} />
+        <Row label="Left behind" note="After debts were settled" value={money(s.estate)} />
+      </Section>
+      {(s.wins.length > 0 || s.regrets.length > 0) && (
+        <Section title="Looking back">
+          {s.wins.length > 0 && <><h3>Proud of</h3><ul className="bullets">{s.wins.map((w, i) => <li key={i}>{w}</li>)}</ul></>}
+          {s.regrets.length > 0 && <><h3>Would do over</h3><ul className="bullets">{s.regrets.map((w, i) => <li key={i}>{w}</li>)}</ul></>}
+        </Section>
+      )}
+      {s.careerPath.length > 0 && <Section title="Career">{s.careerPath.map((h, i) => <Row key={i} label={h.title} note={h.employer} value={h.from === h.to ? `${h.from}` : `${h.from} to ${h.to}`} />)}</Section>}
+      {s.carsOwned.length > 0 && <Section title="Cars"><div className="fleet">{s.carsOwned.map((c, i) => <figure key={i}><CarArt body={carModel(c.modelId).body} color={c.color} /><figcaption>{carModel(c.modelId).name}<small>{c.from === c.to ? `Age ${c.from}` : `Age ${c.from} to ${c.to}`}</small></figcaption></figure>)}</div></Section>}
+    </main>
+  )
+}

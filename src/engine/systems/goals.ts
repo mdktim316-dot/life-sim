@@ -71,6 +71,8 @@ export function goalOutlook(life: Life, g: Goal): { progress: number; word: stri
   const word = (x: number) => (x >= 1.08 ? 'On track' : x >= 0.9 ? 'Close' : x >= 0.55 ? 'Behind' : 'Far behind')
   if (g.status === 'met') return { progress: 1, word: 'Met', detail: `At ${g.metAge}` }
   if (g.status === 'missed') return { progress: 0, word: 'Missed', detail: '' }
+  // No full year of saving yet, so any forecast would be made up
+  if (!s && g.kind !== 'debtfree' && g.kind !== 'salary') return { progress: 0, word: 'Too early', detail: 'Check back after your first year' }
   if (g.kind === 'networth') {
     const projected = future(netWorth(life), invested(life))
     return { progress: clamp(netWorth(life) / g.target, 0, 1), word: word(projected / g.target), detail: `At this pace, about ${money(Math.round(projected / 1000) * 1000)} by ${g.byAge}` }

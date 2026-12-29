@@ -77,6 +77,8 @@ function openingOdds(life: Life, def: CareerDef, entry: CareerDef['entries'][num
     odds *= clamp(1 + (currentGpa(life) - 3.1) * 0.45 + (edu.internships.includes(target) ? 0.3 : 0) + (edu.network - 25) / 260, 0.35, 1.5)
   }
   if ('record' in life.memory.flags) odds *= 0.45
+  // A gap on the resume makes the next job harder to get
+  if (career.unemployedYears > 1 && !['retail', 'office'].includes(def.group)) odds *= Math.max(0.6, 1 - (career.unemployedYears - 1) * 0.08)
   return clamp(odds, 0.01, 0.97)
 }
 

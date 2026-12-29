@@ -1,4 +1,4 @@
-import { newLife, type Life, type Setup } from '../src/engine'
+import { newLife, type Action, type Life, type Setup } from '../src/engine'
 
 export const gradSetup = (over: Partial<Setup> = {}): Setup => ({
   mode: 'grad', first: 'Test', last: 'Person', pronoun: 'she', city: 'chicago', wealth: 'middle', stats: { smarts: 65, discipline: 65, looks: 50, health: 55 }, major: 'accounting', schoolType: 'in_state', gpa: 3.5, cash: 3000, loans: 20000, carId: 'civic_2005', ...over,
@@ -16,3 +16,6 @@ export function worker(o: { pay?: number; careerId?: string; level?: number; see
   life.career.perf = o.perf ?? 55
   return life
 }
+/** Answers the card in front of you with its first open option, or ages up. */
+export const nextAction = (life: Life): Action =>
+  life.pending.length ? { t: 'choose', option: life.pending[0].options.find(o => !o.disabled)!.id } : { t: 'age' }
