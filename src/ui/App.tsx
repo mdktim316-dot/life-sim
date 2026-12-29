@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Life, Stats } from '../engine'
 import { netWorth } from '../engine/util'
 import { cityById } from '../engine/data'
@@ -39,7 +39,8 @@ import { EducationScreen } from './screens/EducationScreen'
 import { BusinessScreen, GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterScreen, SpecialScreen } from './screens/EarnScreens'
 import { Outcome, Pop, useRoll } from './Pop'
 import { birthSetup } from '../save/format'
-import { act, begin, go, hush, open, told, useGame, viewPast, type Page, type PageId } from './store'
+import { useScreen } from './screen'
+import { act, back, begin, go, hush, open, told, useGame, viewPast, type Page, type PageId } from './store'
 
 export function App() {
   const g = useGame()
@@ -126,7 +127,14 @@ function Wallet({ life, away }: { life: Life; away: boolean }) {
 /** The main screen: who you are, the log, five things to tap and four bars. Everything else opens on top of it. */
 function Play() {
   const { life: maybe, stack, pop, result, telling } = useGame()
+  const { wide } = useScreen()
   const life = maybe!
+  // Esc goes back one step, the way it does everywhere else on a laptop. A sheet or a pop-up handles its own
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && stack.length && !document.querySelector('.veil')) back() }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [stack.length])
   if (life.dead) {
     return (
       <div className="screen">
@@ -135,12 +143,12 @@ function Play() {
     )
   }
   const page = stack[stack.length - 1]
-  const away = !!page || !!result
+  const away = (!!page && !wide) || !!result
   const student = !!life.edu.k12 || !!life.edu.current
-  const spot = (id: PageId, icon: keyof typeof icons, label: string) => <button onClick={() => open(id)}>{icons[icon]}<span>{label}</span></button>
+  const spot = (id: PageId, icon: keyof typeof icons, label: string) => <button aria-current={stack[0]?.id === id || undefined} onClick={() => open(id)}>{icons[icon]}<span>{label}</span></button>
   return (
     <div className="screen play">
-      <div className="main" inert={!!page} onPointerDownCapture={telling ? told : undefined}>
+      <div className="main" inert={!!page && !wide} onPointerDownCapture={telling ? told : undefined}>
         <header className="who">
           <button aria-label="Open your profile" onClick={() => open('profile')}><strong>{life.first} {life.last}, {life.age}</strong><small>{where(life)}</small><small>{cityById(life.city).name}</small></button>
           <Wallet life={life} away={away} />
@@ -159,7 +167,8 @@ function Play() {
           </div>
         </footer>
       </div>
-      {page && <div className="cover" key={stack.length === 1 ? page.id : 'deep'}><Opened life={life} page={page} /></div>}
+      {page ? <div className="cover" key={stack.length === 1 ? page.id : 'deep'}><Opened life={life} page={page} /></div>
+        : wide && <aside className="cover rest" key="rest"><Opened life={life} page={{ id: 'assets' }} /></aside>}
       {result ? <Outcome key={life.history.length} r={result} /> : pop ? <Pop key={pop.head} big={pop} /> : !telling && life.pending.length > 0 && <PendingSheet life={life} />}
     </div>
   )

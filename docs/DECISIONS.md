@@ -163,6 +163,15 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - **Openings put what you trained for first,** so a new teacher always sees teaching jobs even with this many careers.
 - **The balance report** now plays 24 plans. The newer ones and the easygoing ones get fewer lives each, so it finishes in a few minutes.
 
+## Phase 3: phone and laptop
+
+The owner could not reach the yellow button on the buy and negotiate boxes on a phone. The game was sized to the whole page, and the browser's toolbar covered the last part of it.
+
+- The game now measures the part of the page that is on screen and ends there. It follows the toolbars, the keyboard and a turn of the phone. If a browser gives two different numbers, the smaller one wins: a thin empty strip is better than a hidden button.
+- Boxes that slide up sit outside the page behind them, so a swipe only moves the box. A shadow at the edge means there is more to scroll.
+- A phone on its side has the log on the left and the buttons on the right.
+- A laptop, or any window at least 900 wide and 520 tall, has two panes. The log and the Age button stay on the left, menus open on the right, and Assets shows there when nothing else is open. Boxes open in the middle. Esc goes back one step.
+
 ## Phase 3, step 6: real car photos
 
 This replaces the drawn cars. The side-view drawings stay as the placeholder for any car that has no photo, or when a photo will not load.

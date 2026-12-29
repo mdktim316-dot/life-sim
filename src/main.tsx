@@ -7,7 +7,9 @@ import '@fontsource/barlow-condensed/latin-600.css'
 import '@fontsource/barlow-condensed/latin-700.css'
 import './ui/styles.css'
 import { App } from './ui/App'
+import { watchScreen } from './ui/screen'
 import { boot } from './ui/store'
 
+watchScreen()
 createRoot(document.getElementById('root')!).render(<App />)
 boot()

@@ -13,6 +13,7 @@ import { mustLeave } from '../../engine/systems/nest'
 import { moveInCost, rentals } from '../../engine/systems/rentals'
 import { firstPerson, headline } from '../../engine/voice'
 import { still } from '../Pop'
+import { useScreen } from '../screen'
 import { open, show, told, useGame, type PageId } from '../store'
 
 /** Things worth a tap before the year goes by. Two at most, most urgent first. They sit at the end of the log, so they never cover it. */
@@ -148,6 +149,9 @@ export function LifeLog({ life }: { life: Life }) {
   useLayoutEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight }, [life.id])
   useEffect(() => { if (!result) follow() }, [beat, said, telling, life.log.length, !!result])
   useEffect(() => () => cancelAnimationFrame(slide.current), [])
+  // Turning the phone or resizing the window keeps the newest year in view
+  const { height, wide, side } = useScreen()
+  useEffect(() => { if (box.current && now.current) box.current.scrollTop = Math.min(box.current.scrollHeight, now.current.offsetTop) }, [height, wide, side])
   const stress = life.stats.stress
   return (
     <main className="log" aria-live="polite" ref={box} onPointerDown={() => cancelAnimationFrame(slide.current)} onWheel={() => cancelAnimationFrame(slide.current)}>

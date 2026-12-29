@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { icons } from './icons'
 import { money } from './format'
 import type { Standing } from '../engine/req'
@@ -58,7 +59,7 @@ export function Sheet({ title, onClose, children, foot }: { title: string; onClo
       last?.focus?.({ preventScroll: true })
     }
   }, [])
-  return (
+  const sheet = (
     <div className="veil" onClick={e => e.target === e.currentTarget && onClose?.()}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={box}>
         <header><h2>{title}</h2>{onClose && <button className="icon" aria-label="Close" onClick={onClose}>{icons.close}</button>}</header>
@@ -67,6 +68,9 @@ export function Sheet({ title, onClose, children, foot }: { title: string; onClo
       </div>
     </div>
   )
+  // Outside the page it opened from, so a swipe on it can only ever move the sheet
+  const host = document.querySelector('.app')
+  return host ? createPortal(sheet, host) : sheet
 }
 /** Choose how much money to move. */
 export function AmountSheet({ title, max, verb, note, onDone, onClose }: { title: string; max: number; verb: string; note?: (n: number) => ReactNode; onDone: (n: number) => void; onClose: () => void }) {
@@ -86,14 +90,15 @@ export function Sure({ title, text, yes, onYes, onClose }: { title: string; text
   return <Sheet title={title} onClose={onClose} foot={<><button className="ghost" onClick={onClose}>Never mind</button><button className="go danger" onClick={() => { onYes(); onClose() }}>{yes}</button></>}><p>{text}</p></Sheet>
 }
 
-/** A full-screen page. The X always goes straight back to the main screen. */
+/** A full-screen page. The X always goes straight back to the main screen. On a laptop, the one that is always open has none. */
 export function Page({ title, aside, children, foot }: { title: string; aside?: ReactNode; children: ReactNode; foot?: ReactNode }) {
   const box = useRef<HTMLElement>(null)
-  const deep = useGame().stack.length > 1
+  const { stack } = useGame()
+  const deep = stack.length > 1
   useEffect(() => { box.current?.scrollTo(0, 0) }, [title])
   return (
     <>
-      <header className={deep ? 'top' : 'top flush'}>{deep && <button className="icon" aria-label="Back" onClick={back}>{icons.back}</button>}<h1>{title}</h1>{aside && <span className="aside">{aside}</span>}<button className="icon" aria-label="Close" onClick={close}>{icons.close}</button></header>
+      <header className={deep ? 'top' : 'top flush'}>{deep && <button className="icon" aria-label="Back" onClick={back}>{icons.back}</button>}<h1>{title}</h1>{aside && <span className="aside">{aside}</span>}{stack.length > 0 && <button className="icon" aria-label="Close" onClick={close}>{icons.close}</button>}</header>
       <main className="page" ref={box}>{children}</main>
       {foot && <footer className="bottom">{foot}</footer>}
     </>
