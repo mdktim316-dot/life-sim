@@ -14,6 +14,9 @@ export const currentGpa = (life: Life) => {
   const k = life.edu.k12
   return k ? (k.gpaYears ? k.gpaSum / k.gpaYears : (k.last ?? 0)) : (life.edu.hsGpa ?? 0)
 }
+const FINANCE = ['accounting', 'banking', 'finance']
+/** Years on Work Harder in a line of work. The money fields count for each other. */
+export const hardYears = (life: Life, group: string) => (FINANCE.includes(group) ? FINANCE : [group]).reduce((n, g) => n + (life.career.hard[g] ?? 0), 0)
 export const isResident = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level === 0
 export const isAttending = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level > 0
 
@@ -32,6 +35,7 @@ export function meets(life: Life, c: Cond): boolean {
   if (!inRange(edu.network, c.network)) return false
   if (c.internship && !c.internship.some(i => edu.internships.includes(i))) return false
   if (c.exp && !Object.entries(c.exp).every(([group, years]) => (career.exp[group] ?? 0) >= years)) return false
+  for (const [group, n] of Object.entries(c.hard ?? {})) if (hardYears(life, group) < n) return false
   if (c.expYears !== undefined && career.expYears < c.expYears) return false
   if (c.expYearsMax !== undefined && career.expYears > c.expYearsMax) return false
   if (c.license && !c.license.every(l => career.licenses.includes(l))) return false

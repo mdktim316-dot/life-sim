@@ -266,6 +266,7 @@ export function workYear(life: Life): WorkYear {
   life.edu.network = clamp(life.edu.network + (life.edu.network < 75 ? 1.2 : 0.3) + (career.effort === 'high' ? 1 : 0), 0, 100)
   career.expYears++
   career.exp[def.group] = (career.exp[def.group] ?? 0) + 1
+  if (career.effort === 'high') career.hard[def.group] = (career.hard[def.group] ?? 0) + 1
   job.years++
   job.yearsAtLevel++
 
@@ -331,14 +332,10 @@ export function workYear(life: Life): WorkYear {
   if (step?.standing.status === 'ready') {
     if ('ready_promo' in flags || (lv.maxYears && job.yearsAtLevel >= lv.maxYears)) {
       delete flags.ready_promo
-      if (def.levels[step.level].special === 'partner') partnerCard(life)
-      else {
-        promote(life)
-        return { salary, bonus, other: 0 }
-      }
+      if (moveUp(life, step)) return { salary, bonus, other: 0 }
     } else {
       flags.ready_promo = life.turn
-      say(life, 'work', `You have everything it takes for ${step.title}, so ask for the promotion.`)
+      say(life, 'work', step.seat ? `You have everything they ask of ${withArticle(step.title)}, so put your name in.` : `You have everything it takes for ${step.title}, so ask for the promotion.`)
     }
   } else {
     delete flags.ready_promo
@@ -367,6 +364,29 @@ export function workYear(life: Life): WorkYear {
   return { salary, bonus, other: 0 }
 }
 
+/** Take the step you have earned. A top job also needs somebody to say yes. True when you moved up. */
+function moveUp(life: Life, step: NonNullable<ReturnType<typeof promotionStanding>>): boolean {
+  const { career } = life
+  const job = career.job!
+  if (step.seat) {
+    const won = step.seat.odds >= 1 || stream(life, 'seat').chance(step.seat.odds)
+    job.seat = { tries: step.seat.tries + (won ? 0 : 1), won }
+    if (!won) {
+      const last = step.seat.left <= 1
+      tell(life, 2, 'bad', `${step.seat.passed}${last ? ' That was the third time, and nobody here will bring it up again. Another employer would start fresh with you.' : ''}`)
+      career.passedOver++
+      bump(life, 'happiness', last ? -8 : -5)
+      return false
+    }
+  }
+  if (careerById(job.careerId).levels[step.level].special === 'partner') {
+    partnerCard(life)
+    return false
+  }
+  promote(life)
+  return true
+}
+
 export function promote(life: Life) {
   const job = life.career.job!
   const def = careerById(job.careerId)
@@ -374,6 +394,7 @@ export function promote(life: Life) {
   const before = job.pay
   job.level++
   job.yearsAtLevel = 0
+  delete job.seat
   job.title = jobTitle(life, job.careerId, job.level, job.specialty)
   const range = payBand(life, job.careerId, job.level, life.city, job.specialty)
   const t = clamp(0.22 + (life.career.perf - 50) / 130, 0.05, 0.55)
@@ -403,11 +424,9 @@ export function askPromotion(life: Life): string | null {
   const { standing } = step
   if (standing.status === 'no') return `Not yet. ${missingLine(standing)}.`
   life.memory.flags.asked_promo = life.turn
-  const partner = careerById(life.career.job!.careerId).levels[step.level].special === 'partner'
   if (standing.status === 'ready' || stream(life, 'promo').chance(standing.odds)) {
     delete life.memory.flags.ready_promo
-    if (partner) partnerCard(life)
-    else promote(life)
+    moveUp(life, step)
   } else {
     say(life, 'work', `You asked about ${step.title}. ${life.career.job!.boss} said you were close: ${missingLine(standing)}.`)
     bump(life, 'happiness', -2)

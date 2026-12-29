@@ -119,7 +119,7 @@ When done or out of time, leave a short summary: what's finished, what isn't, sc
 | 1. Career menu and quick play | done and published |
 | 2. Hide what doesn't apply | done and published |
 | 3. Yearly recap | done and published |
-| 4. Top jobs take real effort | not started |
+| 4. Top jobs take real effort | done and published |
 | 5. Real names | not started |
 | 6. More careers | not started |
 | 7. Cars that look like the real car | not started |

@@ -5,7 +5,7 @@ import { clamp, say, uid } from './util'
 import { birthStory } from './systems/child'
 import { snapshot } from './advance'
 
-export const SAVE_VERSION = 3
+export const SAVE_VERSION = 4
 
 export const setupFields = ['name', 'pronoun', 'city', 'wealth', 'happiness', 'health', 'smarts', 'looks'] as const
 export type SetupField = (typeof setupFields)[number]
@@ -44,7 +44,7 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
       internships: [], internTarget: 'field', network: f.network, premed: false, mcat: null, mcatTries: 0, studyMcat: false, offers: [], tried: {}, boards: null, specialty: null,
     },
     career: {
-      job: null, history: [], exp: {}, expYears: 0, licenses: [], effort: 'mid', perf: 52, openings: [], applied: 0, cpa: { passed: {}, sections: [], study: 'none', attempts: 0, prep: {} },
+      job: null, history: [], exp: {}, expYears: 0, hard: {}, licenses: [], effort: 'mid', perf: 52, openings: [], applied: 0, cpa: { passed: {}, sections: [], study: 'none', attempts: 0, prep: {} },
       extraCover: false, retired: false, retiredAge: null, unemployedYears: 0, peakPay: 0, masterTries: 0, passedOver: 0, earnings: [], part: null,
     },
     money: {

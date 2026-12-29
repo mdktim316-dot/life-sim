@@ -49,6 +49,15 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - Choices turn green when everything about them went your way and red when nothing did.
 - Pop-ups now also cover births. Weddings are drawn and wait for step 9.
 
+### Top jobs take real effort
+
+- Two visible things now stand between the middle and the top of every ladder: a higher performance bar and **years of Work Harder** (`hard` in `jobs.json`, counted in `life.career.hard`). Accounting, banking and corporate finance count for each other. Manager needs none, senior manager 3, director 5, partner 8, and the other ladders follow the same shape.
+- The last rung of each ladder is a **seat** that somebody else hands out. Once you meet everything you have a 40% to 50% chance each year, shown before you ask. After three misses that employer is done with you, and the same job somewhere else starts you over. Three tries come to about 85%, which is the 10% to 15% of luck asked for. Everything below the top is still guaranteed once you meet it.
+- Steady work reaches the middle and stops: manager, senior teacher, sergeant, attending. Coasting stops a step or two earlier.
+- Hard work costs stress, happiness and closeness to people through the effort setting, and long weeks also shrink what your free time does for you (down to half). Money fields with 70 hour weeks feel it most.
+- `sim/REPORT.md` has a table called "Who reaches the top" with hard workers, steady workers and coasters side by side.
+- Saves moved to version 4. An older save guesses its years of hard work from its latest performance.
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.

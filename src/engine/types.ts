@@ -54,6 +54,8 @@ export interface Job {
   careerId: string; level: number; title: string; employer: string; pool: string
   pay: number; yearsAtLevel: number; years: number; startAge: number; boss: string; stressShift: number
   specialty?: string | null
+  /** Tries at the top job with this employer, and whether they have said yes */
+  seat?: { tries: number; won: boolean }
 }
 export interface JobRecord { title: string; employer: string; careerId: string; from: number; to: number; lastPay: number; why: string }
 export interface Opening {
@@ -62,6 +64,7 @@ export interface Opening {
 }
 export interface Career {
   job: Job | null; history: JobRecord[]; exp: Record<string, number>; expYears: number
+  hard: Record<string, number> // years spent on Work Harder, by line of work
   licenses: string[]; effort: Effort; perf: number; openings: Opening[]; applied: number
   cpa: { passed: Record<string, number>; sections: string[]; study: string; attempts: number; prep: Record<string, number> }
   extraCover: boolean; retired: boolean; retiredAge: number | null; unemployedYears: number
@@ -213,7 +216,7 @@ export interface StepResult { state: Life; events: LogEntry[]; error?: string }
 // ---- Conditions and effects shared by jobs and events ----
 export type Range = [number, number | null]
 export interface Cond {
-  age?: Range; edu?: string[]; major?: string[]; gpa?: Range; network?: Range; internship?: string[]; exp?: Record<string, number>
+  age?: Range; edu?: string[]; major?: string[]; gpa?: Range; network?: Range; internship?: string[]; exp?: Record<string, number>; hard?: Record<string, number>
   expYears?: number; expYearsMax?: number; license?: string[]; notLicense?: string[]; cash?: Range; perf?: Range; group?: string[]; career?: string[]
   level?: Range; jobYears?: Range; employed?: boolean; retired?: boolean; inSchool?: boolean; program?: string[]; resident?: boolean; attending?: boolean
   housing?: string[]; lifestyle?: string[]; freeTime?: string[]; flag?: string[]; notFlag?: string[]; economy?: string[]

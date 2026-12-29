@@ -4,6 +4,7 @@ import { askPromotion, openingStanding, payBand, perfTarget, promote, refreshOpe
 import { matchDay, specialtyStanding } from '../src/engine/careers/medicine'
 import { cpaScore, cpaYear } from '../src/engine/careers/accounting'
 import { promotionStanding } from '../src/engine/standing'
+import { hardYears } from '../src/engine/cond'
 import { perform } from '../src/engine'
 import { grad, worker } from './helpers'
 
@@ -37,7 +38,7 @@ describe('promotions', () => {
   })
   it('say exactly what is missing', () => {
     const life = worker({ perf: 30 })
-    expect(askPromotion(life)).toMatch(/Years at this level 2 needed, you have 0\. Performance 52 needed, you have 30/)
+    expect(askPromotion(life)).toMatch(/Years at this level 2 needed, you have 0\. Performance 42 needed, you have 30/)
   })
   it('never happen before the minimum years at a level', () => {
     for (let seed = 1; seed < 80; seed++) {
@@ -58,6 +59,77 @@ describe('promotions', () => {
     const life = worker({ careerId: 'retail', level: 4, pay: 100000 })
     promote(life)
     expect(life.career.job!.level).toBe(4)
+  })
+})
+
+describe('top jobs', () => {
+  const director = (hard: number, seed = 5, perf = 90) => {
+    const life = worker({ careerId: 'public_tax', level: 4, pay: 190000, perf, seed })
+    life.career.licenses.push('cpa')
+    life.career.expYears = 14
+    life.career.exp.accounting = 14
+    life.career.hard.accounting = hard
+    life.career.job!.yearsAtLevel = 3
+    life.stats.reputation = 75
+    return life
+  }
+  it('need years of hard work on the record', () => {
+    expect(promotionStanding(director(7))!.standing.status).toBe('no')
+    expect(askPromotion(director(7))).toMatch(/Years of Work Harder 8 needed, you have 7/)
+    expect(promotionStanding(director(8))!.standing.status).toBe('ready')
+  })
+  it('count a year only when you worked hard, and share the count across the money fields', () => {
+    const life = worker()
+    workYear(life)
+    expect(life.career.hard).toEqual({})
+    life.career.effort = 'high'
+    if (life.career.job) workYear(life)
+    expect(life.career.hard.accounting).toBe(1)
+    life.career.hard.banking = 3
+    expect(hardYears(life, 'finance')).toBe(4)
+    expect(hardYears(life, 'medicine')).toBe(0)
+  })
+  it('go to somebody else some of the time, and most hard workers are in within three tries', () => {
+    let first = 0
+    let within = 0
+    for (let seed = 1; seed <= 400; seed++) {
+      const life = director(10, seed)
+      for (let n = 0; n < 3; n++) {
+        life.turn++
+        expect(askPromotion(life)).toBeNull()
+        if (life.pending.some(p => p.kind === 'partner')) {
+          within++
+          if (!n) first++
+          break
+        }
+      }
+    }
+    expect(first / 400).toBeGreaterThan(0.4)
+    expect(first / 400).toBeLessThan(0.6)
+    expect(within / 400).toBeGreaterThan(0.8)
+    expect(within / 400).toBeLessThan(0.95)
+  })
+  it('close at one employer after three tries, and open again at the next', () => {
+    const life = director(10)
+    life.career.job!.seat = { tries: 3, won: false }
+    expect(promotionStanding(life)!.standing.status).toBe('no')
+    expect(askPromotion(life)).toMatch(/fresh start/)
+    delete life.career.job!.seat
+    expect(promotionStanding(life)!.standing.status).toBe('ready')
+  })
+  it('stay out of reach for steady work, however long it goes on', () => {
+    for (const c of CAREERS) {
+      const top = c.levels.at(-1)!
+      if (!top.seat) continue
+      const need = Object.values(top.needs?.hard ?? {})[0]
+      expect(need, c.id).toBeGreaterThanOrEqual(6)
+      expect(c.levels.at(-2)!.ready, c.id).toBeGreaterThanOrEqual(72)
+      for (const e of c.entries.filter(e => e.level === c.levels.length - 1)) expect(e.when.hard, `${c.id} side door`).toBeTruthy()
+    }
+    const life = worker()
+    life.stats.smarts = 100
+    life.stats.discipline = 100
+    expect(perfTarget(life, 'mid')).toBeLessThan(72)
   })
 })
 

@@ -11,7 +11,7 @@ const byStat = <T extends z.ZodType>(t: T) => z.partialRecord(stat, t)
 const strings = z.array(z.string()).min(1)
 
 export const cond = z.strictObject({
-  age: range, edu: strings, major: strings, gpa: range, network: range, internship: strings, exp: z.record(z.string(), z.number()), expYears: z.number(), expYearsMax: z.number(),
+  age: range, edu: strings, major: strings, gpa: range, network: range, internship: strings, exp: z.record(z.string(), z.number()), hard: z.record(z.string(), z.number()), expYears: z.number(), expYearsMax: z.number(),
   license: strings, notLicense: strings, cash: range, perf: range, group: strings, career: strings, level: range, jobYears: range, employed: z.boolean(), retired: z.boolean(), inSchool: z.boolean(),
   program: strings, resident: z.boolean(), attending: z.boolean(), housing: strings, lifestyle: strings, freeTime: strings, flag: strings, notFlag: strings, economy: z.array(z.enum(['boom', 'normal', 'recession'])),
   netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
@@ -41,7 +41,7 @@ const bracket = z.array(z.object({ upTo: z.number().nullable(), rate: share })).
 const effort = z.strictObject({ id: z.enum(['low', 'mid', 'high']), label: z.string(), detail: z.string(), perf: z.number().min(0).max(100), hours: z.number(), stress: z.number(), happy: z.number(), rel: z.number(), pay: z.number(), health: z.number() })
 const level = z.strictObject({
   id: z.string(), title: z.string(), pay: z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high'), bonus: z.tuple([z.number(), z.number()]).optional(), minYears: z.number(), maxYears: z.number().optional(),
-  ready: z.number().min(0).max(80).optional(), stress: z.number().min(0).max(100), needs: cond.optional(), special: z.enum(['apprentice', 'resident', 'specialtyPay', 'partner', 'early', 'between', 'mid']).optional(), ...cited,
+  ready: z.number().min(0).max(80).optional(), stress: z.number().min(0).max(100), needs: cond.optional(), special: z.enum(['apprentice', 'resident', 'specialtyPay', 'partner', 'early', 'between', 'mid']).optional(), seat: z.string().optional(), passed: z.string().optional(), ...cited,
 })
 const career = z.strictObject({
   id: z.string(), group: z.string(), name: z.string(), effort: z.string(), blurb: z.string(), pools: z.array(z.strictObject({ pool: z.string(), weight: z.number(), shift: z.number(), stress: z.number() })).min(1),

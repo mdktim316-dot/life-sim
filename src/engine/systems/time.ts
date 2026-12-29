@@ -25,3 +25,5 @@ export function freeHours(life: Life, over: Plan = {}): number {
   if (career.cpa.sections.length && career.job) free -= CPA.study.find(s => s.id === career.cpa.study)!.hours * 0.5
   return Math.round(clamp(free, 0, 80))
 }
+/** How much of your free time plan really happens. Long weeks leave less of it. */
+export const timeRoom = (life: Life) => (life.career.job && !life.edu.current ? clamp(freeHours(life) / balance(life).work.fullHours, balance(life).work.leastRoom, 1) : 1)

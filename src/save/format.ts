@@ -49,6 +49,12 @@ export const migrations: Record<number, (life: any) => any> = {
     for (const n of [100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000, 25000000, 50000000, 100000000]) if (life.snapshots.some((s: Snapshot) => s.netWorth >= n)) life.memory.flags[`net_${n}`] = life.turn
     return life
   },
+  // Version 4: years of hard work are counted. An old save only shows how it was going, so guess from the latest reviews.
+  3: life => {
+    const share = life.career.perf >= 74 ? 0.8 : life.career.perf >= 64 ? 0.5 : 0.15
+    life.career.hard = Object.fromEntries(Object.entries(life.career.exp as Record<string, number>).map(([group, years]) => [group, Math.round(years * share)]))
+    return life
+  },
 }
 const WEALTH: Record<string, Wealth> = { low: 'poor', modest: 'working', middle: 'middle', comfortable: 'upper', wealthy: 'rich' }
 /** The old records keep titles, not levels, so the safest reading is that every past job was the entry level. */

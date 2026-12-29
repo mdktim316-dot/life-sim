@@ -14,9 +14,11 @@ import { promotionStanding } from '../src/engine/standing'
 
 export type PathId = 'accounting' | 'banking' | 'medicine' | 'trade' | 'teaching' | 'retail' | 'military'
 export type Style = 'saver' | 'spender'
+/** How they work once they have a job. Hard workers ease off only when stress gets dangerous. */
+export type Drive = 'hard' | 'steady' | 'coast'
 export const PATHS: PathId[] = ['accounting', 'banking', 'medicine', 'trade', 'teaching', 'retail', 'military']
 export const WEALTHS: Wealth[] = ['poor', 'working', 'middle', 'upper', 'rich']
-export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; onYear?: (life: Life) => void }
+export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; drive?: Drive; onYear?: (life: Life) => void }
 
 export function setupFor(path: PathId, seed: number, o: BotOptions = {}): Setup {
   const rng = new Rng(hash(`bot|${path}|${seed}`))
@@ -136,7 +138,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     if (life.housing === 'parents' && life.age > 23 && job()) act({ t: 'housing', value: 'roommates' })
     if (saver && life.age > 28 && life.housing !== 'own') act({ t: 'housing', value: 'alone' })
     act({ t: 'freeTime', value: life.stats.stress > 66 ? 'rest' : life.age % 3 === 0 ? 'fitness' : 'people' })
-    act({ t: 'effort', value: life.stats.stress > 84 ? 'mid' : life.age < 50 ? 'high' : 'mid' })
+    act({ t: 'effort', value: o.drive === 'coast' ? 'low' : o.drive === 'steady' || life.stats.stress > 84 || life.age >= 55 ? 'mid' : 'high' })
     if (promotionStanding(life)?.standing.status === 'ready') { act({ t: 'askPromotion' }); answer() }
     else if (life.age % 2) act({ t: 'askRaise' })
 

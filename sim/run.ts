@@ -1,20 +1,33 @@
-// Plays 1,000 lives per plan and writes sim/REPORT.md. Run: npm run sim, or npm run sim -- 200 for a quick look.
+// Plays 400 lives per plan and writes sim/REPORT.md. Run: npm run sim, or npm run sim -- 60 for a quick look.
 import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { cpus, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { PATHS, median, playLife, quantile, type PathId, type Style } from './bots'
+import { PATHS, median, playLife, quantile, type Drive, type PathId, type Style } from './bots'
 import type { Life } from '../src/engine'
+import { careerById } from '../src/engine/data'
 
 const started = Date.now()
-const N = Number(process.argv[2] ?? 1000)
-type Group = { path: PathId; style: Style }
-const GROUPS: Group[] = PATHS.flatMap(path => (['saver', 'spender'] as Style[]).map(style => ({ path, style })))
+const N = Number(process.argv[2] ?? 400)
+type Group = { path: PathId; style: Style; drive: Drive }
+const GROUPS: Group[] = PATHS.flatMap(path => [...(['saver', 'spender'] as Style[]).map(style => ({ path, style, drive: 'hard' as Drive })), ...(['steady', 'coast'] as Drive[]).map(drive => ({ path, style: 'saver' as Style, drive }))])
+const groupOf = (path: PathId, style: Style, drive: Drive = 'hard') => GROUPS.findIndex(g => g.path === path && g.style === style && g.drive === drive)
 
 /** Only what the report needs, so workers can hand it back as JSON. */
-const slim = (l: Life) => ({ age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, peakPay: l.career.peakPay }, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), dead: l.dead! })
+const relOf = new Map<Life, number>()
+/** How far up the best ladder they got, from 0 to 1, and whether that was a top job */
+const best = new Map<Life, { step: number; top: boolean }>()
+const watch = (l: Life) => {
+  if (l.age === 45) relOf.set(l, l.people.filter(p => p.alive).reduce((n, p, _, all) => n + p.rel / all.length, 0))
+  const job = l.career.job
+  if (!job) return
+  const levels = careerById(job.careerId).levels
+  const was = best.get(l) ?? { step: 0, top: false }
+  best.set(l, { step: Math.max(was.step, levels.length > 1 ? job.level / (levels.length - 1) : 0), top: was.top || !!levels[job.level].seat })
+}
+const slim = (l: Life) => ({ age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, hard: l.career.hard, peakPay: l.career.peakPay }, top: false, step: 0, ...best.get(l), rel: relOf.get(l) ?? 50, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), dead: l.dead! })
 type Slim = ReturnType<typeof slim>
-const play = (g: Group) => Array.from({ length: N }, (_, i) => slim(playLife(g.path, g.style, i * 7919 + PATHS.indexOf(g.path) * 13 + 1)))
+const play = (g: Group) => Array.from({ length: N }, (_, i) => slim(playLife(g.path, g.style, i * 7919 + PATHS.indexOf(g.path) * 13 + 1, { drive: g.drive, onYear: watch })))
 
 if (process.argv[3]) {
   // A worker: play one group and write it down
@@ -28,7 +41,7 @@ const queue = GROUPS.map((_, i) => i)
 await Promise.all(Array.from({ length: Math.max(1, Math.min(cpus().length, 6)) }, async () => {
   for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
     const file = join(dir, `${i}.json`)
-    await new Promise<void>((ok, fail) => spawn(process.execPath, [...process.execArgv, import.meta.filename, String(N), String(i), file], { stdio: ['ignore', 'inherit', 'inherit'] }).on('exit', code => (code ? fail(new Error(`${GROUPS[i!].path} ${GROUPS[i!].style} failed`)) : ok())))
+    await new Promise<void>((ok, fail) => spawn(process.execPath, [...process.execArgv, import.meta.filename, String(N), String(i), file], { stdio: ['ignore', 'inherit', 'inherit'] }).on('exit', code => (code ? fail(new Error(`${GROUPS[i!].path} ${GROUPS[i!].style} ${GROUPS[i!].drive} failed`)) : ok())))
     results[i] = JSON.parse(readFileSync(file, 'utf8'))
   }
 }))
@@ -46,7 +59,7 @@ const extra: string[] = []
 const all: Slim[] = results.flat()
 const titles = (l: Slim) => [...l.career.history.map(h => h.title), l.career.job?.title ?? '']
 for (const path of PATHS) for (const style of ['saver', 'spender'] as Style[]) {
-  const lives = results[GROUPS.findIndex(g => g.path === path && g.style === style)]
+  const lives = results[groupOf(path, style)]
   const nw = (age: number) => median(lives.map(l => l.snapshots.find(x => x.age === age)?.netWorth).filter((x): x is number => x !== undefined))
   const top = lives.map(l => l.career.peakPay)
   rows.push(`| ${path}, ${style} | ${short(nw(30))} | ${short(nw(45))} | ${short(nw(65))} | ${short(median(top))} | ${Math.round(avg(lives.map(l => avg(l.snapshots.map(s => s.happiness)))))} | ${Math.round(avg(lives.map(l => avg(l.snapshots.filter(s => s.age < 60).map(s => s.stress)))))} | ${median(lives.map(l => l.age))} | ${quantile(lives.map(l => l.dead.score), 0.1)} / ${median(lives.map(l => l.dead.score))} / ${quantile(lives.map(l => l.dead.score), 0.9)} |`)
@@ -67,15 +80,25 @@ for (const path of PATHS) for (const style of ['saver', 'spender'] as Style[]) {
     if (path === 'trade') extra.push(`- trade lives that earned the master license: ${pct(lives.filter(l => l.career.licenses.includes('master_electrician')).length, N)}. Ran their own shop: ${pct(lives.filter(l => titles(l).some(t => /contractor/.test(t))).length, N)}`)
   }
 }
+const TOP: Record<PathId, string> = { accounting: 'partner or CFO', banking: 'managing director or PE partner', medicine: 'department chief', trade: 'superintendent', teaching: 'principal', retail: 'district manager', military: 'master sergeant or colonel' }
+const drives: string[] = []
+for (const path of PATHS) for (const drive of ['hard', 'steady', 'coast'] as Drive[]) {
+  const lives = results[groupOf(path, 'saver', drive)]
+  // Only people who actually worked in the field and lived to 50. The rest say nothing about the job.
+  const fields: Record<PathId, string[]> = { accounting: ['accounting'], banking: ['banking'], medicine: ['medicine'], trade: ['trade'], teaching: ['teaching'], retail: ['retail'], military: ['military'] }
+  const in_ = lives.filter(l => fields[path].some(f => (l.career.exp[f] ?? 0) >= 3) && l.age >= 50)
+  const mid = (f: (s: Life['snapshots'][number]) => number) => Math.round(avg(in_.map(l => avg(l.snapshots.filter(s => s.age >= 25 && s.age < 55).map(f)))))
+  drives.push(`| ${path}, ${drive === 'hard' ? 'works hard' : drive === 'steady' ? 'steady' : 'coasts'} | ${pct(in_.filter(l => l.top).length, in_.length)} ${drive === 'hard' ? TOP[path] : ''} | ${Math.round(avg(in_.map(l => l.step)) * 100)}% | ${short(median(in_.map(l => l.career.peakPay)))} | ${mid(s => s.stress)} | ${mid(s => s.happiness)} | ${Math.round(avg(in_.map(l => l.rel)))} | ${median(in_.map(l => l.age))} |`)
+}
 const years = all.flatMap(l => l.snapshots)
 const young = all.filter(l => l.age < 40).length
 const bankrupt = all.filter(l => l.money.bankruptAge !== null).length
 const events: Record<string, number> = {}
 for (const l of all) for (const id of l.seen) events[id] = (events[id] ?? 0) + 1
 const rare = Object.entries(events).sort((a, b) => a[1] - b[1]).slice(0, 6)
-const million = results[GROUPS.findIndex(g => g.path === 'accounting' && g.style === 'saver')].map(l => l.snapshots.find(s => s.netWorth >= 1e6)?.age ?? 999)
-const firstPay = GROUPS.filter(g => g.style === 'saver').map(g => { const l = results[GROUPS.indexOf(g)]; return `${g.path} ${short(median(l.map(x => x.snapshots.find(s => s.income > 20000 && s.age >= (g.path === 'medicine' ? 26 : 19))?.income ?? 0)))}` })
-const at40 = GROUPS.filter(g => g.style === 'saver').map(g => `${g.path} ${short(median(results[GROUPS.indexOf(g)].map(x => x.snapshots.find(s => s.age === 40)?.income ?? 0)))}`)
+const million = results[groupOf('accounting', 'saver')].map(l => l.snapshots.find(s => s.netWorth >= 1e6)?.age ?? 999)
+const firstPay = GROUPS.filter(g => g.style === 'saver' && g.drive === 'hard').map(g => { const l = results[GROUPS.indexOf(g)]; return `${g.path} ${short(median(l.map(x => x.snapshots.find(s => s.income > 20000 && s.age >= (g.path === 'medicine' ? 26 : 19))?.income ?? 0)))}` })
+const at40 = GROUPS.filter(g => g.style === 'saver' && g.drive === 'hard').map(g => `${g.path} ${short(median(results[GROUPS.indexOf(g)].map(x => x.snapshots.find(s => s.age === 40)?.income ?? 0)))}`)
 const byAge = [30, 45, 60, 75].map(a => { const y = years.filter(s => s.age === a); return `${a}: health ${median(y.map(s => s.health))}, happiness ${median(y.map(s => s.happiness))}, stress ${median(y.map(s => s.stress))}` })
 const parts = all[0].dead.parts.map((p, i) => `${p.label} ${Math.round(avg(all.map(l => l.dead.parts[i].points)))} of ${p.max}`)
 const scores = all.map(l => l.dead.score)
@@ -83,6 +106,9 @@ const report = [
   '# Balance report', '', `${N.toLocaleString('en-US')} lives per row, ${all.length.toLocaleString('en-US')} in all. Same luck for the saver and the spender in each career. Run \`npm run sim\` to rebuild this.`, '',
   'Money is in 2027 dollars and is the middle life in each group. Score is the bottom 10% / middle / top 10%.', '',
   '| Plan | Net worth at 30 | At 45 | At 65 | Top salary | Happiness | Stress | Age at death | Score |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |', ...rows, '',
+  '## Who reaches the top', '',
+  'Top jobs are partner, managing director, department chief, CFO and the like. Counted among people who worked at least three years in the field and lived to 50. Climb is how far up the ladder the average person got.', '',
+  '| Plan | Reached a top job | Climb | Top salary | Stress, 25 to 54 | Happiness, 25 to 54 | Closeness to people at 45 | Age at death |', '| --- | --- | --- | --- | --- | --- | --- | --- |', ...drives, '',
   '## How often it works out', '', ...extra, '',
   '## Checks', '',
   `- Died before 40: ${pct(young, all.length)}`, `- Went bankrupt: ${pct(bankrupt, all.length)}`, `- Years in a recession: ${pct(years.filter(y => y.phase === 'recession').length, years.length)}`,
@@ -91,7 +117,7 @@ const report = [
   `- Best score: ${Math.max(...scores)}. Worst: ${Math.min(...scores)}. Over 900: ${pct(scores.filter(s => s > 900).length, scores.length)}`,
   `- Events seen at least once: ${Object.keys(events).length}. Least seen: ${rare.map(([id, n]) => `${id} (${n})`).join(', ')}`, '',
   '## Who the bots are', '',
-  'Savers live cheaply until 25, then normally, then comfortably past $150,000. They put 8% in the 401(k), half the limit in a Roth, pay cash for a used Corolla and retire once they can afford it. They also work the longest hours on offer until 35 (banking excepted), live at home until 24 if they start at 18, and share an apartment until 28, so their numbers are what discipline can do, not what is typical. Spenders pick the comfortable or lavish lifestyle, save almost nothing and finance the nicest car a lender will approve every six years. Both answer events at random. Banking starts from an Ivy or private school with a 3.75 GPA. Medicine starts pre-med with a 3.75. Trade and retail start at 18.', '',
+  'Savers live cheaply until 25, then normally, then comfortably past $150,000. They put 8% in the 401(k), half the limit in a Roth, pay cash for a used Corolla and retire once they can afford it. Unless a row says steady or coasts, everyone works harder until 55 and eases off when stress gets dangerous. Savers live at home until 24 if they start at 18, and share an apartment until 28, so their numbers are what discipline can do, not what is typical. Spenders pick the comfortable or lavish lifestyle, save almost nothing and finance the nicest car a lender will approve every six years. Both answer events at random. Banking starts from an Ivy or private school with a 3.75 GPA. Medicine starts pre-med with a 3.75. Trade and retail start at 18.', '',
 ].join('\n')
-writeFileSync(join(import.meta.dirname, N === 1000 ? 'REPORT.md' : 'report-quick.md'), report)
+writeFileSync(join(import.meta.dirname, N === 400 ? 'REPORT.md' : 'report-quick.md'), report)
 console.log(report, `\n${((Date.now() - started) / 1000).toFixed(1)}s`)

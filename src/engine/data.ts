@@ -32,7 +32,7 @@ export interface City { id: string; name: string; state: string; level: Tier; tr
 export interface Club { id: string; name: string; where: string[]; hours: number; cost: number; detail: string; fx: Partial<Record<StatKey, number>>; network?: number; impact?: number; research?: number }
 export interface LevelDef {
   id: string; title: string; pay: [number, number, number]; bonus?: [number, number]; minYears: number; maxYears?: number
-  ready?: number; stress: number; needs?: Cond; special?: string; source: string
+  ready?: number; stress: number; needs?: Cond; special?: string; seat?: string; passed?: string; source: string
 }
 export interface CareerDef {
   id: string; group: string; name: string; effort: string; blurb: string

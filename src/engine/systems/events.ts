@@ -7,6 +7,7 @@ import { hasHealthCover, meets } from '../cond'
 import { addLoan } from './loans'
 import { charge } from './wallet'
 import { endJob, offerCard, openingStanding, promote } from './career'
+import { promotionStanding } from '../standing'
 import { accident } from './cars'
 import { schoolFor } from './child'
 import { bankruptcy } from './money'
@@ -107,7 +108,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     home.core *= 1 + (fx.homeValuePct ?? 0)
     home.value = homeValue(home)
   }
-  if (fx.promote && life.career.job) promote(life)
+  if (fx.promote && life.career.job && !promotionStanding(life)?.seat) promote(life)
   if (fx.losejob) endJob(life, fx.losejob)
   if (fx.mix) life.money.mix = fx.mix
   if (fx.newSchool && life.edu.k12) {

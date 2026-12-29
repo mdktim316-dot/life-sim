@@ -8,6 +8,7 @@ import { garageJoy, garageLooks } from './cars'
 import { homeJoy, homeLooks } from './homes'
 import { hasHealthCover } from '../cond'
 import { CPA } from '../data'
+import { timeRoom } from './time'
 
 /** Stress, health, happiness and the slow drift of everything else. */
 export function bodyYear(life: Life) {
@@ -34,9 +35,10 @@ export function bodyYear(life: Life) {
   else if (life.age < 5) target = 6 + f.stress
   else if (life.edu.k12) target = 16 + f.stress + (studying ? 8 + plan.stress + b.school.jobStress[life.edu.hours] + (life.edu.club ? 1 : 0) - (life.edu.tutor ? 2 : 0) : 0) + (life.edu.k12.stage === 'high' ? 4 : 0)
   else if (!life.career.retired) target = (life.career.part ? 44 : 56) + b.school.jobStress[life.edu.hours] + debtWeight
-  if (life.freeTime === 'rest') target -= cfg.rest
-  if (life.freeTime === 'fitness') target -= 4
-  if (life.freeTime === 'people') target -= 3
+  const room = timeRoom(life)
+  if (life.freeTime === 'rest') target -= cfg.rest * room
+  if (life.freeTime === 'fitness') target -= 4 * room
+  if (life.freeTime === 'people') target -= 3 * room
   const study = CPA.study.find(x => x.id === life.career.cpa.study)
   if (study && life.career.cpa.sections.length) target += study.stress
   if (life.money.cash < 500 && !minor) target += 6
@@ -46,7 +48,7 @@ export function bodyYear(life: Life) {
   // Health
   let health = life.age < 30 ? 0.1 : life.age < 45 ? -0.25 : life.age < 60 ? -0.55 : life.age < 75 ? -0.95 : -1.6
   health -= Math.max(0, s.stress - 63) * 0.045
-  if (life.freeTime === 'fitness') health += cfg.fitness
+  if (life.freeTime === 'fitness') health += cfg.fitness * room
   if (life.freeTime === 'rest') health += 0.5
   if (life.lifestyle === 'frugal') health -= 0.15
   if (!hasHealthCover(life)) health -= 0.5
@@ -95,6 +97,7 @@ export function bodyYear(life: Life) {
 }
 
 export function peopleYear(life: Life) {
+  const room = timeRoom(life)
   const cfg = balance(life).stats
   const rng = stream(life, 'people')
   const effort = effortOf(life)
@@ -104,8 +107,8 @@ export function peopleYear(life: Life) {
   for (const p of life.people) {
     if (!p.alive) continue
     p.age++
-    const pull = (52 - p.rel) * 0.05
-    p.rel = clamp(p.rel - cfg.relDecay + pull + (life.freeTime === 'people' ? cfg.relPeople : 1.6) + (effort?.rel ?? 0) * 0.6 + study * 0.4 + h * 0.5 + (life.edu.current || life.edu.k12 ? (life.edu.study === 'slack' ? 2.4 : life.edu.study === 'hard' ? 0.6 : 1.6) : 0) + rng.normal(0, 2.4), 0, 100)
+    const pull = (52 - p.rel) * 0.08
+    p.rel = clamp(p.rel - cfg.relDecay + pull + (life.freeTime === 'people' ? Math.max(1.6, cfg.relPeople * room) : 1.6) + (effort?.rel ?? 0) * 0.6 + study * 0.4 + h * 0.5 + (life.edu.current || life.edu.k12 ? (life.edu.study === 'slack' ? 2.4 : life.edu.study === 'hard' ? 0.6 : 1.6) : 0) + rng.normal(0, 2.4), 0, 100)
     if (rng.chance(deathRate(life, p.age, p.pronoun) * (p.role === 'friend' ? 0.8 : 1) * (minor ? 0.55 : 1))) personDies(life, p)
   }
   // A new baby in the house

@@ -99,7 +99,7 @@
     "counterWin": 0.55,
     "counterLose": 0.1,
     "counterBump": [0.03, 0.08],
-    "perfPull": 0.55
+    "perfPull": 0.55, "fullHours": 20, "leastRoom": 0.5
   },
   "school": {
     "source": "tuning",

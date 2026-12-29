@@ -2,7 +2,7 @@
 import { PROMOTION, careerById, cityById, majorById, type CareerDef } from './data'
 import type { Cond, Life, StatKey } from './types'
 import { clamp, inline, money } from './util'
-import { collegeDegree, currentGpa, latestDegree } from './cond'
+import { collegeDegree, currentGpa, hardYears, latestDegree } from './cond'
 import { atLeast, gpaText, judge, must, whole, type Need, type Standing } from './req'
 
 const EDU: Record<string, string> = { none: 'No diploma', ged: 'GED', hs: 'High school', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Medical degree' }
@@ -29,6 +29,7 @@ export function condNeeds(life: Life, c: Cond): Need[] {
   if (c.internship) out.push(must(INTERN[c.internship[0]] ?? 'Internship', c.internship.some(i => edu.internships.includes(i)), c.internship.some(i => edu.internships.includes(i)) ? 'Yes' : 'No', 'Aim for one from sophomore year on.'))
   if (c.network) out.push(atLeast('Network', c.network[0], edu.network, 6, whole, 'Clubs, better-known schools and years at work build it.'))
   for (const [group, n] of Object.entries(c.exp ?? {})) out.push(atLeast(`Years in ${GROUP[group] ?? group}`, n, career.exp[group] ?? 0, 0, whole))
+  for (const [group, n] of Object.entries(c.hard ?? {})) out.push(atLeast('Years of Work Harder', n, hardYears(life, group), 0, whole, 'Every year on Work Harder counts, and it stays on your record.'))
   if (c.expYears !== undefined) out.push(atLeast('Years of work', c.expYears, career.expYears, 0, whole))
   for (const l of c.license ?? []) out.push(must(LICENSE[l] ?? l, career.licenses.includes(l), career.licenses.includes(l) ? 'Yes' : 'No', l === 'cpa' ? 'Four exam sections plus a year of accounting work.' : undefined))
   if (c.perf) out.push(atLeast('Performance', c.perf[0], career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'))
@@ -61,8 +62,17 @@ export function bestLevel(life: Life, def: CareerDef): { level: number; standing
   return all.find(x => x.standing.status === 'ready') ?? all.find(x => x.standing.status === 'close') ?? all[all.length - 1]
 }
 
+/** A top job has one seat and somebody else decides. Meeting everything gets you considered, and each year they may say yes. */
+export interface Seat { line: string; passed: string; odds: number; tries: number; left: number }
+function seatFor(life: Life, bar: number, line: string, passed: string): Seat {
+  const cfg = PROMOTION.seat
+  const seat = life.career.job!.seat
+  const odds = seat?.won ? 1 : Math.round(clamp(cfg.odds + (life.career.perf - bar) * cfg.perPoint, cfg.odds, cfg.best) * 100) / 100
+  return { line, passed, odds, tries: seat?.tries ?? 0, left: seat?.won ? 1 : Math.max(0, cfg.tries - (seat?.tries ?? 0)) }
+}
+
 /** What the next step up asks for at the job you have. */
-export function promotionStanding(life: Life): { standing: Standing; title: string; level: number } | null {
+export function promotionStanding(life: Life): { standing: Standing; title: string; level: number; seat: Seat | null } | null {
   const job = life.career.job
   if (!job) return null
   const def = careerById(job.careerId)
@@ -74,7 +84,9 @@ export function promotionStanding(life: Life): { standing: Standing; title: stri
     atLeast('Performance', lv.ready ?? 60, life.career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'),
     ...condNeeds(life, next.needs ?? {}),
   ]
-  return { standing: judge(needs), title: inline(next.title), level: job.level + 1 }
+  const seat = next.seat ? seatFor(life, lv.ready ?? 60, next.seat, next.passed!) : null
+  if (seat && !seat.left) needs.push(must('A fresh start', false, `Passed over ${PROMOTION.seat.tries} times here`, 'This employer has made up its mind. Take the same job somewhere else and they will look at you again.', 'New employer'))
+  return { standing: judge(needs), title: inline(next.title), level: job.level + 1, seat }
 }
 export function raiseStanding(life: Life, top: number): Standing | null {
   const job = life.career.job
