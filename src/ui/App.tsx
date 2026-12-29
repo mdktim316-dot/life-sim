@@ -32,9 +32,9 @@ import { JobsScreen } from './screens/JobsScreen'
 import { LadderScreen, LaddersScreen } from './screens/LadderScreen'
 import { EducationScreen } from './screens/EducationScreen'
 import { BusinessScreen, GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterScreen, SpecialScreen } from './screens/EarnScreens'
-import { Pop, Result } from './Pop'
+import { Outcome, Pop, useRoll } from './Pop'
 import { birthSetup } from '../save/format'
-import { act, begin, go, hush, open, useGame, viewPast, type Page, type PageId } from './store'
+import { act, begin, go, hush, open, told, useGame, viewPast, type Page, type PageId } from './store'
 
 export function App() {
   const g = useGame()
@@ -99,9 +99,25 @@ function Title() {
 const STATS: { key: keyof Stats; label: string; icon: keyof typeof icons }[] = [
   { key: 'happiness', label: 'Happiness', icon: 'happiness' }, { key: 'health', label: 'Health', icon: 'health' }, { key: 'smarts', label: 'Smarts', icon: 'smarts' }, { key: 'looks', label: 'Looks', icon: 'looks' },
 ]
+/** A bar that slides to its new spot, with how far it went. */
+function Stat({ s, value, away }: { s: (typeof STATS)[number]; value: number; away: boolean }) {
+  const { now, by } = useRoll(Math.round(value), away)
+  const n = Math.round(now)
+  return <div className={`stat ${s.key}${n < 25 ? ' low' : ''}`} role="img" aria-label={`${s.label} ${n} of 100`}>{icons[s.icon]}<span>{s.label}</span><Bar value={now} /><b>{n}{Math.round(by) !== 0 && <em key={value} className={by > 0 ? 'good' : 'bad'}>{by > 0 ? '+' : ''}{Math.round(by)}</em>}</b></div>
+}
+function Wallet({ life, away }: { life: Life; away: boolean }) {
+  const { now: cash, by } = useRoll(life.money.cash, away)
+  const { now: net } = useRoll(netWorth(life), away)
+  return (
+    <button aria-label="Open your money" className="net" onClick={() => open('assets')}>
+      <strong className={Math.abs(by) < 1 ? '' : by > 0 ? 'up' : 'down'}>{cash < 1e6 ? money(cash) : short(cash)}</strong>
+      <small>Net worth <span className={net < 0 ? 'bad' : ''}>{Math.abs(net) < 1e5 ? money(net) : short(net)}</span></small>
+    </button>
+  )
+}
 /** The main screen: who you are, the log, five things to tap and four bars. Everything else opens on top of it. */
 function Play() {
-  const { life: maybe, stack, pops, result } = useGame()
+  const { life: maybe, stack, pop, result, telling } = useGame()
   const life = maybe!
   if (life.dead) {
     return (
@@ -110,17 +126,16 @@ function Play() {
       </div>
     )
   }
-  const net = netWorth(life)
-  const cash = life.money.cash
   const page = stack[stack.length - 1]
+  const away = !!page || !!result
   const student = !!life.edu.k12 || !!life.edu.current
   const spot = (id: PageId, icon: keyof typeof icons, label: string) => <button onClick={() => open(id)}>{icons[icon]}<span>{label}</span></button>
   return (
     <div className="screen play">
-      <div className="main" inert={!!page}>
+      <div className="main" inert={!!page} onPointerDownCapture={telling ? told : undefined}>
         <header className="who">
           <button aria-label="Open your profile" onClick={() => open('profile')}><strong>{life.first} {life.last}, {life.age}</strong><small>{where(life)}</small><small>{cityById(life.city).name}</small></button>
-          <button aria-label="Open your money" className="net" onClick={() => open('assets')}><strong>{cash < 1e6 ? money(cash) : short(cash)}</strong><small>Net worth <span className={net < 0 ? 'bad' : ''}>{Math.abs(net) < 1e5 ? money(net) : short(net)}</span></small></button>
+          <Wallet life={life} away={away} />
         </header>
         <LifeLog life={life} />
         <footer className="deck">
@@ -132,15 +147,12 @@ function Play() {
             {spot('activities', 'activities', 'Activities')}
           </nav>
           <div className="stats" role="group" aria-label="Your stats">
-            {STATS.map(s => {
-              const n = Math.round(life.stats[s.key])
-              return <div key={s.key} className={`stat ${s.key}${n < 25 ? ' low' : ''}`} role="img" aria-label={`${s.label} ${n} of 100`}>{icons[s.icon]}<span>{s.label}</span><Bar value={n} /><b>{n}</b></div>
-            })}
+            {STATS.map(s => <Stat key={`${life.id}${s.key}`} s={s} value={life.stats[s.key]} away={away} />)}
           </div>
         </footer>
       </div>
       {page && <div className="cover" key={stack.length === 1 ? page.id : 'deep'}><Opened life={life} page={page} /></div>}
-      {result ? <Result entry={result} /> : pops.length > 0 ? <Pop key={`${life.log.length}-${pops.length}`} big={pops[0]} /> : life.pending.length > 0 && <PendingSheet life={life} />}
+      {result ? <Outcome key={life.history.length} r={result} /> : pop ? <Pop key={pop.head} big={pop} /> : !telling && life.pending.length > 0 && <PendingSheet life={life} />}
     </div>
   )
 }

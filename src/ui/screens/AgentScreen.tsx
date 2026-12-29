@@ -7,7 +7,7 @@ import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Slide } from '../parts'
 import { icons } from '../icons'
 import { MateNote } from './PeopleScreen'
 import { money, pct, plural, short } from '../format'
-import { act, back, open, sawHomes, sayLast } from '../store'
+import { act, back, open, sawHomes } from '../store'
 
 export const homeShape = (n: number) => (n >= 92 ? 'Move-in perfect' : n >= 78 ? 'Very good' : n >= 62 ? 'Good' : n >= 45 ? 'Dated' : n >= 28 ? 'Needs work' : 'Falling apart')
 export const beds = (n: number) => (n === 0 ? 'Studio' : plural(n, 'bed'))
@@ -119,7 +119,7 @@ export function HomeListingPage({ life, id }: { life: Life; id?: string }) {
       </Section>
       {haggling && <Sheet title="Make an offer" onClose={() => setHaggling(false)}>
         <p className="note">You get one. {bad ? 'What the inspector found is on your side.' : 'Go too low and someone else may get it.'}</p>
-        <div className="options gap">{HOMES.offers.asks.map(a => <button key={a.id} onClick={() => { setHaggling(false); if (act({ t: 'haggle', listing: l.id, ask: a.id })) sayLast() }}><b>{a.name}</b><small>{money(Math.round((l.price * (1 - a.off)) / 500) * 500)}</small></button>)}</div>
+        <div className="options gap">{HOMES.offers.asks.map(a => <button key={a.id} onClick={() => { setHaggling(false); act({ t: 'haggle', listing: l.id, ask: a.id }) }}><b>{a.name}</b><small>{money(Math.round((l.price * (1 - a.off)) / 500) * 500)}</small></button>)}</div>
       </Sheet>}
       {buying && <BuySheet life={life} l={l} onClose={() => setBuying(false)} />}
     </Page>
@@ -138,7 +138,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: HomeListing; onClose: (
   const q = homeQuote(life, l, pay, Math.min(down, max), years, use)
   const step = max > 400000 ? 5000 : max > 40000 ? 1000 : 250
   return (
-    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={!q.approved} onClick={() => { if (act({ t: 'buyHome', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, years: pay === 'loan' ? years : 0, use })) { onClose(); back(); sayLast('home') } }}>{!q.approved ? (pay === 'cash' ? 'Not enough cash' : 'Not approved') : pay === 'cash' ? `Pay ${money(q.upfront)}` : `Sign for ${money(q.total)} a month`}</button>}>
+    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={pay === 'cash' && !q.approved} onClick={() => { if (act({ t: 'buyHome', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, years: pay === 'loan' ? years : 0, use })) { onClose(); back() } }}>{pay === 'loan' ? <>Apply for the mortgage<small>{money(q.total)} a month, everything included</small></> : !q.approved ? 'Not enough cash' : `Pay ${money(q.upfront)}`}</button>}>
       <Pick label="What for" value={use} onPick={setUse} options={[
         { id: 'live', label: 'Live in it', detail: life.housing === 'own' ? 'You move here and keep your old place until you sell it or rent it out.' : undefined, off: life.housing === 'barracks' ? 'on base' : undefined },
         { id: 'rent', label: 'Rent it out', detail: `About ${money(yearlyRent({ city: l.city, value: l.price, condition: l.condition }) / 12)} a month from tenants. Lenders want 20% down.` },
@@ -161,7 +161,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: HomeListing; onClose: (
         <Row label="All your debts" note={`Lenders stop at ${pct(HOMES.mortgageRules.maxDebtToIncome)} of income`} value={q.share < 9 ? pct(q.share) : 'No income'} tone={q.share > HOMES.mortgageRules.maxDebtToIncome ? 'bad' : 'good'} />
       </>}
       {pay === 'cash' && <Row label="Taxes, insurance and dues" value={`${money(q.total)} a month`} />}
-      {q.reason && <p className="warn">{q.reason}</p>}
+      {q.reason && <p className="warn">{pay === 'loan' ? 'They will likely say no. ' : ''}{q.reason}</p>}
       {!q.reason && q.warnings.map(w => <p className="warn soft" key={w}>{w}</p>)}
       <MateNote life={life} price={use === 'live' ? l.price * 0.2 : l.price} />
       {!l.inspected && <p className="note">You have not had this one inspected.</p>}

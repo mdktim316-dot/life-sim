@@ -1,0 +1,306 @@
+// What came of a decision: the answer, what it changed and why. Worked out from the life before and after, so nothing extra is saved.
+import text from '../data/results.json'
+import { ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById } from './data'
+import type { Action, Big, Life, Person, StatKey } from './types'
+import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from './util'
+import { currentGpa } from './cond'
+import { atLeast, whole, type Need, type Standing } from './req'
+import { entryStanding, promotionStanding, raiseStanding } from './standing'
+import { effortOf, openingStanding, payTop, perfTarget } from './systems/career'
+import { carQuote, incomeForLender } from './systems/cars'
+import { findListing } from './systems/dealers'
+import { fill } from './systems/events'
+import { findHome, homeQuote, lenderIncome, loanOf, theHome } from './systems/homes'
+import { partPay, partStanding, partTime, recruiterStanding } from './systems/hiring'
+import { clinicView } from './systems/kids'
+import { appeal, around } from './systems/love'
+import { loanWord } from './systems/loans'
+import { livingCost, rentCost } from './systems/money'
+import { firstName, mateOf } from './systems/people'
+import { findSchool, gedStanding, gradeTarget, schoolStanding, testInfo, yearsLeft } from './systems/school'
+import { goalName } from './systems/goals'
+import { timeLeft } from './systems/activities'
+
+export type Tone = 'good' | 'bad' | 'plain'
+/** One number that moved. Money gets a line of its own, everything else is a chip. */
+export interface Change { label: string; from: string; to: string; by: string; tone: Tone; money: boolean }
+export interface Result {
+  tone: Tone; stamp: string; title: string; pick?: string; story: string[]; why?: string; changes: Change[]; needs: Need[]; big?: Big
+  /** What the button that keeps you on this page says. Missing means there is nothing left to do here. */
+  stay?: string
+  /** Staying is the natural next step, like going back to the car after the inspection */
+  lead?: boolean
+  next?: { page: string; label: string }
+  /** Nothing went through, so there is no line in the log to go back to */
+  blocked?: boolean
+}
+interface Words { stamp: string; title: string; why?: string; stay?: string; lead?: boolean; next?: string[] }
+type Table = Record<string, Record<string, Words>>
+const ACTIONS = text.actions as unknown as Table
+const CARDS = text.cards as unknown as Record<string, Words> & Table
+const SET = text.settings
+export const RESULT_WORDS = { done: text.done, missing: text.missing }
+
+const pct = (n: number, d = 0) => `${(n * 100).toFixed(d)}%`
+const put = (line: string, words: Record<string, string>) => line.replace(/\{(\w+)\}/g, (_, k: string) => words[k] ?? '').replace(/^(the|your|an?) /, m => m[0].toUpperCase() + m.slice(1)).replace(/\.\./g, '.')
+
+// ---- What changed ----
+const monthly = (life: Life) => sum(life.money.loans.filter(l => l.status === 'repay').map(l => l.payment))
+const STATS: [StatKey, string][] = [['happiness', 'Happiness'], ['health', 'Health'], ['smarts', 'Smarts'], ['looks', 'Looks'], ['stress', 'Stress'], ['discipline', 'Discipline'], ['reputation', 'Reputation']]
+export function changesOf(a: Life, b: Life): Change[] {
+  const out: Change[] = []
+  const cash = (label: string, x: number, y: number, up: Tone = 'good', least = 1) => {
+    if (Math.abs(y - x) < least) return
+    out.push({ label, from: money(x), to: money(y), by: `${y > x ? '+' : '-'}${money(Math.abs(y - x))}`, tone: up === 'plain' ? 'plain' : (y > x) === (up === 'good') ? 'good' : 'bad', money: true })
+  }
+  const num = (label: string, x: number, y: number, up: Tone = 'good', show = whole, least = 1) => {
+    if (show(x) === show(y) && Math.abs(y - x) < least) return
+    const by = Math.abs(y - x)
+    out.push({ label, from: show(x), to: show(y), by: `${y > x ? '+' : '-'}${show === whole ? Math.max(1, Math.round(by)) : show(by)}`, tone: (y > x) === (up === 'good') ? 'good' : 'bad', money: false })
+  }
+  cash('Cash', a.money.cash, b.money.cash)
+  cash('Salary', a.career.job?.pay ?? 0, b.career.job?.pay ?? 0)
+  cash('Loan payments a month', monthly(a), monthly(b), 'bad')
+  if (a.age >= 18 && !a.edu.current && !b.edu.current) cash('Rent a month', rentCost(a) / 12, rentCost(b) / 12, 'bad')
+  cash('Invested', invested(a), invested(b))
+  cash('Total debt', totalDebt(a), totalDebt(b), 'bad')
+  if (Math.abs(netWorth(b) - netWorth(a) - (b.money.cash - a.money.cash)) > 1) cash('Net worth', netWorth(a), netWorth(b), 'good', 50)
+  num('Credit score', a.credit, b.credit)
+  for (const [key, label] of STATS) num(label, a.stats[key], b.stats[key], key === 'stress' ? 'bad' : 'good')
+  if (a.career.job && b.career.job) num('Performance', a.career.perf, b.career.perf)
+  num('Network', a.edu.network, b.edu.network)
+  if ((a.edu.current || a.edu.k12) && currentGpa(a)) num('GPA', currentGpa(a), currentGpa(b), 'good', n => n.toFixed(2), 0.005)
+  const moved = b.people.flatMap(p => { const was = a.people.find(x => x.id === p.id); return was && p.alive && Math.abs(p.rel - was.rel) >= 1 ? [{ p, was: was.rel }] : [] })
+  if (moved.length < 4) for (const { p, was } of moved) num(firstName(p), was, p.rel)
+  else num('People you know', sum(moved.map(m => m.was)) / moved.length, sum(moved.map(m => m.p.rel)) / moved.length)
+  if (a.age === b.age && a.age >= 14) num('Free hours a week', timeLeft(a), timeLeft(b))
+  return out
+}
+
+// ---- Requirements behind an answer ----
+/** The checklist somebody on the other side went through, if there was one. */
+export function checklist(life: Life, action: Action): Need[] {
+  const of = (s: Standing | null | undefined) => s?.needs ?? []
+  switch (action.t) {
+    case 'applyJob': { const o = life.career.openings.find(x => x.id === action.openingId); return o ? of(openingStanding(life, o)) : [] }
+    case 'startCareer': return of(entryStanding(life, careerById(action.careerId), 0))
+    case 'partJob': { const p = partTime(action.id); return p ? of(partStanding(life, p)) : [] }
+    case 'recruiter': return of(recruiterStanding(life))
+    case 'askRaise': return life.career.job ? of(raiseStanding(life, payTop(life))) : []
+    case 'askPromotion': return of(promotionStanding(life)?.standing)
+    case 'applyCollege': { const c = findSchool(life, action.id); return c ? of(schoolStanding(life, c)) : [] }
+    case 'ged': return of(gedStanding(life))
+    case 'buyCar': { const l = findListing(life, action.listing); return l ? carQuote(life, l, action.pay, action.down, action.months, action.tradeIn).needs : [] }
+    case 'buyHome': { const l = findHome(life, action.listing); return l ? homeQuote(life, l, action.pay, action.down, action.years, action.use).needs : [] }
+    case 'askOut': { const p = around(life).find(x => x.id === action.who); return p ? wantsOf(life, p) : [] }
+    default: return []
+  }
+}
+const wantsOf = (life: Life, p: Person): Need[] => { const a = appeal(life, p); return [atLeast(a.wants[0].toUpperCase() + a.wants.slice(1), a.need, a.have, 12, whole)] }
+const missing = (life: Life, action: Action) => checklist(life, action).filter(n => !n.ok)
+
+// ---- Which answer it was ----
+interface Verdict { key: string; tone?: Tone; words?: Record<string, string>; needs?: Need[] }
+function verdict(a: Life, b: Life, action: Action): Verdict | null {
+  const name = (id: string) => { const p = b.people.find(x => x.id === id) ?? around(a).find(x => x.id === id); return p ? firstName(p) : 'They' }
+  const yes = (words: Record<string, string> = {}, tone: Tone = 'good'): Verdict => ({ key: 'yes', tone, words })
+  const no = (words: Record<string, string> = {}, needs = missing(a, action)): Verdict => ({ key: 'no', tone: 'bad', words, needs })
+  const odds = (s: Standing | null | undefined) => ({ odds: pct(s?.odds ?? 0) })
+  switch (action.t) {
+    case 'applyJob': {
+      const o = a.career.openings.find(x => x.id === action.openingId)!
+      if (b.pending.length > a.pending.length) return null
+      return b.career.job !== null && b.career.job.employer === o.employer && careerById(o.careerId).selfEmployed ? yes({ firm: o.employer }) : no({ employer: cap(o.employer), ...odds(openingStanding(a, o)) })
+    }
+    case 'startCareer': return careerById(action.careerId).selfEmployed ? { key: 'firm', tone: 'good', words: { firm: b.career.job!.employer } } : yes({ title: withArticle(b.career.job!.title) })
+    case 'recruiter': { const n = b.career.openings.filter(o => o.via === 'recruiter').length; return n ? yes({ found: n === 1 ? 'One job' : `${['Two', 'Three', 'Four', 'Five'][n - 2]} jobs` }) : { key: 'no', tone: 'plain' } }
+    case 'partJob':
+      if (b.career.part === a.career.part) return null
+      return b.career.part ? yes({ title: withArticle(partTime(b.career.part)!.title), hours: String(balance(b).school.jobHours[b.edu.hours]), pay: money(partPay(b)) }) : { key: 'no', tone: 'plain', words: { hours: String(balance(a).school.jobHours[a.edu.hours]) } }
+    case 'quitJob': return yes({ employer: a.career.job!.employer }, 'plain')
+    case 'retire': return yes()
+    case 'askRaise': return (b.career.job?.pay ?? 0) > (a.career.job?.pay ?? 0) ? yes({ perf: whole(a.career.perf) }) : no(odds(raiseStanding(a, payTop(a))))
+    case 'askPromotion': {
+      if (b.pending.length > a.pending.length) return null
+      const step = promotionStanding(a)
+      if (b.career.job && b.career.job.level > a.career.job!.level) return yes({ title: withArticle(b.career.job.title) })
+      return no({ title: step?.title ?? '', reason: step?.standing.status === 'ready' ? `You had everything. They had a ${pct(step.seat?.odds ?? 0)} chance of picking you, and this year it went to somebody else.` : `It was a close call at ${odds(step?.standing).odds}. Meet the last of it and it is yours.` })
+    }
+    case 'applyCollege': {
+      const c = findSchool(a, action.id)!
+      const s = schoolStanding(a, c)
+      return b.edu.offers.some(o => o.id === action.id) ? yes({ school: c.name, reason: s.status === 'ready' ? `You met everything they ask for. ${b.edu.k12 ? 'Your seat waits until you graduate.' : 'You can start this year.'}` : `It was a close call at ${pct(s.odds)}, and it went your way.` }) : no({ school: c.name, ...odds(s) })
+    }
+    case 'enroll': { const n = yearsLeft(b, b.edu.current?.programId ?? ''); return yes({ school: b.edu.current?.schoolName ?? 'school', years: `${n} year${n === 1 ? '' : 's'}` }) }
+    case 'sat': return yes({ score: b.log.at(-1)?.text.match(/\d{3,4}/)?.[0] ?? String(b.edu.sat) }, (b.edu.sat ?? 0) > (a.edu.sat ?? 0) ? 'good' : 'plain')
+    case 'ged': return b.edu.level === 'ged' ? yes() : no()
+    case 'changeMajor': return yes({ major: inline(majorById(action.major).name), reason: b.edu.current!.credits < a.edu.current!.credits ? 'Some of what you already took does not count toward it, so graduation moves back.' : 'It is early enough that everything you took still counts.' })
+    case 'leaveSchool': return yes({}, 'plain')
+    case 'moreClasses': return yes({ gpa: currentGpa(b).toFixed(2) })
+    case 'premed': return action.value ? yes() : { key: 'no', tone: 'plain' }
+    case 'path': return action.value ? yes({ goal: gradProgram(action.value)!.goal! }) : { key: 'no', tone: 'plain' }
+    case 'buyCar': {
+      const l = findListing(a, action.listing)!
+      const q = carQuote(a, l, action.pay, action.down, action.months, action.tradeIn)
+      if (b.garage.length && b.garage[0].id !== a.garage[0]?.id) return { key: q.financed > 0 ? 'loan' : 'cash', tone: 'good', words: { car: carName(l.modelId), credit: whole(a.credit), income: money(incomeForLender(a)), share: pct(q.shareOfIncome), limit: pct(LOANS.autoRules.maxPaymentToIncome), running: money(q.running) } }
+      return no({ car: carName(l.modelId) })
+    }
+    case 'sellCar': { const c = a.garage.find(x => x.id === action.carId)!; const sold = b.pastCars.at(-1)!.sold; return yes({ car: carName(c.modelId), reason: c.paid ? `You paid ${money(c.paid)} for it and got ${money(sold)} back${c.spent > 200 ? `, after putting ${money(c.spent)} into it` : ''}.` : 'It was a gift, so all of it is yours.' }, c.paid && sold < c.paid * 0.4 ? 'plain' : 'good') }
+    case 'giveCar': return yes({ who: name(action.personId) })
+    case 'upgradeCar': return yes({ car: carName(b.garage.find(c => c.id === action.carId)!.modelId) })
+    case 'buyHome': {
+      const l = findHome(a, action.listing)!
+      const q = homeQuote(a, l, action.pay, action.down, action.years, action.use)
+      if (b.homes.length > a.homes.length) return { key: q.financed > 0 ? 'loan' : 'cash', tone: 'good', words: { home: theHome(l.name), credit: whole(a.credit), income: money(lenderIncome(a)), share: pct(q.share), limit: pct(HOMES.mortgageRules.maxDebtToIncome) } }
+      return no({ home: theHome(l.name) })
+    }
+    case 'homeUse': return { key: action.value, tone: 'good', words: { home: theHome(b.homes.find(h => h.id === action.homeId)!.name) } }
+    case 'renovate': case 'fixHome': return yes({ home: theHome(b.homes.find(h => h.id === action.homeId)!.name) })
+    case 'refiHome': {
+      const [x, y] = [a.homes.find(h => h.id === action.homeId)!, b.homes.find(h => h.id === action.homeId)!]
+      const [old, now] = [loanOf(a, x), loanOf(b, y)]
+      if (x.loanId === y.loanId) return no({ home: theHome(x.name) })
+      return yes({ home: theHome(x.name), reason: old ? `The rate goes from ${pct(old.rate, 2)} to ${pct(now!.rate, 2)}.` : `You borrow at ${pct(now!.rate, 2)}, with the house behind it.` })
+    }
+    case 'sellHome': { const h = a.homes.find(x => x.id === action.homeId)!; const sold = b.pastHomes.at(-1)!.sold; const made = sold - h.paid - h.put; return yes({ home: theHome(h.name), reason: made >= 0 ? `It sold for ${money(made)} more than you put into it, before fees.` : `It sold for ${money(-made)} less than you put into it.` }, made < 0 ? 'plain' : 'good') }
+    case 'giveHome': return yes({ who: name(action.personId) })
+    case 'housing': return yes({ place: { parents: 'You are back with your parents', roommates: 'You live with roommates now', alone: 'You have your own apartment', campus: 'You live on campus', barracks: 'You live on base', own: 'You are home' }[b.housing], reason: b.housing === 'parents' ? 'It costs almost nothing, and it is not your place.' : b.housing === 'roommates' ? 'You split the rent. You also split the kitchen.' : 'You pay all of the rent and answer to nobody.' }, 'plain')
+    case 'move': return yes({ city: cityById(b.city).name })
+    case 'invest': return action.amount > 0 ? yes({ amount: money(b.money.brokerage - a.money.brokerage) }) : { key: 'no', tone: 'plain', words: { amount: money(b.money.cash - a.money.cash) } }
+    case 'withdraw401k': return yes({ amount: money(a.money.k401 - b.money.k401) }, 'plain')
+    case 'withdrawRoth': return yes({ amount: money(a.money.roth - b.money.roth) }, 'plain')
+    case 'prepay': { const l = a.money.loans.find(x => x.id === action.loanId)!; const n = a.money.cash - b.money.cash; return yes({ amount: money(n), loan: loanWord(l), saved: money(n * l.rate) }) }
+    case 'payCard': { const n = a.money.card - b.money.card; return yes({ amount: money(n), saved: money(n * LOANS.card.rate) }) }
+    case 'refinance': return yes({ loan: loanWord(a.money.loans.find(x => x.id === action.loanId)!), credit: whole(a.credit) })
+    case 'bankruptcy': return yes({}, 'plain')
+    case 'addGoal': return yes({ goal: goalName(b.money.goals.at(-1)!) })
+    case 'inspect': {
+      const real = action.listing.startsWith('h:') ? findHome(b, action.listing)! : findListing(b, action.listing)!
+      const off = real.real.issue || real.condition - real.real.condition > 5 || ('accidents' in real && real.real.accidents > real.accidents)
+      return off ? { key: 'bad', tone: 'bad', words: { thing: action.listing.startsWith('h:') ? 'house' : 'car' } } : { key: 'good', tone: 'good' }
+    }
+    case 'haggle': {
+      const at = (l: Life) => (action.listing.startsWith('h:') ? findHome(l, action.listing) : findListing(l, action.listing))
+      const [x, y] = [at(a)!, at(b)]
+      if (!y) return { key: 'gone', tone: 'bad' }
+      const words = { price: money(y.price), was: money(x.price) }
+      if (y.price < x.price) return { key: 'yes', tone: 'good', words: { ...words, reason: `You saved ${money(x.price - y.price)}. That price is final.` } }
+      return { key: 'no', tone: 'bad', words: { ...words, reason: 'You only get one try at it. You can still buy it for that, or walk.' } }
+    }
+    case 'do': return yes({ name: ACTIVITIES.list.find(x => x.id === action.id)!.name })
+    case 'with': return yes({ name: ACTIVITIES.people.find(x => x.id === action.id)!.name })
+    case 'askOut': return mateOf(b) ? yes({ who: name(action.who), wants: appeal(a, around(a).find(p => p.id === action.who)!).wants }) : no({ who: name(action.who) })
+    case 'matchmaker': return yes()
+    case 'moveIn': return yes({ who: firstName(mateOf(b)!) })
+    case 'propose': { const p = mateOf(a)!; const words = { who: firstName(p), rel: whole(p.rel), need: String(LOVE.stages.propose) }; return mateOf(b)?.role === 'fiance' ? yes(words) : no(words, []) }
+    case 'prenup': return b.love.prenup ? yes() : no({ who: firstName(mateOf(b)!) }, [])
+    case 'wed': return yes({ who: firstName(mateOf(b)!) })
+    case 'breakUp': return yes({ who: firstName(mateOf(a)!) }, 'bad')
+    case 'divorce': return yes({ who: firstName(mateOf(a)!), reason: a.love.prenup ? 'The prenup decided the split: each of you keeps the share you earned.' : 'With no prenup, what you built since the wedding was split.' }, 'bad')
+    case 'hopes': return b.love.hopes === action.value ? yes({ reason: action.value === 'yes' ? 'You are trying. The log tells you when there is news.' : action.value === 'open' ? 'If it happens, it happens.' : 'Not now. You can bring it up again whenever you like.' }, 'plain') : no({ who: firstName(mateOf(b)!) }, [])
+    case 'clinic': { const words = { odds: pct(clinicView(a, action.kind).odds) }; return b.pending.length > a.pending.length ? yes(words) : no(words, []) }
+    case 'adopt': return yes()
+    case 'fund': return yes({ who: name(action.who), amount: money(a.money.cash - b.money.cash) })
+    default: return null
+  }
+}
+/** The log says "we" about you and someone else. A pop-up is talking to you. */
+const told = (s: string) => s.replace(/(^|[.!?] )We /g, '$1The two of you ')
+const cap = (s: string) => s.replace(/^[a-z]/, c => c.toUpperCase())
+
+/** Which of your stats tipped a story one way or the other. */
+function tipped(a: Life, card: Life['pending'][number], option: string, line: string): string | undefined {
+  const choice = card.eventId ? eventById(card.eventId).choices?.[Number(option)] : undefined
+  if (!choice?.boost || choice.outcomes.length < 2) return undefined
+  const best = Object.entries(choice.boost).map(([k, per]) => ({ k: k as StatKey, by: (a.stats[k as StatKey] - 50) * per! })).sort((x, y) => Math.abs(y.by) - Math.abs(x.by))[0]
+  const won = line.startsWith(fill(choice.outcomes[0].text, card.ctx ?? {}).slice(0, 40))
+  if (Math.abs(best.by) < 0.03 || (best.by > 0) !== won) return undefined
+  return `Your ${STATS.find(s => s[0] === best.k)![1].toLowerCase()} of ${Math.round(a.stats[best.k])} ${won ? 'tipped it your way' : 'worked against you'}.`
+}
+function choiceResult(a: Life, b: Life, option: string): Result {
+  const card = a.pending[0]
+  const lines = b.log.slice(a.log.length)
+  const pick = card.options.find(o => o.id === option)?.label ?? option
+  const [x, y] = [a.career.job, b.career.job]
+  const hired = !!y && (!x || x.employer !== y.employer || x.careerId !== y.careerId)
+  const base = { pick, story: lines.map(e => told(e.text)), changes: changesOf(a, b), needs: [], big: lines.find(e => e.big)?.big }
+  const make = (w: Words, tone: Tone, words: Record<string, string> = {}): Result => ({ ...base, tone, stamp: w.stamp, title: put(w.title, words), ...(w.why ? { why: put(w.why, words) } : {}), ...(w.stay ? { stay: w.stay } : {}) })
+  if (card.kind === 'event') {
+    const said = lines.find(e => e.pick)
+    const fx = changesOf(a, b).filter(c => c.tone !== 'plain')
+    const tone: Tone = said?.kind === 'good' || (fx.length > 0 && fx.every(c => c.tone === 'good')) ? 'good' : said?.kind === 'bad' || (fx.length > 0 && fx.every(c => c.tone === 'bad')) ? 'bad' : 'plain'
+    return { ...base, tone, stamp: '', title: card.title, why: tipped(a, card, option, said?.text ?? '') }
+  }
+  const employer = cap(y?.employer ?? '')
+  if (card.kind === 'offer') {
+    const offered = cap(String((card.data?.opening as { employer: string }).employer))
+    const t = CARDS.offer
+    return hired ? make(t[option === 'counter' ? 'counter' : 'yes'], 'good', { employer }) : make(t[option === 'no' ? 'no' : 'lost'], option === 'no' ? 'plain' : 'bad', { employer: offered })
+  }
+  if (card.kind === 'firstcar' && b.garage.length > a.garage.length) return make(CARDS.car as unknown as Words, 'good')
+  if (card.kind === 'partner' && y && x && y.level > x.level) return make(CARDS.partner as unknown as Words, 'good')
+  if (card.kind === 'master' && option !== 'no') return b.career.licenses.length > a.career.licenses.length ? make(CARDS.exam.yes, 'good') : make(CARDS.exam.no, 'bad')
+  if (b.edu.current && !a.edu.current) return make(CARDS.school as unknown as Words, 'good', { school: b.edu.current.schoolName })
+  if (hired) return make(CARDS.job as unknown as Words, 'good', { employer })
+  return make(CARDS.other as unknown as Words, lines.some(e => e.kind === 'good') ? 'good' : lines.some(e => e.kind === 'bad') ? 'bad' : 'plain', { title: card.title })
+}
+
+/** Tapping what is already true changes nothing, so there is nothing to answer. */
+const same = (a: Life, b: Life, action: Action) => (action.t === 'move' && a.city === b.city) || (action.t === 'housing' && a.housing === b.housing) || (action.t === 'premed' && !!a.edu.premed === !!b.edu.premed) || (action.t === 'path' && a.edu.path === b.edu.path) || (action.t === 'hopes' && a.love.hopes === action.value)
+/** What to show after a decision. Null when the next card already is the answer, or when it was only a setting. */
+export function resultOf(a: Life, b: Life, action: Action): Result | null {
+  if (action.t === 'age' || b.dead) return null
+  if (action.t === 'choose') {
+    const r = a.pending.length ? choiceResult(a, b, action.option) : null
+    // "Get a job" is answered by the card with the jobs on it
+    return r && (r.story.length || r.changes.length) ? r : null
+  }
+  const v = same(a, b, action) ? null : verdict(a, b, action)
+  if (!v) return null
+  const w = v.key === 'firm' ? ACTIONS.applyJob.yes : ACTIONS[action.t]?.[v.key]
+  if (!w) return null
+  const lines = b.log.slice(a.log.length)
+  const words = v.words ?? {}
+  return {
+    tone: v.tone ?? 'plain', stamp: put(w.stamp, words), title: put(w.title, words), story: lines.map(e => told(e.text)), ...(w.why ? { why: put(w.why, words) } : {}), changes: changesOf(a, b), needs: v.needs ?? [],
+    big: lines.find(e => e.big)?.big, ...(w.stay ? { stay: w.stay } : {}), ...(w.lead ? { lead: true } : {}), ...(w.next ? { next: { page: w.next[0], label: w.next[1] } } : {}),
+  }
+}
+/** Something the rules would not let through. It still gets a straight answer. */
+export function refusal(life: Life, action: Action, error: string): Result {
+  // The rule that stopped you says it best, unless it was a checklist
+  const needs = /needed, you have/.test(error) ? missing(life, action) : []
+  return { tone: 'bad', stamp: text.refused.stamp, title: text.refused.title, story: needs.length ? [] : [error], changes: [], needs, stay: ACTIONS[action.t]?.no?.stay ?? text.refused.stay, blocked: true }
+}
+
+/** One line for a switch or a slider: what it is set to and where that takes you. Null when it was a decision. */
+export function settingLine(b: Life, action: Action): string | null {
+  const s = SET as Record<string, string>
+  const say = (key: string, words: Record<string, string> = {}) => put(s[key], words)
+  const gpa = () => gradeTarget(b).toFixed(2)
+  switch (action.t) {
+    case 'effort': { const e = effortOf(b); return e ? say('effort', { label: e.label, hours: String(e.hours), perf: whole(perfTarget(b)) }) : say('effortIdle') }
+    case 'study': return say('study', { label: { slack: 'Slacking off', coast: 'Coasting', hard: 'Studying hard' }[action.value], gpa: gpa() })
+    case 'tutor': return say(action.value ? 'tutorOn' : 'tutorOff', { gpa: gpa() })
+    case 'partJob': case 'hours': return b.career.part ? say('partHours', { hours: String(balance(b).school.jobHours[b.edu.hours]), pay: money(partPay(b)) }) : say('partNone')
+    case 'lifestyle': return say('lifestyle', { label: cap(action.value), cost: money(livingCost(b, b.career.job?.pay ?? 0) + rentCost(b)) })
+    case 'club': return action.value ? say('clubOn', { label: inline(clubById(action.value).name), hours: String(clubById(action.value).hours) }) : say('clubOff')
+    case 'internTarget': return say('internTarget', { label: { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in' }[action.value] ?? 'an internship in your field' })
+    case 'want': return say('want', { label: { she: 'women', he: 'men', any: 'anyone' }[action.value] })
+    case 'raise': { const p = b.people.find(x => x.id === action.who); return p ? say('raise', { who: firstName(p), label: { easy: 'an easygoing hand', steady: 'a steady hand', push: 'a push' }[action.value] }) : null }
+    case 'studyTest': return action.value ? say('studyTestOn', { label: testInfo(action.value as 'lsat').name }) : say('studyTestOff')
+    case 'studyMcat': return action.value ? say('studyTestOn', { label: 'MCAT' }) : say('studyTestOff')
+    case 'cpaPlan': return action.sections.length && action.study !== 'none' ? say('cpaPlan', { label: action.sections.join(' and ') }) : say('cpaNone')
+    case 'extraCover': return say(action.value ? 'extraCoverOn' : 'extraCoverOff')
+    case 'freeTime': return say('freeTime', { label: { people: 'people', fitness: 'fitness', learning: 'learning', rest: 'rest' }[action.value] })
+    case 'save': return action.key === 'roth' && action.value > 0 ? say('roth', { amount: pct(action.value) }) : say(action.value > 0 ? 'save' : 'saveOff', { label: { k401: '401(k)', roth: 'Roth', brokerage: 'brokerage' }[action.key], amount: pct(action.value) })
+    case 'mix': return say('mix', { label: action.value })
+    case 'studentPlan': return say('studentPlan', { label: { auto: 'automatic', standard: 'standard', income: 'income-based' }[action.value] })
+    case 'insured': return say(action.value ? 'insuredOn' : 'insuredOff')
+    case 'homeCare': { const h = b.homes.find(x => x.id === action.homeId); return h ? say('homeCare', { home: theHome(h.name), label: { full: 'keep it up', basic: 'the basics', skip: 'nothing for now' }[action.value] }) : null }
+    case 'carCare': { const c = b.garage.find(x => x.id === action.carId); return c ? say('carCare', { car: carName(c.modelId), label: { full: 'by the book', basic: 'oil and hope', skip: 'none' }[action.value] }) : null }
+    case 'carCoverage': { const c = b.garage.find(x => x.id === action.carId); return c ? say('carCoverage', { car: carName(c.modelId), label: action.value === 'full' ? 'full' : 'liability only' }) : null }
+    case 'dropGoal': return say('dropGoal')
+    default: return null
+  }
+}

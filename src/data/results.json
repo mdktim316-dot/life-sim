@@ -1,0 +1,179 @@
+{
+  "source": "tuning",
+  "done": "Done",
+  "stay": "Keep looking",
+  "missing": "What you were missing",
+  "refused": { "stamp": "Not yet", "title": "That can't happen today", "stay": "Stay here" },
+  "actions": {
+    "applyJob": {
+      "yes": { "stamp": "Open", "title": "{firm} is open for business", "why": "You had the money and the license to start, so nobody had to say yes but you." },
+      "no": { "stamp": "Turned down", "title": "{employer} went with someone else", "why": "It was a close call at {odds}. Meet everything on the list and it stops being a gamble.", "stay": "Keep looking" }
+    },
+    "startCareer": {
+      "yes": { "stamp": "You're in", "title": "You are {title} now", "why": "You met everything they ask for, and they take people all year round." }
+    },
+    "recruiter": {
+      "yes": { "stamp": "Call returned", "title": "{found} for you to look at", "why": "They only bring jobs you would get. Taking one does not use up an application.", "stay": "See the jobs", "lead": true },
+      "no": { "stamp": "Nothing yet", "title": "The recruiter came up empty", "why": "Another strong year on your record gives them more to sell.", "stay": "Keep looking" }
+    },
+    "partJob": {
+      "yes": { "stamp": "Hired", "title": "You start as {title} this week", "why": "{hours} hours a week, about {pay} a year before tax." },
+      "no": { "stamp": "You quit", "title": "No more part-time job", "why": "You get {hours} hours a week back." }
+    },
+    "quitJob": { "yes": { "stamp": "You quit", "title": "You left {employer}", "why": "The years you worked still count. That level stays open to you if you want it back." } },
+    "retire": { "yes": { "stamp": "Retired", "title": "No more Mondays", "why": "From here on your savings, Social Security and any pension pay the bills." } },
+    "askRaise": {
+      "yes": { "stamp": "Yes", "title": "You got the raise", "why": "Your performance is {perf} and there was room left in the pay range." },
+      "no": { "stamp": "No", "title": "Not this year", "why": "It was a close call at {odds}. A stronger year makes it a sure thing.", "stay": "Stay here" }
+    },
+    "askPromotion": {
+      "yes": { "stamp": "Promoted", "title": "You are {title} now", "why": "You had the years, the reviews and everything else on the list." },
+      "no": { "stamp": "Passed over", "title": "You are not {title} yet", "why": "{reason}", "stay": "Stay here" }
+    },
+    "applyCollege": {
+      "yes": { "stamp": "Accepted", "title": "{school} said yes", "why": "{reason}", "stay": "Look at more schools" },
+      "no": { "stamp": "Rejected", "title": "{school} said no", "why": "It was a close call at {odds}. You can apply again next year.", "stay": "Keep looking" }
+    },
+    "enroll": { "yes": { "stamp": "Enrolled", "title": "You start at {school}", "why": "About {years} to go. How hard you study is in My School.", "next": ["school", "Go to My School"] } },
+    "sat": { "yes": { "stamp": "{score}", "title": "Your SAT score is back", "why": "Smarts and how hard you study set the score. You can take it again next year, and schools only look at your best one." } },
+    "ged": {
+      "yes": { "stamp": "Passed", "title": "You have your GED", "why": "It opens nearly every door a diploma does." },
+      "no": { "stamp": "Not passed", "title": "You missed the math section", "why": "Every try teaches you what is on it, so the next one goes better.", "stay": "Stay here" }
+    },
+    "changeMajor": { "yes": { "stamp": "Changed", "title": "You study {major} now", "why": "{reason}" } },
+    "leaveSchool": { "yes": { "stamp": "You left", "title": "No more classes", "why": "The credits and grades you earned stay on your record." } },
+    "moreClasses": { "yes": { "stamp": "Passed", "title": "Your GPA is {gpa} now", "why": "Schools count the new classes together with the old ones." } },
+    "premed": {
+      "yes": { "stamp": "Decided", "title": "You are going to be a doctor", "why": "My School now shows the MCAT, the medical schools and every step ahead.", "next": ["school", "See the road ahead"] },
+      "no": { "stamp": "Changed", "title": "Medicine is off the table for now", "why": "Your classes and any MCAT score stay on your record. You can come back to it." }
+    },
+    "path": {
+      "yes": { "stamp": "Decided", "title": "You are going to be {goal}", "why": "My School now shows the test, the schools and every step ahead.", "next": ["school", "See the road ahead"] },
+      "no": { "stamp": "Changed", "title": "You picked something else", "why": "Your grades and any test score stay on your record. You can come back to it." }
+    },
+    "buyCar": {
+      "loan": { "stamp": "Loan approved", "title": "The {car} is yours", "why": "Your {credit} credit score and {income} income cleared every check. The payment is {share} of your income, and they stop at {limit}." },
+      "cash": { "stamp": "Paid in full", "title": "The {car} is yours", "why": "No loan, no interest. It costs about {running} a year to run." },
+      "no": { "stamp": "Loan denied", "title": "No loan for the {car}", "why": "Nothing was charged and your credit score did not move.", "stay": "Keep looking" }
+    },
+    "sellCar": { "yes": { "stamp": "Sold", "title": "The {car} is gone", "why": "{reason}" } },
+    "giveCar": { "yes": { "stamp": "Given", "title": "{who} has the keys", "why": "People remember who showed up for them." } },
+    "upgradeCar": { "yes": { "stamp": "Work done", "title": "The {car} is back from the shop", "why": "Upgrades add to what it is worth, but never as much as they cost.", "stay": "Do more to it" } },
+    "buyHome": {
+      "loan": { "stamp": "Mortgage approved", "title": "You own {home}", "why": "Your {credit} credit score and {income} income cleared every check. All your debts take {share} of your income, and they stop at {limit}." },
+      "cash": { "stamp": "Paid in full", "title": "You own {home}", "why": "No mortgage. Taxes, insurance and upkeep are all you pay from here." },
+      "no": { "stamp": "Mortgage denied", "title": "No mortgage for {home}", "why": "Nothing was charged and your credit score did not move.", "stay": "Keep looking" }
+    },
+    "homeUse": {
+      "live": { "stamp": "Moved in", "title": "Home is {home} now", "why": "Your home sets your garage, your bills and part of how happy you are." },
+      "rent": { "stamp": "Rented out", "title": "{home} has tenants", "why": "Rent comes in every year, minus empty months. You still pay the taxes and repairs." },
+      "empty": { "stamp": "Kept", "title": "{home} is empty", "why": "It is yours whenever you want it, and it still costs taxes, insurance and upkeep." }
+    },
+    "renovate": { "yes": { "stamp": "Work done", "title": "{home} got better", "why": "Most work gives back only part of what it costs when you sell.", "stay": "Do more to it" } },
+    "fixHome": { "yes": { "stamp": "Fixed", "title": "{home} is sound again", "why": "Left alone, a problem like that gets worse every year and takes the value down with it." } },
+    "refiHome": {
+      "yes": { "stamp": "Approved", "title": "A new loan on {home}", "why": "{reason}" },
+      "no": { "stamp": "Denied", "title": "No new loan on {home}", "why": "Your old loan stays as it is.", "stay": "Stay here" }
+    },
+    "sellHome": { "yes": { "stamp": "Sold", "title": "{home} is sold", "why": "{reason}" } },
+    "giveHome": { "yes": { "stamp": "Given", "title": "{who} has a home", "why": "People remember who showed up for them." } },
+    "housing": { "yes": { "stamp": "Moved", "title": "{place}", "why": "{reason}" } },
+    "move": { "yes": { "stamp": "Moved", "title": "Welcome to {city}", "why": "Pay, rent, taxes and prices all follow the city. People you left behind drift a little." } },
+    "invest": {
+      "yes": { "stamp": "Invested", "title": "{amount} is in the market", "why": "It has averaged about 6.5% a year after inflation, with bad years mixed in. You can sell any time." },
+      "no": { "stamp": "Sold", "title": "{amount} is back in cash", "why": "Tax only comes out of what it had grown." }
+    },
+    "withdraw401k": { "yes": { "stamp": "Withdrawn", "title": "You took {amount} from your 401(k)", "why": "It counts as income this year. Before 59 and a half there is a 10% penalty on top." } },
+    "withdrawRoth": { "yes": { "stamp": "Withdrawn", "title": "You took {amount} from your Roth", "why": "What you put in comes out free. Growth is taxed if you take it early." } },
+    "prepay": { "yes": { "stamp": "Paid", "title": "{amount} off your {loan}", "why": "That saves about {saved} in interest a year." } },
+    "payCard": { "yes": { "stamp": "Paid", "title": "{amount} off your card", "why": "That saves about {saved} in interest a year." } },
+    "refinance": { "yes": { "stamp": "Approved", "title": "Your {loan} got cheaper", "why": "Your {credit} credit score earned a better rate than the one you had." } },
+    "bankruptcy": { "yes": { "stamp": "Filed", "title": "The court wiped the slate", "why": "Student loans, car loans and the mortgage where you live stay. Your score starts over from the bottom." } },
+    "addGoal": { "yes": { "stamp": "Set", "title": "{goal}", "why": "It sits under Assets, then Goals, and the log tells you when you hit it." } },
+    "inspect": {
+      "bad": { "stamp": "Problems", "title": "The {thing} is hiding something", "why": "You can use this to negotiate, or walk away.", "stay": "Back to the listing", "lead": true },
+      "good": { "stamp": "Clean", "title": "Nothing hidden", "why": "It is what they say it is.", "stay": "Back to the listing", "lead": true }
+    },
+    "haggle": {
+      "yes": { "stamp": "Deal", "title": "{price} instead of {was}", "why": "{reason}", "stay": "Back to the listing", "lead": true },
+      "no": { "stamp": "No deal", "title": "The price stays at {price}", "why": "{reason}", "stay": "Back to the listing", "lead": true },
+      "gone": { "stamp": "Gone", "title": "They sold it to someone else", "why": "A low offer makes some sellers walk away.", "stay": "Keep looking" }
+    },
+    "do": { "yes": { "stamp": "Done", "title": "{name}", "why": "The higher you already are, the less one more year of it adds.", "stay": "Do something else" } },
+    "with": { "yes": { "stamp": "Done", "title": "{name}", "stay": "Stay here" } },
+    "askOut": {
+      "yes": { "stamp": "Yes", "title": "You and {who} are seeing each other", "why": "{who} looks for {wants}. That is you." },
+      "no": { "stamp": "No", "title": "{who} said no", "why": "Someone new comes around every year, and you can always work on it.", "stay": "Keep looking" }
+    },
+    "matchmaker": { "yes": { "stamp": "Three names", "title": "Your introductions are in", "why": "They already like what they heard, so it takes less to win them over.", "stay": "Meet them", "lead": true } },
+    "moveIn": { "yes": { "stamp": "Together", "title": "You and {who} live together", "why": "You split the rent until a wedding. After that it all comes out of one account." } },
+    "propose": {
+      "yes": { "stamp": "Yes", "title": "{who} said yes", "why": "You were at {rel} closeness. Plan the wedding from {who}'s page.", "next": ["wedding", "Plan the wedding"] },
+      "no": { "stamp": "No", "title": "{who} is not ready", "why": "You were at {rel} closeness. At {need} it is a sure thing.", "stay": "Stay here" }
+    },
+    "prenup": {
+      "yes": { "stamp": "Signed", "title": "You have a prenup", "why": "If it ends, each of you keeps the share you earned.", "stay": "Back to the wedding", "lead": true },
+      "no": { "stamp": "No", "title": "{who} would not sign", "why": "It takes a closeness of 60 to have that conversation and keep it kind.", "stay": "Back to the wedding", "lead": true }
+    },
+    "wed": { "yes": { "stamp": "Married", "title": "You and {who} are married", "why": "From here your money, your debts and your taxes are shared." } },
+    "breakUp": { "yes": { "stamp": "Over", "title": "You and {who} broke up", "why": "Sad fades. It fades faster with friends around." } },
+    "divorce": { "yes": { "stamp": "Divorced", "title": "You and {who} are divorced", "why": "{reason}" } },
+    "hopes": {
+      "yes": { "stamp": "Agreed", "title": "You talked about kids", "why": "{reason}", "stay": "Stay here" },
+      "no": { "stamp": "No", "title": "{who} does not want kids", "why": "Asking again only costs you closeness.", "stay": "Stay here" }
+    },
+    "clinic": {
+      "yes": { "stamp": "It worked", "title": "There is a baby on the way", "why": "The odds were {odds}." },
+      "no": { "stamp": "It did not take", "title": "Not this time", "why": "The odds were {odds}. You can try one round a year.", "stay": "Stay here" }
+    },
+    "adopt": { "yes": { "stamp": "On the list", "title": "Your family is on a list now", "why": "It takes one to three years. The log tells you the day it happens." } },
+    "fund": { "yes": { "stamp": "Saved", "title": "{amount} for {who}", "why": "It grows every year, and what is left after school goes to them.", "stay": "Stay here" } }
+  },
+  "cards": {
+    "offer": {
+      "yes": { "stamp": "Hired", "title": "You work at {employer} now", "why": "You met everything they asked for." },
+      "counter": { "stamp": "Hired", "title": "You work at {employer} now", "why": "Asking for more works about half the time, more often with a good name." },
+      "lost": { "stamp": "Gone", "title": "{employer} took the offer back", "why": "Asking for more always carries some risk.", "stay": "Keep looking" },
+      "no": { "stamp": "Passed", "title": "You said no to {employer}", "why": "The other openings are still there.", "stay": "Keep looking" }
+    },
+    "job": { "stamp": "Hired", "title": "You work at {employer} now", "why": "You met everything they asked for." },
+    "school": { "stamp": "Enrolled", "title": "You start at {school}", "why": "How hard you study is in My School." },
+    "partner": { "stamp": "Signed", "title": "You are a partner", "why": "You own a piece of the firm now. Your pay moves with how it does." },
+    "exam": { "yes": { "stamp": "Passed", "title": "You passed the exam", "why": "The hours and the practice tests did it." }, "no": { "stamp": "Not passed", "title": "You did not pass", "why": "Every try counts toward the next one." } },
+    "car": { "stamp": "Yours", "title": "Your first car", "why": "Your grades, your record and how close you are to your parents decided what they offered." },
+    "other": { "stamp": "Decided", "title": "{title}" }
+  },
+  "settings": {
+    "lifestyle": "{label} it is. About {cost} a year for rent, food and fun.",
+    "effortIdle": "You will bring that to your next job.",
+    "partNone": "No part-time hours this year.",
+    "effort": "{label}: {hours} hours a week. Your performance is heading for {perf}.",
+    "study": "{label}. Your grades are heading for about {gpa}.",
+    "tutorOn": "You have a tutor now. Your grades are heading for about {gpa}.",
+    "tutorOff": "No more tutor. Your grades are heading for about {gpa}.",
+    "partHours": "You work {hours} hours a week there now, about {pay} a year.",
+    "clubOn": "You joined {label}. It takes {hours} hours a week.",
+    "clubOff": "You left the club and got your afternoons back.",
+    "internTarget": "You will look for {label} this summer.",
+    "want": "Noted. You will meet {label}.",
+    "raise": "{who} grows up with {label} from here on.",
+    "studyTestOn": "You are studying for the {label} this year. It takes five hours a week.",
+    "studyTestOff": "You put the prep books away.",
+    "cpaPlan": "This year: {label}.",
+    "cpaNone": "No CPA sections planned this year.",
+    "extraCoverOn": "You have extra malpractice cover now.",
+    "extraCoverOff": "You dropped the extra malpractice cover.",
+    "freeTime": "Most of your free time goes to {label} now.",
+    "save": "{label} set to {amount} of every paycheck.",
+    "saveOff": "You stopped saving into your {label}.",
+    "roth": "Your Roth gets {amount} of the yearly limit.",
+    "mix": "Your money is in a {label} mix now.",
+    "studentPlan": "Your student loans are on the {label} plan.",
+    "insuredOn": "You have your own health insurance now.",
+    "insuredOff": "You dropped your health insurance. One bad night would be on you.",
+    "homeCare": "Upkeep on {home}: {label}.",
+    "carCare": "Maintenance on the {car}: {label}.",
+    "carCoverage": "The {car} has {label} coverage now.",
+    "dropGoal": "You let that goal go."
+  }
+}

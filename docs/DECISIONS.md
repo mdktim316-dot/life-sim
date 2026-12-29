@@ -2,6 +2,27 @@
 
 These carry through every phase and **override `docs/SPEC.md`** where they differ. The newest section wins over older ones.
 
+## Phase 3 (this wins over everything below)
+
+The full request is in `docs/PHASE3.md`. These are the defaults chosen while building it.
+
+### Every tap gets an answer
+
+- A **decision** (loan, job, school, raise, exam, investment, sale, date, event choice) answers with a pop-up: a stamp, what happened, what changed, what was missing if it was a no, and why. Done closes every menu and goes back to the log. A no also has Keep looking, which goes back to the list you were shopping from.
+- A **setting** that carries over (effort, study, savings rate, upkeep, insurance) shows one line at the bottom saying what it is set to and where that takes you. It never kicks you out.
+- Inspecting and negotiating are part of shopping, so the main button there is Back to the listing.
+- You can always press Apply for a loan. The sheet hints when the answer is likely no, and a no goes in the log. Being short on cash still grays the button, since there is nothing to apply for.
+- The pop-up is worked out from the life before and after (`src/engine/result.ts`), with the words in `src/data/results.json`. Nothing about it is saved.
+- `tests/results.test.ts` presses every kind of button and fails if one ends without an answer or without a line in the log.
+
+### The log tells the year
+
+- Ageing up tells the new year one line at a time, biggest news first, and the page follows it down. The heading never scrolls off while it is being told. A tap anywhere shows the rest at once. Decisions wait until the year has been told.
+- Promotions, births and net worth marks stop the telling for a moment when their line lands. If you skip ahead they stay in the log and don't pop up.
+- What you do or decide after that goes at the end, in the order you did it. New lines glow for a moment.
+- Cash, net worth and the four bars roll to their new numbers, with a small +3 or -2 next to each bar. They wait until you are back on the main screen, so you see them move.
+- Phones set to reduce motion get everything at once.
+
 ## Phase 2 (this wins over everything below)
 
 The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surface with our depth one tap down. These are the defaults chosen while building it.

@@ -1,7 +1,9 @@
 // Holds the one life being played. Every action goes through `act`, which autosaves.
-import { firstPerson, headline } from '../engine/voice'
 import { useSyncExternalStore } from 'react'
-import { newLife, step, type Action, type Big, type LogEntry, type Life, type Setup } from '../engine'
+import { newLife, step, type Action, type Big, type Life, type Setup } from '../engine'
+import { refusal, resultOf, settingLine, type Result } from '../engine/result'
+import { findListing } from '../engine/systems/dealers'
+import { findHome } from '../engine/systems/homes'
 import { clearCurrent, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
 import { toPast, unpack, type PastLife, renamed } from '../save/format'
 
@@ -10,9 +12,16 @@ export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
 export type PageId = TabId | 'economy' | 'school' | 'education' | 'colleges' | 'work' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'mind' | 'fun' | 'give' | 'car' | 'house' | 'person' | 'dating' | 'wedding' | 'children'
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past' | 'art'
-interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean; pops: Big[]; result: LogEntry | null }
+interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; storage: boolean; pop: Big | null; result: Result | null
+  /** The first log line you have not watched arrive yet */
+  from: number
+  /** The year is being told one line at a time */
+  telling: boolean
+  /** Counts up whenever the log should move to its newest line */
+  beat: number
+}
 
-let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, fresh: 0, storage: true, pops: [], result: null }
+let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, storage: true, pop: null, result: null, from: 0, telling: false, beat: 0 }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -37,7 +46,7 @@ export async function boot() {
   } catch (e) {
     problem = e instanceof Error ? e.message : 'Your saves could not be opened.'
   }
-  set({ route: 'title', life, past, storage: !problem })
+  set({ route: 'title', life, past, storage: !problem, from: life?.log.length ?? 0 })
   if (problem) toast(problem)
   navigator.storage?.persist?.().catch(() => {})
 }
@@ -52,22 +61,25 @@ export function toast(text: string) {
 /** The next tap clears the message, so it never sits on top of a button you want. */
 export const hush = () => set({ toast: null })
 
-const SOCIAL = new Set<Action['t']>(['with', 'askOut', 'matchmaker', 'moveIn', 'propose', 'prenup', 'breakUp', 'divorce', 'clinic', 'adopt', 'hopes', 'fund'])
+const settled = () => !state.result && !state.life?.pending.length && !state.telling
+/** Everything the player does goes through here. A decision answers with a pop-up, a setting with one line at the bottom. */
 export function act(action: Action): boolean {
-  if (!state.life) return false
-  const before = state.life.log.length
-  const r = step(state.life, action)
+  const was = state.life
+  if (!was) return false
+  if (state.telling) told()
+  const r = step(was, action)
   if (r.error) {
-    toast(r.error)
+    if (action.t === 'age') toast(r.error)
+    else set({ result: refusal(was, action, r.error) })
     return false
   }
   const life = r.state
-  const pops = life.dead ? [] : life.log.slice(before).flatMap(e => (e.big ? [e.big] : []))
-  const result = action.t === 'choose' && !life.dead ? life.log.slice(before).find(e => e.pick) ?? null : null
-  set({ life, result, pops: [...state.pops, ...pops].slice(-3), fresh: action.t === 'age' ? before : state.fresh, ...(action.t === 'age' || life.dead ? { stack: [] } : {}) })
-  // With people you want to hear what happened, not just see a bar move
-  const said = SOCIAL.has(action.t) && !pops.length ? life.log.slice(before) : []
-  if (said.length) toast(said.map(e => firstPerson(e.text)).join(' '))
+  const from = settled() ? was.log.length : Math.min(state.from, was.log.length)
+  const aged = action.t === 'age' && !life.dead
+  const result = resultOf(was, life, action)
+  set({ life, result, from, pop: null, telling: aged, ...(aged || life.dead ? { stack: [] } : {}), ...(aged ? { beat: state.beat + 1 } : {}) })
+  const line = result ? null : settingLine(life, action)
+  if (line) toast(line)
   queue(() => saveCurrent(life))
   if (life.dead) {
     const done = toPast(life)
@@ -76,13 +88,21 @@ export function act(action: Action): boolean {
   }
   return true
 }
-
-/** Shows what just went in the life log, for choices whose result you want to see right away. */
-export function sayLast(kind?: string) {
-  const log = state.life?.log ?? []
-  const last = kind ? [...log].reverse().find(e => e.kind === kind) : log[log.length - 1]
-  if (last) toast(headline(firstPerson(last.text))[0])
+/** Done: every menu closes and the log moves to what just happened. */
+export const finish = () => set({ result: null, stack: [], beat: state.beat + 1 })
+/** Keep looking: the pop-up goes, the page stays. If that car or house is gone, you are back with the rest of them. */
+export function stay() {
+  const top = state.stack.at(-1)
+  set({ result: null, ...(there(top) ? {} : { stack: state.stack.slice(0, -1) }) })
 }
+const there = (page?: Page) => page?.id === 'listing' ? !!findListing(state.life!, page.arg ?? '') : page?.id === 'homelisting' ? !!findHome(state.life!, page.arg ?? '') : true
+/** The pop-up's other way out, like My School after you pick a path. */
+export const onward = (id: PageId, arg?: string) => set({ result: null, stack: [...state.stack.filter(p => p.id !== id), { id, arg }] })
+/** The whole year is on the page. A tap gets here early. */
+export const told = () => set({ telling: false, pop: null })
+/** A line worth stopping for just landed. */
+export const show = (pop: Big) => set({ pop })
+export const popped = () => set({ pop: null })
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
 /** The homes agents have shown on this phone lately. It outlives any one life, so the next one starts with different houses. */
 const SEEN = 'odometer-homes'
@@ -111,16 +131,12 @@ function sawEvents(life: Life | null) {
 export function begin(setup: Setup, seed = newSeed()) {
   sawEvents(state.life)
   const life = newLife({ ...setup, homesSeen: homesSeen(), eventsSeen: eventsSeen() }, seed)
-  set({ life, route: 'play', stack: [], fresh: 0, pops: [], result: null })
+  set({ life, route: 'play', stack: [], pop: null, result: null, from: 0, telling: true, beat: state.beat + 1 })
   queue(() => saveCurrent(life))
 }
 export const go = (route: Route) => set({ route })
 /** Open a page on top of whatever is showing. */
 export const open = (id: PageId, arg?: string) => set({ stack: [...state.stack, { id, arg }] })
-/** Done reading what came of a choice. */
-export const read = () => set({ result: null })
-/** On to the next big moment, or back to the year. */
-export const popped = () => set({ pops: state.pops.slice(1) })
 export const back = () => set({ stack: state.stack.slice(0, -1) })
 /** The X on every page: straight back to the main screen. */
 export const close = () => set({ stack: [] })
@@ -133,7 +149,7 @@ export function abandon() {
 export function importLife(text: string) {
   try {
     const life = unpack(text)
-    set({ life, route: 'play', stack: [], fresh: life.log.length, pops: [], result: null })
+    set({ life, route: 'play', stack: [], pop: null, result: null, from: life.log.length, telling: false, beat: state.beat + 1 })
     queue(() => saveCurrent(life))
     toast(`Loaded ${life.first} ${life.last}, ${life.age}.`)
   } catch (e) {

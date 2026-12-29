@@ -1,6 +1,6 @@
 import { LOANS } from '../data'
 import type { Life, Loan, LoanKind } from '../types'
-import { sum, uid } from '../util'
+import { say, sum, uid } from '../util'
 
 export function monthlyPayment(principal: number, rate: number, months: number): number {
   if (principal <= 0 || months <= 0) return 0
@@ -83,3 +83,10 @@ export function addLoan(life: Life, kind: LoanKind, name: string, amount: number
 }
 /** "your partner buy-in loan", "your Toyota Corolla loan". Car names keep their capitals. */
 export const loanWord = (l: Loan) => (l.kind === 'auto' || l.kind === 'home' ? l.name : l.name[0].toLowerCase() + l.name.slice(1))
+
+/** The lender said no. It costs you nothing but the afternoon, and the log says why. */
+export function turnedDown(life: Life, what: string, reason: string): null {
+  const text = `The lender turned you down for ${what}. ${reason}`
+  if (life.log.at(-1)?.text !== text) say(life, 'bad', text)
+  return null
+}

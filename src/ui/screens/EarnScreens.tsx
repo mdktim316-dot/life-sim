@@ -9,7 +9,7 @@ import { brandOf, contractLeft, payBand } from '../../engine/systems/career'
 import { Efforts, MenuRow, Needs, Page, Row, Sheet, Status } from '../parts'
 import { money, plural } from '../format'
 import { icons, iconOf } from '../icons'
-import { act, open, sayLast } from '../store'
+import { act, open } from '../store'
 import { JobSheet } from './JobsScreen'
 
 /** By-the-hour work, on top of school or whatever else you do. */
@@ -51,7 +51,7 @@ export function GigsScreen({ life }: { life: Life }) {
           const done = doneThisYear(life, g.id)
           const no = s.status === 'no' ? s.needs.filter(n => !n.ok).map(n => (n.need === 'Yes' ? `Needs: ${n.label.toLowerCase()}` : `Needs ${n.label.toLowerCase()} ${n.need}`)).join('. ') : done ? null : activityBlock(life, g)
           const [lo, hi] = g.fx.cash as [number, number]
-          return <MenuRow key={g.id} dim={!!no || done} icon={icons.gig} title={g.name} note={done ? 'Done for this year' : no ?? `${g.detail}. ${plural(g.hours, 'hour')} a week${activityCost(life, g) ? `, costs ${money(activityCost(life, g))}` : ''}`} right={`${money(lo)}+`.replace('+', hi > lo ? '+' : '')} onClick={() => { if (act({ t: 'do', id: g.id })) sayLast('choice') }} />
+          return <MenuRow key={g.id} dim={!!no || done} icon={icons.gig} title={g.name} note={done ? 'Done for this year' : no ?? `${g.detail}. ${plural(g.hours, 'hour')} a week${activityCost(life, g) ? `, costs ${money(activityCost(life, g))}` : ''}`} right={`${money(lo)}+`.replace('+', hi > lo ? '+' : '')} onClick={() => act({ t: 'do', id: g.id })} />
         })}
       </nav>
       {!list.length && <p className="note pad">You are {life.age}. Your first business is a lemonade stand, and that starts at 6.</p>}

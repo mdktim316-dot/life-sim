@@ -54,7 +54,7 @@ export const heldLevel = (life: Life, careerId: string) => (life.memory.flags[`h
 
 export function entryStanding(life: Life, def: CareerDef, level: number): Standing {
   const extra: Need[] = barLeft(life) > 0 && FINANCE.includes(def.group) ? [must('Clean industry record', false, `${years(barLeft(life))} left on your bar`)] : []
-  if (def.onlyCities && !def.onlyCities.includes(life.city)) extra.push(must('Location', true, cityById(life.city).name, 'You would move for it.', def.onlyCities.map(c => cityById(c).name).join(', ').replace(/, ([^,]*)$/, ' or $1')))
+  if (def.onlyCities && !def.onlyCities.includes(life.city)) extra.push(must('Location', true, `you are in ${cityById(life.city).name}`, 'You would move for it.', def.onlyCities.map(c => cityById(c).name).join(', ').replace(/, ([^,]*)$/, ' or $1')))
   if (heldLevel(life, def.id) >= level && !def.startCost) return judge([must('Experience', true, 'You have done this job before', undefined, 'Done it before'), ...extra])
   const list = def.entries.filter(e => e.level === level).map(e => judge([...condNeeds(life, e.when), ...extra]))
   const rank = (s: Standing) => (s.status === 'ready' ? 100 : s.status === 'close' ? 50 + s.odds : -s.needs.filter(n => !n.ok).length)

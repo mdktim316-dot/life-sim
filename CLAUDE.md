@@ -23,6 +23,7 @@ Read `docs/DECISIONS.md` first, then `docs/SPEC.md`. **DECISIONS wins** where th
 - **Car:** a row in `catalog.json` and a drawing in `carart.json` (start from a base with `b`, change what is different, `to` is the last model year of that shape). Check it on the Cars and homes page with the name covered.
 - **Home:** a row in `types` in `homes.json` (say `where` if it only exists in some regions) and four plans under the same id in `homeart.json`.
 - **People:** personalities, dating, weddings, divorce and kids live in `src/data/love.json`. Things you can do with someone are `people` in `activities.json`, with `roles` and, for kids, `kidAge`. Log lines about two people say "we" where they mean both.
+- **Action:** every decision ends with a pop-up. Give it a `yes` and a `no` in `src/data/results.json` and a case in `verdict` in `src/engine/result.ts`, or a line in `settings` if it only carries over. It also needs a line in the log.
 - **Screen:** keep it to one thumb, 320 to 430 px wide, tap targets 44 px or more.
 
 ## Changing the shape of a save

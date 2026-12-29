@@ -255,7 +255,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     // Cars
     const pay = job()?.pay ?? 0
     const car = life.garage[0]
-    const buy = (id: string, pay: 'cash' | 'loan', down: number, months: number, tradeIn: string | null) => act({ t: 'buyCar', listing: id, pay, down, months, tradeIn }) === null
+    const buy = (id: string, pay: 'cash' | 'loan', down: number, months: number, tradeIn: string | null) => { const had = life.garage[0]?.id; return act({ t: 'buyCar', listing: id, pay, down, months, tradeIn }) === null && life.garage[0]?.id !== had }
     if (life.age < 18) { /* the family's car, or none */ } else if (saver) {
       if (!car || (car.condition < 35 && m.cash > 25000)) {
         const cap = m.cash > 14500 ? Math.min(22000, m.cash * 0.6) : m.cash > 4500 ? m.cash * 0.7 : 0
@@ -281,7 +281,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
         const q = homeQuote(life, l, 'loan', down, 30, 'live')
         if (!q.approved || (saver && (q.total * 12 > pay * 0.28 || m.cash - q.upfront < 8000))) continue
         if (saver) act({ t: 'inspect', listing: l.id })
-        if (act({ t: 'buyHome', listing: l.id, pay: 'loan', down, years: 30, use: 'live' }) === null) break
+        if (act({ t: 'buyHome', listing: l.id, pay: 'loan', down, years: 30, use: 'live' }) === null && life.homes.length) break
       }
     }
     for (const h of life.homes) if (h.issue && m.cash > h.issueCost + 3000) act({ t: 'fixHome', homeId: h.id })

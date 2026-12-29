@@ -51,9 +51,9 @@ export function EducationScreen({ life }: { life: Life }) {
         <Sheet title={pick.name} onClose={() => setPick(null)} foot={pick.start
           ? <button className="go" disabled={look.standing!.status !== 'ready' || !!look.block || !!life.edu.k12} onClick={() => { if (act({ t: 'startCareer', careerId: pick.start! })) setPick(null) }}>{look.block ?? (life.edu.k12 ? 'After high school' : 'Start an apprenticeship')}</button>
           : pick.id === 'medical' && !onPath(life, 'medicine') && life.age >= 14
-            ? <><button className="ghost" onClick={() => open('colleges', pick.id)}>See the schools</button><button className="go" onClick={() => { if (act({ t: 'premed', value: true })) open('school') }}>I want to be a doctor</button></>
+            ? <><button className="ghost" onClick={() => open('colleges', pick.id)}>See the schools</button><button className="go" onClick={() => { if (act({ t: 'premed', value: true })) setPick(null) }}>I want to be a doctor</button></>
             : goalOf(pick) && !chosen(pick) && !here(pick) && life.age >= 14 && !(pick.id === 'nursing' && life.career.licenses.includes('nurse'))
-              ? <><button className="ghost" onClick={() => open('colleges', pick.id)}>See the schools</button><button className="go" onClick={() => { if (act({ t: 'path', value: goalOf(pick)!.id })) open('school') }}>I want to be {goalOf(pick)!.goal}</button></>
+              ? <><button className="ghost" onClick={() => open('colleges', pick.id)}>See the schools</button><button className="go" onClick={() => { if (act({ t: 'path', value: goalOf(pick)!.id })) setPick(null) }}>I want to be {goalOf(pick)!.goal}</button></>
               : <button className="go" onClick={() => open('colleges', pick.id)}>See the schools</button>}>
           <p className="note">{pick.detail}{pick.id === 'medical' && !onPath(life, 'medicine') ? ` ${life.age < 14 ? 'You can choose this path from 14.' : life.edu.current || life.edu.k12 ? 'Choosing it adds the science classes and the MCAT to My School.' : 'The science classes cost $6,000 if you already finished college.'}` : ''}{aimed && goalOf(pick) && !chosen(pick) ? ` You are working toward ${aimed.name.toLowerCase()} now. Choosing this replaces it.` : ''}</p>
           <>

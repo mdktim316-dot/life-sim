@@ -8,7 +8,7 @@ import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Slide } from '../parts'
 import { icons } from '../icons'
 import { MateNote } from './PeopleScreen'
 import { money, pct, plural, short } from '../format'
-import { act, back, open, sayLast } from '../store'
+import { act, back, open } from '../store'
 
 export const shape = (n: number) => (n >= 97 ? 'Like new' : n >= 82 ? 'Excellent' : n >= 65 ? 'Good' : n >= 45 ? 'Worn' : n >= 28 ? 'Rough' : 'Barely running')
 const miles = (n: number) => (n < 1000 ? `${n} miles` : `${Math.round(n / 1000)}k miles`)
@@ -119,7 +119,7 @@ export function ListingPage({ life, id }: { life: Life; id?: string }) {
       {!room && <p className="warn soft">{dealer.trade && life.garage.length ? 'Your parking is full, so one of your cars would have to go in on trade.' : 'You have nowhere to park it. Sell something first.'}</p>}
       {haggling && <Sheet title="Negotiate" onClose={() => setHaggling(false)}>
         <p className="note">You get one shot. {bad ? 'What the mechanic found is on your side.' : 'Push too hard and they may not move at all.'}</p>
-        <div className="options gap">{DEALING.haggle.asks.map(a => <button key={a.id} onClick={() => { setHaggling(false); if (act({ t: 'haggle', listing: l.id, ask: a.id })) sayLast() }}><b>{a.name}</b><small>Offer {money(Math.round((l.price * (1 - a.off)) / 50) * 50)}</small></button>)}</div>
+        <div className="options gap">{DEALING.haggle.asks.map(a => <button key={a.id} onClick={() => { setHaggling(false); act({ t: 'haggle', listing: l.id, ask: a.id }) }}><b>{a.name}</b><small>Offer {money(Math.round((l.price * (1 - a.off)) / 50) * 50)}</small></button>)}</div>
       </Sheet>}
       {buying && <BuySheet life={life} l={l} onClose={() => setBuying(false)} />}
     </Page>
@@ -140,7 +140,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: Listing; onClose: () =>
   const maxDown = Math.max(0, Math.floor(Math.min(cash, need)))
   const stuck = full && !tradeIn
   return (
-    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={!q.approved || stuck} onClick={() => { if (act({ t: 'buyCar', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, months: pay === 'loan' ? months : 0, tradeIn })) bought() }}>{stuck ? 'No room for it' : !q.approved ? (pay === 'cash' ? 'Not enough cash' : 'Not approved') : pay === 'cash' ? (q.back > 0 ? 'Sign and take the check' : `Pay ${money(q.down)}`) : `Sign for ${money(q.monthly)} a month`}</button>}>
+    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={stuck || (pay === 'cash' && !q.approved)} onClick={() => { if (act({ t: 'buyCar', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, months: pay === 'loan' ? months : 0, tradeIn })) bought() }}>{stuck ? 'No room for it' : pay === 'loan' ? <>Apply for the loan<small>{money(q.monthly)} a month</small></> : !q.approved ? 'Not enough cash' : q.back > 0 ? 'Sign and take the check' : `Pay ${money(q.down)}`}</button>}>
       <Pick label="Payment" value={pay} onPick={setPay} options={[{ id: 'cash', label: 'Pay cash' }, { id: 'loan', label: 'Finance' }]} />
       {dealer.trade && life.garage.length > 0 && <div className="chips">{life.garage.map(c => <button key={c.id} aria-pressed={tradeIn === c.id} onClick={() => setTrade(tradeIn === c.id ? null : c.id)}>Trade in the {carName(c.modelId)}</button>)}</div>}
       {pay === 'loan' && <>
@@ -159,7 +159,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: Listing; onClose: () =>
       </> : q.back > 0 ? <Row label="Back to you" note={`Leaves ${money(cash + q.back)}`} value={money(q.back)} tone="good" /> : <Row label="Out of your pocket today" note={`Leaves ${money(Math.max(0, cash - q.down))}`} value={money(q.down)} />}
       <Row label="Cost to run" note={`${money(q.insurance)} of it is insurance`} value={`${money(q.running)} a year`} />
       {stuck && <p className="warn">You have nowhere to park another car.</p>}
-      {q.reason && <p className="warn">{q.reason}</p>}
+      {q.reason && <p className="warn">{pay === 'loan' ? 'They will likely say no. ' : ''}{q.reason}</p>}
       {!q.reason && q.warnings.map(w => <p className="warn soft" key={w}>{w}</p>)}
       <MateNote life={life} price={l.price} />
       {!l.isNew && !l.inspected && l.dealer !== 'luxury' && <p className="note">You have not had this one inspected.</p>}
@@ -169,6 +169,5 @@ function BuySheet({ life, l, onClose }: { life: Life; l: Listing; onClose: () =>
   function bought() {
     onClose()
     back()
-    sayLast('car')
   }
 }

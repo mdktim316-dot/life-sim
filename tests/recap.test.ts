@@ -12,13 +12,14 @@ describe('the yearly recap', () => {
       const from = life.log.length
       life = step(life, nextAction(life)).state
       const now = life.career.job
+      const aged = life.history.at(-1)!.t === 'age'
       const lines = life.log.slice(from).filter(e => /salary went from/.test(e.text))
       if (!was || !now || life.dead || Math.round(was.pay) === Math.round(now.pay)) { expect(lines).toEqual([]); continue }
       raises++
       expect(lines.length).toBe(1)
       expect(lines[0].text).toContain(`$${Math.round(was.pay).toLocaleString('en-US')} to $${Math.round(now.pay).toLocaleString('en-US')}`)
       expect(lines[0].kind).toBe(now.pay > was.pay ? 'good' : 'bad')
-      expect(lines[0].rank).toBe(3)
+      expect(lines[0].rank).toBe(aged ? 3 : undefined)
     }
     expect(raises).toBeGreaterThan(8)
   })
@@ -35,6 +36,8 @@ describe('the yearly recap', () => {
         const from = life.log.length
         life = step(life, a).state
         for (const e of life.log.slice(from)) {
+          // What you decide comes after the year has been told, so it stays in order
+          if (a.t !== 'age') { expect(e.rank).toBeUndefined(); continue }
           expect(e.rank, e.text).toBeGreaterThanOrEqual(1)
           for (const [key, test] of Object.entries({ death: / died at /, grad: /^You graduated from/, promo: /^You were promoted/, fired: /^You were (fired|laid off)/, raise: /% raise\./, bought: /^You bought a/, paid: /^You paid off/ })) if (test.test(e.text) && !e.title) (ranks[key] ??= new Set()).add(e.rank!)
         }

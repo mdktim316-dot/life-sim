@@ -316,6 +316,7 @@ export function setHopes(life: Life, value: Life['love']['hopes']): string | nul
     say(life, 'people', `You brought up kids again. ${name} said what ${them(p)[0]} said the first time, slower.`)
     return null
   }
+  if (value !== life.love.hopes) say(life, 'people', value === 'yes' ? `You and ${name} decided to try for a baby.` : value === 'open' ? `You and ${name} agreed to let it happen if it happens.` : `You told ${name} you wanted to wait on kids.`)
   life.love.hopes = value
   return null
 }

@@ -15,7 +15,8 @@ import { resolveRank } from './careers/medicine'
 import { buyCar, giveCar, sellCar, upgradeCar } from './systems/cars'
 import { haggle, inspect } from './systems/dealers'
 import { buyHome, fixHome, giveHome, haggleHome, inspectHome, leaveTown, moveOut, refiHome, renovate, sellHome, setUse } from './systems/homes'
-import { bankruptcy, loanDone } from './systems/money'
+import { bankruptcy, loanDone, rentCost } from './systems/money'
+import { goalName } from './systems/goals'
 import { federalTax, stateOf, stateTax } from './systems/taxes'
 import { autoRate, isFederal, loanWord, monthlyPayment, privateStudentRate } from './systems/loans'
 import { sellBrokerage } from './systems/wallet'
@@ -33,8 +34,8 @@ export function perform(life: Life, action: Action): string | null {
   const error = run(life, action)
   if (error) return error
   payLine(life, was)
-  // Everything the year brings is sorted by how big it is. Anything you do on your own stays in the order you did it
-  const yearly = action.t === 'age' || action.t === 'choose'
+  // Everything the year brings is sorted by how big it is. Anything you do or decide after that stays in the order you did it
+  const yearly = action.t === 'age'
   for (const e of life.log.slice(from)) if (!yearly) delete e.rank; else e.rank ??= 5
   return null
 }
@@ -118,6 +119,7 @@ function run(life: Life, action: Action): string | null {
         say(life, 'school', 'You signed up for the science classes medical schools require. They cost $6,000.')
       }
       if (action.value && !life.edu.premed) say(life, 'choice', life.edu.k12 ? 'You told your parents you want to be a doctor, and you meant it.' : 'You decided to become a doctor.')
+      if (!action.value && life.edu.premed) say(life, 'choice', 'You decided medicine was not for you.')
       life.edu.premed = action.value
       if (!action.value) life.edu.studyMcat = false
       return null
@@ -127,6 +129,7 @@ function run(life: Life, action: Action): string | null {
       if (p && life.age < 14) return 'You can choose this from 14.'
       if (p && life.edu.degrees.some(d => d.schoolType === p.id)) return 'You already have this degree.'
       if (p && life.edu.path !== p.id) say(life, 'choice', `You decided to become ${p.goal}.`)
+      if (!p && life.edu.path) say(life, 'choice', `You gave up on becoming ${gradProgram(life.edu.path)?.goal ?? 'that'}.`)
       life.edu.path = p ? p.id : null
       life.edu.studyTest = null
       return null
@@ -265,6 +268,7 @@ function run(life: Life, action: Action): string | null {
         if (life.age > balance(life).housing.parentsMaxAge) return 'Your parents turned your room into something else years ago.'
       }
       moveOut(life, action.value)
+      say(life, 'home', { parents: 'You moved back in with your parents.', roommates: `You moved in with roommates. Your share of the rent is ${money(rentCost(life) / 12)} a month.`, alone: `You moved into your own apartment for ${money(rentCost(life) / 12)} a month.` }[action.value])
       return null
     case 'freeTime':
       life.freeTime = action.value
@@ -342,12 +346,13 @@ function run(life: Life, action: Action): string | null {
         m.cash -= n
         m.brokerage += n
         m.basis += n
+        say(life, 'money', `You invested ${money(n)}.`)
       } else {
         const n = Math.min(-action.amount, m.brokerage)
         if (n <= 0) return 'There is nothing to sell.'
         const got = sellBrokerage(life, n, TAXES.capitalGains.rate)
         m.cash += got
-        if (n - got > 50) say(life, 'money', `You sold ${money(n)} of investments and paid ${money(n - got)} in tax on the gains.`)
+        say(life, 'money', `You sold ${money(n)} of investments${n - got > 50 ? ` and paid ${money(n - got)} in tax on the gains` : ''}.`)
       }
       return null
     case 'withdraw401k': {
@@ -385,6 +390,7 @@ function run(life: Life, action: Action): string | null {
       if (action.byAge <= life.age) return 'Pick an age that is still ahead of you.'
       if (m.goals.some(g => g.status === 'open' && g.kind === action.kind && g.target === action.target && g.carId === action.carId)) return 'You are already working on that one.'
       m.goals.push({ id: uid(life, 'g'), kind: action.kind, target: action.target, byAge: action.byAge, status: 'open', setAge: life.age, ...(action.carId ? { carId: action.carId } : {}), streak: 0 })
+      say(life, 'choice', `You set a goal: ${goalName(m.goals.at(-1)!)}.`)
       return null
     case 'dropGoal':
       m.goals = m.goals.filter(g => g.id !== action.id)

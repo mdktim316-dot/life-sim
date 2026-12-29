@@ -12,7 +12,7 @@ import { bandPosition, firmValue } from '../../engine/util'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { EDU, money, plural, signed } from '../format'
 import { icons } from '../icons'
-import { act, open, sayLast } from '../store'
+import { act, open } from '../store'
 
 const resident = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level === 0
 
@@ -34,8 +34,8 @@ export function WorkScreen({ life }: { life: Life }) {
       {!job && <div className="hero small"><small>{career.retired ? 'Retired' : 'Between jobs'}</small><strong>{career.retired ? `Since ${career.retiredAge}` : 'Out of work'}</strong><span className="muted">{career.retired ? 'Your time is your own.' : career.unemployedYears ? `${plural(career.unemployedYears, 'year')} without a paycheck. Offers start a little lower after a gap.` : 'See what is open under Jobs.'}</span></div>}
       <nav className="menulist">
         {!job && !career.retired && <MenuRow icon={icons.tag} title="Jobs" note={`${career.openings.length} openings this year`} onClick={() => open('jobs')} />}
-        {up && <MenuRow icon={icons.ladder} title="Ask for a promotion" note={<>To {up.title}. <Status s={up.standing} word={askedUp ? 'You asked this year' : up.standing.status !== 'ready' ? undefined : up.seat && up.seat.odds < 1 ? `${Math.round(up.seat.odds * 100)}% this year` : 'It is yours'} /></>} onClick={() => (up.standing.status === 'ready' && !up.seat ? act({ t: 'askPromotion' }) && sayLast() : setAsk('promotion'))} />}
-        {job && !setPay && raise && <MenuRow icon={icons.loan} title="Ask for a raise" note={<Status s={raise} word={life.memory.flags.asked_raise === life.turn ? 'You asked this year' : raise.status === 'ready' ? 'Ask and get one' : undefined} />} onClick={() => (raise.status === 'ready' ? act({ t: 'askRaise' }) && sayLast() : setAsk('raise'))} />}
+        {up && <MenuRow icon={icons.ladder} title="Ask for a promotion" note={<>To {up.title}. <Status s={up.standing} word={askedUp ? 'You asked this year' : up.standing.status !== 'ready' ? undefined : up.seat && up.seat.odds < 1 ? `${Math.round(up.seat.odds * 100)}% this year` : 'It is yours'} /></>} onClick={() => (up.standing.status === 'ready' && !up.seat ? act({ t: 'askPromotion' }) : setAsk('promotion'))} />}
+        {job && !setPay && raise && <MenuRow icon={icons.loan} title="Ask for a raise" note={<Status s={raise} word={life.memory.flags.asked_raise === life.turn ? 'You asked this year' : raise.status === 'ready' ? 'Ask and get one' : undefined} />} onClick={() => (raise.status === 'ready' ? act({ t: 'askRaise' }) : setAsk('raise'))} />}
         {job && <MenuRow icon={icons.tower} title="Where this can go" note="The whole ladder, pay and what each step asks for" onClick={() => open('ladder', job.careerId)} />}
       </nav>
       {onPath(life, 'accounting') && canSitCpa(life) && !cpaDone(life) && <CpaPanel life={life} />}
@@ -54,7 +54,7 @@ export function WorkScreen({ life }: { life: Life }) {
         {canRetire && <button className="ghost" onClick={() => setAsk('retire')}>Retire</button>}
         {job && !resident(life) && <button className="link danger" onClick={() => setAsk('quit')}>{firm ? 'Sell the business' : 'Quit this job'}</button>}
       </div>
-      {ask === 'promotion' && up && <Sheet title={`Promotion to ${up.title}`} onClose={() => setAsk(null)} foot={<button className="go" disabled={up.standing.status === 'no' || askedUp} onClick={() => { if (act({ t: 'askPromotion' })) sayLast(); setAsk(null) }}>{askedUp ? 'You asked this year' : up.standing.status === 'no' ? 'Not ready yet' : up.standing.status === 'ready' ? 'Put your name in' : 'Ask anyway'}</button>}>
+      {ask === 'promotion' && up && <Sheet title={`Promotion to ${up.title}`} onClose={() => setAsk(null)} foot={<button className="go" disabled={up.standing.status === 'no' || askedUp} onClick={() => { act({ t: 'askPromotion' }); setAsk(null) }}>{askedUp ? 'You asked this year' : up.standing.status === 'no' ? 'Not ready yet' : up.standing.status === 'ready' ? 'Put your name in' : 'Ask anyway'}</button>}>
         {up.seat && <p className="note">{up.seat.line} {up.standing.status === 'ready' ? (up.seat.odds >= 1 ? 'They already said yes.' : `You have a ${Math.round(up.seat.odds * 100)}% chance this year.${up.seat.left < 3 ? ` ${up.seat.left === 1 ? 'This is your last try here.' : `${up.seat.left} tries left here.`}` : ''}`) : 'Meet all of this and you are in the running every year.'}</p>}
         <Needs s={up.standing} />
       </Sheet>}

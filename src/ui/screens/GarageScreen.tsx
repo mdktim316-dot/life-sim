@@ -5,7 +5,7 @@ import { fuelCost, garageSpots, inStorage, insuranceCost, salePrice, upgradeBloc
 import { CarArt } from '../CarArt'
 import { Bar, Page, Pick, Row, Section, Sheet, Sure } from '../parts'
 import { money, pct, plural } from '../format'
-import { act, back, sayLast } from '../store'
+import { act, back } from '../store'
 import { shape } from './LotScreen'
 
 export function CarPage({ life, id }: { life: Life; id?: string }) {
@@ -66,14 +66,14 @@ function Owned({ life, car }: { life: Life; car: Car }) {
       </Section>
       {car.history.length > 0 && <details><summary>History</summary>{[...car.history].reverse().map((h, i) => <Row key={i} label={h.text} value={`Age ${h.age}`} />)}</details>}
       {asking === 'sell' && <SellSure life={life} car={car} onClose={() => setAsking(null)} onDone={back} />}
-      {asking === 'give' && <Sheet title="Who gets the keys?" onClose={() => setAsking(null)}><div className="list people">{heirs.map(p => <button key={p.id} onClick={() => { if (act({ t: 'giveCar', carId: car.id, personId: p.id })) { back(); sayLast('people') } }}><span>{p.name}<small>Your {p.role}, {p.age}</small><Bar value={p.rel} tone="own" /></span></button>)}</div></Sheet>}
+      {asking === 'give' && <Sheet title="Who gets the keys?" onClose={() => setAsking(null)}><div className="list people">{heirs.map(p => <button key={p.id} onClick={() => { if (act({ t: 'giveCar', carId: car.id, personId: p.id })) back() }}><span>{p.name}<small>Your {p.role}, {p.age}</small><Bar value={p.rel} tone="own" /></span></button>)}</div></Sheet>}
     </>
   )
 }
 export function SellSure({ life, car, onClose, onDone }: { life: Life; car: Car; onClose: () => void; onDone?: () => void }) {
   const loan = life.money.loans.find(l => l.id === car.loanId)
   const price = salePrice(life, car)
-  return <Sure title={`Sell the ${carName(car.modelId)}?`} yes="Sell it" text={`You would get ${money(price)}.${loan ? ` ${money(loan.balance)} of that goes to the loan first${loan.balance > price ? ', and you cover the difference' : ''}.` : ''} Trading it in at a dealer pays a little less.`} onYes={() => { if (act({ t: 'sellCar', carId: car.id })) { onDone?.(); sayLast('car') } }} onClose={onClose} />
+  return <Sure title={`Sell the ${carName(car.modelId)}?`} yes="Sell it" text={`You would get ${money(price)}.${loan ? ` ${money(loan.balance)} of that goes to the loan first${loan.balance > price ? ', and you cover the difference' : ''}.` : ''} Trading it in at a dealer pays a little less.`} onYes={() => { if (act({ t: 'sellCar', carId: car.id })) onDone?.() }} onClose={onClose} />
 }
 export function parking(life: Life) {
   const over = inStorage(life)

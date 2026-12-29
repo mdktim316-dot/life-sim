@@ -5,7 +5,7 @@ import { costsOf, homeIssue, loanOf, refiQuote, renovationBlock, renovationCost,
 import { HomePic } from '../HomeArt'
 import { Bar, Page, Pick, Row, Section, Sheet, Slide, Sure } from '../parts'
 import { money, pct, plural } from '../format'
-import { act, back, sayLast } from '../store'
+import { act, back } from '../store'
 import { beds, homeAge, homeShape } from './AgentScreen'
 
 export const useWord = (h: Home) => (h.use === 'live' ? 'You live here' : h.use === 'rent' ? 'Rented out' : 'Second home')
@@ -78,14 +78,14 @@ function Owned({ life, home }: { life: Life; home: Home }) {
       {home.history.length > 0 && <details><summary>History</summary>{[...home.history].reverse().map((h, i) => <Row key={i} label={h.text} value={`Age ${h.age}`} />)}</details>}
       {asking === 'sell' && <SellHomeSure life={life} home={home} onClose={() => setAsking(null)} onDone={back} />}
       {asking === 'refi' && <RefiSheet life={life} home={home} onClose={() => setAsking(null)} />}
-      {asking === 'give' && <Sheet title="Who gets the house?" onClose={() => setAsking(null)}><div className="list people">{heirs.map(p => <button key={p.id} onClick={() => { if (act({ t: 'giveHome', homeId: home.id, personId: p.id })) { back(); sayLast() } }}><span>{p.name}<small>Your {p.role}, {p.age}</small><Bar value={p.rel} tone="own" /></span></button>)}</div></Sheet>}
+      {asking === 'give' && <Sheet title="Who gets the house?" onClose={() => setAsking(null)}><div className="list people">{heirs.map(p => <button key={p.id} onClick={() => { if (act({ t: 'giveHome', homeId: home.id, personId: p.id })) back() }}><span>{p.name}<small>Your {p.role}, {p.age}</small><Bar value={p.rel} tone="own" /></span></button>)}</div></Sheet>}
     </>
   )
 }
 export function SellHomeSure({ life, home, onClose, onDone }: { life: Life; home: Home; onClose: () => void; onDone?: () => void }) {
   const s = saleOf(life, home)
   const parts = [`${money(s.fees)} goes to agents and fees`, ...(s.tax ? [`${money(s.tax)} to tax on the gain`] : []), ...(s.owed ? [`${money(s.owed)} to the mortgage`] : [])]
-  return <Sure title={`Sell the ${home.name}?`} yes="Sell it" text={`It would sell for about ${money(s.price)}. ${parts.join(', ')}. ${s.net >= 0 ? `You keep ${money(s.net)}.` : `You would have to pay ${money(-s.net)} to walk away.`}${home.use === 'live' ? ' You would move to a rented apartment.' : ''}${home.boughtAge === life.age ? ' Selling the year you bought it brings less.' : ''}`} onYes={() => { if (act({ t: 'sellHome', homeId: home.id })) { onDone?.(); sayLast('home') } }} onClose={onClose} />
+  return <Sure title={`Sell the ${home.name}?`} yes="Sell it" text={`It would sell for about ${money(s.price)}. ${parts.join(', ')}. ${s.net >= 0 ? `You keep ${money(s.net)}.` : `You would have to pay ${money(-s.net)} to walk away.`}${home.use === 'live' ? ' You would move to a rented apartment.' : ''}${home.boughtAge === life.age ? ' Selling the year you bought it brings less.' : ''}`} onYes={() => { if (act({ t: 'sellHome', homeId: home.id })) onDone?.() }} onClose={onClose} />
 }
 function RefiSheet({ life, home, onClose }: { life: Life; home: Home; onClose: () => void }) {
   const [years, setYears] = useState(30)
@@ -93,7 +93,7 @@ function RefiSheet({ life, home, onClose }: { life: Life; home: Home; onClose: (
   const loan = loanOf(life, home)
   const q = refiQuote(life, home, years, out)
   return (
-    <Sheet title={loan ? 'Refinance' : 'Borrow against it'} onClose={onClose} foot={<button className="go" disabled={!q.approved} onClick={() => { if (act({ t: 'refiHome', homeId: home.id, years, cashOut: out })) onClose() }}>{q.approved ? `Sign for ${money(q.monthly)} a month` : 'Not approved'}</button>}>
+    <Sheet title={loan ? 'Refinance' : 'Borrow against it'} onClose={onClose} foot={<button className="go" onClick={() => { if (act({ t: 'refiHome', homeId: home.id, years, cashOut: out })) onClose() }}><>Apply<small>{money(q.monthly)} a month</small></></button>}>
       <div className="seg" role="radiogroup" aria-label="New loan length">{HOMES.mortgageRules.years.map(y => <button key={y} role="radio" aria-checked={y === years} onClick={() => setYears(y)}>{y} years</button>)}</div>
       {q.maxOut > 0 ? <Slide live label="Cash out" value={out} max={q.maxOut} step={1000} show={money} onSet={setOut} note={`Up to ${pct(HOMES.costs.cashOut)} of what it is worth, counting what you already owe.`} /> : <p className="note">You don't own enough of it yet to take cash out.</p>}
       <Row label="New rate" note={loan ? `You pay ${pct(loan.rate, 2)} now` : `With your ${Math.round(life.credit)} credit score`} value={pct(q.rate, 2)} tone={loan && q.rate < loan.rate ? 'good' : loan ? 'bad' : undefined} />
@@ -101,7 +101,7 @@ function RefiSheet({ life, home, onClose }: { life: Life; home: Home; onClose: (
       <Row label="Fees" note="Added to the loan" value={money(q.fee)} />
       <Row label="New balance" value={money(q.balance)} />
       {loan && <Row label="Interest from here" note={`About ${money(Math.max(0, loan.payment * loan.monthsLeft - loan.balance))} if you change nothing`} value={money(q.interest)} />}
-      {q.reason ? <p className="warn">{q.reason}</p> : loan && q.rate > loan.rate - 0.0025 && !out ? <p className="warn soft">This is not a better deal than the loan you have.</p> : out > 0 ? <p className="warn soft">If you can't make this payment, the house is what they take.</p> : null}
+      {q.reason ? <p className="warn">They will likely say no. {q.reason}</p> : loan && q.rate > loan.rate - 0.0025 && !out ? <p className="warn soft">This is not a better deal than the loan you have.</p> : out > 0 ? <p className="warn soft">If you can't make this payment, the house is what they take.</p> : null}
     </Sheet>
   )
 }

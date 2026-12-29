@@ -1,11 +1,47 @@
 import { expect } from 'vitest'
-import { AGENTS, DEALERS, HOMES, UPGRADES } from '../src/engine/data'
+import { ACTIVITIES, AGENTS, CAREERS, DEALERS, GRAD_PROGRAMS, HOMES, LOVE, MAJORS, PART_TIME, UPGRADES } from '../src/engine/data'
 import { homeListings } from '../src/engine/systems/homes'
+import { around } from '../src/engine/systems/love'
 import { listings } from '../src/engine/systems/dealers'
 import { newLife, perform, randomSetup, type Action, type Life } from '../src/engine'
 import { colleges, gradSchools } from '../src/engine/systems/school'
 import { hash, Rng } from '../src/engine/rng'
 import { check } from '../sim/bots'
+
+/** Every kind of thing a player can tap this year, sensible or not. The first list is most of it, the second is people, paths and errands. */
+export function moves(life: Life, rng: Rng, all = true): Action[] {
+  const o = life.career.openings
+  const lot = listings(life, rng.pick(DEALERS).id)
+  const street = homeListings(life, rng.pick(AGENTS).id)
+  const wild: Action[] = [
+    { t: 'effort', value: rng.pick(['low', 'mid', 'high']) }, { t: 'lifestyle', value: rng.pick(['frugal', 'normal', 'comfortable', 'lavish']) }, { t: 'housing', value: rng.pick(['parents', 'roommates', 'alone']) },
+    { t: 'freeTime', value: rng.pick(['people', 'fitness', 'learning', 'rest']) }, { t: 'move', city: rng.pick(['denver', 'toledo', 'new_york']) }, { t: 'save', key: rng.pick(['k401', 'roth', 'brokerage']), value: rng.next() }, { t: 'mix', value: rng.pick(['growth', 'balanced', 'cautious']) },
+    { t: 'invest', amount: rng.range(-50000, 50000) }, { t: 'withdraw401k', amount: rng.range(0, 30000) }, { t: 'withdrawRoth', amount: rng.range(0, 30000) }, { t: 'premed', value: true }, { t: 'studyMcat', value: true }, { t: 'cpaPlan', sections: ['FAR', 'REG', 'TCP'], study: rng.pick(['light', 'steady', 'all_in']) },
+    { t: 'applyCollege', id: rng.pick([...colleges(life), ...gradSchools(life)]).id }, { t: 'enroll', id: rng.pick(colleges(life)).id }, { t: 'study', value: rng.pick(['hard', 'coast', 'slack']) }, { t: 'tutor', value: rng.chance(0.5) }, { t: 'club', value: rng.pick(['sports', 'career', 'research', null]) }, { t: 'hours', value: rng.pick(['none', 'few', 'lots']) }, { t: 'sat' }, { t: 'askRaise' }, { t: 'askPromotion' }, { t: 'moreClasses' }, { t: 'ged' }, { t: 'leaveSchool' }, { t: 'quitJob' }, { t: 'bankruptcy' }, { t: 'retire' }, { t: 'extraCover', value: rng.chance(0.5) }, { t: 'insured', value: rng.chance(0.5) },
+    { t: 'buyCar', listing: rng.pick(lot).id, pay: rng.pick(['cash', 'loan']), down: rng.range(0, 20000), months: rng.pick([24, 48, 72, 84]), tradeIn: rng.pick([life.garage[0]?.id ?? null, null]) }, { t: 'inspect', listing: rng.pick(lot).id }, { t: 'haggle', listing: rng.pick(lot).id, ask: rng.pick(['polite', 'firm', 'low']) },
+    { t: 'addGoal', kind: rng.pick(['networth', 'debtfree', 'maxroth', 'retire', 'cash', 'salary']), target: 100000, byAge: life.age + 8 }, { t: 'studentPlan', value: rng.pick(['auto', 'standard', 'income']) },
+  ]
+  if (street.length) wild.push({ t: 'buyHome', listing: rng.pick(street).id, pay: rng.pick(['cash', 'loan']), down: rng.range(0, 60000), years: rng.pick([15, 30]), use: rng.pick(['live', 'rent', 'empty']) }, { t: 'inspect', listing: rng.pick(street).id }, { t: 'haggle', listing: rng.pick(street).id, ask: rng.pick(['polite', 'firm', 'low']) })
+  if (life.homes.length) {
+    const homeId = rng.pick(life.homes).id
+    wild.push({ t: 'homeUse', homeId, value: rng.pick(['live', 'rent', 'empty']) }, { t: 'homeCare', homeId, value: rng.pick(['full', 'basic', 'skip']) }, { t: 'renovate', homeId, work: rng.pick(HOMES.renovations).id }, { t: 'fixHome', homeId }, { t: 'refiHome', homeId, years: 30, cashOut: rng.range(0, 80000) }, { t: 'sellHome', homeId }, { t: 'giveHome', homeId, personId: rng.pick(life.people)?.id ?? 'x' })
+  }
+  if (o.length) wild.push({ t: 'applyJob', openingId: rng.pick(o).id }, { t: 'applyJob', openingId: rng.pick(o).id })
+  if (life.garage.length) wild.push({ t: 'sellCar', carId: life.garage[0].id }, { t: 'carCare', carId: life.garage[0].id, value: 'skip' }, { t: 'carCoverage', carId: life.garage[0].id, value: 'liability' }, { t: 'upgradeCar', carId: life.garage[0].id, upgrade: rng.pick(UPGRADES).id }, { t: 'giveCar', carId: life.garage[0].id, personId: rng.pick(life.people)?.id ?? 'x' })
+  if (life.money.loans.length) wild.push({ t: 'prepay', loanId: life.money.loans[0].id, amount: 5000 }, { t: 'refinance', loanId: life.money.loans[0].id })
+  if (!all) return wild
+  const who = rng.pick(life.people)
+  const near = [life.people.find(p => p.role === 'partner' || p.role === 'fiance' || p.role === 'spouse'), life.people.find(p => p.role === 'child')].filter(p => !!p)
+  wild.push(
+    { t: 'do', id: rng.pick(ACTIVITIES.list).id }, { t: 'do', id: rng.pick(ACTIVITIES.list).id }, { t: 'with', id: rng.pick(ACTIVITIES.people).id, who: who?.id ?? 'x' }, { t: 'partJob', id: rng.pick([...PART_TIME.map(p => p.id), null]), hours: rng.pick(['few', 'lots']) },
+    { t: 'startCareer', careerId: rng.pick(CAREERS).id }, { t: 'recruiter', want: rng.pick(['pay', 'step', 'hours', 'city']) }, { t: 'path', value: rng.pick([...GRAD_PROGRAMS.filter(p => p.goal).map(p => p.id), null]) }, { t: 'studyTest', value: rng.pick(['lsat', 'gmat', null]) }, { t: 'changeMajor', major: rng.pick(MAJORS).id }, { t: 'internTarget', value: 'field' },
+    { t: 'want', value: rng.pick(['she', 'he', 'any']) }, { t: 'matchmaker' }, ...around(life).map(p => ({ t: 'askOut' as const, who: p.id })), { t: 'hopes', value: rng.pick(['yes', 'open', 'no']) }, { t: 'payCard', amount: rng.range(100, 4000) }, { t: 'premed', value: false },
+  )
+  if (near.length) wild.push({ t: 'moveIn' }, { t: 'moveIn' }, { t: 'propose', ring: 'none' }, { t: 'propose', ring: 'band' }, { t: 'prenup' }, { t: 'wed', wedding: rng.pick(LOVE.weddings).id }, { t: 'clinic', kind: rng.pick(['round', 'surrogate']) }, { t: 'adopt', kind: rng.pick(['foster', 'private']) }, { t: 'breakUp' }, { t: 'divorce', way: rng.pick(LOVE.divorce.ways).id, custody: 'half' }, ...near.map(p => ({ t: 'with' as const, id: 'time', who: p.id })))
+  for (const p of life.people) if (p.role === 'child') wild.push({ t: 'raise', who: p.id, value: rng.pick(['easy', 'steady', 'push']) }, { t: 'fund', who: p.id, amount: rng.range(100, 3000) })
+  if (life.money.goals.length) wild.push({ t: 'dropGoal', id: life.money.goals[0].id })
+  return wild
+}
 
 /** Presses buttons at random, the way a bored person on a train would. */
 export function mash(seed: number, windfall = 0): Life {
@@ -23,25 +59,7 @@ export function mash(seed: number, windfall = 0): Life {
       act({ t: 'choose', option: rng.pick(open).id })
       expect(guard++).toBeLessThan(40)
     }
-    const o = life.career.openings
-    const lot = listings(life, rng.pick(DEALERS).id)
-    const street = homeListings(life, rng.pick(AGENTS).id)
-    const wild: Action[] = [
-      { t: 'effort', value: rng.pick(['low', 'mid', 'high']) }, { t: 'lifestyle', value: rng.pick(['frugal', 'normal', 'comfortable', 'lavish']) }, { t: 'housing', value: rng.pick(['parents', 'roommates', 'alone']) },
-      { t: 'freeTime', value: rng.pick(['people', 'fitness', 'learning', 'rest']) }, { t: 'move', city: rng.pick(['denver', 'toledo', 'new_york']) }, { t: 'save', key: rng.pick(['k401', 'roth', 'brokerage']), value: rng.next() }, { t: 'mix', value: rng.pick(['growth', 'balanced', 'cautious']) },
-      { t: 'invest', amount: rng.range(-50000, 50000) }, { t: 'withdraw401k', amount: rng.range(0, 30000) }, { t: 'withdrawRoth', amount: rng.range(0, 30000) }, { t: 'premed', value: true }, { t: 'studyMcat', value: true }, { t: 'cpaPlan', sections: ['FAR', 'REG', 'TCP'], study: rng.pick(['light', 'steady', 'all_in']) },
-      { t: 'applyCollege', id: rng.pick([...colleges(life), ...gradSchools(life)]).id }, { t: 'enroll', id: rng.pick(colleges(life)).id }, { t: 'study', value: rng.pick(['hard', 'coast', 'slack']) }, { t: 'tutor', value: rng.chance(0.5) }, { t: 'club', value: rng.pick(['sports', 'career', 'research', null]) }, { t: 'hours', value: rng.pick(['none', 'few', 'lots']) }, { t: 'sat' }, { t: 'askRaise' }, { t: 'askPromotion' }, { t: 'moreClasses' }, { t: 'ged' }, { t: 'leaveSchool' }, { t: 'quitJob' }, { t: 'bankruptcy' }, { t: 'retire' }, { t: 'extraCover', value: rng.chance(0.5) }, { t: 'insured', value: rng.chance(0.5) },
-      { t: 'buyCar', listing: rng.pick(lot).id, pay: rng.pick(['cash', 'loan']), down: rng.range(0, 20000), months: rng.pick([24, 48, 72, 84]), tradeIn: rng.pick([life.garage[0]?.id ?? null, null]) }, { t: 'inspect', listing: rng.pick(lot).id }, { t: 'haggle', listing: rng.pick(lot).id, ask: rng.pick(['polite', 'firm', 'low']) },
-      { t: 'addGoal', kind: rng.pick(['networth', 'debtfree', 'maxroth', 'retire', 'cash', 'salary']), target: 100000, byAge: life.age + 8 }, { t: 'studentPlan', value: rng.pick(['auto', 'standard', 'income']) },
-    ]
-    if (street.length) wild.push({ t: 'buyHome', listing: rng.pick(street).id, pay: rng.pick(['cash', 'loan']), down: rng.range(0, 60000), years: rng.pick([15, 30]), use: rng.pick(['live', 'rent', 'empty']) }, { t: 'inspect', listing: rng.pick(street).id }, { t: 'haggle', listing: rng.pick(street).id, ask: rng.pick(['polite', 'firm', 'low']) })
-    if (life.homes.length) {
-      const homeId = rng.pick(life.homes).id
-      wild.push({ t: 'homeUse', homeId, value: rng.pick(['live', 'rent', 'empty']) }, { t: 'homeCare', homeId, value: rng.pick(['full', 'basic', 'skip']) }, { t: 'renovate', homeId, work: rng.pick(HOMES.renovations).id }, { t: 'fixHome', homeId }, { t: 'refiHome', homeId, years: 30, cashOut: rng.range(0, 80000) }, { t: 'sellHome', homeId }, { t: 'giveHome', homeId, personId: rng.pick(life.people)?.id ?? 'x' })
-    }
-    if (o.length) wild.push({ t: 'applyJob', openingId: rng.pick(o).id }, { t: 'applyJob', openingId: rng.pick(o).id })
-    if (life.garage.length) wild.push({ t: 'sellCar', carId: life.garage[0].id }, { t: 'carCare', carId: life.garage[0].id, value: 'skip' }, { t: 'carCoverage', carId: life.garage[0].id, value: 'liability' }, { t: 'upgradeCar', carId: life.garage[0].id, upgrade: rng.pick(UPGRADES).id }, { t: 'giveCar', carId: life.garage[0].id, personId: rng.pick(life.people)?.id ?? 'x' })
-    if (life.money.loans.length) wild.push({ t: 'prepay', loanId: life.money.loans[0].id, amount: 5000 }, { t: 'refinance', loanId: life.money.loans[0].id })
+    const wild = moves(life, rng, life.age % 5 === 0)
     for (let i = 0; i < 2; i++) {
       act(rng.pick(wild))
       while (life.pending.length) act({ t: 'choose', option: rng.pick(life.pending[0].options.filter(x => !x.disabled)).id })

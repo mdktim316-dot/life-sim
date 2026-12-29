@@ -4,7 +4,8 @@ import { DEALING, LOANS, UPGRADES, balance, carModel, carName, cityById, dealerB
 import type { Car, Life } from '../types'
 import { big, bump, clamp, money, regret, round, say, uid, win, tell } from '../util'
 import { stream } from '../rng'
-import { addLoan, autoRate, monthlyPayment, totalInterest } from './loans'
+import { atLeast, must, whole, type Need } from '../req'
+import { addLoan, autoRate, monthlyPayment, totalInterest, turnedDown } from './loans'
 import { charge } from './wallet'
 import { fuelPrice } from './economy'
 import { findListing, issueById, markGone, sellerName } from './dealers'
@@ -22,6 +23,8 @@ export function valueAfterYear(model: CarModel, value: number, ageInYears: numbe
 export interface CarQuote {
   price: number; tax: number; tradeValue: number; tradeOwed: number; back: number; down: number; financed: number; rate: number; monthly: number; interest: number
   shareOfIncome: number; approved: boolean; reason: string | null; warnings: string[]; insurance: number; running: number
+  /** Everything the lender checks, met or not */
+  needs: Need[]
 }
 /** A spouse signs too, so their pay counts. */
 export const incomeForLender = (life: Life) => (life.career.job?.pay ?? (life.career.retired ? life.money.benefit + life.money.pension + life.money.brokerage * 0.04 + life.money.k401 * 0.04 : 0)) + spousePay(life)
@@ -62,7 +65,7 @@ export function carQuote(life: Life, listing: ForSale, pay: 'cash' | 'loan', dow
     const short = total > life.money.cash
     if (!short && life.money.cash - total + back < 3000) warnings.push('This leaves you with almost nothing in the bank.')
     if (income > 0 && running / income > 0.1) warnings.push(`Insurance, gas and upkeep alone would run ${money(running)} a year.`)
-    return { ...base, down: total, financed: 0, rate: 0, monthly: 0, interest: 0, shareOfIncome: 0, approved: !short, reason: short ? `You need ${money(total)} and have ${money(life.money.cash)}.` : null, warnings }
+    return { ...base, down: total, financed: 0, rate: 0, monthly: 0, interest: 0, shareOfIncome: 0, approved: !short, reason: short ? `You need ${money(total)} and have ${money(life.money.cash)}.` : null, warnings, needs: [atLeast('Cash', total, life.money.cash, 0, money)] }
   }
   const put = clamp(down, 0, Math.min(total, Math.max(0, life.money.cash)))
   const financed = Math.max(0, total - put)
@@ -78,12 +81,24 @@ export function carQuote(life: Life, listing: ForSale, pay: 'cash' | 'loan', dow
   else if (share > rules.maxPaymentToIncome) reason = `The payment is ${Math.round(share * 100)}% of your income. Lenders stop at ${Math.round(rules.maxPaymentToIncome * 100)}%.`
   else if ((others + monthly) / (income / 12) > rules.maxDebtToIncome) reason = 'Your other debt payments leave no room for this one.'
   else if (financed > price * rules.maxLoanToValue) reason = `They will not lend ${money(financed)} on a ${money(price)} car. Pay down what you owe on the old one first.`
+  const all = income > 0 ? (others + monthly) / (income / 12) : 1
+  const needs: Need[] = [
+    ...(life.age < 18 ? [must('Age', false, String(life.age), undefined, '18')] : []),
+    must('Income', income > 0, income > 0 ? `${money(income)} a year` : 'None', 'A lender wants to see a paycheck.', 'A steady one'),
+    atLeast('Credit score', rules.minCredit, life.credit, 0, whole, 'Paying everything on time raises it.'),
+    ...(life.credit < rules.lowCredit ? [atLeast('Down payment', Math.ceil(total * rules.lowCreditDownPct), put, 0, money, 'Weak credit means more money down.')] : []),
+    ...(income > 0 ? [
+      must('The payment', share <= rules.maxPaymentToIncome, `you are at ${Math.round(share * 100)}%`, 'Put more down, stretch the loan or pick a cheaper car.', `${Math.round(rules.maxPaymentToIncome * 100)}% of your income or less`),
+      must('All your debts', all <= rules.maxDebtToIncome, `you are at ${Math.round(all * 100)}%`, 'Pay something else off first.', `${Math.round(rules.maxDebtToIncome * 100)}% of your income or less`),
+    ] : []),
+    ...(financed > price * rules.maxLoanToValue ? [must('Loan size', false, `you asked for ${money(financed)}`, 'Pay down what you owe on the old car first.', `${money(price * rules.maxLoanToValue)} or less`)] : []),
+  ]
   const interest = totalInterest(financed, rate, months)
   if (share > rules.warnPaymentToIncome) warnings.push(`The payment is ${Math.round(share * 100)}% of your income before taxes. With insurance, gas and upkeep it is ${Math.round(((monthly * 12 + running) / Math.max(1, income)) * 100)}%.`)
   if (months >= 72 && financed > 5000) warnings.push(`At ${months} months you will likely owe more than it is worth for years.`)
   if (put < total * 0.1 && financed > 5000) warnings.push('With this little down, you are upside down the day you drive it home.')
   if (tradeOwed > tradeValue) warnings.push(`You still owe ${money(tradeOwed - tradeValue)} more than your trade is worth. That gets rolled into this loan.`)
-  return { ...base, down: Math.round(put), financed: Math.round(financed), rate, monthly, interest, shareOfIncome: share, approved: !reason, reason, warnings }
+  return { ...base, down: Math.round(put), financed: Math.round(financed), rate, monthly, interest, shareOfIncome: share, approved: !reason, reason, warnings, needs }
 }
 
 function dropCarLoan(life: Life, car: Car): number {
@@ -123,7 +138,7 @@ export function buyCar(life: Life, listingId: string, pay: 'cash' | 'loan', down
   if (!trade && life.garage.length >= spots) return `You have room for ${spots === 1 ? 'one car' : `${spots} cars`} where you live. Sell one, trade one in, or get a bigger garage.`
   if (pay === 'loan' && !carTerms(l.price).includes(months)) return 'Pick one of the loan lengths they offer.'
   const q = carQuote(life, l, pay, down, months, tradeInId)
-  if (!q.approved) return q.reason
+  if (!q.approved) return pay === 'cash' ? q.reason : turnedDown(life, `the ${l.name}`, q.reason!)
   const model = carModel(l.modelId)
   if (trade) {
     dropCarLoan(life, trade)

@@ -3,7 +3,8 @@ import { AGENTS, HOMES, NAMES, agentById, balance, cityById, homeNoun, homeType,
 import type { Home, HomeUse, Life, Loan } from '../types'
 import { Rng, hash, stream } from '../rng'
 import { big, bump, clamp, lerp, money, parentsOf, regret, round, say, sum, uid, win, tell } from '../util'
-import { addLoan, isFederal, monthlyPayment, tierRate, totalInterest } from './loans'
+import { addLoan, isFederal, monthlyPayment, tierRate, totalInterest, turnedDown } from './loans'
+import { atLeast, must, whole, type Need } from '../req'
 import { charge } from './wallet'
 import { trendOf } from './economy'
 import { incomeForLender } from './cars'
@@ -214,7 +215,7 @@ const otherDebt = (life: Life, but?: string | null) => {
 
 export interface HomeQuote {
   price: number; closing: number; down: number; minDown: number; financed: number; rate: number; monthly: number; extras: number; total: number; interest: number; upfront: number; upkeep: number
-  share: number; approved: boolean; reason: string | null; warnings: string[]
+  share: number; approved: boolean; reason: string | null; warnings: string[]; needs: Need[]
 }
 export function homeQuote(life: Life, l: Pick<HomeListing, 'typeId' | 'city' | 'size' | 'price' | 'core' | 'condition'>, pay: 'cash' | 'loan', down: number, years: number, use: HomeUse): HomeQuote {
   const r = HOMES.mortgageRules
@@ -228,7 +229,7 @@ export function homeQuote(life: Life, l: Pick<HomeListing, 'typeId' | 'city' | '
     const upfront = l.price + closing
     if (upfront <= cash && cash - upfront < 5000) warnings.push('This leaves you with almost nothing in the bank.')
     if (income > 0 && c.total / income > 0.25) warnings.push(`Taxes, insurance and upkeep alone would run ${money(c.total)} a year.`)
-    return { price: l.price, closing, down: l.price, minDown: l.price, financed: 0, rate: 0, monthly: 0, extras: total, total, interest: 0, upfront, upkeep: c.upkeep, share: 0, approved: upfront <= cash, reason: upfront <= cash ? null : `You need ${money(upfront)} and have ${money(cash)}.`, warnings }
+    return { price: l.price, closing, down: l.price, minDown: l.price, financed: 0, rate: 0, monthly: 0, extras: total, total, interest: 0, upfront, upkeep: c.upkeep, share: 0, approved: upfront <= cash, reason: upfront <= cash ? null : `You need ${money(upfront)} and have ${money(cash)}.`, warnings, needs: [atLeast('Cash', upfront, cash, 0, money)] }
   }
   const second = use !== 'live'
   const pct = Math.max(second ? r.secondDownPct : 0, life.credit < r.lowCredit ? r.lowDownPct : r.downPct)
@@ -252,9 +253,16 @@ export function homeQuote(life: Life, l: Pick<HomeListing, 'typeId' | 'city' | '
   else if (put < minDown) reason = `They want at least ${money(minDown)} down${second ? ' on a home you won\'t live in' : life.credit < r.lowCredit ? ' with your credit score' : ''}.`
   else if (upfront > cash) reason = `Down payment and closing costs come to ${money(upfront)}. You have ${money(cash)}.`
   else if (share > r.maxDebtToIncome) reason = `With your other debts this takes ${Math.round(share * 100)}% of your income. Lenders stop at ${Math.round(r.maxDebtToIncome * 100)}%.`
+  const needs: Need[] = [
+    must('Income', income > 0, income > 0 ? `${money(income)} a year` : 'None', 'A lender wants to see a paycheck.', 'A steady one'),
+    atLeast('Credit score', financed > HOMES.jumbo.over ? HOMES.jumbo.minCredit : r.minCredit, life.credit, 0, whole, 'Paying everything on time raises it.'),
+    atLeast('Down payment', minDown, put, 0, money, second ? 'It is higher on a home you will not live in.' : 'Save more, or look at a cheaper home.'),
+    atLeast('Cash for the down payment and closing', Math.round(upfront), cash, 0, money, 'Closing costs come on top of the down payment.'),
+    ...(income > 0 ? [must('All your debts, with this one', share <= r.maxDebtToIncome, `you are at ${Math.round(share * 100)}%`, 'Put more down or pay something off first.', `${Math.round(r.maxDebtToIncome * 100)}% of your income or less`)] : []),
+  ]
   if (financed > l.price * HOMES.costs.pmiUnder) warnings.push(`With less than 20% down you also pay mortgage insurance, about ${money(c.pmi / 12)} a month.`)
   if (cash - upfront < 3000 && !reason) warnings.push('This leaves you with almost nothing for the first thing that breaks.')
-  return { price: l.price, closing, down: Math.round(put), minDown, financed: Math.round(financed), rate, monthly, extras, total, interest: totalInterest(financed, rate, years * 12), upfront: Math.round(upfront), upkeep: c.upkeep, share, approved: !reason, reason, warnings }
+  return { price: l.price, closing, down: Math.round(put), minDown, financed: Math.round(financed), rate, monthly, extras, total, interest: totalInterest(financed, rate, years * 12), upfront: Math.round(upfront), upkeep: c.upkeep, share, approved: !reason, reason, warnings, needs }
 }
 /** The monthly number on a listing: 20% down over 30 years, with tax, insurance and dues. */
 export const listingMonthly = (life: Life, l: HomeListing) => homeQuote(life, l, 'loan', l.price * 0.2, 30, 'live').total
@@ -286,7 +294,7 @@ export function buyHome(life: Life, id: string, pay: 'cash' | 'loan', down: numb
   if (use === 'live' && life.housing === 'barracks') return 'You live on base while you serve. You can still buy it and rent it out.'
   if (pay === 'loan' && !HOMES.mortgageRules.years.includes(years)) return 'Pick one of the loan lengths they offer.'
   const q = homeQuote(life, l, pay, down, years, use)
-  if (!q.approved) return q.reason
+  if (!q.approved) return pay === 'cash' ? q.reason : turnedDown(life, theHome(l.name), q.reason!)
   life.money.cash -= q.upfront
   const first = !life.homes.length && !life.pastHomes.length
   const home: Home = {
@@ -485,7 +493,7 @@ export function refiHome(life: Life, id: string, years: number, cashOut: number)
   if (!home) return 'You don\'t own that one anymore.'
   if (!HOMES.mortgageRules.years.includes(years)) return 'Pick one of the loan lengths they offer.'
   const q = refiQuote(life, home, years, cashOut)
-  if (!q.approved) return q.reason
+  if (!q.approved) return turnedDown(life, `a new loan on ${theHome(home.name)}`, q.reason!)
   const old = loanOf(life, home)
   dropLoan(life, home)
   home.loanId = addLoan(life, 'home', `${home.name} mortgage`, q.balance, q.rate, years * 12).id
