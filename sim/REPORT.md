@@ -6,20 +6,20 @@ Money is in 2027 dollars and is the middle life in each group. Score is the bott
 
 | Plan | Net worth at 30 | At 45 | At 65 | Top salary | Happiness | Stress | Age at death | Score |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| accounting, saver | $507k | $4.36M | $21.32M | $729k | 60 | 52 | 84 | 599 / 657 / 711 |
-| accounting, spender | $56k | $687k | $4.21M | $687k | 61 | 58 | 78 | 501 / 623 / 697 |
-| banking, saver | $1.69M | $11.09M | $43.62M | $627k | 57 | 54 | 79 | 556 / 620 / 689 |
-| banking, spender | $612k | $3.53M | $13.57M | $641k | 65 | 57 | 79 | 555 / 622 / 684 |
-| medicine, saver | -$304k | $4.60M | $27.50M | $911k | 61 | 54 | 82 | 695 / 741 / 792 |
-| medicine, spender | -$366k | $1.11M | $7.87M | $925k | 69 | 57 | 81 | 680 / 756 / 790 |
-| trade, saver | $592k | $3.53M | $14.74M | $265k | 64 | 44 | 80 | 643 / 724 / 789 |
-| trade, spender | $101k | $378k | $1.05M | $186k | 59 | 52 | 76 | 504 / 599 / 710 |
-| teaching, saver | $170k | $1.13M | $4.66M | $136k | 67 | 48 | 82 | 707 / 780 / 832 |
-| teaching, spender | $9k | $140k | $264k | $140k | 60 | 56 | 80 | 530 / 628 / 747 |
-| retail, saver | $328k | $1.68M | $5.41M | $146k | 60 | 48 | 80 | 605 / 675 / 742 |
-| retail, spender | $55k | $259k | $708k | $148k | 51 | 56 | 76 | 406 / 510 / 623 |
-| military, saver | $378k | $2.11M | $8.00M | $121k | 59 | 48 | 86 | 718 / 777 / 808 |
-| military, spender | $140k | $496k | $1.78M | $125k | 69 | 48 | 87 | 724 / 805 / 844 |
+| accounting, saver | $507k | $4.26M | $20.99M | $730k | 59 | 52 | 81 | 584 / 641 / 701 |
+| accounting, spender | $49k | $685k | $4.60M | $703k | 60 | 58 | 75 | 486 / 603 / 684 |
+| banking, saver | $1.64M | $10.92M | $44.11M | $627k | 56 | 54 | 76 | 534 / 603 / 676 |
+| banking, spender | $635k | $3.85M | $14.30M | $636k | 64 | 57 | 75 | 532 / 610 / 672 |
+| medicine, saver | -$306k | $4.61M | $28.92M | $908k | 60 | 54 | 81 | 681 / 734 / 789 |
+| medicine, spender | -$362k | $1.14M | $8.24M | $927k | 68 | 57 | 80 | 674 / 747 / 787 |
+| trade, saver | $580k | $3.54M | $14.97M | $267k | 62 | 44 | 77 | 628 / 710 / 773 |
+| trade, spender | $101k | $389k | $1.12M | $185k | 59 | 51 | 75 | 478 / 597 / 708 |
+| teaching, saver | $167k | $1.17M | $4.70M | $135k | 65 | 48 | 82 | 678 / 764 / 824 |
+| teaching, spender | $11k | $143k | $178k | $139k | 59 | 56 | 78 | 518 / 605 / 746 |
+| retail, saver | $320k | $1.67M | $5.49M | $146k | 58 | 48 | 80 | 579 / 660 / 736 |
+| retail, spender | $49k | $248k | $708k | $146k | 50 | 56 | 75 | 404 / 500 / 616 |
+| military, saver | $371k | $2.08M | $7.99M | $120k | 57 | 48 | 85 | 685 / 763 / 800 |
+| military, spender | $139k | $504k | $1.67M | $126k | 68 | 48 | 87 | 704 / 795 / 837 |
 
 ## Who reaches the top
 
@@ -27,81 +27,81 @@ Top jobs are partner, managing director, department chief, CFO and the like. Cou
 
 | Plan | Reached a top job | Climb | Top salary | Stress, 25 to 54 | Happiness, 25 to 54 | Closeness to people at 45 | Age at death |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| accounting, works hard | 94.5% partner or CFO | 99% | $730k | 71 | 53 | 21 | 84 |
-| accounting, steady | 0%  | 40% | $188k | 55 | 73 | 75 | 87 |
-| accounting, coasts | 0%  | 40% | $162k | 44 | 80 | 96 | 88 |
-| banking, works hard | 83.2% managing director or PE partner | 96% | $637k | 76 | 46 | 23 | 81 |
-| banking, steady | 0%  | 50% | $333k | 66 | 62 | 57 | 87 |
-| banking, coasts | 0%  | 35% | $233k | 56 | 69 | 83 | 87 |
-| medicine, works hard | 91% department chief | 96% | $911k | 74 | 56 | 28 | 82 |
-| medicine, steady | 0%  | 50% | $795k | 65 | 67 | 61 | 82 |
-| medicine, coasts | 0%  | 50% | $728k | 51 | 79 | 96 | 85 |
-| trade, works hard | 67.1% superintendent | 99% | $275k | 57 | 62 | 36 | 80 |
-| trade, steady | 0%  | 69% | $153k | 43 | 80 | 88 | 83 |
-| trade, coasts | 0%  | 62% | $112k | 34 | 82 | 98 | 84 |
-| teaching, works hard | 83.9% principal | 95% | $138k | 64 | 66 | 45 | 83 |
-| teaching, steady | 0%  | 33% | $100k | 46 | 82 | 89 | 86 |
-| teaching, coasts | 0%  | 33% | $94k | 38 | 81 | 96 | 87 |
-| retail, works hard | 94.4% district manager | 99% | $146k | 63 | 54 | 50 | 81 |
-| retail, steady | 0%  | 72% | $84k | 53 | 62 | 85 | 84 |
-| retail, coasts | 0%  | 50% | $60k | 53 | 57 | 91 | 82 |
-| military, works hard | 83.4% master sergeant or colonel | 94% | $121k | 62 | 51 | 33 | 87 |
-| military, steady | 0%  | 67% | $87k | 49 | 68 | 76 | 87 |
-| military, coasts | 0%  | 59% | $82k | 39 | 73 | 90 | 87 |
-| law, works hard | 89.7% partner, general counsel or district attorney | 97% | $2.24M | 69 | 55 | 24 | 80 |
-| law, steady | 0%  | 25% | $400k | 58 | 73 | 80 | 83 |
-| law, coasts | 0%  | 13% | $345k | 49 | 80 | 96 | 82 |
-| tech, works hard | 80.4% CTO or distinguished engineer | 96% | $625k | 64 | 64 | 39 | 82 |
-| tech, steady | 0%  | 40% | $266k | 48 | 81 | 89 | 82 |
-| tech, coasts | 0%  | 36% | $228k | 39 | 85 | 97 | 83 |
-| nursing, works hard | 94.8% chief nursing officer | 99% | $332k | 68 | 64 | 33 | 80 |
-| nursing, steady | 0%  | 25% | $157k | 54 | 79 | 87 | 84 |
-| nursing, coasts | 0%  | 25% | $134k | 44 | 86 | 98 | 86 |
-| dental, works hard | 91.5% regional dental director | 97% | $395k | 60 | 70 | 52 | 81 |
-| dental, steady | 0%  | 33% | $249k | 47 | 81 | 86 | 83 |
-| dental, coasts | 0%  | 31% | $237k | 41 | 82 | 94 | 83 |
-| pharmacy, works hard | 84.2% director of pharmacy | 95% | $292k | 62 | 65 | 49 | 84 |
-| pharmacy, steady | 0%  | 33% | $197k | 50 | 75 | 84 | 87 |
-| pharmacy, coasts | 0%  | 33% | $187k | 43 | 78 | 94 | 87 |
-| vet, works hard | 87.3% medical director | 96% | $290k | 61 | 69 | 50 | 84 |
-| vet, steady | 0%  | 33% | $196k | 50 | 81 | 86 | 85 |
-| vet, coasts | 0%  | 33% | $185k | 43 | 83 | 95 | 86 |
-| pilot, works hard | 91.4% chief pilot | 98% | $552k | 61 | 68 | 35 | 85 |
-| pilot, steady | 0%  | 60% | $286k | 46 | 87 | 89 | 85 |
-| pilot, coasts | 0%  | 59% | $253k | 41 | 88 | 98 | 88 |
-| police, works hard | 87.5% chief of police | 97% | $267k | 70 | 56 | 29 | 80 |
-| police, steady | 0%  | 40% | $154k | 56 | 74 | 82 | 86 |
-| police, coasts | 0%  | 27% | $126k | 46 | 79 | 96 | 83 |
-| fire, works hard | 94.6% fire chief | 99% | $248k | 65 | 65 | 31 | 83 |
-| fire, steady | 0%  | 40% | $110k | 47 | 82 | 87 | 82 |
-| fire, coasts | 0%  | 31% | $95k | 40 | 84 | 96 | 82 |
-| sales, works hard | 86% vice president of sales | 97% | $385k | 66 | 58 | 35 | 80 |
-| sales, steady | 0%  | 40% | $148k | 48 | 76 | 90 | 85 |
-| sales, coasts | 0%  | 35% | $134k | 39 | 78 | 97 | 82 |
-| property, works hard | 88.3% managing broker | 96% | $323k | 63 | 62 | 38 | 82 |
-| property, steady | 0%  | 33% | $153k | 46 | 80 | 89 | 84 |
-| property, coasts | 0%  | 33% | $141k | 38 | 81 | 96 | 84 |
-| chef, works hard | 89.5% executive chef | 97% | $166k | 66 | 52 | 19 | 83 |
-| chef, steady | 0%  | 50% | $76k | 56 | 66 | 80 | 81 |
-| chef, coasts | 0%  | 49% | $71k | 53 | 66 | 92 | 81 |
-| engineer, works hard | 91.5% chief engineer | 98% | $397k | 59 | 70 | 57 | 81 |
-| engineer, steady | 0%  | 40% | $182k | 41 | 83 | 89 | 84 |
-| engineer, coasts | 0%  | 39% | $168k | 32 | 84 | 96 | 86 |
-| mba, works hard | 96.5% senior partner or MD | 99% | $1.16M | 68 | 54 | 20 | 78 |
-| mba, steady | 0%  | 30% | $249k | 56 | 70 | 65 | 86 |
-| mba, coasts | 0%  | 26% | $209k | 47 | 78 | 78 | 86 |
-| restaurant, works hard | 86% executive chef, or 14 or more locations | 96% | $304k | 70 | 48 | 21 | 79 |
-| restaurant, steady | 0%  | 50% | $81k | 55 | 68 | 85 | 84 |
-| restaurant, coasts | 0%  | 50% | $75k | 49 | 72 | 94 | 87 |
-| cleaning, works hard | 0% 14 or more crews | 99% | $323k | 58 | 59 | 27 | 79 |
-| cleaning, steady | 0%  | 22% | $83k | 56 | 62 | 77 | 79 |
-| cleaning, coasts | 0%  | 28% | $56k | 54 | 57 | 92 | 84 |
-| carlot, works hard | 0% 14 or more lots | 94% | $759k | 60 | 62 | 29 | 83 |
-| carlot, steady | 0%  | 32% | $156k | 54 | 70 | 82 | 87 |
-| carlot, coasts | 0%  | 30% | $106k | 51 | 69 | 95 | 87 |
-| startup, works hard | 0% 12 or more products | 68% | $739k | 69 | 53 | 26 | 82 |
-| startup, steady | 0%  | 39% | $225k | 63 | 59 | 76 | 85 |
-| startup, coasts | 0%  | 26% | $165k | 55 | 64 | 90 | 85 |
+| accounting, works hard | 95.2% partner or CFO | 99% | $736k | 71 | 52 | 21 | 81 |
+| accounting, steady | 0%  | 40% | $193k | 55 | 71 | 74 | 85 |
+| accounting, coasts | 0%  | 40% | $157k | 45 | 78 | 96 | 86 |
+| banking, works hard | 81.5% managing director or PE partner | 95% | $636k | 76 | 45 | 23 | 78 |
+| banking, steady | 0%  | 50% | $328k | 66 | 61 | 58 | 84 |
+| banking, coasts | 0%  | 35% | $233k | 57 | 68 | 83 | 87 |
+| medicine, works hard | 91.6% department chief | 96% | $911k | 74 | 55 | 29 | 81 |
+| medicine, steady | 0%  | 50% | $802k | 65 | 66 | 62 | 81 |
+| medicine, coasts | 0%  | 50% | $723k | 52 | 77 | 96 | 85 |
+| trade, works hard | 66.7% superintendent | 99% | $290k | 57 | 61 | 36 | 79 |
+| trade, steady | 0%  | 68% | $152k | 44 | 78 | 88 | 81 |
+| trade, coasts | 0%  | 62% | $114k | 35 | 80 | 98 | 83 |
+| teaching, works hard | 83.7% principal | 95% | $138k | 64 | 65 | 45 | 83 |
+| teaching, steady | 0%  | 33% | $99k | 47 | 80 | 88 | 85 |
+| teaching, coasts | 0%  | 33% | $94k | 39 | 79 | 96 | 86 |
+| retail, works hard | 94.4% district manager | 99% | $146k | 64 | 52 | 49 | 80 |
+| retail, steady | 0%  | 73% | $84k | 54 | 61 | 85 | 80 |
+| retail, coasts | 0%  | 49% | $60k | 54 | 55 | 91 | 83 |
+| military, works hard | 84% master sergeant or colonel | 95% | $121k | 63 | 49 | 33 | 85 |
+| military, steady | 1.4%  | 67% | $87k | 50 | 66 | 76 | 86 |
+| military, coasts | 0%  | 59% | $81k | 40 | 72 | 90 | 84 |
+| law, works hard | 87.7% partner, general counsel or district attorney | 97% | $2.22M | 70 | 54 | 24 | 78 |
+| law, steady | 0%  | 25% | $401k | 59 | 71 | 79 | 82 |
+| law, coasts | 0%  | 14% | $345k | 50 | 79 | 96 | 82 |
+| tech, works hard | 82.1% CTO or distinguished engineer | 96% | $632k | 64 | 62 | 39 | 81 |
+| tech, steady | 0%  | 40% | $267k | 48 | 80 | 90 | 82 |
+| tech, coasts | 0%  | 36% | $228k | 39 | 83 | 97 | 82 |
+| nursing, works hard | 94.7% chief nursing officer | 99% | $329k | 68 | 62 | 32 | 79 |
+| nursing, steady | 0%  | 25% | $148k | 55 | 77 | 86 | 82 |
+| nursing, coasts | 0%  | 25% | $135k | 46 | 84 | 98 | 86 |
+| dental, works hard | 91.5% regional dental director | 97% | $395k | 60 | 69 | 51 | 81 |
+| dental, steady | 0%  | 33% | $249k | 47 | 80 | 86 | 81 |
+| dental, coasts | 0%  | 31% | $236k | 41 | 82 | 94 | 81 |
+| pharmacy, works hard | 78.9% director of pharmacy | 93% | $292k | 62 | 64 | 48 | 83 |
+| pharmacy, steady | 0%  | 33% | $195k | 51 | 74 | 85 | 87 |
+| pharmacy, coasts | 0%  | 33% | $184k | 44 | 76 | 93 | 87 |
+| vet, works hard | 88.7% medical director | 96% | $290k | 62 | 68 | 50 | 83 |
+| vet, steady | 0%  | 33% | $197k | 50 | 80 | 86 | 85 |
+| vet, coasts | 0%  | 33% | $188k | 43 | 82 | 95 | 83 |
+| pilot, works hard | 89.7% chief pilot | 98% | $551k | 61 | 66 | 35 | 85 |
+| pilot, steady | 0%  | 60% | $286k | 47 | 86 | 88 | 84 |
+| pilot, coasts | 0%  | 59% | $254k | 42 | 87 | 99 | 87 |
+| police, works hard | 89.1% chief of police | 98% | $263k | 71 | 54 | 27 | 77 |
+| police, steady | 0%  | 40% | $154k | 57 | 72 | 83 | 84 |
+| police, coasts | 0%  | 26% | $123k | 48 | 77 | 97 | 83 |
+| fire, works hard | 93.6% fire chief | 99% | $245k | 65 | 63 | 31 | 78 |
+| fire, steady | 0%  | 40% | $114k | 48 | 81 | 88 | 78 |
+| fire, coasts | 0%  | 33% | $99k | 41 | 83 | 96 | 81 |
+| sales, works hard | 83.9% vice president of sales | 97% | $388k | 66 | 57 | 34 | 80 |
+| sales, steady | 0%  | 40% | $148k | 49 | 74 | 89 | 84 |
+| sales, coasts | 0%  | 35% | $138k | 40 | 77 | 96 | 82 |
+| property, works hard | 89.5% managing broker | 96% | $322k | 64 | 60 | 36 | 81 |
+| property, steady | 0%  | 33% | $153k | 46 | 78 | 89 | 83 |
+| property, coasts | 0%  | 33% | $142k | 38 | 81 | 96 | 83 |
+| chef, works hard | 89.5% executive chef | 97% | $166k | 67 | 50 | 18 | 81 |
+| chef, steady | 0%  | 50% | $76k | 57 | 64 | 80 | 79 |
+| chef, coasts | 0%  | 50% | $72k | 53 | 65 | 93 | 81 |
+| engineer, works hard | 93.2% chief engineer | 99% | $404k | 60 | 69 | 56 | 80 |
+| engineer, steady | 0%  | 40% | $181k | 41 | 82 | 89 | 84 |
+| engineer, coasts | 0%  | 39% | $167k | 33 | 83 | 97 | 84 |
+| mba, works hard | 96.4% senior partner or MD | 99% | $1.20M | 69 | 53 | 19 | 80 |
+| mba, steady | 0%  | 29% | $247k | 57 | 69 | 65 | 81 |
+| mba, coasts | 0%  | 26% | $206k | 48 | 77 | 78 | 84 |
+| restaurant, works hard | 93% executive chef, or 14 or more locations | 98% | $276k | 70 | 47 | 20 | 77 |
+| restaurant, steady | 0%  | 50% | $80k | 56 | 67 | 85 | 82 |
+| restaurant, coasts | 0%  | 50% | $72k | 50 | 70 | 92 | 83 |
+| cleaning, works hard | 0% 14 or more crews | 100% | $368k | 58 | 58 | 28 | 79 |
+| cleaning, steady | 0%  | 20% | $80k | 55 | 61 | 78 | 84 |
+| cleaning, coasts | 0%  | 31% | $58k | 56 | 55 | 90 | 84 |
+| carlot, works hard | 1.9% 14 or more lots | 95% | $682k | 61 | 61 | 30 | 81 |
+| carlot, steady | 0%  | 30% | $153k | 56 | 68 | 81 | 85 |
+| carlot, coasts | 0%  | 28% | $99k | 52 | 68 | 94 | 86 |
+| startup, works hard | 0% 12 or more products | 69% | $750k | 69 | 52 | 26 | 77 |
+| startup, steady | 0%  | 40% | $220k | 63 | 58 | 75 | 83 |
+| startup, coasts | 0%  | 23% | $165k | 56 | 63 | 89 | 85 |
 
 ## With a family
 
@@ -109,10 +109,10 @@ Everyone above stays single. These date from 24, marry, and try for two kids.
 
 | Plan | Married | Later divorced | Kids | Kids with a degree | Net worth at 45 | At 65 | Happiness, 25 to 54 | Score |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| accounting, works hard, makes time | 98.7% | 0% | 1.7 | 96% | $3.94M | $23.99M | 65 | 706 |
-| accounting, works hard, no time at home | 98.7% | 35.1% | 1.8 | 96.2% | $3.49M | $18.27M | 57 | 674 |
-| teaching, steady, makes time | 97.4% | 0% | 1.5 | 100% | $323k | $2.22M | 85 | 863 |
-| retail, works hard, makes time | 100% | 0% | 1.6 | 100% | $214k | $948k | 57 | 574 |
+| accounting, works hard, makes time | 98.7% | 1.4% | 1.7 | 96.6% | $3.88M | $20.98M | 64 | 704 |
+| accounting, works hard, no time at home | 94.7% | 33.8% | 1.7 | 94.5% | $3.51M | $20.73M | 55 | 661 |
+| teaching, steady, makes time | 97.4% | 0% | 1.5 | 100% | $484k | $2.83M | 85 | 840 |
+| retail, works hard, makes time | 100% | 0% | 1.6 | 100% | $193k | $1.05M | 54 | 564 |
 
 ## Businesses
 
@@ -120,27 +120,27 @@ Whole lives from birth, counting only the ones that opened a business. Sales are
 
 | Plan | Opened one | Most places, middle life | $1M in sales | $10M | $100M |
 | --- | --- | --- | --- | --- | --- |
-| trade, works hard | 74 of 150 | 13 | 100% | 36.5% | 0% |
-| trade, steady | 37 of 75 | 1 | 43.2% | 0% | 0% |
-| trade, coasts | 29 of 75 | 1 | 0% | 0% | 0% |
-| restaurant, works hard | 59 of 60 | 4 | 100% | 20.3% | 0% |
-| cleaning, works hard | 60 of 60 | 21 | 96.7% | 5% | 0% |
+| trade, works hard | 74 of 150 | 13 | 100% | 39.2% | 0% |
+| trade, steady | 37 of 75 | 1 | 37.8% | 0% | 0% |
+| trade, coasts | 30 of 75 | 1 | 0% | 0% | 0% |
+| restaurant, works hard | 57 of 60 | 3 | 100% | 15.8% | 0% |
+| cleaning, works hard | 60 of 60 | 22 | 96.7% | 5% | 0% |
 | cleaning, steady | 30 of 30 | 2 | 0% | 0% | 0% |
 | cleaning, coasts | 30 of 30 | 1 | 0% | 0% | 0% |
-| carlot, works hard | 60 of 60 | 11 | 100% | 96.7% | 6.7% |
+| carlot, works hard | 60 of 60 | 12 | 100% | 96.7% | 6.7% |
 | carlot, steady | 30 of 30 | 2 | 100% | 0% | 0% |
 | carlot, coasts | 30 of 30 | 1 | 100% | 0% | 0% |
-| startup, works hard | 60 of 60 | 6 | 91.7% | 38.3% | 8.3% |
+| startup, works hard | 60 of 60 | 6 | 95% | 38.3% | 8.3% |
 | startup, steady | 30 of 30 | 1 | 0% | 0% | 0% |
 | startup, coasts | 30 of 30 | 1 | 0% | 0% | 0% |
 
 ## How often it works out
 
 - accounting: 99.3% earned the CPA
-- public accounting starters who made partner: 94.6%
-- banking: 92.7% worked in investment banking
-- bankers who made managing director: 8.6%. Private equity: 2.2%
-- best single year of pay in banking: $3.77M
+- public accounting starters who made partner: 95.3%
+- banking: 91.3% worked in investment banking
+- bankers who made managing director: 6.6%. Private equity: 2.9%
+- best single year of pay in banking: $3.93M
 - medicine: 100% finished residency
   - pediatrics: 0% of doctors
   - family: 0% of doctors
@@ -150,8 +150,8 @@ Whole lives from birth, counting only the ones that opened a business. Sales are
 - trade: 99.3% became a journeyman
 - trade lives that earned the master license: 98.7%. Ran their own shop: 49.3%
 - teaching: 98.7% taught 20 or more years
-- retail: 97.3% made store manager
-- military: 98.7% served 20 or more years
+- retail: 96% made store manager
+- military: 98% served 20 or more years
 - law: 100% passed the bar
 - tech: 100% worked in software
 - nursing: 100% became a nurse
@@ -159,34 +159,34 @@ Whole lives from birth, counting only the ones that opened a business. Sales are
 - pharmacy: 100% became a pharmacist
 - vet: 98.3% became a vet
 - pilot: 100% got the commercial license
-- police: 98.3% joined the police
-- fire: 96.7% joined the fire department
+- police: 96.7% joined the police
+- fire: 80% joined the fire department
 - sales: 98.3% worked in sales
 - property: 100% sold real estate
 - chef: 98.3% worked in a kitchen
 - engineer: 100% became a professional engineer
 - mba: 98.3% worked in consulting
-- restaurant: 98.3% opened a restaurant
+- restaurant: 95% opened a restaurant
 - cleaning: 100% opened a cleaning business
 - carlot: 100% opened a used car lot
 - startup: 100% started a company
 
 ## Checks
 
-- Died before 40: 1.3%
-- Went bankrupt: 1.3%
-- Were homeless at some point: 1.7%
+- Died before 40: 1.5%
+- Went bankrupt: 1.6%
+- Were homeless at some point: 1.5%
 - Slept on a friend's couch: 6.7%
-- Were evicted: 3%
-- Lines a life that name the old choice behind them: 4.6
+- Were evicted: 2.9%
+- Lines a life that name the old choice behind them: 4.5
 - Years in a recession: 17.3%
-- First full year of pay: accounting $90k, banking $204k, medicine $68k, trade $55k, teaching $56k, retail $33k, military $33k, law $273k, tech $110k, nursing $106k, dental $184k, pharmacy $162k, vet $147k, pilot $57k, police $78k, fire $65k, sales $157k, property $64k, chef $46k, engineer $92k, mba $96k, restaurant $37k, cleaning $42k, carlot $160k, startup $108k
-- Income at 40: accounting $539k, banking $933k, medicine $845k, trade $160k, teaching $138k, retail $148k, military $108k, law $1.53M, tech $702k, nursing $312k, dental $369k, pharmacy $279k, vet $280k, pilot $592k, police $242k, fire $267k, sales $635k, property $349k, chef $157k, engineer $269k, mba $1.78M, restaurant $133k, cleaning $108k, carlot $205k, startup $104k
+- First full year of pay: accounting $90k, banking $204k, medicine $68k, trade $55k, teaching $56k, retail $33k, military $33k, law $273k, tech $110k, nursing $109k, dental $184k, pharmacy $162k, vet $147k, pilot $57k, police $81k, fire $69k, sales $157k, property $65k, chef $46k, engineer $92k, mba $96k, restaurant $37k, cleaning $42k, carlot $161k, startup $108k
+- Income at 40: accounting $538k, banking $931k, medicine $841k, trade $162k, teaching $138k, retail $148k, military $108k, law $1.53M, tech $699k, nursing $312k, dental $369k, pharmacy $276k, vet $280k, pilot $592k, police $240k, fire $267k, sales $627k, property $346k, chef $157k, engineer $268k, mba $1.78M, restaurant $152k, cleaning $112k, carlot $235k, startup $105k
 - A steady accountant saver passes $1 million at 35 (middle), and 98.7% get there by 60
-- Middle life at 30: health 81, happiness 70, stress 62. 45: health 74, happiness 63, stress 63. 60: health 65, happiness 69, stress 29. 75: health 57, happiness 72, stress 25
-- Average points: Happiness 160 of 250, Wealth 179 of 200, Health 128 of 150, Relationships 108 of 150, Impact 99 of 150, Goals 41 of 100
-- Best score: 942. Worst: 283. Over 900: 1%
-- Events seen at least once: 769. Least seen: filing_deadline (1), footnote_fourteen (1), corp_provision (1), go_live (2), late_again (2), h_interview (3)
+- Middle life at 30: health 71, happiness 68, stress 63. 45: health 67, happiness 61, stress 63. 60: health 60, happiness 68, stress 29. 75: health 54, happiness 71, stress 25
+- Average points: Happiness 156 of 250, Wealth 177 of 200, Health 121 of 150, Relationships 108 of 150, Impact 97 of 150, Goals 41 of 100
+- Best score: 969. Worst: 256. Over 900: 0.8%
+- Events seen at least once: 767. Least seen: c_alone (1), late_again (1), corp_provision (2), h_kindness (3), guest_list (3), leave_after (4)
 
 ## Who the bots are
 
