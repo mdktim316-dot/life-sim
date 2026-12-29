@@ -80,7 +80,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   const housing = inSchool && life.edu.current?.level !== 'associate' && life.housing === 'campus' ? 0 : inSchool ? 0 : housingCost(life)
   // With no paycheck and little in the bank, people cut back whether they planned to or not
   const broke = !life.career.job && !life.career.retired && m.cash + m.brokerage < 25000
-  const living = inSchool ? 0 : livingCost(life, gross) * (broke ? 0.62 : 1)
+  let living = inSchool ? 0 : livingCost(life, gross) * (broke ? 0.62 : 1)
   const health = healthCost(life, gross) + (life.career.extraCover && isAttending(life) ? MALPRACTICE.extraCover : 0)
   const familyCars = inSchool ? { low: 0.1, modest: 0.35, middle: 0.75, comfortable: 1, wealthy: 1 }[life.wealth] : 0
   const cars = carCosts * (1 - familyCars)
@@ -141,40 +141,44 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
     }
   }
 
-  // Debt payments, or missed ones
-  let paidDebt = 0
-  let interest = cardInterest
-  const canPay = available >= debtDue - 2
-  if (canPay) {
-    const result = payLoans(life, bill)
-    paidDebt = result.paid + cardMin
-    interest += result.interest
-    m.card = Math.max(0, m.card - cardMin)
-    available -= result.paid + cardMin
-  } else {
-    missPayments(life)
-    available = Math.max(-1e9, available)
-    if (available < 0) {
-      // Rent and food still have to be covered somehow
-      const old = m.loans.find(l => l.name === 'Past-due bills')
-      const firstTime = !old
-      const owed = -available + (old?.balance ?? 0)
-      if (old) m.loans = m.loans.filter(l => l !== old)
-      addLoan(life, 'personal', 'Past-due bills', owed, LOANS.personal.rate, 60)
-      borrowed += -available
-      available = 0
-      if (life.housing !== 'parents' && life.age <= balance(life).housing.parentsMaxAge && life.people.some(p => p.role !== 'friend' && p.alive)) {
-        life.housing = 'parents'
-        say(life, 'bad', 'You could not make rent. You moved back in with your parents.')
-        bump(life, 'happiness', -8)
-      } else {
-        if (life.housing === 'alone') life.housing = 'roommates'
-        if (firstTime) say(life, 'bad', 'You fell behind on rent and bills. Collectors have your number now.')
-        bump(life, 'happiness', -8)
-        bump(life, 'stress', 10)
-      }
+  // Out of cash, investments and credit: spending gets cut whether you like it or not
+  if (shortage > 1) {
+    const floor = Math.min(living, balance(life).living.frugal.base * cityCost(life.city) * 0.62)
+    const cut = Math.min(shortage, living - floor)
+    living -= cut
+    available += cut
+    shortage -= cut
+    if (cut > 1500 && life.lifestyle !== 'frugal') {
+      life.lifestyle = 'frugal'
+      say(life, 'bad', 'The cards are full and the account is empty. You cut everything you could cut.')
+      bump(life, 'happiness', -5)
+      bump(life, 'stress', 6)
     }
   }
+
+  // Debt payments, most important first. Whatever you can't cover is a missed payment.
+  const debts = payDebts(life, bill, cardMin, Math.max(0, available))
+  const paidDebt = debts.paid
+  const interest = cardInterest + debts.interest
+  available -= debts.paid
+  if (available < -1) {
+    // Rent and food still have to be covered somehow
+    const old = m.loans.find(l => l.name === 'Past-due bills')
+    if (old) m.loans = m.loans.filter(l => l !== old)
+    addLoan(life, 'personal', 'Past-due bills', -available + (old?.balance ?? 0), LOANS.personal.rate, 60).missed = old?.missed ?? 0
+    borrowed += -available
+    if (life.housing !== 'parents' && life.age <= balance(life).housing.parentsMaxAge && life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) {
+      life.housing = 'parents'
+      say(life, 'bad', 'You could not make rent. You moved back in with your parents.')
+      bump(life, 'happiness', -8)
+    } else {
+      if (life.housing === 'alone') life.housing = 'roommates'
+      if (!old) say(life, 'bad', 'You fell behind on rent and bills. Collectors have your number now.')
+      bump(life, 'happiness', -4)
+      bump(life, 'stress', 6)
+    }
+  }
+  available = Math.max(0, available)
 
   // What is left: card first, then the saving you set up, then the bank
   const cardPaid = Math.min(m.card, Math.max(0, available))
@@ -216,24 +220,44 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   }
 }
 
-function payLoans(life: Life, bill: { plan: 'standard' | 'income'; yearly: number }): { paid: number; interest: number } {
+const ORDER: Loan['kind'][] = ['federal', 'grad', 'auto', 'practice', 'private', 'personal', 'medical']
+
+function payDebts(life: Life, bill: { plan: 'standard' | 'income'; yearly: number }, cardMin: number, budget: number): { paid: number; interest: number } {
   const m = life.money
   let paid = 0
   let interest = 0
-  const federal = m.loans.filter(l => isFederal(l) && l.status === 'repay')
-  const fedTotal = sum(federal.map(l => l.balance))
-  for (const loan of [...m.loans]) {
+  const missed: Loan[] = []
+  const fedTotal = sum(m.loans.filter(l => isFederal(l) && l.status === 'repay').map(l => l.balance))
+  const flags = life.memory.flags
+  if (cardMin <= budget + 1) {
+    m.card = Math.max(0, m.card - cardMin)
+    paid += cardMin
+    delete flags.card_missed
+  } else if (m.card > 0) {
+    flags.card_missed = (flags.card_missed ?? 0) + 1
+    if (flags.card_missed >= 3) {
+      writeOff(life, 'credit card', m.card)
+      m.card = 0
+      delete flags.card_missed
+    }
+  }
+  for (const loan of [...m.loans].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind))) {
     if (loan.status === 'school') {
       loan.balance *= 1 + loan.rate
       continue
     }
-    if (isFederal(loan) && bill.plan === 'income') {
-      const share = fedTotal > 0 ? (bill.yearly * loan.balance) / fedTotal : 0
-      const before = loan.balance
-      const result = payYear(loan, share / 12)
+    const onIncomePlan = isFederal(loan) && bill.plan === 'income'
+    const due = onIncomePlan ? (fedTotal > 0 ? (bill.yearly * loan.balance) / fedTotal : 0) : Math.min(loan.payment * 12, loan.balance * (1 + loan.rate))
+    if (due > budget - paid + 2) {
+      missed.push(loan)
+      continue
+    }
+    const before = loan.balance
+    const result = payYear(loan, onIncomePlan ? due / 12 : loan.payment)
+    paid += result.paid
+    if (onIncomePlan) {
       // On the income plan, interest your payment doesn't cover is waived
-      if (loan.balance > before) loan.balance = before
-      paid += result.paid
+      loan.balance = Math.min(loan.balance, before)
       interest += Math.min(result.interest, result.paid)
       loan.years = (loan.years ?? 0) + 1
       if (loan.years >= LOANS.incomeBased.forgiveYears && loan.balance > 0) {
@@ -241,18 +265,17 @@ function payLoans(life: Life, bill: { plan: 'standard' | 'income'; yearly: numbe
         loan.balance = 0
       }
     } else {
-      const result = payYear(loan)
+      interest += result.interest
       if (loan.monthsLeft <= 0 && loan.balance > 0) {
         loan.monthsLeft = 24
         loan.payment = Math.max(loan.payment, loan.balance / 20)
       }
-      paid += result.paid
-      interest += result.interest
     }
     loan.missed = 0
     if (loan.balance <= 0) loanDone(life, loan)
   }
   life.tally.interestPaid += interest
+  if (missed.length || flags.card_missed) missPayments(life, missed)
   return { paid, interest }
 }
 
@@ -271,31 +294,39 @@ export function loanDone(life: Life, loan: Loan) {
   } else say(life, 'money', `You finished paying off the ${loan.name.toLowerCase()}. It cost ${money(loan.interestPaid)} in interest${years > 1 ? '' : ''}.`)
 }
 
-function missPayments(life: Life) {
+function writeOff(life: Life, name: string, amount: number) {
+  say(life, 'bad', `After three years of missed payments, the lender gave up on your ${name.toLowerCase()} and wrote off ${money(amount)}. It will sit on your credit report for years.`)
+  life.credit = clamp(life.credit - 60, 300, 850)
+  regret(life, `Walked away from ${money(amount)} of debt`, 28)
+}
+
+function missPayments(life: Life, missed: Loan[]) {
   const m = life.money
+  const flags = life.memory.flags
   life.credit = clamp(life.credit - balance(life).credit.missHit, 300, 850)
   life.tally.missedPayments++
   let named = false
-  for (const loan of [...m.loans]) {
-    if (loan.status !== 'repay') continue
+  for (const loan of missed) {
     loan.missed++
-    loan.balance *= 1 + loan.rate
-    if (loan.kind === 'auto' && loan.missed >= 1) {
-      const car = life.garage.find(c => c.loanId === loan.id)
-      if (car) {
-        const auction = car.value * 0.6
-        m.loans = m.loans.filter(l => l !== loan)
-        removeCar(life, car, auction, 'Repossessed')
-        const left = Math.max(0, loan.balance - auction)
-        if (left > 0) m.loans.push({ ...loan, id: `loan${++life.count}`, kind: 'personal', name: 'Repossession balance', balance: left, original: left, months: 48, monthsLeft: 48, payment: left / 36, carId: undefined, missed: 0 })
-        say(life, 'bad', `You missed payments and the bank took the car. It went to auction for ${money(auction)}, and you still owe ${money(left)}.`)
-        regret(life, 'Had a car repossessed', 40)
-        named = true
-      }
+    if (loan.missed <= 3) loan.balance *= 1 + loan.rate
+    const car = loan.kind === 'auto' ? life.garage.find(c => c.loanId === loan.id) : undefined
+    if (car) {
+      const auction = car.value * 0.6
+      m.loans = m.loans.filter(l => l !== loan)
+      removeCar(life, car, auction, 'Repossessed')
+      const left = Math.max(0, loan.balance - auction)
+      if (left > 0) addLoan(life, 'personal', 'Repossession balance', left, LOANS.personal.rate, 60)
+      say(life, 'bad', `You missed payments and the bank took the car. It went to auction for ${money(auction)}${left > 0 ? `, and you still owe ${money(left)}` : ''}.`)
+      regret(life, 'Had a car repossessed', 40)
+      named = true
+    } else if (loan.missed >= 3 && (loan.kind === 'personal' || loan.kind === 'medical' || loan.kind === 'practice')) {
+      m.loans = m.loans.filter(l => l !== loan)
+      writeOff(life, loan.name, loan.balance)
+      named = true
     }
   }
-  if (!named && life.memory.flags.missed_last !== life.turn - 1) say(life, 'bad', 'You missed payments this year. Your credit score took the hit.')
-  life.memory.flags.missed_last = life.turn
+  if (!named && flags.missed_last !== life.turn - 1) say(life, 'bad', 'You missed payments this year. Your credit score took the hit.')
+  flags.missed_last = life.turn
   bump(life, 'stress', 8)
 }
 

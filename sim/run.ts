@@ -1,0 +1,93 @@
+// Plays 1,000 lives per plan and writes sim/REPORT.md. Run: npm run sim, or npm run sim -- 200 for a quick look.
+import { spawn } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpus, tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { PATHS, median, playLife, quantile, type PathId, type Style } from './bots'
+import type { Life } from '../src/engine'
+
+const started = Date.now()
+const N = Number(process.argv[2] ?? 1000)
+type Group = { path: PathId; style: Style }
+const GROUPS: Group[] = PATHS.flatMap(path => (['saver', 'spender'] as Style[]).map(style => ({ path, style })))
+
+/** Only what the report needs, so workers can hand it back as JSON. */
+const slim = (l: Life) => ({ age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, peakPay: l.career.peakPay }, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), dead: l.dead! })
+type Slim = ReturnType<typeof slim>
+const play = (g: Group) => Array.from({ length: N }, (_, i) => slim(playLife(g.path, g.style, i * 7919 + PATHS.indexOf(g.path) * 13 + 1)))
+
+if (process.argv[3]) {
+  // A worker: play one group and write it down
+  const g = GROUPS[Number(process.argv[3])]
+  writeFileSync(process.argv[4], JSON.stringify(play(g)))
+  process.exit(0)
+}
+const dir = mkdtempSync(join(tmpdir(), 'life-sim-'))
+const results: Slim[][] = []
+const queue = GROUPS.map((_, i) => i)
+await Promise.all(Array.from({ length: Math.max(1, Math.min(cpus().length, 6)) }, async () => {
+  for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
+    const file = join(dir, `${i}.json`)
+    await new Promise<void>((ok, fail) => spawn(process.execPath, [...process.execArgv, import.meta.filename, String(N), String(i), file], { stdio: ['ignore', 'inherit', 'inherit'] }).on('exit', code => (code ? fail(new Error(`${GROUPS[i!].path} ${GROUPS[i!].style} failed`)) : ok())))
+    results[i] = JSON.parse(readFileSync(file, 'utf8'))
+  }
+}))
+rmSync(dir, { recursive: true })
+const short = (n: number) => (Math.abs(n) >= 1e6 ? `${n < 0 ? '-' : ''}$${(Math.abs(n) / 1e6).toFixed(2)}M` : `${n < 0 ? '-' : ''}$${Math.round(Math.abs(n) / 1000)}k`)
+const pct = (n: number, of: number) => `${of ? Math.round((n / of) * 1000) / 10 : 0}%`
+const avg = (l: number[]) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length)
+const reached: Record<PathId, [string, (l: Slim) => boolean]> = {
+  accounting: ['earned the CPA', l => l.career.licenses.includes('cpa')], banking: ['worked in investment banking', l => l.career.history.some(h => h.careerId === 'investment_banking') || l.career.job?.careerId === 'investment_banking'],
+  medicine: ['finished residency', l => l.career.licenses.includes('physician')], trade: ['became a journeyman', l => l.career.licenses.includes('journeyman')],
+  teaching: ['taught 20 or more years', l => (l.career.exp.teaching ?? 0) >= 20], retail: ['made store manager', l => l.career.history.some(h => h.careerId === 'retail' && /Store manager|District/.test(h.title))],
+}
+const rows: string[] = []
+const extra: string[] = []
+const all: Slim[] = results.flat()
+const titles = (l: Slim) => [...l.career.history.map(h => h.title), l.career.job?.title ?? '']
+for (const path of PATHS) for (const style of ['saver', 'spender'] as Style[]) {
+  const lives = results[GROUPS.findIndex(g => g.path === path && g.style === style)]
+  const nw = (age: number) => median(lives.map(l => l.snapshots.find(x => x.age === age)?.netWorth).filter((x): x is number => x !== undefined))
+  const top = lives.map(l => l.career.peakPay)
+  rows.push(`| ${path}, ${style} | ${short(nw(30))} | ${short(nw(45))} | ${short(nw(65))} | ${short(median(top))} | ${Math.round(avg(lives.map(l => avg(l.snapshots.map(s => s.happiness)))))} | ${Math.round(avg(lives.map(l => avg(l.snapshots.filter(s => s.age < 60).map(s => s.stress)))))} | ${median(lives.map(l => l.age))} | ${quantile(lives.map(l => l.dead.score), 0.1)} / ${median(lives.map(l => l.dead.score))} / ${quantile(lives.map(l => l.dead.score), 0.9)} |`)
+  if (style === 'saver') {
+    const [label, test] = reached[path]
+    extra.push(`- ${path}: ${pct(lives.filter(test).length, N)} ${label}`)
+    if (path === 'accounting') {
+      const pub = lives.filter(l => titles(l).some(t => /Tax associate|Audit associate/.test(t)))
+      extra.push(`- public accounting starters who made partner: ${pct(pub.filter(l => titles(l).some(t => /partner/i.test(t))).length, pub.length)}`)
+    }
+    if (path === 'banking') {
+      const ib = lives.filter(reached.banking[1])
+      extra.push(`- bankers who made managing director: ${pct(ib.filter(l => titles(l).includes('Managing director')).length, ib.length)}. Private equity: ${pct(ib.filter(l => titles(l).some(t => /private equity/i.test(t))).length, ib.length)}`)
+      const best = ib.flatMap(l => l.snapshots.map(s => s.income))
+      extra.push(`- best single year of pay in banking: ${short(Math.max(...best))}`)
+    }
+    if (path === 'medicine') for (const s of ['pediatrics', 'family', 'obgyn', 'anesthesiology', 'plastic']) extra.push(`  - ${s}: ${pct(lives.filter(l => l.edu.specialty === s && l.career.licenses.includes('physician')).length, lives.filter(reached.medicine[1]).length)} of doctors`)
+    if (path === 'trade') extra.push(`- trade lives that earned the master license: ${pct(lives.filter(l => l.career.licenses.includes('master_electrician')).length, N)}. Ran their own shop: ${pct(lives.filter(l => titles(l).some(t => /contractor/.test(t))).length, N)}`)
+  }
+}
+const years = all.flatMap(l => l.snapshots)
+const young = all.filter(l => l.age < 40).length
+const bankrupt = all.filter(l => l.money.bankruptAge !== null).length
+const events: Record<string, number> = {}
+for (const l of all) for (const id of l.seen) events[id] = (events[id] ?? 0) + 1
+const rare = Object.entries(events).sort((a, b) => a[1] - b[1]).slice(0, 6)
+const byAge = [30, 45, 60, 75].map(a => { const y = years.filter(s => s.age === a); return `${a}: health ${median(y.map(s => s.health))}, happiness ${median(y.map(s => s.happiness))}, stress ${median(y.map(s => s.stress))}` })
+const parts = all[0].dead.parts.map((p, i) => `${p.label} ${Math.round(avg(all.map(l => l.dead.parts[i].points)))} of ${p.max}`)
+const scores = all.map(l => l.dead.score)
+const report = [
+  '# Balance report', '', `${N.toLocaleString('en-US')} lives per row, ${all.length.toLocaleString('en-US')} in all. Same luck for the saver and the spender in each career. Run \`npm run sim\` to rebuild this.`, '',
+  'Money is in 2027 dollars and is the middle life in each group. Score is the bottom 10% / middle / top 10%.', '',
+  '| Plan | Net worth at 30 | At 45 | At 65 | Top salary | Happiness | Stress | Age at death | Score |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |', ...rows, '',
+  '## How often it works out', '', ...extra, '',
+  '## Checks', '',
+  `- Died before 40: ${pct(young, all.length)}`, `- Went bankrupt: ${pct(bankrupt, all.length)}`, `- Years in a recession: ${pct(years.filter(y => y.phase === 'recession').length, years.length)}`,
+  `- Middle life at ${byAge.join('. ')}`, `- Average points: ${parts.join(', ')}`,
+  `- Best score: ${Math.max(...scores)}. Worst: ${Math.min(...scores)}. Over 900: ${pct(scores.filter(s => s > 900).length, scores.length)}`,
+  `- Events seen at least once: ${Object.keys(events).length}. Least seen: ${rare.map(([id, n]) => `${id} (${n})`).join(', ')}`, '',
+  '## Who the bots are', '',
+  'Savers live cheaply until 30, take the full 401(k) match, max the Roth, pay cash for a used Corolla and retire once they can afford it. Spenders pick the comfortable or lavish lifestyle, save almost nothing and finance the nicest car a lender will approve every six years. Both answer events at random. Banking starts from an Ivy or private school with a 3.75 GPA. Medicine starts pre-med with a 3.75. Trade and retail start at 18.', '',
+].join('\n')
+writeFileSync(join(import.meta.dirname, N === 1000 ? 'REPORT.md' : 'report-quick.md'), report)
+console.log(report, `\n${((Date.now() - started) / 1000).toFixed(1)}s`)

@@ -153,8 +153,9 @@ export function deathCheck(life: Life): string | null {
   const rules = balance(life).deathRules
   const rng = stream(life, 'death')
   const base = deathRate(life, life.age, life.pronoun)
-  let mult = Math.exp((rules.healthCenter - life.stats.health) / rules.healthSpread)
-  if (life.age < 40) mult = Math.min(mult, rules.youngCap)
+  const normalHealth = rules.healthCenter - Math.max(0, life.age - 25) * rules.healthPerYear
+  let mult = Math.exp((normalHealth - life.stats.health) / rules.healthSpread)
+  if (life.age < 40) mult = Math.min(mult, rules.youngCap) * rules.youngScale
   if (life.stats.health <= 1 && life.age >= 40) mult = 60
   if (!rng.chance(clamp(base * mult, 0, 0.97))) return null
   return cause(life, rng)

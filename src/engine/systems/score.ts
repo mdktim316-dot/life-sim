@@ -18,13 +18,13 @@ export function scoreLife(life: Life): { total: number; parts: ScorePart[] } {
   const rel = average(snaps.map(s => s.rel))
   const goals = life.money.goals.filter(g => g.status !== 'open')
   const met = goals.filter(g => g.status === 'met').length
-  const goalShare = goals.length ? clamp((met / goals.length) * (0.55 + Math.min(met, 3) * 0.15), 0, 1) : c.noGoals
+  const goalShare = goals.length ? clamp((met / goals.length) * (0.4 + Math.min(met, 4) * 0.15), 0, 1) : c.noGoals
   const impact = clamp(life.tally.impact / c.impactFull, 0, 1)
   const parts: ScorePart[] = [
-    { key: 'happiness', label: 'Happiness', max: c.happiness, points: c.happiness * clamp((happy - 22) / 56, 0, 1), why: `Averaged ${Math.round(happy)} out of 100 over your life` },
+    { key: 'happiness', label: 'Happiness', max: c.happiness, points: c.happiness * clamp((happy - 25) / 63, 0, 1), why: `Averaged ${Math.round(happy)} out of 100 over your life` },
     { key: 'wealth', label: 'Wealth', max: c.wealth, points: c.wealth * wealth, why: `Peaked at ${money(peak)}, ended with ${money(last)}` },
     { key: 'health', label: 'Health', max: c.health, points: c.health * (clamp((life.age - 18) / (c.fullAge - 18), 0, 1) * 0.65 + clamp((health - 25) / 55, 0, 1) * 0.35), why: `Lived to ${life.age} with average health of ${Math.round(health)}` },
-    { key: 'relationships', label: 'Relationships', max: c.relationships, points: c.relationships * clamp((rel - 15) / 62, 0, 1), why: `Closeness averaged ${Math.round(rel)} out of 100` },
+    { key: 'relationships', label: 'Relationships', max: c.relationships, points: c.relationships * clamp((rel - 20) / 68, 0, 1), why: `Closeness averaged ${Math.round(rel)} out of 100` },
     { key: 'impact', label: 'Impact', max: c.impact, points: c.impact * impact, why: impact > 0.75 ? 'Many people are better off because you were here' : impact > 0.4 ? 'You left things better than you found them' : 'Few people outside your circle felt the difference' },
     { key: 'goals', label: 'Goals', max: c.goals, points: c.goals * goalShare, why: goals.length ? `Met ${met} of ${goals.length}` : 'You never set any' },
   ].map(p => ({ ...p, points: Math.round(p.points) }))

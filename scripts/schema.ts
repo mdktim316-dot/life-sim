@@ -21,7 +21,7 @@ const amount = z.union([z.number(), z.string().regex(/^-?\w+(\*[\d.]+)?$/), rang
 const fx = z.strictObject({
   stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'all']), z.number()), flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
   network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
-  regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(),
+  regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), bankruptcy: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(),
 }).partial()
 const kind = z.enum(['good', 'bad', 'info', 'money', 'work', 'school', 'car', 'choice', 'people'])
 const outcomes = z.array(z.strictObject({ p: share.optional(), text: z.string().min(8), fx: fx.optional(), kind: kind.optional(), follow: z.strictObject({ event: z.string(), in: z.tuple([z.number().int().min(1), z.number().int()]) }).optional() })).min(1)

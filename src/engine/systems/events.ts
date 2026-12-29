@@ -7,6 +7,7 @@ import { addLoan } from './loans'
 import { charge } from './wallet'
 import { endJob, offerCard, promote } from './career'
 import { accident } from './cars'
+import { bankruptcy } from './money'
 
 type Ctx = Record<string, string>
 
@@ -100,6 +101,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   if (fx.mix) life.money.mix = fx.mix
   if (fx.newFriend) meetSomeone(life, rng)
   if (fx.offer) someoneKnewSomeone(life)
+  if (fx.bankruptcy) bankruptcy(life)
   if (fx.gpa && life.edu.current) life.edu.current.gpaSum += fx.gpa * Math.max(1, life.edu.current.gpaYears)
   if (fx.win) win(life, fill(fx.win, ctx), 40)
   if (fx.regret) regret(life, fill(fx.regret, ctx), 40)
@@ -144,7 +146,7 @@ function fire(life: Life, event: GameEvent, carried: Ctx = {}) {
   if (!event.choices) return runOutcome(life, event, pickOutcome(life, event.outcomes ?? [], undefined, rng), ctx, rng)
   const options = event.choices.map((c, i) => {
     const cost = c.cost !== undefined ? Math.abs(amountOf(life, c.cost, rng, ctx)) : 0
-    const broke = cost > life.money.cash + Math.max(0, life.money.brokerage * 0.85)
+    const broke = cost > 0 && cost > life.money.cash + Math.max(0, life.money.brokerage * 0.85)
     const blocked = c.when && !meets(life, c.when)
     return { id: String(i), label: fill(c.label, ctx), detail: c.detail ? fill(c.detail, ctx) : cost ? money(cost) : undefined, ...(broke ? { disabled: `You need ${money(cost)}` } : blocked ? { disabled: 'Not open to you' } : {}) }
   })

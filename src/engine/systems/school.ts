@@ -37,7 +37,7 @@ export function admissionOdds(life: Life, programId: string): number {
 export function medOdds(life: Life): number {
   const m = SCHOOLS.medSchool
   const gpa = collegeDegree(life)?.gpa ?? currentGpa(life)
-  const x = m.baseLogit + (gpa - m.gpaCenter) * m.gpaWeight + ((life.edu.mcat ?? 480) - m.mcatCenter) * m.mcatWeight + (life.edu.network - 30) / 90
+  const x = m.baseLogit + (gpa - m.gpaCenter) * m.gpaWeight + ((life.edu.mcat ?? 480) - m.mcatCenter) * m.mcatWeight + (life.edu.network - 30) / 90 - (life.memory.flags.med_rejections ?? 0) * m.reapplyWeight
   return logistic(x)
 }
 
@@ -240,6 +240,7 @@ export function applySchool(life: Life, programId: string, major: string | null,
   const name = schoolNameFor(life, programId, rng)
   if (programId === 'med') life.money.cash -= SCHOOLS.medSchool.applyCost
   if (!rng.chance(admissionOdds(life, programId))) {
+    if (programId === 'med') life.memory.flags.med_rejections = (life.memory.flags.med_rejections ?? 0) + 1
     say(life, 'bad', programId === 'med' ? 'Every medical school you applied to said no this cycle. The applications alone cost you $3,500.' : `${name} turned you down.`)
     if (!quiet) bump(life, 'happiness', programId === 'med' ? -8 : -3)
     return false

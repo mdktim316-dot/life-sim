@@ -51,7 +51,7 @@
   "medSchool": {
     "source": "tuning",
     "check": "Acceptance odds are shaped on the AAMC MCAT and GPA grid (about 45% of applicants overall, 60% to 75% for strong scores), but the exact cells could not be confirmed.",
-    "baseLogit": -0.2, "gpaCenter": 3.67, "gpaWeight": 3.4, "mcatCenter": 506, "mcatWeight": 0.155, "applyCost": 3500,
+    "baseLogit": -0.2, "gpaCenter": 3.67, "gpaWeight": 3.4, "mcatCenter": 506, "mcatWeight": 0.155, "reapplyWeight": 0.5, "applyCost": 3500,
     "privateBudget": 106787
   }
 }

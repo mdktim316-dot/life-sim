@@ -198,13 +198,14 @@ export function graduationCard(life: Life) {
   })
   if (!offers.length) offers.push(...life.career.openings.filter(o => ['field', 'office', 'retail'].includes(o.careerId)).slice(0, 1))
   const good = offers.filter(o => !['retail', 'office'].includes(o.careerId))
-  const show = (good.length >= 2 ? good : offers).slice(0, 4)
+  // Career jobs first, but the everyday jobs stay on the table too
+  const show = [...good.slice(0, 3), ...offers.filter(o => !good.includes(o)), ...good.slice(3)].slice(0, 4)
   const options: PendingOption[] = show.map((o, i) => ({ id: `job${i}`, label: o.title, detail: `${o.employer}, ${cityById(o.city).name}. ${money(o.pay)}` }))
   if (life.edu.accepted) options.unshift({ id: 'accepted', label: `Start at ${life.edu.accepted.schoolName}`, detail: 'Your seat is waiting' })
   const bachelor = collegeDegree(life)
   if (bachelor && !life.edu.accepted) {
-    if (life.edu.mcat !== null && bachelor.gpa >= 3) options.push({ id: 'med', label: 'Apply to medical school', detail: `${oddsWord(admissionOdds(life, 'med'))} with a ${life.edu.mcat} MCAT` })
-    if (bachelor.major === 'accounting' && !life.edu.degrees.some(d => d.level === 'master')) options.push({ id: 'macc', label: 'One more year: master\'s in accounting', detail: `Reaches the 150 credits for the CPA. About ${money(SCHOOLS.graduate[0].budget)}` })
+    if (life.edu.mcat !== null && bachelor.gpa >= 3 && life.edu.tried.med !== life.turn) options.push({ id: 'med', label: 'Apply to medical school', detail: `${oddsWord(admissionOdds(life, 'med'))} with a ${life.edu.mcat} MCAT` })
+    if (bachelor.major === 'accounting' && life.edu.tried.macc !== life.turn && !life.edu.degrees.some(d => d.level === 'master')) options.push({ id: 'macc', label: 'One more year: master\'s in accounting', detail: `Reaches the 150 credits for the CPA. About ${money(SCHOOLS.graduate[0].budget)}` })
   }
   if (life.edu.level === 'associate') options.push({ id: 'transfer', label: 'Transfer to a four-year school', detail: 'Your 60 credits come with you' })
   options.push({ id: 'none', label: 'Keep looking on your own', detail: 'Openings are on the Career tab' })

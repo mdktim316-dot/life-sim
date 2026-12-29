@@ -1,6 +1,13 @@
 {
   "source": "tuning",
   "events": [
+    { "id": "debt_wall", "title": "The stack of envelopes", "tone": "bad", "weight": 14, "repeat": 9, "when": { "debt": { "unsecured": 12000 }, "flag": ["missed_last"], "age": [20, 85], "credit": [300, 620] },
+      "text": "You have stopped opening the mail. There is a stack by the door, and some of it is pink. A lawyer with an office over a nail salon says you have choices, and that people wait too long to make them.",
+      "choices": [
+        { "label": "File for bankruptcy", "detail": "Clears cards, medical and personal debt", "outcomes": [ { "text": "The hearing took six minutes. The trustee did not look up. Outside, you noticed you had been holding your shoulders by your ears for about two years.", "fx": { "bankruptcy": true } } ] },
+        { "label": "Work out payment plans", "boost": { "discipline": 0.007 }, "outcomes": [ { "p": 0.55, "text": "You called every one of them, with a script. Most of them just wanted something regular.", "fx": { "stats": { "discipline": 4, "stress": -4 }, "credit": 35, "unflag": ["missed_last", "card_missed"] } }, { "p": 0.45, "text": "You agreed to numbers you could not pay, because it got them off the phone.", "fx": { "stats": { "stress": 5 } } } ] },
+        { "label": "Put the stack in a drawer", "outcomes": [ { "text": "The drawer is full now too.", "fx": { "stats": { "stress": 7, "happiness": -3 } } } ] }
+      ] },
     { "id": "market_panic", "title": "Everything is red", "tone": "bad", "weight": 6, "repeat": 5, "when": { "economy": ["recession"], "invested": [15000, null] },
       "text": "Your investments have been falling for months, and the news has a special graphic for it. {coworker} at work sold everything last week and will not stop talking about how well they sleep.",
       "choices": [

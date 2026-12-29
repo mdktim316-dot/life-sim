@@ -54,7 +54,7 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.income && !inRange(money.sheet ? money.sheet.salary + money.sheet.bonus : (job?.pay ?? 0), c.income)) return false
   if (c.invested && !inRange(invested(life), c.invested)) return false
   if (c.k401 && !inRange(money.k401, c.k401)) return false
-  if (c.debt && !Object.entries(c.debt).every(([kind, min]) => (kind === 'card' ? money.card : money.loans.filter(l => (kind === 'student' ? ['federal', 'grad', 'private'].includes(l.kind) : l.kind === kind)).reduce((a, l) => a + l.balance, 0)) >= min)) return false
+  if (c.debt && !Object.entries(c.debt).every(([kind, min]) => ((kind === 'card' || kind === 'unsecured' ? money.card : 0) + money.loans.filter(l => (kind === 'student' ? ['federal', 'grad', 'private'] : kind === 'unsecured' ? ['personal', 'medical', 'practice'] : [kind]).includes(l.kind)).reduce((a, l) => a + l.balance, 0)) >= min)) return false
   const car = life.garage[0]
   if (c.car !== undefined && c.car !== !!car) return false
   if (c.carLevel && !(car && inRange(Math.max(...life.garage.map(g => carModel(g.modelId).level)), c.carLevel))) return false

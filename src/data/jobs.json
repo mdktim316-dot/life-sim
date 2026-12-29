@@ -75,8 +75,8 @@
         { "id": "associate", "title": "Tax associate", "pay": [63750, 75750, 87500], "minYears": 2, "promo": 0.5, "stress": 58, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
         { "id": "senior", "title": "Senior tax associate", "pay": [78500, 96500, 111500], "minYears": 2, "promo": 0.36, "stress": 62, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
         { "id": "manager", "title": "Tax manager", "pay": [104250, 124000, 143250], "minYears": 3, "promo": 0.26, "stress": 65, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "senior_manager", "title": "Senior tax manager", "pay": [126500, 143500, 160250], "minYears": 3, "promo": 0.17, "stress": 68, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "director", "title": "Tax director", "pay": [148000, 184750, 224250], "minYears": 2, "promo": 0.075, "stress": 69, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "senior_manager", "title": "Senior tax manager", "pay": [126500, 143500, 160250], "minYears": 3, "promo": 0.13, "stress": 68, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "director", "title": "Tax director", "pay": [148000, 184750, 224250], "minYears": 2, "promo": 0.034, "stress": 69, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
         { "id": "partner", "title": "Tax partner", "pay": [250000, 385000, 600000], "minYears": 99, "promo": 0, "stress": 72, "needs": { "license": ["cpa"], "expYears": 12 }, "special": "partner", "source": "tuning", "check": "Partner pay is the range from the brief, without a link." }
       ]
     },
@@ -95,8 +95,8 @@
         { "id": "associate", "title": "Audit associate", "pay": [58750, 70750, 82500], "minYears": 2, "promo": 0.52, "stress": 58, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
         { "id": "senior", "title": "Senior audit associate", "pay": [74250, 88000, 97500], "minYears": 2, "promo": 0.36, "stress": 63, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
         { "id": "manager", "title": "Audit manager", "pay": [98750, 115750, 133750], "minYears": 3, "promo": 0.25, "stress": 66, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "senior_manager", "title": "Senior audit manager", "pay": [142750, 182750, 222750], "minYears": 3, "promo": 0.15, "stress": 69, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "director", "title": "Audit director", "pay": [165000, 205000, 245000], "minYears": 2, "promo": 0.07, "stress": 70, "needs": { "license": ["cpa"] }, "source": "tuning", "check": "The Robert Half 2027 audit director range could not be found." },
+        { "id": "senior_manager", "title": "Senior audit manager", "pay": [142750, 182750, 222750], "minYears": 3, "promo": 0.12, "stress": 69, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "director", "title": "Audit director", "pay": [165000, 205000, 245000], "minYears": 2, "promo": 0.034, "stress": 70, "needs": { "license": ["cpa"] }, "source": "tuning", "check": "The Robert Half 2027 audit director range could not be found." },
         { "id": "partner", "title": "Audit partner", "pay": [240000, 360000, 550000], "minYears": 99, "promo": 0, "stress": 73, "needs": { "license": ["cpa"], "expYears": 12 }, "special": "partner", "source": "tuning", "check": "Partner pay is the range from the brief, without a link." }
       ]
     },
@@ -223,8 +223,8 @@
       ],
       "levels": [
         { "id": "apprentice", "title": "Apprentice electrician", "pay": [41800, 42640, 43400], "minYears": 99, "promo": 0, "stress": 40, "special": "apprentice", "source": "https://hirevets.shrm.org/jobs/63f39a26932fba001d600797", "check": "First-year pay matches one union local ($20.86 an hour) and the BLS 10th percentile." },
-        { "id": "journeyman", "title": "Journeyman electrician", "pay": [57500, 65500, 80000], "minYears": 4, "promo": 0.24, "stress": 41, "needs": { "license": ["journeyman"] }, "source": "https://www.bls.gov/OOH/construction-and-extraction/electricians.htm", "check": "Built around the $63,190 median and $83,940 75th percentile." },
-        { "id": "foreman", "title": "Electrical foreman", "pay": [78000, 91000, 108510], "minYears": 4, "promo": 0.1, "stress": 50, "needs": { "license": ["journeyman"] }, "source": "https://fourweekmba.com/electrician-pay-top-10-percent-108510-1-7x-median-63190-bls-2025/" },
+        { "id": "journeyman", "title": "Journeyman electrician", "pay": [57500, 65500, 80000], "minYears": 4, "promo": 0.15, "stress": 41, "needs": { "license": ["journeyman"] }, "source": "https://www.bls.gov/OOH/construction-and-extraction/electricians.htm", "check": "Built around the $63,190 median and $83,940 75th percentile." },
+        { "id": "foreman", "title": "Electrical foreman", "pay": [78000, 91000, 108510], "minYears": 4, "promo": 0.06, "stress": 50, "needs": { "license": ["journeyman"] }, "source": "https://fourweekmba.com/electrician-pay-top-10-percent-108510-1-7x-median-63190-bls-2025/" },
         { "id": "superintendent", "title": "Electrical superintendent", "pay": [102000, 118000, 140000], "minYears": 99, "promo": 0, "stress": 57, "source": "tuning", "check": "Superintendent pay is an estimate." }
       ]
     },
@@ -253,9 +253,9 @@
       ],
       "levels": [
         { "id": "associate", "title": "Sales associate", "pay": [26000, 28200, 33500], "minYears": 1, "promo": 0.34, "stress": 40, "source": "https://www.bls.gov/ooh/sales/retail-sales-workers.htm" },
-        { "id": "lead", "title": "Shift lead", "pay": [32000, 35500, 40000], "minYears": 2, "promo": 0.22, "stress": 45, "source": "https://www.onetonline.org/link/localwages/41-1011.00" },
-        { "id": "assistant", "title": "Assistant store manager", "pay": [38590, 45500, 54000], "minYears": 2, "promo": 0.15, "stress": 54, "source": "https://www.onetonline.org/link/localwages/41-1011.00" },
-        { "id": "manager", "title": "Store manager", "pay": [52000, 62130, 77080], "minYears": 4, "promo": 0.06, "stress": 59, "source": "https://www.onetonline.org/link/localwages/41-1011.00" },
+        { "id": "lead", "title": "Shift lead", "pay": [32000, 35500, 40000], "minYears": 2, "promo": 0.17, "stress": 45, "source": "https://www.onetonline.org/link/localwages/41-1011.00" },
+        { "id": "assistant", "title": "Assistant store manager", "pay": [38590, 45500, 54000], "minYears": 2, "promo": 0.1, "stress": 54, "source": "https://www.onetonline.org/link/localwages/41-1011.00" },
+        { "id": "manager", "title": "Store manager", "pay": [52000, 62130, 77080], "minYears": 4, "promo": 0.03, "stress": 59, "source": "https://www.onetonline.org/link/localwages/41-1011.00" },
         { "id": "district", "title": "District manager", "pay": [84000, 102000, 128000], "minYears": 99, "promo": 0, "stress": 62, "source": "tuning", "check": "District manager pay is an estimate." }
       ]
     },

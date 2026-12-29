@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest'
+import { EVENTS } from '../src/engine/data'
+import { newLife, perform, randomSetup, replay, step, type Action, type Life } from '../src/engine'
+import { hash, Rng } from '../src/engine/rng'
+import { check, playLife } from '../sim/bots'
+import { checkAll } from '../scripts/load'
+import { walkSources } from '../scripts/schema'
+import { gradSetup, teenSetup } from './helpers'
+
+/** Presses buttons at random, the way a bored person on a train would. */
+function mash(seed: number): Life {
+  const rng = new Rng(hash(`mash|${seed}`))
+  let life = newLife(randomSetup(seed % 2 ? 'grad' : 'eighteen', seed), seed)
+  const act = (a: Action) => {
+    if (!perform(life, a)) life.history.push(a)
+  }
+  while (!life.dead && life.age < 121) {
+    let guard = 0
+    while (life.pending.length) {
+      const open = life.pending[0].options.filter(o => !o.disabled)
+      expect(open.length, life.pending[0].title).toBeGreaterThan(0)
+      act({ t: 'choose', option: rng.pick(open).id })
+      expect(guard++).toBeLessThan(40)
+    }
+    const o = life.career.openings
+    const wild: Action[] = [
+      { t: 'effort', value: rng.pick(['low', 'mid', 'high']) }, { t: 'lifestyle', value: rng.pick(['frugal', 'normal', 'comfortable', 'lavish']) }, { t: 'housing', value: rng.pick(['parents', 'roommates', 'alone']) },
+      { t: 'freeTime', value: rng.pick(['people', 'fitness', 'learning', 'rest']) }, { t: 'move', city: rng.pick(['miami', 'boston', 'detroit']) }, { t: 'save', key: rng.pick(['k401', 'roth', 'brokerage']), value: rng.next() }, { t: 'mix', value: rng.pick(['growth', 'balanced', 'cautious']) },
+      { t: 'invest', amount: rng.range(-50000, 50000) }, { t: 'withdraw401k', amount: rng.range(0, 30000) }, { t: 'withdrawRoth', amount: rng.range(0, 30000) }, { t: 'premed', value: true }, { t: 'studyMcat', value: true }, { t: 'cpaPlan', sections: ['FAR', 'REG', 'TCP'], study: rng.pick(['light', 'steady', 'all_in']) },
+      { t: 'applySchool', programId: rng.pick(['community', 'in_state', 'ivy', 'med', 'macc']), major: 'economics' }, { t: 'ged' }, { t: 'leaveSchool' }, { t: 'quitJob' }, { t: 'bankruptcy' }, { t: 'retire' }, { t: 'extraCover', value: rng.chance(0.5) }, { t: 'insured', value: rng.chance(0.5) },
+      { t: 'buyCar', modelId: rng.pick(['civic_2005', 'bmw3_2020', 'c8_2021', 'z06_2027']), color: 'red', pay: rng.pick(['cash', 'loan']), down: rng.range(0, 20000), months: rng.pick([24, 48, 72, 84]), tradeIn: life.garage[0]?.id ?? null },
+      { t: 'addGoal', kind: rng.pick(['networth', 'debtfree', 'maxroth', 'retire', 'cash', 'salary']), target: 100000, byAge: life.age + 8 }, { t: 'studentPlan', value: rng.pick(['auto', 'standard', 'income']) },
+    ]
+    if (o.length) wild.push({ t: 'applyJob', openingId: rng.pick(o).id }, { t: 'applyJob', openingId: rng.pick(o).id })
+    if (life.garage.length) wild.push({ t: 'sellCar', carId: life.garage[0].id }, { t: 'carCare', carId: life.garage[0].id, value: 'skip' }, { t: 'carCoverage', carId: life.garage[0].id, value: 'liability' })
+    if (life.money.loans.length) wild.push({ t: 'prepay', loanId: life.money.loans[0].id, amount: 5000 }, { t: 'refinance', loanId: life.money.loans[0].id })
+    for (let i = 0; i < 2; i++) {
+      act(rng.pick(wild))
+      while (life.pending.length) act({ t: 'choose', option: rng.pick(life.pending[0].options.filter(x => !x.disabled)).id })
+    }
+    act({ t: 'age' })
+    check(life)
+  }
+  return life
+}
+
+describe('whole lives', () => {
+  it('survive random button mashing with every number still sane', () => {
+    for (let seed = 1; seed <= 120; seed++) {
+      const life = mash(seed)
+      expect(life.dead, `seed ${seed}`).not.toBeNull()
+      expect(life.dead!.score).toBeGreaterThanOrEqual(0)
+      expect(life.dead!.score).toBeLessThanOrEqual(1000)
+      expect(life.dead!.obituary.join(' ')).not.toMatch(/undefined|NaN|\{/)
+    }
+  })
+  it('replay to exactly the same life from the seed and the choices', () => {
+    for (const seed of [3, 4, 11, 12]) {
+      const life = mash(seed)
+      const again = replay(life)
+      expect(JSON.stringify(again)).toBe(JSON.stringify(life))
+    }
+  })
+  it('survive being saved and loaded between every year', () => {
+    let life = newLife(teenSetup(), 77)
+    for (let i = 0; i < 30 && !life.dead; i++) {
+      while (life.pending.length) life = step(life, { t: 'choose', option: life.pending[0].options.find(o => !o.disabled)!.id }).state
+      const loaded = JSON.parse(JSON.stringify(life)) as Life
+      expect(step(loaded, { t: 'age' }).state).toEqual(step(life, { t: 'age' }).state)
+      life = step(life, { t: 'age' }).state
+    }
+  })
+  it('do not change the state you pass in', () => {
+    const life = newLife(gradSetup(), 8)
+    const before = JSON.stringify(life)
+    step(life, { t: 'choose', option: life.pending[0].options[0].id })
+    expect(JSON.stringify(life)).toBe(before)
+  })
+  it('will not age up past a waiting decision', () => {
+    const life = newLife(gradSetup(), 8)
+    expect(life.pending.length).toBeGreaterThan(0)
+    expect(step(life, { t: 'age' }).error).toBeTruthy()
+  })
+  it('bring old choices back years later', () => {
+    let seen = 0
+    const later = new Set(EVENTS.filter(e => e.scheduled).map(e => e.id))
+    for (let seed = 1; seed <= 40; seed++) if (Object.keys(playLife('accounting', 'saver', seed).memory.seen).some(id => later.has(id))) seen++
+    expect(seen).toBeGreaterThan(15)
+  })
+  it('rarely end before 40', () => {
+    let young = 0
+    for (let seed = 1; seed <= 250; seed++) if (playLife('teaching', 'saver', seed).age < 40) young++
+    expect(young).toBeLessThan(12)
+  })
+})
+
+describe('data files', () => {
+  it('pass every check the build runs', () => expect(checkAll().errors).toEqual([]))
+  it('fail when a number has no source', () => {
+    expect(walkSources('x.json', { pay: 5 }).missing).toHaveLength(1)
+    expect(walkSources('x.json', { source: 'tuning', pay: 5 }).missing).toHaveLength(0)
+    expect(walkSources('x.json', { source: 'trust me', pay: 5 }).missing).toHaveLength(1)
+  })
+  it('hold at least 40 events', () => expect(EVENTS.length).toBeGreaterThanOrEqual(40))
+})

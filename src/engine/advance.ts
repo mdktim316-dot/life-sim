@@ -44,6 +44,7 @@ export function advanceYear(life: Life) {
   let carCosts = carsYear(life)
   if (!life.garage.length && !life.edu.current) carCosts += cityById(life.city).transit ? balance(life).transit.cityCost : balance(life).transit.noCarCost
   moneyYear(life, work, school, carCosts)
+  clean(life)
   creditYear(life)
 
   bodyYear(life)

@@ -71,6 +71,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
         if (o.follow && !eventIds.has(o.follow.event)) errors.push(`event ${e.id}: follows an unknown event ${o.follow.event}`)
       }
     }
+    if (e.choices && e.choices.every((c: any) => c.cost !== undefined || c.when)) errors.push(`event ${e.id}: needs one choice that is always open`)
     if (e.scheduled && !parents.has(e.id)) errors.push(`event ${e.id}: is scheduled but nothing leads to it`)
     if (!e.scheduled && e.weight <= 0) errors.push(`event ${e.id}: can never happen`)
   }
