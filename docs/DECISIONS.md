@@ -2,6 +2,25 @@
 
 These carry through every phase and **override `docs/SPEC.md`** where they differ. The newest section wins over older ones.
 
+## Recruiter transfers
+
+- A recruiter can move a current chief to the same level in the same medical specialty at another hospital. First-time chiefs still need a promotion. Checks for contracts, training and industry bars stay in place. Only ready openings appear on the recruiter screen. A new Better pay search with a current job requires a different employer and a real raise.
+
+## Stress and early death
+
+- Adult players with stress above 63 get a decision card when health falls to 40, then a critical warning at 20. Recovery to 50 resets the warnings. Players can choose rest, switch from rest to exercise, ease off high effort and rest, or keep their routine. These change the normal settings until the player changes them again.
+- Warning years cap mortality at the ordinary age-based risk so the player has a chance to respond. Other years use the existing continuous health curve even at zero health. The old 60-fold spike at health 1 after age 40 could turn a series of hard years into an abrupt end.
+- Annual stress damage is 0.022 per point over 63. A burnout costs 1.5 health. Comfortable and lavish households without a credit card balance absorb up to 0.35 of the annual stress damage. This cannot create a health gain. Pay, bills and the underlying age tables stay the same.
+
+## Household work and payout cards
+
+- Results show the amount gained or lost alongside the old and new balances. Gigs show earnings and expenses separately. The successful book and film outcome assigns three quarters of the existing payout to book sales and the rest to film rights. This split is a storytelling choice. The total stays the same.
+- Pop-ups use a dark blue panel with lighter controls, pale text and signed amounts so color alone never has to signal a gain or loss.
+- Employed spouses can get raises of 1.5–4.5% within their current pay band. The yearly chance drops from 62% to 22% in a recession. Promotions still follow the existing career rules. Both make the news.
+- Working couples with a child under five can talk about staying home. Listening builds closeness and looking at numbers lowers stress. Both show the bank screen's annual budget with and without that paycheck. Defer once, split pickups, or take a year or until kindergarten at home. Returning to the same job and salary is guaranteed for simplicity.
+- From year two with the same part-time employer, each year has a 35% chance of a 25-cent hourly raise, capped at $1.50 extra. Changing hours preserves progress. Leaving resets it. Eligible adults with discipline of 60 or more have a 4% chance in a free year of an offer near the top of a related entry pay band. Qualifications still apply. The offer compares gross pay across both jobs and replaces both only on acceptance.
+- Save v16 adds optional leave and part-time progress. Older saves start tracking tenure on the next working year because there is no reliable start date.
+
 ## Continue as your kid
 
 - Every living child is playable, even after 60. The earlier limit of 60 still applies to grandchildren. Stop here goes to the main menu. Past lives let you come back and pick another branch.

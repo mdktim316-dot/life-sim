@@ -5,7 +5,7 @@ import { aim } from '../../engine/paths'
 import { gradeName } from '../../engine/systems/child'
 import { highSchoolGpa, offersOpen } from '../../engine/systems/school'
 import { gigs } from '../../engine/systems/activities'
-import { partTime, recruiterStanding } from '../../engine/systems/hiring'
+import { hourly, partTime, recruiterStanding } from '../../engine/systems/hiring'
 import { currentGpa } from '../../engine/cond'
 import { openingStanding, reviewWord } from '../../engine/systems/career'
 import { MenuRow, Page } from '../parts'
@@ -35,7 +35,7 @@ export function CareerScreen({ life }: { life: Life }) {
         {road && age >= 16 && <MenuRow icon={icons.book} title={road} note="What you need to get in" tag="Your path" onClick={() => open('school')} />}
         <MenuRow icon={icons.cap} title="Education" note={student || age < 5 ? 'College, grad school, trades and the rest' : EDU[edu.level]} tag={offersOpen(life).length ? 'Accepted' : age === 17 && k ? 'Apply' : undefined} onClick={() => open('education')} />
         <MenuRow dim={age < 16} icon={icons.tag} title="Jobs" note={age < 16 ? 'Openings show up at 16' : career.retired ? 'You are retired' : `${career.openings.length} openings, ${ready === 0 ? 'none you qualify for yet' : `${ready} you qualify for`}`} tag={!job && !student && age >= 18 && !career.retired ? 'Apply' : undefined} onClick={() => open('jobs')} />
-        <MenuRow dim={age < 14} icon={icons.clock} title="Part-Time Jobs" note={part ? `${part.title}, $${part.rate.toFixed(2)} an hour` : age < 14 ? 'From 14' : 'A few hours a week, by the hour'} onClick={() => open('parttime')} />
+        <MenuRow dim={age < 14} icon={icons.clock} title="Part-Time Jobs" note={part ? `${part.title}, $${hourly(life, part).toFixed(2)} an hour` : age < 14 ? 'From 14' : 'A few hours a week, by the hour'} onClick={() => open('parttime')} />
         <MenuRow dim={!gigs(life).length} icon={icons.gig} title="Gigs" note={age < 6 ? 'From 6' : 'Quick money, no boss'} onClick={() => open('gigs')} />
         <MenuRow dim={rec.status !== 'ready'} icon={icons.call} title="Recruiter" note={rec.status === 'ready' ? (life.memory.flags.recruiter === life.turn ? 'Called this year' : 'One call a year. Say what you want') : `After ${PATHS.recruiter.years} years of work`} onClick={() => open('recruiter')} />
         <MenuRow dim={age < 18} icon={icons.box} title="Start a Business" note={firm ? `You own ${job!.employer}` : age < 18 ? 'From 18, with some savings' : `${BUSINESSES.length} kinds, from a cleaning van to a car lot`} onClick={() => open('business')} />

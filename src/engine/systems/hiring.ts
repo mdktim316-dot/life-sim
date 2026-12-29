@@ -1,12 +1,12 @@
 // Ways to earn besides the openings list: a recruiter's call, a part-time job, and careers you can walk straight into.
 import { CAREERS, LADDERS, PART_TIME, PATHS, PICKABLE, balance, careerById, cityById, type PartTime } from '../data'
 import type { Hours, Life, Opening } from '../types'
-import { bump, money, round, say, uid, withArticle } from '../util'
+import { band, bump, money, round, say, uid, withArticle } from '../util'
 import { stream } from '../rng'
 import { isResident } from '../cond'
 import { condNeeds, entryStanding } from '../standing'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
-import { contractLeft, makeOpening, payBand, takeJob } from './career'
+import { contractLeft, makeOpening, offerCard, openingStanding, payBand, takeJob } from './career'
 import { applyFx } from './events'
 
 // ---- Part-time jobs ----
@@ -17,15 +17,19 @@ export const partStanding = (life: Life, p: PartTime): Standing => {
   return judge(needs)
 }
 const weeks = (life: Life) => PATHS.partTime.weeks[life.edu.k12 ? 'k12' : life.edu.current ? 'college' : 'adult']
+const progress = PATHS.partTime.progress
+export const hourly = (life: Life, p: PartTime) => p.rate + (life.career.part === p.id ? life.career.partProgress?.extra ?? 0 : 0)
+const newProgress = (life: Life, p: PartTime) => ({ employer: stream(life, `part-${p.id}`).pick(p.places), years: 0, extra: 0 })
 /** What a part-time job pays in a year at these hours, before tax. */
 export function partPay(life: Life, id: string | null = life.career.part, hours: Hours = life.edu.hours): number {
   const p = partTime(id)
-  return p && hours !== 'none' ? round(p.rate * balance(life).school.jobHours[hours] * weeks(life), 50) : 0
+  return p && hours !== 'none' ? round(hourly(life, p) * balance(life).school.jobHours[hours] * weeks(life), 50) : 0
 }
 export function setPart(life: Life, id: string | null, hours: Hours): string | null {
   const p = partTime(id)
   if (!p || hours === 'none') {
     const had = partTime(life.career.part)
+    delete life.career.partProgress
     life.career.part = null
     life.edu.hours = 'none'
     if (had) say(life, 'choice', `You gave notice at your part-time job as ${withArticle(had.title)}.`)
@@ -38,7 +42,8 @@ export function setPart(life: Life, id: string | null, hours: Hours): string | n
   const fresh = life.career.part !== p.id
   life.career.part = p.id
   life.edu.hours = hours
-  if (fresh) say(life, 'work', `You started part time as ${withArticle(p.title)} at ${stream(life, `part-${p.id}`).pick(p.places)}. $${p.rate.toFixed(2)} an hour.`)
+  if (fresh) life.career.partProgress = newProgress(life, p)
+  if (fresh) say(life, 'work', `You started part time as ${withArticle(p.title)} at ${life.career.partProgress!.employer}. $${p.rate.toFixed(2)} an hour.`)
   return null
 }
 /** What the year of part-time work does besides pay. */
@@ -48,13 +53,45 @@ export function partYear(life: Life): number {
   const s = partStanding(life, p)
   // Aged out, graduated off campus or sold the car
   if (s.needs.some(n => !n.ok && ['Age', 'College student', 'Car'].includes(n.label))) {
+    delete life.career.partProgress
     life.career.part = null
     life.edu.hours = 'none'
     return 0
   }
+  const job = life.career.partProgress ??= newProgress(life, p)
+  job.years++
+  if (job.years >= progress.years && job.extra < progress.cap && stream(life, 'part-raise').chance(progress.chance)) {
+    const old = hourly(life, p)
+    job.extra = Math.min(progress.cap, job.extra + progress.raise)
+    say(life, 'work', progress.line.replace('{place}', job.employer).replace('{old}', '$' + old.toFixed(2)).replace('{rate}', '$' + hourly(life, p).toFixed(2)))
+  }
   if (p.fx) applyFx(life, p.fx, stream(life, 'part'), {})
   bump(life, 'discipline', life.age < 22 ? 0.8 : 0.2)
   return partPay(life)
+}
+
+// A manager can recruit you into a real opening. The same credentials still apply.
+export function partOffer(life: Life) {
+  const { part, partProgress: job } = life.career
+  if (!part || !job || job.years < progress.years || life.stats.discipline < progress.discipline || life.age < 18 ||
+      life.edu.current || life.edu.k12 || life.edu.hours === 'none' || life.pending.length || isResident(life) || contractLeft(life)) return
+  const rng = stream(life, 'part-offer')
+  if (!rng.chance(progress.offer)) return
+  const path = (progress.paths as Record<string, string>)[part]
+  if (!path) return
+  const def = careerById(path)
+  const level = def.levels.findLastIndex((_, i) => def.entries.some(e => e.level === i) && entryStanding(life, def, i).status === 'ready')
+  if (level < 0) return
+  const opening = makeOpening(life, def, level, rng)
+  opening.employer = job.employer
+  const range = payBand(life, path, level, life.city)
+  opening.pay = Math.min(range[2], round(band(range, rng.range(progress.low, 1)), 100))
+  const now = (life.career.job?.pay ?? 0) + partPay(life)
+  offerCard(life, opening)
+  const card = life.pending.at(-1)!
+  card.title = progress.title
+  card.text = (life.career.job ? progress.pitch : progress.single).replace('{years}', String(job.years)).replace('{place}', job.employer)
+    .replace('{job}', withArticle(opening.title)).replace('{pay}', money(opening.pay)).replace('{now}', money(now))
 }
 
 // ---- Straight in ----
@@ -82,6 +119,7 @@ export function recruiterStanding(life: Life): Standing {
   const r = PATHS.recruiter
   const needs: Need[] = [must('Work experience', life.career.expYears >= r.years, `${life.career.expYears} year${life.career.expYears === 1 ? '' : 's'}`, 'Full-time work, in any field.', `${r.years} years`)]
   if (life.edu.k12 || (life.edu.current && life.edu.current.level !== 'associate')) needs.push(must('Done with school', false, 'Still a student'))
+  if (life.career.training) needs.push(must('Fellowship', false, 'Still in it', undefined, 'Finished'))
   if (isResident(life)) needs.push(must('Residency', false, 'Still in it', undefined, 'Finished'))
   if (contractLeft(life)) needs.push(must('Military contract', false, `${contractLeft(life)} to go`, undefined, 'Finished'))
   return judge(needs)
@@ -106,7 +144,9 @@ export function callRecruiter(life: Life, want: Want): string | null {
     const top = payBand(life, def.id, level, city, job?.specialty ?? life.edu.specialty)
     const o = makeOpening({ ...life, city }, def, level, rng, job?.specialty ?? life.edu.specialty)
     const base = Math.max(o.pay, def.group === group ? Math.min(now, top[2]) : 0)
-    out.push({ ...o, id: uid(life, 'o'), pay: round(Math.min(base * rng.range(times[0], times[1]), top[2] * 1.12), 250), via: 'recruiter' })
+    const offer: Opening = { ...o, id: uid(life, 'o'), pay: round(Math.min(base * rng.range(times[0], times[1]), top[2] * 1.12), 250), via: 'recruiter' }
+    if (want === 'pay' && job && (offer.pay <= now || offer.employer === job.employer)) return
+    if (openingStanding(life, offer).status === 'ready') out.push(offer)
   }
   const same = job && !careerById(job.careerId).selfEmployed && !['partner', 'apprentice'].includes(careerById(job.careerId).levels[job.level].special ?? '') ? { def: careerById(job.careerId), level: job.level } : null
   const near = ready.filter(x => x.def.group === group).sort((a, b) => b.def.levels[b.level].pay[1] - a.def.levels[a.level].pay[1])

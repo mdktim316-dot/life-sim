@@ -1,3 +1,4 @@
+import { decideCare } from './systems/careTalk'
 import { HEIRS, LOANS, PART_TIME, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
 import type { Action, Life, Opening, Job } from './types'
 import { advanceYear, clean, retire } from './advance'
@@ -482,6 +483,14 @@ function choose(life: Life, option: string): string | null {
   life.pending.shift()
   const data = (card.data ?? {}) as Record<string, never>
   switch (card.kind) {
+    case 'strain':
+      if (option === 'ease') life.career.effort = 'mid'
+      if (option !== 'keep') life.freeTime = option === 'fitness' ? 'fitness' : 'rest'
+      say(life, 'choice', option === 'ease' ? 'I cut back at work and set aside time to rest.' : option === 'rest' ? 'I started using my free time to rest.' : option === 'fitness' ? 'I made time for exercise.' : 'I knew the risk and kept my routine.')
+      break
+    case 'careTalk':
+      decideCare(life, option, data)
+      break
     case 'event':
       resolveEvent(life, card.eventId!, option, card.ctx ?? {})
       break

@@ -171,3 +171,23 @@ describe('paths you have not chosen', () => {
     expect(onPath(worker({ careerId: 'electrician' }), 'medicine')).toBe(false)
   })
 })
+
+it('lets a chief of pain medicine move hospitals for a raise without opening a shortcut to chief', () => {
+  const life = worker({ careerId: 'medicine', level: 2, pay: 750000 })
+  life.age = life.turn = 52
+  life.career.expYears = 20
+  life.career.track = 'pain_med'
+  life.career.job!.title = 'Chief of pain medicine'
+  life.career.job!.employer = 'Old Hospital'
+  life.career.job!.specialty = life.edu.specialty = 'anesthesiology'
+  const next = go(life, { t: 'recruiter', want: 'pay' })
+  const chief = next.career.openings.find(o => o.via === 'recruiter' && o.level === 2 && o.careerId === 'medicine')!
+  expect(chief.title).toBe('Chief of pain medicine')
+  expect(chief.pay).toBeGreaterThan(750000)
+  const offer = go(next, { t: 'applyJob', openingId: chief.id })
+  const moved = go(offer, { t: 'choose', option: 'yes' })
+  expect(moved.career.job).toMatchObject({ level: 2, title: chief.title, employer: chief.employer, pay: chief.pay, specialty: 'anesthesiology' })
+  expect(moved.career.track).toBe('pain_med')
+  life.career.job!.level = 1
+  expect(openingStanding(life, chief).status).toBe('no')
+})

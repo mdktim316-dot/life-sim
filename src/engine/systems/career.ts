@@ -103,8 +103,14 @@ function tied(life: Life): Need | null {
   const left = contractLeft(life)
   return left ? must('Military contract', false, `${left} year${left === 1 ? '' : 's'} to go`, undefined, 'Finished') : null
 }
-export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level'>): Standing => {
-  const s = entryStanding(life, careerById(o.careerId), o.level)
+export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level' | 'via' | 'specialty'>): Standing => {
+  // A current chief can transfer even though the first seat requires promotion.
+  const job = life.career.job
+  const def = careerById(o.careerId)
+  const lateral = o.via === 'recruiter' && job?.careerId === o.careerId && job.level === o.level &&
+    (o.careerId !== 'medicine' || job.specialty === o.specialty) && !def.selfEmployed &&
+    !['partner', 'apprentice'].includes(def.levels[o.level].special ?? '')
+  const s = entryStanding(life, def, o.level, lateral)
   const stop = tied(life)
   return stop ? judge([stop, ...s.needs]) : s
 }
@@ -244,6 +250,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
   life.career.perf = clamp(lerp(life.career.perf, 54, life.career.history.length ? 0.35 : 1), 30, 82)
   life.career.peakPay = Math.max(life.career.peakPay, o.pay)
   // A full-time job ends the part-time one. The other openings stay up until next year
+  delete life.career.partProgress
   life.career.part = null
   life.edu.hours = 'none'
   life.career.openings = life.career.openings.filter(x => !(x.careerId === o.careerId && x.employer === o.employer && x.level === o.level))

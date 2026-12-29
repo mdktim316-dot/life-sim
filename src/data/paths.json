@@ -100,6 +100,19 @@
     {"name": "Politician", "icon": "flag", "detail": "City council to something bigger"}
   ],
   "partTime": {
+    "progress": {
+      "raise": 0.25, "cap": 1.5, "chance": 0.35, "years": 2, "discipline": 60, "offer": 0.04, "low": 0.8,
+      "paths": {
+        "bagger": "retail", "crew": "chef", "usher": "retail", "barista": "retail", "store": "retail",
+        "lifeguard": "office", "tutor": "office", "server": "chef", "packages": "office", "courier": "office",
+        "guard": "office", "coach": "office", "teller": "sales", "library": "office", "lab": "office",
+        "trainer": "sales", "bar": "retail", "sub": "office", "books": "industry_accounting"
+      },
+      "line": "My part-time pay at {place} went from {old} to {rate} an hour.",
+      "title": "From part time to full time",
+      "pitch": "After {years} years of good work at {place}, they want you full time as {job}. It pays {pay} a year. You make {now} across your jobs now. This would replace both.",
+      "single": "After {years} years of good work at {place}, they want you full time as {job}. It pays {pay} a year. You make {now} part time now."
+    },
     "source": "tuning",
     "check": "Hourly pay for part-time jobs is our estimate of typical listings, not a published figure.",
     "weeks": {"k12": 38, "college": 42, "adult": 50},

@@ -271,7 +271,18 @@ function runOutcome(life: Life, event: GameEvent, o: Outcome, ctx: Ctx, rng: Rng
   if (why) entry.why = why
   if (event.news) entry.rank = event.news
   const before = measure(life)
+  const cash = life.money.cash
   if (o.fx) applyFx(life, o.fx, rng, ctx)
+  if (o.proceeds && life.money.cash > cash) {
+    const total = Math.round(life.money.cash - cash)
+    let left = total
+    const parts = Object.entries(o.proceeds)
+    entry.proceeds = parts.map(([label, share], i) => {
+      const amount = i === parts.length - 1 ? left : Math.round(total * share)
+      left -= amount
+      return { label, amount }
+    })
+  }
   const fx = changes(before, measure(life))
   if (fx.length) entry.fx = fx
   // Green when everything about it went your way, red when nothing did

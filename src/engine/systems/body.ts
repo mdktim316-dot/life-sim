@@ -2,7 +2,7 @@ import { trackLoad } from './tracks'
 import { FAMILY, PEOPLE, balance, careerById, cityById } from '../data'
 import deaths from '../../data/deaths.json'
 import type { Life, Pronoun } from '../types'
-import { sum, big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, tell, news } from '../util'
+import { uid, sum, big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, tell, news } from '../util'
 import { stream, type Rng } from '../rng'
 import { effortOf } from './career'
 import { garageJoy, garageLooks } from './cars'
@@ -56,7 +56,10 @@ export function bodyYear(life: Life) {
 
   // Health
   let health = life.age < 30 ? 0.1 : life.age < 45 ? -0.25 : life.age < 60 ? -0.55 : life.age < 75 ? -0.95 : -1.6
-  health -= Math.max(0, s.stress - 63) * 0.045
+  const strain = cfg.strain
+  const load = Math.max(0, s.stress - strain.start) * strain.drain
+  const comfortable = life.lifestyle === 'comfortable' || life.lifestyle === 'lavish'
+  health -= comfortable && !life.money.card ? Math.max(0, load - strain.comfortRecovery) : load
   if (life.freeTime === 'fitness') health += cfg.fitness * room
   if (life.freeTime === 'rest') health += 0.5
   if (life.lifestyle === 'frugal') health -= 0.15
@@ -101,7 +104,7 @@ export function bodyYear(life: Life) {
   else if (flags.hot_years) flags.hot_years = Math.max(0, flags.hot_years - 1)
   if ((flags.hot_years ?? 0) >= 3) {
     flags.hot_years = 0
-    bump(life, 'health', -4)
+    bump(life, 'health', -strain.burnoutLoss)
     bump(life, 'happiness', -5)
     life.career.perf = clamp(life.career.perf - 6, 0, 100)
     // What it looks like this time is up to eventsYear, which has a different version for every time
@@ -208,8 +211,31 @@ export function deathRate(life: Pick<Life, 'difficulty'>, age: number, pronoun: 
   return (read(d.she) + read(d.he)) / 2
 }
 
+// Warn once at each threshold. Only sustained recovery starts another episode.
+export function stressWarning(life: Life) {
+  const { health, stress } = life.stats
+  const { strain } = balance(life).stats
+  const flags = life.memory.flags
+  if (health >= strain.reset) delete flags.strainWarning
+  if (life.age < 18 || health > strain.warning || stress <= strain.start) return
+  const stage = health <= strain.critical ? 2 : 1
+  if ((flags.strainWarning ?? 0) >= stage) return
+  flags.strainWarning = stage
+  const canEase = life.career.job && life.career.effort === 'high'
+  life.pending.unshift({
+    id: uid(life, 'p'), kind: 'strain', title: stage === 2 ? 'My health is critical' : 'The pace is catching up with me',
+    text: `Health ${Math.round(health)}/100 · Stress ${Math.round(stress)}/100. Stress is wearing me down. If I keep this up, I could die early.`,
+    options: [
+      ...(canEase ? [{ id: 'ease', label: 'Cut back at work and rest', detail: 'Switch to regular effort. Extra pay could drop.' }] : []),
+      life.freeTime !== 'rest' ? { id: 'rest', label: 'Use my free time to rest' } : { id: 'fitness', label: 'Make time for exercise' },
+      { id: 'keep', label: 'Keep my routine' },
+    ],
+  })
+  return true
+}
+
 /** Returns a cause of death, or null if you live another year. */
-export function deathCheck(life: Life): string | null {
+export function deathCheck(life: Life, warned = false): string | null {
   const rules = balance(life).deathRules
   const rng = stream(life, 'death')
   if (life.age < rules.minAge) return null
@@ -217,7 +243,8 @@ export function deathCheck(life: Life): string | null {
   const normalHealth = rules.healthCenter - Math.max(0, life.age - 25) * rules.healthPerYear
   let mult = Math.exp((normalHealth - life.stats.health) / rules.healthSpread)
   if (life.age < 40) mult = Math.min(mult, rules.youngCap) * rules.youngScale
-  if (life.stats.health <= 1 && life.age >= 40) mult = 60
+  // Give the player a turn to respond before applying excess health risk.
+  if (warned) mult = Math.min(1, mult)
   if (!rng.chance(clamp(base * mult, 0, 0.97))) return null
   return cause(life, rng)
 }

@@ -5530,6 +5530,7 @@
      "outcomes": [
       {
        "p": 0.3,
+       "proceeds": { "Book sales": 0.75, "Film rights": 0.25 },
        "text": "\"Any good?\" said the clerk. \"It takes a while to get going,\" you said. It sold and sold that year, and somebody made a very small movie out of it.",
        "fx": {
         "cash": [
@@ -5545,6 +5546,7 @@
       },
       {
        "p": 0.7,
+       "proceeds": { "Book sales": 1 },
        "text": "\"Any good?\" said the clerk. \"It takes a while to get going,\" you said. It sold nine hundred copies. One of those people wrote to you, and you have the letter by heart.",
        "fx": {
         "cash": [
@@ -5564,6 +5566,7 @@
      "label": "Sign the ones on the shelf when nobody is looking",
      "outcomes": [
       {
+       "proceeds": { "Book sales": 1 },
        "text": "They caught you, and then they pulled out a table, and then there was a line. It was six people. It was a line.",
        "fx": {
         "network": 5,

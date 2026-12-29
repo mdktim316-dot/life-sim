@@ -1,3 +1,4 @@
+import { careTalk } from './systems/careTalk'
 import type { Life } from './types'
 import { big, carsValue, clamp, money, homesValue, invested, netWorth, relAverage, totalDebt, tell } from './util'
 import { economyYear } from './systems/economy'
@@ -10,12 +11,12 @@ import { researchYear } from './careers/medicine'
 import { carsYear } from './systems/cars'
 import { homesYear } from './systems/homes'
 import { childMoney, creditYear, moneyYear } from './systems/money'
-import { bodyYear, deathCheck, peopleYear } from './systems/body'
+import { stressWarning, bodyYear, deathCheck, peopleYear } from './systems/body'
 import { eventsYear } from './systems/events'
 import { kidsYear } from './systems/kids'
 import { loveYear } from './systems/love'
 import { goalsYear } from './systems/goals'
-import { partYear } from './systems/hiring'
+import { partOffer, partYear } from './systems/hiring'
 import { nestYear } from './systems/nest'
 import { offerTracks } from './systems/tracks'
 import { trustYear } from './heir'
@@ -76,11 +77,13 @@ export function advanceYear(life: Life) {
   loveYear(life)
   nestYear(life)
   offerTracks(life)
+  careTalk(life)
+  partOffer(life)
   eventsYear(life)
   if (!life.career.job) life.pending = life.pending.filter(p => p.kind !== 'partner')
   goalsYear(life)
 
-  const cause = deathCheck(life)
+  const cause = deathCheck(life, stressWarning(life))
   if (life.career.retired && life.age === TAXES.retirement.penaltyFreeAge && life.money.pension > 0) tell(life, 4, 'money', `Your pension started: $${Math.round(life.money.pension).toLocaleString('en-US')} a year.`)
   snapshot(life)
   clean(life)

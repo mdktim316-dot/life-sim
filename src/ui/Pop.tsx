@@ -99,6 +99,7 @@ export function Outcome({ r, news }: { r: Result; news?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => { box.current?.focus({ preventScroll: true }) }, [])
   const cash = r.changes.filter(c => c.money)
+  const oneSource = r.proceeds?.length === 1 ? r.proceeds[0] : null
   const chips = r.changes.filter(c => !c.money)
   const done = <button key="done" className={r.lead || r.next ? 'ghost' : 'go'} onClick={finish}>{news ? NEWS.ok : RESULT_WORDS.done}</button>
   return (
@@ -112,7 +113,10 @@ export function Outcome({ r, news }: { r: Result; news?: boolean }) {
           {r.because && <p className="because">Because {r.because.replace(/\.$/, '')}.</p>}
           {r.story.map((t, i) => <p key={i} className="story">{t}</p>)}
           {r.needs.length > 0 && <><h3>{RESULT_WORDS.missing}</h3><Needs s={{ needs: r.needs, status: 'no', odds: 0 }} /></>}
-          {cash.length > 0 && <dl className="moved">{cash.map(c => <div key={c.label}><dt>{c.label}</dt><dd><small>{c.from}</small> <b className={c.tone}>{c.to}</b></dd></div>)}</dl>}
+          {r.proceeds && !oneSource && <dl className="moved proceeds">{r.proceeds.map(p => <div key={p.label}><dt>{p.label}</dt><dd><b className={p.amount >= 0 ? 'good' : 'bad'}>{p.amount >= 0 ? '+' : ''}{money(p.amount)}</b></dd></div>)}</dl>}
+          {cash.length > 0 && <dl className="moved">{cash.map(c => <div key={c.label}>
+            <dt>{oneSource && c.label === 'Cash' ? oneSource.label : c.label}</dt><dd><b className={c.tone}>{c.by}</b><small>{c.from} → {c.to}</small></dd>
+          </div>)}</dl>}
           {chips.length > 0 && <div className="effects">{chips.map((c, i) => <i key={c.label} className={c.tone} style={{ '--i': i } as CSSProperties}>{c.label} {c.by}</i>)}</div>}
           {r.why && <p className="why">{r.why}</p>}
         </div>

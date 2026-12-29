@@ -2,10 +2,10 @@ import { useState } from 'react'
 import type { Hours, Life, Opening } from '../../engine'
 import { BUSINESSES, LADDERS, LOANS, PART_TIME, PATHS, balance, careerById, type PartTime } from '../../engine/data'
 import { activityBlock, activityCost, doneThisYear, gigs, timeLeft } from '../../engine/systems/activities'
-import { partPay, partStanding, recruiterStanding } from '../../engine/systems/hiring'
+import { hourly, partPay, partStanding, recruiterStanding } from '../../engine/systems/hiring'
 import { gradeTarget } from '../../engine/systems/school'
 import { entryStanding } from '../../engine/standing'
-import { brandOf, contractLeft, payBand } from '../../engine/systems/career'
+import { brandOf, contractLeft, openingStanding, payBand } from '../../engine/systems/career'
 import { Efforts, MenuRow, Needs, Page, Row, Sheet, Status } from '../parts'
 import { money, plural } from '../format'
 import { icons, iconOf } from '../icons'
@@ -26,11 +26,12 @@ export function PartTimeScreen({ life }: { life: Life }) {
   return (
     <Page title="Part-Time Jobs">
       <nav className="menulist">
-        {all.map(({ p, s }) => <MenuRow key={p.id} dim={s.status === 'no'} icon={iconOf(p.icon)} title={p.title} note={p.id === now ? `${hours[life.edu.hours]} hours a week, ${money(partPay(life))} a year` : p.detail} tag={p.id === now ? 'Yours' : undefined} right={`$${p.rate.toFixed(2)}`} onClick={() => setPick(p)} />)}
+        {all.map(({ p, s }) => <MenuRow key={p.id} dim={s.status === 'no'} icon={iconOf(p.icon)} title={p.title} note={p.id === now ? `${hours[life.edu.hours]} hours a week, ${money(partPay(life))} a year` : p.detail} tag={p.id === now ? 'Yours' : undefined} right={`$${hourly(life, p).toFixed(2)}`} onClick={() => setPick(p)} />)}
       </nav>
       {pick && s && (
         <Sheet title={pick.title} onClose={() => setPick(null)} foot={pick.id === now ? <button className="ghost" onClick={() => { act({ t: 'partJob', id: null, hours: 'none' }); setPick(null) }}>Quit this job</button> : undefined}>
-          <p className="note">{pick.detail} ${pick.rate.toFixed(2)} an hour.</p>
+          <p className="note">{pick.detail} ${hourly(life, pick).toFixed(2)} an hour.</p>
+          {pick.id === now && life.career.partProgress && <p className="note">{life.career.partProgress.employer} · {plural(life.career.partProgress.years, 'year')}. Small raises and a chance at full-time work from year {PATHS.partTime.progress.years}.</p>}
           {s.status === 'no' ? <><h3>What you are missing</h3><Needs s={{ ...s, needs: s.needs.filter(n => !n.ok) }} /></> : <>
             <h3>How many hours a week?</h3>
             <Efforts label="Hours" value={pick.id === now ? life.edu.hours : 'none'} onPick={choose} options={(['few', 'lots'] as const).map(h => ({ id: h, label: `${hours[h]} hours`, big: money(partPay(life, pick.id, h)), under: student && h === 'lots' ? `Grades drop to ${gradeTarget(life, { hours: 'lots' }).toFixed(1)}` : h === 'few' ? 'You will barely notice' : 'You will be tired' }))} />
@@ -64,7 +65,7 @@ export function RecruiterScreen({ life }: { life: Life }) {
   const [pick, setPick] = useState<Opening | null>(null)
   const s = recruiterStanding(life)
   const called = life.memory.flags.recruiter === life.turn
-  const list = life.career.openings.filter(o => o.via === 'recruiter')
+  const list = life.career.openings.filter(o => o.via === 'recruiter' && o.status === 'open' && openingStanding(life, o).status === 'ready')
   return (
     <Page title="Recruiter">
       <p className="note pad">{s.status !== 'ready' ? 'Recruiters call people who already have a track record.' : called ? (list.length ? 'This is what they found. You would get any of these.' : 'Nothing this year. Try again after you age up.') : 'Tell them the one thing you want most. They only bring jobs you would get.'}</p>

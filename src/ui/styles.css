@@ -509,3 +509,18 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .mouse .menurow:hover, .mouse .stock button:hover, .mouse .lot button:hover, .mouse .list button:hover, .mouse .who button:hover { background: rgb(255 255 255 / .045); }
 .mouse .options button:hover, .mouse .ghost:hover:not(:disabled), .mouse .nudge:hover, .mouse .menulist.flat .menurow:hover { background: #2a4d41; }
 .mouse .go:hover:not(:disabled), .mouse .deck .age:hover { filter: brightness(1.06); } .mouse .icon:hover, .mouse .deck nav button:not(.age):hover, .mouse .deck nav button:not(.age):hover svg { color: var(--ink); }
+
+/* Give dialogs a distinct surface against the green game screen. */
+.veil {
+  --panel: #202a3b; --raised: #32425a; --line: #56677e; --night: #111925;
+  --ink: #fffdf6; --soft: #d1dbea; --good: #85f1ca; --bad: #ffb7a7; --own: #85f1ca; --owe: #ffb7a7;
+  background: rgb(3 7 15 / .81); color: var(--ink);
+}
+.veil .sheet, .veil .outcome { box-shadow: 0 0 0 1px #75859d, 0 20px 58px rgb(0 0 0 / .55); }
+.veil .options button { border: 1px solid var(--line); }
+.veil .moved dd { white-space: normal; overflow-wrap: anywhere; }
+.veil .moved dd small { display: block; color: var(--soft); margin-top: 3px; }
+.veil .moved dd small::after { content: none; }
+.moved.proceeds { background: var(--night); padding: 0 12px; border: none; border-radius: 10px; }
+.moved.proceeds div:last-child { border: none; }
+.moved.proceeds dt { color: var(--ink); }

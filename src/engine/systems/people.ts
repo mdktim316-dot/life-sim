@@ -39,6 +39,7 @@ export function roleName(p: Person): string {
 }
 /** "Nurse manager", "In seventh grade", "Retired" */
 export function doing(p: Person): string {
+  if (p.atHome) return 'Stay-at-home parent'
   if (p.work) return p.work.title ?? careerById(p.work.careerId).levels[p.work.level].title
   if (p.age < 1) return 'New here'
   if (p.age < 5) return 'Not in school yet'
@@ -114,6 +115,17 @@ export function closeness(life: Life, p: Person, effortRel = 0): number {
 
 /** One year of somebody else's life: a promotion, a layoff, a wedding, a baby. */
 export function ownYear(life: Life, p: Person, rng: Rng) {
+  if (p.atHome) {
+    if (p.age < p.atHome.until && p.role === 'spouse') return
+    p.work = p.atHome.job
+    delete p.atHome
+    if (p.role === 'spouse') {
+      const name = firstName(p)
+      tell(life, 2, 'good', LOVE.career.backLine.replace('{name}', name).replace('{job}', article(doing(p))).replace('{pay}', money(p.work.pay)))
+      news(life, 'mateBack', { name })
+    }
+    return
+  }
   if (p.age < 22 && !p.work) return
   const name = firstName(p)
   const t = traitOf(p)
@@ -153,15 +165,32 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
     }
     return
   }
+  const old = p.work.pay
+  const level = p.work.level
   const next = def.levels[p.work.level + 1]
   const top = def.levels.length - (drive < 0.55 ? 2 : drive < 0.8 ? 1 : 0)
   if (next && p.work.careerId !== 'medicine' && p.work.level + 1 < top && rng.chance(0.05 + drive * 0.12)) {
     const was = p.work.pay
     p.work.level++
     p.work.pay = Math.max(round(was * 1.05, 100), round(band(next.pay as number[], rng.range(0.25, 0.6)) * (1 + (cityPay(life.city) - 1) * def.cityAdjust), 100))
-    if (home) tell(life, 2, 'good', `${name} made ${inline(doing(p))}. ${pronounWord(p, 'Her', 'His', 'Their')} pay went from ${money(was)} to ${money(p.work.pay)}.`)
-    else if (p.role === 'child' && p.rel >= 30) say(life, 'people', line(life, rng, 'news', { name, job: inline(doing(p)) }))
+    if (p.role === 'child' && p.rel >= 30) say(life, 'people', line(life, rng, 'news', { name, job: inline(doing(p)) }))
   } else if (p.work.careerId === 'medicine' && p.work.level === 0 && p.age >= 30) p.work = findWork(life, 'rich', p.age, drive, rng, { medicine: 1 })
+  if (home) {
+    const c = LOVE.career
+    const promoted = level !== p.work.level
+    const roll = stream(life, 'spouse-pay')
+    if (!promoted && !def.selfEmployed && roll.chance(life.world.phase === 'recession' ? c.slumpChance : c.raiseChance)) {
+      const specialty = SPECIALTIES.find(s => s.title === p.work?.title)
+      const scale = def.levels[level].special === 'specialtyPay' ? specialty?.pay ?? 1 : 1
+      const ceiling = Math.round(def.levels[level].pay[2] * scale * (1 + (cityPay(life.city) - 1) * def.cityAdjust))
+      p.work.pay = Math.max(old, Math.min(ceiling, round(old * (1 + roll.range(c.raiseLow, c.raiseHigh)), 100)))
+    }
+    if (promoted || p.work.pay > old) {
+      const words = { name, job: inline(doing(p)), old: money(old), pay: money(p.work.pay), by: money(p.work.pay - old) }
+      tell(life, 2, 'good', (promoted ? c.upLine : c.raiseLine).replace(/\{(\w+)\}/g, (_, k: keyof typeof words) => words[k]))
+      news(life, promoted ? 'mateUp' : 'mateRaise', { name })
+    }
+  }
   if (!['sibling', 'friend', 'child'].includes(p.role)) return
   if (!p.mate && p.age >= 24 && p.age <= 46 && rng.chance(0.08)) {
     const pr = rng.weighted(['she', 'he'] as const, x => (x === p.pronoun ? 0.08 : 1))
