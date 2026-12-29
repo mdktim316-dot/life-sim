@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { icons } from './icons'
 import { money } from './format'
 import type { Standing } from '../engine/req'
-import { back } from './store'
+import { back, close, useGame } from './store'
 
 export function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return <section className="block"><header><h2>{title}</h2>{aside && <span className="aside">{aside}</span>}</header>{children}</section>
@@ -86,13 +86,14 @@ export function Sure({ title, text, yes, onYes, onClose }: { title: string; text
   return <Sheet title={title} onClose={onClose} foot={<><button className="ghost" onClick={onClose}>Never mind</button><button className="go danger" onClick={() => { onYes(); onClose() }}>{yes}</button></>}><p>{text}</p></Sheet>
 }
 
-/** A page opened from the Actions menu. */
+/** A full-screen page. The X always goes straight back to the main screen. */
 export function Page({ title, aside, children, foot }: { title: string; aside?: ReactNode; children: ReactNode; foot?: ReactNode }) {
   const box = useRef<HTMLElement>(null)
+  const deep = useGame().stack.length > 1
   useEffect(() => { box.current?.scrollTo(0, 0) }, [title])
   return (
     <>
-      <header className="top"><button className="icon" aria-label="Back" onClick={back}>{icons.back}</button><h1>{title}</h1>{aside && <span className="aside">{aside}</span>}</header>
+      <header className={deep ? 'top' : 'top flush'}>{deep && <button className="icon" aria-label="Back" onClick={back}>{icons.back}</button>}<h1>{title}</h1>{aside && <span className="aside">{aside}</span>}<button className="icon" aria-label="Close" onClick={close}>{icons.close}</button></header>
       <main className="page" ref={box}>{children}</main>
       {foot && <footer className="bottom">{foot}</footer>}
     </>
@@ -137,3 +138,5 @@ export function Compare({ head, rows }: { head: string[]; rows: { key: string; n
     </table></div>
   )
 }
+/** The math, one tap down. */
+export const Details = ({ label = 'Details', children }: { label?: string; children: ReactNode }) => <details className="more"><summary>{label}{icons.next}</summary>{children}</details>

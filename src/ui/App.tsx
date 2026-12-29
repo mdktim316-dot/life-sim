@@ -1,22 +1,24 @@
 import { useState } from 'react'
-import type { Life } from '../engine'
+import type { Life, Stats } from '../engine'
 import { netWorth } from '../engine/util'
+import { cityById } from '../engine/data'
 import { gradeName } from '../engine/systems/child'
 import { CarArt } from './CarArt'
 import { money, short } from './format'
 import { icons } from './icons'
 import { PendingSheet } from './PendingSheet'
-import { Sheet, Sure } from './parts'
-import { ActionsScreen } from './screens/ActionsScreen'
-import { AssetsScreen } from './screens/AssetsScreen'
+import { Bar, Sheet, Sure } from './parts'
+import { ActivitiesScreen } from './screens/ActivitiesScreen'
+import { AssetsScreen, GarageScreen, HomesScreen } from './screens/AssetsScreen'
+import { CareerScreen } from './screens/CareerScreen'
 import { CarPage } from './screens/GarageScreen'
 import { DealersScreen, ListingPage, LotScreen } from './screens/LotScreen'
 import { AgentScreen, AgentsScreen, HomeListingPage } from './screens/AgentScreen'
 import { HousePage } from './screens/HouseScreen'
 import { HomeScreen } from './screens/HomeScreen'
-import { LifeScreen } from './screens/LifeScreen'
-import { GiveScreen, MindScreen } from './screens/MindScreen'
-import { MoneyScreen } from './screens/MoneyScreen'
+import { LifeLog } from './screens/LifeLog'
+import { FunScreen, GiveScreen, MindScreen } from './screens/MindScreen'
+import { BankScreen, GoalsScreen, InvestScreen, LoansScreen, NetWorthScreen } from './screens/MoneyScreen'
 import { PeopleScreen } from './screens/PeopleScreen'
 import { ImportButton, ProfileScreen, exportLife } from './screens/ProfileScreen'
 import { CollegesScreen, SchoolScreen } from './screens/SchoolScreen'
@@ -25,7 +27,7 @@ import { SellScreen, ShoppingScreen } from './screens/ShoppingScreen'
 import { SummaryScreen } from './screens/Summary'
 import { CareersScreen, JobsScreen, WorkScreen } from './screens/WorkScreen'
 import { birthSetup } from '../save/format'
-import { begin, go, hush, open, showTab, useGame, viewPast, type Page, type Tab } from './store'
+import { act, begin, go, hush, open, useGame, viewPast, type Page, type PageId } from './store'
 
 export function App() {
   const g = useGame()
@@ -86,8 +88,12 @@ function Title() {
   )
 }
 
+const STATS: { key: keyof Stats; label: string; icon: keyof typeof icons }[] = [
+  { key: 'happiness', label: 'Happiness', icon: 'happiness' }, { key: 'health', label: 'Health', icon: 'health' }, { key: 'smarts', label: 'Smarts', icon: 'smarts' }, { key: 'looks', label: 'Looks', icon: 'looks' },
+]
+/** The main screen: who you are, the log, five things to tap and four bars. Everything else opens on top of it. */
 function Play() {
-  const { life: maybe, tab, stack } = useGame()
+  const { life: maybe, stack } = useGame()
   const life = maybe!
   if (life.dead) {
     return (
@@ -97,30 +103,40 @@ function Play() {
     )
   }
   const net = netWorth(life)
+  const cash = life.money.cash
   const page = stack[stack.length - 1]
+  const student = !!life.edu.k12 || !!life.edu.current
+  const spot = (id: PageId, icon: keyof typeof icons, label: string) => <button onClick={() => open(id)}>{icons[icon]}<span>{label}</span></button>
   return (
-    <div className="screen">
-      {!page && (
+    <div className="screen play">
+      <div className="main" inert={!!page}>
         <header className="who">
-          <button onClick={() => showTab('you')}><strong>{life.first} {life.last}</strong><small>{where(life)}</small></button>
-          <button onClick={() => (life.age >= 9 ? open('money') : showTab('assets'))} className="net"><strong className={net < 0 ? 'bad' : ''}>{Math.abs(net) < 1e6 ? money(net) : short(net)}</strong><small>Net worth</small></button>
+          <button aria-label="Open your profile" onClick={() => open('profile')}><strong>{life.first} {life.last}, {life.age}</strong><small>{where(life)}</small><small>{cityById(life.city).name}</small></button>
+          <button aria-label="Open your money" className="net" onClick={() => open('assets')}><strong>{cash < 1e6 ? money(cash) : short(cash)}</strong><small>Net worth <span className={net < 0 ? 'bad' : ''}>{Math.abs(net) < 1e5 ? money(net) : short(net)}</span></small></button>
         </header>
-      )}
-      {page ? <Opened life={life} page={page} /> : tab === 'life' ? <LifeScreen life={life} /> : tab === 'assets' ? <AssetsScreen life={life} /> : tab === 'people' ? <PeopleScreen life={life} /> : <ProfileScreen life={life} />}
-      <nav className="tabs">
-        {TABS.slice(0, 2).map(tabButton)}
-        <button className="act" aria-current={page ? 'page' : undefined} onClick={() => open('actions')}><i>{icons.actions}</i><span>Actions</span></button>
-        {TABS.slice(2).map(tabButton)}
-      </nav>
+        <LifeLog life={life} />
+        <footer className="deck">
+          <nav>
+            {student || life.age < 14 ? spot('career', 'school', 'School') : spot('career', 'career', 'Career')}
+            {spot('assets', 'assets', 'Assets')}
+            <button className="age" aria-label={`Age up to ${life.age + 1}`} onClick={() => act({ t: 'age' })}>{icons.plus}<span>Age</span></button>
+            {spot('people', 'people', 'People')}
+            {spot('activities', 'activities', 'Activities')}
+          </nav>
+          <div className="stats" role="group" aria-label="Your stats">
+            {STATS.map(s => {
+              const n = Math.round(life.stats[s.key])
+              return <div key={s.key} className={`stat ${s.key}${n < 25 ? ' low' : ''}`} role="img" aria-label={`${s.label} ${n} of 100`}>{icons[s.icon]}<span>{s.label}</span><Bar value={n} /><b>{n}</b></div>
+            })}
+          </div>
+        </footer>
+      </div>
+      {page && <div className="cover" key={stack.length === 1 ? page.id : 'deep'}><Opened life={life} page={page} /></div>}
       {life.pending.length > 0 && <PendingSheet life={life} />}
     </div>
   )
-  function tabButton([id, label]: [Tab, string]) {
-    return <button key={id} aria-current={!page && tab === id ? 'page' : undefined} onClick={() => showTab(id)}>{icons[id]}<span>{label}</span></button>
-  }
 }
 
-const TABS: [Tab, string][] = [['life', 'Life'], ['assets', 'Assets'], ['people', 'People'], ['you', 'Profile']]
 /** One line on where you are right now. */
 export function where(life: Life): string {
   const { edu, career, age } = life
@@ -131,12 +147,23 @@ export function where(life: Life): string {
 }
 function Opened({ life, page }: { life: Life; page: Page }) {
   switch (page.id) {
-    case 'actions': return <ActionsScreen life={life} />
+    case 'career': return <CareerScreen life={life} />
+    case 'assets': return <AssetsScreen life={life} />
+    case 'people': return <PeopleScreen life={life} />
+    case 'activities': return <ActivitiesScreen life={life} />
+    case 'profile': return <ProfileScreen life={life} />
     case 'school': return <SchoolScreen life={life} />
     case 'colleges': return <CollegesScreen life={life} />
     case 'work': return <WorkScreen life={life} />
     case 'jobs': return <JobsScreen life={life} />
     case 'careers': return <CareersScreen life={life} />
+    case 'garage': return <GarageScreen life={life} />
+    case 'homes': return <HomesScreen life={life} />
+    case 'networth': return <NetWorthScreen life={life} />
+    case 'bank': return <BankScreen life={life} />
+    case 'invest': return <InvestScreen life={life} />
+    case 'loans': return <LoansScreen life={life} />
+    case 'goals': return <GoalsScreen life={life} />
     case 'shopping': return <ShoppingScreen life={life} />
     case 'dealers': return <DealersScreen life={life} />
     case 'dealer': return <LotScreen life={life} id={page.arg} />
@@ -147,10 +174,9 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'house': return <HousePage life={life} id={page.arg} />
     case 'sell': return <SellScreen life={life} />
     case 'car': return <CarPage life={life} id={page.arg} />
-    case 'money': return <MoneyScreen life={life} />
     case 'home': return <HomeScreen life={life} />
     case 'mind': return <MindScreen life={life} />
+    case 'fun': return <FunScreen life={life} />
     case 'give': return <GiveScreen life={life} />
-    default: return <ActionsScreen life={life} />
   }
 }

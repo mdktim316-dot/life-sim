@@ -203,7 +203,7 @@ export function graduationCard(life: Life) {
     options.push({ id: `apply:${school.id}`, label: school.programId === 'med' ? `Medical school at ${school.name}` : 'One more year: master\'s in accounting', detail: `${school.programId === 'med' ? 'You meet everything they ask for' : 'Reaches the 150 credits for the CPA'}. About ${money(costQuote(life, school.programId, school.name).you)} a year` })
   }
   if (life.edu.level === 'associate') for (const c of colleges(life).filter(c => c.programId !== 'community' && schoolStanding(life, c).status === 'ready').sort((a, b) => b.gpa - a.gpa).slice(0, 2)) options.push({ id: `apply:${c.id}`, label: `Transfer to ${c.name}`, detail: 'Your 60 credits come with you' })
-  options.push({ id: 'none', label: 'Look around first', detail: 'Everything stays open under Actions' })
+  options.push({ id: 'none', label: 'Look around first', detail: 'Everything stays open under Career' })
   life.pending.push({
     id: uid(life, 'p'), kind: 'graduate', title: 'What now?',
     text: good.length ? 'These are the jobs you qualify for. Every one of them is yours if you want it.' : 'These doors are open today. More open with experience or more school.', options, data: { offers: show },

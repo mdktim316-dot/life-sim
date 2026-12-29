@@ -1,16 +1,15 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import type { Life, LogEntry, Stats } from '../../engine'
+import type { Life, LogEntry } from '../../engine'
 import { canSitCpa, cpaDone, examsComplete } from '../../engine/careers/accounting'
 import { matchTerms } from '../../engine/systems/money'
 import { canStudyMcat } from '../../engine/systems/school'
 import { icons } from '../icons'
-import { Bar } from '../parts'
 import { money, short } from '../format'
 import { gradeName } from '../../engine/systems/child'
 import { promotionStanding } from '../../engine/standing'
-import { act, open, showTab, useGame, type PageId } from '../store'
+import { open, useGame, type PageId } from '../store'
 
-/** Things worth a tap before the year goes by. Two at most, most urgent first. */
+/** Things worth a tap before the year goes by. Two at most, most urgent first. They sit at the end of the log, so they never cover it. */
 function nudges(life: Life): { text: string; page: PageId; arg?: string }[] {
   const out: { text: string; page: PageId; arg?: string }[] = []
   const { career, edu, money: m } = life
@@ -28,13 +27,10 @@ function nudges(life: Life): { text: string; page: PageId; arg?: string }[] {
   const broken = life.homes.find(h => h.issue && m.cash >= h.issueCost)
   if (broken) out.push({ text: `The ${broken.name.replace(/^The /, '')} needs a repair`, page: 'house', arg: broken.id })
   const match = matchTerms(life)
-  if (career.job && match.rate > 0 && m.save.k401 < match.upTo - 0.001) out.push({ text: 'You are leaving part of your 401(k) match behind', page: 'money' })
-  if (m.card > 2500 && m.cash > m.card) out.push({ text: 'You could pay off your credit card', page: 'money' })
+  if (career.job && match.rate > 0 && m.save.k401 < match.upTo - 0.001) out.push({ text: 'You are leaving part of your 401(k) match behind', page: 'invest' })
+  if (m.card > 2500 && m.cash > m.card) out.push({ text: 'You could pay off your credit card', page: 'loans' })
   return out.slice(0, 2)
 }
-const STATS: { key: keyof Stats; label: string; icon: keyof typeof icons }[] = [
-  { key: 'happiness', label: 'Happiness', icon: 'happiness' }, { key: 'health', label: 'Health', icon: 'health' }, { key: 'smarts', label: 'Smarts', icon: 'smarts' }, { key: 'looks', label: 'Looks', icon: 'looks' },
-]
 /** One line under each year: what came in and which way you moved. */
 function Recap({ life, age, quiet }: { life: Life; age: number; quiet: boolean }) {
   const i = life.snapshots.findIndex(s => s.age === age)
@@ -54,9 +50,11 @@ const Entry = ({ e }: { e: LogEntry }) => (
     {e.fx && <span className="effects">{e.fx.map(f => <i key={f}>{f}</i>)}</span>}
   </li>
 )
-export function LifeScreen({ life }: { life: Life }) {
+/** Every year of your life, oldest first. It jumps to the new year when you age up, and to the newest line when you do something. */
+export function LifeLog({ life }: { life: Life }) {
   const { fresh } = useGame()
-  const end = useRef<HTMLElement>(null)
+  const now = useRef<HTMLElement>(null)
+  const count = useRef(life.log.length)
   const years = useMemo(() => {
     const out: { age: number; list: LogEntry[] }[] = []
     for (const e of life.log) {
@@ -66,26 +64,29 @@ export function LifeScreen({ life }: { life: Life }) {
     if (out.at(-1)?.age !== life.age) out.push({ age: life.age, list: [] })
     return out
   }, [life.log.length, life.age])
-  useLayoutEffect(() => { end.current?.scrollIntoView({ block: 'start' }) }, [life.age, fresh])
+  useLayoutEffect(() => {
+    // The whole new year if it fits, or its heading and the biggest news if it doesn't
+    const box = now.current?.parentElement
+    if (box) now.current!.scrollIntoView({ block: now.current!.offsetHeight > box.clientHeight ? 'start' : 'end' })
+    count.current = life.log.length
+  }, [life.age, fresh, life.id])
+  useLayoutEffect(() => {
+    if (life.log.length > count.current) now.current?.scrollIntoView({ block: 'end' })
+    count.current = life.log.length
+  }, [life.log.length])
   const stress = life.stats.stress
   return (
-    <>
-      <main className="log" aria-live="polite">
-        {years.map((y, i) => (
-          <section key={y.age} ref={i === years.length - 1 ? end : undefined} className={i === years.length - 1 ? 'now' : ''}>
-            <h2><span>{y.age}</span></h2>
-            <ul>{y.list.map((e, j) => <Entry key={j} e={e} />)}<Recap life={life} age={y.age} quiet={!y.list.length} /></ul>
-          </section>
-        ))}
-      </main>
-      <div className="dock">
-        {nudges(life).map(n => <button key={n.text} className="nudge" onClick={() => open(n.page, n.arg)}><span>{n.text}</span>{icons.next}</button>)}
-        <div className="stats">
-          {STATS.map(s => <button key={s.key} onClick={() => showTab('you')} aria-label={`${s.label} ${Math.round(life.stats[s.key])} of 100`}>{icons[s.icon]}<span><small>{s.label}</small><Bar value={life.stats[s.key]} tone={life.stats[s.key] < 30 ? 'low' : ''} /></span></button>)}
-        </div>
-        {stress > 74 && <p className="warnline">Stress is at {Math.round(stress)}. Years like this cost you your health.</p>}
-        <button className="ageup" onClick={() => act({ t: 'age' })}>Age up <span>to {life.age + 1}</span></button>
-      </div>
-    </>
+    <main className="log" aria-live="polite">
+      {years.map((y, i) => (
+        <section key={y.age} ref={i === years.length - 1 ? now : undefined} className={i === years.length - 1 ? 'now' : ''}>
+          <h2>Age {y.age}</h2>
+          <ul>{y.list.map((e, j) => <Entry key={j} e={e} />)}<Recap life={life} age={y.age} quiet={!y.list.length} /></ul>
+          {i === years.length - 1 && <>
+            {stress > 74 && <p className="warnline">Stress is at {Math.round(stress)}. Years like this cost you your health.</p>}
+            {nudges(life).map(n => <button key={n.text} className="nudge" onClick={() => open(n.page, n.arg)}><span>{n.text}</span>{icons.next}</button>)}
+          </>}
+        </section>
+      ))}
+    </main>
   )
 }

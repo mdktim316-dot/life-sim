@@ -1,4 +1,4 @@
-// Things you choose to do from the Actions menu, once a year each.
+// Things you choose to do from the Activities tab, once a year each.
 import { ACTIVITIES, type Activity, type PersonActivity } from '../data'
 import type { Life, Person, StatKey } from '../types'
 import { clamp, money, say } from '../util'

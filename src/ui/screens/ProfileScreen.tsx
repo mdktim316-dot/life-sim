@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { Life, Stats } from '../../engine'
 import { FAMILY, cityById } from '../../engine/data'
 import { pack } from '../../save/format'
-import { Bar, Row, Section, Sure } from '../parts'
+import { Bar, Page, Row, Section, Sure } from '../parts'
 import { GENDER, plural } from '../format'
 import { abandon, go, importLife, toast, useGame } from '../store'
 
@@ -14,8 +14,8 @@ export function ProfileScreen({ life }: { life: Life }) {
   const [ask, setAsk] = useState(false)
   const rows = (list: typeof MAIN) => list.map(([k, label, hint]) => <div className="meter stat" key={k}><span>{label}<small>{hint}</small></span><Bar value={life.stats[k]} tone={(k === 'stress' ? life.stats[k] > 70 : life.stats[k] < 30) ? 'low' : 'own'} /><b>{Math.round(life.stats[k])}</b></div>)
   return (
-    <main className="page">
-      <Section title={`${life.first} ${life.last}, ${life.age}`} aside={cityById(life.city).name}>{rows(MAIN)}</Section>
+    <Page title={`${life.first} ${life.last}, ${life.age}`} aside={cityById(life.city).name}>
+      <Section title="Stats">{rows(MAIN)}</Section>
       <Section title="Character">{rows(MORE)}</Section>
       <Section title="Where you come from">
         <Row label="Born in" value={cityById(life.setup.city).name} />
@@ -28,7 +28,7 @@ export function ProfileScreen({ life }: { life: Life }) {
         <div className="exits"><button className="ghost" onClick={() => go('title')}>Main menu</button><button className="link danger" onClick={() => setAsk(true)}>Abandon this life</button></div>
       </Section>
       {ask && <Sure title="Abandon this life?" yes="Abandon it" text={`${life.first} never gets an ending, a summary or a score. This can't be undone.`} onYes={abandon} onClose={() => setAsk(false)} />}
-    </main>
+    </Page>
   )
 }
 export function exportLife(life: Life) {

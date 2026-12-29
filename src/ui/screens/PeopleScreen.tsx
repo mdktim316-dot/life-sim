@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Life, Person } from '../../engine'
 import { activityBlock, activityCost, doneThisYear, peopleActions } from '../../engine/systems/activities'
-import { Bar, Section, Sheet } from '../parts'
+import { Bar, Page, Section, Sheet } from '../parts'
 import { icons } from '../icons'
 import { money } from '../format'
 import { act } from '../store'
@@ -19,7 +19,7 @@ export function PeopleScreen({ life }: { life: Life }) {
     <button key={p.id} onClick={() => setWho(p.id)}><span>{p.name}<small>{role(p)}, {p.age}{p.note ? `. ${p.note}` : ''}</small><Bar value={p.rel} tone={p.rel < 25 ? 'low' : 'own'} /></span><b><small>{bond(p.rel)}</small></b>{icons.next}</button>
   ))}</div>
   return (
-    <main className="page">
+    <Page title="People">
       <Section title="Family">{family.length ? list(family) : <p className="note">Nobody left at home.</p>}</Section>
       <Section title="Friends">{friends.length ? list(friends) : <p className="note">{life.age < 5 ? 'You have not met anyone yet.' : 'Nobody close right now. Clubs, work and coaching all bring people in.'}</p>}</Section>
       {gone.length > 0 && <Section title="In memory"><p className="note">{gone.map(p => p.name).join(', ')}</p></Section>}
@@ -38,6 +38,6 @@ export function PeopleScreen({ life }: { life: Life }) {
           </div>
         </Sheet>
       )}
-    </main>
+    </Page>
   )
 }

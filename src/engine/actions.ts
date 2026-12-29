@@ -393,7 +393,7 @@ function choose(life: Life, option: string): string | null {
       resolveOffer(life, option, data.opening as Opening)
       break
     case 'school': // only in saves from before version 2
-      say(life, 'choice', 'You set the letter aside. Schools are listed under Actions now.')
+      say(life, 'choice', 'You set the letter aside. Schools are listed under Career now.')
       break
     case 'path':
       return choosePath(life, option)

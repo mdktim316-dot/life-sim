@@ -40,6 +40,9 @@ export function MindScreen({ life }: { life: Life }) {
     </Page>
   )
 }
+export function FunScreen({ life }: { life: Life }) {
+  return <Page title="Fun" aside={`${timeLeft(life)} free hours a week`}><div className="padtop"><ActivityList life={life} menu="fun" /></div></Page>
+}
 export function GiveScreen({ life }: { life: Life }) {
   return (
     <Page title="Give back" aside={`${timeLeft(life)} free hours a week`}>

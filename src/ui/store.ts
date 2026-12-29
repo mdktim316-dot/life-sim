@@ -4,13 +4,14 @@ import { newLife, step, type Action, type Life, type Setup } from '../engine'
 import { clearCurrent, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
 import { toPast, unpack, type PastLife } from '../save/format'
 
-export type Tab = 'life' | 'assets' | 'people' | 'you'
-export type PageId = 'actions' | 'school' | 'colleges' | 'work' | 'jobs' | 'careers' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'money' | 'home' | 'mind' | 'give' | 'car' | 'house'
+/** The four lists behind the bottom row, plus Profile behind your name. */
+export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
+export type PageId = TabId | 'school' | 'colleges' | 'work' | 'jobs' | 'careers' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'mind' | 'fun' | 'give' | 'car' | 'house'
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past'
-interface State { route: Route; tab: Tab; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean }
+interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean }
 
-let state: State = { route: 'loading', tab: 'life', stack: [], life: null, past: [], viewing: null, toast: null, fresh: 0, storage: true }
+let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, fresh: 0, storage: true }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -59,7 +60,7 @@ export function act(action: Action): boolean {
     return false
   }
   const life = r.state
-  set({ life, fresh: action.t === 'age' ? before : state.fresh, ...(action.t === 'age' || life.dead ? { tab: 'life' as Tab, stack: [] } : {}) })
+  set({ life, fresh: action.t === 'age' ? before : state.fresh, ...(action.t === 'age' || life.dead ? { stack: [] } : {}) })
   queue(() => saveCurrent(life))
   if (life.dead) {
     const done = toPast(life)
@@ -78,23 +79,24 @@ export function sayLast(kind?: string) {
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
 export function begin(setup: Setup, seed = newSeed()) {
   const life = newLife(setup, seed)
-  set({ life, route: 'play', tab: 'life', stack: [], fresh: 0 })
+  set({ life, route: 'play', stack: [], fresh: 0 })
   queue(() => saveCurrent(life))
 }
 export const go = (route: Route) => set({ route })
-export const showTab = (tab: Tab) => set({ tab, stack: [] })
-/** Open a page on top of the current one. Opening the Actions menu always starts from the top. */
-export const open = (id: PageId, arg?: string) => set({ stack: id === 'actions' ? [{ id }] : [...state.stack, { id, arg }] })
+/** Open a page on top of whatever is showing. */
+export const open = (id: PageId, arg?: string) => set({ stack: [...state.stack, { id, arg }] })
 export const back = () => set({ stack: state.stack.slice(0, -1) })
+/** The X on every page: straight back to the main screen. */
+export const close = () => set({ stack: [] })
 export const viewPast = (viewing: PastLife | null) => set({ viewing, route: viewing ? 'past' : 'title' })
 export function abandon() {
-  set({ life: null, route: 'title', tab: 'life', stack: [] })
+  set({ life: null, route: 'title', stack: [] })
   queue(() => clearCurrent())
 }
 export function importLife(text: string) {
   try {
     const life = unpack(text)
-    set({ life, route: 'play', tab: 'life', stack: [], fresh: life.log.length })
+    set({ life, route: 'play', stack: [], fresh: life.log.length })
     queue(() => saveCurrent(life))
     toast(`Loaded ${life.first} ${life.last}, ${life.age}.`)
   } catch (e) {

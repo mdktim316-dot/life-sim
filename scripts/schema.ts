@@ -128,7 +128,7 @@ export function walkSources(file: string, node: unknown): { missing: string[]; n
 
 const activity = { id: z.string(), name: z.string(), detail: z.string(), hours: z.number().min(0), cost: z.number().min(0), done: z.array(z.string()) }
 export const activitiesFile = z.looseObject({
-  list: z.array(z.strictObject({ ...activity, menu: z.enum(['mind', 'give']), when: cond, fx, done: strings })).min(10),
+  list: z.array(z.strictObject({ ...activity, menu: z.enum(['mind', 'fun', 'give']), when: cond, fx, done: strings })).min(10),
   people: z.array(z.strictObject({ ...activity, minAge: z.number(), roles: strings.optional(), below: z.number().optional(), rel: z.number(), fx: fx.optional() })).min(4),
   ask: z.record(z.string(), z.number()),
 })

@@ -63,7 +63,7 @@ export const CITIES = citiesFile.cities.map(c => ({ ...CITY_LEVELS[c.level as Ti
 export const PICKABLE = CITIES.filter(c => !c.old)
 export const FAMILY = family
 export const CLUBS = clubsFile.clubs as Club[]
-export interface Activity { id: string; menu: 'mind' | 'give'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
+export interface Activity { id: string; menu: 'mind' | 'fun' | 'give'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
 export interface PersonActivity { id: string; name: string; detail: string; minAge: number; roles?: string[]; below?: number; hours: number; cost: number; rel: number; fx?: Fx; done: string[] }
 export const ACTIVITIES = activitiesFile as unknown as { list: Activity[]; people: PersonActivity[]; ask: Record<Wealth, number> }
 export const TAXES = taxes

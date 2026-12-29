@@ -2,6 +2,21 @@
 
 These carry through every phase and **override `docs/SPEC.md`** where they differ. The newest section wins over older ones.
 
+## Phase 2 (this wins over everything below)
+
+The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surface with our depth one tap down. These are the defaults chosen while building it.
+
+### Main screen
+
+- Name, age, job or school, and city on the left. Cash on the right with net worth under it. The name opens Profile and the cash opens Assets.
+- The log runs oldest to newest, the way a story does. Ageing up shows the whole new year at the bottom, or starts at its heading when it is a long one.
+- The band above the bottom row is as tall as the part of the + button that sticks out, so the log always ends above the button.
+- Up to two reminders ("College applications are open") sit at the end of the log instead of floating over it.
+- The four stat bars stack on normal phones and go two by two on very short ones (under 640 px tall).
+- Every page has an X that goes straight back to the main screen, plus a back arrow once you are more than one page deep.
+- The old Money page is now Bank, Investments, Loans, Net worth and Goals under Assets. The full yearly budget is behind a Details tap on Net worth.
+- Activities holds Shopping, Mind and Body, Fun, Home and city, and Give back. Fun is new and has its own list.
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.

@@ -4,7 +4,7 @@ A text-based life simulator about careers, money and cars, made to be played on 
 
 **Play it:** https://mdktim316-dot.github.io/life-sim/
 
-On an iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. On Android, open it in Chrome and pick **Install app**. After the first visit it works with no signal. Your life saves on your device after every tap. Export a copy from the **Profile** tab if you want a backup or want to move it to another phone.
+On an iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. On Android, open it in Chrome and pick **Install app**. After the first visit it works with no signal. Your life saves on your device after every tap. Export a copy from your **Profile** (tap your name) if you want a backup or want to move it to another phone.
 
 ## Run it on a computer
 
