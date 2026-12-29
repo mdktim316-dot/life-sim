@@ -22,6 +22,16 @@ The request is in `docs/PHASE4.md`, word for word. Each step went out on its own
 - The switch is on the main menu and in Settings. "Show tips again" starts them over. What you have read is kept on the device, next to the saves.
 - Tapping the log to hurry a year along used to stop it from scrolling to the newest line. It scrolls now.
 
+### Step 3: the record book
+
+- **Best lives** is a page of its own. Seven all-time records on top, then a card for every finished life. Tap a record or a card to open that life. Coming back lands on the same card.
+- **Sort** by score, net worth, peak net worth, age, happiness, kids, cars, homes, top salary or newest. Tap again to flip it. If you sort by something the card does not show, it gets added to the card. **Filter** by career field (the one with the most years), family (once two lives share one) and stars.
+- **Happiest** is the average over the whole life, not the last year. **Biggest business** is the best year of sales. Businesses closed before Phase 4A never kept that number, so they do not count.
+- **A number a life never kept shows a dash** and sorts last both ways. We never fill one in. Lives from before today have no date, so they are last under Newest.
+- **Deleting** a life asks first and is only offered behind Edit, or at the bottom of the life. The plates and challenges it earned stay, since the game promises they do.
+- Stars and end dates are stored next to the life, not in it, so old and new saves both work and the save version did not change.
+- With 200 lives the page opens in about a twentieth of a second.
+
 ## Phase 4A: owning a business
 
 The request: income from your own business should have no cap, more locations should push it higher, and seven, eight and nine figures should stay rare. Also hiring, expansion, handing it to your kids, and a car dealership. It should be realistic, fun and simple.

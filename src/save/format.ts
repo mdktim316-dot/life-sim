@@ -11,7 +11,12 @@ import { noLove } from '../engine/create'
 import { nameFamily, settle } from '../engine/systems/people'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
-export interface PastLife { id: string; name: string; age: number; score: number; netWorth: number; title: string; summary: Summary; snapshots: Snapshot[]; life: Life }
+export interface PastLife { id: string; name: string; age: number; score: number; netWorth: number; title: string; summary: Summary; snapshots: Snapshot[]; life: Life
+  /** Starred by the player */
+  fav?: boolean
+  /** When it ended, on the device's clock. Lives from before we kept this have none */
+  at?: number
+}
 
 /**
  * One function per version bump. migrations[1] turns a version 1 save into version 2, and so on.
@@ -133,6 +138,8 @@ const SHARED = ['Browne', 'Lows']
 const OLD = new RegExp(`(?<![A-Za-z])(?:${Object.keys(oldNames.names).filter(n => !SHARED.includes(n)).sort((a, b) => b.length - a.length).map(escape).join('|')})(?![A-Za-z])|(?<=[|"]|\\b(?:at|into|from|joined) )(?:${SHARED.join('|')})(?![A-Za-z])`, 'g')
 export const renamed = <T>(value: T): T => JSON.parse(JSON.stringify(value).replace(OLD, name => (oldNames.names as Record<string, string>)[name]))
 const WEALTH: Record<string, Wealth> = { low: 'poor', modest: 'working', middle: 'middle', comfortable: 'upper', wealthy: 'rich' }
+/** Past lives are kept as they were, except for names we have since changed. Only the oldest ones can hold any. */
+export const readPast = (list: PastLife[]): PastLife[] => list.map(p => (Number(p.life?.saveVersion) < 5 ? renamed(p) : p))
 /** The old records keep titles, not levels, so the safest reading is that every past job was the entry level. */
 function bestLevels(life: any): Record<string, number> {
   const out: Record<string, number> = {}

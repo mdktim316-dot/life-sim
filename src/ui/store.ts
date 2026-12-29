@@ -5,9 +5,11 @@ import { newLife, step, type Action, type Big, type Life, type Setup } from '../
 import { refusal, resultOf, settingLine, type Result } from '../engine/result'
 import { findListing } from '../engine/systems/dealers'
 import { findHome } from '../engine/systems/homes'
-import { clearCurrent, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
+import { clearCurrent, deletePast as dropPast, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
 import { TIPS, choiceTip, loadTips, pointsAt, saveTips, tipFor, type Tips } from './tips'
-import { toPast, unpack, type PastLife, renamed } from '../save/format'
+import { readPast, toPast, unpack, type PastLife } from '../save/format'
+import { keepPlates } from './Plates'
+import { ALL, type Filter, type SortKey } from './records'
 
 /** The four lists behind the bottom row, plus Profile behind your name. */
 export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
@@ -18,6 +20,8 @@ export type Side = 'about' | 'settings' | 'plates' | 'lives'
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past' | 'art' | Side
 interface State { route: Route; behind: Route[]; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; storage: boolean; pop: Big | null; result: Result | null
   tips: Tips
+  /** How the record book is sorted, so it is the way you left it when you come back from a life */
+  lives: { by: SortKey; up: boolean; only: Filter }
   /** The line in the log a card is open for. It waits for a tap */
   news: number | null
   /** Lines worth stopping for that have not had their turn. Tapping ahead never skips one */
@@ -30,7 +34,7 @@ interface State { route: Route; behind: Route[]; stack: Page[]; life: Life | nul
   beat: number
 }
 
-let state: State = { route: 'loading', behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, tips: { on: false, seen: [], last: null }, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
+let state: State = { route: 'loading', behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, tips: { on: false, seen: [], last: null }, lives: { by: 'score', up: false, only: ALL }, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -51,7 +55,7 @@ export async function boot() {
   let problem: string | null = null
   try {
     life = await loadCurrent()
-    past = renamed(await loadPast())
+    past = readPast(await loadPast())
   } catch (e) {
     problem = e instanceof Error ? e.message : 'Your saves could not be opened.'
   }
@@ -113,7 +117,7 @@ export function act(action: Action): boolean {
   if (line) toast(line)
   queue(() => saveCurrent(life))
   if (life.dead) {
-    const done = toPast(life)
+    const done: PastLife = { ...toPast(life), at: Date.now() }
     set({ past: [...state.past.filter(p => p.id !== done.id), done] })
     queue(() => savePast(done))
   }
@@ -192,6 +196,21 @@ export function open(id: PageId, arg?: string) {
 export const back = () => set({ stack: state.stack.slice(0, -1) })
 /** The X on every page: straight back to the main screen. */
 export const close = () => set({ stack: [] })
+// ---- The record book ----
+export const sortLives = (lives: Partial<State['lives']>) => set({ lives: { ...state.lives, ...lives } })
+export function starPast(id: string) {
+  const past = state.past.map(p => (p.id === id ? { ...p, fav: !p.fav } : p))
+  set({ past })
+  queue(() => savePast(past.find(p => p.id === id)!))
+}
+export function deletePast(id: string) {
+  const gone = state.past.find(p => p.id === id)
+  if (!gone) return
+  keepPlates(gone)
+  set({ past: state.past.filter(p => p.id !== id) })
+  queue(() => dropPast(id))
+  toast(`${gone.name} is deleted.`)
+}
 export const viewPast = (viewing: PastLife | null) => set({ viewing, route: viewing ? 'past' : 'lives' })
 export function abandon() {
   sawEvents(state.life)

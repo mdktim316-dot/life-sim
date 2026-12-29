@@ -12,7 +12,7 @@ import { CarryOn, Estate, FamilyLine } from '../Family'
 
 const verdict = (n: number) => (n >= 850 ? 'One of the great ones' : n >= 750 ? 'A life well lived' : n >= 620 ? 'A good life' : n >= 480 ? 'A life with real ups and downs' : n >= 330 ? 'A hard road' : 'It never quite came together')
 
-export function SummaryScreen({ name, summary: s, snapshots, actions, life, past }: { name: string; summary: Summary; snapshots: Snapshot[]; actions: React.ReactNode; life: Life; past: PastLife[] }) {
+export function SummaryScreen({ name, summary: s, snapshots, actions, end, life, past }: { name: string; summary: Summary; snapshots: Snapshot[]; actions: React.ReactNode; end?: React.ReactNode; life: Life; past: PastLife[] }) {
   const best = Math.max(0, ...past.filter(p => p.id !== life.id).map(p => p.score))
   return (
     <main className="page summary">
@@ -47,6 +47,7 @@ export function SummaryScreen({ name, summary: s, snapshots, actions, life, past
       {s.careerPath.length > 0 && <Section title="Career">{s.careerPath.map((h, i) => <Row key={i} label={h.title} note={h.employer} value={h.from === h.to ? `${h.from}` : `${h.from} to ${h.to}`} />)}</Section>}
       {!!s.homesOwned?.length && <Section title="Homes"><div className="fleet">{s.homesOwned.map((h, i) => <figure key={i}><HomePic h={h} /><figcaption>{h.name}<small>{h.from === h.to ? `Age ${h.from}` : `Age ${h.from} to ${h.to}`}</small></figcaption></figure>)}</div></Section>}
       {s.carsOwned.length > 0 && <Section title="Cars"><div className="fleet">{s.carsOwned.map((c, i) => <figure key={i}><CarArt id={c.modelId} color={c.color} /><figcaption>{carModel(c.modelId).name}<small>{c.from === c.to ? `Age ${c.from}` : `Age ${c.from} to ${c.to}`}</small></figcaption></figure>)}</div></Section>}
+      {end}
     </main>
   )
 }

@@ -21,9 +21,15 @@ export function platesOf(p: PastLife): string[] {
   }
   return kept.get(p.id)!
 }
-export const platesFrom = (past: PastLife[]) => new Set(past.flatMap(platesOf))
+// Plates and finished challenges are yours for good, even if the life that earned them is deleted
+const KEPT = 'odometer-plates'
+const keptFor = (what: 'plates' | 'challenges'): string[] => { try { const k = JSON.parse(localStorage.getItem(KEPT) ?? '{}')[what]; return Array.isArray(k) ? k : [] } catch { return [] } }
+export function keepPlates(p: PastLife) {
+  try { localStorage.setItem(KEPT, JSON.stringify({ plates: [...new Set([...keptFor('plates'), ...platesOf(p)])], challenges: [...new Set([...keptFor('challenges'), ...challengesFrom([p])])] })) } catch { /* Private browsing keeps nothing anyway. */ }
+}
+export const platesFrom = (past: PastLife[]) => new Set([...keptFor('plates'), ...past.flatMap(platesOf)])
 /** A challenge is done if any life started for it won it. */
-export const challengesFrom = (past: PastLife[]) => new Set(past.filter(p => { try { return p.life.setup.challenge && tryOf(p.life)?.won } catch { return false } }).map(p => p.life.setup.challenge!))
+export const challengesFrom = (past: PastLife[]) => new Set([...keptFor('challenges'), ...past.filter(p => { try { return p.life.setup.challenge && tryOf(p.life)?.won } catch { return false } }).map(p => p.life.setup.challenge!)])
 
 /** Every plate there is. Nothing is a secret: what each one takes is written under it. */
 export function PlateWall({ past }: { past: PastLife[] }) {

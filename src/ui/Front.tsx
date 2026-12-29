@@ -8,19 +8,18 @@ import { where } from './App'
 import { CarArt } from './CarArt'
 import { Credits } from './Credits'
 import { Challenges, platesFrom, weekly } from './Plates'
-import { familyName } from './Family'
-import { money, short } from './format'
+import { money } from './format'
 import { iconOf, icons } from './icons'
 import { MenuRow, Section, Sure, Toggle } from './parts'
 import { ImportButton, exportLife } from './screens/ProfileScreen'
-import { go, leave, switchTips, tipsAgain, useGame, viewPast, visit } from './store'
+import { go, leave, switchTips, tipsAgain, useGame, visit } from './store'
 
 declare const __VERSION__: string
 
 /** A page off the title screen, with one way back. */
-export const Stand = ({ title, children }: { title: string; children: ReactNode }) => (
+export const Stand = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) => (
   <div className="screen stand">
-    <header className="top"><button className="icon" aria-label="Back" onClick={leave}>{icons.back}</button><h1>{title}</h1></header>
+    <header className="top"><button className="icon" aria-label="Back" onClick={leave}>{icons.back}</button><h1>{title}</h1>{aside}</header>
     <main className="page">{children}</main>
   </div>
 )
@@ -68,13 +67,6 @@ export function Title() {
       {dare && <Challenges past={past} playing={playing ? life : null} onClose={() => setDare(false)} />}
     </div>
   )
-}
-
-export function LivesScreen() {
-  const { past } = useGame()
-  return <Stand title="Best lives">
-    {past.length ? <div className="list">{[...past].sort((a, b) => b.score - a.score).map(p => <button key={p.id} onClick={() => viewPast(p)}><span>{p.name}, {p.age}<small>{p.title}, {short(p.netWorth)} · {familyName(p.life)} family{p.life.setup.from ? `. Generation ${p.life.setup.from.gen}` : ''}</small></span><b>{p.score}</b></button>)}</div> : <p className="note pad">Every life you finish is kept here.</p>}
-  </Stand>
 }
 
 const Fold = ({ title, children }: { title: string; children: ReactNode }) => <details className="fold"><summary><b>{title}</b>{icons.next}</summary>{children}</details>

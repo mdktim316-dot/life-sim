@@ -34,4 +34,5 @@ export async function loadCurrent(): Promise<Life | null> {
 export const saveCurrent = (life: Life) => run('current', 'readwrite', s => s.put(life, 'life'))
 export const clearCurrent = () => run('current', 'readwrite', s => s.delete('life'))
 export const savePast = (past: PastLife) => run('past', 'readwrite', s => s.put(past))
+export const deletePast = (id: string) => run('past', 'readwrite', s => s.delete(id))
 export const loadPast = () => run<PastLife[]>('past', 'readonly', s => s.getAll())

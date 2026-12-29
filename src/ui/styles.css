@@ -380,6 +380,26 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 
 .side .title .extras .toggle { grid-template-columns: 1fr auto; justify-items: stretch; min-height: 44px; padding: 0 12px; text-align: left; border-top: 1px solid var(--line); border-left: 0; }
 
+/* The record book */
+.top .edit { margin-left: auto; min-height: 44px; padding: 0 12px; font-weight: 600; color: var(--road); }
+.top .star { margin-left: auto; color: var(--soft); } .top .star[aria-pressed=true], .mark[aria-pressed=true] { color: var(--road); } .top .star[aria-pressed=true] svg, .mark[aria-pressed=true] svg, .sifts button[aria-pressed=true] svg { fill: currentColor; }
+.records { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 4px 0 12px; list-style: none; }
+.records li:first-child { grid-column: 1 / -1; } .records button { width: 100%; height: 100%; min-height: 74px; padding: 9px 13px; border-radius: 12px; background: var(--raised); display: grid; align-content: center; text-align: left; }
+.records small { line-height: 1.3; } .records b { font: 700 24px/1.1 var(--sign); color: var(--road); font-variant-numeric: tabular-nums; } .records li:first-child b { font-size: 38px; } .records span { font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .records button:disabled b { color: var(--soft); }
+.sortbar { position: sticky; top: 0; z-index: 2; margin: 0 -16px; padding: 8px 0; background: var(--ground); border-block: 1px solid var(--line); }
+.side .sortbar { position: static; }
+.sorts { position: relative; display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 8px; scrollbar-width: none; } .sorts::-webkit-scrollbar { display: none; }
+.sorts button { flex: none; min-height: 44px; padding: 0 13px; border-radius: 22px; background: var(--raised); font-size: 15px; font-weight: 500; white-space: nowrap; } .sorts button[aria-pressed=true] { background: var(--road); color: #1b1a10; font-weight: 600; } .sorts i { font-style: normal; padding-left: 5px; }
+.sifts { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; padding: 0 16px; }
+.sifts button { height: 44px; display: grid; place-items: center; border-radius: 9px; background: var(--raised); color: var(--soft); } .sifts button[aria-pressed=true] { color: var(--road); }
+.sifts select { min-width: 0; height: 44px; padding: 0 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 16px; }
+.count { padding: 10px 0 2px; } .lifecards { margin: 0; padding: 0; list-style: none; }
+.lifecard { display: grid; grid-template-columns: minmax(0, 1fr) 44px; border-bottom: 1px solid var(--line); content-visibility: auto; contain-intrinsic-size: auto 118px; }
+.lifecard .open { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 12px 0; text-align: left; } .lifecard .open > span { min-width: 0; } .lifecard b { font-weight: 600; font-size: 17px; display: block; line-height: 1.25; } .lifecard small { display: block; line-height: 1.3; }
+.lifecard dl { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-template-columns: 1.5fr; grid-auto-columns: 1fr; gap: 6px; margin: 4px 0 0; }
+.lifecard dt { font-size: 12.5px; color: var(--soft); line-height: 1.2; white-space: nowrap; } .lifecard dd { margin: 0; font: 600 18px/1.2 var(--sign); font-variant-numeric: tabular-nums; } .lifecard .on dd { color: var(--road); }
+.mark { width: 44px; height: 52px; margin-top: 6px; display: grid; place-items: center; color: rgb(255 255 255 / .34); } .mark svg { width: 22px; height: 22px; } .mark.danger { color: var(--bad); }
+
 /* One tip at a time, between the log and the buttons */
 .pointer { --x: 50%; position: relative; z-index: 1; flex: none; margin: 0 12px 6px; padding: 12px 14px 4px; border-radius: 12px; background: var(--ink); color: #14211c; animation: land .3s both; }
 .pointer p { font-size: 15.5px; line-height: 1.35; } .pointer div { display: flex; justify-content: flex-end; gap: 6px; }

@@ -1,14 +1,15 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { randomSetup, type Life, type Stats } from '../engine'
 import { netWorth } from '../engine/util'
 import { cityById } from '../engine/data'
 import { gradeName } from '../engine/systems/child'
-import { AboutScreen, LivesScreen, SettingsScreen, Stand, Title } from './Front'
+import { AboutScreen, SettingsScreen, Stand, Title } from './Front'
 import { PlateWall } from './Plates'
 import { money, short } from './format'
 import { icons } from './icons'
 import { PendingSheet } from './PendingSheet'
 import { Bar, Page as Whole } from './parts'
+import { DeleteLife, LivesScreen } from './screens/LivesScreen'
 import { ArtScreen } from './screens/ArtScreen'
 import { ActivitiesScreen } from './screens/ActivitiesScreen'
 import { EconomyScreen } from './screens/EconomyScreen'
@@ -39,11 +40,12 @@ import { EducationScreen } from './screens/EducationScreen'
 import { BusinessScreen, GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterScreen, SpecialScreen } from './screens/EarnScreens'
 import { Outcome, Pop, useRoll } from './Pop'
 import { Again } from './Family'
+import type { PastLife } from '../save/format'
 import { newsOf } from '../engine/result'
 import { useScreen } from './screen'
 import { TipCard } from './TipCard'
 import { pointsAt } from './tips'
-import { act, back, begin, go, hush, newSeed, open, tipNow, told, useGame, viewPast, type Page, type PageId } from './store'
+import { act, back, begin, go, hush, newSeed, open, starPast, tipNow, told, useGame, viewPast, type Page, type PageId } from './store'
 
 export function App() {
   const g = useGame()
@@ -57,13 +59,20 @@ export function App() {
       {g.route === 'lives' && <LivesScreen />}
       {g.route === 'art' && <ArtScreen />}
       {g.route === 'play' && g.life && <Play />}
-      {g.route === 'past' && g.viewing && (
-        <div className="screen">
-          <header className="top"><button className="icon" aria-label="Back" onClick={() => viewPast(null)}>{icons.back}</button><h1>{g.viewing.name}</h1></header>
-          <SummaryScreen name={g.viewing.name} summary={g.viewing.summary} snapshots={g.viewing.snapshots} life={g.viewing.life} past={g.past} actions={<><Again life={g.viewing.life} /><button className="ghost" onClick={() => exportLife(g.viewing!.life)}>Export</button></>} />
-        </div>
-      )}
+      {g.route === 'past' && g.viewing && <Finished p={g.past.find(p => p.id === g.viewing!.id) ?? g.viewing} past={g.past} />}
       {g.toast && <div className="toast" role="status">{g.toast}</div>}
+    </div>
+  )
+}
+
+/** One finished life, opened from the record book. */
+function Finished({ p, past }: { p: PastLife; past: PastLife[] }) {
+  const [ask, setAsk] = useState(false)
+  return (
+    <div className="screen">
+      <header className="top"><button className="icon" aria-label="Back" onClick={() => viewPast(null)}>{icons.back}</button><h1>{p.name}</h1><button className="icon star" aria-pressed={!!p.fav} aria-label={p.fav ? 'Unstar this life' : 'Star this life'} onClick={() => starPast(p.id)}>{icons.star}</button></header>
+      <SummaryScreen name={p.name} summary={p.summary} snapshots={p.snapshots} life={p.life} past={past} actions={<><Again life={p.life} /><button className="ghost" onClick={() => exportLife(p.life)}>Export</button></>} end={<div className="exits"><button className="link danger" onClick={() => setAsk(true)}>Delete this life</button></div>} />
+      {ask && <DeleteLife r={p} onClose={() => setAsk(false)} onGone={() => viewPast(null)} />}
     </div>
   )
 }
