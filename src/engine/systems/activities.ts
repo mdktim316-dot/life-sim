@@ -1,7 +1,7 @@
 // Things you choose to do from the Activities tab, once a year each.
 import { ACTIVITIES, LOVE, type Activity, type PersonActivity } from '../data'
 import type { Life, Person, StatKey } from '../types'
-import { clamp, money, say } from '../util'
+import { clamp, fresh, money, say } from '../util'
 import { meets } from '../cond'
 import { stream } from '../rng'
 import { applyFx } from './events'
@@ -37,7 +37,7 @@ export function doActivity(life: Life, id: string): string | null {
   life.memory.flags[key(id)] = life.turn
   life.money.cash -= activityCost(life, a)
   const rng = stream(life, `do-${id}`)
-  say(life, 'choice', rng.pick(a.done))
+  say(life, 'choice', fresh(life, rng, a.done))
   // The higher a stat already is, the less one more year of trying adds
   const stats = Object.fromEntries(Object.entries(a.fx.stats ?? {}).map(([k, by]) => [k, k !== 'stress' && (by as number) > 0 ? (by as number) * clamp((100 - life.stats[k as StatKey]) / 45, 0.1, 1) : by]))
   const line = life.log[life.log.length - 1]
@@ -62,7 +62,7 @@ export function doWith(life: Life, id: string, who: string): string | null {
     p.rel = clamp(p.rel + (aired ? 3 : a.rel), 0, 100)
     life.stats.stress = clamp(life.stats.stress + (aired ? -5 : 3), 0, 100)
     if (p.kid) p.kid.stats.happiness = clamp(p.kid.stats.happiness - (aired ? 0 : 5), 0, 100)
-    say(life, 'people', rng.pick(LOVE.lines[aired ? 'aired' : 'argue']).replaceAll('{name}', name))
+    say(life, 'people', fresh(life, rng, LOVE.lines[aired ? 'aired' : 'argue']).replaceAll('{name}', name))
     if (aired && p.own && p.own.habit !== 'even' && rng.chance(0.3)) {
       p.own.habit = 'even'
       say(life, 'people', `You and ${name} agreed on a budget we can both live with.`)
@@ -100,7 +100,7 @@ export function doWith(life: Life, id: string, who: string): string | null {
   // People you live with get different words from people you call
   const under = p.kid ? p.age < 18 && p.kid.custody !== 'theirs' : life.love.together && ['partner', 'fiance', 'spouse'].includes(p.role)
   const words = p.kid && p.age < 4 ? a.small ?? a.done : under ? a.home ?? a.done : a.done
-  if (words.length) say(life, 'people', rng.pick(words).replaceAll('{name}', name))
+  if (words.length) say(life, 'people', fresh(life, rng, words).replaceAll('{name}', name))
   if (a.fx) applyFx(life, a.fx, rng, {})
   if (id === 'drift') life.people = life.people.filter(x => x !== p)
   return null

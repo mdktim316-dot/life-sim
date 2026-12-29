@@ -773,11 +773,10 @@
    ]
   },
   {
-   "id": "rent_up",
+   "id": "rent_up", "topic": "rent",
    "title": "A letter under the door",
    "tone": "bad",
    "weight": 5,
-   "repeat": 9,
    "when": {
     "housing": [
      "alone",
@@ -858,11 +857,10 @@
    "lives": 0.7
   },
   {
-   "id": "building_sold",
+   "id": "building_sold", "topic": "rent",
    "title": "Under new ownership",
    "tone": "bad",
    "weight": 3.4,
-   "repeat": 22,
    "news": 1,
    "when": {
     "housing": [
@@ -1998,7 +1996,7 @@
    ]
   },
   {
-   "id": "h_shower",
+   "id": "h_shower", "topic": "homeless",
    "title": "A gym with a cheap plan",
    "tone": "mixed",
    "weight": 9,
@@ -2061,11 +2059,10 @@
    ]
   },
   {
-   "id": "h_voucher",
+   "id": "h_voucher", "topic": "homeless",
    "title": "A folding table and a clipboard",
    "tone": "good",
    "weight": 26,
-   "repeat": 2,
    "news": 1,
    "when": {
     "housing": [
@@ -2126,14 +2123,15 @@
          "happiness": -5,
          "stress": 4
         }
-       }
+       },
+       "follow": { "event": "h_voucher_back", "in": [1, 1] }
       }
      ]
     }
    ]
   },
   {
-   "id": "h_interview",
+   "id": "h_interview", "topic": "homeless",
    "title": "No address on the form",
    "tone": "mixed",
    "weight": 16,
@@ -2209,7 +2207,7 @@
    ]
   },
   {
-   "id": "h_tow",
+   "id": "h_tow", "topic": "homeless",
    "title": "The space is empty",
    "tone": "bad",
    "weight": 7,
@@ -2287,7 +2285,7 @@
    ]
   },
   {
-   "id": "h_kindness",
+   "id": "h_kindness", "topic": "homeless",
    "title": "A bag with your name on it",
    "tone": "good",
    "weight": 11,
@@ -2356,7 +2354,7 @@
    ]
   },
   {
-   "id": "h_hospital",
+   "id": "h_hospital", "topic": "homeless",
    "title": "The cut on your hand",
    "tone": "bad",
    "weight": 7,
@@ -2417,7 +2415,7 @@
    ]
   },
   {
-   "id": "h_family_sees",
+   "id": "h_family_sees", "topic": "homeless",
    "title": "Your {parentRole} is across the street",
    "tone": "bad",
    "weight": 10,
@@ -2622,7 +2620,6 @@
    "title": "The ladder is already out",
    "tone": "mixed",
    "weight": 7,
-   "repeat": 7,
    "when": {
     "housing": [
      "parents"

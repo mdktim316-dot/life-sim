@@ -1,0 +1,5700 @@
+{
+ "source": "tuning",
+ "events": [
+  {
+   "id": "pool_1",
+   "title": "Five dollars, every Friday",
+   "tone": "mixed",
+   "weight": 3.4,
+   "when": {
+    "employed": true,
+    "jobYears": [
+     1,
+     null
+    ],
+    "age": [
+     22,
+     58
+    ]
+   },
+   "text": "{coworker} walks the floor on Fridays with an envelope. Five dollars, same six numbers every week, eleven people. \"You in?\" says {coworker}. \"When we hit it, you will want to be in.\"",
+   "choices": [
+    {
+     "label": "Put in five",
+     "outcomes": [
+      {
+       "text": "You have never won anything. You like the envelope, and you like being asked.",
+       "fx": {
+        "cash": -260,
+        "flag": [
+         "pool_in"
+        ],
+        "stats": {
+         "happiness": 2
+        }
+       },
+       "follow": {
+        "event": "pool_2",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say the lottery is a tax on hope",
+     "outcomes": [
+      {
+       "text": "{coworker} grinned and moved on to the next desk. Somebody hummed.",
+       "fx": {
+        "network": -2
+       },
+       "follow": {
+        "event": "pool_2",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Offer to run the spreadsheet",
+     "outcomes": [
+      {
+       "text": "You made a tab for every week and a photo of every ticket. Nobody asked for that. It became the most important thing you ever did there.",
+       "fx": {
+        "network": 4,
+        "cash": -260,
+        "flag": [
+         "pool_in",
+         "pool_list"
+        ],
+        "stats": {
+         "discipline": 1
+        }
+       },
+       "follow": {
+        "event": "pool_2",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The office pool",
+    "part": 1
+   }
+  },
+  {
+   "id": "pool_2",
+   "title": "Somebody is screaming in the break room",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "amounts": {
+    "jackpot": [
+     1400000,
+     1400000
+    ]
+   },
+   "text": "You think somebody is hurt. Then you hear the numbers, read out one at a time, and a chair goes over. The pool hit. {jackpot}, before tax, eleven ways.",
+   "choices": [
+    {
+     "label": "Go in",
+     "outcomes": [
+      {
+       "text": "Everybody was hugging. {coworker} was sitting down, holding the ticket with two fingers, like it was hot. Then someone from the fourth floor said, \"I paid in for years. I just skipped the one week.\"",
+       "fx": {
+        "stats": {
+         "happiness": 6,
+         "stress": 4
+        }
+       },
+       "follow": {
+        "event": "pool_3",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Look for your name on the list first",
+     "outcomes": [
+      {
+       "text": "There was a list, and there was an argument about the list before the shouting had even stopped.",
+       "fx": {
+        "stats": {
+         "stress": 6
+        }
+       },
+       "follow": {
+        "event": "pool_3",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The office pool",
+    "part": 2
+   }
+  },
+  {
+   "id": "pool_3",
+   "title": "Whose ticket it was",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "It is in a lawyer's office now. {coworker} says two tickets were bought that Friday, and the winner was the personal one. The envelope is in a plastic bag on the table. Everyone who used to share a microwave is looking at a wall.",
+   "choices": [
+    {
+     "label": "Hand over your photo of the ticket and the date",
+     "when": {
+      "flag": [
+       "pool_list"
+      ]
+     },
+     "outcomes": [
+      {
+       "text": "It took the lawyer four seconds to read it. {coworker} looked at you for a long time, and then nodded. You heard later there had been a sick kid, and a loan.",
+       "fx": {
+        "network": 5,
+        "stats": {
+         "reputation": 6
+        }
+       },
+       "follow": {
+        "event": "pool_list_end",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Offer to split it twelve ways and go home",
+     "outcomes": [
+      {
+       "text": "It was quiet. Then the person from the fourth floor started crying, and one by one people began to nod.",
+       "fx": {
+        "impact": 4,
+        "network": 4,
+        "stats": {
+         "stress": -3
+        }
+       },
+       "follow": {
+        "event": "pool_split",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Fight it",
+     "outcomes": [
+      {
+       "text": "You hired your own lawyer. So did everyone else. The microwave got a sign on it with rules.",
+       "fx": {
+        "cash": -3800,
+        "network": -6,
+        "stats": {
+         "stress": 11
+        }
+       },
+       "follow": {
+        "event": "pool_fight",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Walk away from it",
+     "outcomes": [
+      {
+       "text": "You told them to leave you out of it. Your desk was by the window, and you looked out of it a lot that year.",
+       "fx": {
+        "stats": {
+         "happiness": -2,
+         "stress": -6,
+         "reputation": 2
+        }
+       },
+       "follow": {
+        "event": "pool_away",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The office pool",
+    "part": 3
+   }
+  },
+  {
+   "id": "pool_list_end",
+   "title": "The check has your name on it",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "flag": [
+     "pool_in"
+    ]
+   },
+   "text": "It comes in the mail, folded in thirds, with a stub that says OFFICE POOL as if that were a normal company. Eleven of these went out. {coworker} got one too. That was your idea.",
+   "choices": [
+    {
+     "label": "Put it to work",
+     "outcomes": [
+      {
+       "text": "You put it away and drove the same car for five more years. The spreadsheet has its own frame.",
+       "fx": {
+        "toBrokerage": [
+         62000,
+         84000
+        ],
+        "win": "Won the office pool and kept the proof",
+        "stats": {
+         "happiness": 8
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Do one big dumb thing with some of it",
+     "outcomes": [
+      {
+       "text": "You took the ten of them to a lake for a week. {coworker} cooked. Nobody talked about the plastic bag, and then somebody did, and it was fine.",
+       "fx": {
+        "cash": [
+         42000,
+         58000
+        ],
+        "win": "Won the office pool and kept the friends",
+        "network": 6,
+        "stats": {
+         "happiness": 12
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The office pool",
+    "part": 4
+   }
+  },
+  {
+   "id": "pool_split",
+   "title": "Twelve ways",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "Twelve checks instead of eleven. After tax it is a used car and a cushion. The person from the fourth floor bought everyone lunch, and has every Friday since.",
+   "choices": [
+    {
+     "label": "Bank it",
+     "outcomes": [
+      {
+       "text": "You still put in five dollars on Fridays. It has never hit again. That is not really the point.",
+       "fx": {
+        "cash": [
+         52000,
+         68000
+        ],
+        "stats": {
+         "happiness": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Give part of it to {coworker}",
+     "outcomes": [
+      {
+       "text": "You found out about the loan. You slid an envelope across the desk, the same envelope. {coworker} could not say anything, and did not have to.",
+       "fx": {
+        "cash": [
+         36000,
+         48000
+        ],
+        "impact": 7,
+        "win": "Split the office jackpot and made it fair",
+        "stats": {
+         "happiness": 7
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The office pool",
+    "part": 4
+   }
+  },
+  {
+   "id": "pool_fight",
+   "title": "Settled, on a Tuesday",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "It took years. The lawyers got the car, the cushion and the lake house. There are eleven of you, and no two are speaking. The settlement is one page long.",
+   "choices": [
+    {
+     "label": "Cash it",
+     "outcomes": [
+      {
+       "text": "After the bills it bought a refrigerator. It is a good refrigerator. You think of everyone when it hums.",
+       "fx": {
+        "cash": [
+         4000,
+         9000
+        ],
+        "network": -3,
+        "regret": "Took a lottery ticket to court and lost the whole office",
+        "stats": {
+         "happiness": -6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Call {coworker}",
+     "outcomes": [
+      {
+       "text": "It rang six times. \"I wondered who would call,\" said {coworker}. You had coffee. You were both older, and it was only money.",
+       "fx": {
+        "cash": [
+         4000,
+         9000
+        ],
+        "impact": 2,
+        "newFriend": true,
+        "stats": {
+         "happiness": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The office pool",
+    "part": 4
+   }
+  },
+  {
+   "id": "pool_away",
+   "title": "Lunch with the person who won",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "You run into {coworker} at a gas station. New truck, same coat. The rest of them never spoke to {coworker} again. \"You were the only one who did not come after me,\" says {coworker}.",
+   "choices": [
+    {
+     "label": "Have lunch",
+     "outcomes": [
+      {
+       "text": "{coworker} paid. In the parking lot there was an envelope with your name on it, the old kind. You had only ever put in five dollars.",
+       "fx": {
+        "cash": [
+         9000,
+         16000
+        ],
+        "newFriend": true,
+        "stats": {
+         "happiness": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Wish {coworker} well and pump your gas",
+     "outcomes": [
+      {
+       "text": "You meant it. You drove home the long way, light as anything.",
+       "fx": {
+        "stats": {
+         "happiness": 3,
+         "stress": -6,
+         "reputation": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The office pool",
+    "part": 4
+   }
+  },
+  {
+   "id": "leave_1",
+   "title": "{boss} is leaving",
+   "tone": "mixed",
+   "weight": 3.4,
+   "when": {
+    "employed": true,
+    "jobYears": [
+     1,
+     null
+    ],
+    "age": [
+     23,
+     48
+    ],
+    "expYears": 2,
+    "group": [
+     "accounting",
+     "finance",
+     "banking",
+     "consulting",
+     "tech",
+     "engineering",
+     "law",
+     "sales",
+     "office"
+    ]
+   },
+   "amounts": {
+    "savings": [
+     6000,
+     14000
+    ]
+   },
+   "text": "{boss} closes the door behind you, which never happens. \"I am starting my own shop. I can take one person. The pay is half and the office is above a dry cleaner.\" There is a paper bag on the desk with a plant in it.",
+   "choices": [
+    {
+     "label": "Say you can't, and help carry boxes",
+     "outcomes": [
+      {
+       "text": "You carried nine boxes to a small car. {bossFirst} gave you the plant. \"Keep my number,\" said {bossFirst}.",
+       "fx": {
+        "network": 5,
+        "flag": [
+         "boss_plant"
+        ]
+       },
+       "follow": {
+        "event": "leave_2",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Work nights for them, quietly",
+     "outcomes": [
+      {
+       "text": "Tuesdays and Thursdays, above the dry cleaner, for a slice of whatever it becomes. It smelled like steam and coffee. You were very tired and it was the most fun you had had in years.",
+       "fx": {
+        "network": 7,
+        "flag": [
+         "boss_plant",
+         "boss_nights"
+        ],
+        "stats": {
+         "stress": 8,
+         "smarts": 2
+        }
+       },
+       "follow": {
+        "event": "leave_2",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Put {savings} into it",
+     "cost": "savings",
+     "outcomes": [
+      {
+       "text": "{bossFirst} stared at the check. \"You know this is a bad idea,\" said {bossFirst}. You both signed a page torn out of a notebook.",
+       "fx": {
+        "cash": "-savings",
+        "network": 5,
+        "flag": [
+         "boss_plant",
+         "boss_money"
+        ]
+       },
+       "follow": {
+        "event": "leave_2",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell the people upstairs before {bossFirst} does",
+     "outcomes": [
+      {
+       "text": "They thanked you and gave you the desk. {bossFirst} left that afternoon with one box, and looked at you once from the elevator.",
+       "fx": {
+        "payPct": 0.06,
+        "flag": [
+         "boss_told"
+        ],
+        "stats": {
+         "reputation": -6
+        }
+       },
+       "follow": {
+        "event": "leave_told",
+        "in": [
+         3,
+         5
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The desk by the door",
+    "part": 1
+   }
+  },
+  {
+   "id": "leave_2",
+   "title": "Above the dry cleaner",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "{boss} calls at eleven at night. They have one client, a good one, and the client wants to double everything by June. \"I need somebody I trust to tell me if I am about to do something stupid.\"",
+   "choices": [
+    {
+     "label": "Tell {bossFirst} to do it",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "They hired four people in a month. One of them slept under the desk. June came, and it was done.",
+       "fx": {
+        "network": 4,
+        "stats": {
+         "stress": 3
+        }
+       },
+       "follow": {
+        "event": "leave_boom",
+        "in": [
+         2,
+         4
+        ]
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "They hired four people in a month. In May the client changed its mind.",
+       "fx": {
+        "stats": {
+         "stress": 5
+        }
+       },
+       "follow": {
+        "event": "leave_bust",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell {bossFirst} to do half",
+     "outcomes": [
+      {
+       "text": "{bossFirst} was annoyed for a week. Half turned out to be exactly as much as eleven people could do.",
+       "fx": {
+        "network": 4,
+        "stats": {
+         "smarts": 2
+        }
+       },
+       "follow": {
+        "event": "leave_steady",
+        "in": [
+         3,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Go and help for two weeks",
+     "outcomes": [
+      {
+       "text": "You used your vacation. You wrote the plan on the back of a dry-cleaning ticket, and it is still taped to the wall over there.",
+       "fx": {
+        "network": 8,
+        "perf": -2,
+        "stats": {
+         "stress": 8
+        }
+       },
+       "follow": {
+        "event": "leave_boom",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The desk by the door",
+    "part": 2
+   }
+  },
+  {
+   "id": "leave_boom",
+   "title": "They took the whole building",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "flag": [
+     "boss_plant"
+    ]
+   },
+   "text": "The dry cleaner is a lobby now. There are sixty people. {boss} walks you past all of them to a corner office with one thing in it: the plant.",
+   "choices": [
+    {
+     "label": "Ask what the page from the notebook is worth",
+     "when": {
+      "flag": [
+       "boss_money"
+      ]
+     },
+     "outcomes": [
+      {
+       "text": "{bossFirst} had it in a frame. A lawyer read it out loud, trying not to smile. Then somebody wrote a number down and turned it around.",
+       "fx": {
+        "cash": [
+         70000,
+         210000
+        ],
+        "win": "Bet on your old boss, above a dry cleaner",
+        "stats": {
+         "happiness": 9
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask for the slice you were promised",
+     "when": {
+      "flag": [
+       "boss_nights"
+      ]
+     },
+     "outcomes": [
+      {
+       "text": "\"I thought you would never ask,\" said {bossFirst}. It was all written down, every Tuesday and every Thursday.",
+       "fx": {
+        "cash": [
+         38000,
+         90000
+        ],
+        "win": "Worked nights above a dry cleaner until it paid off",
+        "stats": {
+         "happiness": 8
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take the office",
+     "outcomes": [
+      {
+       "text": "You start on the first. You bring the plant water every Monday.",
+       "fx": {
+        "poach": 0.28,
+        "network": 5,
+        "stats": {
+         "happiness": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say it looks good on them, and go back to work",
+     "outcomes": [
+      {
+       "text": "{bossFirst} walked you all the way down to the street. You have an open door there for the rest of your life, and you have used it twice.",
+       "fx": {
+        "network": 9,
+        "stats": {
+         "happiness": 3,
+         "reputation": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The desk by the door",
+    "part": 3
+   }
+  },
+  {
+   "id": "leave_bust",
+   "title": "A box, and the plant",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "The sign is off the door above the dry cleaner. {boss} is sitting on the stairs with a box, and does not get up. \"Everybody got paid,\" says {bossFirst}. \"I made sure everybody got paid.\"",
+   "choices": [
+    {
+     "label": "Sit down on the stairs",
+     "outcomes": [
+      {
+       "text": "You sat there until the street lights came on. You talked about everything else. {bossFirst} has told people about that hour.",
+       "fx": {
+        "impact": 4,
+        "network": 4,
+        "stats": {
+         "happiness": 1
+        }
+       },
+       "follow": {
+        "event": "leave_after",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get {bossFirst} an interview at your place",
+     "outcomes": [
+      {
+       "text": "{bossFirst} took a job two levels under yours. It was strange for a week. Then it was the best team you were ever on.",
+       "fx": {
+        "impact": 5,
+        "perf": 7,
+        "network": 5
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you are sorry and that you have to run",
+     "outcomes": [
+      {
+       "text": "You did have to run. You thought about the plant all the way home.",
+       "fx": {
+        "network": -4,
+        "stats": {
+         "happiness": -3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The desk by the door",
+    "part": 3
+   }
+  },
+  {
+   "id": "leave_steady",
+   "title": "Eleven people and a coffee machine",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "{boss}'s shop never got big. It has eleven people, a good coffee machine, and everyone goes home at five. {bossFirst} is thinking about retiring. \"I would rather hand it to somebody than sell it.\"",
+   "choices": [
+    {
+     "label": "Say you want it",
+     "outcomes": [
+      {
+       "text": "It took a year of Saturdays to learn. You own a third of it, then half. The coffee is very good.",
+       "fx": {
+        "cash": [
+         22000,
+         48000
+        ],
+        "win": "Was handed the keys to a small, good shop",
+        "poach": 0.16,
+        "stats": {
+         "happiness": 8,
+         "stress": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Help {bossFirst} sell it to the people who work there",
+     "outcomes": [
+      {
+       "text": "Eleven people and one lawyer, all signing the same page. Somebody cried on the page. It still counts.",
+       "fx": {
+        "impact": 8,
+        "cash": [
+         3000,
+         7000
+        ],
+        "network": 6
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell {bossFirst} to take the money and buy a boat",
+     "outcomes": [
+      {
+       "text": "{bossFirst} did. You got a postcard with a boat on it, and then a second one, with a different boat.",
+       "fx": {
+        "network": 3,
+        "stats": {
+         "happiness": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The desk by the door",
+    "part": 3
+   }
+  },
+  {
+   "id": "leave_told",
+   "title": "The elevator again",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "You are in a waiting room, for a job you want. The door opens, and the person who runs the place comes out to get you. It is {boss}.",
+   "choices": [
+    {
+     "label": "Say you were wrong",
+     "outcomes": [
+      {
+       "text": "{bossFirst} let it sit there. \"It was a long time ago,\" said {bossFirst}. \"I did all right.\" You did not get the job. You got a handshake, and you slept that night.",
+       "fx": {
+        "stats": {
+         "happiness": 2,
+         "stress": -4,
+         "reputation": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Do the interview as if nothing happened",
+     "outcomes": [
+      {
+       "text": "It was twenty minutes and very polite. At the end {bossFirst} held the elevator door for you, and you looked at your shoes.",
+       "fx": {
+        "regret": "Told on the person who trusted you with their plan",
+        "stats": {
+         "happiness": -6,
+         "reputation": -3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The desk by the door",
+    "part": 3
+   }
+  },
+  {
+   "id": "leave_after",
+   "title": "{bossFirst} pays you back",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "{boss} works for a good company now, and is in charge of picking who gets a large, dull, wonderful contract. \"I only know one person who sat on the stairs,\" says the voice on the phone.",
+   "choices": [
+    {
+     "label": "Take the meeting",
+     "outcomes": [
+      {
+       "text": "You got it fair and square: best price, best plan. {bossFirst} left the room for the vote. It made your year.",
+       "fx": {
+        "perf": 12,
+        "network": 6,
+        "cash": [
+         6000,
+         14000
+        ],
+        "stats": {
+         "reputation": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Send your best person instead of you",
+     "outcomes": [
+      {
+       "text": "You did not want anyone to say it was a favor. It went to your team anyway, and the best person got promoted.",
+       "fx": {
+        "impact": 5,
+        "perf": 6,
+        "stats": {
+         "reputation": 6
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The desk by the door",
+    "part": 4
+   }
+  },
+  {
+   "id": "love_1",
+   "title": "A second toothbrush",
+   "tone": "mixed",
+   "weight": 3.4,
+   "when": {
+    "age": [
+     28,
+     64
+    ],
+    "hasParent": true,
+    "parentAge": [
+     58,
+     82
+    ],
+    "parents": [
+     0,
+     1
+    ]
+   },
+   "text": "Something is different at your {parentRole}'s place. There is music on. There is a second toothbrush, in its own cup. \"I have met somebody,\" says your {parentRole}, and turns red, at that age. \"Online.\"",
+   "choices": [
+    {
+     "label": "Say you are happy, and ask everything",
+     "outcomes": [
+      {
+       "text": "You got the whole story, with pictures. The somebody is named {who}, likes boats, and has not been able to video chat because of a camera problem.",
+       "fx": {
+        "stats": {
+         "happiness": 3
+        },
+        "rel": {
+         "parents": 8
+        }
+       },
+       "follow": {
+        "event": "love_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say to be careful out there",
+     "outcomes": [
+      {
+       "text": "Your {parentRole} turned the music down. \"I have been careful for eleven years,\" came the answer.",
+       "fx": {
+        "stats": {
+         "stress": 2
+        },
+        "rel": {
+         "parents": -3
+        }
+       },
+       "follow": {
+        "event": "love_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Look {who} up without saying so",
+     "outcomes": [
+      {
+       "text": "There were forty people with that name and none of them had a boat. You closed the laptop and did not know what you knew.",
+       "fx": {
+        "flag": [
+         "love_looked"
+        ],
+        "stats": {
+         "stress": 5,
+         "smarts": 1
+        }
+       },
+       "follow": {
+        "event": "love_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Somebody with a boat",
+    "part": 1
+   }
+  },
+  {
+   "id": "love_2",
+   "title": "{who} needs a small favor",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasParent": true
+   },
+   "amounts": {
+    "wire": [
+     3200,
+     6400
+    ]
+   },
+   "text": "Your {parentRole} mentions it while drying a dish. {who} is stuck in a port somewhere with a frozen bank card. It is only {wire}. It would be paid back Friday.",
+   "choices": [
+    {
+     "label": "Ask to be on the next call",
+     "outcomes": [
+      {
+       "p": 0.45,
+       "text": "Your {parentRole} set the phone against the fruit bowl. It rang, and rang, and then a face came up.",
+       "fx": {
+        "stats": {
+         "stress": 4
+        }
+       },
+       "follow": {
+        "event": "love_real",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.55,
+       "text": "Your {parentRole} set the phone against the fruit bowl. The picture never came on. The voice was in a hurry, and got angry, and the line went dead.",
+       "fx": {
+        "stats": {
+         "stress": 6
+        },
+        "rel": {
+         "parents": 3
+        }
+       },
+       "follow": {
+        "event": "love_fake",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say it is a scam, right there, by the sink",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "The dish went into the rack very quietly. \"You think nobody could want me,\" said your {parentRole}. You drove home feeling sick.",
+       "fx": {
+        "stats": {
+         "stress": 7
+        },
+        "rel": {
+         "parents": -12
+        }
+       },
+       "follow": {
+        "event": "love_fake",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "The dish went into the rack very quietly. \"Come to dinner Sunday,\" said your {parentRole}. \"You can tell {who} that yourself.\"",
+       "fx": {
+        "stats": {
+         "stress": 5
+        },
+        "rel": {
+         "parents": -8
+        }
+       },
+       "follow": {
+        "event": "love_real",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say it is not your business",
+     "outcomes": [
+      {
+       "text": "It was not. You said it lightly. You thought about it on the highway for an hour.",
+       "fx": {
+        "stats": {
+         "stress": 3
+        }
+       },
+       "follow": {
+        "event": "love_gone",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Somebody with a boat",
+    "part": 2
+   }
+  },
+  {
+   "id": "love_real",
+   "title": "{who} is real",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasParent": true
+   },
+   "text": "{who} is standing on the porch with a pie, and a terrible haircut, and a boat on a trailer behind the car. The camera really was broken. \"I hear you think I am a criminal,\" says {who}, and holds out the pie.",
+   "choices": [
+    {
+     "label": "Laugh, and take the pie",
+     "outcomes": [
+      {
+       "text": "You had two slices. {who} washes up without being asked, and hums. Your {parentRole} looked ten years younger, and kept looking at the clock to make it slow down.",
+       "fx": {
+        "stats": {
+         "happiness": 7
+        },
+        "rel": {
+         "parents": 9
+        }
+       },
+       "follow": {
+        "event": "love_wedding",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you are sorry, and mean it",
+     "outcomes": [
+      {
+       "text": "\"I would have worried too,\" said {who}. \"I would worry about anyone who did not.\" You had two slices.",
+       "fx": {
+        "impact": 2,
+        "stats": {
+         "happiness": 5
+        },
+        "rel": {
+         "parents": 11
+        }
+       },
+       "follow": {
+        "event": "love_wedding",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Stay on the porch a while longer",
+     "outcomes": [
+      {
+       "text": "It took you until spring. {who} waited, and fixed the gate in the meantime.",
+       "fx": {
+        "stats": {
+         "stress": 2
+        },
+        "rel": {
+         "parents": -2
+        }
+       },
+       "follow": {
+        "event": "love_wedding",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Somebody with a boat",
+    "part": 3
+   }
+  },
+  {
+   "id": "love_fake",
+   "title": "The account was opened last week",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasParent": true
+   },
+   "text": "A tired woman at the bank shows you the screen. There is no boat. There is no {who}. There are nine other people's parents. Your {parentRole} is in the car, looking straight ahead.",
+   "choices": [
+    {
+     "label": "Drive home, and talk about anything else",
+     "outcomes": [
+      {
+       "text": "You talked about a dog you had when you were six. In the driveway your {parentRole} said, \"I liked the good mornings.\" You said you knew.",
+       "fx": {
+        "impact": 2,
+        "stats": {
+         "happiness": -3
+        },
+        "rel": {
+         "parents": 10
+        }
+       },
+       "follow": {
+        "event": "love_again",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Report it, and sit through every form together",
+     "outcomes": [
+      {
+       "text": "Forty pages. The detective had a mother too. Some of it came back, most of a year later, and the nine others got a letter.",
+       "fx": {
+        "impact": 6,
+        "stats": {
+         "stress": 5
+        },
+        "rel": {
+         "parents": 8
+        }
+       },
+       "follow": {
+        "event": "love_again",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take over the bank account",
+     "outcomes": [
+      {
+       "text": "It was the right thing to do. You could hear how it landed. There is no kind way to ask your {parentRole} for a password.",
+       "fx": {
+        "stats": {
+         "stress": 4,
+         "discipline": 2
+        },
+        "rel": {
+         "parents": -7
+        }
+       },
+       "follow": {
+        "event": "love_again",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Somebody with a boat",
+    "part": 3
+   }
+  },
+  {
+   "id": "love_gone",
+   "title": "It was not only the one time",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasParent": true
+   },
+   "amounts": {
+    "hole": [
+     14000,
+     26000
+    ]
+   },
+   "text": "You find out from the bank, which calls you by mistake. It was not one time. It was {wire}, over and over, eleven times. The house has a loan on it that was not there before.",
+   "choices": [
+    {
+     "label": "Pay off the loan",
+     "cost": "hole",
+     "outcomes": [
+      {
+       "text": "You never told your {parentRole} what it came to. There was a long hug in a kitchen, and nobody said a number.",
+       "fx": {
+        "cash": "-hole",
+        "impact": 4,
+        "rel": {
+         "parents": 14
+        }
+       },
+       "follow": {
+        "event": "love_again",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Work it out with the bank, slowly",
+     "outcomes": [
+      {
+       "text": "Eighteen months of phone calls. The bank gave back a third, and called it a courtesy.",
+       "fx": {
+        "stats": {
+         "stress": 8,
+         "discipline": 3
+        },
+        "rel": {
+         "parents": 8
+        }
+       },
+       "follow": {
+        "event": "love_again",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask how anyone could be so stupid",
+     "outcomes": [
+      {
+       "text": "It came out of your mouth and there it was. Your {parentRole} did not answer. You would pay the {wire} yourself, eleven times, to have it back.",
+       "fx": {
+        "regret": "Said the cruelest thing you could to your {parentRole}",
+        "stats": {
+         "happiness": -7
+        },
+        "rel": {
+         "parents": -18
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Somebody with a boat",
+    "part": 3
+   }
+  },
+  {
+   "id": "love_wedding",
+   "title": "The oldest people at the courthouse",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasParent": true
+   },
+   "text": "They are getting married on a Wednesday, because it is cheaper. {who} is in a tie with boats on it. Your {parentRole} asks you to be the witness. \"You already looked into the background,\" says your {parentRole}.",
+   "choices": [
+    {
+     "label": "Sign",
+     "outcomes": [
+      {
+       "text": "You signed your name very carefully. The clerk cried, and she does nine of these a day.",
+       "fx": {
+        "win": "Stood up for your {parentRole} at a second wedding",
+        "stats": {
+         "happiness": 9
+        },
+        "rel": {
+         "parents": 10
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Sign, and give a toast in the parking lot",
+     "outcomes": [
+      {
+       "text": "Paper cups, warm champagne, eleven people and a boat. It was the best wedding you have ever been to.",
+       "fx": {
+        "network": 2,
+        "cash": -60,
+        "win": "Stood up for your {parentRole} at a second wedding",
+        "stats": {
+         "happiness": 11
+        },
+        "rel": {
+         "parents": 12
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Somebody with a boat",
+    "part": 4
+   }
+  },
+  {
+   "id": "love_again",
+   "title": "The seniors' dance, Thursdays",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasParent": true
+   },
+   "text": "Your {parentRole} calls. There is a dance at the community center. There is a person there, a real one, with a real cane. \"I need you to tell me if I am being an idiot,\" says your {parentRole}.",
+   "choices": [
+    {
+     "label": "Come and meet the cane",
+     "outcomes": [
+      {
+       "text": "He taught math for forty years and steps on everybody's feet. Your {parentRole} looked across the room at you and raised both eyebrows. You raised yours.",
+       "fx": {
+        "win": "Got your {parentRole} dancing again",
+        "stats": {
+         "happiness": 8
+        },
+        "rel": {
+         "parents": 10
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say, \"You are not an idiot. Go dance.\"",
+     "outcomes": [
+      {
+       "text": "There was a long breath on the line. \"Okay,\" said your {parentRole}. \"Okay. What do I wear?\"",
+       "fx": {
+        "impact": 2,
+        "stats": {
+         "happiness": 6
+        },
+        "rel": {
+         "parents": 9
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Somebody with a boat",
+    "part": 4
+   }
+  },
+  {
+   "id": "day_1",
+   "title": "Two in the morning, a parking lot",
+   "tone": "bad",
+   "weight": 3.4,
+   "when": {
+    "hasSibling": true,
+    "age": [
+     21,
+     55
+    ]
+   },
+   "text": "{sibling} calls from a parking lot. It takes a minute to work out which one. {sibling} is laughing, and then is not. \"I can't find the car,\" says {sibling}. The car is behind {sibling}. You can hear the door chime.",
+   "choices": [
+    {
+     "label": "Drive out there",
+     "outcomes": [
+      {
+       "text": "You took the keys and bought eggs at an all-night place. {sibling} said, \"It is not that bad.\" Then, after a while, \"It is that bad.\"",
+       "fx": {
+        "stats": {
+         "stress": 5
+        },
+        "rel": {
+         "sibling": 8
+        }
+       },
+       "follow": {
+        "event": "day_2",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Send a cab and call in the morning",
+     "outcomes": [
+      {
+       "text": "The cab got there. In the morning {sibling} did not remember calling, and made a joke of it.",
+       "fx": {
+        "cash": -60,
+        "stats": {
+         "stress": 3
+        },
+        "rel": {
+         "sibling": 1
+        }
+       },
+       "follow": {
+        "event": "day_2",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say, \"Not again,\" and hang up",
+     "outcomes": [
+      {
+       "text": "You lay there with the phone on your chest. It did not ring again, and that was worse.",
+       "fx": {
+        "stats": {
+         "stress": 6
+        },
+        "rel": {
+         "sibling": -9
+        }
+       },
+       "follow": {
+        "event": "day_2",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Day one",
+    "part": 1
+   }
+  },
+  {
+   "id": "day_2",
+   "title": "The bed is free on Monday",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasSibling": true
+   },
+   "amounts": {
+    "rehab": [
+     4800,
+     9500
+    ]
+   },
+   "text": "There is a place upstate with a bed open on Monday. {sibling} has said yes, which has never happened. It costs {rehab}. {sibling} is sitting on your couch with both hands around a glass of water.",
+   "choices": [
+    {
+     "label": "Pay for it, and drive there together",
+     "cost": "rehab",
+     "outcomes": [
+      {
+       "text": "Four hours. {sibling} slept, and then talked, and then slept. At the door {sibling} handed you a watch and said, \"Hold this. I will want it back.\"",
+       "fx": {
+        "cash": "-rehab",
+        "impact": 5,
+        "flag": [
+         "day_watch"
+        ],
+        "rel": {
+         "sibling": 14
+        }
+       },
+       "follow": {
+        "event": "day_3",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Find the free one, and sit by the phone",
+     "outcomes": [
+      {
+       "text": "Eleven calls a day for nine days. On the tenth somebody said, \"Can you be here in an hour?\" You could.",
+       "fx": {
+        "impact": 5,
+        "flag": [
+         "day_watch"
+        ],
+        "stats": {
+         "stress": 9,
+         "discipline": 2
+        },
+        "rel": {
+         "sibling": 11
+        }
+       },
+       "follow": {
+        "event": "day_3",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say it has to be on {sibling} this time",
+     "outcomes": [
+      {
+       "text": "{sibling} set the glass down in the exact middle of the coaster. \"That is fair,\" said {sibling}, and got a coat.",
+       "fx": {
+        "stats": {
+         "happiness": -3,
+         "stress": 4
+        },
+        "rel": {
+         "sibling": -7
+        }
+       },
+       "follow": {
+        "event": "day_alone",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Day one",
+    "part": 2
+   }
+  },
+  {
+   "id": "day_3",
+   "title": "Chairs in a church basement",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasSibling": true
+   },
+   "text": "It has been ninety days. {sibling} is allowed one guest. There are folding chairs and bad cookies, and {sibling} gets up to talk. You are in the second row. {sibling} looks right at you and starts with the car.",
+   "choices": [
+    {
+     "label": "Stay for all of it",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "There were things in there you had not known. There were things about you. Afterward you stacked chairs together and neither of you hurried.",
+       "fx": {
+        "stats": {
+         "happiness": 4
+        },
+        "rel": {
+         "sibling": 13
+        }
+       },
+       "follow": {
+        "event": "day_year",
+        "in": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "There were things in there you had not known. In the car {sibling} was quiet. In April the phone rang at two in the morning.",
+       "fx": {
+        "stats": {
+         "stress": 6
+        },
+        "rel": {
+         "sibling": 6
+        }
+       },
+       "follow": {
+        "event": "day_slip",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get up and say something too",
+     "outcomes": [
+      {
+       "text": "You had not planned to. You said you were angry, and that you were there. A man in the front row said, \"Both. Good.\"",
+       "fx": {
+        "impact": 3,
+        "stats": {
+         "stress": -5
+        },
+        "rel": {
+         "sibling": 15
+        }
+       },
+       "follow": {
+        "event": "day_year",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Slip out before the end",
+     "outcomes": [
+      {
+       "text": "You told yourself it was the traffic. {sibling} saw the door close.",
+       "fx": {
+        "stats": {
+         "happiness": -4
+        },
+        "rel": {
+         "sibling": -8
+        }
+       },
+       "follow": {
+        "event": "day_slip",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Day one",
+    "part": 3
+   }
+  },
+  {
+   "id": "day_slip",
+   "title": "Back to day one",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasSibling": true
+   },
+   "text": "{sibling} is on your steps in the rain with a bag. \"I had a hundred and forty,\" says {sibling}. \"Now I have none.\" It takes you a second to understand it is days.",
+   "choices": [
+    {
+     "label": "Open the door",
+     "outcomes": [
+      {
+       "text": "\"You had a hundred and forty,\" you said. \"Nobody takes those back.\" {sibling} slept on your couch for six weeks and went to a meeting every one of those days.",
+       "fx": {
+        "impact": 5,
+        "stats": {
+         "stress": 6
+        },
+        "rel": {
+         "sibling": 16
+        }
+       },
+       "follow": {
+        "event": "day_year",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say not in the house, but you will drive",
+     "outcomes": [
+      {
+       "text": "It was the hardest sentence you ever said. You drove. You waited until the light in the hallway went on.",
+       "fx": {
+        "impact": 3,
+        "stats": {
+         "stress": 7
+        },
+        "rel": {
+         "sibling": 4
+        }
+       },
+       "follow": {
+        "event": "day_year",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you are done",
+     "outcomes": [
+      {
+       "text": "{sibling} nodded for a while. The bag had been yours once. You watched it go down the block.",
+       "fx": {
+        "regret": "Closed the door on your own family in the rain",
+        "stats": {
+         "happiness": -8
+        },
+        "rel": {
+         "sibling": -20
+        }
+       },
+       "follow": {
+        "event": "day_alone",
+        "in": [
+         3,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Day one",
+    "part": 4
+   }
+  },
+  {
+   "id": "day_year",
+   "title": "A small brass coin",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasSibling": true
+   },
+   "text": "It is the size of a poker chip, and it has a 1 on it. {sibling} puts it in your hand to look at. \"It is heavier than I thought,\" says {sibling}.",
+   "choices": [
+    {
+     "label": "Give the watch back",
+     "when": {
+      "flag": [
+       "day_watch"
+      ]
+     },
+     "outcomes": [
+      {
+       "text": "It had stopped the winter before. {sibling} put it on anyway. \"I will get it fixed,\" said {sibling}. \"I have time.\"",
+       "fx": {
+        "win": "Kept a watch for {sibling} until it was wanted back",
+        "stats": {
+         "happiness": 12
+        },
+        "rel": {
+         "sibling": 16
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Hand it back, and say you are proud",
+     "outcomes": [
+      {
+       "text": "You had practiced something longer. It came out as three words, and it was enough for both of you.",
+       "fx": {
+        "win": "Was there when {sibling} got a year",
+        "stats": {
+         "happiness": 10
+        },
+        "rel": {
+         "sibling": 14
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask what comes next",
+     "outcomes": [
+      {
+       "text": "\"Tuesday,\" said {sibling}. \"Then Wednesday.\" You had lunch. It was the most ordinary lunch in the world, and you would not trade it.",
+       "fx": {
+        "impact": 2,
+        "stats": {
+         "happiness": 9
+        },
+        "rel": {
+         "sibling": 11
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Day one",
+    "part": 5
+   }
+  },
+  {
+   "id": "day_alone",
+   "title": "A letter with no return address",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasSibling": true
+   },
+   "text": "It is from {sibling}, two pages, in pencil. {sibling} has a job at a boatyard and eleven months. \"I did it by myself,\" it says. \"I wanted you to know I could. I also want you to know it was harder.\"",
+   "choices": [
+    {
+     "label": "Write back tonight",
+     "outcomes": [
+      {
+       "text": "It took you four drafts. You ended up sending the first one. There was a phone call in the spring.",
+       "fx": {
+        "stats": {
+         "happiness": 6,
+         "stress": -4
+        },
+        "rel": {
+         "sibling": 15
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Drive to every boatyard on the coast",
+     "outcomes": [
+      {
+       "text": "It was the sixth one. {sibling} was up a ladder with a paintbrush and did not come down for a full minute. Then did.",
+       "fx": {
+        "impact": 3,
+        "cash": -180,
+        "win": "Found {sibling} at the sixth boatyard",
+        "stats": {
+         "happiness": 9
+        },
+        "rel": {
+         "sibling": 22
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Put it in the drawer with the others",
+     "outcomes": [
+      {
+       "text": "There are no others. You just call it that.",
+       "fx": {
+        "stats": {
+         "happiness": -5
+        },
+        "rel": {
+         "sibling": -4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Day one",
+    "part": 5
+   }
+  },
+  {
+   "id": "cabin_1",
+   "title": "A cabin with one bathroom",
+   "tone": "good",
+   "weight": 3.4,
+   "when": {
+    "hasFriend": true,
+    "age": [
+     23,
+     42
+    ]
+   },
+   "text": "Six of you split a cabin for a long weekend. One bathroom, one good pan, a lake with ice at the edges. On the last night {friend} says, \"Same weekend next year. No excuses. Somebody write it down.\"",
+   "choices": [
+    {
+     "label": "Write it down",
+     "outcomes": [
+      {
+       "text": "You wrote it on the back of the rental agreement and everyone signed. You kept the paper.",
+       "fx": {
+        "cash": -220,
+        "flag": [
+         "cabin_paper"
+        ],
+        "stats": {
+         "happiness": 6
+        },
+        "rel": {
+         "friend": 6
+        }
+       },
+       "follow": {
+        "event": "cabin_2",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you will all forget by March",
+     "outcomes": [
+      {
+       "text": "{friend} threw a pillow at you. In February a calendar invitation came, set to repeat forever.",
+       "fx": {
+        "cash": -220,
+        "stats": {
+         "happiness": 5
+        },
+        "rel": {
+         "friend": 4
+        }
+       },
+       "follow": {
+        "event": "cabin_2",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Head home early",
+     "outcomes": [
+      {
+       "text": "You missed the last night. They still tell the story of the last night.",
+       "fx": {
+        "stats": {
+         "stress": -1
+        },
+        "rel": {
+         "friend": -4
+        }
+       },
+       "follow": {
+        "event": "cabin_2",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Same weekend every year",
+    "part": 1
+   }
+  },
+  {
+   "id": "cabin_2",
+   "title": "Somebody can't pay this year",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasFriend": true
+   },
+   "text": "{who} is not coming this year. \"Work thing,\" says the message. {friend} calls you separately. There is no work thing. There is no work, since August.",
+   "choices": [
+    {
+     "label": "Cover {who}'s share and say the price dropped",
+     "outcomes": [
+      {
+       "text": "\"They dropped the price,\" you wrote, and everyone else wrote, \"Yes, weird, great.\" Six people kept that lie for the rest of their lives.",
+       "fx": {
+        "cash": -280,
+        "impact": 4,
+        "stats": {
+         "happiness": 4
+        },
+        "rel": {
+         "friend": 6
+        }
+       },
+       "follow": {
+        "event": "cabin_3",
+        "in": [
+         4,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Move it to your place, for free",
+     "outcomes": [
+      {
+       "text": "Eleven people in two rooms. Somebody slept in the tub. It was the best one.",
+       "fx": {
+        "stats": {
+         "happiness": 7,
+         "stress": 3
+        },
+        "rel": {
+         "friend": 8
+        }
+       },
+       "follow": {
+        "event": "cabin_3",
+        "in": [
+         4,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Let it go and send a picture",
+     "outcomes": [
+      {
+       "text": "The picture had a gap in it. You all stood there without noticing, right where {who} would have been.",
+       "fx": {
+        "stats": {
+         "happiness": -2
+        },
+        "rel": {
+         "friend": -3
+        }
+       },
+       "follow": {
+        "event": "cabin_3",
+        "in": [
+         4,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Same weekend every year",
+    "part": 2
+   }
+  },
+  {
+   "id": "cabin_3",
+   "title": "A chair by the window",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasFriend": true
+   },
+   "text": "{who} is thinner this year, and wears a hat inside. {who} wants to talk about anything else. On Saturday {who} asks to be walked down to the lake, and halfway there says, \"This is my last one of these, I think.\"",
+   "choices": [
+    {
+     "label": "Walk the rest of the way",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "It took an hour to go the length of a football field. You sat on the dock with a blanket. Nobody said anything worth repeating, and you remember every word.",
+       "fx": {
+        "impact": 5,
+        "stats": {
+         "happiness": -3
+        },
+        "rel": {
+         "friend": 8
+        }
+       },
+       "follow": {
+        "event": "cabin_empty",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "It took an hour to go the length of a football field. {who} turned out to be wrong about it, and has never let any of you forget it.",
+       "fx": {
+        "impact": 4,
+        "stats": {
+         "happiness": 4
+        },
+        "rel": {
+         "friend": 8
+        }
+       },
+       "follow": {
+        "event": "cabin_buy",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get everybody down to the dock",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "Six of you, and a radio, and all the blankets in the house. Someone jumped in. In October.",
+       "fx": {
+        "impact": 5,
+        "stats": {
+         "happiness": 5
+        },
+        "rel": {
+         "friend": 11
+        }
+       },
+       "follow": {
+        "event": "cabin_empty",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "Six of you, and a radio. {who} jumped in. The doctors could not explain any of it, the jump or the rest.",
+       "fx": {
+        "impact": 4,
+        "stats": {
+         "happiness": 8
+        },
+        "rel": {
+         "friend": 11
+        }
+       },
+       "follow": {
+        "event": "cabin_buy",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say, \"Don't talk like that\"",
+     "outcomes": [
+      {
+       "text": "{who} stopped talking like that. You turned around and went back in, and it was a nice weekend, and you would give a lot to do it over.",
+       "fx": {
+        "regret": "Changed the subject when a friend was trying to say goodbye",
+        "stats": {
+         "happiness": -7,
+         "stress": 4
+        }
+       },
+       "follow": {
+        "event": "cabin_empty",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Same weekend every year",
+    "part": 3
+   }
+  },
+  {
+   "id": "cabin_empty",
+   "title": "Five of you, and the hat",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasFriend": true
+   },
+   "text": "Nobody knew if you should go. You all went. {friend} hung {who}'s hat on the nail by the door and nobody touched it all weekend. On the last night it was very quiet.",
+   "choices": [
+    {
+     "label": "Tell the story about the price of the cabin",
+     "outcomes": [
+      {
+       "text": "It was {who}'s favorite, it turned out. {who} had known the whole time and told {friend} to never say. Everyone laughed until it hurt, and then it hurt.",
+       "fx": {
+        "impact": 3,
+        "stats": {
+         "happiness": 6
+        },
+        "rel": {
+         "friend": 12
+        }
+       },
+       "follow": {
+        "event": "cabin_buy",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get out the paper you all signed",
+     "when": {
+      "flag": [
+       "cabin_paper"
+      ]
+     },
+     "outcomes": [
+      {
+       "text": "Six names. You passed it around. {friend} took out a pen and wrote \"same weekend\" under it, and the year after, everyone brought a kid.",
+       "fx": {
+        "stats": {
+         "happiness": 6
+        },
+        "rel": {
+         "friend": 14
+        }
+       },
+       "follow": {
+        "event": "cabin_buy",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say it might be time to stop",
+     "outcomes": [
+      {
+       "text": "Nobody argued. You locked up, and somebody left the hat. It might still be there.",
+       "fx": {
+        "stats": {
+         "happiness": -6,
+         "stress": -2
+        },
+        "rel": {
+         "friend": -9
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Same weekend every year",
+    "part": 4
+   }
+  },
+  {
+   "id": "cabin_buy",
+   "title": "FOR SALE BY OWNER",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasFriend": true
+   },
+   "amounts": {
+    "share": [
+     14000,
+     26000
+    ]
+   },
+   "text": "There is a sign on the cabin. The owner is eighty-eight and done with the pipes. If everybody puts in {share}, it is yours, all of yours, bathroom and all.",
+   "choices": [
+    {
+     "label": "Put in {share}",
+     "cost": "share",
+     "outcomes": [
+      {
+       "text": "You own a sixth of a bad roof. There are eleven kids who think it has always been yours. The good pan is under glass.",
+       "fx": {
+        "cash": "-share",
+        "impact": 4,
+        "win": "Bought the cabin with the people you love",
+        "stats": {
+         "happiness": 13
+        },
+        "rel": {
+         "friend": 14
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Find a way to make it work without the money",
+     "outcomes": [
+      {
+       "text": "You did the roof instead of paying. It took two summers, and there is a plaque, which is a joke, and is also not.",
+       "fx": {
+        "win": "Earned a sixth of a cabin with a hammer",
+        "stats": {
+         "happiness": 11,
+         "stress": 6,
+         "health": 2,
+         "discipline": 3
+        },
+        "rel": {
+         "friend": 12
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take one last weekend and let it go",
+     "outcomes": [
+      {
+       "text": "A family with three kids bought it. {friend} asked them to keep the nail by the door. They did.",
+       "fx": {
+        "stats": {
+         "happiness": 3
+        },
+        "rel": {
+         "friend": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Same weekend every year",
+    "part": 5
+   }
+  },
+  {
+   "id": "bet_1",
+   "title": "On a wet napkin, in ink",
+   "tone": "good",
+   "weight": 3.4,
+   "when": {
+    "hasFriend": true,
+    "age": [
+     21,
+     40
+    ]
+   },
+   "text": "You and {friend} are arguing about who will get their act together first. {friend} finds a pen. Ten years. Loser buys dinner at the best place in {city}, whatever it costs. \"What are we betting on?\" says {friend}.",
+   "choices": [
+    {
+     "label": "Who runs a marathon first",
+     "outcomes": [
+      {
+       "text": "You both signed. {friend} went outside right then, at midnight, in jeans, and ran around the block.",
+       "fx": {
+        "flag": [
+         "bet_run"
+        ],
+        "stats": {
+         "happiness": 4
+        },
+        "rel": {
+         "friend": 6
+        }
+       },
+       "follow": {
+        "event": "bet_2",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Who pays off everything first",
+     "outcomes": [
+      {
+       "text": "You both signed. Then you split the check to the penny, for the first time ever.",
+       "fx": {
+        "flag": [
+         "bet_debt"
+        ],
+        "stats": {
+         "happiness": 3,
+         "discipline": 2
+        },
+        "rel": {
+         "friend": 6
+        }
+       },
+       "follow": {
+        "event": "bet_2",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Who gets through a year without complaining",
+     "outcomes": [
+      {
+       "text": "{friend} complained about the terms. You wrote that down too.",
+       "fx": {
+        "stats": {
+         "happiness": 5
+        },
+        "rel": {
+         "friend": 7
+        }
+       },
+       "follow": {
+        "event": "bet_2",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The bet",
+    "part": 1
+   }
+  },
+  {
+   "id": "bet_2",
+   "title": "{friend} is winning",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasFriend": true
+   },
+   "text": "A photo arrives with no message. It is {friend}, sweaty, holding up four fingers. Or four thousand dollars. Or four months. With {friend} it is hard to tell, but it is clearly about the bet, and clearly you are behind.",
+   "choices": [
+    {
+     "label": "Get serious",
+     "outcomes": [
+      {
+       "text": "You got up at five for a year. You told nobody. In the spring you sent back a photo with five fingers.",
+       "fx": {
+        "flag": [
+         "bet_on"
+        ],
+        "stats": {
+         "stress": 2,
+         "health": 3,
+         "discipline": 5
+        },
+        "rel": {
+         "friend": 5
+        }
+       },
+       "follow": {
+        "event": "bet_3",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Cheat a little",
+     "outcomes": [
+      {
+       "text": "You told {friend} you were further along than you were. {friend} was so happy for you that it was unbearable.",
+       "fx": {
+        "flag": [
+         "bet_lied"
+        ],
+        "stats": {
+         "happiness": -2,
+         "stress": 5
+        },
+        "rel": {
+         "friend": 3
+        }
+       },
+       "follow": {
+        "event": "bet_3",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Send back a photo of your couch",
+     "outcomes": [
+      {
+       "text": "\"Respect,\" wrote {friend}. You meant to start on Monday. There were a lot of Mondays.",
+       "fx": {
+        "stats": {
+         "happiness": 3
+        },
+        "rel": {
+         "friend": 4
+        }
+       },
+       "follow": {
+        "event": "bet_3",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The bet",
+    "part": 2
+   }
+  },
+  {
+   "id": "bet_3",
+   "title": "Nine and a half years",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasFriend": true
+   },
+   "text": "{friend} calls, and it is not about the bet, until it is. It has been a bad year over there: the divorce, the knee. \"I am going to lose,\" says {friend}. \"I have been trying to figure out how to tell you.\"",
+   "choices": [
+    {
+     "label": "Say the clock stopped during the bad year",
+     "outcomes": [
+      {
+       "text": "\"Is that in the rules?\" said {friend}. You said you were looking at the napkin right now. You were not. You do not know where the napkin is.",
+       "fx": {
+        "impact": 4,
+        "stats": {
+         "happiness": 4
+        },
+        "rel": {
+         "friend": 14
+        }
+       },
+       "follow": {
+        "event": "bet_tie",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Go over there and train, save or complain together",
+     "outcomes": [
+      {
+       "text": "Every Saturday until the deadline. It stopped being about the bet by the second one.",
+       "fx": {
+        "stats": {
+         "happiness": 5,
+         "health": 3,
+         "discipline": 2
+        },
+        "rel": {
+         "friend": 16
+        }
+       },
+       "follow": {
+        "event": "bet_tie",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say a deal is a deal",
+     "outcomes": [
+      {
+       "p": 0.65,
+       "text": "A pause. Then {friend} laughed, really laughed, for the first time in months. \"Thank you,\" said {friend}. \"Everyone has been so careful with me.\"",
+       "fx": {
+        "stats": {
+         "happiness": 4
+        },
+        "rel": {
+         "friend": 9
+        }
+       },
+       "follow": {
+        "event": "bet_win",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.35,
+       "text": "A pause. \"Right,\" said {friend}. \"Yes. Of course.\" You knew it was wrong before the line went quiet.",
+       "fx": {
+        "stats": {
+         "happiness": -3
+        },
+        "rel": {
+         "friend": -12
+        }
+       },
+       "follow": {
+        "event": "bet_win",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The bet",
+    "part": 3
+   }
+  },
+  {
+   "id": "bet_win",
+   "title": "The best place in {city}",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasFriend": true
+   },
+   "text": "White tablecloth, eleven forks. {friend} is wearing a tie from high school and has brought the napkin, in a sandwich bag. The menu does not have prices on it.",
+   "choices": [
+    {
+     "label": "Order everything",
+     "outcomes": [
+      {
+       "text": "Seven courses. {friend} paid in cash that had clearly been saved in a jar. You both had hamburgers on the way home.",
+       "fx": {
+        "win": "Won a ten-year bet and a very good dinner",
+        "stats": {
+         "happiness": 9
+        },
+        "rel": {
+         "friend": 10
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell {friend} you cheated in year four",
+     "when": {
+      "flag": [
+       "bet_lied"
+      ]
+     },
+     "outcomes": [
+      {
+       "text": "{friend} put down the fork. Then asked for the check, slid it across the table, and ordered dessert. It was the most expensive honest thing you ever did.",
+       "fx": {
+        "cash": -640,
+        "stats": {
+         "happiness": 6,
+         "reputation": 2
+        },
+        "rel": {
+         "friend": 14
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Pay for it yourself while {friend} is in the bathroom",
+     "outcomes": [
+      {
+       "text": "{friend} was furious for about a block and a half. Then an arm came around your shoulders and stayed there.",
+       "fx": {
+        "cash": -640,
+        "impact": 2,
+        "stats": {
+         "happiness": 8
+        },
+        "rel": {
+         "friend": 16
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The bet",
+    "part": 4
+   }
+  },
+  {
+   "id": "bet_tie",
+   "title": "Nobody wins",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "hasFriend": true
+   },
+   "text": "It is ten years to the day. Neither of you did it. Both of you got closer than you have ever gotten to anything. {friend} spreads the napkin on the bar and the ink has mostly gone.",
+   "choices": [
+    {
+     "label": "Sign a new one, twenty years",
+     "outcomes": [
+      {
+       "text": "The bartender was the witness. She is twenty-three and said she would hold you to it. You believe her.",
+       "fx": {
+        "win": "Tied a ten-year bet, and signed up for twenty more",
+        "stats": {
+         "happiness": 10,
+         "discipline": 2
+        },
+        "rel": {
+         "friend": 14
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Split dinner at the worst place in {city}",
+     "outcomes": [
+      {
+       "text": "The fish was gray. You laughed so hard they asked if everything was okay. It was. It really was.",
+       "fx": {
+        "cash": -40,
+        "stats": {
+         "happiness": 11
+        },
+        "rel": {
+         "friend": 13
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The bet",
+    "part": 4
+   }
+  },
+  {
+   "id": "ray_1",
+   "title": "He will not sell you the part",
+   "tone": "mixed",
+   "weight": 3.4,
+   "when": {
+    "car": true,
+    "age": [
+     18,
+     50
+    ]
+   },
+   "text": "The {car} dies outside a garage with one bay and a dog. The old man who runs it, Ray, looks under the hood for ten seconds. \"I could sell you a part,\" says Ray. \"Or you could hold this light and learn something.\"",
+   "choices": [
+    {
+     "label": "Hold the light",
+     "outcomes": [
+      {
+       "text": "It was a six-dollar hose. Ray charged you six dollars. The dog fell asleep on your foot.",
+       "fx": {
+        "carCondition": 6,
+        "cash": -6,
+        "flag": [
+         "ray_light"
+        ],
+        "stats": {
+         "happiness": 4,
+         "smarts": 2
+        }
+       },
+       "follow": {
+        "event": "ray_2",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Just buy the part",
+     "outcomes": [
+      {
+       "text": "He shrugged and rang it up. You drove off. In the mirror he was already explaining something to the dog.",
+       "fx": {
+        "cash": -180,
+        "carCondition": 4
+       },
+       "follow": {
+        "event": "ray_2",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask what the old car under the sheet is",
+     "outcomes": [
+      {
+       "text": "He lifted one corner. \"Been fixing that since my wife was alive,\" said Ray. \"No hurry.\" He showed you the whole engine, by name.",
+       "fx": {
+        "flag": [
+         "ray_light"
+        ],
+        "stats": {
+         "happiness": 4,
+         "smarts": 2
+        }
+       },
+       "follow": {
+        "event": "ray_2",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Ray's Garage",
+    "part": 1
+   }
+  },
+  {
+   "id": "ray_2",
+   "title": "Ray needs a pair of hands",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "Ray has a cough and a waiting list. \"Saturdays,\" says Ray. \"I can't pay much. I can teach you everything, and there is a sandwich.\" The dog, he says, will also be there.",
+   "choices": [
+    {
+     "label": "Say yes to Saturdays",
+     "outcomes": [
+      {
+       "text": "You can hear a bad bearing across a parking lot now. You have not paid a shop since.",
+       "fx": {
+        "cash": [
+         1400,
+         2600
+        ],
+        "carCondition": 10,
+        "flag": [
+         "ray_hands"
+        ],
+        "stats": {
+         "stress": 2,
+         "smarts": 3,
+         "discipline": 4
+        }
+       },
+       "follow": {
+        "event": "ray_3",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Fix his books instead",
+     "outcomes": [
+      {
+       "text": "He had been keeping receipts in a coffee can since before you were born. He was owed nine thousand dollars. You made the calls.",
+       "fx": {
+        "network": 6,
+        "impact": 4,
+        "flag": [
+         "ray_hands"
+        ],
+        "stats": {
+         "smarts": 1
+        }
+       },
+       "follow": {
+        "event": "ray_3",
+        "in": [
+         2,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you are sorry, you are swamped",
+     "outcomes": [
+      {
+       "text": "\"Everybody is,\" said Ray. He did your oil anyway, and would not take money for it.",
+       "fx": {
+        "carCondition": 3,
+        "stats": {
+         "happiness": -2
+        }
+       },
+       "follow": {
+        "event": "ray_far",
+        "in": [
+         3,
+         5
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Ray's Garage",
+    "part": 2
+   }
+  },
+  {
+   "id": "ray_3",
+   "title": "The hospital, room six",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "They have taken away Ray's cap. He looks smaller without it. \"They want to buy the lot,\" says Ray. \"Put up a drugstore. My daughter says take it.\" He looks at your hands. \"What do you think?\"",
+   "choices": [
+    {
+     "label": "Say you will keep it open until he is back",
+     "outcomes": [
+      {
+       "p": 0.55,
+       "text": "You worked Saturdays and every night that spring. He came back in May, and walked the whole bay touching things.",
+       "fx": {
+        "impact": 6,
+        "cash": -900,
+        "stats": {
+         "stress": 9,
+         "discipline": 2
+        }
+       },
+       "follow": {
+        "event": "ray_open",
+        "in": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "p": 0.45,
+       "text": "You worked Saturdays and every night that spring. He did not come back. His daughter gave you the cap.",
+       "fx": {
+        "impact": 5,
+        "stats": {
+         "happiness": -5,
+         "stress": 8
+        }
+       },
+       "follow": {
+        "event": "ray_sheet",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Tell him to take the money and rest",
+     "outcomes": [
+      {
+       "text": "He took it like advice about the weather. He signed in June. He had two good years, on a porch, with the dog.",
+       "fx": {
+        "impact": 2,
+        "stats": {
+         "happiness": 1
+        }
+       },
+       "follow": {
+        "event": "ray_sheet",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask what he wants to happen to the car under the sheet",
+     "outcomes": [
+      {
+       "text": "He was quiet for so long that you thought he was asleep. \"You know,\" said Ray, \"nobody asked me that.\"",
+       "fx": {
+        "impact": 3,
+        "stats": {
+         "happiness": 2
+        }
+       },
+       "follow": {
+        "event": "ray_sheet",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Ray's Garage",
+    "part": 3
+   }
+  },
+  {
+   "id": "ray_open",
+   "title": "The sign has two names on it",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "Ray is retired, which means he comes in at nine and sits in a chair and is right about everything. There is a new kid holding the light. There is a new sign over the bay, and one of the names on it is yours.",
+   "choices": [
+    {
+     "label": "Own your half and hire a manager",
+     "outcomes": [
+      {
+       "text": "It clears a little every year and smells like it always did. The dog has a grandson.",
+       "fx": {
+        "cash": [
+         14000,
+         26000
+        ],
+        "win": "Kept a one-bay garage alive",
+        "network": 4,
+        "stats": {
+         "happiness": 8
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Sell your half to the kid, for a dollar",
+     "outcomes": [
+      {
+       "text": "The kid framed the dollar. Ray pretended to have something in his eye. It was probably brake dust.",
+       "fx": {
+        "impact": 10,
+        "win": "Sold half a garage for one dollar",
+        "stats": {
+         "happiness": 9
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Ray's Garage",
+    "part": 4
+   }
+  },
+  {
+   "id": "ray_sheet",
+   "title": "The car under the sheet",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "A truck pulls up to your place with the old car on the back, still under its sheet. Ray's daughter gets out. There is a note taped to the steering wheel, in grease pencil. It says: \"No hurry.\"",
+   "choices": [
+    {
+     "label": "Finish it",
+     "outcomes": [
+      {
+       "text": "It took you two years of Sundays. The first time it started you turned it off right away, and sat there, and started it again.",
+       "fx": {
+        "cash": -2400,
+        "win": "Finished what Ray started",
+        "stats": {
+         "happiness": 12,
+         "smarts": 2,
+         "discipline": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Sell it to somebody who will",
+     "outcomes": [
+      {
+       "text": "You turned down four people who wanted it for parts. The fifth one asked what Ray was like.",
+       "fx": {
+        "cash": [
+         9000,
+         17000
+        ],
+        "impact": 2,
+        "stats": {
+         "happiness": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Give it back to his daughter, running",
+     "outcomes": [
+      {
+       "text": "You fixed what was left to fix and drove it to her house. She rode around the block with the window down, and did not say anything until the second lap.",
+       "fx": {
+        "impact": 8,
+        "cash": -900,
+        "stats": {
+         "happiness": 9
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Ray's Garage",
+    "part": 4
+   }
+  },
+  {
+   "id": "ray_far",
+   "title": "A drugstore where the garage was",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "You turn the corner and there is a drugstore. It is very bright. You are standing about where the dog used to sleep. The woman behind you in line has a cap on that you know.",
+   "choices": [
+    {
+     "label": "Ask her about the cap",
+     "outcomes": [
+      {
+       "text": "She was his daughter. \"You held the light,\" she said, before you had finished. \"He told us about you.\" You had held it once.",
+       "fx": {
+        "impact": 1,
+        "network": 3,
+        "stats": {
+         "happiness": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Buy your aspirin",
+     "outcomes": [
+      {
+       "text": "You sat in the {car} for a while with the window down. You could almost smell it.",
+       "fx": {
+        "stats": {
+         "happiness": -3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "Ray's Garage",
+    "part": 3
+   }
+  },
+  {
+   "id": "dent_1",
+   "title": "A note under the wiper",
+   "tone": "mixed",
+   "weight": 3.4,
+   "when": {
+    "car": true,
+    "age": [
+     19,
+     72
+    ]
+   },
+   "text": "You come out to a note on the {car}, in careful writing. \"I think this was my father's. If there is a dent inside the left rear door about the size of a thumb, I made it when I was nine. Please call me.\"",
+   "choices": [
+    {
+     "label": "Check the door",
+     "outcomes": [
+      {
+       "text": "There it was, exactly the size of a thumb. You called that night. The voice went very quiet, and then laughed.",
+       "fx": {
+        "impact": 1,
+        "stats": {
+         "happiness": 4
+        }
+       },
+       "follow": {
+        "event": "dent_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Throw it out",
+     "outcomes": [
+      {
+       "text": "You drove around for a week with your eye on the left rear door. Then you looked. Then you went through the trash.",
+       "fx": {
+        "stats": {
+         "stress": 2
+        }
+       },
+       "follow": {
+        "event": "dent_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Leave a note back, on the same spot",
+     "outcomes": [
+      {
+       "text": "It took three weeks of notes. You both turned out to be terrible at phone calls.",
+       "fx": {
+        "stats": {
+         "happiness": 3
+        }
+       },
+       "follow": {
+        "event": "dent_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The dent on the left side",
+    "part": 1
+   }
+  },
+  {
+   "id": "dent_2",
+   "title": "He asks to sit in it",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "His name is {man}. He gets in on the passenger side without thinking, and puts his hand up to where a handle used to be. \"He taught me to drive in this,\" says {man}. \"He is in a home now. Some days he asks where he parked it.\"",
+   "choices": [
+    {
+     "label": "Offer to drive it over there",
+     "outcomes": [
+      {
+       "text": "{man} looked at you like you had said something in another language. \"Sunday?\" said {man}.",
+       "fx": {
+        "impact": 4,
+        "stats": {
+         "happiness": 3
+        }
+       },
+       "follow": {
+        "event": "dent_ride",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Let him take it for the afternoon",
+     "outcomes": [
+      {
+       "text": "He brought it back washed, with a full tank and a coffee. He had driven it past every place he had ever lived.",
+       "fx": {
+        "impact": 3,
+        "network": 2,
+        "stats": {
+         "happiness": 3
+        }
+       },
+       "follow": {
+        "event": "dent_ride",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask if he wants to buy it",
+     "outcomes": [
+      {
+       "text": "\"More than anything,\" said {man}, \"and I can't.\" He gave you his number anyway.",
+       "fx": {
+        "stats": {
+         "happiness": -1
+        }
+       },
+       "follow": {
+        "event": "dent_offer",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The dent on the left side",
+    "part": 2
+   }
+  },
+  {
+   "id": "dent_ride",
+   "title": "The old man has his good shoes on",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "He is waiting at the curb in a tie. He does not know what day it is, or who you are. He walks around the {car} once, slowly, and holds out his hand for the keys.",
+   "choices": [
+    {
+     "label": "Give him the keys, in the empty lot out back",
+     "outcomes": [
+      {
+       "text": "He did two perfect laps and parked between the lines without looking. \"She pulls a little to the left,\" he told you. She does.",
+       "fx": {
+        "impact": 7,
+        "carCondition": -1,
+        "stats": {
+         "happiness": 9
+        }
+       },
+       "follow": {
+        "event": "dent_will",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Put him in front, and drive wherever he points",
+     "outcomes": [
+      {
+       "text": "He pointed for two hours. You ended up at a closed hardware store, a church and a bakery. He told you a story at each one, and the same story in between.",
+       "fx": {
+        "impact": 6,
+        "stats": {
+         "happiness": 8
+        }
+       },
+       "follow": {
+        "event": "dent_will",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take a picture and keep it to ten minutes",
+     "outcomes": [
+      {
+       "text": "It is a good picture. {man} has it over the sink.",
+       "fx": {
+        "impact": 3,
+        "stats": {
+         "happiness": 3
+        }
+       },
+       "follow": {
+        "event": "dent_offer",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The dent on the left side",
+    "part": 3
+   }
+  },
+  {
+   "id": "dent_will",
+   "title": "A box from {man}",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "amounts": {
+    "thanks": [
+     400,
+     1200
+    ]
+   },
+   "text": "The old man died in his sleep, in the spring. There is a box on your porch. In it is every receipt he ever kept for your car, forty-one gas station maps, and an envelope with your name on it.",
+   "choices": [
+    {
+     "label": "Open the envelope",
+     "outcomes": [
+      {
+       "text": "It was {thanks}, in old bills, and one line: \"For the gas.\" {man} had not known it was in there.",
+       "fx": {
+        "cash": "thanks",
+        "impact": 2,
+        "win": "Gave a man one last drive in his own car",
+        "stats": {
+         "happiness": 9
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take {man} for a drive first",
+     "outcomes": [
+      {
+       "text": "You went past the bakery. {man} opened the envelope at a red light and had to hand it to you to read.",
+       "fx": {
+        "cash": "thanks",
+        "newFriend": true,
+        "win": "Gave a man one last drive in his own car",
+        "stats": {
+         "happiness": 11
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The dent on the left side",
+    "part": 4
+   }
+  },
+  {
+   "id": "dent_offer",
+   "title": "He finally has the money",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "car": true
+   },
+   "text": "{man} calls. His father is gone. He has been saving since the day of the note, and he names a number, and it is much more than the car is worth. You can hear him walking up and down.",
+   "choices": [
+    {
+     "label": "Take what it is worth, not a dollar more",
+     "outcomes": [
+      {
+       "text": "He tried to argue. You sold him the promise of it, for the day you are done with it, and shook on it through the window. He sends a card every year to ask how she is running.",
+       "fx": {
+        "cash": [
+         1500,
+         3500
+        ],
+        "impact": 5,
+        "stats": {
+         "happiness": 6,
+         "reputation": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take the number",
+     "outcomes": [
+      {
+       "text": "He counted it out on the hood. It is yours until next summer, he said, and then it goes home. It bought a lot of things. You do not remember which.",
+       "fx": {
+        "cash": [
+         5000,
+         9000
+        ],
+        "stats": {
+         "happiness": -1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say it is not for sale",
+     "outcomes": [
+      {
+       "text": "\"I understand,\" said {man}, and he did, which made it worse. You still check the dent sometimes, with your thumb.",
+       "fx": {
+        "carCondition": 2,
+        "stats": {
+         "happiness": -3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The dent on the left side",
+    "part": 4
+   }
+  },
+  {
+   "id": "laundry_1",
+   "title": "A flyer next to the dryer",
+   "tone": "mixed",
+   "weight": 3.4,
+   "when": {
+    "housing": [
+     "alone",
+     "roommates"
+    ],
+    "age": [
+     21,
+     75
+    ]
+   },
+   "text": "The flyer is taped over the dryer: OUR BUILDING IS BEING SOLD. MEETING TONIGHT, 7, HERE. Under it somebody has written, \"bring a chair.\" You live here. You have never met half of these people.",
+   "choices": [
+    {
+     "label": "Bring a chair",
+     "outcomes": [
+      {
+       "text": "Nineteen people and a dryer running. {upstairs} ran it like a courtroom. By nine you were holding a clipboard, and you do not know how.",
+       "fx": {
+        "network": 6,
+        "impact": 3,
+        "newFriend": true,
+        "flag": [
+         "laundry_in"
+        ],
+        "stats": {
+         "stress": 3
+        }
+       },
+       "follow": {
+        "event": "laundry_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Listen from the stairs",
+     "outcomes": [
+      {
+       "text": "You could hear all of it. \"We could buy it ourselves,\" said {upstairs}, and somebody laughed, and then nobody did.",
+       "fx": {
+        "stats": {
+         "smarts": 1
+        }
+       },
+       "follow": {
+        "event": "laundry_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Do your laundry tomorrow",
+     "outcomes": [
+      {
+       "text": "In the morning the dryer was still warm, and there was a sheet with nineteen names on it and a space.",
+       "fx": {
+        "stats": {
+         "happiness": -1
+        }
+       },
+       "follow": {
+        "event": "laundry_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The laundry room",
+    "part": 1
+   }
+  },
+  {
+   "id": "laundry_2",
+   "title": "Forty-one days to find the money",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "housing": [
+     "alone",
+     "roommates"
+    ]
+   },
+   "amounts": {
+    "buyin": [
+     3500,
+     7000
+    ]
+   },
+   "text": "The city has a rule: tenants get the first chance to buy. You have forty-one days. Every apartment has to put in {buyin}, and the bank wants to see all of them. {upstairs} is standing at your door with a coffee can.",
+   "choices": [
+    {
+     "label": "Put in {buyin}",
+     "cost": "buyin",
+     "outcomes": [
+      {
+       "text": "{upstairs} wrote you a receipt in beautiful handwriting. The can was already heavy.",
+       "fx": {
+        "cash": "-buyin",
+        "impact": 3,
+        "flag": [
+         "laundry_paid"
+        ],
+        "stats": {
+         "discipline": 1
+        }
+       },
+       "follow": {
+        "event": "laundry_3",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Go door to door for the ones who can't",
+     "outcomes": [
+      {
+       "text": "You wrote a loan fund on a paper plate. It covered four apartments. You know everybody's name now, and everybody's business.",
+       "fx": {
+        "impact": 8,
+        "network": 8,
+        "flag": [
+         "laundry_paid"
+        ],
+        "stats": {
+         "stress": 6
+        }
+       },
+       "follow": {
+        "event": "laundry_3",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you are only renting",
+     "outcomes": [
+      {
+       "text": "\"So are we all, dear,\" said {upstairs}, and went up to the next floor.",
+       "fx": {
+        "network": -3
+       },
+       "follow": {
+        "event": "laundry_3",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The laundry room",
+    "part": 2
+   }
+  },
+  {
+   "id": "laundry_3",
+   "title": "The other buyer raises",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "housing": [
+     "alone",
+     "roommates"
+    ]
+   },
+   "amounts": {
+    "gap": [
+     120000,
+     180000
+    ]
+   },
+   "text": "A developer has come in {gap} higher. There is a glossy letter under every door: a check, tonight, for anyone who will sign away their right to buy. Three people already have. You can hear {upstairs} on the phone through the ceiling.",
+   "choices": [
+    {
+     "label": "Tear it up in the lobby, where people can see",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "It started something. By midnight there was a pile. The bank called the next morning and said, \"Did you people really do that?\"",
+       "fx": {
+        "impact": 6,
+        "stats": {
+         "happiness": 4,
+         "reputation": 4
+        }
+       },
+       "follow": {
+        "event": "laundry_own",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "It started something, but not enough. You lost by two signatures. You know which two.",
+       "fx": {
+        "impact": 3,
+        "stats": {
+         "happiness": -4
+        }
+       },
+       "follow": {
+        "event": "laundry_lost",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Find a credit union that will cover the gap",
+     "outcomes": [
+      {
+       "p": 0.7,
+       "text": "The ninth one said yes. The loan officer had grown up in a building like yours, one that did not make it.",
+       "fx": {
+        "network": 5,
+        "stats": {
+         "stress": 7,
+         "smarts": 2
+        }
+       },
+       "follow": {
+        "event": "laundry_own",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.3,
+       "text": "The ninth one said maybe. Maybe took until day forty-three.",
+       "fx": {
+        "stats": {
+         "stress": 8
+        }
+       },
+       "follow": {
+        "event": "laundry_lost",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take the check",
+     "outcomes": [
+      {
+       "text": "It cleared in a day. You helped with the last box two months later, and nobody would look at you, except {upstairs}, who waved.",
+       "fx": {
+        "cash": [
+         9000,
+         15000
+        ],
+        "network": -5,
+        "out": true,
+        "stats": {
+         "happiness": -4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The laundry room",
+    "part": 3
+   }
+  },
+  {
+   "id": "laundry_own",
+   "title": "The door has your names on it",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "housing": [
+     "alone",
+     "roommates"
+    ]
+   },
+   "text": "There are nineteen of you and one deed. Somebody has framed the flyer and hung it over the dryer. {upstairs} cut a ribbon with sewing scissors, and the ribbon was a phone cord.",
+   "choices": [
+    {
+     "label": "Pay your share, and nothing else, for as long as you stay",
+     "outcomes": [
+      {
+       "text": "Your rent went down and stayed down. It goes to a building with your name in the lobby.",
+       "fx": {
+        "rentPct": -0.28,
+        "placeCondition": 18,
+        "win": "Bought the building with the people in it",
+        "stats": {
+         "happiness": 9
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take the job of running it",
+     "outcomes": [
+      {
+       "text": "You know where every pipe goes. They took a lot off your rent, and you have earned all of it twice.",
+       "fx": {
+        "rentPct": -0.45,
+        "impact": 7,
+        "placeCondition": 22,
+        "win": "Bought the building with the people in it",
+        "stats": {
+         "happiness": 7,
+         "stress": 5
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The laundry room",
+    "part": 4
+   }
+  },
+  {
+   "id": "laundry_lost",
+   "title": "Ninety days",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "housing": [
+     "alone",
+     "roommates"
+    ]
+   },
+   "text": "The new owner's sign is on the fence, with a picture of people laughing on a roof. Everyone has ninety days and a small check. On the last night the nineteen of you do laundry, all at once, for no reason.",
+   "choices": [
+    {
+     "label": "Keep the clipboard, and the names",
+     "outcomes": [
+      {
+       "text": "Eleven of you ended up within six blocks of each other. There is a dinner on the first of the month. {upstairs} still runs the meeting.",
+       "fx": {
+        "cash": [
+         2500,
+         4500
+        ],
+        "network": 8,
+        "newFriend": true,
+        "out": true,
+        "stats": {
+         "happiness": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take the flyer down and go",
+     "outcomes": [
+      {
+       "text": "You found it years later in a book. You had forgotten that somebody wrote, \"bring a chair.\"",
+       "fx": {
+        "cash": [
+         2500,
+         4500
+        ],
+        "out": true,
+        "stats": {
+         "happiness": -4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The laundry room",
+    "part": 4
+   }
+  },
+  {
+   "id": "nextdoor_1",
+   "title": "He cut down your hedge",
+   "tone": "bad",
+   "weight": 3.4,
+   "when": {
+    "livesInHome": true,
+    "yard": true,
+    "age": [
+     24,
+     80
+    ]
+   },
+   "text": "You come home and the hedge between the houses is gone. It is in a neat pile, on your side. The man next door, {man}, is on his porch with a glass of iced tea. \"It was on my line,\" he says.",
+   "choices": [
+    {
+     "label": "Go over there and yell",
+     "outcomes": [
+      {
+       "text": "You both said things about each other's mothers. A child on a bicycle stopped to watch.",
+       "fx": {
+        "stats": {
+         "happiness": -2,
+         "stress": 6
+        }
+       },
+       "follow": {
+        "event": "nextdoor_war",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Get the lot measured",
+     "outcomes": [
+      {
+       "text": "He was right by four inches. Then he was wrong by seven, over by the garage. You mailed him a copy.",
+       "fx": {
+        "cash": -650,
+        "flag": [
+         "nextdoor_map"
+        ],
+        "stats": {
+         "smarts": 1
+        }
+       },
+       "follow": {
+        "event": "nextdoor_war",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Plant something, on your side, and wave",
+     "outcomes": [
+      {
+       "text": "He did not wave back. He did look at the tomatoes for a good long time.",
+       "fx": {
+        "stats": {
+         "happiness": 1,
+         "discipline": 2
+        }
+       },
+       "follow": {
+        "event": "nextdoor_thaw",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The man next door",
+    "part": 1
+   }
+  },
+  {
+   "id": "nextdoor_war",
+   "title": "The spotlight",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "livesInHome": true
+   },
+   "text": "He has put up a light. It points at your bedroom. It is, he says, for raccoons. You have not slept since Tuesday, and the whole block has picked sides.",
+   "choices": [
+    {
+     "label": "Get a bigger light",
+     "outcomes": [
+      {
+       "text": "For a week the street looked like a ball game. Then the power company sent both of you the same letter.",
+       "fx": {
+        "cash": -240,
+        "stats": {
+         "happiness": -2,
+         "stress": 6
+        }
+       },
+       "follow": {
+        "event": "nextdoor_sirens",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take him to small claims",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "You won eighty dollars and a new angle for the light. He paid in quarters.",
+       "fx": {
+        "cash": 80,
+        "stats": {
+         "stress": 5
+        }
+       },
+       "follow": {
+        "event": "nextdoor_sirens",
+        "in": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "The judge had raccoons too.",
+       "fx": {
+        "cash": -190,
+        "stats": {
+         "stress": 7
+        }
+       },
+       "follow": {
+        "event": "nextdoor_sirens",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Buy a curtain, and bring him the receipt",
+     "outcomes": [
+      {
+       "text": "He read it on the porch. He read both sides. That night the light was pointing at his own garage.",
+       "fx": {
+        "impact": 2,
+        "stats": {
+         "stress": -4,
+         "discipline": 2
+        }
+       },
+       "follow": {
+        "event": "nextdoor_thaw",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The man next door",
+    "part": 2
+   }
+  },
+  {
+   "id": "nextdoor_sirens",
+   "title": "An ambulance, at his house",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "livesInHome": true
+   },
+   "text": "Red light on your ceiling, but not his. It is an ambulance. Through the window you can see {man} in the doorway in his socks, holding a woman's purse. You had not known there was a woman.",
+   "choices": [
+    {
+     "label": "Go over there, in your socks",
+     "outcomes": [
+      {
+       "text": "You rode behind them the whole way. You sat with him until the doctor came, and then you sat with him after. \"Ruth liked your tomatoes,\" he said.",
+       "fx": {
+        "impact": 8,
+        "stats": {
+         "happiness": -2
+        }
+       },
+       "follow": {
+        "event": "nextdoor_thaw",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Mow his lawn on Saturday",
+     "outcomes": [
+      {
+       "text": "You did it every Saturday for a summer. He never said a word. In September there was a pie on your steps with a fork already in it.",
+       "fx": {
+        "impact": 6,
+        "stats": {
+         "discipline": 3
+        }
+       },
+       "follow": {
+        "event": "nextdoor_thaw",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Close the curtain",
+     "outcomes": [
+      {
+       "text": "In the morning the light was off. It stayed off. You had wanted that for a year.",
+       "fx": {
+        "stats": {
+         "happiness": -6
+        }
+       },
+       "follow": {
+        "event": "nextdoor_gone",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The man next door",
+    "part": 3
+   }
+  },
+  {
+   "id": "nextdoor_thaw",
+   "title": "He is holding a saw",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "livesInHome": true
+   },
+   "text": "{man} is at your door with a saw and four posts in a wheelbarrow. \"I took your hedge,\" he says. \"I thought I would build you a gate instead.\" He looks at his shoes. \"So a person could go through it.\"",
+   "choices": [
+    {
+     "label": "Hold the posts",
+     "outcomes": [
+      {
+       "text": "It swings both ways, and it has never been locked. There is a path worn in the grass now, like something deer would make.",
+       "fx": {
+        "homeCondition": 4,
+        "newFriend": true,
+        "win": "Turned a war over a hedge into a gate",
+        "stats": {
+         "happiness": 10
+        }
+       },
+       "follow": {
+        "event": "nextdoor_key",
+        "in": [
+         3,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Make him sit down and eat first",
+     "outcomes": [
+      {
+       "text": "He ate like someone who had been cooking for one. The gate took all weekend because you kept stopping to eat.",
+       "fx": {
+        "impact": 4,
+        "newFriend": true,
+        "stats": {
+         "happiness": 9
+        }
+       },
+       "follow": {
+        "event": "nextdoor_key",
+        "in": [
+         3,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say a fence will be fine",
+     "outcomes": [
+      {
+       "text": "He built the fence. It is a very good fence. You can hear his radio through it.",
+       "fx": {
+        "homeCondition": 3,
+        "stats": {
+         "happiness": -2
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The man next door",
+    "part": 4
+   }
+  },
+  {
+   "id": "nextdoor_key",
+   "title": "He left you the tools",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "livesInHome": true
+   },
+   "text": "{man} is gone, at ninety-one, in the garden, which is how he said it would be. His daughter hands you a ring of keys through the gate. \"He said you would know which one is the shed.\"",
+   "choices": [
+    {
+     "label": "Open the shed",
+     "outcomes": [
+      {
+       "text": "Every tool he owned had a tag on it with your name. The spotlight was on the workbench, with a bow, and a tag that said: \"Raccoons.\"",
+       "fx": {
+        "homeCondition": 8,
+        "impact": 2,
+        "win": "Inherited a shed full of tools and one spotlight",
+        "stats": {
+         "happiness": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask her what will happen to the house",
+     "outcomes": [
+      {
+       "text": "She had not decided. She came for coffee, and then for the summer. The gate is still never locked.",
+       "fx": {
+        "network": 3,
+        "homeValuePct": 0.03,
+        "stats": {
+         "happiness": 7
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The man next door",
+    "part": 5
+   }
+  },
+  {
+   "id": "nextdoor_gone",
+   "title": "The new people",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {
+    "livesInHome": true
+   },
+   "text": "{man}'s house has sold. A young couple is on the lawn with a tape measure. \"Do you know whose hedge this was?\" they ask, pointing at nothing.",
+   "choices": [
+    {
+     "label": "Tell them the whole thing",
+     "outcomes": [
+      {
+       "text": "You heard yourself tell it, and you were not the good one in it. They planted a hedge. They asked you where.",
+       "fx": {
+        "impact": 3,
+        "stats": {
+         "happiness": 1,
+         "reputation": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you have no idea",
+     "outcomes": [
+      {
+       "text": "They seem nice. You keep the curtain closed out of habit.",
+       "fx": {
+        "regret": "Lived next to a grieving man for years and never knocked",
+        "stats": {
+         "happiness": -5
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The man next door",
+    "part": 4
+   }
+  },
+  {
+   "id": "key_1",
+   "title": "A key taped inside a book",
+   "tone": "mixed",
+   "weight": 3.4,
+   "when": {
+    "age": [
+     22,
+     66
+    ]
+   },
+   "text": "Your great-aunt left you a cookbook. That was all, and nobody could say why. When you open it to the page for plum cake, there is a small flat key taped to the paper, with a number on it: 219.",
+   "choices": [
+    {
+     "label": "Find out what it opens",
+     "outcomes": [
+      {
+       "text": "A locksmith turned it over once. \"That is a bank,\" he said. \"A box at a bank. Which bank, I can't tell you. There used to be a lot of them.\"",
+       "fx": {
+        "stats": {
+         "happiness": 3,
+         "smarts": 1
+        }
+       },
+       "follow": {
+        "event": "key_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Make the plum cake",
+     "outcomes": [
+      {
+       "text": "It was terrible. Next to the sugar, in pencil, it said \"Second National, Toledo, ask for the basement.\"",
+       "fx": {
+        "stats": {
+         "happiness": 4,
+         "smarts": 1
+        }
+       },
+       "follow": {
+        "event": "key_2",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Put the book on the shelf",
+     "outcomes": [
+      {
+       "text": "You used it for the soup. Every time it fell open to the plum cake.",
+       "fx": {
+        "stats": {
+         "happiness": 1
+        }
+       },
+       "follow": {
+        "event": "key_2",
+        "in": [
+         3,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The key",
+    "part": 1
+   }
+  },
+  {
+   "id": "key_2",
+   "title": "Box 219",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "The bank has been bought four times, but the basement is the same. A man with a flashlight finds the wall. Box 219. The rent on it was paid through this spring, he says. In cash. By mail.",
+   "choices": [
+    {
+     "label": "Open it there",
+     "outcomes": [
+      {
+       "p": 0.4,
+       "text": "He gave you a small room with a lamp. The box was long and heavier than it should have been.",
+       "fx": {
+        "stats": {
+         "happiness": 3,
+         "stress": 2
+        }
+       },
+       "follow": {
+        "event": "key_bonds",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.35,
+       "text": "He gave you a small room with a lamp. The box weighed nothing at all.",
+       "fx": {
+        "stats": {
+         "happiness": 2
+        }
+       },
+       "follow": {
+        "event": "key_photo",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.25,
+       "text": "He gave you a small room with a lamp. There were papers in it, tied with a shoelace, and the top one had a red stamp.",
+       "fx": {
+        "stats": {
+         "stress": 4
+        }
+       },
+       "follow": {
+        "event": "key_deed",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Call the rest of the family first",
+     "outcomes": [
+      {
+       "p": 0.4,
+       "text": "Nine relatives in a basement in Toledo. Nobody had known she had been there. Nobody had known she could drive.",
+       "fx": {
+        "flag": [
+         "key_family"
+        ],
+        "stats": {
+         "happiness": 3
+        },
+        "rel": {
+         "all": 4
+        }
+       },
+       "follow": {
+        "event": "key_bonds",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.35,
+       "text": "Nine relatives in a basement in Toledo. Your cousin held the lamp. The box weighed nothing at all.",
+       "fx": {
+        "flag": [
+         "key_family"
+        ],
+        "stats": {
+         "happiness": 3
+        },
+        "rel": {
+         "all": 4
+        }
+       },
+       "follow": {
+        "event": "key_photo",
+        "in": [
+         1,
+         1
+        ]
+       }
+      },
+      {
+       "p": 0.25,
+       "text": "Nine relatives in a basement in Toledo. The papers were tied with a shoelace, and three people said, \"Oh no,\" at once.",
+       "fx": {
+        "flag": [
+         "key_family"
+        ],
+        "stats": {
+         "stress": 4
+        },
+        "rel": {
+         "all": 2
+        }
+       },
+       "follow": {
+        "event": "key_deed",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The key",
+    "part": 2
+   }
+  },
+  {
+   "id": "key_bonds",
+   "title": "Forty years of twenty-five dollars",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "amounts": {
+    "bonds": [
+     31000,
+     58000
+    ]
+   },
+   "text": "Savings bonds. Hundreds of them, in rubber bands, one for every month she worked at the glass factory. She had never told a soul. On the top one is a note: \"For whoever can cook.\"",
+   "choices": [
+    {
+     "label": "Cash them, and keep the note",
+     "outcomes": [
+      {
+       "text": "The teller had to call someone. It came to {bonds}. You learned to make the plum cake properly.",
+       "fx": {
+        "cash": "bonds",
+        "win": "Found forty years of savings behind a plum cake recipe",
+        "stats": {
+         "happiness": 9
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Split it with everybody she fed",
+     "outcomes": [
+      {
+       "text": "You made a list. It was a long list. Every envelope had the recipe in it.",
+       "fx": {
+        "cash": "bonds*0.3",
+        "impact": 9,
+        "win": "Split a hidden fortune with everybody she fed",
+        "stats": {
+         "happiness": 9
+        },
+        "rel": {
+         "all": 9
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The key",
+    "part": 3
+   }
+  },
+  {
+   "id": "key_photo",
+   "title": "One photograph",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "amounts": {
+    "fare": [
+     1900,
+     3200
+    ]
+   },
+   "text": "It is all that is in there. Your great-aunt, about twenty-five, on a beach, laughing at whoever has the camera. On the back: \"Lisbon. I almost stayed.\" Nobody in the family has ever heard the word Lisbon.",
+   "choices": [
+    {
+     "label": "Go to Lisbon",
+     "cost": "fare",
+     "outcomes": [
+      {
+       "text": "You found the beach. You stood where the camera must have been. A man selling oranges was old enough, and he looked at the picture for a very long time.",
+       "fx": {
+        "cash": "-fare",
+        "win": "Went to Lisbon to finish somebody else's story",
+        "stats": {
+         "happiness": 13,
+         "smarts": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Show it to everyone who knew her",
+     "outcomes": [
+      {
+       "text": "Your oldest cousin sat down. \"There was a man who used to call,\" said your cousin. \"Every New Year's. She would take it in the hall.\"",
+       "fx": {
+        "impact": 2,
+        "stats": {
+         "happiness": 5
+        },
+        "rel": {
+         "all": 8
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Put it on your desk",
+     "outcomes": [
+      {
+       "text": "People ask who it is. You say, \"Somebody who almost stayed.\" It has talked you into two things and out of one.",
+       "fx": {
+        "stats": {
+         "happiness": 5,
+         "stress": -4,
+         "discipline": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The key",
+    "part": 3
+   }
+  },
+  {
+   "id": "key_deed",
+   "title": "A deed to somewhere",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "amounts": {
+    "owed": [
+     3800,
+     7200
+    ],
+    "left": [
+     4000,
+     9000
+    ]
+   },
+   "text": "It is a deed: eleven acres in a county you have to look up. The red stamp is for back taxes, {owed} of them. The county has a buyer. The land, says the woman on the phone, \"is mostly a hill.\"",
+   "choices": [
+    {
+     "label": "Pay the taxes and go look at the hill",
+     "cost": "owed",
+     "outcomes": [
+      {
+       "text": "It was mostly a hill. There was a stone foundation on top, and a plum tree. A company pays you to keep two towers up there now.",
+       "fx": {
+        "cash": "-owed",
+        "stats": {
+         "happiness": 8
+        }
+       },
+       "follow": {
+        "event": "key_hill",
+        "in": [
+         4,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Let the county sell it, and take what is left",
+     "outcomes": [
+      {
+       "text": "After the taxes it came to {left}. You bought a good stove with it. It seemed right.",
+       "fx": {
+        "cash": "left",
+        "stats": {
+         "happiness": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Find out why she bought a hill",
+     "outcomes": [
+      {
+       "text": "She had been born on it. The foundation was the house. The man at the county office was a cousin, it turned out. Many of them were.",
+       "fx": {
+        "impact": 2,
+        "network": 3,
+        "stats": {
+         "happiness": 5,
+         "smarts": 1
+        },
+        "rel": {
+         "all": 5
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The key",
+    "part": 3
+   }
+  },
+  {
+   "id": "key_hill",
+   "title": "They want to buy the hill",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "A letter comes from a wind company, with a map. Your hill has a circle around it. They would like it very much. The number has a comma where you did not expect one.",
+   "choices": [
+    {
+     "label": "Lease them the top and keep the plum tree",
+     "outcomes": [
+      {
+       "text": "Three white towers, turning. You make the cake up there every August for whoever comes.",
+       "fx": {
+        "cash": [
+         21000,
+         34000
+        ],
+        "win": "Kept the hill she was born on, and got paid for the wind",
+        "stats": {
+         "happiness": 9
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Sell the whole thing",
+     "outcomes": [
+      {
+       "text": "You dug up the plum tree first. It is in your yard, or a pot. It took.",
+       "fx": {
+        "cash": [
+         74000,
+         128000
+        ],
+        "stats": {
+         "happiness": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Turn them down",
+     "outcomes": [
+      {
+       "text": "It is still mostly a hill. On a clear day you can see three counties and no towers. You have never once been sorry.",
+       "fx": {
+        "impact": 3,
+        "cash": [
+         600,
+         1200
+        ],
+        "stats": {
+         "happiness": 7
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The key",
+    "part": 4
+   }
+  },
+  {
+   "id": "book_1",
+   "title": "Page one",
+   "tone": "mixed",
+   "weight": 3.4,
+   "when": {
+    "age": [
+     24,
+     66
+    ],
+    "inSchool": false
+   },
+   "text": "You have had the first line of a book in your head for years. Tonight you type it. It is eleven at night. It looks smaller on the screen, and you do not hate it.",
+   "choices": [
+    {
+     "label": "One page a day, no matter what",
+     "outcomes": [
+      {
+       "text": "Some days it was a bad page. By winter there were a hundred and ninety of them, in a drawer, breathing.",
+       "fx": {
+        "stats": {
+         "happiness": 3,
+         "stress": 2,
+         "smarts": 2,
+         "discipline": 5
+        }
+       },
+       "follow": {
+        "event": "book_2",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Weekends, when there is time",
+     "outcomes": [
+      {
+       "text": "There was time about twice a month. The drawer filled up slowly, like a bathtub in an old house.",
+       "fx": {
+        "stats": {
+         "happiness": 2,
+         "smarts": 1
+        }
+       },
+       "follow": {
+        "event": "book_2",
+        "in": [
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Close the laptop",
+     "outcomes": [
+      {
+       "text": "It stayed there: one line. Every so often you opened it, looked at it, and changed the comma.",
+       "fx": {
+        "stats": {
+         "happiness": -2
+        }
+       },
+       "follow": {
+        "event": "book_line",
+        "in": [
+         9,
+         14
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The drawer",
+    "part": 1
+   }
+  },
+  {
+   "id": "book_2",
+   "title": "\"The End,\" in the middle of the night",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "You typed it and then sat there. Three hundred and four pages. The dishwasher finished its cycle. Nobody in the world knew yet.",
+   "choices": [
+    {
+     "label": "Send it to people who sell books",
+     "outcomes": [
+      {
+       "text": "You sent it to forty of them. You bought a folder for the letters. You should have bought two.",
+       "fx": {
+        "stats": {
+         "stress": 4,
+         "discipline": 2
+        }
+       },
+       "follow": {
+        "event": "book_nos",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Give it to {friend} and leave the room",
+     "when": {
+      "hasFriend": true
+     },
+     "outcomes": [
+      {
+       "text": "It took {friend} nine days. \"Page two hundred is where it starts,\" said {friend}. {friend} was right, and you cut two hundred pages.",
+       "fx": {
+        "stats": {
+         "smarts": 3
+        },
+        "rel": {
+         "friend": 7
+        }
+       },
+       "follow": {
+        "event": "book_nos",
+        "in": [
+         1,
+         1
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Print thirty copies for the people in it",
+     "outcomes": [
+      {
+       "text": "The copy shop did it with a plastic spine. You wrote something different in the front of each one.",
+       "fx": {
+        "cash": -340,
+        "stats": {
+         "happiness": 6
+        }
+       },
+       "follow": {
+        "event": "book_thirty",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The drawer",
+    "part": 2
+   }
+  },
+  {
+   "id": "book_nos",
+   "title": "Thirty-nine no's",
+   "tone": "bad",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "They say it is not for them. They say it is a hard time for books like this. One says only, \"No,\" in blue pen, and you respect that one most. There is one letter left in the pile.",
+   "choices": [
+    {
+     "label": "Open it",
+     "boost": {
+      "smarts": 0.006
+     },
+     "outcomes": [
+      {
+       "p": 0.4,
+       "text": "It said yes. It said it in the second paragraph, so you had already started folding it back up.",
+       "fx": {
+        "stats": {
+         "happiness": 12
+        }
+       },
+       "follow": {
+        "event": "book_out",
+        "in": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "p": 0.6,
+       "text": "It said no, but it was two pages long, and it said why, and it was right.",
+       "fx": {
+        "stats": {
+         "happiness": -3,
+         "smarts": 3
+        }
+       },
+       "follow": {
+        "event": "book_again",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Start another one while you wait",
+     "outcomes": [
+      {
+       "text": "You were forty pages into something better when you remembered to open the letter.",
+       "fx": {
+        "stats": {
+         "happiness": 3,
+         "smarts": 3,
+         "discipline": 5
+        }
+       },
+       "follow": {
+        "event": "book_again",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Put it all back in the drawer",
+     "outcomes": [
+      {
+       "text": "The drawer sticks now. You have to lift it a little, and then it closes.",
+       "fx": {
+        "stats": {
+         "happiness": -5,
+         "stress": -2
+        }
+       },
+       "follow": {
+        "event": "book_thirty",
+        "in": [
+         6,
+         10
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The drawer",
+    "part": 3
+   }
+  },
+  {
+   "id": "book_again",
+   "title": "The second one",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "The second book took a third of the time. The same person who wrote you two pages of no has called you, on the phone, with a voice. \"This,\" says the voice. \"This is the one I was waiting for.\"",
+   "choices": [
+    {
+     "label": "Say yes",
+     "outcomes": [
+      {
+       "text": "You signed on the hood of the car, because you could not wait to find a table. The first book is still in the drawer. You owe it everything.",
+       "fx": {
+        "cash": [
+         9000,
+         19000
+        ],
+        "stats": {
+         "happiness": 11
+        }
+       },
+       "follow": {
+        "event": "book_out",
+        "in": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask for one more year to get it right",
+     "outcomes": [
+      {
+       "text": "A pause on the line. \"Nobody ever asks for that,\" said the voice, and gave it to you.",
+       "fx": {
+        "stats": {
+         "happiness": 4,
+         "smarts": 3,
+         "discipline": 3
+        }
+       },
+       "follow": {
+        "event": "book_out",
+        "in": [
+         2,
+         3
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The drawer",
+    "part": 4
+   }
+  },
+  {
+   "id": "book_out",
+   "title": "In the window",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "It is in the window of a bookstore in {city}, between a cookbook and a book about a horse. It has your name on it. You walk past it four times, and a clerk starts to watch you.",
+   "choices": [
+    {
+     "label": "Go in and buy one",
+     "outcomes": [
+      {
+       "p": 0.3,
+       "text": "\"Any good?\" said the clerk. \"It takes a while to get going,\" you said. It sold and sold that year, and somebody made a very small movie out of it.",
+       "fx": {
+        "cash": [
+         60000,
+         140000
+        ],
+        "win": "Wrote a book that people lined up for",
+        "stats": {
+         "happiness": 14,
+         "reputation": 8
+        }
+       }
+      },
+      {
+       "p": 0.7,
+       "text": "\"Any good?\" said the clerk. \"It takes a while to get going,\" you said. It sold nine hundred copies. One of those people wrote to you, and you have the letter by heart.",
+       "fx": {
+        "cash": [
+         3000,
+         7000
+        ],
+        "win": "Wrote a book, and saw it in a window",
+        "stats": {
+         "happiness": 12,
+         "reputation": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Sign the ones on the shelf when nobody is looking",
+     "outcomes": [
+      {
+       "text": "They caught you, and then they pulled out a table, and then there was a line. It was six people. It was a line.",
+       "fx": {
+        "network": 5,
+        "cash": [
+         3000,
+         7000
+        ],
+        "win": "Wrote a book, and saw it in a window",
+        "stats": {
+         "happiness": 13,
+         "reputation": 4
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The drawer",
+    "part": 5
+   }
+  },
+  {
+   "id": "book_thirty",
+   "title": "Somebody has read it to pieces",
+   "tone": "good",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "You are at a relative's house and there it is, one of the thirty, with the plastic spine. The corners are gone. There are coffee rings and three kinds of handwriting in the margins.",
+   "choices": [
+    {
+     "label": "Sit down and read the margins",
+     "outcomes": [
+      {
+       "text": "They had been arguing about page ninety for years, in there, in pencil. You added one line, in pen, and put it back.",
+       "fx": {
+        "impact": 4,
+        "win": "Wrote a book that thirty people wore out",
+        "stats": {
+         "happiness": 11
+        },
+        "rel": {
+         "all": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Print thirty more",
+     "outcomes": [
+      {
+       "text": "They are at the library now, with a sticker on the back. It has been checked out eleven times, twice by people you do not know.",
+       "fx": {
+        "cash": -380,
+        "impact": 5,
+        "win": "Wrote a book that thirty people wore out",
+        "stats": {
+         "happiness": 9,
+         "reputation": 3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The drawer",
+    "part": 4
+   }
+  },
+  {
+   "id": "book_line",
+   "title": "You find the line",
+   "tone": "mixed",
+   "weight": 0,
+   "scheduled": true,
+   "when": {},
+   "text": "You are cleaning out an old laptop, and there it is, one line, with your fingerprints all over the comma. You had forgotten how good it was.",
+   "choices": [
+    {
+     "label": "Write the second line",
+     "outcomes": [
+      {
+       "text": "And then the third. There is no window in this one and no letter. You have just been happier at eleven at night ever since.",
+       "fx": {
+        "stats": {
+         "happiness": 8,
+         "stress": -5,
+         "smarts": 2,
+         "discipline": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Give it to a kid who writes",
+     "outcomes": [
+      {
+       "text": "She stared at it. \"Can I use this?\" she said. It is on page one of something you will see in a window someday, you are sure of it.",
+       "fx": {
+        "network": 2,
+        "impact": 6,
+        "stats": {
+         "happiness": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Move the comma back",
+     "outcomes": [
+      {
+       "text": "You turned the machine off. That was that. It was a good line.",
+       "fx": {
+        "regret": "Had a book in you and moved the comma instead",
+        "stats": {
+         "happiness": -3
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "story": {
+    "name": "The drawer",
+    "part": 2
+   }
+  }
+ ]
+}

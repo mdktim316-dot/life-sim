@@ -254,7 +254,7 @@ export function resolveCollege(life: Life, option: string, data: Record<string, 
   p.kid.school = { name: data.school as string, left: data.years as number, yearly: data.yearly as number, share }
   if ((data.years as number) < 4) p.kid.short = true
   p.rel = clamp(p.rel + (option === 'all' ? 9 : option === 'half' ? 4 : -4), 0, 100)
-  tell(life, 1, 'good', line(rng, 'leave', { name, school: data.school as string, pay: share === 1 ? 'You covered it.' : share ? 'We split the bill.' : 'The loans are in a name you picked.' }))
+  tell(life, 1, 'good', line(life, rng, 'leave', { name, school: data.school as string, pay: share === 1 ? 'You covered it.' : share ? 'We split the bill.' : 'The loans are in a name you picked.' }))
   if (option !== 'none') bump(life, 'happiness', 4)
 }
 function college(life: Life, p: Person, rng: Rng) {
@@ -279,7 +279,7 @@ function college(life: Life, p: Person, rng: Rng) {
     bump(life, 'happiness', 6)
     return firstJob(life, p, rng, 'degree', sc.then)
   }
-  tell(life, 1, 'good', line(rng, 'grad', { name, school: sc.name }))
+  tell(life, 1, 'good', line(life, rng, 'grad', { name, school: sc.name }))
   bump(life, 'happiness', 5)
   const more = k.short ? undefined : LOVE.kidJobs.grad.find(x => k.stats.smarts >= x.smarts && k.stats.discipline >= x.discipline && rng.chance(x.odds))
   if (more) {

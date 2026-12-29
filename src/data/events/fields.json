@@ -118,7 +118,7 @@
         {"label": "Call home for a recipe", "when": {"hasParent": true}, "outcomes": [{"text": "{parent} talked you through it on speaker, with ten firefighters listening and not one of them speaking.", "fx": {"stats": {"happiness": 5}, "rel": {"parents": 7}}}]},
         {"label": "Order eleven pizzas", "outcomes": [{"text": "They ate it. They wrote it on the wall, with the date.", "fx": {"cash": -190, "perf": -1, "newFriend": true}}]}
       ]},
-    {"id": "mil_orders", "title": "Orders", "tone": "mixed", "weight": 1.6, "repeat": 9, "when": {"group": ["military"]},
+    {"id": "mil_orders", "title": "Orders", "tone": "mixed", "weight": 1.6, "when": {"group": ["military"]},
       "text": "The envelope says nine months, and a place you have to look up. You leave in twenty-six days.",
       "choices": [
         {"label": "Spend every one of them at home", "outcomes": [{"text": "You fixed things that did not need fixing. At the airport nobody said goodbye. They all said \"see you soon.\"", "fx": {"stats": {"happiness": 2, "stress": 6}, "rel": {"all": 6}}}]},
@@ -223,7 +223,7 @@
         {"label": "Say sorry and send a gift card", "outcomes": [{"text": "The review stayed up. {coworker} read your apology and did not say anything about it.", "fx": {"perf": -4, "stats": {"happiness": -3, "reputation": 2}}}]},
         {"label": "Say nothing and wait", "outcomes": [{"text": "It was a slow month, and then it was not. Your regulars never stopped coming.", "fx": {"cash": -2400, "stats": {"stress": 5}}}]}
       ]},
-    {"id": "school_play_call", "title": "Who works the twenty-fourth", "tone": "mixed", "weight": 1.6, "repeat": 9, "when": {"group": ["nursing", "police", "fire", "medicine", "retail", "food", "flying", "pharmacy"]},
+    {"id": "school_play_call", "title": "Who works the twenty-fourth", "tone": "mixed", "weight": 1.6, "when": {"group": ["nursing", "police", "fire", "medicine", "retail", "food", "flying", "pharmacy"]},
       "text": "The schedule for December is up. Somebody has to work the 24th. {coworker} has three little kids and is not saying anything, very loudly.",
       "choices": [
         {"label": "Take it", "outcomes": [{"text": "It was the quietest shift of the year. At midnight somebody brought in a pie. {coworker} has not let you buy a coffee since.", "fx": {"impact": 4, "newFriend": true, "stats": {"happiness": 1}, "rel": {"all": -2}}}]},

@@ -66,6 +66,18 @@ The full request is in `docs/PHASE3.md`. These are the defaults chosen while bui
 - A cushion is under one month of bills (none), under three (thin) or three and up (fine).
 - The yearly investing slider moved from a percent of pay to dollars out of free cash.
 
+### Nothing repeats
+
+- An event can start once in a life. The old `repeat` gap is gone. Only the planned next part of something may come back to it.
+- `topic` groups events that are the same kind of trouble (stress, no money, car trouble, a quiet year, retirement, busy season and more). Each topic has at least 8 versions with their own choices, and the data check fails if one drops below that. After one shows up, the topic rests for a few years (`events.gap` in `normal.json`).
+- Burning out for three years used to print the same line every time. Now it always brings a card you have not read, and says why it came.
+- The phone keeps the last 1,200 events you saw across lives. An event from your last life is about 30 times less likely to come up, and one from long ago less than half as likely.
+- Lines for things you do every year (calling a parent, the gym, a raise, a recession) come from lists. A life uses all of them once before it says one twice.
+- There were only 52 first names for partners and friends, so the same person kept turning up. There are 240 now, and 147 last names.
+- **16 long stories**, 12 of them new, across money, work, family, friends, cars and housing. Each has 3 to 13 endings, and a life gets up to 5 of them, new ones first.
+- An event that could cost you your job waits until a doctor in training is done. A card can never undo "pick doctor, study hard, become one".
+- `npm run repeats` plays 100 lives (10 players, 10 lives each) and writes `sim/REPEATS.md`.
+
 ## Phase 2 (this wins over everything below)
 
 The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surface with our depth one tap down. These are the defaults chosen while building it.

@@ -38,7 +38,7 @@ const outcomes = z.array(z.strictObject({ p: share.optional(), text: z.string().
 export const eventFile = z.strictObject({
   source: src,
   events: z.array(z.strictObject({
-    id: z.string().regex(/^[a-z0-9_]+$/), title: z.string().max(48), text: z.string(), when: cond, weight: z.number().min(0), tone: z.enum(['good', 'bad', 'mixed']), news: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(), scheduled: z.boolean().optional(), repeat: z.number().optional(),
+    id: z.string().regex(/^[a-z0-9_]+$/), title: z.string().max(48), text: z.string(), when: cond, weight: z.number().min(0), tone: z.enum(['good', 'bad', 'mixed']), news: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(), scheduled: z.boolean().optional(), topic: z.string().optional(),
     amounts: z.record(z.string(), amount).optional(), outcomes: outcomes.optional(), story: z.strictObject({ name: z.string(), part: z.number().int().min(1) }).optional(), cars: strings.optional(), gone: z.string().optional(), lives: share.optional(), cause: z.strictObject({ flag: z.string().optional(), text: z.string().min(8).max(90) }).optional(),
     choices: z.array(z.strictObject({ label: z.string().max(64), detail: z.string().max(64).optional(), when: cond.optional(), cost: amount.optional(), boost: byStat(z.number()).optional(), outcomes })).min(2).max(4).optional(),
   }).refine(e => !!e.choices !== !!e.outcomes, 'an event has choices or outcomes, not both')),
@@ -202,9 +202,11 @@ export const economyFile = z.strictObject({
   trends: z.array(z.strictObject({
     id: z.string(), name: z.string().max(32), weight: z.number().positive(), phases: z.array(phases).min(1), years: z.tuple([z.number().int().min(1), z.number().int().max(6)]),
     homes: z.number().min(-0.1).max(0.1).optional(), stock: z.number().min(-0.15).max(0.1).optional(), rate: z.number().min(-0.03).max(0.04).optional(), fuel: z.number().min(0.5).max(2.5).optional(), phase: phases.optional(),
-    line: z.string(), end: z.string(), note: z.string(), groups: z.record(z.string(), z.strictObject({ hire: z.number().positive(), raise: z.number().positive(), layoff: z.number().positive() })), next: z.record(z.string(), share).optional(),
+    line: strings.min(3), end: strings.min(3), note: z.string(), groups: z.record(z.string(), z.strictObject({ hire: z.number().positive(), raise: z.number().positive(), layoff: z.number().positive() })), next: z.record(z.string(), share).optional(),
   })).min(4),
 })
+/** Lines that come back every few years */
+export const phrasesFile = z.strictObject({ source: src, ...Object.fromEntries(['raise', 'raiseNo', 'recession', 'recessionKid', 'recessionUpper', 'recovery', 'burnedOut', 'kidsNo', 'cutBack', 'missedPayments'].map(k => [k, z.array(z.string().min(12)).min(3)])) })
 export const loveFile = z.strictObject({
   source: src, note: z.string(),
   traits: z.array(z.strictObject({ id: z.string(), name: z.string(), line: z.string(), likes: z.enum(['happiness', 'discipline', 'smarts', 'health', 'reputation', 'looks']), habit: three, kids: three, drive: share, calm: z.number() })).min(8),

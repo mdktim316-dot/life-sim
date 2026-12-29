@@ -2,7 +2,7 @@
 import { LOVE, PEOPLE, SPECIALTIES, careerById, type Trait } from '../data'
 import { hash, Rng, stream } from '../rng'
 import type { Life, Person, PersonWork, Pronoun, Role } from '../types'
-import { band, bump, cityCost, cityPay, clamp, inline, money, netWorth, round, say, sum, tell, uid } from '../util'
+import { band, bump, cityCost, cityPay, clamp, fresh, inline, money, netWorth, round, say, sum, tell, uid } from '../util'
 import { addLoan } from './loans'
 import { placeMood } from './rentals'
 import { fieldMood } from './economy'
@@ -48,8 +48,8 @@ export function doing(p: Person): string {
 }
 
 /** One of the lines in love.json with the blanks filled in. */
-export function line(rng: Rng, key: keyof typeof LOVE.lines, words: Record<string, string>): string {
-  const text = Object.entries(words).reduce((t, [k, v]) => t.replaceAll(`{${k}}`, v), rng.pick(LOVE.lines[key]))
+export function line(life: Life, rng: Rng, key: keyof typeof LOVE.lines, words: Record<string, string>): string {
+  const text = Object.entries(words).reduce((t, [k, v]) => t.replaceAll(`{${k}}`, v), fresh(life, rng, LOVE.lines[key]))
   // A blank that opens a sentence takes a capital
   return text.replace(/([.!?] )([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
 }
@@ -154,14 +154,14 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
     p.work.level++
     p.work.pay = Math.max(round(was * 1.05, 100), round(band(next.pay as number[], rng.range(0.25, 0.6)) * (1 + (cityPay(life.city) - 1) * def.cityAdjust), 100))
     if (home) tell(life, 2, 'good', `${name} made ${inline(doing(p))}. ${pronounWord(p, 'Her', 'His', 'Their')} pay went from ${money(was)} to ${money(p.work.pay)}.`)
-    else if (p.role === 'child' && p.rel >= 30) say(life, 'people', line(rng, 'news', { name, job: inline(doing(p)) }))
+    else if (p.role === 'child' && p.rel >= 30) say(life, 'people', line(life, rng, 'news', { name, job: inline(doing(p)) }))
   } else if (p.work.careerId === 'medicine' && p.work.level === 0 && p.age >= 30) p.work = findWork(life, 'rich', p.age, drive, rng, { medicine: 1 })
   if (!['sibling', 'friend', 'child'].includes(p.role)) return
   if (!p.mate && p.age >= 24 && p.age <= 46 && rng.chance(0.08)) {
     const pr = rng.weighted(['she', 'he'] as const, x => (x === p.pronoun ? 0.08 : 1))
     p.mate = `${freshName(life, pr, rng)} ${rng.pick(PEOPLE.last)}`
     if (p.role === 'child') {
-      tell(life, 1, 'good', line(rng, 'childWed', { name, mate: p.mate }))
+      tell(life, 1, 'good', line(life, rng, 'childWed', { name, mate: p.mate }))
       bump(life, 'happiness', 6)
     } else if (p.role === 'sibling' && p.rel >= 25) say(life, 'people', rng.chance(0.5) ? `${name} married ${p.mate}. You stood up front.` : `${name} married ${p.mate}. You caught the end of the bouquet toss with your face.`)
   } else if (p.mate && p.age <= 43 && (p.little?.length ?? 0) < 3 && rng.chance(0.13)) {
@@ -254,6 +254,6 @@ export function mateReacts(life: Life, what: string, price: number) {
   if (!view || !p) return
   p.rel = clamp(p.rel + view.by, 0, 100)
   const rng = stream(life, `view-${what}`)
-  if (view.by < -8) say(life, 'people', line(rng, 'bank', { name: firstName(p), what }))
-  else if (view.by > 0) say(life, 'people', line(rng, 'joy', { name: firstName(p), what }))
+  if (view.by < -8) say(life, 'people', line(life, rng, 'bank', { name: firstName(p), what }))
+  else if (view.by > 0) say(life, 'people', line(life, rng, 'joy', { name: firstName(p), what }))
 }

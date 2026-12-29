@@ -1,6 +1,7 @@
-import { HOMES, LOANS, LOVE, MALPRACTICE, TAXES, balance, careerById, cityById } from '../data'
+import { HOMES, LOANS, LOVE, MALPRACTICE, PHRASES, TAXES, balance, careerById, cityById } from '../data'
 import type { Life, Loan, YearSheet } from '../types'
-import { because, bump, cityCost, clamp, money, parentsOf, regret, say, sum, win, tell } from '../util'
+import { stream } from '../rng'
+import { because, bump, cityCost, clamp, fresh, money, parentsOf, regret, say, sum, win, tell } from '../util'
 import { family } from './school'
 import { isAttending } from '../cond'
 import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateOf, stateTax } from './taxes'
@@ -210,7 +211,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
     if (cut > 1500 && life.lifestyle !== 'frugal') {
       life.lifestyle = 'frugal'
       const last = life.memory.flags.cut_back
-      if (last === undefined || life.turn - last > 3) say(life, 'bad', 'Your cards are full and your account is empty, so you cut everything you could.')
+      if (last === undefined || life.turn - last > 3) say(life, 'bad', fresh(life, stream(life, 'cutback'), PHRASES.cutBack))
       life.memory.flags.cut_back = life.turn
       bump(life, 'happiness', -5)
       bump(life, 'stress', 6)
@@ -413,7 +414,7 @@ function missPayments(life: Life, missed: Loan[]) {
       named = true
     }
   }
-  if (!named && flags.missed_last !== life.turn - 1) tell(life, 4, 'bad', 'You missed payments this year and your credit score took the hit.')
+  if (!named && flags.missed_last !== life.turn - 1) tell(life, 4, 'bad', fresh(life, stream(life, 'missed'), PHRASES.missedPayments))
   flags.missed_last = life.turn
   bump(life, 'stress', 8)
 }

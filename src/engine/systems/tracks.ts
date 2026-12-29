@@ -75,7 +75,8 @@ export function payAfter(life: Life, t: Track, move = moveCost(life, t)): number
   const job = life.career.job!
   if (t.fellow && !trackYears(life, t.id)) return TRACKING.fellow.pay
   const ratio = trackPay(life, t) / trackPay(life, trackOf(life))
-  if (!move.down) return round(job.pay * ratio, 50)
+  // Same pay means the very same number, not one rounded a few dollars away
+  if (!move.down) return Math.abs(ratio - 1) < 0.005 ? job.pay : round(job.pay * ratio, 50)
   const range = payBand({ ...life, career: { ...life.career, track: t.id } }, job.careerId, job.level - 1, life.city, job.specialty)
   return round(Math.min(job.pay * ratio, band(range, 0.75)), 50)
 }

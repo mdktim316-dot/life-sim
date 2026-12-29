@@ -1,0 +1,76 @@
+{
+ "source": "tuning",
+ "raise": [
+  "You asked for a raise and got it.",
+  "You made your case for a raise with three examples on one page. The answer was yes.",
+  "You asked for more money out loud, then stopped talking. It worked.",
+  "You brought up your pay before the review did. They had the new number ready by Friday.",
+  "You asked for a raise and practiced it in the car first. Nobody could tell.",
+  "You told {boss} what the job pays across the street. {boss} came back with a better number.",
+  "You asked for a raise in October, before the budget closed. Good timing.",
+  "{boss} said, \"I was wondering when you would ask.\" The raise went through."
+ ],
+ "raiseNo": [
+  "You asked for a raise and {boss} said to come back after a stronger year.",
+  "You asked for a raise. {boss} pulled up two projects that slipped and said not yet.",
+  "You asked about money and {boss} talked about growth for eleven minutes. That was a no.",
+  "You asked for a raise. {boss} said the budget was closed, and then said the other thing: show me more first.",
+  "{boss} heard you out on the raise, nodded, and named the three people ahead of you.",
+  "You asked for a raise too early in the year and too soon after the last mistake. {boss} said no."
+ ],
+ "recession": [
+  "A recession started and companies froze hiring.",
+  "The economy turned. Every job post you had bookmarked came down in a week.",
+  "A recession hit. The restaurant on the corner papered over its windows.",
+  "The word on every screen this year was recession. Openings dried up.",
+  "Layoffs in one town, then the next, and then everyone called it a recession.",
+  "The good years ended. Banks stopped returning calls and offices stopped hiring.",
+  "A recession came in quietly, one canceled project at a time.",
+  "It is a recession now, and people have started bringing lunch from home."
+ ],
+ "recessionKid": [
+  "A recession started. Somebody's hours got cut at home, and dinner got quieter for a while.",
+  "A recession started. We ate a lot of soup that year, and nobody said why.",
+  "Times got hard everywhere. The good car went away and a worse one came home.",
+  "A recession started. You heard your parents doing math in the kitchen after bedtime."
+ ],
+ "recessionUpper": [
+  "A recession started. Your parents turned the news down when you walked in, and the summer plans got smaller.",
+  "A recession started. The trip became a long weekend, and nobody explained it.",
+  "A recession started. Your parents talked about work in the garage, with the door closed."
+ ],
+ "recovery": [
+  "The recession ended.",
+  "Hiring signs went back up. The worst of it is over.",
+  "The recession let go. The restaurant on the corner took the paper off its windows.",
+  "The economy started growing again, and recruiters found your number.",
+  "The bad stretch ended. People started ordering dessert again.",
+  "The numbers turned, and companies started hiring for the jobs they had cut.",
+  "The recession is over, according to people who study it. It took you a few more months to believe it."
+ ],
+ "burnedOut": [
+  "You ran hot for three more years, and it took something out of you again.",
+  "You were tired in a way that a weekend did not fix.",
+  "Your body sent another bill for the hours. You paid it in sick days.",
+  "You forgot a birthday, a password and what you walked into the kitchen for, all in one week."
+ ],
+ "kidsNo": [
+  "You brought up kids again. {name} gave the same answer as the first time, slower.",
+  "You asked {name} about kids one more time. {name} said no, and held your hand while saying it.",
+  "You and {name} talked about kids until late. Nothing moved.",
+  "You showed {name} the small room you had been thinking about. {name} said it would make a good office.",
+  "You asked {name} if the answer was still no. It was, and it was kind."
+ ],
+ "cutBack": [
+  "Your cards are full and your account is empty, so you cut everything you could.",
+  "There was nothing left to borrow, so you stopped spending on anything that was not food or rent.",
+  "You ran out of money and out of cards in the same month. You lived on very little this year.",
+  "You canceled everything with a monthly fee and learned what a dollar of rice looks like."
+ ],
+ "missedPayments": [
+  "You missed payments this year and your credit score took the hit.",
+  "Some bills went unpaid this year, and the credit bureaus wrote it down.",
+  "The envelopes piled up. Your credit score dropped with every one.",
+  "You paid who you could. Everyone else reported it."
+ ]
+}

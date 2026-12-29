@@ -1,7 +1,7 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "busy_season", "title": "Week nine", "tone": "bad", "weight": 2.4, "repeat": 4, "when": {"career": ["public_tax", "public_audit"]},
+    {"id": "busy_season", "topic": "season", "title": "Week nine", "tone": "bad", "weight": 2.4, "when": {"career": ["public_tax", "public_audit"]},
       "text": "It is the ninth week of busy season. You have eaten dinner at your desk for thirty-one nights, and the vending machine is out of everything but the raisins. {boss} asks who can take one more client.",
       "choices": [
         {"label": "Take the client", "outcomes": [{"text": "You billed seventy-four hours that week and seventy-one the next. When the deadline passed, {bossFirst} put your name in an email that went all the way up.", "fx": {"perf": 9, "stats": {"stress": 11, "health": -3, "happiness": -4, "reputation": 4}, "rel": {"all": -4}}}]},
@@ -32,13 +32,13 @@
         {"label": "Tell {bossFirst} you have an offer", "boost": {"reputation": 0.005}, "outcomes": [{"p": 0.6, "text": "{bossFirst} asked for a day and came back with a retention raise. You kept the card anyway.", "fx": {"payPct": 0.09, "stats": {"happiness": 3}}}, {"p": 0.4, "text": "{bossFirst} said congratulations. It turned out not to be a negotiation. You had to walk it back, and everyone was kind about it.", "fx": {"perf": -6, "stats": {"reputation": -4, "happiness": -4}}}]},
         {"label": "Keep the card in your desk", "outcomes": [{"text": "You did not call. You did look at it on bad days, and there was some comfort in that.", "fx": {"stats": {"stress": -3, "reputation": 1}, "network": 5}}]}
       ] },
-    {"id": "model_error", "title": "Cell F214", "tone": "bad", "weight": 2, "repeat": 6, "when": {"career": ["investment_banking", "private_equity", "corporate_development"], "level": [0, 1]},
+    {"id": "model_error", "title": "Cell F214", "tone": "bad", "weight": 2, "when": {"career": ["investment_banking", "private_equity", "corporate_development"], "level": [0, 1]},
       "text": "It is 2:40 in the morning, and cell F214 has been pointing at the wrong year for a week. It moves the valuation by nine percent. The board meets at eight, and the books are already at the printer.",
       "choices": [
         {"label": "Wake everyone up", "outcomes": [{"p": 0.7, "text": "{boss} said one word you will not repeat, and then said thank you. You reprinted all fourteen books by hand. Nobody in the boardroom ever knew.", "fx": {"perf": 7, "stats": {"stress": 7, "reputation": 5, "health": -1}}}, {"p": 0.3, "text": "{boss} fixed it, and did not forget it. For months you were the one who had the F214 thing.", "fx": {"perf": -5, "stats": {"stress": 8}}}]},
         {"label": "Say nothing and pray", "outcomes": [{"p": 0.5, "text": "Nobody caught it. The deal closed at a price that was a little bit wrong, and you know which way.", "fx": {"stats": {"stress": 9}, "perf": 1}}, {"p": 0.5, "text": "Opposing counsel caught it in front of the board. {boss} found you before you found your coat.", "fx": {"perf": -22, "stats": {"reputation": -13, "stress": 12, "happiness": -8}, "regret": "Hid a mistake in a deal model"}}]}
       ] },
-    {"id": "cancel_trip", "title": "The airport", "tone": "mixed", "weight": 1.8, "repeat": 6, "when": {"career": ["investment_banking", "private_equity"], "hasFriend": true},
+    {"id": "cancel_trip", "title": "The airport", "tone": "mixed", "weight": 1.8, "when": {"career": ["investment_banking", "private_equity"], "hasFriend": true},
       "text": "You are at the gate for your first vacation in two years when {boss} calls. The deal is back on. There is a pause where you are supposed to say something.",
       "choices": [
         {"label": "Turn around", "outcomes": [{"text": "You ate a nine dollar sandwich in the car back. {friend} sent a photo of the beach with an empty chair in it.", "fx": {"perf": 9, "stats": {"happiness": -8, "stress": 9, "reputation": 4}, "rel": {"friend": -8}}}]},
@@ -57,18 +57,18 @@
         {"p": 0.72, "text": "They had the trades, the texts, and the bar receipt with your card on it. {friend} had already talked to them. You were barred from the industry and paid {fine} to settle, and your name comes up with it forever.", "fx": {"cash": "-fine", "losejob": "Barred from the industry", "flag": ["record", "barred"], "endFriend": true, "stats": {"reputation": -40, "stress": 22, "happiness": -22}, "impact": -6, "regret": "Told a friend about a deal"}},
         {"p": 0.28, "text": "They asked about the {fictional} deal and wrote down your answers without looking up. You never heard from them again. You also never sleep well in the week before an announcement.", "fx": {"stats": {"stress": 14, "happiness": -7}}}
       ] },
-    {"id": "twenty_eight_hours", "title": "Hour twenty-six", "tone": "bad", "weight": 4, "repeat": 3, "when": {"resident": true},
+    {"id": "twenty_eight_hours", "topic": "residency", "title": "Hour twenty-six", "tone": "bad", "weight": 4, "when": {"resident": true},
       "text": "You are in the twenty-sixth hour of a shift when you write a dose with the decimal in the wrong place. The pharmacist calls up to check. Nothing reaches the patient.",
       "choices": [
         {"label": "Report the near miss", "outcomes": [{"text": "You filled out the form with your own name at the top. The program changed the order screen because of it, and a senior doctor told you about hers.", "fx": {"perf": 4, "stats": {"reputation": 5, "stress": 3}, "impact": 5}}]},
         {"label": "Fix it and say nothing", "outcomes": [{"text": "You thanked the pharmacist and corrected it. You checked every decimal for a month. You have never told anyone.", "fx": {"stats": {"stress": 9, "discipline": 2}}}]}
       ] },
-    {"id": "missed_everything", "title": "Another December", "tone": "mixed", "weight": 2.5, "when": {"resident": true, "hasParent": true},
+    {"id": "missed_everything", "topic": "residency", "title": "Another December", "tone": "mixed", "weight": 2.5, "when": {"resident": true, "hasParent": true},
       "text": "",
       "outcomes": [
         {"text": "You worked Christmas for the third year running. {parent} set the phone at your place at the table so you could hear everyone eat. You listened for four minutes and got paged.", "fx": {"rel": {"all": -4}, "stats": {"happiness": -4, "discipline": 1}}}
       ] },
-    {"id": "malpractice", "title": "You have been served", "tone": "bad", "news": 2, "weight": 1.5, "repeat": 12, "when": {"attending": true},
+    {"id": "malpractice", "title": "You have been served", "tone": "bad", "news": 2, "weight": 1.5, "when": {"attending": true},
       "text": "A man at the front desk hands you an envelope and apologizes. A patient you treated while covering shifts at {fictionalHospital} had a complication. You remember them. You have gone over the chart a hundred times, and you think you did it right.",
       "amounts": {"gap": {"income": 0.35, "min": 40000, "max": 260000}},
       "choices": [
@@ -83,25 +83,25 @@
         {"label": "Give the talks", "outcomes": [{"p": 0.7, "text": "You gave six talks in six steakhouses. You still prescribe what you think is best. You think.", "fx": {"cash": "fee", "impact": -3, "stats": {"reputation": -3}}}, {"p": 0.3, "text": "A local reporter matched the payments to the prescriptions and called every doctor on the list. You were third.", "fx": {"cash": "fee", "impact": -5, "stats": {"reputation": -14, "stress": 7, "happiness": -4}}}]},
         {"label": "Decline, but eat the dinner", "outcomes": [{"text": "The fish was very good. You kept writing the cheaper generic.", "fx": {"impact": 2, "stats": {"reputation": 2}}}]}
       ] },
-    {"id": "the_one_you_saved", "title": "In the cereal aisle", "tone": "good", "weight": 1.6, "repeat": 10, "when": {"attending": true},
+    {"id": "the_one_you_saved", "title": "In the cereal aisle", "tone": "good", "weight": 1.6, "when": {"attending": true},
       "text": "",
       "outcomes": [
         {"text": "A woman stopped you in the cereal aisle and said you would not remember her. You did. She pointed at a boy putting marshmallows in the cart and said that he was eight now.", "fx": {"impact": 5, "stats": {"happiness": 9, "stress": -4, "reputation": 4}, "perf": 5}}
       ] },
-    {"id": "live_panel", "title": "The panel was live", "tone": "bad", "news": 2, "weight": 2, "repeat": 8, "when": {"group": ["trade"]},
+    {"id": "live_panel", "title": "The panel was live", "tone": "bad", "news": 2, "weight": 2, "when": {"group": ["trade"]},
       "text": "The foreman on a {fictional} job says the panel is dead and the schedule is not. Something about it bothers you. Testing it properly means shutting down the floor for an hour while forty people stand around.",
       "choices": [
         {"label": "Shut it down and test", "outcomes": [{"p": 0.65, "text": "It was live. The foreman looked at the meter for a long time. Then he went and bought everyone lunch.", "fx": {"stats": {"reputation": 9, "happiness": 3}, "perf": 7, "impact": 4, "win": "Refused to trust a dead panel that was not dead"}}, {"p": 0.35, "text": "It was dead, just like he said. You lost the hour and took the jokes. You would do it again.", "fx": {"perf": -3, "stats": {"reputation": 2}}}]},
         {"label": "Take his word for it", "outcomes": [{"p": 0.62, "text": "It was dead. You had the job done by lunch.", "fx": {"perf": 3}}, {"p": 0.38, "text": "It was not dead. You woke up in an ambulance with burned hands. It took four months, two grafts, and a lot of help with buttons.", "fx": {"medical": 74000, "stats": {"health": -19, "stress": 9, "happiness": -9}, "perf": -6, "regret": "Took someone's word that a panel was dead"}}]}
       ] },
-    {"id": "storm_work", "title": "After the storm", "tone": "mixed", "weight": 1.7, "repeat": 6, "when": {"group": ["trade"]},
+    {"id": "storm_work", "title": "After the storm", "tone": "mixed", "weight": 1.7, "when": {"group": ["trade"]},
       "text": "A storm has taken out power to three counties. They want crews for five weeks, sixteen-hour days, sleeping in a high school gym. The overtime is worth {pay}.",
       "amounts": {"pay": {"income": 0.17, "min": 7000, "max": 30000}},
       "choices": [
         {"label": "Go", "outcomes": [{"text": "On the eleventh day you got the lights back on for a street of old people, and they stood on their porches and clapped. You came home ten pounds lighter.", "fx": {"cash": "pay", "stats": {"stress": 6, "health": -2, "happiness": 4, "reputation": 4}, "impact": 5}}]},
         {"label": "Stay home", "outcomes": [{"text": "You kept your own schedule and your own bed. There was plenty of work at home with half the crews gone.", "fx": {"perf": 2, "stats": {"stress": -2}}}]}
       ] },
-    {"id": "side_work", "title": "Cash on Saturday", "tone": "mixed", "weight": 1.3, "repeat": 9, "when": {"career": ["electrician"], "license": ["journeyman"]},
+    {"id": "side_work", "title": "Cash on Saturday", "tone": "mixed", "weight": 1.3, "when": {"career": ["electrician"], "license": ["journeyman"]},
       "text": "A neighbor wants their whole kitchen rewired for {pay} in cash, with no permit. They say the last guy did not need one.",
       "amounts": {"pay": [2200, 4800]},
       "choices": [
@@ -109,14 +109,14 @@
         {"label": "Take the cash", "outcomes": [{"p": 0.75, "text": "You did good work and nobody ever looked at it.", "fx": {"cash": "pay", "stats": {"stress": 2}}}, {"p": 0.25, "text": "There was a small fire two years of grease in the making, and an adjuster who asked to see the permit. You paid for the kitchen.", "fx": {"cash": -11500, "stats": {"reputation": -10, "stress": 9}, "regret": "Did a job without a permit"}}]},
         {"label": "Pass", "outcomes": [{"text": "You spent Saturday on the couch. No regrets.", "fx": {"stats": {"happiness": 1}}}]}
       ] },
-    {"id": "unpaid_invoice", "title": "Net ninety", "tone": "bad", "weight": 2.6, "repeat": 6, "when": {"career": ["electrical_contractor"]},
+    {"id": "unpaid_invoice", "title": "Net ninety", "tone": "bad", "weight": 2.6, "when": {"career": ["electrical_contractor"]},
       "text": "{fictional} owes you {owed} for a job you finished in the spring. Their office says the check is in process. You have a payroll of your own on Friday.",
       "amounts": {"owed": {"income": 0.22, "min": 12000, "max": 60000}},
       "choices": [
         {"label": "File a lien", "outcomes": [{"p": 0.72, "text": "The check stopped being in process and started being in your mailbox. They will never hire you again, and that is fine.", "fx": {"stats": {"stress": 5, "reputation": 1}}}, {"p": 0.28, "text": "They went under in the fall and you were in a long line. You got about a third.", "fx": {"cash": "-owed*0.65", "stats": {"stress": 10, "happiness": -5}}}]},
         {"label": "Give them more time", "outcomes": [{"p": 0.45, "text": "They paid in August, with an apology and another job.", "fx": {"stats": {"stress": 4, "reputation": 3}}}, {"p": 0.55, "text": "They were very polite right up until the phone was disconnected.", "fx": {"cash": "-owed", "stats": {"stress": 11, "happiness": -6}, "regret": "Waited too long to chase an unpaid invoice"}}]}
       ] },
-    {"id": "holiday_rush", "title": "The day after Thanksgiving", "tone": "bad", "weight": 2, "repeat": 4, "when": {"group": ["retail"]},
+    {"id": "holiday_rush", "title": "The day after Thanksgiving", "tone": "bad", "weight": 2, "when": {"group": ["retail"]},
       "text": "Three people have called out, the line is past the coolers, and a man is yelling at the nineteen year old on register four about a coupon. {boss} is nowhere.",
       "choices": [
         {"label": "Step in between them", "outcomes": [{"text": "You told him he could be angry at you instead, and he was, for six minutes. The kid on register four is still working there. She tells people about it.", "fx": {"perf": 8, "stats": {"reputation": 6, "stress": 4}, "impact": 2}}]},
@@ -136,14 +136,14 @@
         {"label": "Make the report today", "outcomes": [{"text": "You made the call from the supply closet with the door shut. It was the right call. In the spring he came back, living with an aunt, and he talked all period and you let him.", "fx": {"impact": 11, "stats": {"stress": 9, "happiness": 2}, "win": "Made the call that got a student out of a bad home"}}]},
         {"label": "Ask him about it first", "outcomes": [{"p": 0.5, "text": "He told you after class, looking at the floor. You made the call with him sitting next to you.", "fx": {"impact": 10, "stats": {"stress": 9}}}, {"p": 0.5, "text": "He said he was cold. You believed him for eleven more days, and then someone else made the call.", "fx": {"impact": 2, "stats": {"stress": 9, "happiness": -8}, "regret": "Waited to report what you saw in third period"}}]}
       ] },
-    {"id": "out_of_pocket", "title": "Construction paper", "tone": "mixed", "weight": 1.7, "repeat": 6, "when": {"group": ["teaching"]},
+    {"id": "out_of_pocket", "title": "Construction paper", "tone": "mixed", "weight": 1.7, "when": {"group": ["teaching"]},
       "text": "The supply budget for your room this year is ninety dollars. It is October and it is gone. The kids are sharing six pairs of scissors.",
       "choices": [
         {"label": "Buy what they need", "detail": "$640", "cost": 640, "outcomes": [{"text": "You filled the trunk at the craft store and did not look at the total until the parking lot. Every kid has scissors.", "fx": {"cash": -640, "impact": 5, "stats": {"happiness": 3}}}]},
         {"label": "Write to local businesses", "outcomes": [{"p": 0.6, "text": "A hardware store sent a check for a thousand dollars and a box of tape measures. You built a whole unit around the tape measures.", "fx": {"impact": 5, "perf": 5, "stats": {"reputation": 4}}}, {"p": 0.4, "text": "You wrote nineteen letters and got back a coupon.", "fx": {"stats": {"happiness": -2, "stress": 2}}}]},
         {"label": "Make do", "outcomes": [{"text": "You made do. You are very good at making do. That is sort of the problem.", "fx": {"stats": {"stress": 3}}}]}
       ] },
-    {"id": "former_student", "title": "The cashier", "tone": "good", "weight": 1.6, "repeat": 10, "when": {"group": ["teaching"], "expYears": 8},
+    {"id": "former_student", "title": "The cashier", "tone": "good", "weight": 1.6, "when": {"group": ["teaching"], "expYears": 8},
       "text": "",
       "outcomes": [
         {"text": "The cashier looked at your card and then at you. She asked if you still taught. She said she was in nursing school because of a thing you had said once about being stubborn. You do not remember saying it.", "fx": {"impact": 5, "stats": {"happiness": 8, "reputation": 4}, "perf": 5, "network": 4}}

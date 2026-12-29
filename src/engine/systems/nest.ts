@@ -131,19 +131,21 @@ export function resolveNest(life: Life, option: string, data: Record<string, unk
       if (option === 'fight') { warm(-12); bump(life, 'stress', 7) } else if (option === 'leave') warm(2)
       say(life, option === 'leave' ? 'choice' : 'bad', option === 'leave' ? `You shook on it, which felt strange. You have until you are ${life.age + 1} to find a place.` : option === 'fight' ? `It got loud, and the neighbors turned their porch light on. You have until you are ${life.age + 1}.` : `They heard you out and said no. You have until you are ${life.age + 1} to find a place.`)
     }
-  } else if (option.startsWith('rent:')) rent(life, option.slice(5))
+  } else if (option.startsWith('rent:') && !rent(life, option.slice(5))) fixPlace(life)
   else if (option === 'us') {
     const r = rentals(life).find(x => x.kind === 'alone') ?? rentals(life)[0]
     life.housing = r.kind
     life.place = bare(r)
     charge(life, r.rent)
     say(life, 'home', `The two of you took a ${short(r)} in ${r.hood}. The first month went where it would fit.`)
-  } else if (option.startsWith('couch:')) askCouch(life, option.slice(6))
+  } else if (option.startsWith('couch:') && !askCouch(life, option.slice(6))) fixPlace(life)
   else {
-    sleepAt(life, option === 'car' && life.garage.length ? 'car' : 'shelter')
+    // Another card this year can take the car, the friend or the room before you get to this one
+    const car = option === 'car' ? life.garage[0] : undefined
+    sleepAt(life, car ? 'car' : 'shelter')
     bump(life, 'happiness', -9)
     bump(life, 'stress', 10)
-    say(life, 'bad', option === 'car' ? `You sleep in the ${carName(life.garage[0].modelId)} now. You park near a gym, because the gym has showers.` : 'You sleep at a shelter now. You keep your papers in your shoes and your phone under you.')
+    say(life, 'bad', car ? `You sleep in the ${carName(car.modelId)} now. You park near a gym, because the gym has showers.` : 'You sleep at a shelter now. You keep your papers in your shoes and your phone under you.')
   }
   fixPlace(life)
 }

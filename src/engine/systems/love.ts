@@ -1,14 +1,14 @@
 // Dating, engagement, weddings, marriage and divorce. Romance is adults only and stays off the page.
-import { LOVE, PEOPLE } from '../data'
+import { LOVE, PEOPLE, PHRASES } from '../data'
 import { hash, Rng, stream } from '../rng'
 import type { Life, Person, Pronoun } from '../types'
-import { big, bump, cityCost, clamp, money, netWorth, parentsOf, regret, round, say, tell, uid, win } from '../util'
+import { big, bump, cityCost, clamp, fresh, money, netWorth, parentsOf, regret, round, say, tell, uid, win } from '../util'
 import { TIERS, article, doing, findWork, firstName, kidsOf, littleOnes, mateOf, meetPerson, payOf, pronounWord, spouseOf, them, traitOf, joinMoney } from './people'
 import { fertile, mateBaby } from './kids'
 import { addLoan } from './loans'
 import { moveOut } from './homes'
 
-const lines = (rng: Rng, key: keyof typeof LOVE.lines, name: string) => rng.pick(LOVE.lines[key]).replaceAll('{name}', name)
+const lines = (life: Life, rng: Rng, key: keyof typeof LOVE.lines, name: string) => fresh(life, rng, LOVE.lines[key]).replaceAll('{name}', name)
 
 // ---- Meeting people ----
 /** Someone you could run into this year. The same year always has the same people in it. */
@@ -61,7 +61,7 @@ export function askOut(life: Life, id: string): string | null {
   life.love.asked = { turn: life.turn, ids: [...(life.love.asked.turn === life.turn ? life.love.asked.ids : []), id] }
   const rng = stream(life, `ask-${id}`)
   if (!rng.chance(appeal(life, p).odds)) {
-    say(life, 'people', lines(rng, 'saidNo', firstName(p)))
+    say(life, 'people', lines(life, rng, 'saidNo', firstName(p)))
     bump(life, 'happiness', -1)
     return null
   }
@@ -71,7 +71,7 @@ export function askOut(life: Life, id: string): string | null {
 }
 export function startSeeing(life: Life, p: Person, rng: Rng) {
   life.people.push({ ...p, id: uid(life, 'per'), role: 'partner', rel: rng.int(54, 66), since: life.age })
-  tell(life, 1, 'good', `${lines(rng, 'firstDate', firstName(p))} We are seeing each other now.`)
+  tell(life, 1, 'good', `${lines(life, rng, 'firstDate', firstName(p))} We are seeing each other now.`)
   bump(life, 'happiness', 5)
 }
 export function matchmaker(life: Life): string | null {
@@ -110,7 +110,7 @@ export function moveInWith(life: Life): string | null {
   if (r.status !== 'yes') return `${firstName(p)} is not there yet. ${r.why}.`
   liveTogether(life)
   p.rel = clamp(p.rel + 4, 0, 100)
-  tell(life, 1, 'people', lines(stream(life, 'movein'), 'together', firstName(p)))
+  tell(life, 1, 'people', lines(life, stream(life, 'movein'), 'together', firstName(p)))
   bump(life, 'happiness', 4)
   return null
 }
@@ -127,12 +127,12 @@ export function propose(life: Life, ringId: string): string | null {
   const rng = stream(life, 'propose')
   if (r.status === 'no' || (r.status === 'maybe' && !rng.chance((p.rel - LOVE.stages.maybe) / (LOVE.stages.propose - LOVE.stages.maybe) * 0.6 + 0.3))) {
     p.rel = clamp(p.rel - (r.status === 'no' ? 9 : 3), 0, 100)
-    tell(life, 1, 'bad', `${lines(rng, 'no', firstName(p))} You kept the receipt.`)
+    tell(life, 1, 'bad', `${lines(life, rng, 'no', firstName(p))} You kept the receipt.`)
     bump(life, 'happiness', -6)
     return null
   }
   life.money.cash -= ring.cost
-  tell(life, 1, 'good', `${lines(rng, 'yes', firstName(p))}${ring.cost ? ` The ring cost ${money(ring.cost)}.` : ring.family ? ' It was your grandmother\'s ring.' : ''}`)
+  tell(life, 1, 'good', `${lines(life, rng, 'yes', firstName(p))}${ring.cost ? ` The ring cost ${money(ring.cost)}.` : ring.family ? ' It was your grandmother\'s ring.' : ''}`)
   big(life, { kind: 'wedding', head: 'Engaged', sub: `You and ${firstName(p)}` })
   bump(life, 'happiness', ring.joy)
   engage(life, p, rng)
@@ -214,7 +214,7 @@ export function breakUp(life: Life, theirs = false): string | null {
   const p = mateOf(life)
   if (!p || p.role === 'spouse') return p ? 'You are married. That takes a divorce.' : 'You are not seeing anyone.'
   const rng = stream(life, 'breakup')
-  tell(life, 1, theirs ? 'bad' : 'people', lines(rng, theirs ? 'drift' : 'you', firstName(p)))
+  tell(life, 1, theirs ? 'bad' : 'people', lines(life, rng, theirs ? 'drift' : 'you', firstName(p)))
   bump(life, 'happiness', theirs ? (p.role === 'fiance' ? -12 : -8) : -5)
   part(life, p)
   return null
@@ -313,7 +313,7 @@ export function setHopes(life: Life, value: Life['love']['hopes']): string | nul
   const name = firstName(p)
   if (value === 'yes' && p.own.kids === 'no') {
     p.rel = clamp(p.rel - 4, 0, 100)
-    say(life, 'people', `You brought up kids again. ${name} said what ${them(p)[0]} said the first time, slower.`)
+    say(life, 'people', fresh(life, stream(life, 'kidsno'), PHRASES.kidsNo).replaceAll('{name}', name))
     return null
   }
   if (value !== life.love.hopes) say(life, 'people', value === 'yes' ? `You and ${name} decided to try for a baby.` : value === 'open' ? `You and ${name} agreed to let it happen if it happens.` : `You told ${name} you wanted to wait on kids.`)
@@ -441,7 +441,7 @@ export function resolveLove(life: Life, kind: string, option: string, data: Reco
   } else if (option === 'move') {
     liveTogether(life)
     close(5)
-    tell(life, 1, 'people', lines(rng, 'together', name))
+    tell(life, 1, 'people', lines(life, rng, 'together', name))
     bump(life, 'happiness', 4)
   } else if (option === 'later') {
     close(-8)

@@ -1,14 +1,14 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "eco_ten_percent", "title": "Everybody takes ten percent", "tone": "bad", "weight": 2.2, "repeat": 14, "when": {"economy": ["recession"], "employed": true, "group": ["accounting", "finance", "tech", "engineering", "consulting", "office", "sales", "law", "field"]},
+    {"id": "eco_ten_percent", "topic": "recession", "title": "Everybody takes ten percent", "tone": "bad", "weight": 2.2, "when": {"economy": ["recession"], "employed": true, "group": ["accounting", "finance", "tech", "engineering", "consulting", "office", "sales", "law", "field"]},
       "text": "There is a meeting with no slides. {bossFirst} says it can be three people gone, or everybody takes ten percent for now. There is a jar for the votes. {coworker} is looking at the table.",
       "choices": [
         {"label": "Vote for the ten percent", "outcomes": [{"p": 0.65, "text": "It passed by two. Nobody was let go, and in the spring you got it back, less a little.", "fx": {"payPct": -0.06, "impact": 5, "newFriend": true, "stats": {"reputation": 2}}}, {"p": 0.35, "text": "It passed, and in June they let three people go anyway.", "fx": {"payPct": -0.1, "stats": {"happiness": -5, "stress": 7}}}]},
         {"label": "Vote for the three", "outcomes": [{"text": "It was a secret vote. {coworker} was one of the three. You helped carry the plant to the car.", "fx": {"impact": -3, "stats": {"happiness": -6, "stress": 5}}}]},
         {"label": "Offer to go to four days instead", "outcomes": [{"text": "Two others said the same thing. That covered it. You learned what Fridays look like at eleven in the morning.", "fx": {"payPct": -0.12, "impact": 4, "stats": {"happiness": 5, "stress": -9}}}]}
       ]},
-    {"id": "eco_you_pick", "title": "Two names by Friday", "tone": "bad", "weight": 2, "repeat": 16, "when": {"economy": ["recession"], "employed": true, "level": [2, null], "group": ["accounting", "finance", "banking", "tech", "engineering", "consulting", "office", "sales", "retail", "food"]},
+    {"id": "eco_you_pick", "topic": "recession", "title": "Two names by Friday", "tone": "bad", "weight": 2, "when": {"economy": ["recession"], "employed": true, "level": [2, null], "group": ["accounting", "finance", "banking", "tech", "engineering", "consulting", "office", "sales", "retail", "food"]},
       "text": "You run the team now, so this one is yours. {bossFirst} needs two names by Friday. There are seven people. One of them closed on a house in May.",
       "choices": [
         {"label": "Pick by the numbers", "outcomes": [{"text": "You told each of them yourself, sitting down. One of them thanked you for not doing it by email.", "fx": {"perf": 5, "stats": {"happiness": -5, "stress": 9}}}]},
@@ -22,7 +22,7 @@
         {"label": "Get in line", "outcomes": [{"text": "Three hours. You walked home with an envelope in your sock and then did not know where to put it. You were back in the same line on Thursday to give it back.", "fx": {"stats": {"happiness": -2, "stress": 8}}}]},
         {"label": "Buy the baker a coffee and talk", "outcomes": [{"text": "His payroll was in there. You sat on a curb and read him the rules off your phone until his shoulders came down.", "fx": {"impact": 3, "newFriend": true}}]}
       ]},
-    {"id": "eco_barbecue", "title": "Everybody is rich at this barbecue", "tone": "mixed", "weight": 2, "repeat": 18, "when": {"economy": ["boom"], "hasFriend": true, "age": [23, 60], "cash": [6000, null]}, "amounts": {"stake": [2000, 6000]},
+    {"id": "eco_barbecue", "title": "Everybody is rich at this barbecue", "tone": "mixed", "weight": 2, "when": {"economy": ["boom"], "hasFriend": true, "age": [23, 60], "cash": [6000, null]}, "amounts": {"stake": [2000, 6000]},
       "text": "{friend}'s neighbor bought two condos with no money down. {friend} quit to trade stocks on a phone. The man at the grill asks what you are in, and he does not mean what line of work.",
       "choices": [
         {"label": "Put some money where {friend} did", "cost": "stake", "outcomes": [{"p": 0.4, "text": "It doubled by the fall. You sold half of it, which is the only part you are proud of.", "fx": {"cash": "stake*1.1", "stats": {"stress": 4}}}, {"p": 0.6, "text": "It doubled, and then it was gone in eleven days. {friend} went back to work in March.", "fx": {"regret": "Bought what everybody at the barbecue was buying", "stats": {"happiness": -5, "stress": 9}}}]},
@@ -43,7 +43,7 @@
         {"label": "Find out where they went", "outcomes": [{"text": "They were four in a motel off the highway. You had a garage and a truckload of their things by Sunday.", "fx": {"impact": 9, "newFriend": true, "stats": {"stress": 4}}}]},
         {"label": "Stay out of it", "outcomes": [{"text": "By winter it had no copper left in it. A real estate agent told you what that did to yours.", "fx": {"homeValuePct": -0.03, "stats": {"happiness": -3}}}]}
       ]},
-    {"id": "eco_dad_back_to_work", "title": "A name tag", "tone": "bad", "weight": 1.8, "when": {"economy": ["recession"], "parentAge": [60, 78], "age": [25, 60]},
+    {"id": "eco_dad_back_to_work", "topic": "recession", "title": "A name tag", "tone": "bad", "weight": 1.8, "when": {"economy": ["recession"], "parentAge": [60, 78], "age": [25, 60]},
       "text": "{parent} went back to work. You found out because you were buying paint, and there was {parent}, in an apron, with a name tag. The retirement money had been in the wrong things.",
       "choices": [
         {"label": "Send money every month", "cost": 6000, "outcomes": [{"text": "{parent} sent the first check back, torn in half. {parent} kept the second.", "fx": {"stats": {"stress": 2}, "rel": {"parents": 9}}}]},

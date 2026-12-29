@@ -330,7 +330,9 @@ export interface Fx {
 export interface Outcome { p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }
 export interface EventChoice { id?: string; label: string; detail?: string; when?: Cond; cost?: Amount; boost?: Partial<Record<StatKey, number>>; outcomes: Outcome[] }
 export interface GameEvent {
-  id: string; title: string; text: string; when: Cond; weight: number; tone: 'good' | 'bad' | 'mixed'; news?: 1 | 2 | 4; scheduled?: boolean; repeat?: number
+  id: string; title: string; text: string; when: Cond; weight: number; tone: 'good' | 'bad' | 'mixed'; news?: 1 | 2 | 4; scheduled?: boolean
+  /** A situation people land in more than once, like stress. Each topic has at least eight events, and each one happens once in a life */
+  topic?: string
   choices?: EventChoice[]; outcomes?: Outcome[]; amounts?: Record<string, Amount>
   /** Part of a story that plays out over years. cars is what might be under the tarp */
   story?: { name: string; part: number }; cars?: string[]

@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -88,6 +88,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('taxes.json', taxesFile, files['taxes.json'])
   shape('family.json', familyFile, files['family.json'])
   shape('love.json', loveFile, files['love.json'])
+  shape('phrases.json', phrasesFile, files['phrases.json'])
   shape('economy.json', economyFile, files['economy.json'])
   const trends = new Set<string>(files['economy.json'].trends.map((t: any) => t.id))
   for (const t of files['economy.json'].trends) {
@@ -205,9 +206,15 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (!e.later && !e.careers.length) errors.push(`paths.json ${e.id}: opens no jobs`)
   }
   for (const j of ways.partTime.list) checkCond(`paths.json ${j.id}`, j.when)
-  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'client', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home', 'partner', 'kid', 'kidPay', 'partnerPay', 'found', 'foundName', 'hood', 'rent', 'neighbor', 'upstairs', 'then'])
+  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'client', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home', 'partner', 'kid', 'kidPay', 'partnerPay', 'found', 'foundName', 'who', 'man', 'hood', 'rent', 'neighbor', 'upstairs', 'then'])
   const love = files['love.json']
   for (const jobs of [...love.work.map((w: any) => w.careers), love.kidJobs.degree, love.kidJobs.trade, love.kidJobs.none]) for (const c of Object.keys(jobs)) if (!careerIds.has(c)) errors.push(`love.json: unknown career ${c}`)
+  // A situation people land in over and over needs enough versions that nobody reads one twice
+  const topics = new Map<string, number>()
+  for (const e of events) if (e.topic && !e.scheduled) topics.set(e.topic, (topics.get(e.topic) ?? 0) + 1)
+  for (const [t, n] of topics) if (n < 8) errors.push(`topic ${t}: only ${n} versions, it needs 8`)
+  const texts = new Map<string, string>()
+  for (const e of events) if (e.text) { if (texts.has(e.text)) errors.push(`event ${e.id}: says the same thing as ${texts.get(e.text)}`); texts.set(e.text, e.id) }
   const parents = new Map<string, any>()
   for (const e of events) for (const c of e.choices ?? [e]) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
   for (const e of events) if (e.gone && !eventIds.has(e.gone)) errors.push(`event ${e.id}: ${e.gone} is not an event`)

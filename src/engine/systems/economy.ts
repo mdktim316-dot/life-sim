@@ -1,6 +1,6 @@
-import { ECONOMY, HOMES, balance, careerById, type FieldMood, type Trend } from '../data'
+import { ECONOMY, HOMES, PHRASES, balance, careerById, type FieldMood, type Trend } from '../data'
 import type { Life, Phase } from '../types'
-import { bump, clamp, invested, tell } from '../util'
+import { bump, clamp, fresh, invested, tell } from '../util'
 import { stream } from '../rng'
 
 const CALM: FieldMood = { hire: 1, raise: 1, layoff: 1 }
@@ -26,7 +26,7 @@ function trendYear(life: Life) {
     world.trend = null
     world.rest = 0
     next = Object.entries(over?.next ?? {}).find(([, p]) => rng.chance(p))?.[0] ?? null
-    if (!next && grown && over) tell(life, 4, 'info', over.end)
+    if (!next && grown && over) tell(life, 4, 'info', fresh(life, rng, over.end))
   } else world.rest++
   if (!next) {
     if (world.rest < ECONOMY.rest || !rng.chance(ECONOMY.chance)) return
@@ -40,7 +40,7 @@ function trendYear(life: Life) {
   }
   if (!grown) return
   const mood = t.groups[mine]
-  tell(life, mood && !life.career.retired ? 2 : 4, mood && mood.layoff < 1 ? 'good' : mood ? 'bad' : 'info', `${t.line}${mood ? (mood.layoff < 1 ? ' Your field is in demand.' : ' Your field is feeling it.') : ''}`)
+  tell(life, mood && !life.career.retired ? 2 : 4, mood && mood.layoff < 1 ? 'good' : mood ? 'bad' : 'info', `${fresh(life, rng, t.line)}${mood ? (mood.layoff < 1 ? ' Your field is in demand.' : ' Your field is feeling it.') : ''}`)
 }
 
 /** Everyone in the game lives through the same economy. */
@@ -71,14 +71,14 @@ export function economyYear(life: Life) {
     world.recessions++
     // From the back seat a recession is a mood at the dinner table
     if (kid) {
-      if (life.age > 3 && life.wealth !== 'rich') tell(life, 4, 'bad', life.wealth === 'upper' ? 'A recession started. Your parents turned the news down when you walked in, and the summer plans got smaller.' : 'A recession started. Somebody\'s hours got cut at home, and dinner got quieter for a while.')
+      if (life.age > 3 && life.wealth !== 'rich') tell(life, 4, 'bad', fresh(life, rng, life.wealth === 'upper' ? PHRASES.recessionUpper : PHRASES.recessionKid))
       if (life.wealth !== 'rich') bump(life, 'happiness', life.wealth === 'upper' ? -1 : -3)
       return
     }
-    tell(life, 4, 'bad', `A recession started and companies froze hiring.${world.stock < 0 && invested(life) < 3000 ? ` Stocks fell ${Math.round(-world.stock * 100)}%.` : ''}`)
+    tell(life, 4, 'bad', `${fresh(life, rng, PHRASES.recession)}${world.stock < 0 && invested(life) < 3000 ? ` Stocks fell ${Math.round(-world.stock * 100)}%.` : ''}`)
   } else if (kid) return
   else if (before === 'recession' && world.phase !== 'recession') {
-    tell(life, 4, 'info', `The recession ended${world.stock > 0.05 ? ` and stocks climbed ${Math.round(world.stock * 100)}%` : ''}.`)
+    tell(life, 4, 'info', `${fresh(life, rng, PHRASES.recovery)}${world.stock > 0.05 ? ` Stocks climbed ${Math.round(world.stock * 100)}%.` : ''}`)
   } else if (world.stock <= -0.2 && invested(life) < 3000) {
     tell(life, 4, 'bad', `Stocks fell ${Math.round(-world.stock * 100)}% this year.`)
   }

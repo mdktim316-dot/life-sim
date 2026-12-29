@@ -1,9 +1,9 @@
-import { EVENTS, FAMILY, NAMES, PEOPLE, balance, careerById, carModel, carName, cityById, eventById } from '../data'
+import { EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, balance, careerById, carModel, carName, cityById, eventById } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
-import { big, bump, clamp, inline, isMinor, money, regret, round, say, uid, win } from '../util'
+import { big, bump, clamp, fresh, inline, isMinor, lerp, money, regret, round, say, tell, uid, win } from '../util'
 import { hash, Rng, stream } from '../rng'
-import { hasHealthCover, meets } from '../cond'
+import { hasHealthCover, isResident, meets } from '../cond'
 import { addLoan } from './loans'
 import { charge } from './wallet'
 import { firstName, kidsOf, mateOf, meetPerson } from './people'
@@ -52,13 +52,15 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const taken = new Set(life.people.map(p => firstName(p)).concat(life.first))
   const foundPronoun = set.pick(['she', 'he'] as const)
   const foundFirst = set.pick(PEOPLE.first[foundPronoun].filter(n => !taken.has(n)))
+  const outsider = rng.pick([...PEOPLE.first.she, ...PEOPLE.first.he].filter(n => !taken.has(n) && n !== foundFirst))
+  const man = rng.pick(PEOPLE.parents.he.filter(n => !taken.has(n)))
   const oldCar = event.cars ? set.pick(event.cars) : ''
   const ctx: Ctx = {
     partner: mate ? firstName(mate) : 'your ex', kid: kid ? firstName(kid) : 'your kid', kidId: kid?.id ?? '', kidPay: String(kid?.work?.pay ?? 0), partnerPay: String(mate?.work?.pay ?? 0),
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
     school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carName(car.modelId) : 'car', home: house ? theHome(house.name).slice(4) : 'house', homeId: house?.id ?? '', fictional, client: rng.pick(NAMES.fictional.filter(n => n !== fictional)), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
-    coworker: rng.pick(['Dana', 'Marcus', 'Priya', 'Owen', 'Teresa', 'Kenji', 'Renee', 'Andre', 'Nora', 'Felix']), title: life.career.job ? inline(life.career.job.title) : '', hood: life.place?.hood || 'the neighborhood', rent: String(Math.round(monthlyRent(life))), neighbor: neighborOf(life, 'next').name, upstairs: neighborOf(life, 'upstairs').name,
+    coworker: rng.pick([...PEOPLE.first.she, ...PEOPLE.first.he].filter(n => !taken.has(n) && n !== outsider)), title: life.career.job ? inline(life.career.job.title) : '', hood: life.place?.hood || 'the neighborhood', rent: String(Math.round(monthlyRent(life))), who: outsider, man, neighbor: neighborOf(life, 'next').name, upstairs: neighborOf(life, 'upstairs').name,
     found: foundFirst, foundName: `${foundFirst} ${set.pick(PEOPLE.last)}`, foundPronoun, ...(oldCar ? { oldCarId: oldCar, oldCar: carName(oldCar), oldCarValue: String(Math.round(carModel(oldCar).price)) } : {}), ...carried,
   }
   for (const [key, amount] of Object.entries(event.amounts ?? {})) if (!(key in carried)) ctx[key] = String(amountOf(life, amount, rng, ctx))
@@ -329,6 +331,23 @@ function storiesFor(life: Life): string[] {
   return starts.map(e => ({ id: e.id, at: (seen.includes(e.id) ? 1 : 0) + (hash(`${life.seed}|${e.id}`) % 1000) / 1000 })).sort((a, b) => a.at - b.at).slice(0, balance(life).events.stories).map(x => x.id)
 }
 
+/** Events with a boss in them make no sense to somebody who works for themselves. */
+const BOSSY = new Set(EVENTS.filter(e => /\{boss(First)?\}/.test(JSON.stringify(e))).map(e => e.id))
+const ownBoss = (life: Life) => !!life.career.job && !!careerById(life.career.job.careerId).selfEmployed
+/** A resident is never talked out of the training by a card. Anything that could cost the job waits until it is done. */
+const COSTS_JOB = new Set(EVENTS.filter(e => /"losejob"/.test(JSON.stringify(e))).map(e => e.id))
+const fits = (life: Life, e: GameEvent) => !(BOSSY.has(e.id) && ownBoss(life)) && !(COSTS_JOB.has(e.id) && isResident(life))
+/** Something you read in an earlier life steps back: a lot if it was the last one, less if it was long ago. */
+const unread = (before: Map<string, number>, id: string) => { const at = before.get(id); return at === undefined ? 1 : lerp(0.4, 0.03, at) }
+/** Three years of running hot always end in a decision, and never the same one twice. */
+function burnedOut(life: Life, before: Map<string, number>, rng: Rng) {
+  const open = EVENTS.filter(e => e.topic === 'stress' && !e.scheduled && fits(life, e) && life.memory.seen[e.id] === undefined && meets(life, { ...e.when, stats: undefined, habit: undefined }))
+  if (!open.length) return tell(life, 1, 'bad', fresh(life, rng, PHRASES.burnedOut))
+  fire(life, rng.weighted(open, e => e.weight * unread(before, e.id)))
+  const card = life.pending[life.pending.length - 1]
+  if (card && !card.why) card.why = 'you ran hot for three years, and your health and your work both slipped'
+}
+
 /** Old choices come back first, then up to two new events that fit your life. */
 export function eventsYear(life: Life) {
   const due = life.memory.scheduled.filter(s => s.turn <= life.turn)
@@ -336,6 +355,7 @@ export function eventsYear(life: Life) {
   let shown = 0
   for (const item of due) {
     const event = eventById(item.event)
+    if (COSTS_JOB.has(event.id) && isResident(life)) { life.memory.scheduled.push({ ...item, turn: life.turn + 1 }); continue }
     const around = stillAround(life, event, item.ctx)
     if (!around && event.gone) fire(life, eventById(event.gone), item.ctx)
     if (!around || !meets(life, event.when)) continue
@@ -349,7 +369,10 @@ export function eventsYear(life: Life) {
   let count = roll < odds[0] ? 0 : roll < odds[0] + odds[1] ? 1 : 2
   count = Math.max(0, Math.min(count, cfg.maxPerYear - shown - life.pending.length))
   const stories = storiesFor(life)
-  const before = new Set(life.setup.eventsSeen ?? [])
+  const before = new Map((life.setup.eventsSeen ?? []).map((id, i, all) => [id, (i + 1) / all.length]))
+  // The same kind of trouble waits a while before it comes back in a new form
+  const busy = new Set(EVENTS.filter(e => e.topic && life.turn - (life.memory.seen[e.id] ?? -99) < ((cfg.gap as Record<string, number>)[e.topic] ?? cfg.gap.other)).map(e => e.topic!))
+  if (life.memory.flags.burned === life.turn) burnedOut(life, before, rng)
   for (let i = 0; i < count; i++) {
     const open = EVENTS.filter(e => {
       if (e.scheduled || (e.story && !stories.includes(e.id))) return false
@@ -357,12 +380,11 @@ export function eventsYear(life: Life) {
       if (e.lives !== undefined && (hash(`${life.seed}|lives|${e.id}`) % 1000) / 1000 >= e.lives) return false
       // Grown-up events never reach a kid unless they say so
       if (life.age < 18 && !(e.when.age && e.when.age[0] < 18)) return false
-      const last = life.memory.seen[e.id]
-      if (last !== undefined && (!e.repeat || life.turn - last < e.repeat)) return false
+      if (life.memory.seen[e.id] !== undefined || (e.topic && busy.has(e.topic)) || !fits(life, e)) return false
       return meets(life, e.when)
     })
     if (!open.length) return
-    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.story || e.when.trend || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (e.when.track ? cfg.track : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1) * (before.has(e.id) ? cfg.again : 1) * (e.cause && !e.story ? cfg.cause : 1)
+    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.story || e.when.trend || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (e.when.track ? cfg.track : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1) * unread(before, e.id) * (e.cause && !e.story ? cfg.cause : 1)
     fire(life, rng.weighted(open, weight))
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { newLife, perform, type Life } from '../src/engine'
-import { ECONOMY, EVENTS, eventById } from '../src/engine/data'
+import { ECONOMY, EVENTS, balance, eventById } from '../src/engine/data'
 import { economyYear, fieldMood, fuelPrice, trendOf } from '../src/engine/systems/economy'
 import { refreshOpenings } from '../src/engine/systems/career'
 import { mortgageRate } from '../src/engine/systems/homes'
@@ -95,11 +95,11 @@ function story(first: string, pick: number, change: (life: Life) => void = () =>
   return { life, parts }
 }
 
-describe('the four long stories', () => {
+describe('the long stories', () => {
   const starts = EVENTS.filter(e => e.story?.part === 1)
-  it('are four, and each one runs for years', () => {
-    expect(starts.map(e => e.story!.name).sort()).toEqual(['A close match', 'The car in the barn', 'The company on the napkin', 'The same story twice'])
-    for (const e of starts) {
+  it('are at least fourteen, and each one runs for years', () => {
+    expect(new Set(starts.map(e => e.story!.name)).size).toBeGreaterThanOrEqual(14)
+    for (const e of starts.filter(x => ['A close match', 'The car in the barn', 'The company on the napkin', 'The same story twice'].includes(x.story!.name))) {
       const { parts } = story(e.id, 0, life => { for (const p of life.people) if (['mother', 'father'].includes(p.role)) p.age = 68 })
       expect(parts.length, e.id).toBeGreaterThanOrEqual(3)
       expect(parts, e.id).toEqual([...parts].sort((a, b) => a - b))
@@ -121,7 +121,7 @@ describe('the four long stories', () => {
     })
     expect(parts).toEqual([5])
   })
-  it('give each life two of them, and the next life the other two', () => {
+  it('give each life a few of them, and the next life different ones', () => {
     const told = (seed: number, eventsSeen: string[]) => {
       const life = worker({ seed })
       life.setup.eventsSeen = eventsSeen
@@ -134,9 +134,9 @@ describe('the four long stories', () => {
     }
     for (let seed = 1; seed <= 8; seed++) {
       const mine = told(seed, [])
-      expect(mine.length).toBeLessThanOrEqual(2)
+      expect(mine.length).toBeLessThanOrEqual(balance(worker()).events.stories)
       const next = told(seed + 20, starts.filter(e => mine.includes(e.id)).map(e => e.id))
-      if (mine.length === 2) expect(next.some(id => mine.includes(id))).toBe(false)
+      expect(next.some(id => mine.includes(id))).toBe(false)
     }
   })
 })

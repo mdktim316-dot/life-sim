@@ -1,10 +1,10 @@
 import {
-  CAREERS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
+  PHRASES,  CAREERS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
   BUSINESS, LOANS, gradProgram, type CareerDef, type LevelDef,
 } from '../data'
 import { placeMood } from './rentals'
 import type { Effort, Job, Life, Opening, PendingOption } from '../types'
-import { band, bandPosition, big, bump, clamp, cityPay, firmValue, inline, lerp, money, regret, round, say, uid, win, withArticle, tell } from '../util'
+import { band, bandPosition, big, bump, clamp, cityPay, firmValue, fresh, inline, lerp, money, regret, round, say, uid, win, withArticle, tell } from '../util'
 import { stream, type Rng } from '../rng'
 import { collegeDegree, currentGpa, isResident, meets } from '../cond'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
@@ -416,7 +416,9 @@ export function workYear(life: Life): WorkYear {
       if (moveUp(life, step)) return { salary, bonus, other: 0 }
     } else {
       flags.ready_promo = life.turn
-      say(life, 'work', step.seat ? `You have everything they ask of ${withArticle(step.title)}, so put your name in.` : `You have everything it takes for ${step.title}, so ask for the promotion.`)
+      const nudge = step.seat ? `You have everything they ask of ${withArticle(step.title)}, so put your name in.` : `You have everything it takes for ${step.title}, so ask for the promotion.`
+      // Said once. After that the Career tab keeps the reminder
+      if (!life.log.some(e => e.text === nudge)) say(life, 'work', nudge)
     }
   } else {
     delete flags.ready_promo
@@ -540,10 +542,10 @@ export function askRaise(life: Life): string | null {
     const [lo, hi] = PROMOTION.raise
     job.pay = round(Math.min(payTop(life), job.pay * (1 + lerp(lo, hi, clamp((life.career.perf - PROMOTION.raiseNeed) / 30, 0, 1)))), 50)
     life.career.peakPay = Math.max(life.career.peakPay, job.pay)
-    say(life, 'good', 'You asked for a raise and got it.')
+    say(life, 'good', fresh(life, rng, PHRASES.raise).replaceAll('{boss}', job.boss))
     bump(life, 'happiness', 3)
   } else {
-    say(life, 'work', `You asked for a raise and ${job.boss} said to come back after a stronger year.`)
+    say(life, 'work', fresh(life, rng, PHRASES.raiseNo).replaceAll('{boss}', job.boss))
     bump(life, 'happiness', -2)
   }
   return null

@@ -1,4 +1,5 @@
 import { careerById, cityById } from './data'
+import type { Rng } from './rng'
 import type { Big, Life, LogKind, StatKey } from './types'
 
 export const clamp = (n: number, lo: number, hi: number) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo)
@@ -11,6 +12,17 @@ export const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(Math.round(n
 export function say(life: Life, kind: LogKind, text: string, title?: string, pick?: string) {
   // "Crow & Co." at the end of a sentence already brings its own period
   life.log.push({ age: life.age, kind, text: text.replace(/([^.])\.\.(?!\.)/g, '$1.'), ...(title ? { title } : {}), ...(pick ? { pick } : {}) })
+}
+/** Picks a line this life has not read yet. When every one has been used, the one from longest ago comes back. Blanks like {name} count as the same line. */
+export function fresh(life: Life, rng: Rng, lines: string[]): string {
+  if (lines.length < 2) return lines[0]
+  const last = lines.map(l => {
+    const parts = l.split(/\{\w+\}/).map(p => p.trim()).filter(p => p.length > 3)
+    for (let i = life.log.length - 1; i >= 0; i--) if (parts.every(p => life.log[i].text.includes(p))) return i
+    return -1
+  })
+  const oldest = Math.min(...last)
+  return rng.pick(lines.filter((_, i) => last[i] === oldest))
 }
 /** Something worth reading before the rest of the year: 1 life changes, 2 work, 3 pay, 4 big money. Everything else is 5. */
 export function tell(life: Life, rank: 1 | 2 | 3 | 4, kind: LogKind, text: string) {

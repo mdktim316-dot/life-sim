@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Life } from '../engine'
-import { eventById } from '../engine/data'
+import { EVENTS, eventById } from '../engine/data'
 import { Sheet } from './parts'
 import { act } from './store'
 
@@ -9,9 +9,11 @@ export function PendingSheet({ life }: { life: Life }) {
   const card = life.pending[0]
   const [name, setName] = useState('')
   const story = card.eventId ? eventById(card.eventId).story : undefined
+  // Some paths skip a part, so this counts the ones you have read
+  const part = story && Math.max(1, Object.keys(life.memory.seen).filter(id => EVENTS.find(e => e.id === id)?.story?.name === story.name).length)
   return (
     <Sheet key={card.id} title={card.title}>
-      {story && <p className="chapter">{story.name}, part {story.part}</p>}
+      {story && <p className="chapter">{story.name}, part {part}</p>}
       {card.why && <p className="because">Because {card.why.replace(/\.$/, '')}.</p>}
       <p className="story">{card.text}</p>
       <div className="options">

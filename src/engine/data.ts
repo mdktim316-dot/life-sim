@@ -39,7 +39,10 @@ import placeEvents from '../data/events/place.json'
 import causeEvents from '../data/events/cause.json'
 import trackEvents from '../data/events/tracks.json'
 import officeEvents from '../data/events/office.json'
+import commonEvents from '../data/events/common.json'
+import sagaEvents from '../data/events/sagas.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
+import phrasesFile from '../data/phrases.json'
 import type { Cond, Effort, Fx, GameEvent, Habit, Kid, Life, Phase, StatKey, Wealth } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
@@ -119,7 +122,7 @@ export const LOVE = loveFile as unknown as LoveFile
 export interface FieldMood { hire: number; raise: number; layoff: number }
 export interface Trend {
   id: string; name: string; weight: number; phases: Phase[]; years: [number, number]; homes?: number; stock?: number; rate?: number; fuel?: number; phase?: Phase
-  line: string; end: string; note: string; groups: Record<string, FieldMood>; next?: Record<string, number>
+  line: string[]; end: string[]; note: string; groups: Record<string, FieldMood>; next?: Record<string, number>
 }
 export const ECONOMY = economyFile as unknown as { chance: number; rest: number; advice: Record<Phase, string>; trends: Trend[] }
 export const ACTIVITIES = activitiesFile as unknown as { list: Activity[]; people: PersonActivity[]; ask: Record<Wealth, number> }
@@ -200,7 +203,9 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents] as unknown as { events: GameEvent[] }[]
+/** Lines that come back every few years, so each one has several ways of being said */
+export const PHRASES = phrasesFile as Record<'raise' | 'raiseNo' | 'recession' | 'recessionKid' | 'recessionUpper' | 'recovery' | 'burnedOut' | 'kidsNo' | 'cutBack' | 'missedPayments', string[]> & { source: string }
 export const EVENTS = eventFiles.flatMap(file => file.events)
 
 const PROFILES: Record<string, typeof normal> = { normal }

@@ -4,7 +4,7 @@ import { HABITS, RENTALS } from '../src/engine/data'
 import { backStanding, couches, mustLeave } from '../src/engine/systems/nest'
 import { commuteHours, moveInCost, rentals, rentalStanding, theftOdds, where } from '../src/engine/systems/rentals'
 import { rentCost } from '../src/engine/systems/money'
-import { babySetup } from './helpers'
+import { babySetup, worker } from './helpers'
 
 /** Someone at home with their parents, out of school, with nothing on the table. */
 function atHome(age = 22, seed = 11): Life {
@@ -174,4 +174,18 @@ describe('old choices', () => {
     }
     expect(lines).toBeGreaterThan(12)
   }, 60000)
+})
+
+describe('a card about where to sleep', () => {
+  it('still works when another card has taken what it offered', () => {
+    for (const option of ['car', 'couch:nobody', 'rent:gone']) {
+      const life = worker()
+      life.housing = 'homeless' as Life['housing']
+      life.garage = []
+      life.pending = [{ id: 'p1', kind: 'nest', title: 'Tonight', text: 'You need somewhere to sleep.', options: [{ id: option, label: 'Go' }], data: { step: 'out' } }] as unknown as Life['pending']
+      expect(perform(life, { t: 'choose', option })).toBeNull()
+      expect(life.housing, option).toBe('homeless')
+      expect(life.log.at(-1)!.text, option).toContain('shelter')
+    }
+  })
 })

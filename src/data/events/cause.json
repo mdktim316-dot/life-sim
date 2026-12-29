@@ -1003,7 +1003,7 @@
    }
   },
   {
-   "id": "hands_shake",
+   "id": "hands_shake", "topic": "stress",
    "title": "Your hands at the sink",
    "tone": "bad",
    "weight": 3.4,

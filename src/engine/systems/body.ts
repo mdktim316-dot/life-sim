@@ -101,10 +101,11 @@ export function bodyYear(life: Life) {
   else if (flags.hot_years) flags.hot_years = Math.max(0, flags.hot_years - 1)
   if ((flags.hot_years ?? 0) >= 3) {
     flags.hot_years = 0
-    bump(life, 'health', -5)
-    bump(life, 'happiness', -8)
-    life.career.perf = clamp(life.career.perf - 8, 0, 100)
-    tell(life, 1, 'bad', 'You burned out after three years of running hot. You stopped sleeping, your work slipped, and your doctor used the word first.')
+    bump(life, 'health', -4)
+    bump(life, 'happiness', -5)
+    life.career.perf = clamp(life.career.perf - 6, 0, 100)
+    // What it looks like this time is up to eventsYear, which has a different version for every time
+    flags.burned = life.turn
     life.tally.regrets.push({ text: 'Ran on stress until it broke your health', size: 30 })
   }
   life.tally.impact += job ? (def!.impact * (0.6 + life.career.perf / 125)) : 0

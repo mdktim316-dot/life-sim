@@ -49,7 +49,7 @@
       "outcomes": [
         {"text": "The pain woke you at three and had you on the bathroom floor by four. It was your appendix. They had it out before sunrise.", "fx": {"medical": "bill", "stats": {"health": -5, "stress": 5}}}
       ] },
-    {"id": "back_goes_out", "title": "Your back", "tone": "bad", "weight": 0.9, "repeat": 22, "when": {"age": [30, 75]},
+    {"id": "back_goes_out", "title": "Your back", "tone": "bad", "weight": 0.9, "when": {"age": [30, 75]},
       "text": "You bend to pick up a laundry basket and something in your lower back lets go. The doctor says surgery is an option, therapy is a better one, and neither is quick.",
       "amounts": {"therapy": [1100, 2400]},
       "choices": [
@@ -76,7 +76,7 @@
       "outcomes": [
         {"text": "A letter came from a name it took you a second to place. Theo, from the library. He finished an engineering degree last month and wanted you to know he still argues about fractions.", "fx": {"stats": {"happiness": 10, "reputation": 4}, "impact": 6, "win": "Taught a kid fractions who grew up to be an engineer"}}
       ] },
-    {"id": "cannot_sleep", "title": "4:12 a.m.", "tone": "bad", "weight": 1.5, "repeat": 7, "when": {"age": [20, 66], "stats": {"stress": [66, 100]}},
+    {"id": "cannot_sleep", "topic": "stress", "title": "4:12 a.m.", "tone": "bad", "weight": 1.5, "when": {"age": [20, 66], "stats": {"stress": [66, 100]}},
       "text": "You are awake again, doing math on the ceiling. It has been weeks. Someone at work asked if you were feeling all right, and you heard yourself say you were just busy.",
       "amounts": {"trip": [1600, 3400], "therapy": [1200, 2600]},
       "choices": [
@@ -90,7 +90,7 @@
         {"label": "Call the doctor this week", "outcomes": [{"p": 0.72, "text": "It was nothing. The doctor said so kindly, as if you were not the first person that week to cry in the parking lot.", "fx": {"cash": -350, "stats": {"stress": 2, "happiness": 3}}}, {"p": 0.28, "text": "It was cancer, and it was early. Surgery, six weeks of radiation, and then a doctor who smiled with her whole face. Early was the only word that mattered.", "fx": {"medical": 61000, "stats": {"health": -9, "stress": 9, "happiness": -3}, "win": "Caught cancer early by calling the doctor that week"}}]},
         {"label": "Give it a few months", "outcomes": [{"p": 0.72, "text": "It went away on its own. You never mentioned it to anyone.", "fx": {"stats": {"stress": 5}}}, {"p": 0.28, "text": "It did not go away. By the time someone looked, it had been busy. The treatment was long and took a great deal of you with it.", "fx": {"medical": 148000, "stats": {"health": -27, "stress": 14, "happiness": -12}, "regret": "Waited months to have the lump looked at"}}]}
       ] },
-    {"id": "third_drink", "title": "The third drink", "tone": "bad", "weight": 1, "when": {"age": [23, 60], "stats": {"stress": [60, 100]}, "notFlag": ["drink"]},
+    {"id": "third_drink", "topic": "stress", "title": "The third drink", "tone": "bad", "weight": 1, "when": {"age": [23, 60], "stats": {"stress": [60, 100]}, "notFlag": ["drink"]},
       "text": "It used to be Fridays. Now the recycling bin is loud on a Tuesday, and you have started taking it out after dark.",
       "choices": [
         {"label": "Stop for a while", "boost": {"discipline": 0.007}, "outcomes": [{"p": 0.6, "text": "The first month was long. By the third you were bored, rested, and a little proud of the empty bin.", "fx": {"stats": {"health": 8, "discipline": 4, "stress": 3, "happiness": 2}, "flag": ["drink"]}}, {"p": 0.4, "text": "You made it to a wedding in week six. You started counting from there again, and then you stopped counting.", "fx": {"stats": {"health": -4, "happiness": -3}, "flag": ["drink"]}}]},
@@ -102,13 +102,13 @@
       "outcomes": [
         {"text": "You missed a morning, then a week. The people who love you had a conversation about you without you, and then they had it with you. You went away for thirty days. You came back thinner and honest.", "fx": {"cash": -4800, "stats": {"health": -9, "happiness": -6, "stress": 6}, "rel": {"all": -9}, "perf": -14, "regret": "Let the drinking go on for years"}}
       ] },
-    {"id": "old_friend", "title": "It has been a while", "tone": "mixed", "weight": 1.1, "repeat": 16, "when": {"age": [29, 75], "hasFriend": true},
+    {"id": "old_friend", "title": "It has been a while", "tone": "mixed", "weight": 1.1, "when": {"age": [29, 75], "hasFriend": true},
       "text": "{friend} texts out of nowhere. They are driving through this weekend and could stop for dinner. You have a deadline, a sink full of dishes, and no good reason to say no.",
       "choices": [
         {"label": "Clear the weekend", "outcomes": [{"text": "Dinner turned into breakfast. You told the one about the lake house twice and laughed harder the second time.", "fx": {"rel": {"friend": 17}, "stats": {"happiness": 6, "stress": -4}, "perf": -1}}]},
         {"label": "Say next month for sure", "outcomes": [{"p": 0.45, "text": "Next month came and you did get together, for an hour, near the highway.", "fx": {"rel": {"friend": 2}}}, {"p": 0.55, "text": "Next month was busy too. {friend} stopped asking somewhere around the third next month.", "fx": {"rel": {"friend": -16}, "stats": {"happiness": -2}}}]}
       ] },
-    {"id": "roommate_leaves", "title": "The empty bedroom", "tone": "bad", "weight": 1.1, "repeat": 8, "when": {"age": [20, 45], "housing": ["roommates"], "inSchool": false},
+    {"id": "roommate_leaves", "title": "The empty bedroom", "tone": "bad", "weight": 1.1, "when": {"age": [20, 45], "housing": ["roommates"], "inSchool": false},
       "text": "Your roommate is moving out at the end of the month and mentions it while making a sandwich. The lease has five months left on it.",
       "amounts": {"gap": [1400, 3200]},
       "choices": [
@@ -134,7 +134,7 @@
       "outcomes": [
         {"text": "She stopped eating on a Sunday. The vet let you sit on the floor with her as long as you wanted. The leash is still on the hook by the door.", "fx": {"cash": -1100, "stats": {"happiness": -7}, "unflag": ["dog"]}}
       ] },
-    {"id": "no_friends_left", "title": "Nobody to call", "tone": "mixed", "weight": 3, "repeat": 6, "when": {"age": [24, 80], "hasFriend": false},
+    {"id": "no_friends_left", "title": "Nobody to call", "tone": "mixed", "weight": 3, "when": {"age": [24, 80], "hasFriend": false},
       "text": "Something good happens and you pick up your phone to tell someone. You scroll for a while. Then you put it down on the counter, face down.",
       "choices": [
         {"label": "Join something and keep showing up", "detail": "A league, a class, a choir", "outcomes": [{"text": "The first four weeks were awful. In the fifth somebody saved you a seat.", "fx": {"newFriend": true, "stats": {"happiness": 6, "stress": 1}}}]},
