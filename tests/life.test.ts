@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { EVENTS } from '../src/engine/data'
+import { DEALERS, EVENTS, UPGRADES } from '../src/engine/data'
+import { listings } from '../src/engine/systems/dealers'
 import { newLife, perform, randomSetup, replay, rollField, setupFields, step, type Action, type Life } from '../src/engine'
 import { colleges, gradSchools } from '../src/engine/systems/school'
 import { hash, Rng } from '../src/engine/rng'
@@ -24,16 +25,17 @@ function mash(seed: number): Life {
       expect(guard++).toBeLessThan(40)
     }
     const o = life.career.openings
+    const lot = listings(life, rng.pick(DEALERS).id)
     const wild: Action[] = [
       { t: 'effort', value: rng.pick(['low', 'mid', 'high']) }, { t: 'lifestyle', value: rng.pick(['frugal', 'normal', 'comfortable', 'lavish']) }, { t: 'housing', value: rng.pick(['parents', 'roommates', 'alone']) },
       { t: 'freeTime', value: rng.pick(['people', 'fitness', 'learning', 'rest']) }, { t: 'move', city: rng.pick(['denver', 'toledo', 'new_york']) }, { t: 'save', key: rng.pick(['k401', 'roth', 'brokerage']), value: rng.next() }, { t: 'mix', value: rng.pick(['growth', 'balanced', 'cautious']) },
       { t: 'invest', amount: rng.range(-50000, 50000) }, { t: 'withdraw401k', amount: rng.range(0, 30000) }, { t: 'withdrawRoth', amount: rng.range(0, 30000) }, { t: 'premed', value: true }, { t: 'studyMcat', value: true }, { t: 'cpaPlan', sections: ['FAR', 'REG', 'TCP'], study: rng.pick(['light', 'steady', 'all_in']) },
       { t: 'applyCollege', id: rng.pick([...colleges(life), ...gradSchools(life)]).id }, { t: 'enroll', id: rng.pick(colleges(life)).id }, { t: 'study', value: rng.pick(['hard', 'coast', 'slack']) }, { t: 'tutor', value: rng.chance(0.5) }, { t: 'club', value: rng.pick(['sports', 'career', 'research', null]) }, { t: 'hours', value: rng.pick(['none', 'few', 'lots']) }, { t: 'sat' }, { t: 'askRaise' }, { t: 'askPromotion' }, { t: 'moreClasses' }, { t: 'ged' }, { t: 'leaveSchool' }, { t: 'quitJob' }, { t: 'bankruptcy' }, { t: 'retire' }, { t: 'extraCover', value: rng.chance(0.5) }, { t: 'insured', value: rng.chance(0.5) },
-      { t: 'buyCar', modelId: rng.pick(['civic_2005', 'bmw3_2020', 'c8_2021', 'z06_2027']), color: 'red', pay: rng.pick(['cash', 'loan']), down: rng.range(0, 20000), months: rng.pick([24, 48, 72, 84]), tradeIn: life.garage[0]?.id ?? null },
+      { t: 'buyCar', listing: rng.pick(lot).id, pay: rng.pick(['cash', 'loan']), down: rng.range(0, 20000), months: rng.pick([24, 48, 72, 84]), tradeIn: rng.pick([life.garage[0]?.id ?? null, null]) }, { t: 'inspect', listing: rng.pick(lot).id }, { t: 'haggle', listing: rng.pick(lot).id, ask: rng.pick(['polite', 'firm', 'low']) },
       { t: 'addGoal', kind: rng.pick(['networth', 'debtfree', 'maxroth', 'retire', 'cash', 'salary']), target: 100000, byAge: life.age + 8 }, { t: 'studentPlan', value: rng.pick(['auto', 'standard', 'income']) },
     ]
     if (o.length) wild.push({ t: 'applyJob', openingId: rng.pick(o).id }, { t: 'applyJob', openingId: rng.pick(o).id })
-    if (life.garage.length) wild.push({ t: 'sellCar', carId: life.garage[0].id }, { t: 'carCare', carId: life.garage[0].id, value: 'skip' }, { t: 'carCoverage', carId: life.garage[0].id, value: 'liability' })
+    if (life.garage.length) wild.push({ t: 'sellCar', carId: life.garage[0].id }, { t: 'carCare', carId: life.garage[0].id, value: 'skip' }, { t: 'carCoverage', carId: life.garage[0].id, value: 'liability' }, { t: 'upgradeCar', carId: life.garage[0].id, upgrade: rng.pick(UPGRADES).id }, { t: 'giveCar', carId: life.garage[0].id, personId: rng.pick(life.people)?.id ?? 'x' })
     if (life.money.loans.length) wild.push({ t: 'prepay', loanId: life.money.loans[0].id, amount: 5000 }, { t: 'refinance', loanId: life.money.loans[0].id })
     for (let i = 0; i < 2; i++) {
       act(rng.pick(wild))

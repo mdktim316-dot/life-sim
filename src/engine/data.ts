@@ -7,6 +7,7 @@ import schools from '../data/schools.json'
 import majorsFile from '../data/majors.json'
 import jobs from '../data/jobs.json'
 import carsFile from '../data/cars.json'
+import dealersFile from '../data/dealers.json'
 import people from '../data/people.json'
 import family from '../data/family.json'
 import clubsFile from '../data/clubs.json'
@@ -18,6 +19,7 @@ import careerEvents from '../data/events/careers.json'
 import moneyEvents from '../data/events/money.json'
 import carEvents from '../data/events/cars.json'
 import everydayEvents from '../data/events/everyday.json'
+import { catalogModel, isCatalog, type CarKind } from './catalog'
 import type { Cond, Effort, Fx, GameEvent, Life, StatKey, Wealth } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
@@ -38,8 +40,8 @@ export interface EffortOption { id: Effort; label: string; detail: string; perf:
 export interface Major { id: string; name: string; early: number; mid: number; hard: number; field: string; jobs: string[] }
 export interface Specialty { id: string; name: string; title: string; pay: number; years: number; bar: number; research: number; stress: number }
 export interface CarModel {
-  id: string; level: number; name: string; body: string; isNew: boolean; price: number; miles: number; age: number; feel: string; react: string
-  maintain: number; fuel: number; insure: number; reliability: number; looks: number; joy: number; drop: number; firstDrop: number; floor: number; hp: number; zero60: number
+  id: string; level: number; name: string; short?: string; body: string; isNew: boolean; price: number; miles: number; age: number; feel: string; react: string
+  maintain: number; fuel: number; insure: number; reliability: number; looks: number; joy: number; drop: number; firstDrop: number; floor: number; hp: number; zero60?: number
 }
 export interface SchoolType {
   id: string; name: string; tuition: number; budget: number; net: number; years: number
@@ -78,6 +80,16 @@ export const PARTNERSHIP = jobs.partnership
 export const MALPRACTICE = jobs.malpractice
 export const CARS = carsFile.models as CarModel[]
 export const COLORS = carsFile.colors
+export interface Stock { n: number; price: [number, number]; kinds: CarKind[]; isNew?: boolean; lux?: boolean; maxAge?: number; miles?: [number, number] }
+export interface Dealer {
+  id: DealerId; icon: string; tagline: string; detail: string; stock: Stock[]; limit: [number, number]; asks: { middle: number; spread: number; steal: number; ripoff: number }
+  condition: number[]; miles: number[]; accident: number; hides: number; issue: number; flex: number; inspect: number; trade: boolean; rateAdd: number; certified: number
+}
+export type DealerId = 'private' | 'budget' | 'new' | 'luxury' | 'autohaus' | 'collector'
+export interface Upgrade { id: string; name: string; detail: string; base: number; share: number; condition?: number; joy?: number; looks?: number; reliability?: number; value?: number; safe?: boolean; every?: boolean; below?: number }
+export const DEALERS = dealersFile.dealers as unknown as Dealer[]
+export const DEALING = dealersFile
+export const UPGRADES = dealersFile.upgrades.list as Upgrade[]
 export const PEOPLE = people
 const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents] as unknown as { events: GameEvent[] }[]
 export const EVENTS = eventFiles.flatMap(file => file.events)
@@ -96,9 +108,16 @@ const index = <T extends { id: string }>(list: T[]) => {
 export const cityById = index(CITIES)
 export const careerById = index(CAREERS)
 export const majorById = index(MAJORS)
-export const carModel = index(CARS)
+const oldCar = index(CARS)
+/** Any car by id: one from the catalog, or one of the seven from older saves. */
+export const carModel = (id: string): CarModel => (isCatalog(id) ? catalogModel(id) : undefined) ?? oldCar(isCatalog(id) ? CARS[2].id : id)
+/** What you call it once it is yours. */
+export const carName = (id: string) => carModel(id).short ?? carModel(id).name
 export const schoolType = index(SCHOOL_TYPES)
 export const clubById = index(CLUBS)
+export const dealerById = index(DEALERS)
+export const dealerName = (id: DealerId) => names.carDealers[id]
+export const upgradeById = index(UPGRADES)
 export const specialtyById = index(SPECIALTIES)
 export const eventById = index(EVENTS)
 export const gradProgram = (id: string) => GRAD_PROGRAMS.find(p => p.id === id)

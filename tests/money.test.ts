@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { CARS, LOANS, TAXES, balance, carModel } from '../src/engine/data'
+import { CARS, TAXES, carModel } from '../src/engine/data'
 import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateTax } from '../src/engine/systems/taxes'
 import { incomePlanYearly, monthlyPayment, payYear, tieredYears, totalInterest } from '../src/engine/systems/loans'
 import { splitEstate } from '../src/engine/systems/body'
-import { buyCar, valueAfterYear } from '../src/engine/systems/cars'
+import { valueAfterYear } from '../src/engine/systems/cars'
 import { moneyYear } from '../src/engine/systems/money'
-import { carsValue, netWorth } from '../src/engine/util'
+import { netWorth } from '../src/engine/util'
 import { perform, type Loan } from '../src/engine'
 import { charge } from '../src/engine/systems/wallet'
 import { worker } from './helpers'
@@ -155,19 +155,6 @@ describe('car value', () => {
   it('hits a new car hardest in the first year', () => {
     const z = carModel('z06_2027')
     expect(valueAfterYear(z, z.price, 1, 95, true)).toBeLessThanOrEqual(valueAfterYear(z, z.price, 1, 95, false))
-  })
-  it('gives back what is left when a trade-in is worth more than the next car', () => {
-    const life = worker({ pay: 200000 })
-    life.garage = []
-    life.money.cash = 200000
-    expect(buyCar(life, 'c8_2021', 'red', 'cash', 0, 0, null)).toBeNull()
-    const cash = life.money.cash
-    const trade = life.garage[0].value * balance(life).carLife.tradeShare
-    const corolla = carModel('corolla_2012').price
-    expect(buyCar(life, 'corolla_2012', 'red', 'cash', 0, 0, life.garage[0].id)).toBeNull()
-    expect(life.garage).toHaveLength(1)
-    expect(carsValue(life)).toBe(corolla)
-    expect(life.money.cash - cash).toBeCloseTo(trade - corolla * (1 + LOANS.autoRules.salesTax), -1)
   })
   it('punishes skipped maintenance', () => {
     const c = carModel('bmw3_2020')

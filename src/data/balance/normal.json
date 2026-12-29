@@ -71,7 +71,8 @@
     "youngAccident": 0.065,
     "theft": 0.006,
     "joyFade": 0.8,
-    "maxCars": 3
+    "newPenalty": 0.94, "flipShare": 0.86, "extraFade": 0.85, "storage": 2400,
+    "spots": { "parents": { "poor": 1, "working": 1, "middle": 1, "upper": 2, "rich": 3 }, "campus": 1, "roommates": 1, "alone": 2, "barracks": 1 }
   },
   "economy": {
     "source": "tuning",

@@ -1,5 +1,6 @@
 // Growing up: school from kindergarten to graduation, allowance, a first car and the choice at eighteen.
 import { FAMILY, NAMES, balance, carModel, cityById } from '../data'
+import { newCar } from './cars'
 import type { Life, PendingOption, Stage } from '../types'
 import { bump, clamp, money, parentsOf, round, say, uid, win } from '../util'
 import { stream } from '../rng'
@@ -102,9 +103,12 @@ function firstCarCard(life: Life) {
     gifts[id] = { modelId, cash }
     options.push({ id, label, detail })
   }
-  const old = carModel('civic_2005')
-  const better = carModel('corolla_2012')
-  const nice = carModel('bmw3_2020')
+  const rng = stream(life, 'firstcar')
+  const from = (key: keyof typeof FAMILY.firstCar.cars) => { const id = rng.pick(FAMILY.firstCar.cars[key]); return { id, name: carModel(id).name } }
+  const old = from('old')
+  const better = from('family')
+  const nice = from('nice')
+  const fresh = from('new')
   const helpful = parentsOf(life).length > 0
   const why = trust.score >= good ? 'Your grades and your word were good, and they noticed.' : trust.score >= ok ? 'They had doubts about your grades or your judgment, and it showed in the offer.' : 'After the last couple of years, they were not about to hand you keys.'
   if (helpful && trust.score >= ok && life.wealth !== 'poor') {
@@ -119,7 +123,8 @@ function firstCarCard(life: Life) {
       add('fund', '', 'Take cash and pick your own', money(strong ? f.fund : f.fund / 2), strong ? f.fund : f.fund / 2)
     }
     if (life.wealth === 'rich') {
-      add('hand', strong ? nice.id : better.id, strong ? `Take the ${nice.name} in the driveway` : `Take the ${better.name}`, strong ? 'There is a bow on it' : 'A test, they called it')
+      add('hand', strong ? nice.id : better.id, strong ? `Take the ${nice.name}` : `Take the ${better.name}`, strong ? 'Your parent moves up, and you get the good one' : 'A test, they called it')
+      if (trust.score >= FAMILY.firstCar.brandNew) add('new', fresh.id, `Take the brand new ${fresh.name}`, 'It is in the driveway with a bow on it')
       add('fund', '', 'Take the money and choose it yourself', money(strong ? f.fund : f.fund * 0.2), strong ? f.fund : f.fund * 0.2)
     }
   }
@@ -141,10 +146,7 @@ export function resolveFirstCar(life: Life, option: string, gifts: Record<string
   if (gift.modelId) {
     const model = carModel(gift.modelId)
     const giver = parentsOf(life)[0]?.role ?? 'family'
-    life.garage.push({
-      id: uid(life, 'car'), modelId: model.id, color: stream(life, 'giftcolor').pick(['silver', 'blue', 'white', 'black']), boughtAge: life.age, paid: 0, value: model.price, miles: model.miles, condition: clamp(90 - model.age * 1.6, 50, 92), age: model.age,
-      care: 'full', coverage: 'full', loanId: null, history: [{ age: life.age, text: `A gift from your ${giver}` }], spent: 0,
-    })
+    life.garage.push(newCar(life, model.id, { color: stream(life, 'giftcolor').pick(['silver', 'blue', 'white', 'black', 'gray', 'red']), paid: 0, condition: model.isNew ? 100 : clamp(90 - model.age * 1.6, 50, 92), history: [{ age: life.age, text: `A gift from your ${giver}` }] }))
     say(life, 'car', `Your first car: ${/^[aeiou8]/i.test(model.name) ? 'an' : 'a'} ${model.name}. You drove it nowhere in particular for two hours.`)
     win(life, `Got a first car, ${/^[aeiou8]/i.test(model.name) ? 'an' : 'a'} ${model.name}`, 12)
     bump(life, 'happiness', 8)

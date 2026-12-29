@@ -40,7 +40,13 @@
   },
   "randomOdds": { "poor": 0.17, "working": 0.27, "middle": 0.34, "upper": 0.16, "rich": 0.06 },
   "firstCar": {
-    "source": "tuning", "note": "score = school average, behavior and how close you are to your parents, each 0 to 1 and averaged. Below good, the help shrinks. Below ok, there is none.", "good": 0.62, "ok": 0.4,
+    "source": "tuning", "note": "score = school average, behavior and how close you are to your parents, each 0 to 1 and averaged. Below good, the help shrinks. Below ok, there is none.", "good": 0.62, "ok": 0.4, "brandNew": 0.74,
+    "cars": {
+      "old": ["lesabre/custom/2003", "civic/lx/2007", "corolla/le/2006", "caravan/se/2009", "taurus/se/2008", "crownvic/lx/2006", "escape/s/2008", "camry/le/2005", "sentra/s/2009"],
+      "family": ["corolla/le/2015", "accord/lx/2013", "crv/lx/2012", "outback/premium/2013", "mazda3/s/2014", "pilot/sport/2012", "rav4/le/2014", "sonata/se/2015"],
+      "nice": ["bmw3/330i/2021", "wrangler/sport/2022", "cclass/c-300/2022", "macan/base/2020", "4runner/sr5/2021", "gti/s/2022", "is/is-350-f-sport/2021"],
+      "new": ["bmw3/330i/2027n", "wrangler/rubicon/2027n", "mustang/gt-premium/2027n", "macan/base/2027n", "cclass/c-300/2027n", "bronco/badlands/2027n", "c8/1lt/2027n"]
+    },
     "match": { "poor": 0, "working": 0.5, "middle": 1, "upper": 1, "rich": 1 }
   },
   "teen": { "source": "tuning", "check": "Part-time pay is based on about $13 to $15 an hour.", "minWorkAge": 14, "few": 4200, "lots": 9800, "keep": 0.55, "tutorCost": 1600, "satFee": 70, "applyFee": 80 }

@@ -255,6 +255,24 @@ th, td { padding: 5px 0 5px 8px; text-align: right; } th:first-child, td:first-c
 .lot b { display: block; font-weight: 600; line-height: 1.25; } .lot strong { font-weight: 600; font-variant-numeric: tabular-nums; }
 .toast { position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 9; padding: 12px 16px; border-radius: 10px; background: var(--ink); color: #14211c; font-weight: 500; font-size: 15.5px; animation: rise .2s; }
 
+/* Dealer lots */
+.dealers .range { display: block; margin-top: 3px; color: var(--ink); font-weight: 500; }
+.dealers .menurow { align-items: flex-start; padding-top: 14px; padding-bottom: 14px; } .dealers .menurow > svg { margin-top: 12px; }
+.lotline { padding: 14px 0 4px; font-size: 16.5px; line-height: 1.4; }
+.filters { padding-bottom: 6px; }
+.stock { display: grid; margin: 0 -16px; }
+.stock button { display: grid; grid-template-columns: 124px 1fr; gap: 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+.stock button:active { background: var(--panel); }
+.stock b { display: block; font-weight: 600; font-size: 16.5px; line-height: 1.25; } .stock small { display: block; line-height: 1.35; }
+.tagprice { display: flex; align-items: center; gap: 9px; padding-top: 3px; flex-wrap: wrap; }
+.tagprice strong { font: 700 23px/1.1 var(--sign); font-variant-numeric: tabular-nums; }
+.tagprice em { font-style: normal; font-weight: 600; font-size: 13px; color: var(--soft); } .tagprice em.good { color: var(--good); } .tagprice em.bad { color: var(--bad); }
+.hero .tagprice.big strong { font-size: 38px; } .tagprice.big em { font-size: 15px; }
+q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d9dfd2; } .stock q { padding-top: 4px; border-left: 2px solid var(--road); padding: 1px 0 1px 9px; margin-top: 7px; }
+.hero q { padding-top: 6px; font-size: 16px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gapup { margin-top: 10px; }
+
 /* Title */
 .title main { display: flex; flex-direction: column; padding: 0 20px calc(env(safe-area-inset-bottom) + 20px); }
 .poster { position: relative; flex: 1 0 clamp(230px, 36vh, 420px); max-height: 460px; margin: 0 -20px; overflow: hidden; }

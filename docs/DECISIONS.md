@@ -23,8 +23,31 @@ The game is called **Odometer**.
 - **City tiers.** Checked against the C2ER cost of living index. Oklahoma City (81.0, the cheapest large city in the country in early 2026) and Wichita (88.8) traded places, so Very low is Oklahoma City and Toledo, and Low is Wichita and Indianapolis. The ten cities are the ones asked for.
 - Cities from older saves still work. They just can't be picked anymore.
 - **Close calls** cover a narrow band just under each requirement. Below that the button says what is missing instead of letting you waste a try.
-- Car model years stay fixed for the whole life, because the game never shows a calendar year. A 2016 on the lot is always about eleven years old.
+
+Effort and requirements:
+
+- **Meeting a requirement always works.** Just below it is a close call at 25% to 75%. A college whose bar you meet at 18 takes you even if you forgot to apply.
+- Studying hard every year lands around a 3.7 GPA or better for anyone, so med school is always reachable. The MCAT and SAT can be retaken and go up with study. Graduates can take more classes for $6,000 to raise an old GPA.
+- Plastic surgery asks for a 254 board score and two research years. Both can always be reached. Family medicine takes nearly everyone.
+- Promotions need years at the level, performance and any license. You can ask and get it at once, or it comes by itself a year later. Raises can be asked for once a year. Partner also needs the CPA, 12 years and a reputation of 60.
+- A level you held before is always open to you after a layoff. A record or a long gap lowers the pay you are offered instead of blocking the job. A finance ban after a securities case lasts five years.
+- Military is a four-year contract with housing in the barracks, school money afterward and a pension after 20 years.
+- School effort starts at coast, and you choose it from middle school on. Nobody dies before 12.
+- Children hear about a recession through what changes at home, not as market news.
+
+Actions menu by age: Mind and Body 4, School 5, Money 9, Give Back 11, Work 14, Shopping 16, Home and City 18. Each activity can be done once a year and uses free hours or cash.
+
+Cars:
+
+- 263 models and more than 500 trims, including seven kinds of C8. Used averages come from CarGurus, KBB, classic.com and 2026 auction results. Models with no published price are placed next to similar cars and say so in `NEEDS_CHECKING.md`.
+- The dealers are Private Sellers, CarMacks Outlet, AutoNotion, Hendrik Euro, J&Yes Autohaus and duPond Collector Cars.
+- The model year on a listing never moves with your age, because the game never shows a calendar year. Once a car is yours it is called by its name and its age, except for classics, which keep their year.
 - Listings come from the seed, the year and the dealer, so they cost nothing to save. Only what you did to a listing is stored.
+- "Great deal" is judged only on what the listing says. An inspection can show hidden damage, a crash nobody mentioned or worse condition, and that helps when you negotiate. You get one try per car.
+- Buying starts at 16, cash only until 18. No dealer has a status or job rule.
+- Plain cars slide down the same price curve the dealers use. Collector cars hold their value or gain a little. Selling in the same year you bought pays less, so flipping cars is a hobby and not a money printer.
+- Your home sets how many cars you can keep. If you move somewhere smaller, the extra cars go into storage for $2,400 a year each.
+- The first car at 16 depends on family wealth, grades, behavior and how close you are to your parents. Rich kids with a strong record can get a brand new one.
 
 ## From the owner, Phase 1
 

@@ -9,7 +9,8 @@ import { PendingSheet } from './PendingSheet'
 import { Sheet, Sure } from './parts'
 import { ActionsScreen } from './screens/ActionsScreen'
 import { AssetsScreen } from './screens/AssetsScreen'
-import { CarPage, LotScreen } from './screens/GarageScreen'
+import { CarPage } from './screens/GarageScreen'
+import { DealersScreen, ListingPage, LotScreen } from './screens/LotScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { LifeScreen } from './screens/LifeScreen'
 import { GiveScreen, MindScreen } from './screens/MindScreen'
@@ -18,7 +19,7 @@ import { PeopleScreen } from './screens/PeopleScreen'
 import { ImportButton, ProfileScreen, exportLife } from './screens/ProfileScreen'
 import { CollegesScreen, SchoolScreen } from './screens/SchoolScreen'
 import { SetupScreen } from './screens/Setup'
-import { ShoppingScreen } from './screens/ShoppingScreen'
+import { SellScreen, ShoppingScreen } from './screens/ShoppingScreen'
 import { SummaryScreen } from './screens/Summary'
 import { CareersScreen, JobsScreen, WorkScreen } from './screens/WorkScreen'
 import { birthSetup } from '../save/format'
@@ -135,7 +136,10 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'jobs': return <JobsScreen life={life} />
     case 'careers': return <CareersScreen life={life} />
     case 'shopping': return <ShoppingScreen life={life} />
-    case 'dealer': return <LotScreen life={life} />
+    case 'dealers': return <DealersScreen life={life} />
+    case 'dealer': return <LotScreen life={life} id={page.arg} />
+    case 'listing': return <ListingPage life={life} id={page.arg} />
+    case 'sell': return <SellScreen life={life} />
     case 'car': return <CarPage life={life} id={page.arg} />
     case 'money': return <MoneyScreen life={life} />
     case 'home': return <HomeScreen life={life} />

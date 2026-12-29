@@ -1,9 +1,14 @@
-import { LOANS, NAMES, balance, carModel, cityById, type CarModel } from '../data'
+import { isCatalog, marketValue, yearlyMiles } from '../catalog'
+import { DEALING, LOANS, UPGRADES, balance, carModel, carName, cityById, dealerById, type CarModel, type DealerId, type Upgrade } from '../data'
 import type { Car, Life } from '../types'
 import { bump, clamp, money, regret, round, say, uid, win } from '../util'
 import { stream } from '../rng'
 import { addLoan, autoRate, monthlyPayment, totalInterest } from './loans'
 import { charge } from './wallet'
+import { findListing, issueById, markGone, sellerName } from './dealers'
+
+/** The parts of a listing a lender cares about. */
+export interface ForSale { modelId: string; dealer: DealerId; price: number; isNew: boolean }
 
 /** What a car is worth: loses a share each year down to a floor, moved by condition. */
 export function valueAfterYear(model: CarModel, value: number, ageInYears: number, condition: number, isFirstYearNew: boolean): number {
@@ -32,21 +37,24 @@ export function upkeepCost(life: Life, car: Car): number {
   return model.maintain * older * balance(life).carLife.care[car.care].cost
 }
 
-export function carQuote(life: Life, modelId: string, pay: 'cash' | 'loan', down: number, months: number, tradeInId: string | null): CarQuote {
-  const model = carModel(modelId)
+export const carTerms = (price: number) => (price >= DEALING.longLoans.over ? DEALING.longLoans.terms : LOANS.auto.terms)
+export function carQuote(life: Life, listing: ForSale, pay: 'cash' | 'loan', down: number, months: number, tradeInId: string | null): CarQuote {
+  const model = carModel(listing.modelId)
+  const dealer = dealerById(listing.dealer)
+  const price = listing.price
   const rules = LOANS.autoRules
-  const trade = life.garage.find(c => c.id === tradeInId)
+  const trade = dealer.trade ? life.garage.find(c => c.id === tradeInId) : undefined
   const tradeValue = trade ? Math.round(trade.value * balance(life).carLife.tradeShare) : 0
   const tradeOwed = trade?.loanId ? (life.money.loans.find(l => l.id === trade.loanId)?.balance ?? 0) : 0
-  const tax = Math.round(model.price * rules.salesTax)
-  const net = Math.round(model.price + tax - tradeValue + tradeOwed)
+  const tax = Math.round(price * rules.salesTax)
+  const net = Math.round(price + tax - tradeValue + tradeOwed)
   const total = Math.max(0, net)
   const back = Math.max(0, -net) // your trade was worth more, so the dealer pays you
   const income = incomeForLender(life)
   const insurance = insuranceCost(life, model, 'full')
   const running = insurance + model.maintain + fuelCost(life, model)
   const warnings: string[] = []
-  const base = { price: model.price, tax, tradeValue, tradeOwed: Math.round(tradeOwed), back, insurance, running }
+  const base = { price, tax, tradeValue, tradeOwed: Math.round(tradeOwed), back, insurance, running }
   if (pay === 'cash') {
     const short = total > life.money.cash
     if (!short && life.money.cash - total + back < 3000) warnings.push('This leaves you with almost nothing in the bank.')
@@ -55,20 +63,21 @@ export function carQuote(life: Life, modelId: string, pay: 'cash' | 'loan', down
   }
   const put = clamp(down, 0, Math.min(total, Math.max(0, life.money.cash)))
   const financed = Math.max(0, total - put)
-  const rate = autoRate(life.credit, model.isNew)
+  const rate = autoRate(life.credit, listing.isNew) + dealer.rateAdd
   const monthly = monthlyPayment(financed, rate, months)
   const share = income > 0 ? monthly / (income / 12) : 1
   const others = life.money.loans.filter(l => l.status === 'repay' && l.id !== trade?.loanId).reduce((a, l) => a + l.payment, 0)
   let reason: string | null = null
-  if (income <= 0) reason = 'No lender will write a loan without an income.'
+  if (life.age < 18) reason = 'You have to be 18 to sign for a loan. Until then it is cash.'
+  else if (income <= 0) reason = 'No lender will write a loan without an income.'
   else if (life.credit < rules.minCredit) reason = `Your ${Math.round(life.credit)} credit score is too low for any lender here.`
   else if (life.credit < rules.lowCredit && put < total * rules.lowCreditDownPct) reason = `With a ${Math.round(life.credit)} score they want at least ${money(total * rules.lowCreditDownPct)} down.`
   else if (share > rules.maxPaymentToIncome) reason = `The payment is ${Math.round(share * 100)}% of your income. Lenders stop at ${Math.round(rules.maxPaymentToIncome * 100)}%.`
   else if ((others + monthly) / (income / 12) > rules.maxDebtToIncome) reason = 'Your other debt payments leave no room for this one.'
-  else if (financed > model.price * rules.maxLoanToValue) reason = `They will not lend ${money(financed)} on a ${money(model.price)} car. Pay down what you owe on the old one first.`
+  else if (financed > price * rules.maxLoanToValue) reason = `They will not lend ${money(financed)} on a ${money(price)} car. Pay down what you owe on the old one first.`
   const interest = totalInterest(financed, rate, months)
   if (share > rules.warnPaymentToIncome) warnings.push(`The payment is ${Math.round(share * 100)}% of your income before taxes. With insurance, gas and upkeep it is ${Math.round(((monthly * 12 + running) / Math.max(1, income)) * 100)}%.`)
-  if (months >= 72) warnings.push(`At ${months} months you will likely owe more than it is worth for years.`)
+  if (months >= 72 && financed > 5000) warnings.push(`At ${months} months you will likely owe more than it is worth for years.`)
   if (put < total * 0.1 && financed > 5000) warnings.push('With this little down, you are upside down the day you drive it home.')
   if (tradeOwed > tradeValue) warnings.push(`You still owe ${money(tradeOwed - tradeValue)} more than your trade is worth. That gets rolled into this loan.`)
   return { ...base, down: Math.round(put), financed: Math.round(financed), rate, monthly, interest, shareOfIncome: share, approved: !reason, reason, warnings }
@@ -85,60 +94,134 @@ export function removeCar(life: Life, car: Car, sold: number, why: string) {
   life.pastCars.push({ modelId: car.modelId, color: car.color, from: car.boughtAge, to: life.age, paid: car.paid, sold: Math.round(sold), why })
 }
 
-export function buyCar(life: Life, modelId: string, color: string, pay: 'cash' | 'loan', down: number, months: number, tradeInId: string | null): string | null {
-  const trade = life.garage.find(c => c.id === tradeInId) ?? null
-  if (!trade && life.garage.length >= balance(life).carLife.maxCars) return 'You have nowhere to park another car. Sell one or trade it in.'
-  const q = carQuote(life, modelId, pay, down, months, tradeInId)
-  if (!q.approved) return q.reason
+/** How many cars fit where you live. More than that has to go into paid storage. */
+export function garageSpots(life: Life): number {
+  const spots = balance(life).carLife.spots
+  return life.housing === 'parents' ? spots.parents[life.wealth] : spots[life.housing as 'alone'] ?? 2
+}
+export const inStorage = (life: Life) => Math.max(0, life.garage.length - garageSpots(life))
+export const newCar = (life: Life, modelId: string, patch: Partial<Car>): Car => {
   const model = carModel(modelId)
+  return {
+    id: uid(life, 'car'), modelId, color: 'silver', boughtAge: life.age, paid: model.price, value: model.price, miles: model.miles, condition: model.isNew ? 100 : clamp(92 - model.age * 1.6, 55, 92),
+    age: model.age, care: 'full', coverage: 'full', loanId: null, history: [], spent: 0, accidents: 0, work: {}, extra: 0, ...patch,
+  }
+}
+export const carWorth = (car: Car) => Math.round(isCatalog(car.modelId) ? marketValue(car.modelId, car.age, car.miles, car.condition, car.accidents) + car.extra : car.value)
+
+export function buyCar(life: Life, listingId: string, pay: 'cash' | 'loan', down: number, months: number, tradeInId: string | null): string | null {
+  const l = findListing(life, listingId)
+  if (!l) return 'That one is already gone.'
+  if (life.age < 16) return 'You need a license first. That starts at 16.'
+  const trade = dealerById(l.dealer).trade ? (life.garage.find(c => c.id === tradeInId) ?? null) : null
+  const spots = garageSpots(life)
+  if (!trade && life.garage.length >= spots) return `You have room for ${spots === 1 ? 'one car' : `${spots} cars`} where you live. Sell one, trade one in, or get a bigger garage.`
+  if (pay === 'loan' && !carTerms(l.price).includes(months)) return 'Pick one of the loan lengths they offer.'
+  const q = carQuote(life, l, pay, down, months, tradeInId)
+  if (!q.approved) return q.reason
+  const model = carModel(l.modelId)
   if (trade) {
     dropCarLoan(life, trade)
     removeCar(life, trade, q.tradeValue, 'Traded in')
   }
   life.money.cash += q.back - q.down
-  const car: Car = {
-    id: uid(life, 'car'), modelId, color, boughtAge: life.age, paid: model.price, value: model.price, miles: model.miles, condition: model.isNew ? 100 : clamp(92 - model.age * 1.6, 55, 92),
-    age: model.age, care: 'full', coverage: 'full', loanId: null, history: [], spent: 0,
-  }
+  const value = l.isNew ? l.fair * balance(life).carLife.newPenalty : marketValue(l.modelId, model.age, l.miles, l.real.condition, l.real.accidents) - l.real.cost
+  const car = newCar(life, l.modelId, { color: l.color, paid: l.price, value: Math.round(Math.max(400, value)), miles: l.miles, condition: l.real.condition, accidents: l.real.accidents })
   if (q.financed > 0) {
-    const best = totalInterest(q.financed, q.rate, 36)
-    const loan = addLoan(life, 'auto', `${model.name} loan`, q.financed, q.rate, months, car.id)
-    loan.bestCase = best
+    const loan = addLoan(life, 'auto', `${carName(l.modelId)} loan`, q.financed, q.rate, months, car.id)
+    loan.bestCase = totalInterest(q.financed, q.rate, 36)
     car.loanId = loan.id
     life.credit = clamp(life.credit - balance(life).credit.newLoanHit, 300, 850)
   }
   life.garage.unshift(car)
-  const dealer = stream(life, 'dealer', life.count).pick(NAMES.dealers)
+  markGone(life, l.id)
+  const seller = sellerName(l)
   const how = q.financed > 0 ? `${money(q.down)} down and ${money(q.monthly)} a month for ${months} months at ${(q.rate * 100).toFixed(2)}%` : q.back > 0 ? `the trade covered it, and they wrote you a check for ${money(q.back)}` : `${money(q.down)} in cash`
-  car.history.push({ age: life.age, text: `Bought from ${dealer} for ${money(model.price)}` })
-  say(life, 'car', `You bought a ${model.name} from ${dealer}: ${how}.${trade ? ` Your ${carModel(trade.modelId).name} went in on trade.` : ''}`)
-  bump(life, 'happiness', model.joy * 0.45)
-  if (model.level >= 6) win(life, `Bought a ${model.name}${q.financed > 0 ? '' : ' in cash'}`, model.level * 9)
-  for (const goal of life.money.goals) if (goal.kind === 'carcash' && goal.carId === modelId && goal.status === 'open' && q.financed <= 0) {
+  car.history.push({ age: life.age, text: `Bought from ${seller} for ${money(l.price)}` })
+  say(life, 'car', `You bought a ${model.name} from ${seller}: ${how}.${trade ? ` Your ${carName(trade.modelId)} went in on trade.` : ''}`)
+  if (l.real.issue) {
+    const issue = issueById(l.real.issue)
+    if (!l.inspected) say(life, 'bad', `Two weeks later you found out why it was for sale. ${issue.line} ${money(l.real.cost)} to fix.`)
+    else say(life, 'car', `You had the ${issue.name.toLowerCase()} fixed first. ${money(l.real.cost)}.`)
+    charge(life, l.real.cost)
+    car.spent += l.real.cost
+    car.history.push({ age: life.age, text: `${issue.name}, ${money(l.real.cost)}` })
+    car.value = Math.round(car.value + l.real.cost * 0.8)
+    if (!l.inspected) regret(life, `Bought the ${carName(l.modelId)} without having it checked`, Math.min(24, 6 + l.real.cost / 600))
+  }
+  if (!l.inspected && l.real.accidents > l.accidents) say(life, 'bad', 'A body shop spotted it before you did: this car has been wrecked and repainted, and nobody told you.')
+  bump(life, 'happiness', Math.min(12, model.joy * 0.45))
+  if (model.level >= 6) win(life, `Bought a ${model.name}${q.financed > 0 ? '' : ' in cash'}`, Math.min(80, model.level * 9))
+  for (const goal of life.money.goals) if (goal.kind === 'carcash' && goal.status === 'open' && pay === 'cash' && l.price >= goal.target && (!goal.carId || goal.carId === l.modelId)) {
     goal.status = 'met'
     goal.metAge = life.age
-    say(life, 'good', `Goal met: you paid cash for the ${model.name}.`)
+    say(life, 'good', `Goal met: you paid cash for the ${carName(l.modelId)}.`)
   }
+  return null
+}
+
+/** Selling the same year you bought makes buyers nervous, so it pays less. */
+export const salePrice = (life: Life, car: Car) => round(car.value * (car.boughtAge === life.age && car.paid > 0 ? balance(life).carLife.flipShare : balance(life).carLife.sellShare), 50)
+
+export const upgradeCost = (car: Car, u: Upgrade) => round(u.base + u.share * car.value, 25)
+/** Null when it can be done now, otherwise why not. */
+export function upgradeBlock(life: Life, car: Car, u: Upgrade): string | null {
+  const done = car.work[u.id]
+  if (u.below && car.condition >= u.below) return 'It is in better shape than that'
+  if (done !== undefined && !u.below && (!u.every || done === life.age)) return u.every ? 'Done this year' : 'Done'
+  return life.money.cash < upgradeCost(car, u) ? 'Not enough cash' : null
+}
+export function upgradeCar(life: Life, carId: string, id: string): string | null {
+  const car = life.garage.find(c => c.id === carId)
+  const u = UPGRADES.find(x => x.id === id)
+  if (!car || !u) return 'That car is gone.'
+  const block = upgradeBlock(life, car, u)
+  if (block) return `${block}.`
+  const cost = upgradeCost(car, u)
+  life.money.cash -= cost
+  car.spent += cost
+  car.work[id] = life.age
+  car.condition = clamp(car.condition + (u.condition ?? 0), 5, 100)
+  car.extra += cost * (u.value ?? 0) * (u.below ? 0 : 1)
+  car.value = isCatalog(car.modelId) ? carWorth(car) : Math.round(car.value * (1 + (u.condition ?? 0) / 300) + cost * (u.value ?? 0))
+  car.history.push({ age: life.age, text: `${u.name}, ${money(cost)}` })
+  say(life, 'car', `${u.name} for the ${carName(car.modelId)}, ${money(cost)}. ${u.detail}`)
+  bump(life, 'happiness', Math.min(4, 0.6 + (u.joy ?? 0) * 1.4 + (u.below ? 3 : 0)))
+  return null
+}
+
+export function giveCar(life: Life, carId: string, personId: string): string | null {
+  const car = life.garage.find(c => c.id === carId)
+  const person = life.people.find(p => p.id === personId && p.alive)
+  if (!car || !person) return 'That is not possible anymore.'
+  if (car.loanId) return 'You can\'t give away a car the bank still owns part of.'
+  if (person.age < 16) return `${person.name.split(' ')[0]} is too young to drive.`
+  const first = person.name.split(' ')[0]
+  const lift = clamp(7 + Math.log10(Math.max(1000, car.value) / 1000) * 9 + (car.condition - 60) / 12, 4, 30)
+  person.rel = clamp(person.rel + lift, 0, 100)
+  life.tally.impact += Math.min(6, car.value / 8000)
+  removeCar(life, car, 0, `Given to ${first}`)
+  say(life, 'people', `You handed ${first} the keys to the ${carName(car.modelId)} and the title with ${person.pronoun === 'they' ? 'their' : person.pronoun === 'he' ? 'his' : 'her'} name on it. ${car.value > 30000 ? `${first} did not say anything for a full minute.` : `${first} drove it around the block twice before coming back to say thank you.`}`)
+  bump(life, 'happiness', 4)
+  if (car.value > 15000) win(life, `Gave ${first} a ${carName(car.modelId)}`, 18)
   return null
 }
 
 export function sellCar(life: Life, carId: string): string | null {
   const car = life.garage.find(c => c.id === carId)
   if (!car) return 'That car is gone.'
-  const price = round(car.value * balance(life).carLife.sellShare, 50)
+  const price = salePrice(life, car)
   const owed = car.loanId ? (life.money.loans.find(l => l.id === car.loanId)?.balance ?? 0) : 0
   if (owed - price > life.money.cash) return `You owe ${money(owed)} and it would sell for ${money(price)}. You need ${money(owed - price)} in cash to close the loan.`
   dropCarLoan(life, car)
   life.money.cash += price - owed
   removeCar(life, car, price, 'Sold')
-  const model = carModel(car.modelId)
-  say(life, 'car', `You sold the ${model.name} for ${money(price)}. You paid ${money(car.paid)} at ${car.boughtAge}${owed > 0 ? `, and ${money(owed)} went straight to the lender` : ''}.`)
-  if (owed > price) regret(life, `Sold the ${model.name} owing more than it was worth`, 20)
+  say(life, 'car', `You sold the ${carName(car.modelId)} for ${money(price)}. You paid ${money(car.paid)} at ${car.boughtAge}${owed > 0 ? `, and ${money(owed)} went straight to the lender` : ''}.`)
+  if (owed > price) regret(life, `Sold the ${carName(car.modelId)} owing more than it was worth`, 20)
   return null
 }
 
 export function totalCar(life: Life, car: Car, how: string) {
-  const model = carModel(car.modelId)
   const deductible = balance(life).carInsurance.deductible
   const owed = dropCarLoan(life, car)
   const payout = car.coverage === 'full' ? Math.max(0, car.value - deductible) : 0
@@ -146,9 +229,9 @@ export function totalCar(life: Life, car: Car, how: string) {
   if (payout >= owed) life.money.cash += payout - owed
   else charge(life, owed - payout)
   say(life, 'bad', car.coverage === 'full'
-    ? `Insurance paid ${money(payout)} for the ${model.name} after your deductible.${owed > payout ? ` You still owed ${money(owed - payout)} more than that, and it came out of your pocket.` : ''}`
-    : `You only carried liability, so you got nothing for the ${model.name}.${owed > 0 ? ` The lender still wanted ${money(owed)}.` : ''}`)
-  if (car.coverage !== 'full' && car.value > 5000) regret(life, `Lost the ${model.name} without full coverage`, 25)
+    ? `Insurance paid ${money(payout)} for the ${carName(car.modelId)} after your deductible.${owed > payout ? ` You still owed ${money(owed - payout)} more than that, and it came out of your pocket.` : ''}`
+    : `You only carried liability, so you got nothing for the ${carName(car.modelId)}.${owed > 0 ? ` The lender still wanted ${money(owed)}.` : ''}`)
+  if (car.coverage !== 'full' && car.value > 5000) regret(life, `Lost the ${carName(car.modelId)} without full coverage`, 25)
 }
 
 /** A year of driving. Returns running costs for the year. */
@@ -162,36 +245,39 @@ export function carsYear(life: Life): number {
     const care = cfg.care[car.care]
     const upkeep = upkeepCost(life, car)
     total += insuranceCost(life, model, car.coverage) * (share === 1 ? 1 : 0.6) + fuelCost(life, model) * share + upkeep
-    car.miles += Math.round(cfg.milesPerYear * share * rng.range(0.8, 1.2))
+    const known = isCatalog(car.modelId)
+    car.miles += Math.round((known ? yearlyMiles(car.modelId) : cfg.milesPerYear) * share * rng.range(0.8, 1.2))
     car.age++
     car.condition = clamp(car.condition + care.condition * (0.6 + 0.4 * share), 5, 100)
     const owned = life.age - car.boughtAge
-    car.value = Math.round(valueAfterYear(model, car.value, car.age, car.condition, model.isNew && owned <= 0))
+    car.extra = Math.round(car.extra * cfg.extraFade)
+    car.value = known ? carWorth(car) : Math.round(valueAfterYear(model, car.value, car.age, car.condition, model.isNew && owned <= 0))
     car.spent += Math.round(upkeep)
-    const risk = cfg.breakdownBase + (1 - model.reliability / 100) * 0.3 + Math.max(0, 62 - car.condition) / 130 + Math.max(0, car.miles - 120000) / 900000
+    const risk = cfg.breakdownBase + (1 - (model.reliability + workSum(car, 'reliability')) / 100) * 0.3 + Math.max(0, 62 - car.condition) / 130 + Math.max(0, car.miles - 120000) / 900000
     if (rng.chance(clamp(risk * (0.4 + 0.6 * share), 0, 0.75))) {
-      const cost = round(clamp(model.maintain * rng.range(0.8, 3.2), 250, 14000), 10)
+      const cost = round(clamp(model.maintain * rng.range(0.8, 3.2), 250, Math.max(14000, model.maintain * 1.4)), 10)
       total += cost
       car.spent += cost
       const part = rng.pick(model.level <= 3 ? ['alternator', 'transmission', 'water pump', 'suspension', 'starter', 'head gasket'] : ['cooling system', 'electronics', 'transmission', 'suspension', 'turbo', 'clutch'])
       const fixed = model.level >= 6 && part === 'turbo' ? 'cooling system' : part
       car.history.push({ age: life.age, text: `${fixed[0].toUpperCase()}${fixed.slice(1)} repair, ${money(cost)}` })
-      say(life, 'car', `The ${model.name} needed ${fixed} work. ${money(cost)}${car.care === 'skip' ? ', and the mechanic asked when it was last serviced' : ''}.`)
+      say(life, 'car', `The ${carName(car.modelId)} needed ${fixed} work. ${money(cost)}${car.care === 'skip' ? ', and the mechanic asked when it was last serviced' : ''}.`)
       if (car.condition < 25 && rng.chance(0.4)) {
-        say(life, 'bad', `It was not worth fixing again. The ${model.name} went to the scrapyard at ${Math.round(car.miles / 1000)},000 miles.`)
+        say(life, 'bad', `It was not worth fixing again. The ${carName(car.modelId)} went to the scrapyard at ${Math.round(car.miles / 1000)},000 miles.`)
         const owed = dropCarLoan(life, car)
         if (owed > 0) charge(life, owed)
         removeCar(life, car, 0, 'Scrapped')
       }
     }
   }
+  total += inStorage(life) * cfg.storage
   const main = life.garage[0]
   if (main) {
     const model = carModel(main.modelId)
-    const odds = (life.age < 25 ? cfg.youngAccident : cfg.accident) * (1 + (55 - life.stats.discipline) / 160) * (model.hp > 380 ? 1.25 : 1)
+    const odds = (life.age < 25 ? cfg.youngAccident : cfg.accident) * (1 + (55 - life.stats.discipline) / 160) * (model.hp > 380 ? 1.25 : 1) * (main.work.tires !== undefined ? 0.8 : 1)
     if (rng.chance(odds)) accident(life, main, rng.chance(0.55), rng.next())
     else if (rng.chance(cfg.theft * (cityById(life.city).level === 'very_high' ? 1.8 : cityById(life.city).level === 'high' ? 1.4 : 1))) {
-      say(life, 'bad', `You walked out one morning and the ${model.name} was not there. The police took a report and wished you luck.`)
+      say(life, 'bad', `You walked out one morning and the ${carName(main.modelId)} was not there. The police took a report and wished you luck.`)
       totalCar(life, main, 'Stolen')
     }
   }
@@ -199,12 +285,11 @@ export function carsYear(life: Life): number {
 }
 
 export function accident(life: Life, car: Car, atFault: boolean, severity: number, story?: string) {
-  const model = carModel(car.modelId)
   const cfg = balance(life).carInsurance
   if (atFault) life.tally.accidentUntil = life.turn + cfg.accidentYears + 1
   const line = story ?? (atFault ? `You looked down for a second and hit the car in front of you. It was your fault.` : 'Someone ran a red light and hit you.')
   if (severity > 0.8) {
-    say(life, 'bad', `${line} The ${model.name} was totaled.${story === undefined ? ' You walked away sore and shaking.' : ''}`.trim())
+    say(life, 'bad', `${line} The ${carName(car.modelId)} was totaled.${story === undefined ? ' You walked away sore and shaking.' : ''}`.trim())
     bump(life, 'health', -4)
     totalCar(life, car, 'Totaled')
   } else {
@@ -212,11 +297,15 @@ export function accident(life: Life, car: Car, atFault: boolean, severity: numbe
     const cost = !atFault ? 0 : car.coverage === 'full' ? Math.min(damage, cfg.deductible) : damage
     charge(life, cost)
     car.condition = clamp(car.condition - 6 - severity * 12, 10, 100)
-    car.value = Math.round(car.value * (0.95 - severity * 0.06))
+    car.accidents++
+    car.value = isCatalog(car.modelId) ? carWorth(car) : Math.round(car.value * (0.95 - severity * 0.06))
     car.history.push({ age: life.age, text: `${atFault ? 'At-fault crash' : 'Hit by another driver'}, ${money(damage)} in damage` })
-    say(life, 'bad', `${line} ${money(damage)} in damage to the ${model.name}. ${!atFault ? 'Their insurance paid.' : car.coverage === 'full' ? `Insurance covered all but ${money(cost)}, and your rate jumps for three years.` : `With liability only, all of it was yours, and your rate jumps for three years.`}`.trim())
+    say(life, 'bad', `${line} ${money(damage)} in damage to the ${carName(car.modelId)}. ${!atFault ? 'Their insurance paid.' : car.coverage === 'full' ? `Insurance covered all but ${money(cost)}, and your rate jumps for three years.` : `With liability only, all of it was yours, and your rate jumps for three years.`}`.trim())
   }
   bump(life, 'stress', 4)
+}
+function workSum(car: Car, key: 'joy' | 'looks' | 'reliability') {
+  return Object.keys(car.work).reduce((a, id) => a + (UPGRADES.find(u => u.id === id)?.[key] ?? 0), 0)
 }
 
 export const garageJoy = (life: Life) => {
@@ -224,8 +313,8 @@ export const garageJoy = (life: Life) => {
   for (const car of life.garage) {
     const model = carModel(car.modelId)
     const fade = Math.pow(balance(life).carLife.joyFade, Math.max(0, life.age - car.boughtAge) * 0.5)
-    best = Math.max(best, model.joy * (0.45 + 0.55 * fade) * clamp(car.condition / 75, 0.5, 1.05))
+    best = Math.max(best, (model.joy + workSum(car, 'joy')) * (0.45 + 0.55 * fade) * clamp(car.condition / 75, 0.5, 1.05))
   }
   return best
 }
-export const garageLooks = (life: Life) => Math.max(0, ...life.garage.map(c => carModel(c.modelId).looks))
+export const garageLooks = (life: Life) => Math.max(0, ...life.garage.map(c => carModel(c.modelId).looks + workSum(c, 'looks')))

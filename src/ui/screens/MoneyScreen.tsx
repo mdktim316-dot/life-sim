@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Goal, Life, Lifestyle, Loan, YearSheet } from '../../engine'
-import { CARS, FAMILY, LOANS, TAXES } from '../../engine/data'
+import { FAMILY, LOANS, TAXES } from '../../engine/data'
 import { refinanceRate } from '../../engine/actions'
 import { GOAL_KINDS, goalName, goalOutlook } from '../../engine/systems/goals'
 import { healthCost, housingCost, livingCost, matchTerms, otherBills, studentBill } from '../../engine/systems/money'
@@ -198,14 +198,12 @@ function GoalSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   const def = GOAL_KINDS.find(k => k.kind === kind)!
   const [amount, setAmount] = useState(250000)
   const [byAge, setByAge] = useState(Math.min(90, life.age + 10))
-  const [carId, setCar] = useState('c8_2021')
-  const steps = { networth: [50000, 100000, 250000, 500000, 1000000, 2000000, 5000000], cash: [5000, 10000, 25000, 50000, 100000], salary: [60000, 80000, 100000, 150000, 250000, 500000] }[kind as 'networth'] ?? []
-  const g: Goal = { id: 'x', kind, target: def.money ? (steps.includes(amount) ? amount : steps[2]) : 0, byAge, status: 'open', setAge: life.age, carId, streak: 0 }
+  const steps = { networth: [50000, 100000, 250000, 500000, 1000000, 2000000, 5000000], cash: [5000, 10000, 25000, 50000, 100000], carcash: [10000, 25000, 50000, 80000, 125000, 250000, 1000000], salary: [60000, 80000, 100000, 150000, 250000, 500000] }[kind as 'networth'] ?? []
+  const g: Goal = { id: 'x', kind, target: def.money ? (steps.includes(amount) ? amount : steps[2]) : 0, byAge, status: 'open', setAge: life.age, streak: 0 }
   return (
-    <Sheet title="Set a goal" onClose={onClose} foot={<button className="go" onClick={() => { if (act({ t: 'addGoal', kind, target: g.target, byAge, ...(kind === 'carcash' ? { carId } : {}) })) onClose() }}>Set this goal</button>}>
+    <Sheet title="Set a goal" onClose={onClose} foot={<button className="go" onClick={() => { if (act({ t: 'addGoal', kind, target: g.target, byAge })) onClose() }}>Set this goal</button>}>
       <div className="list">{GOAL_KINDS.map(k => <button key={k.kind} aria-pressed={k.kind === kind} onClick={() => setKind(k.kind)}><span>{k.label}<small>{k.hint}</small></span></button>)}</div>
       {def.money && <div className="chips">{steps.map(s => <button key={s} aria-pressed={g.target === s} onClick={() => setAmount(s)}>{short(s)}</button>)}</div>}
-      {kind === 'carcash' && <div className="chips">{CARS.map(c => <button key={c.id} aria-pressed={c.id === carId} onClick={() => setCar(c.id)}>{c.name}</button>)}</div>}
       <Slide live label="By age" value={byAge} min={life.age + 1} max={Math.max(life.age + 2, 90)} step={1} show={String} onSet={setByAge} />
       <Row label={goalName(g)} note={goalOutlook(life, g).detail} value={goalOutlook(life, g).word} />
     </Sheet>

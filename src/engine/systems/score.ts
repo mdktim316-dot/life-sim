@@ -1,4 +1,4 @@
-import { balance, careerById, carModel, cityById, majorById } from '../data'
+import { balance, careerById, carModel, carName, cityById, majorById } from '../data'
 import type { Life, ScorePart, Summary } from '../types'
 import { clamp, inline, money, netWorth, sum } from '../util'
 import { goalName } from './goals'
@@ -60,8 +60,8 @@ export function summarize(life: Life, cause: string): Summary {
   const allCars = [...life.pastCars, ...life.garage.map(c => ({ modelId: c.modelId, color: c.color, from: c.boughtAge, to: life.age, paid: c.paid, sold: c.value, why: 'Kept to the end' }))].sort((a, b) => a.from - b.from)
   const bestCar = [...allCars].sort((a, b) => carModel(b.modelId).level - carModel(a.modelId).level)[0]
   const longCar = [...allCars].sort((a, b) => b.to - b.from - (a.to - a.from))[0]
-  if (bestCar && carModel(bestCar.modelId).level >= 5) lines.push(`People who knew ${life.pronoun === 'they' ? 'them' : life.pronoun === 'he' ? 'him' : 'her'} remember the ${carModel(bestCar.modelId).name}.`)
-  else if (longCar && longCar.to - longCar.from >= 12) lines.push(`${They} drove the same ${carModel(longCar.modelId).name} for ${longCar.to - longCar.from} years.`)
+  if (bestCar && carModel(bestCar.modelId).level >= 5) lines.push(`People who knew ${life.pronoun === 'they' ? 'them' : life.pronoun === 'he' ? 'him' : 'her'} remember the ${carName(bestCar.modelId)}.`)
+  else if (longCar && longCar.to - longCar.from >= 12) lines.push(`${They} drove the same ${carName(longCar.modelId)} for ${longCar.to - longCar.from} years.`)
   const friends = life.people.filter(p => p.alive && p.rel >= 45)
   const close = life.people.filter(p => p.rel >= 60)
   if (friends.length) lines.push(`${They} ${verb('is', 'are')} survived by ${friends.slice(0, 3).map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`)

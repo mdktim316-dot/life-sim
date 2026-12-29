@@ -3,7 +3,9 @@
   "colors": [
     { "id": "white", "name": "White", "hex": "#e9edf0" }, { "id": "silver", "name": "Silver", "hex": "#aab4bd" }, { "id": "black", "name": "Black", "hex": "#2b3036" },
     { "id": "blue", "name": "Deep blue", "hex": "#2f63c9" }, { "id": "red", "name": "Red", "hex": "#cf3038" }, { "id": "green", "name": "Forest green", "hex": "#2f7a56" },
-    { "id": "yellow", "name": "Yellow", "hex": "#f0bf2c" }, { "id": "orange", "name": "Orange", "hex": "#e8712a" }
+    { "id": "yellow", "name": "Yellow", "hex": "#f0bf2c" }, { "id": "orange", "name": "Orange", "hex": "#e8712a" },
+    { "id": "gray", "name": "Gray", "hex": "#6d767d" }, { "id": "navy", "name": "Navy", "hex": "#24375e" }, { "id": "burgundy", "name": "Burgundy", "hex": "#7a2233" }, { "id": "beige", "name": "Beige", "hex": "#c3b393" },
+    { "id": "brown", "name": "Bronze", "hex": "#7a5638" }, { "id": "sky", "name": "Sky blue", "hex": "#6fb4dd" }, { "id": "lime", "name": "Lime green", "hex": "#8ccb2e" }, { "id": "purple", "name": "Purple", "hex": "#6a3fa0" }, { "id": "gold", "name": "Gold", "hex": "#b8963e" }
   ],
   "models": [
     {

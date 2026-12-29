@@ -1,4 +1,4 @@
-import { LOANS, SCHOOLS, TAXES, balance, carModel, careerById, cityById, clubById, majorById } from './data'
+import { LOANS, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, majorById } from './data'
 import type { Action, Life, Opening } from './types'
 import { advanceYear, clean, retire } from './advance'
 import { bump, clamp, inline, invested, money, parentsOf, say, uid } from './util'
@@ -11,7 +11,8 @@ import { askPromotion, askRaise, endJob, graduationCard, offerCard, openingStand
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
 import { resolveRank } from './careers/medicine'
-import { buyCar, sellCar } from './systems/cars'
+import { buyCar, giveCar, sellCar, upgradeCar } from './systems/cars'
+import { haggle, inspect } from './systems/dealers'
 import { bankruptcy, loanDone } from './systems/money'
 import { federalTax, stateOf, stateTax } from './systems/taxes'
 import { autoRate, isFederal, monthlyPayment, privateStudentRate } from './systems/loans'
@@ -320,7 +321,15 @@ export function perform(life: Life, action: Action): string | null {
       m.goals = m.goals.filter(g => g.id !== action.id)
       return null
     case 'buyCar':
-      return buyCar(life, action.modelId, action.color, action.pay, action.down, action.months, action.tradeIn)
+      return buyCar(life, action.listing, action.pay, action.down, action.months, action.tradeIn)
+    case 'inspect':
+      return inspect(life, action.listing)
+    case 'haggle':
+      return haggle(life, action.listing, action.ask)
+    case 'upgradeCar':
+      return upgradeCar(life, action.carId, action.upgrade)
+    case 'giveCar':
+      return giveCar(life, action.carId, action.personId)
     case 'sellCar':
       return sellCar(life, action.carId)
     case 'carCare': {
@@ -331,7 +340,7 @@ export function perform(life: Life, action: Action): string | null {
     case 'carCoverage': {
       const car = life.garage.find(c => c.id === action.carId)
       if (!car) return null
-      if (action.value === 'liability' && car.loanId) return `The lender requires full coverage until the ${carModel(car.modelId).name} is paid off.`
+      if (action.value === 'liability' && car.loanId) return `The lender requires full coverage until the ${carName(car.modelId)} is paid off.`
       car.coverage = action.value
       return null
     }

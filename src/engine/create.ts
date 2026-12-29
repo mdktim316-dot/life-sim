@@ -51,7 +51,7 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
       cash: 0, brokerage: 0, basis: 0, k401: 0, roth: 0, rothBasis: 0, firmCapital: 0, card: 0, loans: [], mix: 'growth', save: { k401: 0.06, roth: 0, brokerage: 0 },
       studentPlan: 'auto', insured: true, goals: [], sheet: null, bankruptAge: null, benefit: 0, pension: 0,
     },
-    garage: [], pastCars: [], people: [], world: { phase: 'normal', phaseYears: 1, stock: 0.07, bond: 0.02, prevStock: 0.07, recessions: 0 },
+    garage: [], pastCars: [], lot: { turn: 0, inspected: [], haggled: {}, gone: [] }, people: [], world: { phase: 'normal', phaseYears: 1, stock: 0.07, bond: 0.02, prevStock: 0.07, recessions: 0 },
     memory: { flags: {}, seen: {}, scheduled: [] }, pending: [], log: [], snapshots: [],
     tally: { impact: 0, interestPaid: 0, matchMissed: 0, accidentUntil: 0, earned: 0, startNet: 0, bestDeal: [], regrets: [], missedPayments: 0, rothYears: 0, trouble: 0 },
     dead: null, count: 0, history: [],

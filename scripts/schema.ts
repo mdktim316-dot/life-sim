@@ -56,6 +56,24 @@ export const carsFile = z.looseObject({
     feel: z.string(), react: z.string(), maintain: pay, fuel: pay, insure: pay, reliability: z.number().min(0).max(100), looks: z.number(), joy: z.number(), drop: share, firstDrop: share, floor: z.number(), hp: pay, zero60: pay, ...cited,
   })).length(7),
 })
+const KINDS = z.enum(['economy', 'family', 'truck', 'ev', 'sport', 'muscle', 'luxury', 'sportlux', 'supercar', 'exotic', 'ultralux', 'modern_classic', 'classic', 'hyper'])
+const BODIES = z.enum(['compact', 'suv', 'sedan', 'sport_sedan', 'mid_engine', 'mid_engine_wide', 'hatch', 'coupe', 'roadster', 'truck', 'van', 'wagon', 'rear_engine', 'hyper', 'classic'])
+export const catalogFile = z.looseObject({
+  models: z.array(z.strictObject({
+    id: z.string().regex(/^[a-z0-9_]+$/), make: z.string(), name: z.string(), body: BODIES, kind: KINDS, years: z.tuple([z.number().int(), z.number().int()]), used: z.record(z.string().regex(/^(19|20)\d\d$/), pay),
+    trims: z.array(z.strictObject({ name: z.string(), hp: pay, x: z.number().min(0.4).max(6), msrp: pay.optional(), from: z.number().int().optional(), to: z.number().int().optional() })).min(1),
+    rel: z.number().min(0).max(100).optional(), joy: z.number().optional(), looks: z.number().optional(), fuel: pay.optional(), fade: z.number().optional(), lux: z.boolean().optional(), ...cited,
+  })).min(120),
+})
+const pair = z.tuple([z.number(), z.number()])
+export const dealersFile = z.looseObject({
+  dealers: z.array(z.strictObject({
+    id: z.enum(['private', 'budget', 'new', 'luxury', 'autohaus', 'collector']), icon: z.string(), tagline: z.string(), detail: z.string(),
+    stock: z.array(z.strictObject({ n: z.number().int().positive(), price: pair, kinds: z.array(KINDS).min(1), isNew: z.boolean().optional(), lux: z.boolean().optional(), maxAge: z.number().optional(), miles: pair.optional() })).min(1),
+    limit: pair, asks: z.strictObject({ middle: pay, spread: pay, steal: share, ripoff: share }), condition: z.tuple([z.number(), z.number(), z.number(), z.number()]), miles: pair,
+    accident: share, hides: share, issue: share, flex: share, inspect: pay, trade: z.boolean(), rateAdd: z.number(), certified: z.number(), ...cited,
+  })).min(6),
+})
 export const majorsFile = z.looseObject({ majors: z.array(z.strictObject({ id: z.string(), name: z.string(), early: pay, mid: pay, hard: share, field: z.string(), jobs: z.array(z.string()).length(4), ...cited })).min(10) })
 const place = { index: pay, cost: pay, pay, rent: pay, home: pay, propertyTax: share }
 export const citiesFile = z.looseObject({

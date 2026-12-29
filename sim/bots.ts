@@ -5,6 +5,7 @@ import { hash, Rng } from '../src/engine/rng'
 import { clamp, invested, netWorth } from '../src/engine/util'
 import { specialtyStanding } from '../src/engine/careers/medicine'
 import { canSitCpa, choicePassed } from '../src/engine/careers/accounting'
+import { dealWord, listings } from '../src/engine/systems/dealers'
 import { matchTerms } from '../src/engine/systems/money'
 import { canStudyMcat, clubsOpen, colleges, currentPlace, gradSchools, schoolStanding, tutorDeal } from '../src/engine/systems/school'
 import { openingStanding } from '../src/engine/systems/career'
@@ -173,13 +174,21 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     // Cars
     const pay = job()?.pay ?? 0
     const car = life.garage[0]
+    const buy = (id: string, pay: 'cash' | 'loan', down: number, months: number, tradeIn: string | null) => act({ t: 'buyCar', listing: id, pay, down, months, tradeIn }) === null
     if (life.age < 18) { /* the family's car, or none */ } else if (saver) {
-      if (!car && m.cash > 14500) act({ t: 'buyCar', modelId: 'corolla_2012', color: 'silver', pay: 'cash', down: 0, months: 0, tradeIn: null })
-      else if (!car && pay > 25000) act({ t: 'buyCar', modelId: 'civic_2005', color: 'blue', pay: m.cash > 4500 ? 'cash' : 'loan', down: 0, months: 36, tradeIn: null })
-      else if (car && car.condition < 35 && m.cash > 25000) act({ t: 'buyCar', modelId: 'corolla_2012', color: 'white', pay: 'cash', down: 0, months: 0, tradeIn: car.id })
+      if (!car || (car.condition < 35 && m.cash > 25000)) {
+        const cap = m.cash > 14500 ? Math.min(22000, m.cash * 0.6) : m.cash > 4500 ? m.cash * 0.7 : 0
+        const best = [...listings(life, 'budget'), ...listings(life, 'private')].filter(l => l.condition >= 55 && dealWord(l).tone !== 'bad').sort((x, y) => dealWord(y).off / y.price - dealWord(x).off / x.price)
+        const pick = best.find(l => l.price * 1.07 < cap)
+        if (pick) {
+          act({ t: 'inspect', listing: pick.id })
+          act({ t: 'haggle', listing: pick.id, ask: 'polite' })
+          buy(pick.id, 'cash', 0, 0, car?.id ?? null)
+        } else if (!car && pay > 25000) for (const l of listings(life, 'budget').sort((x, y) => x.price - y.price).slice(0, 3)) if (buy(l.id, 'loan', 0, 48, null)) break
+      }
     } else if (pay > 0 && (!car || life.age - car.boughtAge >= 6)) {
-      const order = ['z06_2027', 'c8_2021', 'c43_2023', 'bmw3_2020', 'grand_cherokee_2016', 'corolla_2012', 'civic_2005']
-      for (const id of order) if (!act({ t: 'buyCar', modelId: id, color: 'black', pay: 'loan', down: Math.max(0, m.cash * 0.4), months: 72, tradeIn: car?.id ?? null })) break
+      const all = (['autohaus', 'luxury', 'new', 'budget'] as const).flatMap(d => listings(life, d)).sort((x, y) => y.price - x.price)
+      for (const l of all) if (l.price < pay * 3 && buy(l.id, 'loan', Math.max(0, m.cash * 0.4), 72, car?.id ?? null)) break
     }
 
     // Goals and leaving work

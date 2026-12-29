@@ -5,7 +5,7 @@ import { clearCurrent, loadCurrent, loadPast, saveCurrent, savePast } from '../s
 import { toPast, unpack, type PastLife } from '../save/format'
 
 export type Tab = 'life' | 'assets' | 'people' | 'you'
-export type PageId = 'actions' | 'school' | 'colleges' | 'work' | 'jobs' | 'careers' | 'shopping' | 'dealer' | 'agent' | 'sell' | 'money' | 'home' | 'mind' | 'give' | 'car' | 'house'
+export type PageId = 'actions' | 'school' | 'colleges' | 'work' | 'jobs' | 'careers' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agent' | 'sell' | 'money' | 'home' | 'mind' | 'give' | 'car' | 'house'
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past'
 interface State { route: Route; tab: Tab; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean }
@@ -66,6 +66,12 @@ export function act(action: Action): boolean {
   return true
 }
 
+/** Shows what just went in the life log, for choices whose result you want to see right away. */
+export function sayLast(kind?: string) {
+  const log = state.life?.log ?? []
+  const last = kind ? [...log].reverse().find(e => e.kind === kind) : log[log.length - 1]
+  if (last) toast(last.text)
+}
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
 export function begin(setup: Setup, seed = newSeed()) {
   const life = newLife(setup, seed)

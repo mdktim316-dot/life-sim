@@ -91,7 +91,11 @@ export interface Car {
   id: string; modelId: string; color: string; boughtAge: number; paid: number; value: number; miles: number
   condition: number; age: number; care: 'full' | 'basic' | 'skip'; coverage: 'full' | 'liability'; loanId: string | null
   history: { age: number; text: string }[]; spent: number
+  accidents: number; work: Record<string, number> // upgrade id -> age it was done
+  extra: number // what upgrades still add to the price
 }
+/** What you did on the dealer lots this year. The cars themselves are worked out from the seed. */
+export interface LotState { turn: number; inspected: string[]; haggled: Record<string, number>; gone: string[] }
 export interface CarRecord { modelId: string; color: string; from: number; to: number; paid: number; sold: number; why: string }
 export interface Person { id: string; role: 'mother' | 'father' | 'friend' | 'sibling'; name: string; pronoun: Pronoun; age: number; rel: number; alive: boolean; note?: string }
 export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number }
@@ -123,7 +127,7 @@ export interface Life {
   turn: number; startAge: number; age: number; city: string; wealth: Wealth
   first: string; last: string; pronoun: Pronoun; stats: Stats; credit: number
   housing: Housing; lifestyle: Lifestyle; freeTime: FreeTime
-  edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]
+  edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; lot: LotState
   people: Person[]; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
   tally: Tally; dead: Summary | null; count: number; history: Action[]
 }
@@ -172,7 +176,11 @@ export type Action =
   | { t: 'bankruptcy' }
   | { t: 'addGoal'; kind: GoalKind; target: number; byAge: number; carId?: string }
   | { t: 'dropGoal'; id: string }
-  | { t: 'buyCar'; modelId: string; color: string; pay: 'cash' | 'loan'; down: number; months: number; tradeIn: string | null }
+  | { t: 'inspect'; listing: string }
+  | { t: 'haggle'; listing: string; ask: string }
+  | { t: 'buyCar'; listing: string; pay: 'cash' | 'loan'; down: number; months: number; tradeIn: string | null }
+  | { t: 'upgradeCar'; carId: string; upgrade: string }
+  | { t: 'giveCar'; carId: string; personId: string }
   | { t: 'sellCar'; carId: string }
   | { t: 'carCare'; carId: string; value: Car['care'] }
   | { t: 'carCoverage'; carId: string; value: Car['coverage'] }

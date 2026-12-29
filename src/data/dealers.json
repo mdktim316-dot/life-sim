@@ -1,0 +1,167 @@
+{
+  "note": "Where cars come from. Each stock line fills n spots with cars between two prices. asks is how far prices sit from fair value: the middle, the spread, and the odds of a steal or a rip-off. Stock changes every year.",
+  "dealers": [
+    {
+      "id": "private", "icon": "tag", "source": "tuning",
+      "tagline": "Driveways, gas station parking lots, a phone number on a windshield.",
+      "detail": "Cheapest cars in town. Nobody has to tell you what is wrong with them.",
+      "stock": [
+        { "n": 5, "price": [1500, 4000], "kinds": ["economy", "family", "truck", "luxury"] },
+        { "n": 5, "price": [3500, 7000], "kinds": ["economy", "family", "truck", "luxury", "sport", "muscle"] },
+        { "n": 3, "price": [6000, 10000], "kinds": ["economy", "family", "truck", "luxury", "sport", "muscle"] }
+      ],
+      "limit": [1500, 10000],
+      "asks": { "middle": 0.95, "spread": 0.09, "steal": 0.12, "ripoff": 0.1 },
+      "condition": [50, 15, 18, 84], "miles": [0.85, 1.3], "accident": 0.38, "hides": 0.5, "issue": 0.42,
+      "flex": 0.62, "inspect": 150, "trade": false, "rateAdd": 0.015, "certified": 0
+    },
+    {
+      "id": "budget", "icon": "lot", "source": "tuning",
+      "tagline": "String lights, balloons, and a price written on every windshield.",
+      "detail": "Used cars from $5,000 to $20,000. They will finance almost anyone, for a price.",
+      "stock": [
+        { "n": 5, "price": [5000, 9500], "kinds": ["economy", "family", "truck", "luxury"] },
+        { "n": 5, "price": [9000, 14500], "kinds": ["economy", "family", "truck", "luxury", "sport", "muscle"] },
+        { "n": 4, "price": [14000, 20000], "kinds": ["economy", "family", "truck", "luxury", "sport", "muscle", "ev"] }
+      ],
+      "limit": [5000, 20000],
+      "asks": { "middle": 1.05, "spread": 0.06, "steal": 0.07, "ripoff": 0.14 },
+      "condition": [66, 9, 40, 88], "miles": [0.8, 1.25], "accident": 0.24, "hides": 0.25, "issue": 0.17,
+      "flex": 0.48, "inspect": 150, "trade": true, "rateAdd": 0.02, "certified": 0
+    },
+    {
+      "id": "new", "icon": "spark", "source": "tuning",
+      "tagline": "Glass walls, free coffee, plastic still on the seats.",
+      "detail": "Brand new cars, trucks and SUVs from the brands everyone knows.",
+      "stock": [
+        { "n": 3, "price": [18000, 34000], "kinds": ["economy", "family"], "isNew": true, "lux": false },
+        { "n": 5, "price": [27000, 68000], "kinds": ["family"], "isNew": true, "lux": false },
+        { "n": 3, "price": [26000, 115000], "kinds": ["truck"], "isNew": true, "lux": false },
+        { "n": 1, "price": [30000, 110000], "kinds": ["ev"], "isNew": true, "lux": false },
+        { "n": 3, "price": [28000, 340000], "kinds": ["sport", "muscle", "supercar"], "isNew": true, "lux": false }
+      ],
+      "limit": [18000, 350000],
+      "asks": { "middle": 1.02, "spread": 0.025, "steal": 0.08, "ripoff": 0.06 },
+      "condition": [100, 0, 100, 100], "miles": [1, 1], "accident": 0, "hides": 0, "issue": 0,
+      "flex": 0.4, "inspect": 150, "trade": true, "rateAdd": 0, "certified": 0
+    },
+    {
+      "id": "luxury", "icon": "gem", "source": "tuning",
+      "tagline": "Marble floor, quiet music, and somebody who remembers your name.",
+      "detail": "New and certified used German, Japanese and British cars. Certified means inspected, clean and under warranty.",
+      "stock": [
+        { "n": 4, "price": [45000, 110000], "kinds": ["luxury", "ev"], "isNew": true, "lux": true },
+        { "n": 3, "price": [62000, 330000], "kinds": ["sportlux", "supercar"], "isNew": true, "lux": true },
+        { "n": 5, "price": [22000, 75000], "kinds": ["luxury", "ev", "sportlux"], "isNew": false, "lux": true, "maxAge": 6 },
+        { "n": 2, "price": [60000, 240000], "kinds": ["sportlux", "supercar", "ultralux"], "isNew": false, "lux": true, "maxAge": 6 }
+      ],
+      "limit": [20000, 360000],
+      "asks": { "middle": 1.05, "spread": 0.04, "steal": 0.06, "ripoff": 0.08 },
+      "condition": [90, 4, 82, 98], "miles": [0.6, 1.0], "accident": 0, "hides": 0, "issue": 0.02,
+      "flex": 0.34, "inspect": 250, "trade": true, "rateAdd": 0, "certified": 1
+    },
+    {
+      "id": "autohaus", "icon": "flag", "source": "tuning",
+      "tagline": "Four hundred cars on one lot. A $19,000 coupe with 120,000 miles is parked next to something worth more than the block.",
+      "detail": "If it is loud, rare or a bad idea, they have one. Bring an inspector.",
+      "stock": [
+        { "n": 3, "price": [12000, 27000], "kinds": ["sport", "muscle", "sportlux", "luxury"], "miles": [1.1, 1.8] },
+        { "n": 3, "price": [27000, 65000], "kinds": ["sport", "muscle", "sportlux", "supercar", "ultralux", "classic"], "miles": [0.9, 1.6] },
+        { "n": 3, "price": [65000, 150000], "kinds": ["muscle", "sportlux", "supercar", "exotic", "ultralux", "modern_classic", "classic"] },
+        { "n": 3, "price": [150000, 420000], "kinds": ["sportlux", "supercar", "exotic", "ultralux", "modern_classic"] },
+        { "n": 1, "price": [420000, 1000000], "kinds": ["exotic", "ultralux", "hyper", "modern_classic"] },
+        { "n": 2, "price": [1000000, 4500000], "kinds": ["hyper"] }
+      ],
+      "limit": [9000, 5500000],
+      "asks": { "middle": 1.0, "spread": 0.1, "steal": 0.14, "ripoff": 0.16 },
+      "condition": [72, 13, 32, 97], "miles": [0.5, 1.4], "accident": 0.24, "hides": 0.35, "issue": 0.2,
+      "flex": 0.55, "inspect": 300, "trade": true, "rateAdd": 0.005, "certified": 0
+    },
+    {
+      "id": "collector", "icon": "crown", "source": "tuning",
+      "tagline": "By appointment. The floor is cleaner than your kitchen.",
+      "detail": "Exotics, hypercars and rare classics, from the price of a used sedan to several million.",
+      "stock": [
+        { "n": 3, "price": [18000, 160000], "kinds": ["classic", "modern_classic"] },
+        { "n": 2, "price": [160000, 900000], "kinds": ["classic", "modern_classic"] },
+        { "n": 3, "price": [180000, 900000], "kinds": ["exotic"] },
+        { "n": 1, "price": [250000, 700000], "kinds": ["ultralux"], "isNew": true },
+        { "n": 3, "price": [1000000, 7000000], "kinds": ["hyper", "classic"] }
+      ],
+      "limit": [15000, 7500000],
+      "asks": { "middle": 1.07, "spread": 0.05, "steal": 0.05, "ripoff": 0.1 },
+      "condition": [89, 6, 72, 100], "miles": [0.2, 1.0], "accident": 0.06, "hides": 0.05, "issue": 0.05,
+      "flex": 0.36, "inspect": 900, "trade": true, "rateAdd": 0, "certified": 0
+    }
+  ],
+  "pricing": {
+    "source": "tuning",
+    "check": "A UK guide puts the hit at about 20% of value for every 20,000 extra miles. No source gave a fixed number for accidents.",
+    "conditionLow": 0.62, "conditionHigh": 1.08, "accident": [1, 0.89, 0.8], "steal": [0.76, 0.87], "ripoff": [1.12, 1.26], "certified": 1.04, "options": 0.09
+  },
+  "haggle": {
+    "source": "tuning",
+    "asks": [
+      { "id": "polite", "name": "Ask for a little off", "off": 0.04, "odds": 0.95 },
+      { "id": "firm", "name": "Make a firm offer", "off": 0.08, "odds": 0.62 },
+      { "id": "low", "name": "Lowball it", "off": 0.16, "odds": 0.28 }
+    ],
+    "walk": 0.22
+  },
+  "longLoans": { "source": "tuning", "check": "Exotic car lenders advertise terms this long. The exact cutoffs are ours.", "over": 100000, "terms": [48, 60, 72, 84, 120, 144] },
+  "issues": {
+    "source": "tuning",
+    "check": "Repair costs scale with what the car costs to keep up.",
+    "list": [
+      { "id": "transmission", "name": "Slipping transmission", "line": "The transmission slips between second and third.", "cost": 5.2 },
+      { "id": "headgasket", "name": "Leaking head gasket", "line": "Coolant in the oil. The head gasket is going.", "cost": 3.6 },
+      { "id": "frame", "name": "Bent frame", "line": "The frame has been pulled straight after a crash, and not all the way.", "cost": 4.4 },
+      { "id": "timing", "name": "Worn timing chain", "line": "The timing chain rattles for two seconds on a cold start.", "cost": 2.8 },
+      { "id": "suspension", "name": "Shot suspension", "line": "Every bushing is cracked and one strut is leaking.", "cost": 1.9 },
+      { "id": "electrical", "name": "Electrical gremlins", "line": "Three warning lights were cleared the day before you came.", "cost": 1.7 },
+      { "id": "rust", "name": "Rust underneath", "line": "Fresh undercoating over old rust.", "cost": 2.6 },
+      { "id": "clutch", "name": "Worn clutch", "line": "The clutch grabs at the very top. It has a few thousand miles left.", "cost": 2.2 }
+    ]
+  },
+  "upgrades": {
+    "source": "tuning",
+    "check": "Prices are typical shop quotes, not researched one by one.",
+    "list": [
+      { "id": "service", "name": "Catch-up service", "detail": "Every fluid, filter and belt. Again next year if you want.", "base": 250, "share": 0.008, "condition": 9, "every": true },
+      { "id": "detail", "name": "Detail and paint correction", "detail": "It looks the way it did in the listing photos.", "base": 450, "share": 0.002, "condition": 5, "joy": 0.4, "every": true },
+      { "id": "restore", "name": "Full restoration", "detail": "Stripped, painted and rebuilt. Only for a car that is worn out.", "base": 9000, "share": 0.16, "condition": 60, "below": 62, "value": 0.7 },
+      { "id": "tires", "name": "Better tires and brakes", "detail": "It stops shorter and holds the road.", "base": 1100, "share": 0.006, "joy": 0.6, "safe": true, "value": 0.25 },
+      { "id": "exhaust", "name": "Exhaust", "detail": "The neighbors will know when you leave.", "base": 1400, "share": 0.01, "joy": 1, "looks": 0.5, "value": 0.3 },
+      { "id": "wheels", "name": "New wheels", "detail": "One size up, and they fill the arches.", "base": 1800, "share": 0.012, "joy": 0.7, "looks": 1, "value": 0.4 },
+      { "id": "tune", "name": "Engine tune", "detail": "More power everywhere. A little less patience from the engine.", "base": 900, "share": 0.008, "joy": 1.2, "reliability": -7, "value": 0.1 },
+      { "id": "sound", "name": "Sound system", "detail": "You take the long way home to finish the album.", "base": 1200, "share": 0.004, "joy": 0.7, "value": 0.2 },
+      { "id": "wrap", "name": "Full wrap", "detail": "A color nobody else on the block has.", "base": 3800, "share": 0.005, "joy": 0.6, "looks": 1.2, "value": 0.05 }
+    ]
+  },
+  "text": {
+    "stories": {
+      "private": ["Selling for my mom. She stopped driving.", "Runs. Drives. Needs nothing right now.", "Moving Saturday, has to go.", "Title in hand, no lowballs, I know what I have.", "Was my daughter's. She went to school in the city.", "Check engine light is just a sensor.", "Second owner. I changed the oil myself.", "Bought a truck, wife says one has to go.", "It has been sitting since last winter.", "New battery. New tires two years ago.", "Asking for my neighbor. He is not good with phones.", "Good first car. It was mine.", "Drove it to work for eleven years.", "Window sticks. Everything else is fine.", "Price is firm until Sunday."],
+      "budget": ["Fresh trade from across town.", "Just detailed. Drives straight.", "One of our cleaner ones.", "Came from an auction two states over.", "Low payment, ask inside.", "Two owners, both local.", "Company car, serviced on schedule.", "Smells like pine, on purpose.", "Traded in by a retired teacher.", "Priced to move before the weekend.", "Clean title, clean carpet.", "The manager drives one just like it.", "We replaced the battery ourselves.", "Sat on the front row for two weeks."],
+      "new": ["Arrived last week.", "The only one on the lot with this package.", "Last year's color, this year's price.", "Built for somebody who changed their mind.", "Floor model. Forty people have sat in it.", "Best seller in the county.", "Every option they make.", "The base one, and proud of it.", "Two more are coming in the spring.", "Came off the truck with the plastic on.", "Someone is coming back for it at five.", "Quietest one they have built.", "The color photographs better than it looks, or the other way around.", "Parked by the door for a reason."],
+      "luxury": ["One owner, a dentist. Every service here.", "Lease return, garaged.", "Traded in on the same thing, one year newer.", "Full warranty left.", "Ordered by a client who moved overseas.", "Never seen snow.", "The original window sticker is in the glove box.", "Driven by a sales director, washed by a detailer.", "Second set of wheels included.", "Our loaner until last month.", "Bought here, serviced here, traded here.", "The kind you wait eight months to order.", "One careful owner and one very careful garage."],
+      "autohaus": ["Came in on a flatbed. Runs perfectly. Nobody asked.", "Traded for a boat.", "Three owners in eighteen months.", "The previous owner cried a little.", "It has been on a poster in somebody's bedroom.", "Parked by the front door because nobody can hear on the phone when it starts.", "The last guy put 300 miles on it and got married.", "Straight pipes. The town has written us two letters.", "A plastic surgeon ordered it, drove it home, and sold it back.", "It has spent more time in the shop than on the road, and everyone still asks about it.", "Repossessed from somebody famous for being on time.", "Won in a divorce. She wants it gone by Friday.", "Four keys. We only know what three of them do.", "Sold it twice already. It keeps coming back.", "High miles, and every one of them was fun.", "Rebuilt motor, receipts in a grocery bag.", "The odometer is honest. The last owner was not.", "We found a parking ticket from Monaco in the glove box.", "It was a lease, a gift, a bet and a lease again.", "The tires cost more than the car next to it.", "We drive it to lunch. Do not ask how many times.", "Smells like a cigar and a good decision.", "Two previous owners, same last name, not speaking.", "The seller asked us not to say where he got it. It is clean, we checked.", "Heated seats work. Nothing else on that fuse does.", "A kid sits on the curb across the street every Saturday just to look at it.", "We listed it at noon and had nine calls by one.", "The first owner kept every receipt in order. The second owner kept none.", "It idles like it is mad at you.", "Bought at auction from a photo. The photo was generous.", "Low, wide and terrible in the rain.", "Somebody spent more on the stereo than on the brakes.", "It starts on the second try. It has always started on the second try.", "The clutch is new. The reason the clutch is new is not on the listing.", "Came with a car cover, a cooler and a wedding photo.", "Nobody at the shop will admit to putting it in the window.", "The last owner taught his daughter to drive in it. She cried when it left.", "It has been to forty states and one lake.", "One of these is going to be a phone wallpaper by tonight."],
+      "collector": ["Matching numbers, with the original build sheet.", "One family since new.", "Shown twice, driven rarely.", "Ordered new and delivered in person at the factory.", "Restored over six years by one man.", "Concours ready. It has not been rained on in this century.", "Comes with its luggage, its tools and its first owner's letters.", "Climate controlled storage since new.", "Its last owner drove it once a year, to dinner.", "Three books mention this exact car.", "Photographed for a museum catalog.", "Two people alive know how to tune it, and one of them came with it."]
+    },
+    "kinds": {
+      "economy": { "feel": ["It starts every morning, and nobody looks twice.", "The heat works, the radio works, and the mechanic barely knows your name.", "Cheap to feed, easy to park, hard to hate."], "react": ["Friends ask for rides. Nobody asks what you drive.", "Your parents approve."] },
+      "family": { "feel": ["Room for everyone and everything they forgot.", "Quiet, comfortable, and already full of crumbs.", "It does the job so well you forget it is there."], "react": ["You are the one who drives now.", "Neighbors ask how you like it."] },
+      "truck": { "feel": ["You sit up high and see over the traffic.", "It hauls, it tows, and it drinks.", "Every curb is a suggestion."], "react": ["You are now the person who helps people move.", "Everybody has a couch they need picked up."] },
+      "ev": { "feel": ["Silent, then very quick.", "You stop thinking about gas and start thinking about chargers."], "react": ["People ask how far it goes.", "Passengers grab the door handle at the first green light."] },
+      "sport": { "feel": ["Light, eager, and happiest on a road with turns in it.", "It makes a thirty mile an hour corner feel like an event."], "react": ["Someone at a light nods at you.", "Another one flashes its lights on the highway."] },
+      "muscle": { "feel": ["The whole car leans when you touch the gas.", "It sounds angry at idle.", "Straight lines are its favorite kind of road."], "react": ["Kids point. Neighbors sigh.", "People want to hear it start."] },
+      "luxury": { "feel": ["The doors close like a safe.", "Heated everything. Repairs to match.", "It irons the road flat."], "react": ["Coworkers notice it in the lot.", "The valet reads you a little differently."] },
+      "sportlux": { "feel": ["Calm on Monday, unreasonable on Sunday.", "It is always faster than you need, and it knows.", "Every service has a comma in it."], "react": ["Valets park it out front.", "People who know cars start conversations with you."] },
+      "supercar": { "feel": ["Every on-ramp is an event.", "It shrinks around you and the road gets short.", "You hear the engine before you feel it."], "react": ["Strangers film it. Kids wave.", "People at gas stations want to talk."] },
+      "exotic": { "feel": ["You climb down into it, and the noise starts behind your head.", "Nothing about it is practical, and you stop noticing by the second mile.", "It turns a run for milk into a story."], "react": ["Traffic slows down to look.", "Somebody takes a photo every time you park."] },
+      "ultralux": { "feel": ["It feels like the rest of the world got quieter.", "You arrive less tired than you left."], "react": ["Doors get opened for you.", "People assume you own the building."] },
+      "modern_classic": { "feel": ["It was on your wall before it was in your garage.", "No screens. Just gauges, and all of them matter."], "react": ["People get quiet around it.", "Somebody always had one, or almost bought one."] },
+      "classic": { "feel": ["It smells like gas and old leather, and you have to mean every turn.", "You drive it on good days and think about it on the rest."], "react": ["Everyone over sixty has a story about one.", "You wave back a lot."] },
+      "hyper": { "feel": ["The numbers stop meaning anything. It just leaves.", "You plan the drive, the road and the weather, and it is still too much car.", "There are a few hundred of these on earth."], "react": ["A crowd forms. Every time.", "Security guards ask to take a picture."] }
+    }
+  }
+}

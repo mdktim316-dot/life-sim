@@ -86,6 +86,7 @@
     }
   },
   "dealers": ["CarMacks", "Carvanna", "AutoNotion", "Hendrik Motors"],
+  "carDealers": { "private": "Private Sellers", "budget": "CarMacks Outlet", "new": "AutoNotion", "luxury": "Hendrik Euro", "autohaus": "J&Yes Autohaus", "collector": "duPond Collector Cars" },
   "fictional": ["Halvern Supply", "Orrin Valley Foods", "Tressel Boone Logistics", "Castellane Interiors", "Dunmarsh Holdings", "Pell Harbor Marine", "Averline Textiles"],
   "fictionalHospitals": ["Corwin Ridge Medical Center", "Tamsin Valley Hospital", "Eastmere General"]
 }

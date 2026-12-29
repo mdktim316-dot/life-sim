@@ -1,4 +1,4 @@
-import { EVENTS, NAMES, PEOPLE, balance, carModel, cityById, eventById } from '../data'
+import { EVENTS, NAMES, PEOPLE, balance, carName, cityById, eventById } from '../data'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
 import { bump, clamp, inline, money, regret, round, say, uid, win } from '../util'
 import { hash, Rng, stream } from '../rng'
@@ -35,7 +35,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const ctx: Ctx = {
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
-    school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carModel(car.modelId).name : 'car', fictional: rng.pick(NAMES.fictional), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
+    school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carName(car.modelId) : 'car', fictional: rng.pick(NAMES.fictional), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
     coworker: rng.pick(['Dana', 'Marcus', 'Priya', 'Owen', 'Teresa', 'Kenji', 'Renee', 'Andre', 'Nora', 'Felix']), title: life.career.job ? inline(life.career.job.title) : '', ...carried,
   }
   for (const [key, amount] of Object.entries(event.amounts ?? {})) if (!(key in carried)) ctx[key] = String(amountOf(life, amount, rng, ctx))

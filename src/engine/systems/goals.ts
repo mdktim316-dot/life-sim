@@ -1,4 +1,4 @@
-import { balance, carModel, CARS } from '../data'
+import { LOANS, balance, carModel } from '../data'
 import type { Goal, GoalKind, Life } from '../types'
 import { bump, clamp, invested, money, netWorth, say, totalDebt, win } from '../util'
 import { rothLimit } from './taxes'
@@ -8,7 +8,7 @@ export const GOAL_KINDS: { kind: GoalKind; label: string; hint: string; money: b
   { kind: 'maxroth', label: 'Max the Roth every year', hint: 'Every year until the age you pick', money: false },
   { kind: 'cash', label: 'Build a cash cushion', hint: 'Money in the bank, not invested', money: true },
   { kind: 'debtfree', label: 'Be debt free', hint: 'Every loan and card at zero', money: false },
-  { kind: 'carcash', label: 'Buy a car in cash', hint: 'No loan, all yours', money: false },
+  { kind: 'carcash', label: 'Buy a car in cash', hint: 'No loan, all yours', money: true },
   { kind: 'salary', label: 'Reach a salary', hint: 'Base pay at one job', money: true },
   { kind: 'retire', label: 'Retire early', hint: 'Stop working by the age you pick', money: false },
 ]
@@ -18,7 +18,7 @@ export function goalName(g: Goal): string {
     case 'maxroth': return `Max the Roth every year until ${g.byAge}`
     case 'cash': return `${money(g.target)} in cash by ${g.byAge}`
     case 'debtfree': return `Debt free by ${g.byAge}`
-    case 'carcash': return `Buy a ${carModel(g.carId ?? CARS[0].id).name} in cash by ${g.byAge}`
+    case 'carcash': return g.carId ? `Buy a ${carModel(g.carId).name} in cash by ${g.byAge}` : `Pay cash for a ${money(g.target)} car by ${g.byAge}`
     case 'salary': return `${money(g.target)} salary by ${g.byAge}`
     case 'retire': return `Retire by ${g.byAge}`
   }
@@ -87,7 +87,7 @@ export function goalOutlook(life: Life, g: Goal): { progress: number; word: stri
     return { progress: debt < 1 ? 1 : clamp(1 - debt / Math.max(debt, 40000), 0, 0.98), word: word((pace * Math.max(1, years)) / Math.max(1, debt)), detail: `${money(debt)} to go` }
   }
   if (g.kind === 'carcash') {
-    const price = carModel(g.carId!).price * 1.06
+    const price = (g.carId ? carModel(g.carId).price : g.target) * (1 + LOANS.autoRules.salesTax)
     const projected = life.money.cash + (s?.left ?? 0) * years
     return { progress: clamp(life.money.cash / price, 0, 1), word: word(projected / price), detail: `${money(price)} with tax. You have ${money(life.money.cash)}` }
   }

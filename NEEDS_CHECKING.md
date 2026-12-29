@@ -33,6 +33,202 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | models[c8_2021] | Listing average was $61,919. Upkeep and depreciation are estimates. | [link](https://www.cars.com/shopping/chevrolet-corvette-2021/) |
 | models[z06_2027] | Cars.com lists $121,395 and Chevrolet has shown $122,800. Upkeep and depreciation are estimates. | [link](https://www.cars.com/articles/how-much-is-the-2027-chevrolet-corvette-526691/) |
 
+## catalog.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| kinds | Running costs start from RepairPal averages by brand and are raised for fast and rare cars. fade is what a car older than the earliest price loses for each extra year. | tuning |
+| horsepower | Horsepower and the spread between trims are from published specs as remembered, not looked up one by one. | tuning |
+| models[focus] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[cobalt] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[sentra] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[lesabre] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[taurus] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[caravan] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[ptcruiser] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[escape] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[crownvic] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[jetta] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[s10] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[cherokee_xj] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[mazda3] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/mazda/mazda3/) |
+| models[elantra] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/hyundai/elantra/2027/) |
+| models[prius] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/toyota/) |
+| models[altima] | Used averages are from the source. The new price is an estimate. | [link](https://www.cargurus.com/Cars/l-Used-Nissan-Altima-d237) |
+| models[fusion] | The 2014 average is from the source. The 2020 value is an estimate. | [link](https://www.cargurus.com/Cars/l-Used-2014-Honda-Accord-c23865) |
+| models[impala] | The 2010 value is from the source. Later years are estimates. | [link](https://www.kbb.com/chevrolet/impala/2010/) |
+| models[sonata] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/hyundai/) |
+| models[k5] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/kia/k5/) |
+| models[crv] | The new price is from the source. Used values are estimates. | [link](https://automobiles.honda.com/tools/current-offers) |
+| models[cx5] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/mazda/cx-5/) |
+| models[tucson] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/best-cars-trucks/brand-korean/) |
+| models[outback] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/overview/subaru/outback/2027/) |
+| models[equinox] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/articles/how-much-is-the-2027-chevrolet-equinox-2-525933/) |
+| models[trax] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/car-news/2027-chevy-trax-starting-price-jumps-2000-to-25495/) |
+| models[explorer] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/ford/?scid=3186) |
+| models[pilot] | The new price is from the source. Used values are estimates. | [link](https://automobiles.honda.com/tools/current-offers) |
+| models[highlander] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/toyota/) |
+| models[telluride] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/kia/telluride/) |
+| models[tahoe] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/articles/how-much-is-the-2027-chevrolet-tahoe-531676/) |
+| models[sienna] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/toyota/) |
+| models[odyssey] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[grand_cherokee] | Used averages are from the source. The new price is an estimate. | [link](https://www.cargurus.com/Cars/l-Used-Jeep-Grand-Cherokee-d490) |
+| models[wrangler] | Used averages are from the source. The new price is an estimate. | [link](https://www.cargurus.com/research/price-trends/Jeep-Wrangler-d494) |
+| models[bronco] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/ford/?scid=3186) |
+| models[4runner] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/toyota/) |
+| models[land_cruiser] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/car-news/toyota-announces-pricing-for-the-2027-land-cruiser/) |
+| models[ranger] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/ford/?scid=3186) |
+| models[colorado] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/articles/how-much-is-the-2027-chevrolet-colorado-531575/) |
+| models[maverick] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/ford/?scid=3186) |
+| models[silverado] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/chevrolet/silverado-1500-regular-cab/2027/) |
+| models[ram1500] | The new price is from the source. Used values are estimates. | [link](https://www.cargurus.com/Cars/articles/2027-ram-1500-pricing-specs-release-date) |
+| models[tundra] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/toyota/tundra-/) |
+| models[modely] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/tesla/electric-cars/?vehicleclass=newcar) |
+| models[cybertruck] | The new price is from the source. Used values are estimates. | [link](https://tesla.com/compare) |
+| models[ioniq5] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/articles/how-much-is-the-2027-hyundai-ioniq-5-528243/) |
+| models[r1s] | The new price is from the source. Used values are estimates. | [link](https://www.edmunds.com/car-news/2027-rivian-pricing.html) |
+| models[lucid] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/tesla-model-x-2026/) |
+| models[gr86] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/toyota/) |
+| models[frs] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[wrx] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[nissan_z] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[gti] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/best-cars-trucks/cars/shortest/) |
+| models[golf_r] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/best-cars-trucks/cars/shortest/) |
+| models[type_r] | The new price is from the source. Used values are estimates. | [link](https://automobiles.honda.com/tools/current-offers) |
+| models[gr_corolla] | Used averages are from the source. The new price is an estimate. | [link](https://edmunds.com/car-reviews/features/best-used-sport-cars.html) |
+| models[elantra_n] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/hyundai/) |
+| models[supra_new] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/toyota/) |
+| models[335i] | Placed under the $18,983 classic.com benchmark for the 335is. | tuning |
+| models[integra_s] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[s2000] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[boxster] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[camaro] | City averages from the source. The 2010 and 2024 values are estimates. | [link](https://www.cargurus.com/Cars/l-Used-Chevrolet-Camaro-Denver-d606_L3898) |
+| models[zl1] | The source gives one average of $41,540. The spread by year is an estimate. | [link](https://www.cargurus.com/Cars/t-Used-Chevrolet-Camaro-ZL1-Coupe-RWD-t39186) |
+| models[gto] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[ctsv] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[c6] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[c7] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[c8] | The 1LT price and the 2021 average are sourced. Other trims are scaled. | [link](https://gmauthority.com/blog/2026/10/2027-corvette-receives-a-small-price-increase/) |
+| models[c8zr1] | The new price is from the source. Used values are estimates. | [link](https://gmauthority.com/blog/2026/11/2027-corvette-gets-second-price-increase-across-the-lineup/) |
+| models[c8zr1x] | The new price is from the source. Used values are estimates. | [link](https://gmauthority.com/blog/2026/11/2027-corvette-gets-second-price-increase-across-the-lineup/) |
+| models[bmw3] | The new price is from the source. Used values are estimates. | [link](https://thenextweb.com/news/bmw-electric-3-series-i3-us-price-m350) |
+| models[bmw7] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/bmw/?r=94) |
+| models[x5] | Used averages are from the source. The new price is an estimate. | [link](https://www.cargurus.com/Cars/l-Used-BMW-X5-d393) |
+| models[x7] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/bmw/?r=94) |
+| models[eclass] | The new price is from the source. Used values are estimates. | [link](https://www.mbusa.com/en/vehicles/build?csref=mbcom_w246_pc) |
+| models[glc] | The new price is from the source. Used values are estimates. | [link](https://www.iseecars.com/car/2026-mercedes__benz-glc__class-price) |
+| models[gclass] | Used averages are from the source. The new price is an estimate. | [link](https://www.cargurus.com/research/price-trends/Mercedes-Benz-G-Class-d78) |
+| models[a5] | The new price is from the source. Used values are estimates. | [link](https://www.automotiveaddicts.com/125846/2027-audi-a5-invoice-price-dealer-cost-what-you-should-pay) |
+| models[q5] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/audi/q5/2026/) |
+| models[q7] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/audi/?scid=3145) |
+| models[s8] | The new price is from the source. Used values are estimates. | [link](https://www.clubalfa.it/en/audis-2027-lineup-drops-the-sales-figures-and-pumps-up-the-price-tags-41069) |
+| models[is] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/overview/lexus/is/2027/) |
+| models[es] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/lexus/es/lease/) |
+| models[rx] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/overview/lexus/rx/2027/) |
+| models[gx] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/overview/lexus/gx/) |
+| models[lc] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[tl] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[mdx] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[g70] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/overview/genesis/g70/) |
+| models[g80] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/overview/genesis/g80/) |
+| models[escalade] | The new price is from the source. Used values are estimates. | [link](https://gmauthority.com/blog/2026/11/2027-cadillac-escalade-already-getting-a-price-increase/) |
+| models[escalade_v] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/cadillac/escalade/) |
+| models[rr_sport] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[defender] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/land-rover/defender-110/) |
+| models[xc90] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/land-rover/defender-110/) |
+| models[macan] | The new price is from the source. Used values are estimates. | [link](https://www.autoguide.com/auto/s-here-s-how-much-more-2026-porsches-cost-44622778) |
+| models[panamera] | The new price is from the source. Used values are estimates. | [link](https://www.autoguide.com/auto/s-here-s-how-much-more-2026-porsches-cost-44622778) |
+| models[taycan] | The new price is from the source. Used values are estimates. | [link](https://www.autoguide.com/auto/s-here-s-how-much-more-2026-porsches-cost-44622778) |
+| models[continental_l] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[m2] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[m5] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/bmw/m5/) |
+| models[c63] | The new price is from the source. Used values are estimates. | [link](https://www.mbusa.com/en/vehicles/build?csref=mbcom_w246_pc) |
+| models[e53] | The new price is from the source. Used values are estimates. | [link](https://tflcar.com/2025/09/mercedes-amg-e53-wagon-pricing/) |
+| models[amg_gt] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[gt63] | The new price is from the source. Used values are estimates. | [link](https://www.mbusa.com/en/vehicles/model/gt/amg-gt-4-door/gt63c4se) |
+| models[sl63] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/best-cars-trucks/cars/performance/segment-fullsize/) |
+| models[g63] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/mercedes-benz/mercedes-amg-g-class/2026/specs) |
+| models[rs3] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[rs6] | The source only says how far it sits above the E 53. | [link](https://www.aol.com/articles/mercedes-amg-e53-wagon-604-140000659.html) |
+| models[rs7] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[rsetron] | The new price is from the source. Used values are estimates. | [link](https://www.audiusa.com/en/models/e-tron-gt/rs-e-tron-gt/2026/overview/) |
+| models[ct4v] | The new price is from the source. Used values are estimates. | [link](https://www.cadillac.com/content/cadillac/na/us/en/index/v-series-performance.html) |
+| models[ct5v] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/cadillac-ct5_v-2026/specs/471101) |
+| models[cayman] | The new price is from the source. Used values are estimates. | [link](https://www.autoguide.com/auto/s-here-s-how-much-more-2026-porsches-cost-44622778) |
+| models[gt4rs] | The source gives the $173,395 list price. Resale is an estimate. | [link](https://www.motor1.com/features/767529/how-much-is-a-porsche/) |
+| models[911_997] | The classic.com average of $102,050 mixes in GT3 and Turbo cars. This is set lower for a plain Carrera. | tuning |
+| models[911turbo] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/porsche-911-2026/specs/) |
+| models[gt3] | The new price is from the source. Used values are estimates. | [link](https://www.aol.com/porsche-911-prices-climb-2026-155700447.html) |
+| models[gt3rs] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[granturismo] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[nsx2] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[vantage] | The new price is from the source. Used values are estimates. | [link](https://www.aol.com/articles/cheapest-aston-martin-buy-now-190000298.html) |
+| models[db9] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[db12] | The new price is from the source. Used values are estimates. | [link](https://www.motor1.com/features/750535/how-much-is-an-aston-martin/) |
+| models[ftype] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[765lt] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[artura] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[750s] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[temerario] | The new price is from the source. Used values are estimates. | [link](https://www.motor1.com/features/344294/how-much-is-a-lamborghini/) |
+| models[revuelto] | The new price is from the source. Used values are estimates. | [link](https://www.motor1.com/features/344294/how-much-is-a-lamborghini/) |
+| models[urus] | The new price is from the source. Used values are estimates. | [link](https://www.iseecars.com/car/lamborghini-urus-price) |
+| models[360] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[california] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[roma] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[296] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/ferrari/296-gtb/2026/) |
+| models[812] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[12cilindri] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[purosangue] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/Ferrari/) |
+| models[849] | The new price is from the source. Used values are estimates. | [link](https://luxe.digital/garage/ferrari-price-list/) |
+| models[sf90] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[fordgt] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[gtd] | The new price is from the source. Used values are estimates. | [link](https://autofinder.com/cars/ford/mustang/2026) |
+| models[bentley_gt] | Used averages are from the source. The new price is an estimate. | [link](https://www.cargurus.com/Cars/l-Used-Bentley-Continental-GT-d35) |
+| models[bentayga] | The new price is from the source. Used values are estimates. | [link](https://carsfrenzy.net/?p=8148) |
+| models[flying_spur] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[dbx] | The new price is from the source. Used values are estimates. | [link](https://www.motor1.com/features/750535/how-much-is-an-aston-martin/) |
+| models[vanquish] | The new price is from the source. Used values are estimates. | [link](https://www.cars.com/research/aston_martin-vanquish-2026/specs) |
+| models[ghost] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/Rolls-Royce) |
+| models[wraith] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[cullinan] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/Rolls-Royce) |
+| models[phantom] | The new price is from the source. Used values are estimates. | [link](https://www.kbb.com/Rolls-Royce) |
+| models[spectre] | The new price is from the source. Used values are estimates. | [link](https://www.truecar.com/overview/rolls-royce/spectre/) |
+| models[rx7] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[grand_national] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[delorean] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[defender_90] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[bronco_classic] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[mustang65] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[camaro69] | The source only averages every Camaro year together at $55,636. | [link](https://www.classic.com/m/chevrolet/?page=1646) |
+| models[chevelle] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[belair] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[c2] | The source only averages every Corvette year together at $68,781. | [link](https://www.classic.com/m/chevrolet/?page=1646) |
+| models[240z] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[beetle] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[280sl] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[cobra] | The classic.com average of about $130,000 is mostly replicas. This is for an original car. | tuning |
+| models[countach] | Built from two 2026 auction sales, not an average. | [link](https://www.magnetomagazine.com/articles/monterey-2026-auctions-deliver-record-prices-and-mixed-fortunes-across-car-week-sales/) |
+| models[miura] | Built from two 2026 auction sales, not an average. | [link](https://collectorscarworld.com/?p=454036) |
+| models[300sl] | Built from individual 2026 auction sales, not an average. | [link](https://collectorscarworld.com/?p=454036) |
+| models[f40] | Reported as often selling around $3 million or more. | [link](https://collectorscarworld.com/?p=454036) |
+| models[959] | Built from individual 2026 auction sales, not an average. | [link](https://collectorscarworld.com/?p=454036) |
+| models[sls] | Roadster and Black Series sales are from the source. The Gullwing value is an estimate. | [link](https://www.classic.com/m/mercedes-benz/sls/year-2014/) |
+| models[carrera_gt] | Built from individual 2026 auction sales, not an average. | [link](https://www.timeslive.co.za/motoring/2026-12-08-modern-supercars-surge-in-value-as-collector-car-tastes-change/) |
+| models[p1] | The source is from 2024. Values have likely moved since. | [link](https://hagerty.com/media/?p=398339) |
+| models[laferrari] | Built from individual sales, not an average. | [link](https://www.sothebys.com/en/articles/the-seven-most-expensive-ferrari-laferraris) |
+| models[senna] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[speedtail] | This is the new price, not a resale value. | [link](https://www.motor1.com/features/308149/most-expensive-new-cars-ever/) |
+| models[daytona_sp3] | It cost about $2.3 million new. Resale is an estimate. | tuning |
+| models[w1] | No price found for this one. It is placed next to similar cars. | tuning |
+| models[chiron] | Built from individual 2026 sales, not an average. | [link](https://news.dupontregistry.com/blogs/industry-reports/the-registry-report-hypercars-and-amg-led-strength-across-the-modern-collector-market) |
+| models[tourbillon] | Sources differ between 4.3 million euros and $5.2 million. | [link](https://automonitor.io/blog/what-new-hypercars-are-coming-in-2026/) |
+| models[huayra] | Built from individual 2026 auction sales, not an average. | [link](https://collectorscarworld.com/?p=454036) |
+| models[utopia] | The new price is from the source. Used values are estimates. | [link](https://www.motor1.com/features/308149/most-expensive-new-cars-ever/) |
+| models[regera] | Built from one 2026 auction sale. | [link](https://www.carwhere.com/koenigsegg/price) |
+| models[jesko] | The new price is from the source. Used values are estimates. | [link](https://www.supercars.net/blog/current-car-lists/current-hypercars/) |
+| models[nevera] | The new price is from the source. Used values are estimates. | [link](https://www.motor1.com/features/308149/most-expensive-new-cars-ever/) |
+| models[valkyrie] | The new price is from the source. Used values are estimates. | [link](https://www.motor1.com/features/308149/most-expensive-new-cars-ever/) |
+
 ## cities.json
 
 | Where | What to check | Source |
@@ -47,6 +243,15 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | cities[chicago] | Index is C2ER 2024 (115.1). Home value is Zillow, August 2026. Rent is Apartments.com for a one-bedroom. Pay level and property tax are estimates. | [link](https://www.grpva.com/wp-content/uploads/2025/08/Richmond_VA_COLI_2024_Annual_Average.pdf) |
 | cities[new_york] | Index is C2ER for Manhattan, early 2026 (227.6). Home value is Zillow for the whole city, September 2026. Rent is Zumper, October 2026. Everyday costs outside rent, pay level and property tax are estimates. | [link](https://www.coli.org/press-release-for-immediate-release-2026-coli-q1/) |
 | cities[san_francisco] | Home value is Zillow, June 2026. Rent is Zumper, March 2026. The index, everyday costs, pay level and property tax are estimates. | [link](https://www.zillow.com/sf-ca/home-values/) |
+
+## dealers.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| pricing | A UK guide puts the hit at about 20% of value for every 20,000 extra miles. No source gave a fixed number for accidents. | tuning |
+| longLoans | Exotic car lenders advertise terms this long. The exact cutoffs are ours. | tuning |
+| issues | Repair costs scale with what the car costs to keep up. | tuning |
+| upgrades | Prices are typical shop quotes, not researched one by one. | tuning |
 
 ## family.json
 

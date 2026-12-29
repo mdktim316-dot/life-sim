@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carsFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, jobsFile, majorsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, jobsFile, majorsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -24,6 +24,20 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('jobs.json', jobsFile, files['jobs.json'])
   for (const [id, group] of Object.entries(files['jobs.json'].efforts)) if (id !== 'source' && id !== 'check') shape(`jobs.json efforts.${id}`, effortGroup, group)
   shape('cars.json', carsFile, files['cars.json'])
+  shape('catalog.json', catalogFile, files['catalog.json'])
+  shape('dealers.json', dealersFile, files['dealers.json'])
+  const rows = files['catalog.json'].models as any[]
+  if (new Set(rows.map(r => r.id)).size !== rows.length) errors.push('catalog.json: two cars share an id')
+  for (const r of rows) {
+    if (!Object.keys(r.used).length && !r.trims.some((t: any) => t.msrp)) errors.push(`catalog.json ${r.id}: no price at all`)
+    for (const y of Object.keys(r.used)) if (Number(y) < r.years[0] || Number(y) > r.years[1]) errors.push(`catalog.json ${r.id}: priced in ${y}, when it was not made`)
+  }
+  for (const d of files['dealers.json'].dealers) {
+    const n = d.stock.reduce((a: number, s: any) => a + s.n, 0)
+    if (n < 9 || n > 15) errors.push(`dealers.json ${d.id}: stocks ${n} cars, needs 9 to 15`)
+    if (!files['names.json'].carDealers[d.id]) errors.push(`names.json: no name for the ${d.id} dealer`)
+  }
+  for (const list of Object.values(files['family.json'].firstCar.cars) as string[][]) for (const id of list) if (!rows.some(r => r.id === id.split('/')[0])) errors.push(`family.json: unknown first car ${id}`)
   shape('majors.json', majorsFile, files['majors.json'])
   shape('cities.json', citiesFile, files['cities.json'])
   shape('taxes.json', taxesFile, files['taxes.json'])
