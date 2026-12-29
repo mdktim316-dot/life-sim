@@ -45,6 +45,7 @@
     "reputation": "someone people trust",
     "looks": "someone good-looking"
   },
+  "inLaw": {"rel": [44, 62], "apart": 4},
   "habits": {
     "saver": {"name": "Saver", "line": "Keeps receipts and hates interest", "spend": 0.88, "save": 0.15, "react": -13},
     "even": {"name": "Even with money", "line": "Saves some, enjoys some", "spend": 1, "save": 0.08, "react": -6},

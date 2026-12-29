@@ -21,6 +21,17 @@ These carry through every phase and **override `docs/SPEC.md`** where they diffe
 - From year two with the same part-time employer, each year has a 35% chance of a 25-cent hourly raise, capped at $1.50 extra. Changing hours preserves progress. Leaving resets it. Eligible adults with discipline of 60 or more have a 4% chance in a free year of an offer near the top of a related entry pay band. Qualifications still apply. The offer compares gross pay across both jobs and replaces both only on acceptance.
 - Save v16 adds optional leave and part-time progress. Older saves start tracking tenure on the next working year because there is no reliable start date.
 
+## Grandkids and in-laws
+
+- Sons-in-law and daughters-in-law are people now, with an age, a personality, a job and pay. They sit under the kids on the People screen with every grandchild, family by family. You can spend time with them, call them and give them gifts. Before this only their names were kept, and grandkids past the sixth were left out.
+- Older saves get the people their names stood for. Ages, jobs and personalities that were never recorded are filled in once and stay the same after that.
+- **Work and money** on a grown child, their husband or wife, a grown grandchild or a sibling shows pay, net worth, savings and debts. Net worth is an estimate from pay, years of work, saving habits and known student loans. It is the same number that person starts with if you play on as them. A spouse shares your account, and parents keep theirs private.
+- Playing on as a married child keeps the real husband or wife: same name, age, job, pay and savings.
+- Kids marry the opposite gender, the same rule the player has, because any of them can be the next life. Marriages already in a save stay as they are.
+- If a son-in-law or daughter-in-law dies, your child can marry again.
+- The net worth page starts with total assets and total debts.
+- Save version 17.
+
 ## Continue as your kid
 
 - Every living child is playable, even after 60. The earlier limit of 60 still applies to grandchildren. Stop here goes to the main menu. Past lives let you come back and pick another branch.

@@ -4,7 +4,8 @@ import { LOVE, careerById } from '../../engine/data'
 import { activityBlock, activityCost, doneThisYear, peopleActions } from '../../engine/systems/activities'
 import { appeal, around, readiness, ringsFor, splitFor, wasAsked, weddingPrice, yearsMarried, yearsWith } from '../../engine/systems/love'
 import { adoptView, babyOdds, clinicView, gradeOf, kidRoom, reportCard } from '../../engine/systems/kids'
-import { custodyShare, doing, firstName, kidsBill, kidsOf, littleOnes, mateOf, mateView, roleName, traitOf } from '../../engine/systems/people'
+import { custodyShare, doing, firstName, inLawOf, kidsBill, kidsOf, littleOnes, mateOf, mateView, roleName, traitOf } from '../../engine/systems/people'
+import { knowsWorth, worthOf } from '../../engine/systems/worth'
 import { cityCost } from '../../engine/util'
 import { AmountSheet, Bar, MenuRow, Page, Pick, Row, Section, Sheet, Sure } from '../parts'
 import { icons } from '../icons'
@@ -19,8 +20,12 @@ export const Face = ({ p, big }: { p: { name: string }; big?: boolean }) => {
   const n = [...p.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
   return <i className={big ? 'face big' : 'face'} style={{ background: HUES[n % HUES.length] }} aria-hidden="true">{p.name[0]}</i>
 }
-const PersonRow = ({ p, note }: { p: Person; note?: string }) => (
-  <button key={p.id} onClick={() => open('person', p.id)}><Face p={p} /><span>{p.name}<small>{roleName(p)}, {p.age}. {note ?? `${doing(p)}.`}</small><Bar value={p.rel} tone={p.rel < 25 ? 'low' : 'own'} /></span><b><small>{bond(p.rel)}</small></b>{icons.next}</button>
+const kin = (p: Person, of: Person) => (p.role === 'childlaw' ? `${of.alive ? 'Married to' : 'Was married to'} ${firstName(of)}` : `${firstName(of)}'s ${p.pronoun === 'she' ? 'daughter' : p.pronoun === 'he' ? 'son' : 'child'}`)
+const PersonRow = ({ p, note, of }: { p: Person; note?: string; of?: Person }) => (
+  <button key={p.id} onClick={() => open('person', p.id)}><Face p={p} /><span>{p.name}
+    <small>{roleName(p)}, {p.age}. {of ? `${kin(p, of)}.` : note ?? (knowsWorth(p) && p.work ? '' : `${doing(p)}.`)}</small>
+    {(of || (knowsWorth(p) && p.work)) && <small>{doing(p)}{p.work && <em>{money(p.work.pay)} a year</em>}</small>}
+    <Bar value={p.rel} tone={p.rel < 25 ? 'low' : 'own'} /></span><b><small>{bond(p.rel)}</small></b>{icons.next}</button>
 )
 
 export function PeopleScreen({ life }: { life: Life }) {
@@ -28,7 +33,10 @@ export function PeopleScreen({ life }: { life: Life }) {
   const mate = mateOf(life)
   const by = (...roles: Person['role'][]) => alive.filter(p => roles.includes(p.role))
   const kids = kidsOf(life).sort((a, b) => b.age - a.age)
-  const family = by('mother', 'father', 'sibling', 'grandchild', 'inlaw')
+  const family = by('mother', 'father', 'sibling', 'inlaw')
+  // Each grown kid's husband or wife, then their kids, then the next family
+  const order = life.people.filter(p => p.role === 'child').sort((a, b) => b.age - a.age).map(k => k.id)
+  const branch = by('childlaw', 'grandchild').sort((a, b) => order.indexOf(a.of!) - order.indexOf(b.of!) || Number(a.role === 'grandchild') - Number(b.role === 'grandchild') || b.age - a.age)
   const friends = by('friend')
   const past = by('ex')
   const gone = life.people.filter(p => !p.alive)
@@ -44,6 +52,9 @@ export function PeopleScreen({ life }: { life: Life }) {
         </nav>
       )}
       {kids.length > 0 && <Section title="Kids">{list(kids)}</Section>}
+      {branch.length > 0 && <Section title={branch.every(p => p.role === 'grandchild') ? 'Grandkids' : branch.every(p => p.role === 'childlaw') ? 'In-laws' : 'Grandkids and in-laws'}>
+        <div className="list people">{branch.map(p => <PersonRow key={p.id} p={p} of={life.people.find(x => x.id === p.of)} />)}</div>
+      </Section>}
       <Section title="Family">{family.length ? list(family) : <p className="note">Nobody left at home.</p>}</Section>
       <Section title="Friends">{friends.length ? list(friends) : <p className="note">{life.age < 5 ? 'You have not met anyone yet.' : 'Nobody close right now. Clubs, work and coaching all bring people in.'}</p>}</Section>
       {past.length > 0 && <Section title="Your past">{list(past)}</Section>}
@@ -64,6 +75,8 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
   const kid = p.kid
   const parents = kid?.other ? life.people.find(x => x.id === kid.other) : undefined
   const known = p.age >= 5
+  const worth = knowsWorth(p) ? worthOf(p) : null
+  const law = p.role === 'child' ? inLawOf(life, p) : undefined
   return (
     <Page title={p.name}>
       <div className="personhead"><Face p={p} big /><div><strong>{roleName(p)}, {p.age}</strong><span>{doing(p)}</span><small>{bond(p.rel)}, {Math.round(p.rel)} of 100</small></div></div>
@@ -78,6 +91,13 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
       </div>}
       {kid && p.age < 18 && <Raising life={life} p={p} kid={kid} onFund={() => setAsking('fund')} />}
 
+      {worth && <Section title="Work and money">
+        {p.work ? <Row label={doing(p)} note="A year, before taxes" value={money(p.work.pay)} /> : <Row label="Work" value={doing(p)} />}
+        <Row label="Net worth" note="About, from their work, habits and loans" value={money(worth.net)} tone={worth.net < 0 ? 'bad' : undefined} />
+        <Row label="Saved" value={money(worth.saved)} />
+        <Row label="Owes" value={money(worth.debt)} tone={worth.debt > 0 ? 'bad' : undefined} />
+      </Section>}
+
       <Section title="This year">
         <div className="options">
           {peopleActions(life, p).map(a => {
@@ -91,19 +111,19 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
 
       <Section title={`About ${name}`}>
         {p.atHome && <Row label="Back to work" note={p.atHome.job.title ?? careerById(p.atHome.job.careerId).levels[p.atHome.job.level].title} value={`Age ${p.atHome.until}`} />}
-        {p.work && <Row label="Work" note={careerById(p.work.careerId).name} value={doing(p)} />}
-        {p.work && (p.rel >= 40 || mate) && <Row label="Pay" note={p.role === 'spouse' ? 'Goes into the same account as yours' : undefined} value={`${money(p.work.pay)} a year`} />}
+        {!worth && p.work && <Row label="Work" note={careerById(p.work.careerId).name} value={doing(p)} />}
+        {!worth && p.work && (p.rel >= 40 || mate) && <Row label="Pay" note={p.role === 'spouse' ? 'Goes into the same account as yours' : undefined} value={`${money(p.work.pay)} a year`} />}
         {p.own && mate && <Row label="With money" note={LOVE.habits[p.own.habit].line} value={LOVE.habits[p.own.habit].name} />}
         {p.own && mate && p.role !== 'spouse' && <Row label="Saved" value={money(p.own.saved)} />}
         {p.own && mate && p.role !== 'spouse' && p.own.debt > 0 && <Row label="Owes" note="Yours too after a wedding" value={money(p.own.debt)} tone="bad" />}
         {p.own && mate && life.age < 60 && <Row label="Kids" value={LOVE.wants[p.own.kids]} />}
-        {p.mate && <Row label="Married to" value={p.mate} />}
+        {p.mate && <Row label="Married to" value={law ? <button className="link" onClick={() => open('person', law.id)}>{p.mate}</button> : p.mate} />}
         {!!p.little?.length && <Row label={p.little.length === 1 ? 'Child' : 'Children'} value={p.little.join(', ')} />}
         {parents && <Row label="Other parent" value={parents.name} />}
         {kid?.from === 'adopted' && <Row label="Joined the family" value="By adoption" />}
         {kid?.degree && <Row label="Graduated from" value={kid.degree} />}
-        {!!kid?.debt && <Row label="Student loans" note="In their name" value={money(kid.debt)} />}
-        {p.of && <Row label={p.role === 'inlaw' ? 'Parent of' : 'Child of'} value={life.people.find(x => x.id === p.of)?.name ?? 'Family'} />}
+        {!worth && !!kid?.debt && <Row label="Student loans" note="In their name" value={money(kid.debt)} />}
+        {p.of && <Row label={p.role === 'inlaw' ? 'Parent of' : p.role === 'childlaw' ? (life.people.find(x => x.id === p.of)?.alive ? 'Married to' : 'Was married to') : 'Child of'} value={life.people.find(x => x.id === p.of)?.name ?? 'Family'} />}
         {known && <Row label="Likes" value={`${LOVE.likes[t.likes][0].toUpperCase()}${LOVE.likes[t.likes].slice(1)}`} />}
       </Section>
       {mate && <div className="actions gap"><button className="ghost danger" onClick={() => setAsking(p.role === 'spouse' ? 'divorce' : 'end')}>{p.role === 'spouse' ? 'Ask for a divorce' : p.role === 'fiance' ? 'Call it off' : 'Break up'}</button></div>}

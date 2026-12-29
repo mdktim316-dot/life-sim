@@ -95,7 +95,7 @@ export function summarize(life: Life, cause: string): Summary {
   if (mate && mate.wed !== undefined) lines.push(`${They} married ${mate.name} at ${mate.wed}${mate.alive && life.age - mate.wed >= 2 ? `, and they were together ${life.age - mate.wed} years` : ''}.`)
   if (kids.length) lines.push(kids.length === 1 ? `${They} raised ${firstName(kids[0])}, ${after(kids[0])}.` : `${They} raised ${kids.length} children: ${list(kids.map(k => `${firstName(k)}, ${after(k)}`), '; ')}.`)
   const grand = life.people.filter(p => p.alive && p.role === 'grandchild').length
-  const friends = life.people.filter(p => p.alive && p.rel >= 45 && !['ex', 'inlaw', 'child', 'spouse', 'grandchild'].includes(p.role))
+  const friends = life.people.filter(p => p.alive && p.rel >= 45 && !['ex', 'inlaw', 'childlaw', 'child', 'spouse', 'grandchild'].includes(p.role))
   const close = life.people.filter(p => p.rel >= 60)
   const mourn = [...(left ? [firstName(left)] : []), ...(kids.length ? [kids.length === 1 ? firstName(kids[0]) : `${kids.length} children`] : []), ...(grand ? [grand === 1 ? 'a grandchild' : `${grand} grandchildren`] : []), ...friends.slice(0, 3).map(p => p.name)]
   if (mourn.length) lines.push(`${They} ${verb('is', 'are')} survived by ${list(mourn)}.`)

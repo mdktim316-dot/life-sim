@@ -7,7 +7,7 @@ import { CITIES, EVENTS, PICKABLE, cityById } from '../engine/data'
 import { refreshOpenings } from '../engine/systems/career'
 import { hash } from '../engine/rng'
 import { noLove } from '../engine/create'
-import { settle } from '../engine/systems/people'
+import { nameFamily, settle } from '../engine/systems/people'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
 export interface PastLife { id: string; name: string; age: number; score: number; netWorth: number; title: string; summary: Summary; snapshots: Snapshot[]; life: Life }
@@ -108,6 +108,11 @@ export const migrations: Record<number, (life: any) => any> = {
   // Career breaks and itemized payouts are optional. Old jobs stay active.
   15: life => life,
   14: life => ({ ...life, spousePercent: 50 }),
+  // Version 17: the people your kids married, and every grandchild, are people you can see and call.
+  16: life => {
+    nameFamily(life)
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

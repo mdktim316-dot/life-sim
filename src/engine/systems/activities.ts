@@ -17,7 +17,7 @@ export const activityHours = (life: Life) =>
 export const timeLeft = (life: Life) => Math.max(0, freeHours(life) - activityHours(life))
 export const activitiesFor = (life: Life, menu: Activity['menu']) => ACTIVITIES.list.filter(a => a.menu === menu && meets(life, a.when))
 export const gigs = (life: Life) => ACTIVITIES.list.filter(a => a.menu === 'gig' && (!a.when.major || meets(life, { major: a.when.major })) && life.age >= a.when.age![0] && (a.when.age![1] === null || life.age <= a.when.age![1])).map(a => ({ gig: a, standing: judge(condNeeds(life, a.when).filter(n => n.label !== 'Age')) }))
-export const peopleActions = (life: Life, p: Person) => ACTIVITIES.people.filter(a => life.age >= a.minAge && (!a.roles || a.roles.includes(p.role)) && (a.below === undefined || p.rel < a.below) && (!a.kidAge || p.role !== 'child' || (p.age >= a.kidAge[0] && p.age <= a.kidAge[1])) && (a.id !== 'argue' || p.age >= 8) && (a.id !== 'ask' || ['mother', 'father'].includes(p.role) || (life.age >= 18 && !!p.work)))
+export const peopleActions = (life: Life, p: Person) => ACTIVITIES.people.filter(a => life.age >= a.minAge && (!a.roles || a.roles.includes(p.role)) && (a.below === undefined || p.rel < a.below) && (!a.kidAge || !['child', 'grandchild'].includes(p.role) || (p.age >= a.kidAge[0] && p.age <= a.kidAge[1])) && (a.id !== 'argue' || p.age >= 8) && (a.id !== 'ask' || ['mother', 'father'].includes(p.role) || (life.age >= 18 && !!p.work)))
 /** Kids don't pay for shared gifts and outings out of thin air, so prices scale with age. */
 export const activityCost = (life: Life, a: Pick<Activity, 'cost'>) => (life.age < 18 && a.cost < 1000 ? Math.round((a.cost * 0.25) / 5) * 5 : a.cost)
 

@@ -100,8 +100,8 @@ const words = z.record(z.string(), z.string().min(3).max(130))
 /** Playing on as a child or grandchild. */
 export const heirsFile = z.strictObject({
   will: z.array(z.number().int().min(0).max(100)), close: z.number(), distant: z.number(), spoiled: z.number(), changed: z.string(), invest: z.string(), invested: z.string(),
-  source: z.string(), note: z.string(), most: z.number().int().min(30).max(75), start: z.strictObject({ none: z.number(), trade: z.number(), degree: z.number() }), majors: z.record(z.string(), z.string()),
-  save: z.strictObject({ retire: z.number(), cash: z.number(), credit: z.tuple([z.number(), z.number(), z.number()]) }), loanYears: z.number(), wear: z.strictObject({ from: z.number(), health: z.number() }),
+  source: z.string(), note: z.string(), most: z.number().int().min(30).max(75), start: z.strictObject({ none: z.number(), trade: z.number(), degree: z.number(), graduate: z.number(), stop: z.number() }), majors: z.record(z.string(), z.string()),
+  save: z.strictObject({ share: z.number(), luck: z.tuple([z.number(), z.number()]), retire: z.number(), cash: z.number(), credit: z.tuple([z.number(), z.number(), z.number()]) }), loanYears: z.number(), wear: z.strictObject({ from: z.number(), health: z.number() }),
   cars: z.strictObject({ family: z.number(), nice: z.number() }), rel: z.record(z.string(), z.tuple([z.number(), z.number()])), grief: z.strictObject({ parent: z.number(), grand: z.number() }), grandCar: z.number().min(0).max(1), keep: z.number().int(),
   trust: z.strictObject({ note: z.string(), rate: z.number(), stock: z.number() }), lines: words, card: words,
 })
@@ -239,6 +239,7 @@ export const loveFile = z.strictObject({
   career: z.looseObject({ raiseChance: share, slumpChance: share, raiseLow: share, raiseHigh: share, talkChance: share, schoolAge: z.number(), relief: z.number(), bond: z.number() }),
   traits: z.array(z.strictObject({ id: z.string(), name: z.string(), line: z.string(), likes: z.enum(['happiness', 'discipline', 'smarts', 'health', 'reputation', 'looks']), habit: three, kids: three, drive: share, calm: z.number() })).min(8),
   likes: z.record(z.string(), z.string()), wants: z.strictObject({ yes: z.string(), open: z.string(), no: z.string() }),
+  inLaw: z.strictObject({ rel: z.tuple([z.number(), z.number()]), apart: z.number().int() }),
   habits: z.record(z.enum(['saver', 'even', 'spender']), z.strictObject({ name: z.string(), line: z.string(), spend: pay, save: share, react: z.number() })),
   work: z.array(z.strictObject({ tier, careers: jobOdds })).length(5), scenes: z.array(z.string().includes('{name}')).min(6),
   dating: z.strictObject({ ...cited, minAge: z.number().min(18), around: z.number().int(), matchmaker: pay, date: pay, meetOdds: z.tuple([share, share, share]), close: pay }),

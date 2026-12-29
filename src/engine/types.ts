@@ -43,6 +43,7 @@ export interface Heir {
   gen: number; line: Ancestor[]
   role: 'mother' | 'father' | 'grandmother' | 'grandfather'; cause: string // who died, to them
   me: Person
+  mate?: Person // who they married, if your last life knew them
   /** Family, already in the roles they have to you. The one who died is in here too */
   people: Person[]
   share: number; estate: number; portfolio?: number
@@ -155,7 +156,7 @@ export interface HomeRecord { name: string; typeId: string; city: string; color?
 /** What you did on the dealer lots this year. The cars themselves are worked out from the seed. */
 export interface LotState { turn: number; inspected: string[]; haggled: Record<string, number>; gone: string[] }
 export interface CarRecord { modelId: string; color: string; from: number; to: number; paid: number; sold: number; why: string }
-export type Role = 'mother' | 'father' | 'friend' | 'sibling' | 'partner' | 'fiance' | 'spouse' | 'ex' | 'child' | 'inlaw' | 'grandchild'
+export type Role = 'mother' | 'father' | 'friend' | 'sibling' | 'partner' | 'fiance' | 'spouse' | 'ex' | 'child' | 'childlaw' | 'inlaw' | 'grandchild'
 /** A job on one of the game's own ladders. title is only set where the ladder does not say it, like a medical specialty. */
 export interface PersonWork { careerId: string; level: number; pay: number; title?: string }
 export type Habit = 'saver' | 'even' | 'spender'

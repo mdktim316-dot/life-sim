@@ -33,6 +33,7 @@ export function roleName(p: Person): string {
     case 'spouse': return pronounWord(p, 'Wife', 'Husband', 'Spouse')
     case 'ex': return pronounWord(p, 'Ex-wife', 'Ex-husband', 'Ex')
     case 'child': return pronounWord(p, 'Daughter', 'Son', 'Child')
+    case 'childlaw': return pronounWord(p, 'Daughter-in-law', 'Son-in-law', 'Child-in-law')
     case 'inlaw': return pronounWord(p, 'Mother-in-law', 'Father-in-law', 'In-law')
     case 'grandchild': return pronounWord(p, 'Granddaughter', 'Grandson', 'Grandchild')
   }
@@ -93,6 +94,26 @@ export function meetPerson(life: Life, role: Role, pronoun: Pronoun, name: strin
   const p = settle(life, { id: uid(life, 'per'), role, name, pronoun, age, rel: Math.round(rel), alive: true, trait: '', ...more })
   life.people.push(p)
   return p
+}
+
+/** Whoever a child of yours is married to. */
+export const inLawOf = (life: Life, kid: Pick<Person, 'id'>) => life.people.find(p => p.alive && p.role === 'childlaw' && p.of === kid.id)
+/** A wedding brings somebody new to the table. */
+export function joinInLaw(life: Life, kid: Person, pronoun: Pronoun) {
+  const rng = new Rng(hash(`${life.seed}|inlaw|${kid.id}|${kid.mate}`))
+  const [lo, hi] = LOVE.inLaw.rel
+  return meetPerson(life, 'childlaw', pronoun, kid.mate!, Math.max(21, kid.age + rng.int(-LOVE.inLaw.apart, LOVE.inLaw.apart)), rng.int(lo, hi), { of: kid.id })
+}
+/** Older saves kept only the names of the people your kids married and of some grandkids. Safe to run twice. */
+export function nameFamily(life: Life) {
+  for (const kid of life.people.filter(p => p.role === 'child')) {
+    if (kid.alive && kid.mate && !inLawOf(life, kid)) joinInLaw(life, kid, PEOPLE.first.she.includes(firstName({ name: kid.mate })) ? 'she' : 'he')
+    for (const name of new Set(kid.little ?? [])) {
+      if (life.people.some(p => p.role === 'grandchild' && p.of === kid.id && firstName(p) === name)) continue
+      const rng = new Rng(hash(`${life.seed}|grand|${kid.id}|${name}`))
+      meetPerson(life, 'grandchild', PEOPLE.first.she.includes(name) ? 'she' : 'he', `${name} ${kid.name.split(' ').slice(1).join(' ')}`, clamp(kid.age - 29 + rng.int(-3, 3), 0, Math.max(0, kid.age - 22)), 58, { of: kid.id })
+    }
+  }
 }
 
 /** What pulls someone closer or pushes them away each year, on top of how you spend your time. */
@@ -193,9 +214,11 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
   }
   if (!['sibling', 'friend', 'child'].includes(p.role)) return
   if (!p.mate && p.age >= 24 && p.age <= 46 && rng.chance(0.08)) {
-    const pr = rng.weighted(['she', 'he'] as const, x => (x === p.pronoun ? 0.08 : 1))
+    // You could pick up this child's life one day, so their marriage follows the same rule as yours
+    const pr = rng.weighted(['she', 'he'] as const, x => (x === p.pronoun ? (p.role === 'child' ? 0 : 0.08) : 1))
     p.mate = `${freshName(life, pr, rng)} ${rng.pick(PEOPLE.last)}`
     if (p.role === 'child') {
+      joinInLaw(life, p, pr)
       tell(life, 1, 'good', line(life, rng, 'childWed', { name, mate: p.mate }))
       news(life, 'childWed', { name })
       bump(life, 'happiness', 6)
@@ -205,7 +228,7 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
     const baby = freshName(life, pr, rng)
     p.little = [...(p.little ?? []), baby]
     if (p.role === 'child') {
-      if (life.people.filter(x => x.role === 'grandchild').length < 6) meetPerson(life, 'grandchild', pr, `${baby} ${p.name.split(' ').slice(1).join(' ')}`, 0, 58, { of: p.id })
+      meetPerson(life, 'grandchild', pr, `${baby} ${p.name.split(' ').slice(1).join(' ')}`, 0, 58, { of: p.id })
       tell(life, 1, 'good', `You are a grandparent. ${name} had a ${pronounWord({ pronoun: pr }, 'girl', 'boy', 'baby')} and named ${them({ pronoun: pr })[1]} ${baby}.`)
       news(life, 'grandchild', { name: baby })
       bump(life, 'happiness', 7)

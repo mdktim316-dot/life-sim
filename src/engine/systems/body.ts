@@ -153,10 +153,14 @@ function personDies(life: Life, p: Life['people'][number]) {
   const role = roleName(p).toLowerCase().replace(/^engaged to you$/, 'partner')
   if (['spouse', 'fiance', 'partner'].includes(p.role)) widowed(life, p)
   for (const k of kidsOf(life)) if (k.kid?.other === p.id) k.kid.custody = 'full'
-  if (p.role === 'grandchild' || p.role === 'inlaw') {
+  if (p.role === 'childlaw') {
+    const kid = life.people.find(x => x.id === p.of)
+    if (kid?.mate === p.name) delete kid.mate
+  }
+  if (p.role === 'grandchild' || p.role === 'inlaw' || p.role === 'childlaw') {
     tell(life, 1, 'bad', `Your ${role} ${p.name} died at ${p.age}.`)
     news(life, 'died', { name: `Your ${role}` })
-    bump(life, 'happiness', p.role === 'grandchild' ? -18 : -3)
+    bump(life, 'happiness', p.role === 'grandchild' ? -18 : p.role === 'childlaw' ? -8 : -3)
     return
   }
   if (['spouse', 'fiance', 'partner'].includes(p.role)) tell(life, 1, 'bad', p.rel >= 45 ? `Your ${role} ${p.name} died at ${p.age}. You still set out two cups in the morning.` : `Your ${role} ${p.name} died at ${p.age}. There were things we had both put off saying.`)

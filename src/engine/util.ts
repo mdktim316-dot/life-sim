@@ -81,7 +81,7 @@ export const netWorth = (life: Life) => life.money.cash + invested(life) + carsV
 export const relAverage = (life: Life) => {
   // The people you live with count for more than the ones you see at Thanksgiving, and an ex does not count at all
   const alive = life.people.filter(p => p.alive && p.role !== 'ex')
-  const weight = (p: Life['people'][number]) => (p.role === 'spouse' ? 2.5 : p.role === 'partner' || p.role === 'fiance' ? 2 : p.role === 'child' ? 1.5 : p.role === 'inlaw' || p.role === 'grandchild' ? 0.4 : 1)
+  const weight = (p: Life['people'][number]) => (p.role === 'spouse' ? 2.5 : p.role === 'partner' || p.role === 'fiance' ? 2 : p.role === 'child' ? 1.5 : p.role === 'inlaw' || p.role === 'childlaw' || p.role === 'grandchild' ? 0.4 : 1)
   return alive.length ? sum(alive.map(p => p.rel * weight(p))) / sum(alive.map(weight)) : 30
 }
 export function regret(life: Life, text: string, size: number) { life.tally.regrets.push({ text, size }) }

@@ -4,7 +4,8 @@ export { generation, leftTo } from './lineage'
 import { CITIES, EXAMS, FAMILY, HEIRS, HOMES, LOANS, LOVE, NAMES, PEOPLE, SCHOOL_TYPES, SPECIALTIES, STATE_SCHOOLS, balance, careerById, carModel, carName, cityById, gradProgram } from './data'
 import { hash, Rng } from './rng'
 import type { Ancestor, Car, EduLevel, Heir, Home, Kid, Life, Person, Pronoun, Role, Setup, Stage } from './types'
-import { article, doing, findWork, firstName, kidsOf, settle, spouseOf, them, traitOf } from './systems/people'
+import { article, doing, findWork, firstName, inLawOf, kidsOf, settle, spouseOf, them, traitOf } from './systems/people'
+import { worthOf } from './systems/worth'
 import { bump, clamp, lerp, money, netWorth, news, parentsOf, round, say, sum, tell, uid, win } from './util'
 import { factoryColors } from './systems/dealers'
 import { gradeOf, levelOf } from './systems/kids'
@@ -61,7 +62,9 @@ export function heirSetup(life: Life, id: string): Setup {
       const was = as(sex(parent.pronoun))
       people.push({ ...folk(parent, was, rng.range(low, top)), estate: heirsOf(life).find(h => h.person.id === parent.id)?.share ?? 0 })
       if (!parent.alive && people[0].gone !== undefined) people[0].gone = Math.max(0, person.age - (life.age - people[0].gone))
-      if (parent.mate) people.push({ id: 'mate', role: was === 'mother' ? 'father' : 'mother', name: parent.mate, pronoun: was === 'mother' ? 'he' : 'she', age: Math.max(18 + person.age, parent.age + rng.int(-4, 4)), rel: rng.int(low, top), alive: true, trait: '' })
+      const known = inLawOf(life, parent)
+      if (known) people.push(folk(known, was === 'mother' ? 'father' : 'mother', rng.range(low, top)))
+      else if (parent.mate) people.push({ id: 'mate', role: was === 'mother' ? 'father' : 'mother', name: parent.mate, pronoun: was === 'mother' ? 'he' : 'she', age: Math.max(18 + person.age, parent.age + rng.int(-4, 4)), rel: rng.int(low, top), alive: true, trait: '' })
       pay.push((parent.work?.pay ?? parent.was?.pay ?? 0) * 1.6)
     }
     for (const p of life.people) if (p.role === 'grandchild' && p.of === person.of && p.id !== id && p.alive) people.push(folk(p, 'sibling', rng.range(lo, hi)))
@@ -103,7 +106,7 @@ export function heirSetup(life: Life, id: string): Setup {
   if (me.age >= 22 && !me.work && !me.was && !me.kid?.school) me.was = findWork(life, 'working', me.age, traitOf(me).drive, rng, LOVE.kidJobs.none as Record<string, number>)
   const from: Heir = {
     gen: (life.setup.from?.gen ?? 1) + 1, line: [...(life.setup.from?.line ?? []), you], role: grand ? (as(sex(life.pronoun)) === 'mother' ? 'grandmother' : 'grandfather') : as(sex(life.pronoun)), cause: dead.cause,
-    me, people: [...people, ...little], portfolio: Math.min(share, Math.round(life.money.brokerage * share / Math.max(1, estate))), share: Math.round(share), estate, cars: copy(cars), home: home && copy(home), world: laterWorld(life, person.age),
+    me, ...(!grand && inLawOf(life, person) ? { mate: copy(inLawOf(life, person)!) } : {}), people: [...people, ...little], portfolio: Math.min(share, Math.round(life.money.brokerage * share / Math.max(1, estate))), share: Math.round(share), estate, cars: copy(cars), home: home && copy(home), world: laterWorld(life, person.age),
   }
   return {
     first: firstName(person), last: lastName(person) || life.last, pronoun, city: town, wealth: levelOf(pay.length ? sum(pay) / pay.length : 0),
@@ -172,7 +175,8 @@ function family(life: Life, from: Heir, rng: Rng) {
     // Married a year before the first kid, or some time in their late twenties or thirties
     const wed = clamp(oldest >= 0 ? me.age - oldest - 1 : 24 + rng.int(0, 12), 20, Math.max(20, me.age - 1))
     const pronoun: Pronoun = life.pronoun === 'she' ? 'he' : 'she'
-    const mate = settle(life, { id: uid(life, 'per'), role: 'spouse', name: me.mate, pronoun, age: Math.max(21, me.age + rng.int(-3, 3)), rel: rng.int(lo, hi), alive: true, trait: '', since: Math.max(18, wed - 2), wed })
+    const { of: _of, ...known } = from.mate ? copy(from.mate) : { of: '', pronoun, age: Math.max(21, me.age + rng.int(-3, 3)), trait: '' }
+    const mate = settle(life, { ...known, id: uid(life, 'per'), role: 'spouse', name: me.mate, rel: rng.int(lo, hi), alive: true, since: Math.max(18, wed - 2), wed })
     const t = traitOf(mate)
     mate.own = { saved: 0, debt: 0, habit: (['saver', 'even', 'spender'] as const)[rng.weighted([0, 1, 2], i => t.habit[i])], kids: me.age > 42 || oldest >= 0 ? 'open' : 'yes', bar: 50 }
     life.people.push(mate)
@@ -334,19 +338,20 @@ function money_(life: Life, from: Heir, rng: Rng) {
     if (held > 0) m.trust = held
     return
   }
-  const t = traitOf(me)
-  const habit = LOVE.habits[(['saver', 'even', 'spender'] as const)[rng.weighted([0, 1, 2], i => t.habit[i])]]
-  const saved = pay * 0.8 * years * habit.save * rng.range(0.6, 1.3)
+  // The same numbers the People screen showed, and marriage puts two bank accounts together
+  const mine = worthOf(me)
+  const mate = from.mate && worthOf(from.mate)
+  const saved = mine.saved - Math.round(me.kid?.saved ?? 0) + (mate?.saved ?? 0)
   m.k401 = round(saved * H.save.retire, 100)
   m.cash = round(saved * H.save.cash + (years ? 1500 : 400), 100) + Math.round(me.kid?.saved ?? 0)
   m.brokerage = round(saved * (1 - H.save.retire - H.save.cash), 100)
   m.basis = round(m.brokerage * 0.7, 100)
   const [base, step, top] = H.save.credit
   life.credit = Math.round(Math.min(top, base + years * step))
-  const left = clamp(1 - years / H.loanYears, 0, 1)
-  if (!life.edu.current && me.kid?.debt && left > 0) {
+  const left = me.kid?.debt ? mine.debt / me.kid.debt : 0
+  if (!life.edu.current && left > 0) {
     const grad = life.edu.degrees.length > 1
-    const loan = addLoan(life, grad ? 'grad' : 'federal', grad ? 'Graduate student loans' : 'Federal student loans', round(me.kid.debt * left, 100), grad ? LOANS.student.gradRate : LOANS.student.undergradRate, Math.max(12, Math.round(left * H.loanYears * 12)))
+    const loan = addLoan(life, grad ? 'grad' : 'federal', grad ? 'Graduate student loans' : 'Federal student loans', mine.debt, grad ? LOANS.student.gradRate : LOANS.student.undergradRate, Math.max(12, Math.round(left * H.loanYears * 12)))
     // Nobody pays a loan down on a resident's salary
     if (job && job.careerId === 'medicine' && job.level === 0) loan.status = 'school'
   }

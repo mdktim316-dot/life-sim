@@ -23,7 +23,7 @@ export function NetWorthScreen({ life }: { life: Life }) {
   const net = netWorth(life)
   const prev = life.snapshots.at(-2)
   const change = prev && life.snapshots.at(-1)!.age === life.age ? net - prev.netWorth : null
-  const own = [['Cash', m.cash], ['401(k)', m.k401], ['Roth IRA', m.roth], ['Brokerage', m.brokerage], ['Firm capital', m.firmCapital], ['Your business', firmValue(life)], ['Homes', homesValue(life)], ['Cars', carsValue(life)]].filter(r => Number(r[1]) > 0) as [string, number][]
+  const own = [['Cash', m.cash], ['401(k)', m.k401], ['Roth IRA', m.roth], ['Brokerage', m.brokerage], ['Firm capital', m.firmCapital], ['Your business', firmValue(life)], ['Homes', homesValue(life)], ['Cars', carsValue(life)]].filter(r => Number(r[1]) > 0) as [string, number][] as [string, number][]
   const owe = [...m.loans.map(l => [l.name, l.balance]), ['Credit card', m.card]].filter(r => Number(r[1]) > 0.5) as [string, number][]
   const top = Math.max(1, ...own.map(o => o[1]), ...owe.map(o => o[1]))
   return (
@@ -35,6 +35,8 @@ export function NetWorthScreen({ life }: { life: Life }) {
         {life.snapshots.length > 1 ? <NetWorthChart data={life.snapshots} /> : <span className="muted">Your chart starts next year.</span>}
       </div>
       <Section title="What you own and owe">
+        {own.length > 0 && <Row label="Total assets" value={money(own.reduce((a, o) => a + o[1], 0))} />}
+        {(own.length > 0 || owe.length > 0) && <Row label="Total debts" value={money(owe.reduce((a, o) => a + o[1], 0))} tone={owe.length ? 'bad' : undefined} />}
         {own.map(([k, v]) => <div className="meter" key={k}><span>{k}</span><Bar value={v} max={top} tone="own" /><b>{money(v)}</b></div>)}
         {owe.map(([k, v], i) => <div className="meter" key={k + i}><span>{k}</span><Bar value={v} max={top} tone="owe" /><b>-{money(v)}</b></div>)}
         {!own.length && !owe.length && <p className="note">Nothing yet, either way.</p>}
