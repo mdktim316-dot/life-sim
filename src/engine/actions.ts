@@ -16,6 +16,7 @@ import { buyCar, giveCar, sellCar, upgradeCar } from './systems/cars'
 import { haggle, inspect } from './systems/dealers'
 import { buyHome, fixHome, giveHome, haggleHome, inspectHome, leaveTown, moveOut, refiHome, renovate, sellHome, setUse } from './systems/homes'
 import { bankruptcy, loanDone, rentCost } from './systems/money'
+import { budget } from './systems/budget'
 import { goalName } from './systems/goals'
 import { federalTax, stateOf, stateTax } from './systems/taxes'
 import { autoRate, isFederal, loanWord, monthlyPayment, privateStudentRate } from './systems/loans'
@@ -243,7 +244,7 @@ function run(life: Life, action: Action): string | null {
       if (life.career.retired) return 'You are already retired.'
       if (life.age < 50 && invested(life) + m.cash < 750000) return 'You can retire once you are 50, or once you have at least $750,000 put away.'
       retire(life)
-      tell(life, 1, 'good', `You retired at ${life.age} with ${money(invested(life) + m.cash)} saved. ${life.career.job ? 'They gave you a card everybody had signed.' : ''}`)
+      tell(life, 1, 'good', `You retired at ${life.age} with ${money(invested(life) + m.cash)} saved.${life.career.job ? ' They gave you a card everybody had signed.' : ''}`)
       life.tally.bestDeal.push({ text: `Retired at ${life.age}`, size: life.age < 55 ? 75 : 25 })
       endJob(life, 'Retired')
       life.career.retired = true
@@ -292,9 +293,13 @@ function run(life: Life, action: Action): string | null {
       refreshOpenings(life)
       return null
     }
-    case 'save':
-      m.save[action.key] = clamp(action.value, 0, action.key === 'roth' ? 1 : 0.6)
+    case 'save': {
+      const was = m.save[action.key]
+      const now = clamp(action.value, 0, action.key === 'roth' ? 1 : 0.6)
+      m.save[action.key] = now
+      if (action.key === 'brokerage' && Math.abs(now - was) > 0.0005) say(life, 'money', now > 0 ? `You set up ${money(budget(life).base * now)} a year to go straight into investments.` : 'You stopped investing every year.')
       return null
+    }
     case 'mix':
       m.mix = action.value
       return null

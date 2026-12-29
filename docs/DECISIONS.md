@@ -23,6 +23,17 @@ The full request is in `docs/PHASE3.md`. These are the defaults chosen while bui
 - Cash, net worth and the four bars roll to their new numbers, with a small +3 or -2 next to each bar. They wait until you are back on the main screen, so you see them move.
 - Phones set to reduce motion get everything at once.
 
+### Money
+
+- **Free cash left** is one number from one place (`src/engine/systems/budget.ts`), and the year itself runs on the same math (`flows` and `spread` in `money.ts`). With no bonus and no repairs, it is exactly what lands in the bank. Tests check that.
+- It is a yearly number. Total cash is what is in the bank today. The invest screen shows both: Invest once moves cash, Every year sets aside free cash.
+- Mortgage payments sit under Housing, health insurance and impulse buys under Living costs. Tap "What is in each number" for the split.
+- Impulse buys used to be a share of whatever was left at the end, and automatic saving dodged them. Now they are a smaller share taken before saving, so a dollar set aside is exactly a dollar less free cash. Better discipline still shrinks them.
+- Lifestyle now costs something in school too. Room and board covers a normal life, frugal gives some back and anything above normal is yours to pay.
+- The car and home sheets run the real purchase on a copy of your life, so the free cash they show is the free cash you get.
+- A cushion is under one month of bills (none), under three (thin) or three and up (fine).
+- The yearly investing slider moved from a percent of pay to dollars out of free cash.
+
 ## Phase 2 (this wins over everything below)
 
 The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surface with our depth one tap down. These are the defaults chosen while building it.

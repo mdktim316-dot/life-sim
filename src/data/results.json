@@ -83,6 +83,10 @@
       "yes": { "stamp": "Invested", "title": "{amount} is in the market", "why": "It has averaged about 6.5% a year after inflation, with bad years mixed in. You can sell any time." },
       "no": { "stamp": "Sold", "title": "{amount} is back in cash", "why": "Tax only comes out of what it had grown." }
     },
+    "save": {
+      "yes": { "stamp": "Set up", "title": "{amount} a year into investments", "why": "It goes in before you can spend it, and it repeats until you change it." },
+      "no": { "stamp": "Stopped", "title": "No more yearly investing", "why": "What is already invested stays invested." }
+    },
     "withdraw401k": { "yes": { "stamp": "Withdrawn", "title": "You took {amount} from your 401(k)", "why": "It counts as income this year. Before 59 and a half there is a 10% penalty on top." } },
     "withdrawRoth": { "yes": { "stamp": "Withdrawn", "title": "You took {amount} from your Roth", "why": "What you put in comes out free. Growth is taxed if you take it early." } },
     "prepay": { "yes": { "stamp": "Paid", "title": "{amount} off your {loan}", "why": "That saves about {saved} in interest a year." } },
@@ -143,8 +147,14 @@
     "car": { "stamp": "Yours", "title": "Your first car", "why": "Your grades, your record and how close you are to your parents decided what they offered." },
     "other": { "stamp": "Decided", "title": "{title}" }
   },
+  "cushion": {
+    "none": "No cushion. The next car repair or hospital bill would go on a credit card.",
+    "thin": "Covers {months} of bills. Three or more is a real cushion.",
+    "fine": "Covers {months} of bills with nothing coming in."
+  },
   "settings": {
-    "lifestyle": "{label} it is. About {cost} a year for rent, food and fun.",
+    "lifestyle": "{label} it is. That leaves {free} free cash a year.",
+    "lifestyleShort": "{label} it is. That is {free} a year more than you make.",
     "effortIdle": "You will bring that to your next job.",
     "partNone": "No part-time hours this year.",
     "effort": "{label}: {hours} hours a week. Your performance is heading for {perf}.",

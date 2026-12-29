@@ -15,7 +15,8 @@ import { partPay, partStanding, partTime, recruiterStanding } from './systems/hi
 import { clinicView } from './systems/kids'
 import { appeal, around } from './systems/love'
 import { loanWord } from './systems/loans'
-import { livingCost, rentCost } from './systems/money'
+import { rentCost } from './systems/money'
+import { budget, freeCash, ownsBudget } from './systems/budget'
 import { firstName, mateOf } from './systems/people'
 import { findSchool, gedStanding, gradeTarget, schoolStanding, testInfo, yearsLeft } from './systems/school'
 import { goalName } from './systems/goals'
@@ -59,6 +60,7 @@ export function changesOf(a: Life, b: Life): Change[] {
     out.push({ label, from: show(x), to: show(y), by: `${y > x ? '+' : '-'}${show === whole ? Math.max(1, Math.round(by)) : show(by)}`, tone: (y > x) === (up === 'good') ? 'good' : 'bad', money: false })
   }
   cash('Cash', a.money.cash, b.money.cash)
+  if (ownsBudget(a) && ownsBudget(b) && !a.edu.current && !b.edu.current) cash('Free cash a year', freeCash(a), freeCash(b), 'good', 50)
   cash('Salary', a.career.job?.pay ?? 0, b.career.job?.pay ?? 0)
   cash('Loan payments a month', monthly(a), monthly(b), 'bad')
   if (a.age >= 18 && !a.edu.current && !b.edu.current) cash('Rent a month', rentCost(a) / 12, rentCost(b) / 12, 'bad')
@@ -167,6 +169,7 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
     case 'housing': return yes({ place: { parents: 'You are back with your parents', roommates: 'You live with roommates now', alone: 'You have your own apartment', campus: 'You live on campus', barracks: 'You live on base', own: 'You are home' }[b.housing], reason: b.housing === 'parents' ? 'It costs almost nothing, and it is not your place.' : b.housing === 'roommates' ? 'You split the rent. You also split the kitchen.' : 'You pay all of the rent and answer to nobody.' }, 'plain')
     case 'move': return yes({ city: cityById(b.city).name })
     case 'invest': return action.amount > 0 ? yes({ amount: money(b.money.brokerage - a.money.brokerage) }) : { key: 'no', tone: 'plain', words: { amount: money(b.money.cash - a.money.cash) } }
+    case 'save': return action.key !== 'brokerage' || a.money.save.brokerage === b.money.save.brokerage ? null : b.money.save.brokerage > 0 ? yes({ amount: money(budget(b).base * b.money.save.brokerage) }) : { key: 'no', tone: 'plain', words: {} }
     case 'withdraw401k': return yes({ amount: money(a.money.k401 - b.money.k401) }, 'plain')
     case 'withdrawRoth': return yes({ amount: money(a.money.roth - b.money.roth) }, 'plain')
     case 'prepay': { const l = a.money.loans.find(x => x.id === action.loanId)!; const n = a.money.cash - b.money.cash; return yes({ amount: money(n), loan: loanWord(l), saved: money(n * l.rate) }) }
@@ -283,7 +286,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'study': return say('study', { label: { slack: 'Slacking off', coast: 'Coasting', hard: 'Studying hard' }[action.value], gpa: gpa() })
     case 'tutor': return say(action.value ? 'tutorOn' : 'tutorOff', { gpa: gpa() })
     case 'partJob': case 'hours': return b.career.part ? say('partHours', { hours: String(balance(b).school.jobHours[b.edu.hours]), pay: money(partPay(b)) }) : say('partNone')
-    case 'lifestyle': return say('lifestyle', { label: cap(action.value), cost: money(livingCost(b, b.career.job?.pay ?? 0) + rentCost(b)) })
+    case 'lifestyle': { const free = freeCash(b); return say(free < 0 ? 'lifestyleShort' : 'lifestyle', { label: cap(action.value), free: money(Math.abs(free)) }) }
     case 'club': return action.value ? say('clubOn', { label: inline(clubById(action.value).name), hours: String(clubById(action.value).hours) }) : say('clubOff')
     case 'internTarget': return say('internTarget', { label: { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in' }[action.value] ?? 'an internship in your field' })
     case 'want': return say('want', { label: { she: 'women', he: 'men', any: 'anyone' }[action.value] })

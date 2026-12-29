@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
-import type { HomeUse, Life } from '../../engine'
+import type { Action, HomeUse, Life } from '../../engine'
 import { AGENTS, HOMES, agentById, cityById, homeType, type AgentId } from '../../engine/data'
 import { agentName, lookKey, findHome, homeCosts, homeDeal, homeInspection, homeListings, homeQuote, homeReport, listingMonthly, yearlyRent, type HomeListing } from '../../engine/systems/homes'
+import { freeCash } from '../../engine/systems/budget'
+import { rentCost } from '../../engine/systems/money'
+import { FreeAfter } from '../Budget'
 import { HomePic } from '../HomeArt'
 import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Slide } from '../parts'
 import { icons } from '../icons'
@@ -137,8 +140,9 @@ function BuySheet({ life, l, onClose }: { life: Life; l: HomeListing; onClose: (
   const max = Math.max(0, top)
   const q = homeQuote(life, l, pay, Math.min(down, max), years, use)
   const step = max > 400000 ? 5000 : max > 40000 ? 1000 : 250
+  const action: Action = { t: 'buyHome', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, years: pay === 'loan' ? years : 0, use }
   return (
-    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={pay === 'cash' && !q.approved} onClick={() => { if (act({ t: 'buyHome', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, years: pay === 'loan' ? years : 0, use })) { onClose(); back() } }}>{pay === 'loan' ? <>Apply for the mortgage<small>{money(q.total)} a month, everything included</small></> : !q.approved ? 'Not enough cash' : `Pay ${money(q.upfront)}`}</button>}>
+    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={pay === 'cash' && !q.approved} onClick={() => { if (act(action)) { onClose(); back() } }}>{pay === 'loan' ? <>Apply for the mortgage<small>{money(q.total)} a month, everything included</small></> : !q.approved ? 'Not enough cash' : `Pay ${money(q.upfront)}`}</button>}>
       <Pick label="What for" value={use} onPick={setUse} options={[
         { id: 'live', label: 'Live in it', detail: life.housing === 'own' ? 'You move here and keep your old place until you sell it or rent it out.' : undefined, off: life.housing === 'barracks' ? 'on base' : undefined },
         { id: 'rent', label: 'Rent it out', detail: `About ${money(yearlyRent({ city: l.city, value: l.price, condition: l.condition }) / 12)} a month from tenants. Lenders want 20% down.` },
@@ -161,6 +165,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: HomeListing; onClose: (
         <Row label="All your debts" note={`Lenders stop at ${pct(HOMES.mortgageRules.maxDebtToIncome)} of income`} value={q.share < 9 ? pct(q.share) : 'No income'} tone={q.share > HOMES.mortgageRules.maxDebtToIncome ? 'bad' : 'good'} />
       </>}
       {pay === 'cash' && <Row label="Taxes, insurance and dues" value={`${money(q.total)} a month`} />}
+      <FreeAfter life={life} action={action} guess={pay === 'loan' && !q.approved ? freeCash(life) - q.total * 12 - q.upkeep + (use === 'live' ? rentCost(life) : 0) : undefined} />
       {q.reason && <p className="warn">{pay === 'loan' ? 'They will likely say no. ' : ''}{q.reason}</p>}
       {!q.reason && q.warnings.map(w => <p className="warn soft" key={w}>{w}</p>)}
       <MateNote life={life} price={use === 'live' ? l.price * 0.2 : l.price} />

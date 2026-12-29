@@ -227,7 +227,6 @@ export function homeQuote(life: Life, l: Pick<HomeListing, 'typeId' | 'city' | '
     const c = homeCosts({ ...l, value: l.price, care: 'full' })
     const total = (c.total - c.upkeep) / 12
     const upfront = l.price + closing
-    if (upfront <= cash && cash - upfront < 5000) warnings.push('This leaves you with almost nothing in the bank.')
     if (income > 0 && c.total / income > 0.25) warnings.push(`Taxes, insurance and upkeep alone would run ${money(c.total)} a year.`)
     return { price: l.price, closing, down: l.price, minDown: l.price, financed: 0, rate: 0, monthly: 0, extras: total, total, interest: 0, upfront, upkeep: c.upkeep, share: 0, approved: upfront <= cash, reason: upfront <= cash ? null : `You need ${money(upfront)} and have ${money(cash)}.`, warnings, needs: [atLeast('Cash', upfront, cash, 0, money)] }
   }
@@ -261,7 +260,6 @@ export function homeQuote(life: Life, l: Pick<HomeListing, 'typeId' | 'city' | '
     ...(income > 0 ? [must('All your debts, with this one', share <= r.maxDebtToIncome, `you are at ${Math.round(share * 100)}%`, 'Put more down or pay something off first.', `${Math.round(r.maxDebtToIncome * 100)}% of your income or less`)] : []),
   ]
   if (financed > l.price * HOMES.costs.pmiUnder) warnings.push(`With less than 20% down you also pay mortgage insurance, about ${money(c.pmi / 12)} a month.`)
-  if (cash - upfront < 3000 && !reason) warnings.push('This leaves you with almost nothing for the first thing that breaks.')
   return { price: l.price, closing, down: Math.round(put), minDown, financed: Math.round(financed), rate, monthly, extras, total, interest: totalInterest(financed, rate, years * 12), upfront: Math.round(upfront), upkeep: c.upkeep, share, approved: !reason, reason, warnings, needs }
 }
 /** The monthly number on a listing: 20% down over 30 years, with tax, insurance and dues. */

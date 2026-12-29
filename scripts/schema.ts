@@ -213,3 +213,9 @@ export const loveFile = z.strictObject({
   ask: z.strictObject({ ...cited, note: z.string(), share, most: pay }),
   lines: z.record(z.enum(['firstDate', 'saidNo', 'together', 'yes', 'no', 'drift', 'you', 'argue', 'aired', 'leave', 'grad', 'news', 'childWed', 'bank', 'joy']), z.array(z.string()).min(1)),
 })
+const answer = z.strictObject({ stamp: z.string().min(2).max(18), title: z.string().min(2), why: z.string().optional(), stay: z.string().optional(), lead: z.boolean().optional(), next: z.array(z.string()).length(2).optional() })
+export const resultsFile = z.looseObject({
+  source: src, done: z.string(), stay: z.string(), missing: z.string(), refused: answer,
+  actions: z.record(z.string(), z.record(z.string(), answer)), cards: z.record(z.string(), z.union([answer, z.record(z.string(), answer)])),
+  cushion: z.strictObject({ none: z.string(), thin: z.string(), fine: z.string() }), settings: z.record(z.string(), z.string().min(4).max(120)),
+})

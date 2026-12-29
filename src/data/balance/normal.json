@@ -26,7 +26,8 @@
     "barracks": { "happy": -2, "rel": 0 },
     "own": { "happy": 2, "rel": 1 }
   },
-  "leak": { "source": "tuning", "base": 0.62, "perDiscipline": 0.005, "min": 0.1 },
+  "leak": { "source": "tuning", "base": 0.42, "perDiscipline": 0.004, "min": 0.03 },
+  "cushion": { "source": "tuning", "none": 1, "thin": 3 },
   "transit": { "source": "tuning", "cityCost": 1400, "noCarCost": 2600, "noCarHappy": -5, "noCarPerf": -4 },
   "healthInsurance": {
     "source": "tuning",

@@ -4,6 +4,8 @@ import { carsValue, firmValue, homesValue, invested, netWorth, totalDebt } from 
 import { CarArt } from '../CarArt'
 import { HomePic } from '../HomeArt'
 import { MenuRow, Page, Row, Section } from '../parts'
+import { Lifestyles, YearAhead } from '../Budget'
+import { ownsBudget } from '../../engine/systems/budget'
 import { icons } from '../icons'
 import { money, plural } from '../format'
 import { open } from '../store'
@@ -19,6 +21,7 @@ export function AssetsScreen({ life }: { life: Life }) {
   const goals = m.goals.filter(g => g.status === 'open').length
   return (
     <Page title="Assets">
+      {ownsBudget(life) && <><Lifestyles life={life} /><YearAhead life={life} /></>}
       <nav className="menulist">
         <MenuRow icon={icons.car} title="Cars" note={life.garage.length ? `${plural(life.garage.length, 'car')}, ${money(carsValue(life))}` : 'None yet'} onClick={() => open('garage')} />
         <MenuRow icon={icons.home} title="Homes" note={life.homes.length ? `${plural(life.homes.length, 'home')}, ${money(homesValue(life))}` : RENTING[life.housing].replace(/\.$/, '')} onClick={() => open('homes')} />

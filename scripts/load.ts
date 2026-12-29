@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -96,6 +96,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   }
   shape('clubs.json', clubsFile, files['clubs.json'])
   shape('activities.json', activitiesFile, files['activities.json'])
+  shape('results.json', resultsFile, files['results.json'])
   shape('names.json', namesFile, files['names.json'])
   shape('colleges.json', collegesFile, files['colleges.json'])
   const names = files['names.json']

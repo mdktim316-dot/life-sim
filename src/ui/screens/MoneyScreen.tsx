@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { partTime } from '../../engine/systems/hiring'
-import type { Goal, Life, Lifestyle, Loan, YearSheet } from '../../engine'
-import { FAMILY, HOMES, LOANS, TAXES } from '../../engine/data'
+import type { Goal, Life, Loan, YearSheet } from '../../engine'
+import { FAMILY, LOANS, TAXES } from '../../engine/data'
 import { refinanceRate } from '../../engine/actions'
 import { GOAL_KINDS, goalName, goalOutlook } from '../../engine/systems/goals'
-import { healthCost, housingCost, livingCost, matchTerms, otherBills, studentBill } from '../../engine/systems/money'
-import { federalTax, k401Limit, payrollTax, rothLimit, stateOf, stateTax } from '../../engine/systems/taxes'
+import { healthCost, matchTerms, studentBill } from '../../engine/systems/money'
+import { federalTax, k401Limit, rothLimit, stateOf, stateTax } from '../../engine/systems/taxes'
 import { isStudent } from '../../engine/systems/loans'
-import { rentIncome } from '../../engine/systems/homes'
 import { cardLimit } from '../../engine/systems/wallet'
 import { careerById } from '../../engine/data'
 import { carsValue, firmValue, homesValue, invested, netWorth, sum, totalDebt } from '../../engine/util'
-import { childCredit, kidsBill, spouseOf, spousePay } from '../../engine/systems/people'
+import { Cushion, InvestPanel } from '../Budget'
+import { freeCash } from '../../engine/systems/budget'
 import { AmountSheet, Bar, Details, Page, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
 import { NetWorthChart } from '../NetWorthChart'
 import { money, pct, plural, short } from '../format'
@@ -39,46 +39,36 @@ export function NetWorthScreen({ life }: { life: Life }) {
         {owe.map(([k, v], i) => <div className="meter" key={k + i}><span>{k}</span><Bar value={v} max={top} tone="owe" /><b>-{money(v)}</b></div>)}
         {!own.length && !owe.length && <p className="note">Nothing yet, either way.</p>}
       </Section>
-      {(m.sheet || life.career.job) && <Details label="See the full budget"><PlanSection life={life} />{m.sheet && <LastYear s={m.sheet} />}</Details>}
+      {m.sheet && <Details label="Last year in full"><LastYear s={m.sheet} /></Details>}
     </Page>
   )
 }
 
 export function BankScreen({ life }: { life: Life }) {
-  const [move, setMove] = useState<'card' | 'invest' | null>(null)
+  const [move, setMove] = useState<'card' | null>(null)
   const m = life.money
   const pay = life.career.job?.pay ?? 0
   if (life.age < 18 && !m.sheet) return <KidMoney life={life} />
-  const cost = (l: Lifestyle) => livingCost({ ...life, lifestyle: l }, pay) + housingCost({ ...life, lifestyle: l })
   return (
     <Page title="Bank">
-      <div className="hero"><small>Cash</small><strong>{money(m.cash)}</strong><span className="muted">Your cushion. It earns almost nothing.</span></div>
-      <Section title="How you live">
-        <Pick label="Lifestyle" value={life.lifestyle} onPick={value => act({ t: 'lifestyle', value })} options={[
-          { id: 'frugal', label: 'Frugal', detail: `Cook at home, say no a lot. About ${money(cost('frugal'))} a year with housing. A little less happy.` },
-          { id: 'normal', label: 'Normal', detail: `Dinners out, a trip most summers. About ${money(cost('normal'))} a year with housing.` },
-          { id: 'comfortable', label: 'Comfortable', detail: `You stop checking prices on small things. About ${money(cost('comfortable'))} a year with housing.` },
-          { id: 'lavish', label: 'Lavish', detail: `The good table, the good seats. About ${money(cost('lavish'))} a year with housing.` },
-        ]} />
-      </Section>
+      <div className="hero"><small>Total cash</small><strong>{money(m.cash)}</strong><span className="muted">Your cushion. It earns almost nothing.</span></div>
+      <Section title="Free cash left" aside="Every year"><Row label="What your pay leaves after everything" note="See the full list at the top of Assets" value={money(freeCash(life))} tone={freeCash(life) < 0 ? 'bad' : 'good'} /><Cushion life={life} cash={m.cash} /></Section>
       <Section title="Credit card" aside={`${pct(LOANS.card.rate, 1)} interest`}>
         <Row label="You owe" note={`${money(cardLimit(life))} limit`} value={money(m.card)} tone={m.card > 0 ? 'bad' : undefined} />
-        <div className="chips">{m.card > 0 && <button disabled={m.cash < 1} onClick={() => setMove('card')}>Pay it down</button>}<button disabled={m.cash < 1} onClick={() => setMove('invest')}>Invest some cash</button></div>
+        <div className="chips">{m.card > 0 && <button disabled={m.cash < 1} onClick={() => setMove('card')}>Pay it down</button>}<button disabled={m.cash < 1} onClick={() => open('invest')}>Invest some cash</button></div>
       </Section>
       <Section title="Credit score">
         <div className="meter wide"><span>{Math.round(life.credit)}</span><Bar value={life.credit - 300} max={550} tone="own" /><b>{life.credit >= 760 ? 'Excellent' : life.credit >= 700 ? 'Good' : life.credit >= 640 ? 'Fair' : 'Poor'}</b></div>
         <p className="note">{life.credit >= 760 ? 'Best rates anywhere.' : life.credit >= 700 ? 'Lenders say yes.' : life.credit >= 640 ? 'You pay more to borrow.' : 'Loans cost a lot, when you can get them.'} It moves with on-time payments, your card balance and time.</p>
       </Section>
       {(!life.career.job || careerById(life.career.job.careerId).selfEmployed) && !life.edu.current && life.age < 65 && <Section title="Health insurance"><Toggle label="Buy your own" note={`About ${money(healthCost({ ...life, money: { ...m, insured: true } }, pay || 40000))} a year. Without it, one bad night in a hospital is all yours.`} on={m.insured} onSet={value => act({ t: 'insured', value })} /></Section>}
-      {move === 'invest' && <InvestSheet life={life} onClose={() => setMove(null)} />}
       {move === 'card' && <AmountSheet title="Pay your credit card" verb="Pay" max={Math.min(m.card, m.cash)} onDone={amount => act({ t: 'payCard', amount })} onClose={() => setMove(null)} />}
     </Page>
   )
 }
-const InvestSheet = ({ life, onClose }: { life: Life; onClose: () => void }) => <AmountSheet title="Invest cash" verb="Invest" max={life.money.cash} note={n => `Leaves ${money(life.money.cash - n)} in the bank. Goes into your brokerage in your ${life.money.mix} mix.`} onDone={amount => act({ t: 'invest', amount })} onClose={onClose} />
 
 export function InvestScreen({ life }: { life: Life }) {
-  const [move, setMove] = useState<'invest' | 'sell' | 'k401' | 'roth' | null>(null)
+  const [move, setMove] = useState<'sell' | 'k401' | 'roth' | null>(null)
   const m = life.money
   const pay = life.career.job?.pay ?? 0
   const terms = matchTerms(life)
@@ -88,12 +78,12 @@ export function InvestScreen({ life }: { life: Life }) {
   return (
     <Page title="Investments">
       <div className="hero"><small>Invested</small><strong>{money(invested(life))}</strong>{m.sheet && <span className={m.sheet.growth < 0 ? 'bad' : 'good'}>{m.sheet.growth < 0 ? 'Lost' : 'Gained'} {money(Math.abs(m.sheet.growth))} in the market last year</span>}</div>
-      <Section title="Save every year" aside="Repeats until you change it">
+      <InvestPanel life={life} />
+      <Section title="Retirement saving" aside="Every year">
         <Slide label="401(k)" value={m.save.k401} max={0.4} step={0.01} show={n => pct(n)} onSet={value => act({ t: 'save', key: 'k401', value })}
           note={pay ? `${money(k401Now)} a year before tax.${terms.rate ? missing ? ` You are giving up ${money((terms.upTo - m.save.k401) * pay * terms.rate)} a year of free match. Go to ${pct(terms.upTo)}.` : ' You get all of the employer match.' : ' No match at this job.'}` : 'Starts when you have a paycheck.'} />
         <Slide label="Roth IRA" value={m.save.roth} max={1} step={0.05} show={n => (n >= 0.99 ? 'Max' : n === 0 ? 'Off' : `${pct(n)} of the limit`)} onSet={value => act({ t: 'save', key: 'roth', value })}
           note={rothCap <= 0 ? 'You earn too much to put money in a Roth this year.' : `Up to ${money(Math.min(rothCap, pay || rothCap))} this year. Taxed now, never again.`} />
-        <Slide label="Brokerage" value={m.save.brokerage} max={0.4} step={0.01} show={n => (n ? `${pct(n)} of pay` : 'Off')} onSet={value => act({ t: 'save', key: 'brokerage', value })} note="Invested after the bills are paid." />
       </Section>
       <Section title="Investment mix">
         <Pick label="Investment mix" value={m.mix} onPick={value => act({ t: 'mix', value })} options={[
@@ -104,7 +94,7 @@ export function InvestScreen({ life }: { life: Life }) {
       </Section>
       <Section title="Accounts">
         <Row label="Brokerage" note={m.brokerage > 0 ? `${money(Math.max(0, m.brokerage - m.basis))} of it is growth` : 'Not opened yet'} value={money(m.brokerage)} />
-        <div className="chips"><button disabled={m.cash < 1} onClick={() => setMove('invest')}>Invest cash</button><button disabled={m.brokerage < 1} onClick={() => setMove('sell')}>Sell investments</button></div>
+        <div className="chips"><button disabled={m.brokerage < 1} onClick={() => setMove('sell')}>Sell investments</button></div>
         <Row label="401(k)" note={life.age < TAXES.retirement.penaltyFreeAge ? 'Tax and a 10% penalty before age 60' : 'Taxed as income when it comes out'} value={money(m.k401)} />
         <Row label="Roth IRA" note={`${money(m.rothBasis)} you can take back tax free`} value={money(m.roth)} />
         <div className="chips"><button disabled={m.k401 < 1} onClick={() => setMove('k401')}>Take from 401(k)</button><button disabled={m.roth < 1} onClick={() => setMove('roth')}>Take from Roth</button></div>
@@ -112,7 +102,6 @@ export function InvestScreen({ life }: { life: Life }) {
         {m.benefit > 0 && <Row label="Social Security" note="Every year for life" value={money(m.benefit)} />}
         {m.pension > 0 && <Row label="Pension" note="Every year for life" value={money(m.pension)} />}
       </Section>
-      {move === 'invest' && <InvestSheet life={life} onClose={() => setMove(null)} />}
       {move === 'sell' && <AmountSheet title="Sell investments" verb="Sell" max={m.brokerage} note={n => `About ${money(n * Math.max(0, 1 - m.basis / m.brokerage) * TAXES.capitalGains.rate)} goes to tax on the gains.`} onDone={n => act({ t: 'invest', amount: -n })} onClose={() => setMove(null)} />}
       {move === 'k401' && <AmountSheet title="Take from your 401(k)" verb="Withdraw" max={m.k401} note={n => { const t = federalTax(pay + n) - federalTax(pay) + stateTax(pay + n, stateOf(life.city)) - stateTax(pay, stateOf(life.city)); const p = life.age < TAXES.retirement.penaltyFreeAge ? n * TAXES.retirement.earlyPenalty : 0; return `You keep about ${money(n - t - p)}. ${money(t)} goes to tax${p ? ` and ${money(p)} is penalty` : ''}.` }} onDone={amount => act({ t: 'withdraw401k', amount })} onClose={() => setMove(null)} />}
       {move === 'roth' && <AmountSheet title="Take from your Roth" verb="Withdraw" max={m.roth} note={n => (life.age >= TAXES.retirement.penaltyFreeAge || n <= m.rothBasis ? 'No tax and no penalty.' : `${money(n - m.rothBasis)} of that is growth, and you would owe tax and a penalty on it.`)} onDone={amount => act({ t: 'withdrawRoth', amount })} onClose={() => setMove(null)} />}
@@ -182,33 +171,6 @@ function KidMoney({ life }: { life: Life }) {
   )
 }
 
-/** A forecast for the coming year from today's settings. */
-function PlanSection({ life }: { life: Life }) {
-  const m = life.money
-  const rents = rentIncome(life)
-  const wage = life.career.job?.pay ?? 0
-  const theirs = spousePay(life)
-  const filing = spouseOf(life) ? 'married' : 'single'
-  const kids = kidsBill(life).total
-  const pay = wage + rents + theirs
-  if (!(wage || theirs) || life.edu.current) return null
-  const self = !!life.career.job && !!careerById(life.career.job.careerId).selfEmployed
-  const k = Math.min(wage * m.save.k401, k401Limit(life.age))
-  const taxed = wage + theirs + rents * HOMES.costs.rentTaxed - k
-  const tax = Math.max(0, federalTax(taxed, filing) - childCredit(life, pay, filing === 'married')) + payrollTax(wage, self) + payrollTax(theirs) + stateTax(taxed, stateOf(life.city))
-  const living = livingCost(life, pay) + housingCost(life) + healthCost(life, pay)
-  const debts = studentBill(life, pay).yearly + otherBills(life)
-  const roth = Math.min(rothLimit(life.age, pay, filing), wage) * m.save.roth
-  const save = k + roth + pay * m.save.brokerage
-  const left = pay - tax - living - debts - save - Math.max(0, kids)
-  const parts: [string, number][] = [['Taxes', tax], ['Living', living], ...(kids > 1 ? [['Kids', kids] as [string, number]] : []), [life.homes.some(h => h.loanId) ? 'Debts, mortgage' : 'Debt payments', debts], ['Saving', save]]
-  return (
-    <Section title="The year ahead" aside={`${money(pay)} coming in`}>
-      {parts.map(([k, v]) => <div className="meter" key={k}><span>{k}</span><Bar value={v} max={pay} tone="plain" /><b>{money(v)}</b></div>)}
-      <Row label={left >= 0 ? 'Left over' : 'Short'} note={left >= 0 ? 'Before cars, bonuses and surprises. Some of it tends to disappear.' : 'This comes out of savings, then onto a card.'} value={money(left)} tone={left >= 0 ? 'good' : 'bad'} />
-    </Section>
-  )
-}
 function LastYear({ s }: { s: YearSheet }) {
   const inn: [string, number][] = [['Salary', s.salary], ['Bonus', s.bonus], ['Your spouse', s.spouse ?? 0], ['Other income', s.other], ['Employer match', s.match], ['Borrowed', s.borrowed]]
   const out: [string, number][] = [['Federal tax', s.fedTax], ['Social Security and Medicare', s.payroll], ['State tax', s.stateTax], ['Housing', s.housing], ['Living costs', s.living], ['Health', s.health], ['Cars', s.cars], ['Kids and support', s.kids ?? 0], ['School', s.school], ['Debt payments', s.debt], ['Unplanned spending', s.leak]]

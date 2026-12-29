@@ -43,6 +43,12 @@ export function upkeepCost(life: Life, car: Car): number {
   return model.maintain * older * balance(life).carLife.care[car.care].cost * ('wrench' in life.memory.flags ? balance(life).carLife.wrench : 1)
 }
 
+/** What one car costs to keep for a year before anything breaks. The first car gets most of the miles. */
+export function carBill(life: Life, car: Car, main: boolean) {
+  const model = carModel(car.modelId)
+  return { insurance: insuranceCost(life, model, car.coverage) * (main ? 1 : 0.6), fuel: fuelCost(life, model) * (main ? 1 : 0.25), upkeep: upkeepCost(life, car) }
+}
+
 export const carTerms = (price: number) => (price >= DEALING.longLoans.over ? DEALING.longLoans.terms : LOANS.auto.terms)
 export function carQuote(life: Life, listing: ForSale, pay: 'cash' | 'loan', down: number, months: number, tradeInId: string | null): CarQuote {
   const model = carModel(listing.modelId)
@@ -63,7 +69,6 @@ export function carQuote(life: Life, listing: ForSale, pay: 'cash' | 'loan', dow
   const base = { price, tax, tradeValue, tradeOwed: Math.round(tradeOwed), back, insurance, running }
   if (pay === 'cash') {
     const short = total > life.money.cash
-    if (!short && life.money.cash - total + back < 3000) warnings.push('This leaves you with almost nothing in the bank.')
     if (income > 0 && running / income > 0.1) warnings.push(`Insurance, gas and upkeep alone would run ${money(running)} a year.`)
     return { ...base, down: total, financed: 0, rate: 0, monthly: 0, interest: 0, shareOfIncome: 0, approved: !short, reason: short ? `You need ${money(total)} and have ${money(life.money.cash)}.` : null, warnings, needs: [atLeast('Cash', total, life.money.cash, 0, money)] }
   }
@@ -265,8 +270,8 @@ export function carsYear(life: Life): number {
     const model = carModel(car.modelId)
     const share = car === life.garage[0] ? 1 : 0.25
     const care = cfg.care[car.care]
-    const upkeep = upkeepCost(life, car)
-    total += insuranceCost(life, model, car.coverage) * (share === 1 ? 1 : 0.6) + fuelCost(life, model) * share + upkeep
+    const { insurance, fuel, upkeep } = carBill(life, car, share === 1)
+    total += insurance + fuel + upkeep
     const known = isCatalog(car.modelId)
     car.miles += Math.round((known ? yearlyMiles(car.modelId) : cfg.milesPerYear) * share * rng.range(0.8, 1.2))
     car.age++

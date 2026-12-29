@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import type { Life } from '../../engine'
+import type { Action, Life } from '../../engine'
 import { DEALERS, DEALING, LOANS, carModel, carName, colorName, dealerById, dealerName, type DealerId } from '../../engine/data'
 import { carQuote, carTerms, garageSpots } from '../../engine/systems/cars'
 import { dealWord, findListing, inspectionCost, listings, report, type Listing } from '../../engine/systems/dealers'
+import { freeCash } from '../../engine/systems/budget'
+import { FreeAfter } from '../Budget'
 import { CarArt } from '../CarArt'
 import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Slide } from '../parts'
 import { icons } from '../icons'
@@ -139,8 +141,9 @@ function BuySheet({ life, l, onClose }: { life: Life; l: Listing; onClose: () =>
   const q = carQuote(life, l, pay, down, months, tradeIn)
   const maxDown = Math.max(0, Math.floor(Math.min(cash, need)))
   const stuck = full && !tradeIn
+  const action: Action = { t: 'buyCar', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, months: pay === 'loan' ? months : 0, tradeIn }
   return (
-    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={stuck || (pay === 'cash' && !q.approved)} onClick={() => { if (act({ t: 'buyCar', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, months: pay === 'loan' ? months : 0, tradeIn })) bought() }}>{stuck ? 'No room for it' : pay === 'loan' ? <>Apply for the loan<small>{money(q.monthly)} a month</small></> : !q.approved ? 'Not enough cash' : q.back > 0 ? 'Sign and take the check' : `Pay ${money(q.down)}`}</button>}>
+    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={stuck || (pay === 'cash' && !q.approved)} onClick={() => { if (act(action)) bought() }}>{stuck ? 'No room for it' : pay === 'loan' ? <>Apply for the loan<small>{money(q.monthly)} a month</small></> : !q.approved ? 'Not enough cash' : q.back > 0 ? 'Sign and take the check' : `Pay ${money(q.down)}`}</button>}>
       <Pick label="Payment" value={pay} onPick={setPay} options={[{ id: 'cash', label: 'Pay cash' }, { id: 'loan', label: 'Finance' }]} />
       {dealer.trade && life.garage.length > 0 && <div className="chips">{life.garage.map(c => <button key={c.id} aria-pressed={tradeIn === c.id} onClick={() => setTrade(tradeIn === c.id ? null : c.id)}>Trade in the {carName(c.modelId)}</button>)}</div>}
       {pay === 'loan' && <>
@@ -158,6 +161,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: Listing; onClose: () =>
         <Row label="Total interest" note={`Over ${months} months`} value={money(q.interest)} tone={q.interest > q.price * 0.2 ? 'bad' : undefined} />
       </> : q.back > 0 ? <Row label="Back to you" note={`Leaves ${money(cash + q.back)}`} value={money(q.back)} tone="good" /> : <Row label="Out of your pocket today" note={`Leaves ${money(Math.max(0, cash - q.down))}`} value={money(q.down)} />}
       <Row label="Cost to run" note={`${money(q.insurance)} of it is insurance`} value={`${money(q.running)} a year`} />
+      {!stuck && life.age >= 18 && <FreeAfter life={life} action={action} guess={pay === 'loan' && !q.approved ? freeCash(life) - q.monthly * 12 - q.running : undefined} />}
       {stuck && <p className="warn">You have nowhere to park another car.</p>}
       {q.reason && <p className="warn">{pay === 'loan' ? 'They will likely say no. ' : ''}{q.reason}</p>}
       {!q.reason && q.warnings.map(w => <p className="warn soft" key={w}>{w}</p>)}

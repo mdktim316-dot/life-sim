@@ -413,3 +413,24 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .gallery button { display: grid; gap: 4px; padding: 6px 6px 10px; border-radius: 12px; background: var(--panel); color: inherit; text-align: center; content-visibility: auto; contain-intrinsic-size: auto 130px; }
 .gallery small { display: grid; color: var(--soft); min-height: 2.4em; align-content: center; overflow-wrap: anywhere; }
 .gallery b { color: var(--ink); }
+
+/* Assets: how you live, and the year as one short statement */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tiles button { display: grid; gap: 1px; min-height: 68px; padding: 9px 12px; border-radius: 12px; background: var(--raised); border: 2px solid transparent; text-align: left; }
+.tiles b { font-weight: 600; font-size: 15px; line-height: 1.2; }
+.tiles strong { font: 700 22px/1.15 var(--sign); font-variant-numeric: tabular-nums; } .tiles strong small { font: 400 13px var(--body, inherit); color: var(--soft); }
+.tiles em { font-style: normal; font-size: 12.5px; line-height: 1.25; color: var(--soft); } .tiles em.good { color: var(--good); } .tiles em.bad { color: var(--bad); }
+.tiles button[aria-checked=true] { border-color: var(--road); background: #274a3f; }
+.statement dl { margin: 0; font-variant-numeric: tabular-nums; }
+.statement dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.statement dt { color: var(--soft); } .statement dd { margin: 0; font-weight: 600; }
+.statement .in dt { color: var(--ink); }
+.free { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-top: 2px solid var(--line); margin-top: 6px; padding-top: 8px; }
+.free span { font-weight: 600; font-size: 17px; }
+.free strong { font: 700 42px/1 var(--sign); font-variant-numeric: tabular-nums; }
+.investing .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 12px; }
+.pairs > div { display: grid; align-content: start; gap: 1px; padding: 10px 12px; border-radius: 12px; background: var(--raised); border: 2px solid transparent; }
+.pairs small { font-size: 13px; color: var(--soft); } .pairs strong { font: 700 27px/1.1 var(--sign); font-variant-numeric: tabular-nums; }
+.pairs .moving { border-color: var(--road); }
+.chips.even { display: grid; grid-template-columns: repeat(3, 1fr); } .chips.even button { text-align: center; }
+.investing .go { margin-top: 6px; width: 100%; }

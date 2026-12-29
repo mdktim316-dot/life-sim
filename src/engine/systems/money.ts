@@ -66,20 +66,12 @@ export function childMoney(life: Life, carCosts: number) {
   life.memory.flags.car_help = life.turn
 }
 
-/** The yearly money screen: in, taxes, living, debt, savings, what's left. */
-export function moneyYear(life: Life, work: WorkYear, school: { earned: number; borrowed: number; paid: number }, carCosts: number, homes = { cost: 0, rent: 0 }) {
+/** What a year brings in and what it has to pay before you decide anything. Changes nothing, so the budget screen and the year itself use the same math. */
+export function flows(life: Life, work: WorkYear, inSchool: boolean, carCosts: number, homes = { cost: 0, rent: 0 }) {
   const m = life.money
   const def = life.career.job ? careerById(life.career.job.careerId) : null
   const wages = work.salary + work.bonus
   const state = stateOf(life.city)
-  const inSchool = !!life.edu.current || school.paid > 0
-  life.career.earnings.push(wages)
-
-  // Social Security and pension
-  if (life.age === TAXES.socialSecurity.claimAge) {
-    m.benefit = Math.round(socialSecurity(life.career.earnings))
-    if (m.benefit > 0) tell(life, 4, 'money', `Social Security starts: ${money(m.benefit)} a year, based on your 35 best years.`)
-  }
   const benefit = life.age >= TAXES.socialSecurity.claimAge ? m.benefit : 0
   const pension = life.career.retired && life.age >= 60 ? m.pension : 0
   const other = work.other + benefit + pension + homes.rent
@@ -87,38 +79,68 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   // A spouse's pay lands in the same account, and you file together
   const spouse = spouseOf(life)
   const matePay = payOf(spouse)
-  const filing = spouse ? 'married' : 'single'
+  const filing: 'married' | 'single' = spouse ? 'married' : 'single'
   const kids = kidsBill(life)
   const gross = wages + other + matePay
-
   // Saving at work comes out before tax
   const k401 = wages > 0 ? Math.min(k401Limit(life.age), wages * m.save.k401) : 0
   const match = matchTerms(life)
   const fullMatch = wages * match.upTo * match.rate
   const matched = Math.min(k401, wages * match.upTo) * match.rate
-  const matchMissed = Math.max(0, fullMatch - matched)
-  if (matchMissed > 1) life.tally.matchMissed += matchMissed
-
   const taxable = wages + taxedOther + matePay - k401
-  let fedTax = Math.max(0, federalTax(taxable, filing) - childCredit(life, gross, !!spouse))
+  const fedTax = Math.max(0, federalTax(taxable, filing) - childCredit(life, gross, !!spouse))
   const payroll = payrollTax(wages, !!def?.selfEmployed) + payrollTax(matePay)
-  let stTax = stateTax(taxable, state)
-
+  const stTax = stateTax(taxable, state)
   const housing = (inSchool ? 0 : rentCost(life)) + homes.cost
   // With no paycheck and little in the bank, people cut back whether they planned to or not
   const broke = !life.career.job && !life.career.retired && m.cash + m.brokerage < 25000
-  let living = inSchool ? 0 : livingCost(life, gross) * (broke ? 0.62 : 1)
+  // School budgets already hold a normal room and board, so only the difference is yours
+  const living = inSchool ? livingCost(life, 0) - livingCost({ ...life, lifestyle: 'normal' }, 0) : livingCost(life, gross) * (broke ? 0.62 : 1)
   const health = healthCost(life, gross) + (life.career.extraCover && isAttending(life) ? MALPRACTICE.extraCover : 0)
   const familyCars = inSchool ? family(life).kidCars * (parentsOf(life).length ? 1 : 0) : 0
   const cars = carCosts * (1 - familyCars)
   const bill = studentBill(life, gross)
   const cardMin = m.card * LOANS.cardRules.minPayPct
   const cardInterest = m.card * LOANS.card.rate
+  return { wages, state, benefit, pension, other, spouse, matePay, filing, kids, gross, k401, matched, matchMissed: Math.max(0, fullMatch - matched), taxable, fedTax, payroll, stTax, housing, living, health, cars, bill, cardMin, cardInterest, debtDue: bill.yearly + otherBills(life) + cardMin }
+}
+/** Where money goes once the bills are paid: the card, the saving you set up, and then whatever slips away. */
+export function spread(life: Life, f: ReturnType<typeof flows>, available: number) {
+  const m = life.money
+  // Some of whatever is left always goes to things nobody planned. Less of it does with discipline.
+  const l = balance(life).leak
+  const leak = life.edu.current ? 0 : available * clamp(l.base - life.stats.discipline * l.perDiscipline, l.min, 1)
+  available -= leak
+  const cardPaid = Math.min(m.card, Math.max(0, available))
+  available -= cardPaid
+  const rothCap = Math.min(rothLimit(life.age, f.taxable, f.filing), f.wages)
+  const roth = f.wages > 0 ? Math.min(rothCap * m.save.roth, Math.max(0, available)) : 0
+  available -= roth
+  // What they put away at work counts as money the two of you invested
+  const theirs = f.spouse?.own ? f.matePay * LOVE.habits[f.spouse.own.habit].save : 0
+  const brokerage = Math.min((f.gross - f.matePay) * m.save.brokerage + theirs, Math.max(0, available))
+  return { cardPaid, rothCap, roth, brokerage, leak, rest: available - brokerage }
+}
+
+/** The yearly money screen: in, taxes, living, debt, savings, what's left. */
+export function moneyYear(life: Life, work: WorkYear, school: { earned: number; borrowed: number; paid: number }, carCosts: number, homes = { cost: 0, rent: 0 }) {
+  const m = life.money
+  const inSchool = !!life.edu.current || school.paid > 0
+  life.career.earnings.push(work.salary + work.bonus)
+
+  // Social Security and pension
+  if (life.age === TAXES.socialSecurity.claimAge) {
+    m.benefit = Math.round(socialSecurity(life.career.earnings))
+    if (m.benefit > 0) tell(life, 4, 'money', `Social Security starts: ${money(m.benefit)} a year, based on your 35 best years.`)
+  }
+  const f = flows(life, work, inSchool, carCosts, homes)
+  const { wages, state, other, matePay, filing, kids, gross, k401, matched, matchMissed, taxable, payroll, housing, health, cars, bill, cardMin, cardInterest, debtDue } = f
+  let { fedTax, stTax, living } = f
+  if (matchMissed > 1) life.tally.matchMissed += matchMissed
   m.card += cardInterest
   life.tally.interestPaid += cardInterest
 
   let available = gross - k401 - fedTax - payroll - stTax - housing - living - health - cars - kids.total
-  const debtDue = bill.yearly + otherBills(life) + cardMin
   let shortage = Math.max(0, debtDue - available)
   let borrowed = school.borrowed
   const startCash = m.cash
@@ -232,20 +254,9 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   available = Math.max(0, available)
 
   // What is left: card first, then the saving you set up, then the bank
-  const cardPaid = Math.min(m.card, Math.max(0, available))
+  const { cardPaid, rothCap, roth, brokerage, leak, rest } = spread(life, f, available)
   m.card -= cardPaid
-  available -= cardPaid
-  const rothCap = Math.min(rothLimit(life.age, taxable, filing), wages)
-  const roth = wages > 0 ? Math.min(rothCap * m.save.roth, Math.max(0, available)) : 0
-  available -= roth
-  // What they put away at work counts as money the two of you invested
-  const theirs = spouse?.own ? matePay * LOVE.habits[spouse.own.habit].save : 0
-  const brokerage = Math.min((gross - matePay) * m.save.brokerage + theirs, Math.max(0, available))
-  available -= brokerage
-  // Money without a job to do tends to get spent. Automatic saving is out of reach of this.
-  const l = balance(life).leak
-  const leak = life.edu.current ? 0 : available * clamp(l.base - life.stats.discipline * l.perDiscipline, l.min, 1)
-  available -= leak
+  available = rest
   m.cash += available
   if (m.card > 0 && m.cash > 2500) {
     const pay = Math.min(m.card, m.cash - 2500)
