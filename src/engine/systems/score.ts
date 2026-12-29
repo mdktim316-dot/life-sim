@@ -11,8 +11,7 @@ export function scoreLife(life: Life): { total: number; parts: ScorePart[] } {
   const peak = Math.max(0, ...snaps.map(s => s.netWorth))
   const last = netWorth(life)
   const wealthOf = (n: number) => clamp(Math.log(Math.max(n, 1) / c.wealthFloor) / Math.log(c.wealthTop / c.wealthFloor), 0, 1)
-  const rise = { low: 0.1, modest: 0.06, middle: 0.02, comfortable: 0, wealthy: -0.06 }[life.wealth]
-  const wealth = clamp(wealthOf(peak) * 0.55 + wealthOf(last) * 0.45 + (peak > 100000 ? rise : 0), 0, 1)
+  const wealth = clamp(wealthOf(peak) * 0.55 + wealthOf(last) * 0.45, 0, 1)
   const happy = average(snaps.map(s => s.happiness))
   const health = average(snaps.map(s => s.health))
   const rel = average(snaps.map(s => s.rel))
@@ -23,7 +22,7 @@ export function scoreLife(life: Life): { total: number; parts: ScorePart[] } {
   const parts: ScorePart[] = [
     { key: 'happiness', label: 'Happiness', max: c.happiness, points: c.happiness * clamp((happy - 25) / 63, 0, 1), why: `Averaged ${Math.round(happy)} out of 100 over your life` },
     { key: 'wealth', label: 'Wealth', max: c.wealth, points: c.wealth * wealth, why: `Peaked at ${money(peak)}, ended with ${money(last)}` },
-    { key: 'health', label: 'Health', max: c.health, points: c.health * (clamp((life.age - 18) / (c.fullAge - 18), 0, 1) * 0.65 + clamp((health - 25) / 55, 0, 1) * 0.35), why: `Lived to ${life.age} with average health of ${Math.round(health)}` },
+    { key: 'health', label: 'Health', max: c.health, points: c.health * (clamp(life.age / c.fullAge, 0, 1) * 0.65 + clamp((health - 25) / 55, 0, 1) * 0.35), why: `Lived to ${life.age} with average health of ${Math.round(health)}` },
     { key: 'relationships', label: 'Relationships', max: c.relationships, points: c.relationships * clamp((rel - 20) / 68, 0, 1), why: `Closeness averaged ${Math.round(rel)} out of 100` },
     { key: 'impact', label: 'Impact', max: c.impact, points: c.impact * impact, why: impact > 0.75 ? 'Many people are better off because you were here' : impact > 0.4 ? 'You left things better than you found them' : 'Few people outside your circle felt the difference' },
     { key: 'goals', label: 'Goals', max: c.goals, points: c.goals * goalShare, why: goals.length ? `Met ${met} of ${goals.length}` : 'You never set any' },

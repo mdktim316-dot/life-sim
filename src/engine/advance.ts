@@ -2,11 +2,12 @@ import type { Life } from './types'
 import { carsValue, clamp, invested, netWorth, relAverage, say, totalDebt } from './util'
 import { economyYear } from './systems/economy'
 import { schoolYear, takeMcat } from './systems/school'
+import { childYear } from './systems/child'
 import { refreshOpenings, workYear } from './systems/career'
 import { cpaYear } from './careers/accounting'
 import { researchYear } from './careers/medicine'
 import { carsYear } from './systems/cars'
-import { creditYear, moneyYear } from './systems/money'
+import { childMoney, creditYear, moneyYear } from './systems/money'
 import { bodyYear, deathCheck, peopleYear } from './systems/body'
 import { eventsYear } from './systems/events'
 import { goalsYear } from './systems/goals'
@@ -32,20 +33,27 @@ export function advanceYear(life: Life) {
   life.age++
   economyYear(life)
 
-  const inSchool = !!life.edu.current
-  takeMcat(life)
-  const school = schoolYear(life)
-  const stipend = researchYear(life)
-  const startedNow = inSchool && !life.edu.current // graduated this year: work starts next year
-  const work = startedNow && life.career.job && life.career.job.years === 0 && school.paid > 0 && life.career.job.startAge === life.age ? { salary: 0, bonus: 0, other: 0 } : workYear(life)
-  work.other += stipend
-  cpaYear(life)
+  if (life.age <= 18 && !life.career.job && !life.edu.current && life.edu.level !== 'ged') {
+    // Growing up. Your family carries the bills until you finish high school.
+    childYear(life)
+    childMoney(life, carsYear(life))
+    clean(life)
+  } else {
+    const inSchool = !!life.edu.current
+    takeMcat(life)
+    const school = schoolYear(life)
+    const stipend = researchYear(life)
+    const startedNow = inSchool && !life.edu.current // graduated this year: work starts next year
+    const work = startedNow && life.career.job && life.career.job.years === 0 && school.paid > 0 && life.career.job.startAge === life.age ? { salary: 0, bonus: 0, other: 0 } : workYear(life)
+    work.other += stipend
+    cpaYear(life)
 
-  let carCosts = carsYear(life)
-  if (!life.garage.length && !life.edu.current) carCosts += cityById(life.city).transit ? balance(life).transit.cityCost : balance(life).transit.noCarCost
-  moneyYear(life, work, school, carCosts)
-  clean(life)
-  creditYear(life)
+    let carCosts = carsYear(life)
+    if (!life.garage.length && !life.edu.current) carCosts += cityById(life.city).transit ? balance(life).transit.cityCost : balance(life).transit.noCarCost
+    moneyYear(life, work, school, carCosts)
+    clean(life)
+    creditYear(life)
+  }
 
   bodyYear(life)
   peopleYear(life)
@@ -85,7 +93,7 @@ export function retire(life: Life) {
   if (job) {
     const def = careerById(job.careerId)
     const years = career.exp[def.group] ?? 0
-    if (def.pension && years >= 10) life.money.pension = Math.round(job.pay * def.pension * years)
+    if (def.pension && years >= (def.pensionYears ?? 10)) life.money.pension = Math.round(job.pay * def.pension * years)
   }
   career.retiredAge = life.age
 }

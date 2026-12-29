@@ -1,6 +1,9 @@
 // What a save looks like on disk, and how old ones are brought up to date.
 import { SAVE_VERSION, type Life, type Snapshot, type Summary } from '../engine'
+import type { Setup, Wealth } from '../engine'
 import { clean } from '../engine/advance'
+import { CITIES, EVENTS, PICKABLE, cityById } from '../engine/data'
+import { refreshOpenings } from '../engine/systems/career'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
 export interface PastLife { id: string; name: string; age: number; score: number; netWorth: number; title: string; summary: Summary; snapshots: Snapshot[]; life: Life }
@@ -10,19 +13,64 @@ export interface PastLife { id: string; name: string; age: number; score: number
  * Never edit or remove an old one. Add the next, raise SAVE_VERSION in src/engine/create.ts,
  * and keep the fixture in tests/fixtures so old saves stay covered.
  */
-export const migrations: Record<number, (life: any) => any> = {}
+export const migrations: Record<number, (life: any) => any> = {
+  // Version 2: every life starts at birth. Family wealth has new names, school effort became one choice, and job odds became requirements.
+  1: life => {
+    const { effort, accepted, ...edu } = life.edu
+    const degree = edu.degrees.find((d: any) => d.level === 'bachelor') ?? edu.degrees[0]
+    life.wealth = WEALTH[life.wealth] ?? life.wealth
+    life.setup = birthSetup(life.setup)
+    life.edu = {
+      ...edu, k12: null, study: effort.grades >= 4 ? 'hard' : effort.grades <= 2 ? 'slack' : 'coast', tutor: false, club: null, hours: !edu.current ? 'none' : effort.work >= 4 ? 'lots' : effort.work >= 2 ? 'few' : 'none',
+      clubYears: 2, research: 1, hsGpa: Math.max(3, degree?.gpa ?? 3), sat: 1150, satTries: 1, mcatTries: edu.mcat === null ? 0 : 1, tried: {},
+      offers: accepted ? [{ id: `${accepted.programId}|${accepted.schoolName}`, programId: accepted.programId, schoolName: accepted.schoolName, turn: life.turn }] : [],
+    }
+    life.career.cpa.prep = {}
+    life.career.openings = []
+    life.tally.trouble = 0
+    life.history = []
+    for (const card of life.pending) if (card.kind === 'graduate') {
+      card.options = card.options.filter((o: any) => /^(job\d+|none)$/.test(o.id))
+      for (const o of card.data?.offers ?? []) delete o.odds
+    }
+    life.pending = life.pending.filter((c: any) => c.kind !== 'school')
+    for (const [id, level] of Object.entries(bestLevels(life))) life.memory.flags[`held_${id}`] = level
+    return life
+  },
+}
+const WEALTH: Record<string, Wealth> = { low: 'poor', modest: 'working', middle: 'middle', comfortable: 'upper', wealthy: 'rich' }
+/** The old records keep titles, not levels, so the safest reading is that every past job was the entry level. */
+function bestLevels(life: any): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const j of life.career.history) if (j.careerId !== 'medicine') out[j.careerId] = Math.max(out[j.careerId] ?? 0, 0)
+  return out
+}
+/** Turns any older start screen into the one we have now, so "same setup" still works on every past life. */
+export function birthSetup(old: any): Setup {
+  if (!old?.mode) return old as Setup
+  const from = CITIES.find(c => c.id === old.city)
+  const city = from && !from.old ? from.id : (PICKABLE.find(c => c.level === from?.level) ?? PICKABLE[0]).id
+  return { first: old.first, last: old.last, pronoun: old.pronoun, city, wealth: WEALTH[old.wealth] ?? old.wealth, stats: { happiness: 60, health: old.stats.health, smarts: old.stats.smarts, looks: old.stats.looks } }
+}
 
 export function upgrade(life: any): Life {
   let version = Number(life?.saveVersion)
   if (!Number.isInteger(version) || version < 1) throw new Error('This file is not a saved life.')
   if (version > SAVE_VERSION) throw new Error('This save comes from a newer version of the game. Reload the app and try again.')
+  const first = version
   while (version < SAVE_VERSION) {
     life = migrations[version](life)
     life.saveVersion = ++version
   }
   if (typeof life.first !== 'string' || typeof life.age !== 'number' || !life.stats || !life.money || !life.career || !life.edu || !life.world || !life.memory ||
     ![life.pending, life.log, life.snapshots, life.garage, life.people, life.history, life.pastCars].every(Array.isArray)) throw new Error('This file is missing parts of the life it should hold.')
+  // An event can be cut from the game while a save still has it waiting
+  const known = new Set(EVENTS.map(e => e.id))
+  life.pending = life.pending.filter((p: any) => p.kind !== 'event' || known.has(p.eventId))
+  life.memory.scheduled = life.memory.scheduled.filter((x: any) => known.has(x.event))
+  cityById(life.city)
   clean(life)
+  if (first < 2 && !life.dead) refreshOpenings(life)
   return life
 }
 

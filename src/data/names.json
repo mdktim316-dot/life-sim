@@ -14,7 +14,7 @@
     "electrical": ["Mister Sparkly", "Rosendint Electric", "EMCORk", "I.E.Yes Residential", "Local 26½", "Quantar Services", "Cupertino Electrick"],
     "school_district": ["{city} Publick Schools"],
     "self": ["your own truck"],
-    "military": ["the Army", "the Navy", "the Air Force", "the Marine Corps", "the Coast Guard"]
+    "military": ["the Army", "the Air Force", "the Marine Corps"]
   },
   "schools": {
     "ivy": ["Harvord", "Yail", "Princetown", "Stanfurd", "Kornell", "Browne", "Dartmyth", "Columbeea", "Penn-ultimate", "MIT-ish", "Dook"],

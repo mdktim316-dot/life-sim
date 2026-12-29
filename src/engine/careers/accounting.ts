@@ -1,6 +1,7 @@
 import { CPA, LOANS, PARTNERSHIP } from '../data'
 import type { Life } from '../types'
-import { bump, clamp, logistic, money, regret, round, say, uid, win } from '../util'
+import { bump, clamp, money, round, say, uid, win } from '../util'
+import { atLeast, judge, whole, type Standing } from '../req'
 import { stream } from '../rng'
 import { collegeDegree } from '../cond'
 import { addLoan } from '../systems/loans'
@@ -16,17 +17,17 @@ const isPassed = (life: Life, id: string) => id in life.career.cpa.passed
 export const choicePassed = (life: Life) => CPA.sections.some(s => !s.core && isPassed(life, s.id))
 export const examsComplete = (life: Life) => CPA.sections.filter(s => s.core).every(s => isPassed(life, s.id)) && choicePassed(life)
 
-/** Real 2026 pass rates, moved by study, smarts, discipline, stress and how hard work is pushing. */
-export function cpaOdds(life: Life, sectionId: string, study = life.career.cpa.study, load = life.career.cpa.sections.length): number {
+/** The score you are heading for on a section. 75 passes. What you study carries into the next try. */
+export function cpaScore(life: Life, sectionId: string, study = life.career.cpa.study, load = Math.max(1, life.career.cpa.sections.length)): number {
+  const c = CPA.score
   const section = CPA.sections.find(s => s.id === sectionId)!
   const plan = CPA.study.find(s => s.id === study)!
-  if (plan.hours === 0) return 0
   const s = life.stats
-  const work = life.career.effort === 'high' ? -0.35 : life.career.effort === 'low' ? 0.2 : 0
-  const spread = -0.3 * Math.max(0, load - (study === 'all_in' ? 3 : study === 'steady' ? 2 : 1))
-  const x = Math.log(section.pass / (1 - section.pass)) + plan.boost + (s.smarts - 62) * 0.028 + (s.discipline - 58) * 0.022 - Math.max(0, s.stress - 62) * 0.02 + work + spread
-  return clamp(logistic(x), 0.03, 0.97)
+  const room = study === 'all_in' ? 2 : 1
+  const points = Math.max(0, plan.points - Math.max(0, load - room) * c.spread) * (0.8 + s.discipline / 250) * (life.career.effort === 'high' ? 0.9 : 1)
+  return Math.round(clamp(c.base + s.smarts * c.smarts + ((collegeDegree(life)?.gpa ?? 3) - 3) * c.gpa + (section.pass - 0.5) * c.section + (life.career.cpa.prep[sectionId] ?? 0) + points, 0, 99))
 }
+export const cpaStanding = (life: Life, id: string, study?: string, load?: number): Standing => judge([atLeast('Score', CPA.needScore, cpaScore(life, id, study, load), CPA.close, whole, 'What you study this year counts next time too.')])
 
 /** Sit for the sections you planned this year. */
 export function cpaYear(life: Life) {
@@ -36,19 +37,23 @@ export function cpaYear(life: Life) {
     const rng = stream(life, 'cpa')
     const passed: string[] = []
     const failed: string[] = []
-    const cost = cpa.sections.length * CPA.fee + (cpa.attempts === 0 ? CPA.reviewCourse : 0)
+    const list = cpa.sections.filter(id => !isPassed(life, id))
+    const cost = list.length * CPA.fee + (cpa.attempts === 0 ? CPA.reviewCourse : 0)
     life.money.cash -= cost
-    for (const id of cpa.sections) {
-      if (isPassed(life, id)) continue
+    for (const id of list) {
       cpa.attempts++
-      if (rng.chance(cpaOdds(life, id))) {
+      const score = cpaScore(life, id, cpa.study, list.length)
+      if (rng.chance(cpaStanding(life, id, cpa.study, list.length).odds)) {
         cpa.passed[id] = life.turn
-        passed.push(id)
-      } else failed.push(id)
+        passed.push(`${id} with a ${Math.max(CPA.needScore, score)}`)
+      } else {
+        failed.push(`${id} with a ${Math.min(CPA.needScore - 1, score)}`)
+        cpa.prep[id] = (cpa.prep[id] ?? 0) + plan.points * CPA.score.keep
+      }
     }
     if (passed.length || failed.length) {
-      say(life, passed.length >= failed.length ? 'good' : 'bad', `CPA exam: ${passed.length ? `passed ${passed.join(' and ')}` : ''}${passed.length && failed.length ? ', ' : ''}${failed.length ? `failed ${failed.join(' and ')}` : ''}. Fees and materials came to ${money(cost)}.`)
-      bump(life, 'happiness', passed.length * 3 - failed.length * 3)
+      say(life, passed.length >= failed.length ? 'good' : 'bad', `CPA exam: ${passed.length ? `passed ${passed.join(' and ')}` : ''}${passed.length && failed.length ? ', ' : ''}${failed.length ? `failed ${failed.join(' and ')}. What you learned counts next time` : ''}. Fees and materials came to ${money(cost)}.`)
+      bump(life, 'happiness', passed.length * 3 - failed.length * 2)
     }
   }
   // Passed sections expire if the rest are not done in time
@@ -56,8 +61,8 @@ export function cpaYear(life: Life) {
     for (const [id, when] of Object.entries(cpa.passed)) {
       if (life.turn - when >= CPA.creditYears) {
         delete cpa.passed[id]
-        say(life, 'bad', `Your ${id} credit expired. You did not finish the other sections inside the window, so you have to pass it again.`)
-        regret(life, `Let a passed CPA section expire`, 15)
+        cpa.prep[id] = Math.max(cpa.prep[id] ?? 0, 16)
+        say(life, 'bad', `Your ${id} credit expired. You did not finish the other sections inside the window, so you have to pass it again. Most of it will come back to you.`)
       }
     }
   }
@@ -91,7 +96,7 @@ export function partnerCard(life: Life) {
     options: [
       { id: 'loan', label: 'Buy in with the firm loan', detail: 'Payments start this year' },
       { id: 'cash', label: 'Pay cash', detail: money(cost), ...(life.money.cash < cost ? { disabled: `You have ${money(life.money.cash)}` } : {}) },
-      { id: 'no', label: 'Stay a director', detail: 'The offer may not come again' },
+      { id: 'no', label: 'Stay a director', detail: 'You can ask again next year' },
     ],
     data: { cost },
   })
@@ -100,7 +105,6 @@ export function resolvePartner(life: Life, option: string, cost: number) {
   if (!life.career.job) return say(life, 'bad', 'You lost the job before the partnership papers were signed.')
   if (option === 'no') {
     say(life, 'choice', 'You turned down the partnership. The room got quiet, and then the meeting moved on.')
-    life.career.job!.yearsAtLevel += 3
     return
   }
   if (option === 'cash') life.money.cash -= cost

@@ -56,12 +56,12 @@ export interface Job {
 export interface JobRecord { title: string; employer: string; careerId: string; from: number; to: number; lastPay: number; why: string }
 export interface Opening {
   id: string; careerId: string; level: number; title: string; employer: string; pool: string
-  pay: number; city: string; odds: number; stressShift: number; status: 'open' | 'rejected'; specialty?: string | null
+  pay: number; city: string; stressShift: number; status: 'open' | 'rejected'; specialty?: string | null
 }
 export interface Career {
   job: Job | null; history: JobRecord[]; exp: Record<string, number>; expYears: number
   licenses: string[]; effort: Effort; perf: number; openings: Opening[]; applied: number
-  cpa: { passed: Record<string, number>; sections: string[]; study: string; attempts: number }
+  cpa: { passed: Record<string, number>; sections: string[]; study: string; attempts: number; prep: Record<string, number> }
   extraCover: boolean; retired: boolean; retiredAge: number | null; unemployedYears: number
   peakPay: number; masterTries: number; passedOver: number; earnings: number[] // yearly wages for Social Security
 }
@@ -149,6 +149,9 @@ export type Action =
   | { t: 'leaveSchool' }
   | { t: 'applyJob'; openingId: string }
   | { t: 'quitJob' }
+  | { t: 'askRaise' }
+  | { t: 'askPromotion' }
+  | { t: 'moreClasses' }
   | { t: 'retire' }
   | { t: 'lifestyle'; value: Lifestyle }
   | { t: 'housing'; value: Housing }

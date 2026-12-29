@@ -1,11 +1,13 @@
-import { LOANS, SCHOOLS, TAXES, balance, carModel, careerById, cityById, majorById } from './data'
+import { LOANS, SCHOOLS, TAXES, balance, carModel, careerById, cityById, clubById, majorById } from './data'
 import type { Action, Life, Opening } from './types'
 import { advanceYear, clean, retire } from './advance'
-import { bump, clamp, inline, invested, money, say, uid } from './util'
+import { bump, clamp, inline, invested, money, parentsOf, say, uid } from './util'
 import { stream } from './rng'
 import { collegeDegree } from './cond'
-import { applySchool, canStudyMcat, enroll, finishSchool, schoolChoices } from './systems/school'
-import { endJob, graduationCard, offerCard, refreshOpenings, resolveOffer, takeJob } from './systems/career'
+import { missingLine } from './req'
+import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSchool, gedStanding, pickMajor, schoolStanding, startAt, takeSat } from './systems/school'
+import { leaveHighSchool, resolveFirstCar, startCareer } from './systems/child'
+import { askPromotion, askRaise, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveOffer, takeJob } from './systems/career'
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
 import { resolveRank } from './careers/medicine'
@@ -30,12 +32,26 @@ export function perform(life: Life, action: Action): string | null {
     case 'effort':
       life.career.effort = action.value
       return null
-    case 'schoolEffort': {
-      const total = Object.values(action.value).reduce((a, b) => a + b, 0)
-      if (total !== balance(life).school.effortPoints || Object.values(action.value).some(v => v < 0)) return 'Effort has to add up to 10.'
-      life.edu.effort = { ...action.value }
+    case 'study':
+      if (!canChooseStudy(life)) return 'That choice starts in middle school.'
+      life.edu.study = action.value
       return null
-    }
+    case 'tutor':
+      if (action.value && !canChooseStudy(life)) return 'That choice starts in middle school.'
+      life.edu.tutor = action.value
+      return null
+    case 'club':
+      if (action.value && !clubsOpen(life).some(c => c.id === action.value)) return 'That is not offered at your school.'
+      life.edu.club = action.value
+      if (action.value) say(life, 'choice', `You joined: ${clubById(action.value).name.toLowerCase()}.`)
+      return null
+    case 'hours':
+      if (action.value !== 'none' && life.age < 14) return 'You can work part time from 14.'
+      if (!life.edu.k12 && !life.edu.current) return 'Part-time hours go with being a student. Look for a job instead.'
+      life.edu.hours = action.value
+      return null
+    case 'sat':
+      return takeSat(life)
     case 'internTarget':
       life.edu.internTarget = action.value
       return null
@@ -61,26 +77,41 @@ export function perform(life: Life, action: Action): string | null {
       if (action.value) life.memory.flags.extra_cover = life.turn
       else delete life.memory.flags.extra_cover
       return null
-    case 'applySchool': {
-      const option = schoolChoices(life).find(c => c.id === action.programId)
-      if (!option) return 'That program is not open to you.'
-      if (option.blocked) return option.blocked
-      if (action.programId === 'med' && m.cash < SCHOOLS.medSchool.applyCost) return `Applications cost about ${money(SCHOOLS.medSchool.applyCost)}.`
-      applySchool(life, action.programId, action.major)
+    case 'applyCollege':
+      return applyTo(life, action.id)
+    case 'enroll':
+      return beginSchool(life, action.id)
+    case 'moreClasses': {
+      const degree = collegeDegree(life)
+      if (!degree || life.edu.current) return 'This is for after your degree.'
+      if (life.memory.flags.more_classes === life.turn) return 'One round of classes a year.'
+      if (degree.gpa >= 3.95) return 'Your GPA has nowhere left to go.'
+      if (m.cash < 6000) return `A year of night classes costs about $6,000. You have ${money(m.cash)}.`
+      m.cash -= 6000
+      life.memory.flags.more_classes = life.turn
+      degree.gpa = Math.round((degree.gpa + (3.95 - degree.gpa) * 0.4) * 100) / 100
+      bump(life, 'stress', 5)
+      say(life, 'school', `You took a year of night classes and earned A's. Schools now count your GPA as ${degree.gpa.toFixed(2)}.`)
       return null
     }
-    case 'ged':
-      if (life.edu.level !== 'none') return 'You already have a diploma.'
+    case 'ged': {
+      if (life.edu.level !== 'none' || life.edu.k12) return life.edu.k12 ? 'You are still in high school.' : 'You already have a diploma.'
+      const standing = gedStanding(life)
+      if (standing.status === 'no') return missingLine(standing)
       if (m.cash < SCHOOLS.ged.cost) return `The tests cost ${money(SCHOOLS.ged.cost)}.`
       m.cash -= SCHOOLS.ged.cost
-      if (stream(life, 'ged', life.count++).chance(clamp(0.62 + (life.stats.smarts - 45) * 0.01, 0.35, 0.96))) {
+      if (stream(life, 'ged', life.count++).chance(standing.odds)) {
         life.edu.level = 'ged'
         say(life, 'good', 'You passed all four GED tests. It took you some nights at the library, and nobody can take it back.')
         bump(life, 'happiness', 5)
         bump(life, 'discipline', 2)
         refreshOpenings(life)
-      } else say(life, 'bad', 'You missed the passing score on the math section. You can sit for it again.')
+      } else {
+        life.memory.flags.ged_tries = (life.memory.flags.ged_tries ?? 0) + 1
+        say(life, 'bad', 'You missed the passing score on the math section by a little. You can sit for it again.')
+      }
       return null
+    }
     case 'changeMajor': {
       const now = life.edu.current
       if (!now || now.level === 'master' || now.level === 'professional') return 'You are not in an undergraduate program.'
@@ -92,10 +123,15 @@ export function perform(life: Life, action: Action): string | null {
       return null
     }
     case 'leaveSchool':
+      if (life.edu.k12) {
+        if (life.age < 16) return 'You have to stay in school until you are 16.'
+        leaveHighSchool(life)
+        return null
+      }
       if (!life.edu.current) return 'You are not in school.'
       say(life, 'choice', `You left ${life.edu.current.schoolName} without finishing.`)
       life.tally.regrets.push({ text: `Left ${life.edu.current.schoolName} without a degree`, size: 22 })
-      life.edu.accepted = null
+      life.edu.offers = []
       finishSchool(life)
       refreshOpenings(life)
       return null
@@ -103,20 +139,28 @@ export function perform(life: Life, action: Action): string | null {
       const o = life.career.openings.find(x => x.id === action.openingId)
       if (!o || o.status === 'rejected') return 'That opening is closed.'
       if (life.career.applied >= balance(life).work.maxApplications) return 'You have sent out all the applications you have time for this year.'
+      if (life.career.job && careerById(life.career.job.careerId).contract && life.career.job.years < 4) return contractLine(life)
+      const standing = openingStanding(life, o)
+      if (standing.status === 'no') return `${missingLine(standing)}.`
       life.career.applied++
       if (o.careerId === 'electrical_contractor') {
         takeJob(life, o)
         return null
       }
-      if (stream(life, 'apply', life.count++).chance(o.odds)) offerCard(life, o)
+      if (standing.status === 'ready' || stream(life, 'apply', life.count++).chance(standing.odds)) offerCard(life, o)
       else {
         o.status = 'rejected'
-        say(life, 'info', `${o.employer} passed on you for ${inline(o.title)}.`)
+        say(life, 'info', `${o.employer} went with someone else for ${inline(o.title)}. You were just short: ${missingLine(standing)}.`)
       }
       return null
     }
+    case 'askRaise':
+      return askRaise(life)
+    case 'askPromotion':
+      return askPromotion(life)
     case 'quitJob':
       if (!life.career.job) return 'You are not working.'
+      if (careerById(life.career.job.careerId).contract && life.career.job.years < 4) return contractLine(life)
       say(life, 'choice', `You quit your job at ${life.career.job.employer}.`)
       endJob(life, 'Quit')
       refreshOpenings(life)
@@ -140,9 +184,12 @@ export function perform(life: Life, action: Action): string | null {
       life.lifestyle = action.value
       return null
     case 'housing':
+      if (life.age < 18) return 'You live with your family until you are 18.'
+      if (life.housing === 'barracks') return 'Your housing comes with the uniform.'
+      if (action.value === 'barracks' || action.value === 'own') return 'That is not something you can pick here.'
       if (action.value === 'campus') return 'Campus housing comes with being a student.'
       if (action.value === 'parents') {
-        if (!life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) return 'That is not an option anymore.'
+        if (!parentsOf(life).length) return 'That is not an option anymore.'
         if (life.age > balance(life).housing.parentsMaxAge) return 'Your parents turned your room into something else years ago.'
       }
       life.housing = action.value
@@ -152,7 +199,9 @@ export function perform(life: Life, action: Action): string | null {
       return null
     case 'move': {
       if (action.city === life.city) return null
+      if (life.age < 18) return 'You can move out of town once you are 18.'
       if (life.edu.current) return 'Finish or leave school before you move.'
+      if (life.career.job && careerById(life.career.job.careerId).contract) return 'The military decides where you live while you serve.'
       const cost = balance(life).housing.moveCost
       if (m.cash < cost) return `Moving costs about ${money(cost)}. You have ${money(m.cash)}.`
       const job = life.career.job
@@ -307,15 +356,17 @@ function choose(life: Life, option: string): string | null {
       break
     case 'offer':
       resolveOffer(life, option, data.opening as Opening)
-      if (!life.career.job && life.setup.path === 'trade' && life.turn === 0 && option === 'no') graduationCard(life)
       break
-    case 'school':
-      if (option === 'yes') {
-        const programId = data.programId as string
-        if (life.career.job && programId !== 'community') endJob(life, 'Back to school')
-        enroll(life, programId, data.major as string | null, data.schoolName as string)
-        life.career.openings = []
-      } else say(life, 'choice', `You turned down ${data.schoolName as string}.`)
+    case 'school': // only in saves from before version 2
+      say(life, 'choice', 'You set the letter aside. Schools are listed under Actions now.')
+      break
+    case 'path':
+      return choosePath(life, option)
+    case 'major':
+      pickMajor(life, option)
+      break
+    case 'firstcar':
+      resolveFirstCar(life, option, (data.gifts ?? {}) as Record<string, { modelId: string; cash: number }>)
       break
     case 'graduate':
       return graduateChoice(life, option, data.offers as unknown as Opening[])
@@ -338,23 +389,40 @@ function choose(life: Life, option: string): string | null {
   return null
 }
 
+const contractLine = (life: Life) => {
+  const left = 4 - life.career.job!.years
+  return `You signed a four-year contract. ${left} year${left === 1 ? '' : 's'} to go.`
+}
+/** Start at a school, stepping out of a full-time job if it can't run alongside. */
+function beginSchool(life: Life, id: string): string | null {
+  const school = findSchool(life, id)
+  const before = life.career.job
+  const error = startAt(life, id)
+  if (error) return error
+  if (before && school?.programId !== 'community') endJob(life, 'Back to school')
+  if (life.edu.current?.level !== 'associate') life.career.openings = []
+  return null
+}
+/** Meeting a school's bar on the day you have to choose is as good as having applied. */
+function takeSeat(life: Life, id: string): string | null {
+  const school = findSchool(life, id)
+  if (school && school.programId !== 'community' && !life.edu.offers.some(o => o.id === id) && schoolStanding(life, school).status === 'ready') life.edu.offers.push({ id, programId: school.programId, schoolName: school.name, turn: life.turn })
+  return beginSchool(life, id)
+}
+function choosePath(life: Life, option: string): string | null {
+  if (option.startsWith('enroll:')) return takeSeat(life, option.slice(7))
+  if (option === 'trade' || option === 'military') takeJob(life, startCareer(life, option === 'trade' ? 'electrician' : 'military'))
+  else if (option === 'work') graduationCard(life)
+  else say(life, 'choice', 'You took a year. Your parents gave you chores and a deadline.')
+  return null
+}
 function graduateChoice(life: Life, option: string, offers: Opening[]): string | null {
-  if (option.startsWith('job')) {
-    life.edu.accepted = null
-    takeJob(life, offers[Number(option.slice(3))])
-  } else if (option === 'accepted') {
-    const seat = life.edu.accepted!
-    enroll(life, seat.programId, null, seat.schoolName)
-  } else if (option === 'med' || option === 'macc') {
-    if (option === 'med' && life.money.cash < SCHOOLS.medSchool.applyCost) {
-      life.money.card += SCHOOLS.medSchool.applyCost
-      life.money.cash += SCHOOLS.medSchool.applyCost
-    }
-    if (!applySchool(life, option, null)) graduationCard(life)
-    else if (life.pending.length && life.pending[0].kind === 'school') life.pending[0].options[1] = { id: 'no', label: 'Turn it down and look for work' }
-  } else if (option === 'transfer') {
-    const major = life.edu.degrees[0]?.major ?? 'economics'
-    if (!applySchool(life, 'in_state', major)) applySchool(life, 'private', major)
-  } else say(life, 'choice', 'You decided to keep looking.')
+  if (option.startsWith('job')) takeJob(life, offers[Number(option.slice(3))])
+  else if (option.startsWith('seat:')) return beginSchool(life, option.slice(5))
+  else if (option.startsWith('apply:')) {
+    const error = applyTo(life, option.slice(6))
+    if (error) say(life, 'info', error)
+    return error ? null : beginSchool(life, option.slice(6))
+  } else say(life, 'choice', 'You decided to look around first.')
   return null
 }

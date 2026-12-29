@@ -5,7 +5,7 @@ import { hash, Rng, stream } from '../rng'
 import { hasHealthCover, meets } from '../cond'
 import { addLoan } from './loans'
 import { charge } from './wallet'
-import { endJob, offerCard, promote } from './career'
+import { endJob, offerCard, openingStanding, promote } from './career'
 import { accident } from './cars'
 import { bankruptcy } from './money'
 
@@ -30,11 +30,12 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const alive = (roles: string[]) => life.people.filter(p => p.alive && roles.includes(p.role))
   const friends = alive(['friend']).sort((a, b) => b.rel - a.rel)
   const parents = alive(['mother', 'father']).sort((a, b) => b.rel - a.rel)
+  const siblings = alive(['sibling'])
   const car = life.garage[0]
   const ctx: Ctx = {
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
-    school: life.edu.current?.schoolName ?? 'school', car: car ? carModel(car.modelId).name : 'car', fictional: rng.pick(NAMES.fictional), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
+    school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', car: car ? carModel(car.modelId).name : 'car', fictional: rng.pick(NAMES.fictional), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
     coworker: rng.pick(['Dana', 'Marcus', 'Priya', 'Owen', 'Teresa', 'Kenji', 'Renee', 'Andre', 'Nora', 'Felix']), title: life.career.job ? inline(life.career.job.title) : '', ...carried,
   }
   for (const [key, amount] of Object.entries(event.amounts ?? {})) if (!(key in carried)) ctx[key] = String(amountOf(life, amount, rng, ctx))
@@ -75,7 +76,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     life.money.basis += n
   }
   for (const [who, by] of Object.entries(fx.rel ?? {})) {
-    const list = life.people.filter(p => p.alive && (who === 'all' || (who === 'friend' ? p.role === 'friend' : p.role === 'mother' || p.role === 'father')))
+    const list = life.people.filter(p => p.alive && (who === 'all' || (who === 'friend' ? p.role === 'friend' : who === 'sibling' ? p.role === 'sibling' : p.role === 'mother' || p.role === 'father')))
     const targets = who === 'friend' ? list.sort((a, b) => (b.name.startsWith(ctx.friend) ? 1 : 0) - (a.name.startsWith(ctx.friend) ? 1 : 0)).slice(0, 1) : list
     for (const p of targets) p.rel = clamp(p.rel + (by as number), 0, 100)
   }
@@ -103,25 +104,28 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   if (fx.newFriend) meetSomeone(life, rng)
   if (fx.offer) someoneKnewSomeone(life)
   if (fx.bankruptcy) bankruptcy(life)
-  if (fx.gpa && life.edu.current) life.edu.current.gpaSum += fx.gpa * Math.max(1, life.edu.current.gpaYears)
+  const books = life.edu.current ?? life.edu.k12
+  if (fx.gpa && books) books.gpaSum = clamp(books.gpaSum + fx.gpa * Math.max(1, books.gpaYears), 0, 4 * Math.max(1, books.gpaYears))
+  if (fx.trouble) life.tally.trouble = Math.max(0, life.tally.trouble + fx.trouble)
   if (fx.win) win(life, fill(fx.win, ctx), 40)
   if (fx.regret) regret(life, fill(fx.regret, ctx), 40)
 }
 
 /** Friends come and go. This is how new ones arrive. */
-function meetSomeone(life: Life, rng: Rng) {
+export function meetSomeone(life: Life, rng: Rng) {
   if (life.people.filter(p => p.role === 'friend' && p.alive).length >= 5) return
   const used = new Set(life.people.map(p => p.name.split(' ')[0]).concat(life.first))
   const pronoun = rng.weighted(['she', 'he', 'they'] as const, p => (p === 'they' ? 0.12 : 1))
   const first = rng.pick(PEOPLE.first[pronoun].filter(n => !used.has(n)))
-  life.people.push({ id: uid(life, 'per'), role: 'friend', name: `${first} ${rng.pick(PEOPLE.last)}`, pronoun, age: Math.max(18, life.age + rng.int(-5, 6)), rel: rng.int(46, 60), alive: true })
+  life.people.push({ id: uid(life, 'per'), role: 'friend', name: `${first} ${rng.pick(PEOPLE.last)}`, pronoun, age: life.age < 23 ? Math.max(0, life.age + rng.int(-1, 1)) : Math.max(18, life.age + rng.int(-5, 6)), rel: rng.int(46, 60), alive: true })
   say(life, 'people', `You have a new friend, ${first}.`)
 }
 
 /** Networking works: the best opening you could plausibly get turns into an offer. */
 function someoneKnewSomeone(life: Life) {
-  const best = life.career.openings.filter(o => o.status === 'open' && o.odds > 0.12).sort((a, b) => b.pay * Math.min(0.8, b.odds) - a.pay * Math.min(0.8, a.odds))[0]
-  if (best) offerCard(life, best)
+  const pay = life.career.job?.pay ?? 0
+  const best = life.career.openings.filter(o => o.status === 'open' && openingStanding(life, o).status !== 'no').sort((a, b) => b.pay - a.pay)[0]
+  if (best && best.pay > pay) offerCard(life, best)
 }
 
 function pickOutcome(life: Life, outcomes: Outcome[], boost: EventChoice['boost'], rng: Rng): Outcome {
@@ -180,6 +184,8 @@ export function eventsYear(life: Life) {
   for (let i = 0; i < count; i++) {
     const open = EVENTS.filter(e => {
       if (e.scheduled) return false
+      // Grown-up events never reach a kid unless they say so
+      if (life.age < 18 && !(e.when.age && e.when.age[0] < 18)) return false
       const last = life.memory.seen[e.id]
       if (last !== undefined && (!e.repeat || life.turn - last < e.repeat)) return false
       return meets(life, e.when)

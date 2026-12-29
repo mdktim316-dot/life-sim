@@ -10,7 +10,9 @@ export const collegeDegree = (life: Life) => life.edu.degrees.find(d => d.level 
 export const currentGpa = (life: Life) => {
   const now = life.edu.current
   if (now && now.gpaYears > 0) return now.gpaSum / now.gpaYears
-  return latestDegree(life)?.gpa ?? 0
+  if (latestDegree(life)) return latestDegree(life)!.gpa
+  const k = life.edu.k12
+  return k ? (k.gpaYears ? k.gpaSum / k.gpaYears : (k.last ?? 0)) : (life.edu.hsGpa ?? 0)
 }
 export const isResident = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level === 0
 export const isAttending = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level > 0
@@ -42,7 +44,7 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.career && !(job && c.career.includes(job.careerId))) return false
   if (c.level && !(job && inRange(job.level, c.level))) return false
   if (c.jobYears && !(job && inRange(job.years, c.jobYears))) return false
-  if (c.inSchool !== undefined && c.inSchool !== !!edu.current) return false
+  if (c.inSchool !== undefined && c.inSchool !== !!(edu.current || edu.k12)) return false
   if (c.program && !(edu.current && c.program.includes(edu.current.programId))) return false
   if (c.resident !== undefined && c.resident !== isResident(life)) return false
   if (c.attending !== undefined && c.attending !== isAttending(life)) return false
@@ -64,6 +66,12 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.hasParent !== undefined && c.hasParent !== life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) return false
   if (!inRange(life.credit, c.credit)) return false
   if (c.insured !== undefined && c.insured !== hasHealthCover(life)) return false
+  if (c.hasSibling !== undefined && c.hasSibling !== life.people.some(p => p.role === 'sibling' && p.alive)) return false
+  if (c.stage && !(edu.k12 && c.stage.includes(edu.k12.stage))) return false
+  if (c.club && !(edu.club && c.club.includes(edu.club))) return false
+  if (c.study && !((edu.current || edu.k12) && c.study.includes(edu.study))) return false
+  if (c.hours && !c.hours.includes(edu.hours)) return false
+  if (!inRange(life.tally.trouble, c.trouble)) return false
   if (c.stats) for (const [key, range] of Object.entries(c.stats)) if (!inRange(life.stats[key as StatKey], range as Range)) return false
   return true
 }

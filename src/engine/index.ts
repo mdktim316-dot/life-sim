@@ -39,5 +39,5 @@ export function replay(life: Life): Life {
   return fresh
 }
 export * from './types'
-export { newLife, randomSetup, statsLeft, expectedGpa, SAVE_VERSION } from './create'
+export { newLife, randomSetup, rollField, setupFields, SAVE_VERSION, type SetupField } from './create'
 export { perform } from './actions'

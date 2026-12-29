@@ -1,6 +1,7 @@
-import { LOANS, MALPRACTICE, TAXES, balance, careerById } from '../data'
+import { LOANS, MALPRACTICE, TAXES, balance, careerById, cityById } from '../data'
 import type { Life, Loan, YearSheet } from '../types'
-import { bump, cityCost, cityRent, clamp, money, regret, say, sum, win } from '../util'
+import { bump, cityCost, clamp, money, parentsOf, regret, say, sum, win } from '../util'
+import { family } from './school'
 import { isAttending } from '../cond'
 import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateOf, stateTax } from './taxes'
 import { addLoan, incomePlanYearly, isFederal, payYear } from './loans'
@@ -11,22 +12,23 @@ import type { WorkYear } from './career'
 
 export function housingCost(life: Life): number {
   const h = balance(life).housing
-  if (life.housing === 'campus') return 0
+  if (life.housing === 'campus' || life.housing === 'barracks') return 0
   if (life.housing === 'parents') return h.parentsCost
-  const rent = h.aloneRent * cityRent(life.city) * (life.housing === 'roommates' ? h.roommatesShare : 1)
+  const rent = cityById(life.city).rent * 12 * (life.housing === 'roommates' ? h.roommatesShare : 1)
   const taste = { frugal: 0.9, normal: 1, comfortable: 1.2, lavish: 1.6 }[life.lifestyle]
   return rent * taste
 }
 export function livingCost(life: Life, gross: number): number {
   const l = balance(life).living[life.lifestyle]
-  const home = life.housing === 'parents' ? 0.72 : 1
+  const home = life.housing === 'parents' ? 0.72 : life.housing === 'barracks' ? 0.6 : 1
   return (l.base * cityCost(life.city)) * home + gross * l.pct
 }
 export function healthCost(life: Life, gross: number): number {
   const h = balance(life).healthInsurance
   const job = life.career.job
   if (life.age >= h.medicareAge) return h.medicare
-  if (job && !careerById(job.careerId).selfEmployed) return life.age < h.parentsUntil && ['middle', 'comfortable', 'wealthy'].includes(life.wealth) ? 0 : h.employer
+  if (job?.careerId.startsWith('military')) return 0
+  if (job && !careerById(job.careerId).selfEmployed) return life.age < h.parentsUntil && ['middle', 'upper', 'rich'].includes(life.wealth) ? 0 : h.employer
   if (life.age < h.parentsUntil || life.edu.current) return 0
   return life.money.insured ? Math.min(h.market, gross * h.marketMaxPct) : 0
 }
@@ -43,6 +45,19 @@ export function studentBill(life: Life, gross: number): { plan: 'standard' | 'in
   return { plan: 'standard', yearly: standard }
 }
 export const otherBills = (life: Life) => sum(life.money.loans.filter(l => l.status === 'repay' && !isFederal(l)).map(l => Math.min(l.payment * 12, l.balance * (1 + l.rate))))
+
+/** Before eighteen the only bills with your name on them come from a car. */
+export function childMoney(life: Life, carCosts: number) {
+  if (carCosts <= 0) return
+  const due = carCosts * (1 - family(life).kidCars * (parentsOf(life).length ? 1 : 0))
+  const paid = Math.min(life.money.cash, due)
+  life.money.cash -= paid
+  if (due - paid < 50) return
+  for (const p of parentsOf(life)) p.rel = clamp(p.rel - 2, 0, 100)
+  const last = life.memory.flags.car_help
+  if (last === undefined) say(life, 'money', `Insurance, gas and repairs came to ${money(due)} on your side, more than you had. Your family covered ${money(due - paid)} and brought it up at dinner.`)
+  life.memory.flags.car_help = life.turn
+}
 
 /** The yearly money screen: in, taxes, living, debt, savings, what's left. */
 export function moneyYear(life: Life, work: WorkYear, school: { earned: number; borrowed: number; paid: number }, carCosts: number) {
@@ -82,7 +97,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   const broke = !life.career.job && !life.career.retired && m.cash + m.brokerage < 25000
   let living = inSchool ? 0 : livingCost(life, gross) * (broke ? 0.62 : 1)
   const health = healthCost(life, gross) + (life.career.extraCover && isAttending(life) ? MALPRACTICE.extraCover : 0)
-  const familyCars = inSchool ? { low: 0.1, modest: 0.35, middle: 0.75, comfortable: 1, wealthy: 1 }[life.wealth] : 0
+  const familyCars = inSchool ? family(life).kidCars * (parentsOf(life).length ? 1 : 0) : 0
   const cars = carCosts * (1 - familyCars)
   const bill = studentBill(life, gross)
   const cardMin = m.card * LOANS.cardRules.minPayPct

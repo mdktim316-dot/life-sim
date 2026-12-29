@@ -24,18 +24,18 @@ export interface City { id: string; name: string; state: string; level: Tier; tr
 export interface Club { id: string; name: string; where: string[]; hours: number; cost: number; detail: string; fx: Partial<Record<StatKey, number>>; network?: number; impact?: number; research?: number }
 export interface LevelDef {
   id: string; title: string; pay: [number, number, number]; bonus?: [number, number]; minYears: number; maxYears?: number
-  promo: number; stress: number; needs?: Cond; special?: string; source: string
+  ready?: number; stress: number; needs?: Cond; special?: string; source: string
 }
 export interface CareerDef {
   id: string; group: string; name: string; effort: string; blurb: string
-  pools: { pool: string; weight: number; shift: number; bar: number; stress: number }[]
+  pools: { pool: string; weight: number; shift: number; stress: number }[]
   cityAdjust: number; onlyCities?: string[]; layoff: number; match: { rate: number; upTo: number }; impact: number; joy: number
-  pension?: number; selfEmployed?: boolean; swing?: number; startCost?: number; payFromMajor?: boolean
-  entries: { level: number; odds: number; elite?: boolean; when: Cond }[]; levels: LevelDef[]
+  pension?: number; pensionYears?: number; contract?: number; selfEmployed?: boolean; swing?: number; startCost?: number; payFromMajor?: boolean
+  entries: { level: number; when: Cond }[]; levels: LevelDef[]
 }
-export interface EffortOption { id: Effort; label: string; detail: string; perf: number; stress: number; happy: number; rel: number; pay: number; health: number }
+export interface EffortOption { id: Effort; label: string; detail: string; perf: number; hours: number; stress: number; happy: number; rel: number; pay: number; health: number }
 export interface Major { id: string; name: string; early: number; mid: number; hard: number; field: string; jobs: string[] }
-export interface Specialty { id: string; name: string; title: string; pay: number; years: number; matchRate: number; bar: number; stress: number }
+export interface Specialty { id: string; name: string; title: string; pay: number; years: number; bar: number; research: number; stress: number }
 export interface CarModel {
   id: string; level: number; name: string; body: string; isNew: boolean; price: number; miles: number; age: number; feel: string; react: string
   maintain: number; fuel: number; insure: number; reliability: number; looks: number; joy: number; drop: number; firstDrop: number; floor: number; hp: number; zero60: number
@@ -52,6 +52,8 @@ export const CITY_LEVELS = citiesFile.levels
 export const TIERS = Object.keys(CITY_LEVELS) as Tier[]
 /** Every city, with its tier's numbers filling in anything it doesn't set itself. */
 export const CITIES = citiesFile.cities.map(c => ({ ...CITY_LEVELS[c.level as Tier], ...c })) as City[]
+/** The ten you can live in. The rest only exist for older saves. */
+export const PICKABLE = CITIES.filter(c => !c.old)
 export const FAMILY = family
 export const CLUBS = clubsFile.clubs as Club[]
 export const TAXES = taxes
@@ -66,6 +68,8 @@ export const SPECIALTIES = jobs.specialties as Specialty[]
 export const RESIDENT_PAY = jobs.residentPay.byYear
 export const APPRENTICE = jobs.apprenticeship
 export const CPA = jobs.cpa
+export const BOARDS = jobs.boards
+export const PROMOTION = jobs.promotion
 export const PARTNERSHIP = jobs.partnership
 export const MALPRACTICE = jobs.malpractice
 export const CARS = carsFile.models as CarModel[]

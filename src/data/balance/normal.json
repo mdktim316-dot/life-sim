@@ -22,7 +22,9 @@
     "alone": { "happy": 2, "rel": 0 },
     "roommates": { "happy": 0, "rel": 2 },
     "parents": { "happy": -3, "rel": 1 },
-    "campus": { "happy": 2, "rel": 3 }
+    "campus": { "happy": 2, "rel": 3 },
+    "barracks": { "happy": -2, "rel": 0 },
+    "own": { "happy": 4, "rel": 1 }
   },
   "leak": { "source": "tuning", "base": 0.62, "perDiscipline": 0.005, "min": 0.1 },
   "transit": { "source": "tuning", "cityCost": 1400, "noCarCost": 2600, "noCarHappy": -5, "noCarPerf": -4 },
@@ -75,36 +77,9 @@
     "source": "tuning",
     "check": "Shaped so the stock index compounds near 7% a year after inflation over long stretches.",
     "phases": {
-      "boom": {
-        "name": "Boom",
-        "stock": [0.165, 0.12],
-        "bond": [0.012, 0.04],
-        "layoff": 0.55,
-        "hire": 1.12,
-        "raise": 1.15,
-        "bonus": 1.2,
-        "next": { "boom": 0.45, "normal": 0.42, "recession": 0.13 }
-      },
-      "normal": {
-        "name": "Steady",
-        "stock": [0.09, 0.145],
-        "bond": [0.02, 0.045],
-        "layoff": 1,
-        "hire": 1,
-        "raise": 1,
-        "bonus": 1,
-        "next": { "boom": 0.25, "normal": 0.63, "recession": 0.12 }
-      },
-      "recession": {
-        "name": "Recession",
-        "stock": [-0.17, 0.16],
-        "bond": [0.035, 0.05],
-        "layoff": 3.0,
-        "hire": 0.55,
-        "raise": 0.35,
-        "bonus": 0.55,
-        "next": { "boom": 0.08, "normal": 0.6, "recession": 0.32 }
-      }
+      "boom": { "name": "Boom", "stock": [0.165, 0.12], "bond": [0.012, 0.04], "layoff": 0.55, "hire": 1.12, "raise": 1.15, "bonus": 1.2, "next": {"boom": 0.45, "normal": 0.42, "recession": 0.13} },
+      "normal": { "name": "Steady", "stock": [0.09, 0.145], "bond": [0.02, 0.045], "layoff": 1, "hire": 1, "raise": 1, "bonus": 1, "next": {"boom": 0.25, "normal": 0.63, "recession": 0.12} },
+      "recession": { "name": "Recession", "stock": [-0.17, 0.16], "bond": [0.035, 0.05], "layoff": 3.0, "hire": 0.55, "raise": 0.35, "bonus": 0.55, "next": {"boom": 0.08, "normal": 0.6, "recession": 0.32} }
     },
     "rebound": 0.07,
     "cashReturn": 0.005,
@@ -114,17 +89,15 @@
     "source": "tuning",
     "raise": [0.02, 0.05],
     "raiseTopSlow": 0.9,
-    "promoScale": 1,
     "layoffScale": 1,
-    "firePerf": 22,
+    "firePerf": 26,
     "severance": 0.18,
     "unemploymentPay": 0.12,
-    "maxApplications": 3,
+    "maxApplications": 6,
     "counterWin": 0.55,
     "counterLose": 0.1,
     "counterBump": [0.03, 0.08],
-    "stuckYears": 4,
-    "stuckFade": 0.72
+    "perfPull": 0.55
   },
   "school": {
     "source": "tuning",
@@ -142,7 +115,7 @@
     "probationYears": 2,
     "jobHours": { "none": 0, "few": 10, "lots": 20 },
     "jobStress": { "none": 0, "few": 3, "lots": 9 },
-    "free": { "k12": 38, "college": 48, "med": 32, "work": 74, "none": 70 },
+    "free": { "k12": 38, "college": 48, "med": 32, "work": 78, "none": 70 },
     "internBase": 0.3
   },
   "stats": {

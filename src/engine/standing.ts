@@ -1,0 +1,84 @@
+// Turns a condition from the data files into a checklist: what is needed, what you have, and how close you are.
+import { PROMOTION, careerById, cityById, majorById, type CareerDef } from './data'
+import type { Cond, Life, StatKey } from './types'
+import { clamp, inline, money } from './util'
+import { collegeDegree, currentGpa, latestDegree } from './cond'
+import { atLeast, gpaText, judge, must, whole, type Need, type Standing } from './req'
+
+const EDU: Record<string, string> = { none: 'No diploma', ged: 'GED', hs: 'High school', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Medical degree' }
+const LICENSE: Record<string, string> = { cpa: 'CPA license', physician: 'Medical license', journeyman: 'Journeyman license', master_electrician: 'Master electrician license' }
+const INTERN: Record<string, string> = { banking: 'Banking internship', accounting: 'Accounting internship', finance: 'Finance internship', teaching: 'Student teaching', field: 'Internship' }
+const GROUP: Record<string, string> = { accounting: 'accounting', banking: 'banking or deals', finance: 'corporate finance', medicine: 'medicine', trade: 'electrical work', retail: 'retail', office: 'office work', teaching: 'teaching', field: 'your field', military: 'the military' }
+const STAT: Record<StatKey, string> = { health: 'Health', happiness: 'Happiness', smarts: 'Smarts', looks: 'Looks', discipline: 'Discipline', reputation: 'Reputation', stress: 'Stress' }
+const years = (n: number) => `${n} year${n === 1 ? '' : 's'}`
+const STUDENT_TIP = 'Study Harder in school raises it.'
+
+export function condNeeds(life: Life, c: Cond): Need[] {
+  const { edu, career } = life
+  const out: Need[] = []
+  if (c.age) out.push(life.age < c.age[0] ? must('Age', false, String(life.age), undefined, `${c.age[0]} or older`) : c.age[1] !== null && life.age > c.age[1] ? must('Age', false, String(life.age), undefined, `${c.age[1]} or younger`) : must('Age', true, String(life.age), undefined, c.age[1] === null ? `${c.age[0]} or older` : `${c.age[0]} to ${c.age[1]}`))
+  if (c.edu) {
+    const degree = c.edu.includes('ged') ? 'Diploma or GED' : c.edu.includes('associate') ? 'Two-year degree or higher' : 'Four-year degree'
+    out.push(must('Education', c.edu.includes(edu.level), edu.k12 ? 'Still in high school' : EDU[edu.level], degree === 'Diploma or GED' ? 'The GED counts.' : 'Any accredited school works.', degree))
+  }
+  if (c.major) {
+    const major = edu.current?.major ?? collegeDegree(life)?.major ?? latestDegree(life)?.major ?? null
+    out.push(must('Major', !!major && c.major.includes(major), major ? majorById(major).name : 'None', undefined, c.major.slice(0, 3).map(m => majorById(m).name).join(', ').replace(/, ([^,]*)$/, ' or $1')))
+  }
+  if (c.gpa) out.push(atLeast('GPA', c.gpa[0], currentGpa(life), 0.12, gpaText, STUDENT_TIP))
+  if (c.internship) out.push(must(INTERN[c.internship[0]] ?? 'Internship', c.internship.some(i => edu.internships.includes(i)), c.internship.some(i => edu.internships.includes(i)) ? 'Yes' : 'No', 'Aim for one from sophomore year on.'))
+  if (c.network) out.push(atLeast('Network', c.network[0], edu.network, 6, whole, 'Clubs, better-known schools and years at work build it.'))
+  for (const [group, n] of Object.entries(c.exp ?? {})) out.push(atLeast(`Years in ${GROUP[group] ?? group}`, n, career.exp[group] ?? 0, 0, whole))
+  if (c.expYears !== undefined) out.push(atLeast('Years of work', c.expYears, career.expYears, 0, whole))
+  for (const l of c.license ?? []) out.push(must(LICENSE[l] ?? l, career.licenses.includes(l), career.licenses.includes(l) ? 'Yes' : 'No', l === 'cpa' ? 'Four exam sections plus a year of accounting work.' : undefined))
+  if (c.perf) out.push(atLeast('Performance', c.perf[0], career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'))
+  if (c.cash) out.push(atLeast('Cash', c.cash[0], life.money.cash, 0, money))
+  for (const [key, range] of Object.entries(c.stats ?? {})) out.push(atLeast(STAT[key as StatKey], range![0], life.stats[key as StatKey], 6, whole, key === 'reputation' ? 'Strong reviews and promotions build it.' : key === 'health' ? 'Use your free time for fitness.' : undefined))
+  return out
+}
+
+/** A five-year bar from finance work after a securities case. It ends. */
+export const barLeft = (life: Life) => ('barred' in life.memory.flags ? Math.max(0, 5 - (life.turn - life.memory.flags.barred)) : 0)
+const FINANCE = ['banking', 'finance', 'accounting']
+
+/** The highest level you have already held in a career. That door stays open. */
+export const heldLevel = (life: Life, careerId: string) => (life.memory.flags[`held_${careerId}`] ?? -1)
+
+export function entryStanding(life: Life, def: CareerDef, level: number): Standing {
+  const extra: Need[] = barLeft(life) > 0 && FINANCE.includes(def.group) ? [must('Clean industry record', false, `${years(barLeft(life))} left on your bar`)] : []
+  if (def.onlyCities && !def.onlyCities.includes(life.city)) extra.push(must('Location', true, cityById(life.city).name, 'You would move for it.', def.onlyCities.map(c => cityById(c).name).join(', ').replace(/, ([^,]*)$/, ' or $1')))
+  if (heldLevel(life, def.id) >= level && !def.startCost) return judge([must('Experience', true, 'You have done this job before', undefined, 'Done it before'), ...extra])
+  const list = def.entries.filter(e => e.level === level).map(e => judge([...condNeeds(life, e.when), ...extra]))
+  const rank = (s: Standing) => (s.status === 'ready' ? 100 : s.status === 'close' ? 50 + s.odds : -s.needs.filter(n => !n.ok).length)
+  return list.sort((a, b) => rank(b) - rank(a))[0] ?? judge([must('Path', false, 'Promotion only')])
+}
+/** The best level you could walk into, or the lowest one with what is missing. */
+export function bestLevel(life: Life, def: CareerDef): { level: number; standing: Standing } {
+  const levels = [...new Set([...def.entries.map(e => e.level), ...(heldLevel(life, def.id) >= 0 ? [heldLevel(life, def.id)] : [])])].sort((a, b) => b - a)
+  const all = levels.map(level => ({ level, standing: entryStanding(life, def, level) }))
+  return all.find(x => x.standing.status === 'ready') ?? all.find(x => x.standing.status === 'close') ?? all[all.length - 1]
+}
+
+/** What the next step up asks for at the job you have. */
+export function promotionStanding(life: Life): { standing: Standing; title: string; level: number } | null {
+  const job = life.career.job
+  if (!job) return null
+  const def = careerById(job.careerId)
+  const lv = def.levels[job.level]
+  const next = def.levels[job.level + 1]
+  if (!next || lv.special === 'apprentice' || lv.special === 'resident') return null
+  const needs = [
+    atLeast('Years at this level', lv.minYears, job.yearsAtLevel, 0, whole),
+    atLeast('Performance', lv.ready ?? 60, life.career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'),
+    ...condNeeds(life, next.needs ?? {}),
+  ]
+  return { standing: judge(needs), title: inline(next.title), level: job.level + 1 }
+}
+export function raiseStanding(life: Life, top: number): Standing | null {
+  const job = life.career.job
+  if (!job) return null
+  return judge([
+    atLeast('Years in the job', 1, job.years, 0, whole), atLeast('Performance', PROMOTION.raiseNeed, life.career.perf, PROMOTION.raiseClose, whole),
+    must('Room in the pay range', job.pay < top - 1, clamp(job.pay, 0, 1e9) < top - 1 ? 'Yes' : 'At the top', 'The next step is a promotion.'),
+  ])
+}

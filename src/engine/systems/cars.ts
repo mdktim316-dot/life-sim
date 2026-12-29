@@ -23,7 +23,7 @@ export function insuranceCost(life: Life, model: CarModel, coverage: Car['covera
   const age = c.age.find(a => a.upTo === null || life.age <= a.upTo)!.mult
   const record = life.tally.accidentUntil > life.turn ? c.accident : 1
   const carPart = coverage === 'full' ? model.insure : 0.5 + model.insure * 0.5
-  return c[coverage] * age * record * carPart * c.city[cityById(life.city).level]
+  return c[coverage] * age * record * carPart * cityById(life.city).insurance
 }
 export const fuelCost = (life: Life, model: CarModel) => model.fuel * (cityById(life.city).transit ? 0.8 : 1)
 export function upkeepCost(life: Life, car: Car): number {
@@ -190,7 +190,7 @@ export function carsYear(life: Life): number {
     const model = carModel(main.modelId)
     const odds = (life.age < 25 ? cfg.youngAccident : cfg.accident) * (1 + (55 - life.stats.discipline) / 160) * (model.hp > 380 ? 1.25 : 1)
     if (rng.chance(odds)) accident(life, main, rng.chance(0.55), rng.next())
-    else if (rng.chance(cfg.theft * (cityById(life.city).level === 'high' ? 1.8 : 1))) {
+    else if (rng.chance(cfg.theft * (cityById(life.city).level === 'very_high' ? 1.8 : cityById(life.city).level === 'high' ? 1.4 : 1))) {
       say(life, 'bad', `You walked out one morning and the ${model.name} was not there. The police took a report and wished you luck.`)
       totalCar(life, main, 'Stolen')
     }
