@@ -14,6 +14,7 @@ import workEvents from '../data/events/work.json'
 import careerEvents from '../data/events/careers.json'
 import moneyEvents from '../data/events/money.json'
 import carEvents from '../data/events/cars.json'
+import everydayEvents from '../data/events/everyday.json'
 import type { Cond, Effort, GameEvent, Life } from './types'
 
 export interface City { id: string; name: string; state: string; level: 'low' | 'average' | 'high'; transit: boolean }
@@ -61,7 +62,7 @@ export const MALPRACTICE = jobs.malpractice
 export const CARS = carsFile.models as CarModel[]
 export const COLORS = carsFile.colors
 export const PEOPLE = people
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents] as unknown as { events: GameEvent[] }[]
 export const EVENTS = eventFiles.flatMap(file => file.events)
 
 const PROFILES: Record<string, typeof normal> = { normal }

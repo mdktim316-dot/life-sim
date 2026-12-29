@@ -52,6 +52,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
       const how = charge(life, -n)
       if (how === 'card') say(life, 'money', `${money(-n)} was more than you had in the bank, so part of it went on the card.`)
       if (how === 'investments') say(life, 'money', 'You sold investments to cover it.')
+      if (how === 'retirement') say(life, 'money', 'It came out of your retirement savings.')
     }
   }
   if (fx.medical !== undefined) {

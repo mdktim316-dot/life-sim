@@ -150,7 +150,9 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
     shortage -= cut
     if (cut > 1500 && life.lifestyle !== 'frugal') {
       life.lifestyle = 'frugal'
-      say(life, 'bad', 'The cards are full and the account is empty. You cut everything you could cut.')
+      const last = life.memory.flags.cut_back
+      if (last === undefined || life.turn - last > 3) say(life, 'bad', 'The cards are full and the account is empty. You cut everything you could cut.')
+      life.memory.flags.cut_back = life.turn
       bump(life, 'happiness', -5)
       bump(life, 'stress', 6)
     }
@@ -167,7 +169,10 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
     if (old) m.loans = m.loans.filter(l => l !== old)
     addLoan(life, 'personal', 'Past-due bills', -available + (old?.balance ?? 0), LOANS.personal.rate, 60).missed = old?.missed ?? 0
     borrowed += -available
-    if (life.housing !== 'parents' && life.age <= balance(life).housing.parentsMaxAge && life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) {
+    if (inSchool) {
+      if (!old) say(life, 'bad', 'Loans covered school and a place to sleep. They did not cover the bills from before, and those went unpaid.')
+      bump(life, 'stress', 5)
+    } else if (life.housing !== 'parents' && life.age <= balance(life).housing.parentsMaxAge && life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) {
       life.housing = 'parents'
       say(life, 'bad', 'You could not make rent. You moved back in with your parents.')
       bump(life, 'happiness', -8)

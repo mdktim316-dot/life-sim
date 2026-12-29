@@ -1,1 +1,65 @@
-# life-sim
+# Net Worth: A Life
+
+A text-based life simulator about careers, money and cars, made to be played on a phone. Pick a start, make a few choices, tap **Age up**, and live with it.
+
+**Play it:** https://mdktim316-dot.github.io/life-sim/
+
+On an iPhone, open the link in Safari, tap Share, then **Add to Home Screen**. On Android, open it in Chrome and pick **Install app**. After the first visit it works with no signal. Your life saves on your device after every tap. Export a copy from the **You** tab if you want a backup or want to move it to another phone.
+
+## Run it on a computer
+
+You need [Node](https://nodejs.org) 22 or newer.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open the address it prints.
+
+## Change the game without touching code
+
+Everything the game says and every number it uses is in `src/data`.
+
+| File | What is in it |
+| --- | --- |
+| `names.json` | Every employer, school and dealer name, plus the made-up companies used in fraud and malpractice stories |
+| `jobs.json` | Careers, titles, pay ranges, promotion odds, stress |
+| `schools.json`, `majors.json` | Tuition, admission, pay by major, medical specialties, CPA rules |
+| `cars.json` | The lineup, prices, how fast each one loses value |
+| `taxes.json`, `loans.json` | Brackets, limits and interest rates |
+| `events/*.json` | Every event, choice and outcome |
+| `balance/normal.json` | Living costs, the economy, health, luck, scoring |
+
+Every number has a `source`: a link, or the word `tuning` if we picked it for balance. Anything not fully confirmed is listed in [NEEDS_CHECKING.md](NEEDS_CHECKING.md).
+
+After an edit, run this. It catches typos, missing sources and broken links between files.
+
+```bash
+npm run check:data
+```
+
+## Other commands
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Unit tests |
+| `npm run sim` | Plays 12,000 lives and rewrites [sim/REPORT.md](sim/REPORT.md) |
+| `npm run sim -- 150` | A quick version, written to `sim/report-quick.md` |
+| `npm run check:list` | Rebuilds NEEDS_CHECKING.md from the notes in the data files |
+| `npm run build` | Checks everything and builds the site into `dist` |
+
+## Publishing
+
+Every push to `main` runs the tests, builds the game and publishes it to GitHub Pages. The only setting it needs is **Settings → Pages → Source: GitHub Actions**.
+
+## How it is put together
+
+- `src/engine` is the whole game in plain TypeScript. It knows nothing about the screen.
+- `src/ui` is the phone app, in React.
+- `src/save` handles saving, exporting and upgrading old saves.
+- `sim` plays thousands of lives to check the balance.
+- `docs/SPEC.md` is the full plan for all phases. `docs/DECISIONS.md` holds the choices that override it.

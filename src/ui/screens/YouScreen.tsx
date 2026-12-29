@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { Life, Person, Stats } from '../../engine'
-import { CITY_LEVELS, cityById } from '../../engine/data'
+import { CITY_LEVELS, balance, cityById } from '../../engine/data'
 import { cityOptions } from '../../engine/systems/career'
 import { pack } from '../../save/format'
 import { Bar, Pick, Row, Section, Sheet, Sure } from '../parts'
@@ -57,7 +57,7 @@ function MoveSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   const self = life.career.job && life.career.job.careerId === 'electrical_contractor'
   return (
     <Sheet title="Move" onClose={onClose} foot={<button className="go" disabled={!to} onClick={() => { if (act({ t: 'move', city: to! })) onClose() }}>{to ? `Move to ${cityById(to).name}` : 'Pick a city'}</button>}>
-      <p>Moving costs about {money(3500)}{life.career.job && !self ? ` and means leaving ${life.career.job.employer}. To move with a job in hand, apply for one there first` : ''}. You see everyone at home less.</p>
+      <p>Moving costs about {money(balance(life).housing.moveCost)}{life.career.job && !self ? ` and means leaving ${life.career.job.employer}. To move with a job in hand, apply for one there first` : ''}. You see everyone at home less.</p>
       {(['low', 'average', 'high'] as const).map(level => (
         <div key={level}><h3>{{ low: 'Cheaper', average: 'Average', high: 'Expensive' }[level]}<small> Costs {Math.round(CITY_LEVELS[level].cost * 100)}% of average</small></h3>
           <div className="chips">{cityOptions().filter(c => c.level === level && c.id !== life.city).map(c => <button key={c.id} aria-pressed={c.id === to} onClick={() => setTo(c.id)}>{c.name}</button>)}</div></div>

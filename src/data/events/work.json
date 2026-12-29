@@ -17,7 +17,7 @@
       ] },
     { "id": "mistake_found", "title": "The old report", "tone": "mixed", "weight": 0, "scheduled": true, "when": { "employed": true },
       "text": "", "outcomes": [ { "p": 0.5, "text": "Somebody finally found the bad numbers. When they asked who knew, {coworker} looked at the table, and then at you. It went in your file.", "kind": "bad", "fx": { "perf": -12, "stats": { "reputation": -9, "stress": 6 }, "regret": "Kept quiet about a coworker's mistake and got caught" } }, { "p": 0.5, "text": "Nobody ever found the bad numbers. {coworker} transferred out and left you a plant.", "fx": { "stats": { "stress": -2 } } } ] },
-    { "id": "salary_leak", "title": "What {coworker} makes", "tone": "mixed", "weight": 1.3, "repeat": 10, "when": { "employed": true, "group": ["accounting", "finance", "office", "field", "retail"], "jobYears": [1, null] },
+    { "id": "salary_leak", "title": "What {coworker} makes", "tone": "mixed", "weight": 1.3, "repeat": 16, "when": { "employed": true, "group": ["accounting", "finance", "office", "field", "retail"], "jobYears": [1, null] },
       "text": "A spreadsheet goes out with one tab too many. {coworker} started after you, does the same job, and makes about 12% more. Half the floor has already seen it.",
       "choices": [
         { "label": "Ask {bossFirst} for a raise", "boost": { "reputation": 0.004, "discipline": 0.002 }, "outcomes": [ { "p": 0.5, "text": "You brought numbers and kept your voice even. {bossFirst} came back a week later with most of it.", "fx": { "payPct": 0.075, "stats": { "happiness": 5, "reputation": 2 } } }, { "p": 0.32, "text": "{bossFirst} got you a token bump and told you the budget was closed until next year.", "fx": { "payPct": 0.02, "stats": { "happiness": -1 } } }, { "p": 0.18, "text": "{bossFirst} was more interested in how you got the file. The raise did not come up again.", "fx": { "perf": -5, "stats": { "happiness": -4, "reputation": -3 } } } ] },
@@ -33,7 +33,7 @@
       ] },
     { "id": "vendor_breaks", "title": "Investigators on the fourth floor", "tone": "bad", "weight": 0, "scheduled": true, "when": { "employed": true },
       "text": "", "outcomes": [ { "p": 0.45, "text": "The {fictional} invoices finally came apart, and yours were some of the initials on them. You were not charged with anything. You were just no longer needed.", "fx": { "losejob": "Let go in a fraud investigation", "stats": { "reputation": -16, "stress": 15, "happiness": -14 }, "regret": "Looked away from fake invoices" } }, { "p": 0.55, "text": "The {fictional} story broke, and you spent two days in a conference room explaining what you knew and when. They believed you. It did not feel like winning.", "fx": { "stats": { "reputation": -6, "stress": 9, "happiness": -5 }, "perf": -7 } } ] },
-    { "id": "big_room", "title": "The big room", "tone": "mixed", "weight": 1.2, "repeat": 9, "when": { "employed": true, "group": ["accounting", "finance", "banking", "field", "office"] },
+    { "id": "big_room", "title": "The big room", "tone": "mixed", "weight": 1.2, "repeat": 14, "when": { "employed": true, "group": ["accounting", "finance", "banking", "field", "office"] },
       "text": "The person who was supposed to present is stuck in an airport. {boss} looks around the table and stops at you. It is in forty minutes, and the people in that room decide things.",
       "choices": [
         { "label": "Do it", "boost": { "smarts": 0.006, "discipline": 0.005 }, "outcomes": [ { "p": 0.58, "text": "You lost your place once and got it back. A woman at the end of the table asked a hard question, and you had the answer. She wrote down your name.", "fx": { "perf": 9, "stats": { "reputation": 8, "happiness": 5 } } }, { "p": 0.42, "text": "You read the slides. You knew you were reading the slides. Somebody checked their phone, and then everybody did.", "fx": { "perf": -4, "stats": { "happiness": -5, "stress": 4 } } } ] },
@@ -72,7 +72,7 @@
       "text": "You have a routine now: coffee, job boards, a walk so you can say you left the house. A neighbor asks what you do, and you say you are between things.",
       "amounts": { "gig": [6500, 13000] },
       "choices": [
-        { "label": "Drive and deliver to cover the bills", "outcomes": [ { "text": "You learned which buildings have working elevators. It was not what you went to school for, or didn't, but the lights stayed on.", "fx": { "cash": "gig", "stats": { "stress": 4, "discipline": 1 }, "perf": -1 } } ] },
+        { "label": "Drive and deliver to cover the bills", "outcomes": [ { "text": "You learned which buildings have working elevators. It was not the plan, but the lights stayed on.", "fx": { "cash": "gig", "stats": { "stress": 4, "discipline": 1 }, "perf": -1 } } ] },
         { "label": "Call everyone you ever worked with", "outcomes": [ { "text": "Most did not call back. Two did, and one of those two knew someone.", "fx": { "offer": true, "stats": { "reputation": 9, "happiness": -1 }, "perf": 8, "network": 8 } } ] },
         { "label": "Use the time to learn something", "outcomes": [ { "text": "You finished a certificate course at the kitchen table. It gave you something to say in interviews besides the truth.", "fx": { "stats": { "smarts": 3, "happiness": 2 }, "perf": 5 } } ] }
       ] },

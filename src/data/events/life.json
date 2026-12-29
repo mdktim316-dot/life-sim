@@ -37,7 +37,7 @@
       "text": "", "amounts": { "bill": [38000, 96000] }, "outcomes": [ { "text": "You thought it was something you ate. A stranger in the parking lot saw your face and called 911. The surgeon said another hour would have been the end of it, and asked if anyone had ever warned you.", "fx": { "medical": "bill", "stats": { "health": -20, "happiness": -8, "stress": 8 }, "regret": "Ignored the first warning about your heart" } } ] },
     { "id": "appendix", "title": "Three in the morning", "tone": "bad", "weight": 0.7, "when": { "age": [18, 55] },
       "text": "", "amounts": { "bill": [19000, 41000] }, "outcomes": [ { "text": "The pain woke you at three and had you on the bathroom floor by four. It was your appendix. They had it out before sunrise.", "fx": { "medical": "bill", "stats": { "health": -5, "stress": 5 } } } ] },
-    { "id": "back_goes_out", "title": "Your back", "tone": "bad", "weight": 0.9, "repeat": 14, "when": { "age": [30, 75] },
+    { "id": "back_goes_out", "title": "Your back", "tone": "bad", "weight": 0.9, "repeat": 22, "when": { "age": [30, 75] },
       "text": "You bend to pick up a laundry basket and something in your lower back lets go. The doctor says surgery is an option, therapy is a better one, and neither is quick.",
       "amounts": { "therapy": [1100, 2400] },
       "choices": [
@@ -84,7 +84,7 @@
       ] },
     { "id": "drink_later", "title": "Not under control", "tone": "bad", "weight": 0, "scheduled": true, "when": {},
       "text": "", "outcomes": [ { "text": "You missed a morning, then a week. The people who love you had a conversation about you without you, and then they had it with you. You went away for thirty days. You came back thinner and honest.", "fx": { "cash": -4800, "stats": { "health": -9, "happiness": -6, "stress": 6 }, "rel": { "all": -9 }, "perf": -14, "regret": "Let the drinking go on for years" } } ] },
-    { "id": "old_friend", "title": "It has been a while", "tone": "mixed", "weight": 1.1, "repeat": 12, "when": { "age": [29, 75], "hasFriend": true },
+    { "id": "old_friend", "title": "It has been a while", "tone": "mixed", "weight": 1.1, "repeat": 16, "when": { "age": [29, 75], "hasFriend": true },
       "text": "{friend} texts out of nowhere. They are driving through this weekend and could stop for dinner. You have a deadline, a sink full of dishes, and no good reason to say no.",
       "choices": [
         { "label": "Clear the weekend", "outcomes": [ { "text": "Dinner turned into breakfast. You told the one about the lake house twice and laughed harder the second time.", "fx": { "rel": { "friend": 17 }, "stats": { "happiness": 6, "stress": -4 }, "perf": -1 } } ] },
@@ -122,7 +122,7 @@
       ] },
     { "id": "parent_talk", "title": "The box in the closet", "tone": "good", "weight": 0.9, "when": { "age": [30, 65], "hasParent": true },
       "text": "", "outcomes": [ { "text": "You helped {parent} clean out a closet and it took all day, because every box had a story in it. You learned they nearly moved to Alaska once, for a job, and why they did not.", "fx": { "rel": { "parents": 9 }, "stats": { "happiness": 4 } } } ] },
-    { "id": "new_friend_gym", "title": "The regular", "tone": "good", "weight": 1, "repeat": 10, "when": { "age": [22, 72], "inSchool": false },
+    { "id": "new_friend_gym", "title": "The regular", "tone": "good", "weight": 1, "repeat": 18, "when": { "age": [22, 72], "inSchool": false },
       "text": "", "outcomes": [ { "text": "You and the same stranger have been nodding at each other for a year. One day they said it was ridiculous and introduced themselves. You have had coffee every week since.", "fx": { "newFriend": true, "stats": { "happiness": 5 } } } ] },
     { "id": "borrowed_exam", "title": "Last year's exam", "tone": "mixed", "weight": 1.8, "when": { "inSchool": true, "program": ["community", "in_state", "out_state", "private", "ivy"], "notFlag": ["exam"] },
       "text": "A classmate slides you a folder at the library. It is last year's final, and word is the professor never changes it. The test is on Thursday and you are not ready.",

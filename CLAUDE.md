@@ -1,0 +1,36 @@
+# Working on this game
+
+Read `docs/DECISIONS.md` first, then `docs/SPEC.md`. **DECISIONS wins** where they disagree. Only build the phase you were asked for, then stop for feedback.
+
+## Rules that are easy to break
+
+- The engine (`src/engine`) never imports from `src/ui`, never reads the clock and never calls `Math.random`. Use `stream(life, 'name')` from `rng.ts`, so the same seed and the same choices always give the same life.
+- A `Life` is plain JSON. No classes, dates, functions or `undefined` holes in it.
+- No game text or numbers in code if they can live in `src/data`. Every number needs a `source`. Use `tuning` when it is our own number, and add a `check` note when a real number is not confirmed. Never invent a source.
+- All money is in 2027 dollars. The game never shows a calendar year.
+- Parody names come only from `src/data/names.json`. Fraud, crime and malpractice stories use the `fictional` lists there, never a parody of a real company.
+- Event writing is serious, specific and short. No jokes about the names, no lectures, no em dashes. Choices are things a person would say or do.
+- No how-to detail for anything illegal. Show choices and consequences.
+- No backend, no accounts, no API keys, no trackers.
+
+## Adding things
+
+- **Event:** add it to a file in `src/data/events`. Conditions are in `src/engine/cond.ts`, effects in `applyFx` in `src/engine/systems/events.ts`. Give it a `repeat` gap in years, or leave that out if it should happen once in a life. Every choice needs an outcome, and at least one choice must always be open to someone with no money.
+- **Career:** add it to `jobs.json`. Only write code in `src/engine/careers` if it needs its own rules, like the CPA exam or the match.
+- **Screen:** keep it to one thumb, 320 to 430 px wide, tap targets 44 px or more.
+
+## Changing the shape of a save
+
+Old saves must keep working. If you change what is stored in `Life`:
+
+1. Raise `SAVE_VERSION` in `src/engine/create.ts`.
+2. Add a step to `migrations` in `src/save/format.ts`.
+3. Run `npx tsx scripts/make-fixture.ts` to write a new file in `tests/fixtures`. Never edit or delete an old one.
+
+## Before you commit
+
+```bash
+npm run check:list && npm run build && npm test
+```
+
+If balance changed, run `npm run sim` and read `sim/REPORT.md`. Targets: partner under 10% of public accounting starters, a steady saver at $1M in their early to mid 40s on an accountant's pay, deaths before 40 around 2%, scores over 900 very rare.

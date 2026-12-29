@@ -153,7 +153,7 @@ export function perform(life: Life, action: Action): string | null {
     case 'move': {
       if (action.city === life.city) return null
       if (life.edu.current) return 'Finish or leave school before you move.'
-      const cost = 3500
+      const cost = balance(life).housing.moveCost
       if (m.cash < cost) return `Moving costs about ${money(cost)}. You have ${money(m.cash)}.`
       const job = life.career.job
       if (job && !careerById(job.careerId).selfEmployed) endJob(life, 'Moved away')
@@ -259,6 +259,7 @@ export function perform(life: Life, action: Action): string | null {
     case 'addGoal':
       if (m.goals.filter(g => g.status === 'open').length >= 4) return 'Four goals at a time is plenty.'
       if (action.byAge <= life.age) return 'Pick an age that is still ahead of you.'
+      if (m.goals.some(g => g.status === 'open' && g.kind === action.kind && g.target === action.target && g.carId === action.carId)) return 'You are already working on that one.'
       m.goals.push({ id: uid(life, 'g'), kind: action.kind, target: action.target, byAge: action.byAge, status: 'open', setAge: life.age, carId: action.carId, streak: 0 })
       return null
     case 'dropGoal':

@@ -104,7 +104,7 @@ function BuySheet({ life, model, onClose }: { life: Life; model: CarModel; onClo
         <Row label="Amount financed" note={`${pct(q.rate, 2)} with your ${Math.round(life.credit)} credit score`} value={money(q.financed)} />
         <Row label="Monthly payment" note={q.shareOfIncome < 1 ? `${pct(q.shareOfIncome)} of your income before taxes` : undefined} value={money(q.monthly)} />
         <Row label="Total interest" note={`Over ${months} months`} value={money(q.interest)} tone={q.interest > q.price * 0.2 ? 'bad' : undefined} />
-      </> : <Row label="Out of your pocket today" note={`Leaves ${money(Math.max(0, cash - q.down))}`} value={money(q.down)} />}
+      </> : q.back > 0 ? <Row label="Back to you" note={`Leaves ${money(cash + q.back)}`} value={money(q.back)} tone="good" /> : <Row label="Out of your pocket today" note={`Leaves ${money(Math.max(0, cash - q.down))}`} value={money(q.down)} />}
       <Row label="Cost to run" note={`${money(q.insurance)} of it is insurance`} value={`${money(q.running)} a year`} />
       {q.reason && <p className="warn">{q.reason}</p>}
       {!q.reason && q.warnings.map(w => <p className="warn soft" key={w}>{w}</p>)}

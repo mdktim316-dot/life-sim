@@ -17,7 +17,7 @@
   },
   "housing": {
     "source": "https://www.credaily.com/?p=223535", "check": "The national one-bedroom average was $1,665 a month. The other shares are our own.",
-    "aloneRent": 19980, "roommatesShare": 0.55, "parentsCost": 2400, "parentsMaxAge": 29,
+    "aloneRent": 19980, "roommatesShare": 0.55, "parentsCost": 2400, "moveCost": 3500, "parentsMaxAge": 29,
     "alone": { "happy": 2, "rel": 0 }, "roommates": { "happy": 0, "rel": 2 }, "parents": { "happy": -3, "rel": 1 }, "campus": { "happy": 2, "rel": 3 }
   },
   "leak": { "source": "tuning", "base": 0.62, "perDiscipline": 0.005, "min": 0.1 },

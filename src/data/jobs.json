@@ -72,12 +72,12 @@
         { "level": 3, "odds": 0.12, "when": { "exp": { "accounting": 10 }, "license": ["cpa"] } }
       ],
       "levels": [
-        { "id": "associate", "title": "Tax associate", "pay": [63750, 75750, 87500], "minYears": 2, "promo": 0.5, "stress": 58, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "senior", "title": "Senior tax associate", "pay": [78500, 96500, 111500], "minYears": 2, "promo": 0.36, "stress": 62, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "manager", "title": "Tax manager", "pay": [104250, 124000, 143250], "minYears": 3, "promo": 0.26, "stress": 65, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "senior_manager", "title": "Senior tax manager", "pay": [126500, 143500, 160250], "minYears": 3, "promo": 0.13, "stress": 68, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "director", "title": "Tax director", "pay": [148000, 184750, 224250], "minYears": 2, "promo": 0.02, "stress": 69, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "partner", "title": "Tax partner", "pay": [250000, 385000, 600000], "minYears": 99, "promo": 0, "stress": 72, "needs": { "license": ["cpa"], "expYears": 12 }, "special": "partner", "source": "tuning", "check": "Partner pay is the range from the brief, without a link." }
+        { "id": "associate", "title": "Tax associate", "pay": [63750, 75750, 87500], "minYears": 2, "promo": 0.5, "stress": 57, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "senior", "title": "Senior tax associate", "pay": [78500, 96500, 111500], "minYears": 2, "promo": 0.36, "stress": 60, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "manager", "title": "Tax manager", "pay": [104250, 124000, 143250], "minYears": 3, "promo": 0.26, "stress": 62, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "senior_manager", "title": "Senior tax manager", "pay": [126500, 143500, 160250], "minYears": 3, "promo": 0.13, "stress": 64, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "director", "title": "Tax director", "pay": [148000, 184750, 224250], "minYears": 2, "promo": 0.02, "stress": 64, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "partner", "title": "Tax partner", "pay": [250000, 385000, 600000], "minYears": 99, "promo": 0, "stress": 66, "needs": { "license": ["cpa"], "expYears": 12 }, "special": "partner", "source": "tuning", "check": "Partner pay is the range from the brief, without a link." }
       ]
     },
     {
@@ -92,12 +92,12 @@
         { "level": 2, "odds": 0.28, "when": { "exp": { "accounting": 6 }, "license": ["cpa"] } }
       ],
       "levels": [
-        { "id": "associate", "title": "Audit associate", "pay": [58750, 70750, 82500], "minYears": 2, "promo": 0.52, "stress": 58, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "senior", "title": "Senior audit associate", "pay": [74250, 88000, 97500], "minYears": 2, "promo": 0.36, "stress": 63, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "manager", "title": "Audit manager", "pay": [98750, 115750, 133750], "minYears": 3, "promo": 0.25, "stress": 66, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "senior_manager", "title": "Senior audit manager", "pay": [142750, 182750, 222750], "minYears": 3, "promo": 0.12, "stress": 69, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
-        { "id": "director", "title": "Audit director", "pay": [165000, 205000, 245000], "minYears": 2, "promo": 0.02, "stress": 70, "needs": { "license": ["cpa"] }, "source": "tuning", "check": "The Robert Half 2027 audit director range could not be found." },
-        { "id": "partner", "title": "Audit partner", "pay": [240000, 360000, 550000], "minYears": 99, "promo": 0, "stress": 73, "needs": { "license": ["cpa"], "expYears": 12 }, "special": "partner", "source": "tuning", "check": "Partner pay is the range from the brief, without a link." }
+        { "id": "associate", "title": "Audit associate", "pay": [58750, 70750, 82500], "minYears": 2, "promo": 0.52, "stress": 57, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "senior", "title": "Senior audit associate", "pay": [74250, 88000, 97500], "minYears": 2, "promo": 0.36, "stress": 61, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "manager", "title": "Audit manager", "pay": [98750, 115750, 133750], "minYears": 3, "promo": 0.25, "stress": 63, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "senior_manager", "title": "Senior audit manager", "pay": [142750, 182750, 222750], "minYears": 3, "promo": 0.12, "stress": 65, "needs": { "license": ["cpa"] }, "source": "https://www.roberthalf.com/us/en/insights/research/the-salary-guide-you-need-in-an-ultra-competitive-job-market" },
+        { "id": "director", "title": "Audit director", "pay": [165000, 205000, 245000], "minYears": 2, "promo": 0.02, "stress": 65, "needs": { "license": ["cpa"] }, "source": "tuning", "check": "The Robert Half 2027 audit director range could not be found." },
+        { "id": "partner", "title": "Audit partner", "pay": [240000, 360000, 550000], "minYears": 99, "promo": 0, "stress": 67, "needs": { "license": ["cpa"], "expYears": 12 }, "special": "partner", "source": "tuning", "check": "Partner pay is the range from the brief, without a link." }
       ]
     },
     {

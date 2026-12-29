@@ -54,7 +54,7 @@ for (const path of PATHS) for (const style of ['saver', 'spender'] as Style[]) {
     const [label, test] = reached[path]
     extra.push(`- ${path}: ${pct(lives.filter(test).length, N)} ${label}`)
     if (path === 'accounting') {
-      const pub = lives.filter(l => titles(l).some(t => /Tax associate|Audit associate/.test(t)))
+      const pub = lives.filter(l => (l.career.history[0] ?? l.career.job)?.careerId.startsWith('public'))
       extra.push(`- public accounting starters who made partner: ${pct(pub.filter(l => titles(l).some(t => /partner/i.test(t))).length, pub.length)}`)
     }
     if (path === 'banking') {
@@ -91,7 +91,7 @@ const report = [
   `- Best score: ${Math.max(...scores)}. Worst: ${Math.min(...scores)}. Over 900: ${pct(scores.filter(s => s > 900).length, scores.length)}`,
   `- Events seen at least once: ${Object.keys(events).length}. Least seen: ${rare.map(([id, n]) => `${id} (${n})`).join(', ')}`, '',
   '## Who the bots are', '',
-  'Savers live cheaply until 25, then normally, then comfortably past $150,000. They put 8% in the 401(k), half the limit in a Roth, pay cash for a used Corolla and retire once they can afford it. Spenders pick the comfortable or lavish lifestyle, save almost nothing and finance the nicest car a lender will approve every six years. Both answer events at random. Banking starts from an Ivy or private school with a 3.75 GPA. Medicine starts pre-med with a 3.75. Trade and retail start at 18.', '',
+  'Savers live cheaply until 25, then normally, then comfortably past $150,000. They put 8% in the 401(k), half the limit in a Roth, pay cash for a used Corolla and retire once they can afford it. They also work the longest hours on offer until 35 (banking excepted), live at home until 24 if they start at 18, and share an apartment until 28, so their numbers are what discipline can do, not what is typical. Spenders pick the comfortable or lavish lifestyle, save almost nothing and finance the nicest car a lender will approve every six years. Both answer events at random. Banking starts from an Ivy or private school with a 3.75 GPA. Medicine starts pre-med with a 3.75. Trade and retail start at 18.', '',
 ].join('\n')
 writeFileSync(join(import.meta.dirname, N === 1000 ? 'REPORT.md' : 'report-quick.md'), report)
 console.log(report, `\n${((Date.now() - started) / 1000).toFixed(1)}s`)

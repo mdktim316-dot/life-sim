@@ -13,7 +13,7 @@ export function valueAfterYear(model: CarModel, value: number, ageInYears: numbe
 }
 
 export interface CarQuote {
-  price: number; tax: number; tradeValue: number; tradeOwed: number; down: number; financed: number; rate: number; monthly: number; interest: number
+  price: number; tax: number; tradeValue: number; tradeOwed: number; back: number; down: number; financed: number; rate: number; monthly: number; interest: number
   shareOfIncome: number; approved: boolean; reason: string | null; warnings: string[]; insurance: number; running: number
 }
 export const incomeForLender = (life: Life) => life.career.job?.pay ?? (life.career.retired ? life.money.benefit + life.money.pension + life.money.brokerage * 0.04 + life.money.k401 * 0.04 : 0)
@@ -39,15 +39,17 @@ export function carQuote(life: Life, modelId: string, pay: 'cash' | 'loan', down
   const tradeValue = trade ? Math.round(trade.value * balance(life).carLife.tradeShare) : 0
   const tradeOwed = trade?.loanId ? (life.money.loans.find(l => l.id === trade.loanId)?.balance ?? 0) : 0
   const tax = Math.round(model.price * rules.salesTax)
-  const total = Math.max(0, model.price + tax - tradeValue + tradeOwed)
+  const net = Math.round(model.price + tax - tradeValue + tradeOwed)
+  const total = Math.max(0, net)
+  const back = Math.max(0, -net) // your trade was worth more, so the dealer pays you
   const income = incomeForLender(life)
   const insurance = insuranceCost(life, model, 'full')
   const running = insurance + model.maintain + fuelCost(life, model)
   const warnings: string[] = []
-  const base = { price: model.price, tax, tradeValue, tradeOwed: Math.round(tradeOwed), insurance, running }
+  const base = { price: model.price, tax, tradeValue, tradeOwed: Math.round(tradeOwed), back, insurance, running }
   if (pay === 'cash') {
     const short = total > life.money.cash
-    if (!short && life.money.cash - total < 3000) warnings.push('This leaves you with almost nothing in the bank.')
+    if (!short && life.money.cash - total + back < 3000) warnings.push('This leaves you with almost nothing in the bank.')
     if (income > 0 && running / income > 0.1) warnings.push(`Insurance, gas and upkeep alone would run ${money(running)} a year.`)
     return { ...base, down: total, financed: 0, rate: 0, monthly: 0, interest: 0, shareOfIncome: 0, approved: !short, reason: short ? `You need ${money(total)} and have ${money(life.money.cash)}.` : null, warnings }
   }
@@ -93,7 +95,7 @@ export function buyCar(life: Life, modelId: string, color: string, pay: 'cash' |
     dropCarLoan(life, trade)
     removeCar(life, trade, q.tradeValue, 'Traded in')
   }
-  life.money.cash -= q.down
+  life.money.cash += q.back - q.down
   const car: Car = {
     id: uid(life, 'car'), modelId, color, boughtAge: life.age, paid: model.price, value: model.price, miles: model.miles, condition: model.isNew ? 100 : clamp(92 - model.age * 1.6, 55, 92),
     age: model.age, care: 'full', coverage: 'full', loanId: null, history: [], spent: 0,
@@ -107,7 +109,7 @@ export function buyCar(life: Life, modelId: string, color: string, pay: 'cash' |
   }
   life.garage.unshift(car)
   const dealer = stream(life, 'dealer', life.count).pick(NAMES.dealers)
-  const how = q.financed > 0 ? `${money(q.down)} down and ${money(q.monthly)} a month for ${months} months at ${(q.rate * 100).toFixed(2)}%` : `${money(q.down)} in cash`
+  const how = q.financed > 0 ? `${money(q.down)} down and ${money(q.monthly)} a month for ${months} months at ${(q.rate * 100).toFixed(2)}%` : q.back > 0 ? `the trade covered it, and they wrote you a check for ${money(q.back)}` : `${money(q.down)} in cash`
   car.history.push({ age: life.age, text: `Bought from ${dealer} for ${money(model.price)}` })
   say(life, 'car', `You bought a ${model.name} from ${dealer}: ${how}.${trade ? ` Your ${carModel(trade.modelId).name} went in on trade.` : ''}`)
   bump(life, 'happiness', model.joy * 0.45)

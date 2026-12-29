@@ -37,7 +37,7 @@ export function bodyYear(life: Life) {
 
   // Health
   let health = life.age < 30 ? 0.1 : life.age < 45 ? -0.25 : life.age < 60 ? -0.55 : life.age < 75 ? -0.95 : -1.6
-  health -= Math.max(0, s.stress - 62) * 0.055
+  health -= Math.max(0, s.stress - 63) * 0.045
   if (life.freeTime === 'fitness') health += cfg.fitness
   if (life.freeTime === 'rest') health += 0.5
   if (life.lifestyle === 'frugal') health -= 0.15

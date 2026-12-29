@@ -1,4 +1,4 @@
-import { LOANS } from '../data'
+import { LOANS, TAXES } from '../data'
 import type { Life } from '../types'
 import { clamp, money, say } from '../util'
 import { addLoan } from './loans'
@@ -21,7 +21,7 @@ export function sellBrokerage(life: Life, amount: number, gainsRate: number): nu
   return take * (1 - gainShare * gainsRate)
 }
 
-/** Pay a surprise bill: cash, then brokerage, then the card, then a loan. Returns how it was covered. */
+/** Pay a surprise bill: cash, then brokerage, then retirement money if you are old enough, then the card, then a loan. Returns how it was covered. */
 export function charge(life: Life, amount: number, loanName = 'Personal loan'): string {
   if (amount <= 0) return ''
   const m = life.money
@@ -35,6 +35,17 @@ export function charge(life: Life, amount: number, loanName = 'Personal loan'): 
       m.cash += -left
       return 'investments'
     }
+  }
+  if (life.age >= TAXES.retirement.penaltyFreeAge) {
+    const roth = Math.min(m.roth, left)
+    m.roth -= roth
+    m.rothBasis = Math.min(m.rothBasis, m.roth)
+    left -= roth
+    // Roughly what is left of a 401(k) withdrawal after tax
+    const k401 = Math.min(m.k401, left / 0.8)
+    m.k401 -= k401
+    left -= k401 * 0.8
+    if (left <= 1) return 'retirement'
   }
   const room = Math.max(0, cardLimit(life) - m.card)
   const onCard = left < 1500 ? left : Math.min(room, left)

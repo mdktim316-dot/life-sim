@@ -105,6 +105,13 @@ export function playLife(path: PathId, style: Style, seed: number, onYear?: (lif
       const o = life.career.openings.find(x => rank(path, x.careerId) < 9 && x.pay > job()!.pay * 1.08)
       if (o) { act({ t: 'applyJob', openingId: o.id }); answer() }
     }
+    else if (job() && rank(path, job()!.careerId) === 9 && life.age < 60) {
+      // Took whatever was open after a layoff: keep trying to get back
+      const o = life.career.openings.filter(x => rank(path, x.careerId) < 9 && x.pay > job()!.pay).sort((a, b) => b.odds - a.odds)[0]
+      if (o) { act({ t: 'applyJob', openingId: o.id }); answer() }
+    }
+    // Savers would rather take the penalty than default on everything
+    if (saver && m.cash < 2000 && m.k401 > 20000 && (m.card > 5000 || m.loans.some(l => l.missed > 0))) act({ t: 'withdraw401k', amount: Math.min(m.k401, 1.4 * (m.card + 4000)) })
     // Half of the electricians try their own shop once they have the license and a cushion
     if (path === 'trade' && seed % 2 === 0 && life.age >= 32 && m.cash > 60000 && job()?.careerId === 'electrician') {
       const o = life.career.openings.find(x => x.careerId === 'electrical_contractor')

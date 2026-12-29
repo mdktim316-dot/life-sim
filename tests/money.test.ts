@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { CARS, TAXES, carModel } from '../src/engine/data'
+import { CARS, LOANS, TAXES, balance, carModel } from '../src/engine/data'
 import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateTax } from '../src/engine/systems/taxes'
 import { incomePlanYearly, monthlyPayment, payYear, tieredYears, totalInterest } from '../src/engine/systems/loans'
 import { splitEstate } from '../src/engine/systems/body'
-import { valueAfterYear } from '../src/engine/systems/cars'
+import { buyCar, valueAfterYear } from '../src/engine/systems/cars'
 import { moneyYear } from '../src/engine/systems/money'
-import { netWorth } from '../src/engine/util'
-import type { Loan } from '../src/engine'
+import { carsValue, netWorth } from '../src/engine/util'
+import { perform, type Loan } from '../src/engine'
+import { charge } from '../src/engine/systems/wallet'
 import { worker } from './helpers'
 
 describe('taxes', () => {
@@ -118,6 +119,27 @@ describe('investment growth', () => {
   })
 })
 
+describe('surprise bills', () => {
+  const setUp = (age: number) => {
+    const life = worker()
+    life.age = age
+    Object.assign(life.money, { cash: 100, brokerage: 0, basis: 0, roth: 0, rothBasis: 0, k401: 500000, card: 0 })
+    return life
+  }
+  it('come out of retirement money before a card once you are 60', () => {
+    const life = setUp(70)
+    expect(charge(life, 5000)).toBe('retirement')
+    expect(life.money.card).toBe(0)
+    expect(life.money.loans).toHaveLength(0)
+    expect(life.money.k401).toBeLessThan(500000 - 4900)
+  })
+  it('never raid the 401(k) without asking before that', () => {
+    const life = setUp(40)
+    charge(life, 5000)
+    expect(life.money.k401).toBe(500000)
+  })
+})
+
 describe('car value', () => {
   it('always falls, never below zero, and settles at a floor', () => {
     for (const model of CARS) {
@@ -133,6 +155,19 @@ describe('car value', () => {
   it('hits a new car hardest in the first year', () => {
     const z = carModel('z06_2027')
     expect(valueAfterYear(z, z.price, 1, 95, true)).toBeLessThanOrEqual(valueAfterYear(z, z.price, 1, 95, false))
+  })
+  it('gives back what is left when a trade-in is worth more than the next car', () => {
+    const life = worker({ pay: 200000 })
+    life.garage = []
+    life.money.cash = 200000
+    expect(buyCar(life, 'c8_2021', 'red', 'cash', 0, 0, null)).toBeNull()
+    const cash = life.money.cash
+    const trade = life.garage[0].value * balance(life).carLife.tradeShare
+    const corolla = carModel('corolla_2012').price
+    expect(buyCar(life, 'corolla_2012', 'red', 'cash', 0, 0, life.garage[0].id)).toBeNull()
+    expect(life.garage).toHaveLength(1)
+    expect(carsValue(life)).toBe(corolla)
+    expect(life.money.cash - cash).toBeCloseTo(trade - corolla * (1 + LOANS.autoRules.salesTax), -1)
   })
   it('punishes skipped maintenance', () => {
     const c = carModel('bmw3_2020')
@@ -150,5 +185,15 @@ describe('inheritance', () => {
   it('never passes debt to the heirs', () => {
     expect(splitEstate(10000, 50000, 2)).toEqual([0, 0])
     expect(splitEstate(10000, 0, 0)).toEqual([])
+  })
+})
+
+describe('goals', () => {
+  it('refuse an exact copy of a goal you are already working on', () => {
+    const life = worker()
+    const goal = { t: 'addGoal', kind: 'networth', target: 1000000, byAge: 60 } as const
+    expect(perform(life, goal)).toBeNull()
+    expect(perform(life, { ...goal, byAge: 50 })).toMatch(/already/)
+    expect(life.money.goals).toHaveLength(1)
   })
 })

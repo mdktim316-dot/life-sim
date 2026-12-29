@@ -8,7 +8,7 @@
         { "label": "Work out payment plans", "boost": { "discipline": 0.007 }, "outcomes": [ { "p": 0.55, "text": "You called every one of them, with a script. Most of them just wanted something regular.", "fx": { "stats": { "discipline": 4, "stress": -4 }, "credit": 35, "unflag": ["missed_last", "card_missed"] } }, { "p": 0.45, "text": "You agreed to numbers you could not pay, because it got them off the phone.", "fx": { "stats": { "stress": 5 } } } ] },
         { "label": "Put the stack in a drawer", "outcomes": [ { "text": "The drawer is full now too.", "fx": { "stats": { "stress": 7, "happiness": -3 } } } ] }
       ] },
-    { "id": "market_panic", "title": "Everything is red", "tone": "bad", "weight": 6, "repeat": 5, "when": { "economy": ["recession"], "invested": [15000, null] },
+    { "id": "market_panic", "title": "Everything is red", "tone": "bad", "weight": 6, "repeat": 8, "when": { "economy": ["recession"], "invested": [15000, null] },
       "text": "Your investments have been falling for months, and the news has a special graphic for it. {coworker} at work sold everything last week and will not stop talking about how well they sleep.",
       "choices": [
         { "label": "Leave it alone", "outcomes": [ { "text": "You deleted the app from your phone. It was the smartest thing you did with money all year, and it did not feel like it.", "fx": { "stats": { "stress": 3, "discipline": 2 } } } ] },
@@ -36,27 +36,27 @@
         { "label": "Pay a service to fix it", "detail": "$480", "cost": 480, "outcomes": [ { "text": "They sent weekly updates and mostly handled it. A few marks stayed on your report.", "fx": { "cash": -480, "credit": -26, "stats": { "stress": 2 } } } ] },
         { "label": "Deal with it later", "outcomes": [ { "text": "Later, there were two jet skis.", "fx": { "credit": -95, "stats": { "stress": 5 }, "regret": "Ignored stolen identity for a year" } } ] }
       ] },
-    { "id": "side_gig", "title": "Extra money", "tone": "mixed", "weight": 1.2, "repeat": 8, "when": { "age": [20, 62], "employed": true, "stats": { "stress": [0, 72] } },
+    { "id": "side_gig", "title": "Extra money", "tone": "mixed", "weight": 1.2, "repeat": 13, "when": { "age": [20, 62], "employed": true, "stats": { "stress": [0, 72] } },
       "text": "Someone you did a favor for tells someone else, and now there is a person willing to pay you {pay} for a few months of evenings.",
       "amounts": { "pay": [3500, 9500] },
       "choices": [
         { "label": "Take it", "outcomes": [ { "text": "You worked until eleven and ate dinner standing up. The money was real, and so were the bags under your eyes.", "fx": { "cash": "pay", "stats": { "stress": 7, "health": -1, "discipline": 2 }, "rel": { "all": -3 }, "perf": -2 } } ] },
         { "label": "Keep your evenings", "outcomes": [ { "text": "You said no, and then sat on the porch in the evening you had kept.", "fx": { "stats": { "happiness": 2, "stress": -2 } } } ] }
       ] },
-    { "id": "tooth", "title": "The tooth", "tone": "bad", "weight": 1.1, "repeat": 12, "when": { "age": [22, 85] },
+    { "id": "tooth", "title": "The tooth", "tone": "bad", "weight": 1.1, "repeat": 22, "when": { "age": [22, 85] },
       "text": "The dentist taps a molar and you leave the chair a little. It needs a root canal and a crown. Your plan covers cleanings and sympathy. It comes to {cost}.",
       "amounts": { "cost": [1700, 2900] },
       "choices": [
         { "label": "Get it done", "cost": "cost", "outcomes": [ { "text": "You drooled on your shirt through a two o'clock meeting. It has not hurt since.", "fx": { "cash": "-cost", "stats": { "health": 1 } } } ] },
         { "label": "Chew on the other side", "outcomes": [ { "p": 0.35, "text": "It settled down, somehow. You do not trust it.", "fx": { "stats": { "health": -2, "stress": 2 } } }, { "p": 0.65, "text": "It became an infection, then an emergency room, then an implant.", "fx": { "cash": "-cost*2.4", "stats": { "health": -6, "stress": 6 } } } ] }
       ] },
-    { "id": "loan_servicer", "title": "We were unable to process", "tone": "bad", "weight": 1.6, "repeat": 10, "when": { "age": [24, 60], "debt": { "student": 5000 }, "inSchool": false },
+    { "id": "loan_servicer", "title": "We were unable to process", "tone": "bad", "weight": 1.6, "repeat": 18, "when": { "age": [24, 60], "debt": { "student": 5000 }, "inSchool": false },
       "text": "Your student loans were sold to a new company, and the new company has lost your last four payments. The hold music is the same twelve seconds of piano.",
       "choices": [
         { "label": "Fight for every payment", "boost": { "discipline": 0.006 }, "outcomes": [ { "p": 0.68, "text": "You had the bank records in a folder. By the ninth call you had a supervisor's direct number, and all four payments came back.", "fx": { "stats": { "stress": 4, "discipline": 2 } } }, { "p": 0.32, "text": "They found two of the four. The other two are considered resolved.", "fx": { "cash": -780, "credit": -22, "stats": { "stress": 6 } } } ] },
         { "label": "Pay them again and move on", "detail": "$1,560", "cost": 1560, "outcomes": [ { "text": "You paid twice for the same four months. It was worth it not to hear the piano.", "fx": { "cash": -1560, "stats": { "happiness": -2 } } } ] }
       ] },
-    { "id": "big_trip", "title": "The group chat", "tone": "good", "weight": 1.3, "repeat": 9, "when": { "age": [22, 65], "hasFriend": true, "inSchool": false },
+    { "id": "big_trip", "title": "The group chat", "tone": "good", "weight": 1.3, "repeat": 13, "when": { "age": [22, 65], "hasFriend": true, "inSchool": false },
       "text": "{friend} has found flights, a house on a cliff, and nine days when everybody can go. Your share is {cost}. The chat is waiting on you.",
       "amounts": { "cost": { "income": 0.035, "min": 1300, "max": 9000 } },
       "choices": [
@@ -72,7 +72,7 @@
       ] },
     { "id": "settlement_check", "title": "Class member", "tone": "good", "weight": 0.8, "repeat": 20, "when": { "age": [20, 85] },
       "text": "", "amounts": { "check": [40, 1900] }, "outcomes": [ { "text": "A check for {check} came from a lawsuit you did not know you were part of, against a company you barely remember. You cashed it before anyone could change their mind.", "fx": { "cash": "check", "stats": { "happiness": 2 } } } ] },
-    { "id": "giving", "title": "The food bank", "tone": "good", "weight": 1.1, "repeat": 7, "when": { "age": [28, 85], "cash": [15000, null] },
+    { "id": "giving", "title": "The food bank", "tone": "good", "weight": 1.1, "repeat": 11, "when": { "age": [28, 85], "cash": [15000, null] },
       "text": "The line at the food bank goes around the corner now. The director is a tired man with a good handshake. He says {gift} is a month of groceries for the whole block.",
       "amounts": { "gift": { "cash": 0.1, "min": 1500, "max": 60000 } },
       "choices": [
@@ -80,7 +80,7 @@
         { "label": "Give a smaller amount", "detail": "$300", "outcomes": [ { "text": "He thanked you exactly as warmly as he would have for more.", "fx": { "cash": -300, "impact": 2, "stats": { "happiness": 1 } } } ] },
         { "label": "Not this year", "outcomes": [ { "text": "You took a flyer and put it on the refrigerator.", "fx": {} } ] }
       ] },
-    { "id": "retirement_quiet", "title": "Tuesday", "tone": "mixed", "weight": 3, "repeat": 6, "when": { "retired": true, "age": [45, 90] },
+    { "id": "retirement_quiet", "title": "Tuesday", "tone": "mixed", "weight": 3, "repeat": 10, "when": { "retired": true, "age": [45, 90] },
       "text": "For forty years somebody told you where to be. This morning you were dressed by seven with nowhere to go. You have started reorganizing the garage a second time.",
       "choices": [
         { "label": "Teach a class at the community center", "outcomes": [ { "text": "Eleven people signed up and nine came back. One of them brings you tomatoes.", "fx": { "impact": 7, "stats": { "happiness": 7 }, "newFriend": true } } ] },

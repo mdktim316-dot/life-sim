@@ -47,11 +47,13 @@ export function summarize(life: Life, cause: string): Summary {
   const main = [...groups.entries()].sort((a, b) => b[1] - a[1])[0]
   const top = [...jobs].sort((a, b) => b.lastPay - a.lastPay)[0]
   const name = `${life.first} ${life.last}`
+  const major = life.edu.degrees.find(d => d.major)?.major
+  const line = main && (main[0] === careerById('field').name ? (major ? majorById(major).name.toLowerCase() : 'one field') : main[0].toLowerCase())
   const degree = [...life.edu.degrees].reverse().find(d => d.level !== 'associate') ?? life.edu.degrees[0]
   const lines: string[] = []
   lines.push(`${name}, ${life.age}, died of ${cause} in ${cityById(life.city).name}.`)
-  if (degree) lines.push(`${They} graduated from ${degree.schoolName}${degree.schoolType === 'med' ? ' with a medical degree' : degree.major ? ` with a degree in ${majorById(degree.major).name.toLowerCase()}` : ''} at ${degree.age}${main ? `, then spent ${main[1]} years in ${main[0].toLowerCase()}` : ''}.`)
-  else if (main) lines.push(`${They} never finished a degree and spent ${main[1]} years in ${main[0].toLowerCase()}.`)
+  if (degree) lines.push(`${They} graduated from ${degree.schoolName}${degree.schoolType === 'med' ? ' with a medical degree' : degree.major ? ` with a degree in ${majorById(degree.major).name.toLowerCase()}` : ''} at ${degree.age}${main ? `, then spent ${main[1]} years in ${line}` : ''}.`)
+  else if (main) lines.push(`${They} never finished a degree and spent ${main[1]} years in ${line}.`)
   if (top) lines.push(`${They} rose as far as ${inline(top.title)} at ${top.employer.replace(/^your own truck$/, `${their} own shop`)}, making ${money(top.lastPay)} a year at the top.`)
   const wins = [...life.tally.bestDeal].sort((a, b) => b.size - a.size)
   const regrets = [...life.tally.regrets].sort((a, b) => b.size - a.size)
