@@ -7,7 +7,7 @@ Money is in 2027 dollars and is the middle life in each group. Score is the bott
 | Plan | Net worth at 30 | At 45 | At 65 | Top salary | Happiness | Stress | Age at death | Score |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | accounting, saver | $507k | $4.26M | $20.99M | $730k | 59 | 52 | 81 | 584 / 641 / 701 |
-| accounting, spender | $49k | $685k | $4.60M | $703k | 60 | 58 | 75 | 486 / 603 / 684 |
+| accounting, spender | $49k | $690k | $4.60M | $709k | 60 | 58 | 75 | 488 / 598 / 684 |
 | banking, saver | $1.64M | $10.92M | $44.11M | $627k | 56 | 54 | 76 | 534 / 603 / 676 |
 | banking, spender | $635k | $3.85M | $14.30M | $636k | 64 | 57 | 75 | 532 / 610 / 672 |
 | medicine, saver | -$306k | $4.61M | $28.92M | $908k | 60 | 54 | 81 | 681 / 734 / 789 |
@@ -19,7 +19,7 @@ Money is in 2027 dollars and is the middle life in each group. Score is the bott
 | retail, saver | $320k | $1.67M | $5.49M | $146k | 58 | 48 | 80 | 579 / 660 / 736 |
 | retail, spender | $49k | $248k | $708k | $146k | 50 | 56 | 75 | 404 / 500 / 616 |
 | military, saver | $371k | $2.08M | $7.99M | $120k | 57 | 48 | 85 | 685 / 763 / 800 |
-| military, spender | $139k | $504k | $1.67M | $126k | 68 | 48 | 87 | 704 / 795 / 837 |
+| military, spender | $139k | $504k | $1.67M | $126k | 68 | 48 | 87 | 713 / 795 / 837 |
 
 ## Who reaches the top
 
@@ -45,7 +45,7 @@ Top jobs are partner, managing director, department chief, CFO and the like. Cou
 | retail, works hard | 94.4% district manager | 99% | $146k | 64 | 52 | 49 | 80 |
 | retail, steady | 0%  | 73% | $84k | 54 | 61 | 85 | 80 |
 | retail, coasts | 0%  | 49% | $60k | 54 | 55 | 91 | 83 |
-| military, works hard | 84% master sergeant or colonel | 95% | $121k | 63 | 49 | 33 | 85 |
+| military, works hard | 83.9% master sergeant or colonel | 95% | $120k | 63 | 49 | 33 | 85 |
 | military, steady | 1.4%  | 67% | $87k | 50 | 66 | 76 | 86 |
 | military, coasts | 0%  | 59% | $81k | 40 | 72 | 90 | 84 |
 | law, works hard | 87.7% partner, general counsel or district attorney | 97% | $2.22M | 70 | 54 | 24 | 78 |
@@ -66,14 +66,14 @@ Top jobs are partner, managing director, department chief, CFO and the like. Cou
 | vet, works hard | 88.7% medical director | 96% | $290k | 62 | 68 | 50 | 83 |
 | vet, steady | 0%  | 33% | $197k | 50 | 80 | 86 | 85 |
 | vet, coasts | 0%  | 33% | $188k | 43 | 82 | 95 | 83 |
-| pilot, works hard | 89.7% chief pilot | 98% | $551k | 61 | 66 | 35 | 85 |
+| pilot, works hard | 91.4% chief pilot | 98% | $551k | 61 | 66 | 35 | 85 |
 | pilot, steady | 0%  | 60% | $286k | 47 | 86 | 88 | 84 |
 | pilot, coasts | 0%  | 59% | $254k | 42 | 87 | 99 | 87 |
 | police, works hard | 89.1% chief of police | 98% | $263k | 71 | 54 | 27 | 77 |
 | police, steady | 0%  | 40% | $154k | 57 | 72 | 83 | 84 |
 | police, coasts | 0%  | 26% | $123k | 48 | 77 | 97 | 83 |
-| fire, works hard | 93.6% fire chief | 99% | $245k | 65 | 63 | 31 | 78 |
-| fire, steady | 0%  | 40% | $114k | 48 | 81 | 88 | 78 |
+| fire, works hard | 95.5% fire chief | 99% | $245k | 65 | 63 | 30 | 80 |
+| fire, steady | 0%  | 40% | $114k | 48 | 81 | 87 | 78 |
 | fire, coasts | 0%  | 33% | $99k | 41 | 83 | 96 | 81 |
 | sales, works hard | 83.9% vice president of sales | 97% | $388k | 66 | 57 | 34 | 80 |
 | sales, steady | 0%  | 40% | $148k | 49 | 74 | 89 | 84 |
@@ -151,7 +151,7 @@ Whole lives from birth, counting only the ones that opened a business. Sales are
 - trade lives that earned the master license: 98.7%. Ran their own shop: 49.3%
 - teaching: 98.7% taught 20 or more years
 - retail: 96% made store manager
-- military: 98% served 20 or more years
+- military: 97.3% served 20 or more years
 - law: 100% passed the bar
 - tech: 100% worked in software
 - nursing: 100% became a nurse
@@ -160,7 +160,7 @@ Whole lives from birth, counting only the ones that opened a business. Sales are
 - vet: 98.3% became a vet
 - pilot: 100% got the commercial license
 - police: 96.7% joined the police
-- fire: 80% joined the fire department
+- fire: 75% joined the fire department
 - sales: 98.3% worked in sales
 - property: 100% sold real estate
 - chef: 98.3% worked in a kitchen
@@ -181,12 +181,12 @@ Whole lives from birth, counting only the ones that opened a business. Sales are
 - Lines a life that name the old choice behind them: 4.5
 - Years in a recession: 17.3%
 - First full year of pay: accounting $90k, banking $204k, medicine $68k, trade $55k, teaching $56k, retail $33k, military $33k, law $273k, tech $110k, nursing $109k, dental $184k, pharmacy $162k, vet $147k, pilot $57k, police $81k, fire $69k, sales $157k, property $65k, chef $46k, engineer $92k, mba $96k, restaurant $37k, cleaning $42k, carlot $161k, startup $108k
-- Income at 40: accounting $538k, banking $931k, medicine $841k, trade $162k, teaching $138k, retail $148k, military $108k, law $1.53M, tech $699k, nursing $312k, dental $369k, pharmacy $276k, vet $280k, pilot $592k, police $240k, fire $267k, sales $627k, property $346k, chef $157k, engineer $268k, mba $1.78M, restaurant $152k, cleaning $112k, carlot $235k, startup $105k
+- Income at 40: accounting $538k, banking $931k, medicine $841k, trade $162k, teaching $138k, retail $148k, military $108k, law $1.53M, tech $699k, nursing $312k, dental $369k, pharmacy $276k, vet $280k, pilot $592k, police $240k, fire $275k, sales $627k, property $346k, chef $157k, engineer $268k, mba $1.78M, restaurant $152k, cleaning $112k, carlot $235k, startup $105k
 - A steady accountant saver passes $1 million at 35 (middle), and 98.7% get there by 60
 - Middle life at 30: health 71, happiness 68, stress 63. 45: health 67, happiness 61, stress 63. 60: health 60, happiness 68, stress 29. 75: health 54, happiness 71, stress 25
-- Average points: Happiness 156 of 250, Wealth 177 of 200, Health 121 of 150, Relationships 108 of 150, Impact 97 of 150, Goals 41 of 100
+- Average points: Happiness 156 of 250, Wealth 178 of 200, Health 121 of 150, Relationships 108 of 150, Impact 97 of 150, Goals 41 of 100
 - Best score: 969. Worst: 256. Over 900: 0.8%
-- Events seen at least once: 767. Least seen: c_alone (1), late_again (1), corp_provision (2), h_kindness (3), guest_list (3), leave_after (4)
+- Events seen at least once: 767. Least seen: c_alone (1), corp_provision (1), late_again (1), h_kindness (3), guest_list (3), leave_after (4)
 
 ## Who the bots are
 

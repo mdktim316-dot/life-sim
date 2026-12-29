@@ -2,7 +2,7 @@
 import { GROUPS, LICENSES, PROMOTION, careerById, cityById, clubById, gradProgram, majorById, trackById, type CareerDef } from './data'
 import type { Cond, Life, StatKey } from './types'
 import { clamp, inline, money } from './util'
-import { collegeDegree, currentGpa, hardYears, latestDegree } from './cond'
+import { collegeDegree, collegeSeasons, currentGpa, hardYears, latestDegree } from './cond'
 import { exitsInto } from './systems/tracks'
 import { athletic } from './systems/sport'
 import { atLeast, gpaText, judge, must, whole, type Need, type Standing } from './req'
@@ -36,6 +36,9 @@ export function condNeeds(life: Life, c: Cond): Need[] {
   if (c.internship) out.push(must(INTERN[c.internship[0]] ?? 'Internship', c.internship.some(i => edu.internships.includes(i)), c.internship.some(i => edu.internships.includes(i)) ? 'Yes' : 'No', 'Aim for one from sophomore year on.'))
   if (c.pop) out.push(atLeast('Popularity', c.pop[0], edu.pop, 10, whole, 'Things to do at school, a club and how you look all raise it.'))
   if (c.athletic) out.push(atLeast('Athletic', c.athletic[0], athletic(life), 4, whole, 'Training and health raise it.'))
+  if (c.pro) out.push(atLeast('Seasons as a pro', c.pro[0], life.sport.pro?.seasons ?? 0, 0, whole, 'On a roster in the NFL, NBA or WNBA.'))
+  if (c.ball) out.push(atLeast('Seasons of college ball', c.ball[0], collegeSeasons(life), 0, whole, 'Any four-year school counts.'))
+  if (c.fans) out.push(atLeast('Fans', c.fans[0], life.sport.pro?.fans ?? 0, 0, whole, 'People have to know your name.'))
   if (c.club) out.push(must('Club', !!edu.club && c.club.includes(edu.club), edu.club ? clubById(edu.club).name : 'None', undefined, c.club.map(x => clubById(x).name).join(' or ')))
   if (c.network) out.push(atLeast('Network', c.network[0], edu.network, 6, whole, 'Clubs, better-known schools and years at work build it.'))
   for (const [group, n] of Object.entries(c.exp ?? {})) out.push(atLeast(`Years in ${GROUPS[group]}`, n, career.exp[group] ?? 0, 0, whole))

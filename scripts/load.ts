@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -137,6 +137,12 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('clubs.json', clubsFile, files['clubs.json'])
   shape('social.json', socialFile, files['social.json'])
   shape('sports.json', sportsFile, files['sports.json'])
+  shape('pros.json', prosFile, files['pros.json'])
+  for (const [id, l] of Object.entries(files['pros.json'].leagues) as [string, any][]) {
+    if (new Set(files['pros.json'].teams[id]).size !== l.per) errors.push(`pros.json ${id}: needs ${l.per} teams, and no team twice`)
+    for (const p of files['sports.json'].sports[l.sport].positions) if (!files['pros.json'].prime[p.id]) errors.push(`pros.json: no prime years for ${p.id}`)
+    if (!files['jobs.json'].special.some((c: any) => c.id === `pro_${l.sport}`)) errors.push(`jobs.json: no pro ${l.sport} career`)
+  }
   const teams = files['sports.json'].colleges.list as any[]
   if (new Set(teams.map(c => c.name)).size !== teams.length) errors.push('sports.json: a college is listed twice')
   for (const sport of ['football', 'men', 'women']) for (const tier of [1, 2, 3, 4, 5]) if (teams.filter(c => c[sport] === tier).length < 4) errors.push(`sports.json: needs four ${sport} teams at tier ${tier}`)
@@ -149,7 +155,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('colleges.json', collegesFile, files['colleges.json'])
   const names = files['names.json']
   // Anyone who does something wrong has to be made up
-  const taken = new Set([...Object.values(names.employers).flat(), ...Object.values(names.local).flatMap((l: any) => [...l.hospital, ...l.corporate]), ...names.schools.ivy, ...names.schools.private, ...Object.values(names.carDealers), ...Object.values(names.realEstate)] as string[])
+  const taken = new Set([...Object.values(names.employers).flat(), ...Object.values(names.local).flatMap((l: any) => [...l.hospital, ...l.corporate, ...(l.pro_team ?? [])]), ...names.schools.ivy, ...Object.values(files['pros.json'].teams).flat(), ...names.schools.private, ...Object.values(names.carDealers), ...Object.values(names.realEstate)] as string[])
   for (const n of [...names.fictional, ...names.fictionalHospitals]) if (taken.has(n)) errors.push(`names.json: ${n} is real and cannot be in a wrongdoing list`)
   for (const s of files['colleges.json'].list) for (const k of s.known) for (const m of files['colleges.json'].fields[k] ?? [null]) if (!files['majors.json'].majors.some((x: any) => x.id === m)) errors.push(`colleges.json ${s.name}: ${k} is not a field with majors`)
   for (const d of files['dealers.json'].dealers) if (d.id !== 'private' && d.hides) errors.push(`dealers.json ${d.id}: a named dealer never hides anything`)
@@ -171,8 +177,8 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   // Names that point at other names have to exist
   const ids = (list: { id: string }[]) => new Set(list.map(x => x.id))
   const careers = files['jobs.json'].careers as any[]
-  const careerIds = ids(careers)
-  const groups = new Set(careers.map(c => c.group))
+  const careerIds = ids([...careers, ...files['jobs.json'].special])
+  const groups = new Set([...careers, ...files['jobs.json'].special].map((c: any) => c.group))
   const majors = ids(files['majors.json'].majors)
   const cities = ids(files['cities.json'].cities)
   const employers = files['names.json'].employers
@@ -197,6 +203,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   for (const c of files['social.json'].crowds) checkCond(`social.json ${c.id}`, c.needs)
   // A school moment is drawn on its own, so it has to say which kind of school it belongs to
   for (const e of events) {
+    if (e.topic === 'pro' && !e.when.play && !e.scheduled) errors.push(`event ${e.id}: a pro moment has to say when with play`)
     if (e.topic === 'school' && !e.when.stage && !e.when.campus) errors.push(`event ${e.id}: a school moment needs a stage or a campus year`)
     for (const c of e.choices ?? [e]) for (const o of c.outcomes) if (o.fx?.club && !clubs.has(o.fx.club)) errors.push(`event ${e.id}: unknown club ${o.fx.club}`)
   }
@@ -224,6 +231,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (!files['jobs.json'].efforts[c.effort]) errors.push(`jobs.json ${c.id}: unknown effort ${c.effort}`)
     if (c.selfEmployed && !c.brand) errors.push(`jobs.json ${c.id}: a business needs a name`)
     // A real ladder: at least two steps, every step in reach from the one below, and a visible way in
+    if (!c.entries.length) errors.push(`jobs.json ${c.id}: nobody can get in`)
     if (c.levels.length < 2) errors.push(`jobs.json ${c.id}: needs more than one level`)
     c.levels.forEach((l: any, i: number) => {
       checkCond(`jobs.json ${c.id} ${l.id}`, l.needs)
@@ -275,7 +283,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   const real = (o: any) => {
     const f = o.fx ?? {}
     const big = (a: unknown) => (typeof a === 'number' ? Math.abs(a) >= 50 : a !== undefined)
-    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found', 'rentPct', 'placeCondition', 'placeSafety', 'out', 'neighbor', 'firm', 'pop', 'prof', 'club', 'skill', 'fit', 'scout'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
+    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found', 'rentPct', 'placeCondition', 'placeSafety', 'out', 'neighbor', 'firm', 'pop', 'prof', 'club', 'skill', 'fit', 'scout', 'pro'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
   }
   // A cause has to be something the player really did: a flag another event set, a habit, or an activity
   const flags = new Set<string>([...files['habits.json'].habits.map((x: any) => `h_${x.id}`), ...files['activities.json'].list.map((x: any) => `did_${x.id}`), 'helped_home', 'homeless_since', 'inherited', 'cut_back', 'missed_last'])
@@ -290,7 +298,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)
     // Words about a business only mean something to somebody who owns one
     const owner = !!e.when.places || !!e.when.kin || (e.when.career?.length && e.when.career.every((id: string) => firms.kinds[id]))
-    const known = new Set([...words, ...(owner ? ['firm', 'place', 'places', 'staff'] : []), ...(e.when.team ? ['coach', 'team', 'sport', 'position', 'teammate'] : []), ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...Object.keys(e.amounts ?? {})])
+    const known = new Set([...words, ...(owner ? ['firm', 'place', 'places', 'staff'] : []), ...(e.when.team ? ['coach', 'team', 'sport', 'position', 'teammate'] : []), ...(e.when.play ? ['coach', 'team', 'league', 'sport', 'position', 'teammate', 'rookie', 'kinPay', 'habitCost'] : []), ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...Object.keys(e.amounts ?? {})])
     // Whatever an earlier part of the story set is still there later on
     for (let up = parents.get(e.id), n = 0; up && n < 9; up = parents.get(up.id), n++) for (const w of [...Object.keys(up.amounts ?? {}), ...(up.cars ? ['oldCar', 'oldCarValue'] : [])]) known.add(w)
     for (const t of e.when.trend ?? []) if (!trends.has(t)) errors.push(`event ${e.id}: no trend called ${t}`)

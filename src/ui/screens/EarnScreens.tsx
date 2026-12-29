@@ -6,6 +6,7 @@ import { BUSINESSES, FIRMS, LADDERS, LOANS, PART_TIME, PATHS, balance, careerByI
 import { activityBlock, activityCost, doneThisYear, gigs, timeLeft } from '../../engine/systems/activities'
 import { hourly, partPay, partStanding, recruiterStanding } from '../../engine/systems/hiring'
 import { gradeTarget } from '../../engine/systems/school'
+import { canDraft, proWord } from '../../engine/systems/pro'
 import { entryStanding } from '../../engine/standing'
 import { brandOf, contractLeft, openingStanding, payBand } from '../../engine/systems/career'
 import { Efforts, MenuRow, Needs, Page, Row, Sheet, Status } from '../parts'
@@ -133,11 +134,11 @@ export function BusinessScreen({ life, id }: { life: Life; id?: string }) {
   )
 }
 
-export function SpecialScreen() {
+export function SpecialScreen({ life }: { life: Life }) {
   return (
-    <Page title="Special Careers" aside="Coming later">
-      <nav className="menulist">{PATHS.special.map(x => <div key={x.name} className="menurow dim"><i>{iconOf(x.icon)}</i><span><b>{x.name}</b><small>{x.detail}</small></span><em>Later</em></div>)}</nav>
-      <p className="note pad">These are not built yet. Everything else under Career is.</p>
+    <Page title="Special Careers">
+      <nav className="menulist">{PATHS.special.map(x => x.open ? <MenuRow key={x.name} icon={iconOf(x.icon)} title={x.name} note={life.sport.pro ? proWord(life) : x.detail} tag={canDraft(life) ? 'Draft' : undefined} onClick={() => open(life.sport.pro ? 'pro' : 'road')} /> : <div key={x.name} className="menurow dim"><i>{iconOf(x.icon)}</i><span><b>{x.name}</b><small>{x.detail}</small></span><em>Later</em></div>)}</nav>
+      <p className="note pad">The ones marked Later are not built yet.</p>
     </Page>
   )
 }

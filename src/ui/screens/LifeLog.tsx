@@ -1,3 +1,4 @@
+import { active } from '../../engine/systems/pro'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Life, LogEntry } from '../../engine'
 import { canSitCpa, cpaDone, examsComplete } from '../../engine/careers/accounting'
@@ -23,7 +24,7 @@ function nudges(life: Life): { text: string; page: PageId; arg?: string }[] {
   const out: { text: string; page: PageId; arg?: string }[] = []
   const { career, edu, money: m } = life
   const fresh = (k: string) => !(k in life.memory.flags)
-  if (!career.job && !edu.current && !edu.k12 && !career.retired && life.age >= 18) out.push({ text: career.openings.length ? `You have no job. See ${career.openings.length} openings` : 'You have no job', page: career.openings.length ? 'jobs' : 'work' })
+  if (!career.job && !edu.current && !edu.k12 && !career.retired && life.age >= 18 && !active(life)) out.push({ text: career.openings.length ? `You have no job. See ${career.openings.length} openings` : 'You have no job', page: career.openings.length ? 'jobs' : 'work' })
   if (life.housing === 'homeless') out.unshift({ text: moveInCost(life, rentals(life)[0]) ? `You have nowhere to live. ${money(m.cash)} saved of ${money(moveInCost(life, rentals(life)[0]))} for a room` : 'You have nowhere to live. The housing program will pay to move you in', page: 'home' })
   if (life.housing === 'couch') out.unshift({ text: 'The couch is yours for a year. Find a place', page: 'rent' })
   const by = mustLeave(life)

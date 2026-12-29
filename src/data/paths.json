@@ -18,6 +18,7 @@
     {"id": "transport", "name": "Flying", "icon": "plane"},
     {"id": "office", "name": "Office", "icon": "desk"},
     {"id": "business", "name": "Your own business", "icon": "key"},
+    {"id": "sports", "name": "Sports", "icon": "ball"},
     {"id": "military", "name": "Military", "icon": "medal"}
   ],
   "ladders": {
@@ -38,6 +39,9 @@
     "teacher": {"field": "education", "icon": "book", "before": [{"title": "College student", "years": 4, "here": {"program": ["in_state", "out_state", "private", "ivy"]}, "done": {"edu": ["bachelor", "master", "professional"]}}]},
     "field": {"field": "office", "icon": "career", "before": [{"title": "College student", "years": 4, "here": {"program": ["in_state", "out_state", "private", "ivy"]}, "done": {"edu": ["bachelor", "master", "professional"]}}]},
     "military": {"field": "military", "icon": "medal", "branches": [{"from": 1, "to": "military_officer", "level": 0, "why": "Use the GI Bill, finish a degree and come back as an officer"}], "direct": true},
+    "coaching": {"field": "sports", "icon": "ball", "before": [{"title": "College player", "years": 4, "here": {"teamAt": ["college"]}, "done": {"ball": [1, null]}}], "branches": [{"from": 1, "to": "front_office", "level": 1, "why": "You already know which players work"}]},
+    "broadcasting": {"field": "sports", "icon": "ball", "before": [{"title": "College player", "years": 4, "here": {"teamAt": ["college"]}, "done": {"ball": [1, null]}}]},
+    "front_office": {"field": "sports", "icon": "ball", "before": [{"title": "College player", "years": 4, "here": {"teamAt": ["college"]}, "done": {"ball": [1, null]}}]},
     "military_officer": {"field": "military", "icon": "medal", "before": [{"title": "College student", "years": 4, "here": {"program": ["in_state", "out_state", "private", "ivy"]}, "done": {"edu": ["bachelor", "master", "professional"]}}], "direct": true},
     "big_law": {"field": "law", "icon": "scales", "before": [{"title": "College student", "years": 4, "here": {"program": ["in_state", "out_state", "private", "ivy"]}, "done": {"edu": ["bachelor", "master", "professional"]}}, {"title": "Law student", "years": 3, "here": {"program": ["law"]}, "done": {"degree": ["law"]}}], "branches": [{"from": 1, "to": "in_house", "level": 0, "why": "One client and far fewer weekends"}, {"from": 1, "to": "law_firm", "level": 1, "why": "A smaller firm and regular hours"}, {"from": 3, "to": "in_house", "level": 2, "why": "Clients hire the lawyers they already trust"}]},
     "law_firm": {"field": "law", "icon": "scales", "before": [{"title": "College student", "years": 4, "here": {"program": ["in_state", "out_state", "private", "ivy"]}, "done": {"edu": ["bachelor", "master", "professional"]}}, {"title": "Law student", "years": 3, "here": {"program": ["law"]}, "done": {"degree": ["law"]}}], "branches": [{"from": 1, "to": "in_house", "level": 0, "why": "Go work for one of your clients"}, {"from": 1, "to": "law_practice", "level": 0, "why": "Your own name on the door"}, {"from": 1, "to": "public_law", "level": 1, "why": "Trade billable hours for a courtroom"}]},
@@ -93,9 +97,9 @@
     {"id": "culinary", "name": "Culinary school", "icon": "chef", "programs": ["culinary"], "careers": ["chef", "food_truck", "restaurant"], "detail": "One year. You skip the prep table and start on the line."}
   ],
   "special": [
+    {"name": "Pro athlete", "icon": "ball", "detail": "The NFL, the NBA or the WNBA. It starts with a school team", "open": "athlete"},
     {"name": "Actor", "icon": "star", "detail": "Auditions, small parts and the odd big one"},
     {"name": "Musician", "icon": "note", "detail": "Practice, gigs, a band, maybe a tour"},
-    {"name": "Athlete", "icon": "ball", "detail": "School teams first, then the long odds"},
     {"name": "Content creator", "icon": "phone", "detail": "Post, grow and hope it pays"},
     {"name": "Author", "icon": "book", "detail": "Write the book. Then sell it"},
     {"name": "Politician", "icon": "flag", "detail": "City council to something bigger"}

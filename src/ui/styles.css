@@ -602,3 +602,11 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .rolebar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 4px 0 8px; padding: 0; list-style: none; }
 .rolebar li { padding-top: 8px; border-top: 5px solid var(--line); color: var(--soft); font-size: 13px; text-align: center; } .rolebar li.past { border-color: var(--road); opacity: .75; } .rolebar li.on { border-color: var(--road); color: var(--ink); font-weight: 600; }
 button.wide { width: 100%; margin-top: 10px; }
+.hero.draft strong { font-size: 30px; } .hero.draft + .story { padding-top: 10px; }
+.hero.draft.named { animation: named .5s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes named { from { opacity: 0; transform: scale(.86); } }
+.picks { min-height: 270px; margin: 0; padding: 0; list-style: none; }
+.picks li { display: grid; grid-template-columns: 44px 1fr; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); animation: pickin .35s ease; } .picks li b { color: var(--soft); font-size: 19px; } .picks li small { display: block; color: var(--soft); }
+.picks li.room { display: block; padding: 11px 0; color: var(--road); }
+@keyframes pickin { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .hero.draft.named, .picks li { animation: none; } }

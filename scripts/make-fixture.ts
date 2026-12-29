@@ -6,6 +6,7 @@ import { homeListings } from '../src/engine/systems/homes'
 import { around } from '../src/engine/systems/love'
 import { kidsOf, mateOf } from '../src/engine/systems/people'
 import { pack } from '../src/save/format'
+import { playSport } from '../sim/sports'
 import { babySetup, nextAction } from '../tests/helpers'
 
 const file = `tests/fixtures/save-v${SAVE_VERSION}.json`
@@ -21,7 +22,14 @@ const love = () => {
   else act({ t: 'hopes', value: kidsOf(life).length < 2 ? 'yes' : 'no' })
   if (mate) for (const id of ['time', 'call']) act({ t: 'with', id, who: mate.id })
 }
-while (life.age < 45 && !life.dead) {
+// A pro in the middle of a contract, so the save covers one of those
+if (process.argv[2] === 'pro') {
+  let hit: typeof life | null = null
+  playSport(39, 'football', false, 'max', 27, l => { if (!hit && l.sport.pro?.at === 'team' && l.sport.pro.seasons >= 3 && !l.pending.length) hit = structuredClone(l) }, 'loose')
+  if (!hit) throw new Error('No pro in that life')
+  life = hit
+}
+while (life.age < 45 && !life.dead && process.argv[2] !== 'pro') {
   if (!life.pending.length && life.age >= 23) love()
   if (!life.pending.length && life.age >= 24) {
     // Own as many kinds of things as this life can afford, so the save covers them

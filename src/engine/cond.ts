@@ -28,6 +28,7 @@ export const isAttending = (life: Life) => life.career.job?.careerId === 'medici
 /** How many years you have kept something up, from habits.json. 0 when you have not. */
 export const habitYears = (life: Life, id: string) => { const from = life.memory.flags[`h_${id}`]; return from === undefined ? 0 : life.turn - from }
 
+export const collegeSeasons = (life: Life) => life.sport.seasons.filter(s => s.at === 'college').length
 /** One small language for "who qualifies", shared by job requirements and events. */
 export function meets(life: Life, c: Cond): boolean {
   const { edu, career, money } = life
@@ -120,6 +121,18 @@ export function meets(life: Life, c: Cond): boolean {
   }
   if (c.stars && !(life.sport.team && inRange(starsOf(life.sport.rating), c.stars))) return false
   if (c.athletic && !inRange(athletic(life), c.athletic)) return false
+  const pro = life.sport.pro
+  if (c.pro && !inRange(pro?.seasons ?? 0, c.pro)) return false
+  if (c.ball && !inRange(collegeSeasons(life), c.ball)) return false
+  if (c.fans && !inRange(pro?.fans ?? 0, c.fans)) return false
+  if (c.play) {
+    const p = c.play
+    if (!pro || (p.at ? !p.at.includes(pro.at) : p.after ? pro.at !== 'done' : pro.at === 'done')) return false
+    if ((p.league && !p.league.includes(pro.league)) || (p.role && !(pro.at === 'team' && p.role.includes(pro.role))) || (p.pos && !p.pos.includes(pro.pos)) || (p.who && !p.who.includes(pro.who)) || (p.spend && !p.spend.includes(pro.spend))) return false
+    if (!inRange(pro.seasons, p.season) || !inRange(pro.wear, p.wear) || !inRange(pro.habit, p.habit) || !inRange(pro.kin, p.kin) || !inRange(pro.earned, p.earned)) return false
+    if (p.left && !(pro.deal && inRange(pro.deal.pays.length - pro.deal.n, p.left))) return false
+    if (p.after && !inRange(life.age - (pro.left ?? life.age), p.after)) return false
+  }
   if (c.roomie) {
     const mate = edu.current && edu.mate ? life.people.find(p => p.alive && p.id === edu.mate) : null
     if (!mate || !inRange(mate.rel, c.roomie)) return false

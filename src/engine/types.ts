@@ -226,7 +226,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'careTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
+  id: string; why?: string; kind: 'strain' | 'careTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -251,13 +251,30 @@ export interface Team {
   sport: SportId; pos: string; at: 'middle' | 'high' | 'juco' | 'college'; name: string; /** 1 to 5 in college, 0 before it */ tier: number
   role: TeamRole; years: number; coach: string; style: string; /** How much of the bill the scholarship pays, 0 to 1 */ share: number
 }
-export interface Season { age: number; at: Team['at']; team: string; sport: SportId; pos: string; role: TeamRole; line: string; record: string; awards: string[]; title?: true }
+export type League = 'nfl' | 'nba' | 'wnba'
+/** A contract. pays is every year of it, n is the one you are in, safe is what they owe you even if they let you go. */
+export interface Deal { kind: 'rookie' | 'min' | 'market' | 'farm' | 'twoWay' | 'abroad'; pays: number[]; n: number; safe: number }
+export type Spend = 'saver' | 'steady' | 'star'
+/** A pro career, from draft night to whatever you do with the money. pros.json holds the rules. */
+export interface Pro {
+  league: League; sport: SportId; pos: string
+  at: 'team' | 'farm' | 'abroad' | 'free' | 'done'; team: string; role: TeamRole; deal: Deal | null
+  /** Age you turned pro, the pick that got you there, seasons on a roster, and seasons in a row with this team */
+  since: number; pick: number | null; seasons: number; here: number; idle: number
+  agent: 'big' | 'small' | 'self'; focus: string[]; tough: boolean; winter: boolean; asked: boolean
+  chem: number; wear: number; fans: number
+  /** How you live, what that costs a year now, what you give family a year, and who looks after the money */
+  spend: Spend; habit: number; kin: number; who: 'none' | 'planner' | 'friend'; /** What the friend says you have with them, and the turn it started */ held: number; lent: number | null
+  earned: number; ads: number; points: number; rings: number; mvps: number; stars: number; hall: 'open' | 'in' | 'out'; left: number | null
+}
+export interface Season { age: number; at: Team['at'] | 'pro'; team: string; sport: SportId; pos: string; role: TeamRole; line: string; record: string; awards: string[]; title?: true }
 /** Everything about playing. What you were born with is worked out from the seed, so it is not in here. */
 export interface Athlete {
   /** Training you have put in, 0 to 100 */ fit: number; work: TeamWork; extras: string[]; skill: Partial<Record<SportId, number>>
   team: Team | null; seasons: Season[]; /** What scouts think, 0 to 100, and why it last moved */ rating: number; why: string; commit: string | null
   /** The turn of the last tryout and the last year of training alone */ tried: number | null; drilled: number | null
   /** College seasons used */ used: number; stay: boolean; /** Name-and-likeness pay this year */ nil: number
+  pro: Pro | null
 }
 
 export interface Life {
@@ -274,6 +291,17 @@ export type Action =
   | { t: 'age' }
   | { t: 'choose'; option: string }
   | { t: 'effort'; value: Effort }
+  | { t: 'enterDraft' }
+  | { t: 'proFocus'; id: string; on: boolean }
+  | { t: 'playHurt'; value: boolean }
+  | { t: 'winter'; value: boolean }
+  | { t: 'agent'; id: Pro['agent'] }
+  | { t: 'spend'; value: Spend }
+  | { t: 'adviser'; id: Pro['who'] }
+  | { t: 'cutBack' }
+  | { t: 'stopKin' }
+  | { t: 'askTrade' }
+  | { t: 'hangUp' }
   | { t: 'track'; id: string | null }
   | { t: 'line'; careerId: string }
   | { t: 'study'; value: Study }
@@ -395,6 +423,10 @@ export interface Cond {
   pop?: Range; crowd?: string[]; prof?: Range; roomie?: Range; campus?: Range
   /** On a team in one of these sports, and where, in what role, with which plan */
   team?: SportId[]; teamAt?: Team['at'][]; role?: TeamRole[]; teamWork?: TeamWork[]; stars?: Range; athletic?: Range; tier?: Range; scholar?: boolean
+  /** Seasons on a pro roster, seasons of college ball, and how many people know your name */
+  pro?: Range; ball?: Range; fans?: Range
+  /** A pro career: where it is now, and everything a pro has to live with. after is years since the last game */
+  play?: { at?: Pro['at'][]; league?: League[]; role?: TeamRole[]; pos?: string[]; season?: Range; after?: Range; wear?: Range; habit?: Range; kin?: Range; earned?: Range; who?: Pro['who'][]; spend?: Spend[]; left?: Range }
   /** Your own business: how many places it has, and whether a grown child works in it */
   places?: Range; kin?: boolean
 }
@@ -409,6 +441,8 @@ export interface Fx {
   family?: number; baby?: boolean; newSchool?: boolean
   /** How well known you are at school, how well your professors know you, and a club that takes you in */
   pop?: number; prof?: number; club?: string; /** On a team: skill, training and what scouts think */ skill?: number; fit?: number; scout?: number
+  /** Playing for a living: kin is a share of this year's pay you give family every year (-1 ends it), habit moves what the good life costs, held is a share pulled out of the friend's fund */
+  pro?: { kin?: number; habit?: number; fans?: number; chem?: number; wear?: number; who?: Pro['who']; held?: number; points?: number }
   /** The car or the person a storyline has been about becomes yours */
   car?: { condition: number; note: string }; found?: boolean
   /** The place you rent: what it costs, what shape it is in, how safe the block is. out means you have to leave it, neighbor turns the one next door into a friend */

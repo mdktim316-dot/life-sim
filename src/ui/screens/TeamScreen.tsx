@@ -10,6 +10,7 @@ import { Bar, Details, Efforts, MenuRow, Needs, Page, Row, Section, Sheet, Sure,
 import { icons } from '../icons'
 import { money, plural, signed } from '../format'
 import { act, open } from '../store'
+import { DraftBox } from './ProScreen'
 
 export const Stars = ({ n }: { n: number }) => <span className="stars" role="img" aria-label={`${n} of 5 stars`}>{[1, 2, 3, 4, 5].map(i => <i key={i} className={i <= n ? 'on' : ''}>{icons.star}</i>)}</span>
 
@@ -114,7 +115,8 @@ function Roster({ life }: { life: Life }) {
       <Section title={college ? 'Depth chart' : 'At your position'}>
         {depth(life).map((d, i) => <Row key={d.name} label={<>{i + 1}. {d.me ? <b>You</b> : d.name}</>} note={d.year || undefined} value={d.skill} />)}
       </Section>
-      {t.at === 'college' && (
+      {t.at === 'college' && life.age >= draftAge(league) && <DraftBox life={life} />}
+      {t.at === 'college' && life.age < draftAge(league) && (
         <Section title={`${LEAGUE[league]} draft`}>
           <Row label="Projected today" value={pickWords(league, pick)} />
           <Row label="First year you can enter" note={SPORTS.draft[league].rule} value={life.age >= draftAge(league) ? 'Now' : `Age ${draftAge(league)}`} />
@@ -136,7 +138,7 @@ function Roster({ life }: { life: Life }) {
     </Page>
   )
 }
-function Seasons({ life }: { life: Life }) {
+export function Seasons({ life }: { life: Life }) {
   const list = [...life.sport.seasons].reverse()
   if (!list.length) return null
   return (

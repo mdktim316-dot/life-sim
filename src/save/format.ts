@@ -146,6 +146,11 @@ export const migrations: Record<number, (life: any) => any> = {
     if (!life.dead) adoptTeam(life as unknown as Life)
     return life
   },
+  // Nobody had turned pro yet
+  20: life => {
+    life.sport.pro = null
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

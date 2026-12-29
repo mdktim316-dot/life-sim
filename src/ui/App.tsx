@@ -29,6 +29,8 @@ import { ProfileScreen, exportLife } from './screens/ProfileScreen'
 import { CollegesScreen, SchoolScreen } from './screens/SchoolScreen'
 import { SocialScreen } from './screens/SocialScreen'
 import { RecruitScreen, TeamScreen } from './screens/TeamScreen'
+import { ProMoneyScreen, ProScreen, RoadScreen } from './screens/ProScreen'
+import { playing } from '../engine/systems/pro'
 import { SetupScreen } from './screens/Setup'
 import { SellScreen, ShoppingScreen } from './screens/ShoppingScreen'
 import { SummaryScreen } from './screens/Summary'
@@ -174,10 +176,13 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'school': return <SchoolScreen life={life} />
     case 'social': return <SocialScreen life={life} />
     case 'team': return <TeamScreen life={life} />
+    case 'pro': return <ProScreen life={life} />
+    case 'promoney': return <ProMoneyScreen life={life} />
+    case 'road': return <RoadScreen life={life} />
     case 'recruit': return <RecruitScreen life={life} />
     case 'education': return <EducationScreen life={life} />
     case 'colleges': return <CollegesScreen life={life} kind={page.arg} />
-    case 'work': return <WorkScreen life={life} />
+    case 'work': return playing(life) ? <ProScreen life={life} /> : <WorkScreen life={life} />
     case 'track': return <TrackScreen life={life} />
     case 'jobs': return <JobsScreen life={life} />
     case 'ladders': return <LaddersScreen life={life} />
@@ -188,7 +193,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'military': return <MilitaryScreen life={life} />
     case 'business': return <BusinessScreen life={life} id={page.arg} />
     case 'firm': return <FirmScreen life={life} />
-    case 'special': return <SpecialScreen />
+    case 'special': return <SpecialScreen life={life} />
     case 'garage': return <GarageScreen life={life} />
     case 'homes': return <HomesScreen life={life} />
     case 'networth': return <NetWorthScreen life={life} />

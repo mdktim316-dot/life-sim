@@ -502,6 +502,18 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[brokerage] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
 | careers[brokerage].levels[one] | Pay for this step is our estimate. | tuning |
 | careers[brokerage].levels[regional] | Pay for this step is our estimate. | tuning |
+| careers[coaching].levels[assistant] | Pay for this step is our estimate. | tuning |
+| careers[coaching].levels[position] | Reported ranges for NFL position coaches run from about $150,000 to $750,000 and the sources disagree. | tuning |
+| careers[coaching].levels[coordinator] | The average NFL coordinator made about $1 million a year in a 2022 report. | [link](https://www.nbcbayarea.com/news/sports/nfl/nfl-coordinator-salaries-offense-defense/3857353/) |
+| careers[coaching].levels[head] | Head coaches are reported from about $4 million to $20 million a year. | [link](https://www.si.com/nfl/highest-paid-coaches-2025-andy-reid) |
+| careers[broadcasting].levels[radio] | Pay for this step is our estimate. | tuning |
+| careers[broadcasting].levels[studio] | Pay for this step is our estimate. | tuning |
+| careers[broadcasting].levels[game] | Pay for this step is our estimate. | tuning |
+| careers[broadcasting].levels[lead] | A few lead football analysts are reported at $18 million a year or more. The rest of the range is our estimate. | tuning |
+| careers[front_office].levels[scout] | Pay for this step is our estimate. | tuning |
+| careers[front_office].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[front_office].levels[assistant_gm] | Pay for this step is our estimate. | tuning |
+| careers[front_office].levels[gm] | Pay for this step is our estimate. | tuning |
 | specialties[pediatrics] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
 | specialties[family] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
 | specialties[obgyn] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
@@ -566,6 +578,19 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | Where | What to check | Source |
 | --- | --- | --- |
 | partTime | Hourly pay for part-time jobs is our estimate of typical listings, not a published figure. | tuning |
+
+## pros.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| leagues.nfl.rookie | Four-year totals for the 2026 class from CBS Sports, FanSided and other trackers, which differ by up to 5% at the top. Picks between them are drawn as a line. | [link](https://www.profootballnetwork.com/nfl-draft-rookie-scale-contracts-april-23-2026/) |
+| leagues.nba.twoWay | The two-way salary for 2026-27, half the rookie minimum, from published cap trackers. | [link](https://pr.nba.com/2026-27-salary-cap/) |
+| leagues.nba.rookie | First-year pay at 120% of the 2026-27 rookie scale. Picks 1, 8, 18 and 27 are published figures and the rest is a line between them. Later years use the usual raises. | [link](https://www.spotrac.com/nba/cba/rookie-scale) |
+| leagues.wnba.winter | Unrivaled reported an average of about $222,000 for 2026. The overseas figure is our estimate. | [link](https://frontofficesports.com/article/wnba-project-b-salaries-unrivaled-cba/) |
+| overseas | Teams in Europe pay imports about $60,000 to $500,000 a season, with housing. The top end and the women's figures are our estimates. | [link](https://europrobasket.com/overseas-basketball-salaries/) |
+| prime | Average careers run from about 2.6 years for running backs to 4.4 for quarterbacks. The ages here are for players who stay good enough to keep a job, and are ours. | [link](https://runrepeat.com/nfl-player-career-length) |
+| fans | Reported shoe deals run from nothing for most players to about $5 million a year in the NFL and $14 million in the NBA. The curve between is ours. | [link](https://sports.yahoo.com/news/why-odell-beckham-apos-nike-185700857.html) |
+| spend | A study of players drafted from 1996 to 2003 found 15.7% had filed for bankruptcy 12 years after they stopped, no matter how much they had made. The shares here are ours. | [link](https://www.nber.org/papers/w21085) |
 
 ## schools.json
 

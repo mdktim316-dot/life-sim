@@ -127,6 +127,15 @@
         { "id": "high", "label": "Work Harder", "detail": "Overtime, every course, and the exam book at night.", "perf": 84, "hours": 60, "stress": 13, "happy": -2, "rel": -4, "pay": 0.2, "health": -0.4 }
       ]
     },
+    "athlete": {
+      "title": "How hard you train",
+      "source": "tuning",
+      "options": [
+        { "id": "low", "label": "Coast", "detail": "Show up for what they make you show up for.", "perf": 42, "hours": 40, "stress": -5, "happy": 1.5, "rel": 2, "pay": 0, "health": 0 },
+        { "id": "mid", "label": "Practice", "detail": "Every meeting, every rep.", "perf": 60, "hours": 48, "stress": 1, "happy": 0.5, "rel": 0, "pay": 0, "health": 0 },
+        { "id": "high", "label": "Practice Harder", "detail": "First car in the lot, all year.", "perf": 84, "hours": 58, "stress": 9, "happy": 0, "rel": -3, "pay": 0, "health": 0 }
+      ]
+    },
     "sales": {
       "title": "Hustle",
       "source": "tuning",
@@ -1790,6 +1799,130 @@
       ],
       "startLoan": 60000,
       "check": "Start-up cost, income, sale price and the odds of closing are our estimates."
+    },
+    {
+      "id": "coaching",
+      "group": "sports",
+      "name": "Coaching",
+      "effort": "general",
+      "blurb": "Film at five, practice at noon, and a phone that never stops.",
+      "pools": [{"pool": "pro_team", "weight": 1, "shift": 0, "stress": 0}],
+      "cityAdjust": 0.3,
+      "layoff": 0.05,
+      "match": {"rate": 0.5, "upTo": 0.06},
+      "impact": 1,
+      "joy": 5,
+      "source": "tuning",
+      "entries": [
+        {"level": 0, "when": {"ball": [2, null], "edu": ["bachelor", "master", "professional"]}},
+        {"level": 0, "when": {"pro": [1, null]}},
+        {"level": 1, "when": {"pro": [6, null]}}
+      ],
+      "levels": [
+        {"id": "assistant", "title": "Coaching assistant", "pay": [48000, 66000, 98000], "minYears": 3, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 60},
+        {"id": "position", "title": "Assistant coach", "pay": [170000, 290000, 520000], "minYears": 3, "stress": 64, "source": "tuning", "check": "Reported ranges for NFL position coaches run from about $150,000 to $750,000 and the sources disagree.", "ready": 68, "needs": {"hard": {"sports": 2}}},
+        {"id": "coordinator", "title": "Top assistant coach", "pay": [650000, 1100000, 2400000], "minYears": 4, "stress": 67, "source": "https://www.nbcbayarea.com/news/sports/nfl/nfl-coordinator-salaries-offense-defense/3857353/", "check": "The average NFL coordinator made about $1 million a year in a 2022 report.", "ready": 76, "needs": {"hard": {"sports": 5}}},
+        {"id": "head", "title": "Head coach", "pay": [4000000, 6500000, 13000000], "minYears": 99, "stress": 72, "source": "https://www.si.com/nfl/highest-paid-coaches-2025-andy-reid", "check": "Head coaches are reported from about $4 million to $20 million a year.", "needs": {"hard": {"sports": 8}, "stats": {"reputation": [60, null]}}, "odds": 0.05, "seat": "The owner picks the head coach.", "passed": "The owner hired somebody else."}
+      ]
+    },
+    {
+      "id": "broadcasting",
+      "group": "sports",
+      "name": "Sports broadcasting",
+      "effort": "general",
+      "blurb": "You say what happened, fast, to people who also saw it.",
+      "pools": [{"pool": "sports_media", "weight": 1, "shift": 0, "stress": 0}],
+      "cityAdjust": 0.3,
+      "layoff": 0.05,
+      "match": {"rate": 0.5, "upTo": 0.06},
+      "impact": 1,
+      "joy": 5,
+      "source": "tuning",
+      "entries": [
+        {"level": 0, "when": {"ball": [1, null]}},
+        {"level": 1, "when": {"pro": [4, null]}},
+        {"level": 2, "when": {"fans": [60, null]}}
+      ],
+      "levels": [
+        {"id": "radio", "title": "Radio analyst", "pay": [42000, 68000, 115000], "minYears": 3, "stress": 50, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 58},
+        {"id": "studio", "title": "Studio analyst", "pay": [130000, 260000, 600000], "minYears": 3, "stress": 52, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 66, "needs": {"stats": {"looks": [40, null]}}},
+        {"id": "game", "title": "Game analyst", "pay": [500000, 1200000, 3500000], "minYears": 4, "stress": 54, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": {"hard": {"sports": 4}}},
+        {"id": "lead", "title": "Lead game analyst", "pay": [4000000, 8000000, 18000000], "minYears": 99, "stress": 57, "source": "tuning", "check": "A few lead football analysts are reported at $18 million a year or more. The rest of the range is our estimate.", "needs": {"hard": {"sports": 7}, "stats": {"reputation": [60, null]}}, "odds": 0.05, "seat": "The network gives the big game to one voice.", "passed": "The network gave the big game to somebody else."}
+      ]
+    },
+    {
+      "id": "front_office",
+      "group": "sports",
+      "name": "Front office",
+      "effort": "general",
+      "blurb": "Spreadsheets, film, and saying no to people you like.",
+      "pools": [{"pool": "pro_team", "weight": 1, "shift": 0, "stress": 0}],
+      "cityAdjust": 0.3,
+      "layoff": 0.05,
+      "match": {"rate": 0.5, "upTo": 0.06},
+      "impact": 1,
+      "joy": 3,
+      "source": "tuning",
+      "entries": [
+        {"level": 0, "when": {"ball": [1, null]}},
+        {"level": 1, "when": {"pro": [5, null]}}
+      ],
+      "levels": [
+        {"id": "scout", "title": "Scout", "pay": [52000, 78000, 125000], "minYears": 3, "stress": 52, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 60},
+        {"id": "director", "title": "Director of scouting", "pay": [170000, 250000, 410000], "minYears": 4, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 68, "needs": {"hard": {"sports": 2}}},
+        {"id": "assistant_gm", "title": "Assistant general manager", "pay": [380000, 650000, 1300000], "minYears": 4, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": {"hard": {"sports": 5}, "edu": ["bachelor", "master", "professional"]}},
+        {"id": "gm", "title": "General manager", "pay": [2000000, 3500000, 8000000], "minYears": 99, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": {"hard": {"sports": 8}, "stats": {"reputation": [60, null]}}, "odds": 0.05, "seat": "The owner picks the general manager.", "passed": "The owner hired from outside."}
+      ]
+    }
+  ],
+  "special": [
+    {
+      "id": "pro_football",
+      "group": "playing",
+      "name": "Pro football",
+      "effort": "athlete",
+      "blurb": "Seventeen Sundays, and everybody is trying to take your job.",
+      "pools": [{"pool": "self", "weight": 1, "shift": 0, "stress": 0}],
+      "cityAdjust": 0,
+      "layoff": 0,
+      "match": {"rate": 0, "upTo": 0},
+      "impact": 2,
+      "joy": 6,
+      "anywhere": true,
+      "source": "tuning",
+      "entries": [],
+      "levels": [
+        {"id": "farm", "title": "Practice squad", "pay": [200000, 261000, 261000], "minYears": 1, "stress": 58, "source": "tuning"},
+        {"id": "bench", "title": "Backup", "pay": [885000, 1100000, 3000000], "minYears": 1, "stress": 57, "source": "tuning"},
+        {"id": "rotation", "title": "Rotation player", "pay": [1000000, 3000000, 9000000], "minYears": 1, "stress": 56, "source": "tuning"},
+        {"id": "starter", "title": "Starter", "pay": [1200000, 9000000, 30000000], "minYears": 1, "stress": 57, "source": "tuning"},
+        {"id": "captain", "title": "Team captain", "pay": [1300000, 15000000, 45000000], "minYears": 1, "stress": 58, "source": "tuning"},
+        {"id": "star", "title": "Star", "pay": [2000000, 25000000, 60000000], "minYears": 1, "stress": 60, "source": "tuning"}
+      ]
+    },
+    {
+      "id": "pro_basketball",
+      "group": "playing",
+      "name": "Pro basketball",
+      "effort": "athlete",
+      "blurb": "Eighty-two nights, half of them in somebody else's city.",
+      "pools": [{"pool": "self", "weight": 1, "shift": 0, "stress": 0}],
+      "cityAdjust": 0,
+      "layoff": 0,
+      "match": {"rate": 0, "upTo": 0},
+      "impact": 2,
+      "joy": 6,
+      "anywhere": true,
+      "source": "tuning",
+      "entries": [],
+      "levels": [
+        {"id": "farm", "title": "G League", "pay": [46350, 46350, 678882], "minYears": 1, "stress": 56, "source": "tuning"},
+        {"id": "bench", "title": "Bench player", "pay": [270000, 2500000, 9000000], "minYears": 1, "stress": 55, "source": "tuning"},
+        {"id": "rotation", "title": "Rotation player", "pay": [270000, 9000000, 20000000], "minYears": 1, "stress": 55, "source": "tuning"},
+        {"id": "starter", "title": "Starter", "pay": [300000, 18000000, 40000000], "minYears": 1, "stress": 56, "source": "tuning"},
+        {"id": "captain", "title": "Team captain", "pay": [300000, 30000000, 50000000], "minYears": 1, "stress": 57, "source": "tuning"},
+        {"id": "star", "title": "Star", "pay": [500000, 45000000, 57700000], "minYears": 1, "stress": 59, "source": "tuning"}
+      ]
     }
   ],
   "specialties": [
@@ -1832,7 +1965,7 @@
   "malpractice": { "source": "tuning", "check": "Extra cover cost is an estimate.", "extraCover": 6500 },
   "boards": { "source": "tuning", "note": "Board score = base + smarts + med school GPA above 3 + tutor + research. close is how far under a bar still counts as a close call.", "base": 227, "smarts": 0.13, "gpa": 22, "tutor": 3, "research": 1.5, "noise": 2, "close": 6, "researchYear": 4, "researchPay": 38000 },
   "promotion": { "source": "tuning", "note": "close is how far under the performance bar still counts as a close call. seat is the yearly chance at a top job once everything is met: odds, plus perPoint for each point of performance over the bar, up to best. After tries losses that employer is done with you, and a new one starts you over.", "close": 7, "raiseNeed": 55, "raiseClose": 8, "raise": [0.03, 0.08], "seat": { "odds": 0.4, "perPoint": 0.012, "best": 0.5, "tries": 3 } },
-  "groups": { "security": "corporate security", "accounting": "accounting", "banking": "banking or deals", "finance": "corporate finance", "medicine": "medicine", "trade": "electrical work", "retail": "retail", "office": "office work", "teaching": "teaching", "field": "your field", "military": "the military", "law": "law", "tech": "tech", "nursing": "nursing", "dental": "dentistry", "pharmacy": "pharmacy", "vet": "veterinary medicine", "flying": "flying", "police": "police work", "fire": "the fire service", "sales": "sales", "property": "real estate", "food": "kitchens", "engineering": "engineering", "consulting": "consulting", "business": "running a business" },
+  "groups": { "security": "corporate security", "accounting": "accounting", "banking": "banking or deals", "finance": "corporate finance", "medicine": "medicine", "trade": "electrical work", "retail": "retail", "office": "office work", "teaching": "teaching", "field": "your field", "military": "the military", "law": "law", "tech": "tech", "nursing": "nursing", "dental": "dentistry", "pharmacy": "pharmacy", "vet": "veterinary medicine", "flying": "flying", "police": "police work", "fire": "the fire service", "sales": "sales", "property": "real estate", "food": "kitchens", "engineering": "engineering", "consulting": "consulting", "business": "running a business", "sports": "sports", "playing": "pro sports" },
   "licenses": { "cfe": "Fraud examiner certificate (CFE)", "cisa": "IT audit certificate (CISA)", "cpa": "CPA license", "physician": "Medical license", "journeyman": "Journeyman license", "master_electrician": "Master electrician license", "attorney": "Law license", "nurse": "Nursing license", "nurse_practitioner": "Nurse practitioner license", "dentist": "Dental license", "pharmacist": "Pharmacist license", "veterinarian": "Veterinary license", "commercial_pilot": "Commercial pilot license", "pe": "Professional Engineer license" },
   "exams": {
     "source": "tuning",

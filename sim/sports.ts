@@ -3,21 +3,25 @@ import { newLife, perform, randomSetup, type Action, type Life } from '../src/en
 import { SPORTS } from '../src/engine/data'
 import type { SportId } from '../src/engine/types'
 import { hash, Rng } from '../src/engine/rng'
-import { offers, pickFor, leagueOf, rankOf, skillOf, starsOf, stockOf, talentOf, tryStanding } from '../src/engine/systems/sport'
+import { canDraft, playing, projection, active } from '../src/engine/systems/pro'
+import { offers, pickFor, yearsOfBall, leagueOf, rankOf, skillOf, starsOf, stockOf, talentOf, tryStanding } from '../src/engine/systems/sport'
 
 export type Player = 'casual' | 'hard' | 'max'
 /** casual plays for fun, hard always practices harder, max adds every extra, studies and stays healthy */
-export function playSport(seed: number, sport: SportId, she: boolean, kind: Player, until = 23, watch?: (life: Life) => void): Life {
+/** How the money goes once there is some: careful saves with a planner, loose lives like a star and trusts a friend, plain leaves everything alone */
+export type Purse = 'careful' | 'loose' | 'plain'
+export function playSport(seed: number, sport: SportId, she: boolean, kind: Player, until = 23, watch?: (life: Life) => void, purse: Purse = 'plain', only?: string): Life {
   const rng = new Rng(hash(`sports|${seed}`))
   const life = newLife({ ...randomSetup(seed), pronoun: she ? 'she' : 'he' }, seed)
   const act = (a: Action) => perform(life, a)
-  const pos = rng.pick(SPORTS.sports[sport].positions).id
+  const pos = only ?? rng.pick(SPORTS.sports[sport].positions).id
   let guard = 0
-  while (!life.dead && (life.age < until || life.pending.length) && guard++ < 400) {
+  while (!life.dead && (life.age < until || life.pending.length) && guard++ < 900) {
     if (life.pending.length) {
       const card = life.pending[0]
       const open = card.options.filter(o => !o.disabled)
-      const pick = card.kind === 'path' ? (open.find(o => o.id.startsWith('sign:')) ?? open.find(o => o.id.startsWith('enroll:') && !o.id.includes('community')) ?? open.find(o => o.id.startsWith('enroll:')) ?? open[0]) : card.kind === 'event' ? rng.pick(open) : open[0]
+      const pick = card.kind === 'path' ? (open.find(o => o.id.startsWith('sign:')) ?? open.find(o => o.id.startsWith('enroll:') && !o.id.includes('community')) ?? open.find(o => o.id.startsWith('enroll:')) ?? open[0]) : card.kind === 'market' ? (open.find(o => o.id.startsWith('t')) ?? open.find(o => o.id === 'camp') ?? open.find(o => ['two', 'farm', 'abroad', 'wait'].includes(o.id)) ?? open[0])
+        : card.kind === 'draft' ? (open.find(o => o.id === 'sign' || o.id.startsWith('t')) ?? open.find(o => o.id === 'camp') ?? open[0]) : card.kind === 'event' ? rng.pick(open) : open[0]
       if (act({ t: 'choose', option: pick.id })) act({ t: 'choose', option: open[open.length - 1].id })
       continue
     }
@@ -35,6 +39,20 @@ export function playSport(seed: number, sport: SportId, she: boolean, kind: Play
       }
     }
     if (kind === 'max') act({ t: 'freeTime', value: 'fitness' })
+    // Leave school for the draft on a first-round grade, or when the years run out
+    if (life.sport.team?.at === 'college' && canDraft(life)) {
+      const { league, pick } = projection(life)
+      if (yearsOfBall(life) > 1) act({ t: 'stayOn', value: true })
+      if ((pick && pick <= (league === 'nfl' ? 40 : league === 'nba' ? 20 : 8)) || yearsOfBall(life) <= 1) { if (kind !== 'casual' || pick) act({ t: 'enterDraft' }); if (life.pending.length) continue }
+    } else if (canDraft(life) && !life.edu.current && !life.pending.length && kind !== 'casual') { act({ t: 'enterDraft' }); if (life.pending.length) continue }
+    if (active(life)) {
+      act({ t: 'teamWork', value: kind === 'casual' ? 'practice' : 'hard' })
+      if (!life.sport.pro!.focus.length) for (const id of kind === 'max' ? ['skills', 'film'] : kind === 'hard' ? ['skills', 'body'] : ['rest']) act({ t: 'proFocus', id, on: true })
+      if (purse === 'careful') { act({ t: 'spend', value: 'saver' }); act({ t: 'adviser', id: 'planner' }) }
+      if (purse === 'loose') { act({ t: 'spend', value: 'star' }); act({ t: 'adviser', id: 'friend' }) }
+    }
+    if (life.sport.pro?.at === 'done' && purse === 'careful' && life.sport.pro.habit > 60000) act({ t: 'cutBack' })
+    void playing
     watch?.(life)
     act({ t: 'age' })
   }

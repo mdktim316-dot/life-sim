@@ -1,6 +1,6 @@
 // What came of a decision: the answer, what it changed and why. Worked out from the life before and after, so nothing extra is saved.
 import text from '../data/results.json'
-import { NEWS, SPORTS, sportPos, ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
+import { NEWS, PROS, SPORTS, sportPos, ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
 import type { Action, Big, Life, Person, Place, StatKey } from './types'
 import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from './util'
 import { currentGpa } from './cond'
@@ -20,6 +20,7 @@ import { rentCost } from './systems/money'
 import { budget, freeCash, ownsBudget } from './systems/budget'
 import { activityCost } from './systems/activities'
 import { crowdOf, popTarget } from './systems/social'
+import { active, habitGoal, proNext, proSkill, rulesOf } from './systems/pro'
 import { aidName, athletic, offers, skillNext, skillOf, teamHours, tryStanding } from './systems/sport'
 import { firstName, kidsBill, mateOf, spousePay } from './systems/people'
 import { backStanding, couches } from './systems/nest'
@@ -184,6 +185,11 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
       const sport = SPORTS.sports[action.sport].word
       return b.sport.team ? yes({ sport, pos: sportPos(action.sport, action.pos).name.toLowerCase() }) : no({ sport, ...odds(tryStanding(a, action.sport, action.pos)) })
     }
+    case 'enterDraft': return b.pending.length > a.pending.length ? null : yes()
+    case 'hangUp': return yes({ age: String(b.age), reason: proEnd(b) }, 'plain')
+    case 'askTrade': return yes({ team: a.sport.pro!.team }, 'plain')
+    case 'cutBack': return yes({ amount: money(b.sport.pro!.habit), was: money(a.sport.pro!.habit) })
+    case 'stopKin': return yes({ amount: money(a.sport.pro!.kin) }, 'plain')
     case 'drill': return yes({ skill: whole(skillOf(b, action.sport)), athletic: whole(athletic(b)) })
     case 'quitTeam': return yes({ reason: a.sport.team!.share > 0 ? `The scholarship ends with it, so school costs ${money(b.edu.current?.yearlyCost ?? 0)} a year from here.` : 'You get the hours back. What you learned fades slowly if you ever want to try again.' }, 'plain')
     case 'sign': {
@@ -292,6 +298,11 @@ function tipped(a: Life, card: Life['pending'][number], option: string, line: st
   if (Math.abs(best.by) < 0.03 || (best.by > 0) !== won) return undefined
   return `Your ${STATS.find(s => s[0] === best.k)![1].toLowerCase()} of ${Math.round(a.stats[best.k])} ${won ? 'tipped it your way' : 'worked against you'}.`
 }
+/** What a career added up to, in one sentence. */
+function proEnd(b: Life): string {
+  const pro = b.sport.pro!
+  return pro.seasons ? `${pro.seasons} season${pro.seasons === 1 ? '' : 's'} on a roster and ${money(pro.earned)} earned. The good life still costs what it costs, so look at your money page.` : 'You got closer than almost anybody. Everything you studied and saved still counts.'
+}
 function choiceResult(a: Life, b: Life, option: string): Result {
   const card = a.pending[0]
   const lines = b.log.slice(a.log.length)
@@ -317,6 +328,20 @@ function choiceResult(a: Life, b: Life, option: string): Result {
     const offered = cap(String((card.data?.opening as { employer: string }).employer))
     const t = CARDS.offer
     return hired ? make(t[option === 'counter' ? 'counter' : 'yes'], 'good', { employer }) : make(t[option === 'no' ? 'no' : 'lost'], option === 'no' ? 'plain' : 'bad', { employer: offered })
+  }
+  if (card.kind === 'draft' || card.kind === 'market') {
+    const pro = b.sport.pro!
+    const was = a.sport.pro!
+    const deal = pro.deal
+    if (option === 'sign' && deal) return make(CARDS.draft.yes, 'good', { team: pro.team, years: String(deal.pays.length), total: money(sum(deal.pays)), safe: money(deal.safe) })
+    const words = { team: pro.team, bar: whole(rulesOf(pro.league).bar), skill: whole(proSkill(b)), short: whole(Math.max(1, rulesOf(pro.league).bar - proSkill(b))), age: String(b.age), reason: pro.at === 'done' ? proEnd(b) : '',
+      deal: deal ? `${deal.pays.length === 1 ? 'One year' : `${deal.pays.length} years`}, ${money(sum(deal.pays))}${deal.safe > 0 && deal.kind !== 'abroad' ? `, with ${money(deal.safe)} guaranteed` : ''}.` : '' }
+    if (pro.at === 'done') return make(CARDS.market.quit, 'plain', words)
+    if (option === 'camp' && pro.at !== 'team') return make(CARDS.market.cut, 'bad', words)
+    if (pro.at === 'free') return make(CARDS.market.wait, 'plain', words)
+    if (pro.at === 'farm') return make(CARDS.market.farm, 'plain', words)
+    if (pro.at === 'abroad') return make(CARDS.market.abroad, 'plain', words)
+    return make(CARDS.market[pro.team === was.team && was.at === 'team' ? 'stayed' : 'signed'], 'good', words)
   }
   if (card.kind === 'track') {
     const t = trackOf(b)
@@ -395,8 +420,14 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'lifestyle': { const free = freeCash(b); return say(free < 0 ? 'lifestyleShort' : 'lifestyle', { label: cap(action.value), free: money(Math.abs(free)) }) }
     case 'club': return action.value ? say('clubOn', { label: inline(clubById(action.value).name), hours: String(clubById(action.value).hours) }) : say('clubOff')
     case 'crowd': return say('crowd', { label: inline(crowdOf(b)?.name ?? ''), pop: whole(popTarget(b)) })
-    case 'teamWork': return say('teamWork', { label: SPORTS.work.find(w => w.id === action.value)!.name, hours: String(teamHours(b)), skill: whole(skillNext(b)), gpa: gpa() })
+    case 'teamWork': if (active(b)) return say('proWork', { label: SPORTS.work.find(w => w.id === action.value)!.name, skill: whole(proNext(b)) }); return say('teamWork', { label: SPORTS.work.find(w => w.id === action.value)!.name, hours: String(teamHours(b)), skill: whole(skillNext(b)), gpa: gpa() })
     case 'teamExtra': return say(action.on ? 'teamExtraOn' : 'teamExtraOff', { label: inline(SPORTS.extras.find(e => e.id === action.id)?.name ?? ''), skill: whole(skillNext(b)) })
+    case 'proFocus': return say(action.on ? 'proFocusOn' : 'proFocusOff', { label: inline(PROS.focus.list.find(f => f.id === action.id)?.name ?? ''), skill: whole(proNext(b)) })
+    case 'playHurt': return say(action.value ? 'playHurtOn' : 'playHurtOff')
+    case 'winter': return say(action.value ? 'winterOn' : 'winterOff')
+    case 'agent': return action.id === 'self' ? say('agentSelf') : say('agent', { label: PROS.agents.find(x => x.id === action.id)!.name, fee: `${(rulesOf(b.sport.pro!.league).fee[action.id] * 100).toFixed(1).replace('.0', '')}%` })
+    case 'spend': return say('spend', { label: PROS.spend.list.find(x => x.id === action.value)!.name, amount: money(habitGoal(b, action.value)) })
+    case 'adviser': return say(action.id === 'none' ? 'adviserNone' : action.id === 'planner' ? 'adviserPlanner' : 'adviserFriend')
     case 'stayOn': return say(action.value ? 'stayOn' : 'stayOff')
     case 'internTarget': return say('internTarget', { label: { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in' }[action.value] ?? 'an internship in your field' })
     case 'raise': { const p = b.people.find(x => x.id === action.who); return p ? say('raise', { who: firstName(p), label: { easy: 'an easygoing hand', steady: 'a steady hand', push: 'a push' }[action.value] }) : null }

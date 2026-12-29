@@ -30,11 +30,13 @@ import { resolveEvent } from './systems/events'
 import { doActivity, doWith } from './systems/activities'
 import { clubStanding, setCrowd } from './systems/social'
 import { drill, quitTeam, sign, tryOut, yearsOfBall } from './systems/sport'
+import { active, askTrade, cutBack, enterDraft, hangUp, playing, resolveAfter, resolveMarket, setAgent, setFocus, setHelper, setSpend, stopKin, type DraftNight } from './systems/pro'
 import { askOut, askPrenup, breakUp, divorce, matchmaker, moveInWith, propose, resolveLove, setHopes, wed } from './systems/love'
 import { resolveFirm, resolveKeepsake } from './heir'
 import { adopt, clinic, fundKid, raiseKid, resolveBaby, resolveCollege } from './systems/kids'
 import { firstName, mateOf, spouseOf, spousePay } from './systems/people'
 
+const UNDER = 'You are under contract. Stop playing first.'
 /** Applies one action to `life` in place. Returns a message when it can't be done. */
 export function perform(life: Life, action: Action): string | null {
   if (life.dead) return 'This life is over.'
@@ -53,7 +55,7 @@ export function perform(life: Life, action: Action): string | null {
 /** Every raise and every cut gets its own line, whatever caused it. */
 function payLine(life: Life, was: Job | null) {
   const job = life.career.job
-  if (!job || !was || life.dead || careerById(job.careerId).selfEmployed || careerById(was.careerId).selfEmployed) return
+  if (!job || !was || life.dead || careerById(job.careerId).anywhere || careerById(job.careerId).selfEmployed || careerById(was.careerId).selfEmployed) return
   const change = job.pay / was.pay - 1
   if (Math.round(job.pay) === Math.round(was.pay) || Math.abs(change) < 0.0005) return
   const size = Math.abs(change)
@@ -98,7 +100,8 @@ function run(life: Life, action: Action): string | null {
     case 'drill':
       return drill(life, action.sport)
     case 'teamWork':
-      if (!life.sport.team) return 'You are not on a team.'
+      if (active(life)) life.career.effort = action.value === 'hard' ? 'high' : action.value === 'coast' ? 'low' : 'mid'
+      else if (!life.sport.team) return 'You are not on a team.'
       life.sport.work = action.value
       return null
     case 'teamExtra': {
@@ -116,15 +119,39 @@ function run(life: Life, action: Action): string | null {
       if (action.value && yearsOfBall(life) < 2) return 'This is the last season the rules give you.'
       life.sport.stay = action.value
       return null
+    case 'enterDraft': return enterDraft(life)
+    case 'proFocus': return setFocus(life, action.id, action.on)
+    case 'playHurt':
+      if (!active(life)) return 'That is for pro athletes.'
+      life.sport.pro!.tough = action.value
+      return null
+    case 'winter':
+      if (!active(life) || life.sport.pro!.league !== 'wnba') return 'That is for WNBA players.'
+      life.sport.pro!.winter = action.value
+      return null
+    case 'agent': return setAgent(life, action.id)
+    case 'spend': return setSpend(life, action.value)
+    case 'adviser': return setHelper(life, action.id)
+    case 'cutBack': return cutBack(life)
+    case 'stopKin': return stopKin(life)
+    case 'askTrade': return askTrade(life)
+    case 'hangUp':
+      if (!active(life)) return 'You are not playing.'
+      hangUp(life)
+      return null
     case 'hours':
+      if (playing(life) && action.value !== 'none') return UNDER
       if (action.value !== 'none' && life.age < 14) return 'You can work part time from 14.'
       // Older saves and quick picks don't name a job, so take the best paid one you can get
       return setPart(life, life.career.part ?? [...PART_TIME].sort((a, b) => b.rate - a.rate).find(p => partStanding(life, p).status === 'ready')?.id ?? null, action.value)
     case 'partJob':
+      if (playing(life) && action.hours !== 'none') return UNDER
       return setPart(life, action.id, action.hours)
     case 'startCareer':
+      if (playing(life)) return UNDER
       return startNow(life, action.careerId)
     case 'recruiter':
+      if (playing(life)) return UNDER
       return callRecruiter(life, action.want)
     case 'do':
       return doActivity(life, action.id)
@@ -191,6 +218,7 @@ function run(life: Life, action: Action): string | null {
     case 'applyCollege':
       return applyTo(life, action.id)
     case 'enroll':
+      if (playing(life)) return UNDER
       return beginSchool(life, action.id)
     case 'moreClasses': {
       const degree = collegeDegree(life)
@@ -251,6 +279,7 @@ function run(life: Life, action: Action): string | null {
       if (!o || o.status === 'rejected') return 'That opening is closed.'
       if (o.via !== 'recruiter' && life.career.applied >= balance(life).work.maxApplications) return 'You have sent out all the applications you have time for this year.'
       if (contractLeft(life)) return contractLine(life)
+      if (playing(life)) return UNDER
       const standing = openingStanding(life, o)
       if (standing.status === 'no') return `${missingLine(standing)}.`
       if (o.via !== 'recruiter') life.career.applied++
@@ -266,12 +295,16 @@ function run(life: Life, action: Action): string | null {
       return null
     }
     case 'askRaise':
+      if (playing(life)) return 'Your contract says what you make.'
       return askRaise(life)
     case 'track':
+      if (playing(life)) return UNDER
       return pickTrack(life, action.id)
     case 'line':
+      if (playing(life)) return UNDER
       return switchLine(life, action.careerId)
     case 'askPromotion':
+      if (playing(life)) return 'Your skill decides your role. Nobody can hand it to you.'
       return askPromotion(life)
     case 'grow': return openPlaces(life, action.n, action.pay)
     case 'firmBoss': return hireBoss(life, action.value)
@@ -283,6 +316,10 @@ function run(life: Life, action: Action): string | null {
     case 'quitJob':
       if (!life.career.job) return 'You are not working.'
       if (contractLeft(life)) return contractLine(life)
+      if (playing(life)) {
+        hangUp(life)
+        return null
+      }
       tell(life, 2, 'choice', life.career.job.firm ? `You put ${life.career.job.employer} up for sale.` : `You quit your job at ${life.career.job.employer}.`)
       endJob(life, 'Quit')
       refreshOpenings(life)
@@ -290,6 +327,7 @@ function run(life: Life, action: Action): string | null {
     case 'retire': {
       if (life.career.retired) return 'You are already retired.'
       if (life.age < 50 && invested(life) + m.cash < 750000) return 'You can retire once you are 50, or once you have at least $750,000 put away.'
+      if (active(life)) hangUp(life, 'Retired', false, false)
       retire(life)
       tell(life, 1, 'good', `You retired at ${life.age} with ${money(invested(life) + m.cash)} saved.${life.career.job ? life.career.job.firm ? ' You turned the lights off yourself, and sold it.' : ' They gave you a card everybody had signed.' : ''}`)
       life.tally.bestDeal.push({ text: `Retired at ${life.age}`, size: life.age < 55 ? 75 : 25 })
@@ -327,7 +365,7 @@ function run(life: Life, action: Action): string | null {
       const cost = balance(life).housing.moveCost
       if (m.cash < cost) return `Moving costs about ${money(cost)}. You have ${money(m.cash)}.`
       const job = life.career.job
-      if (job && !careerById(job.careerId).selfEmployed) endJob(life, 'Moved away')
+      if (job && !careerById(job.careerId).selfEmployed && !careerById(job.careerId).anywhere) endJob(life, 'Moved away')
       m.cash -= cost
       life.city = action.city
       leaveTown(life)
@@ -565,6 +603,15 @@ function choose(life: Life, option: string): string | null {
     }
     case 'nest':
       resolveNest(life, option, data)
+      break
+    case 'draft':
+      resolveMarket(life, option, data.night as unknown as DraftNight)
+      break
+    case 'market':
+      resolveMarket(life, option)
+      break
+    case 'afterball':
+      resolveAfter(life, option)
       break
     case 'track': {
       if (option === 'none') {

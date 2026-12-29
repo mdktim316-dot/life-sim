@@ -69,5 +69,5 @@ If usage gets low, finish and publish the current step, then stop. When done, te
 - [x] Step 3, best lives
 - [x] Step 4, high school and college
 - [x] Step 5, school teams
-- [ ] Step 6, pro athlete
+- [x] Step 6, pro athlete
 - [ ] Step 7, events and checks

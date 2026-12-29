@@ -1,0 +1,185 @@
+{
+  "source": "tuning",
+  "events": [
+    { "id": "pro_first_check", "title": "6:02 in the morning", "topic": "pro", "tone": "good", "weight": 3, "when": { "play": { "at": ["team"], "season": [0, 1] } }, "amounts": { "gift": { "income": 0.03, "min": 9000, "max": 400000 } },
+      "text": "The first real paycheck landed at 6:02 in the morning. You checked the number, then checked that it was your account.",
+      "choices": [
+        { "label": "Pay off what your family owes", "cost": "gift", "outcomes": [{ "text": "{parent} asked if it was a mistake. Then the line was quiet for a while, the good kind.", "fx": { "rel": { "parents": 14 }, "stats": { "happiness": 6 }, "win": "Paid off the family's bills with the first pro paycheck" } }] },
+        { "label": "Tell nobody and go to practice", "outcomes": [{ "text": "You were the first one in the building. {coach} noticed, and did not say so until December.", "fx": { "pro": { "chem": 5 }, "stats": { "discipline": 3 }, "skill": 0.6 } }] },
+        { "label": "Buy the watch", "cost": "gift*0.5", "outcomes": [{ "text": "It is a very good watch. The man who sold it has your number now, and he uses it.", "fx": { "pro": { "habit": 0.15 }, "stats": { "happiness": 5, "looks": 1 } } }] }
+      ] },
+    { "id": "pro_the_list", "title": "The list", "topic": "pro", "tone": "mixed", "weight": 3, "when": { "play": { "at": ["team"], "season": [0, 4] } }, "amounts": { "ask": { "income": 0.05, "min": 12000, "max": 900000 } },
+      "text": "It started as a joke at dinner. By Sunday the family had a list, with names, amounts and a column for whether it was a loan.",
+      "choices": [
+        { "label": "Pay what is on it, one time", "cost": "ask", "outcomes": [{ "text": "You paid it and kept the paper. Nobody filled in the last column.", "fx": { "rel": { "parents": 7, "sibling": 7 }, "stats": { "happiness": 2 } } }] },
+        { "label": "Promise something every year instead", "outcomes": [{ "text": "Everybody hugged. The first one went out in March, and it goes out every March now.", "fx": { "pro": { "kin": 0.04 }, "rel": { "parents": 11, "sibling": 9 } } }] },
+        { "label": "Say no to the list and take {parentRole} to lunch", "outcomes": [{ "text": "Lunch was good. Two cousins stopped answering for a year, and then they did again.", "fx": { "rel": { "parents": 2, "sibling": -8 }, "stats": { "discipline": 3 } } }] }
+      ] },
+    { "id": "pro_corner_house", "title": "The house on the corner", "topic": "pro", "tone": "mixed", "weight": 2.6, "when": { "parents": [1, 2], "play": { "at": ["team"], "season": [1, 7] } }, "amounts": { "house": { "income": 0.16, "min": 90000, "max": 1600000 } },
+      "text": "{parent} has walked past the same house for twenty years and always slowed down. It went up for sale this week. {house}.",
+      "choices": [
+        { "label": "Buy it, outright, in {parentRole}'s name", "cost": "house", "outcomes": [{ "text": "{parent} stood in the kitchen and opened every cabinet. You have started things for worse reasons.", "fx": { "rel": { "parents": 20 }, "stats": { "happiness": 9 }, "win": "Bought {parentName} the house on the corner" } }] },
+        { "label": "Make the down payment and split the rest", "cost": "house*0.25", "outcomes": [{ "text": "{parent} insisted on paying the electric. It is a point of pride, and it is always on time.", "fx": { "rel": { "parents": 13 }, "stats": { "happiness": 5, "discipline": 1 } } }] },
+        { "label": "Say you will, when the next contract comes", "outcomes": [{ "text": "It sold in nine days. {parent} walks a different way now.", "fx": { "rel": { "parents": -9 }, "stats": { "happiness": -4 }, "regret": "Did not buy {parentName} the house on the corner" } }] }
+      ] },
+    { "id": "pro_table_of_eleven", "title": "Table for eleven", "topic": "pro", "tone": "mixed", "weight": 2.6, "when": { "play": { "at": ["team"], "habit": [60000, null] } }, "amounts": { "bill": { "income": 0.004, "min": 2400, "max": 48000 } },
+      "text": "You knew four of them. The bill was {bill}, and it got passed down the table until it reached you.",
+      "choices": [
+        { "label": "Pay it", "cost": "bill", "outcomes": [{ "text": "You paid it. They already had a place picked for Thursday.", "fx": { "pro": { "habit": 0.12 }, "stats": { "happiness": 2 } } }] },
+        { "label": "Pay for the four you know", "cost": "bill*0.4", "outcomes": [{ "text": "It got quiet, and then somebody laughed. The Thursday group was four people. It was better.", "fx": { "pro": { "habit": -0.12 }, "stats": { "discipline": 2 }, "rel": { "friend": 5 } } }] },
+        { "label": "Get up and go home", "outcomes": [{ "text": "You left by the kitchen. One of them sold the story by morning, and it was a dull story.", "fx": { "pro": { "habit": -0.2, "fans": -2 }, "stats": { "stress": 4 } } }] }
+      ] },
+    { "id": "pro_cousin_cards", "title": "Business cards", "topic": "pro", "tone": "mixed", "weight": 2.2, "when": { "play": { "at": ["team"], "season": [0, 5] } }, "amounts": { "wage": { "income": 0.02, "min": 30000, "max": 240000 } },
+      "text": "{sibling} had cards printed. They say Manager, with your name in the bigger letters.",
+      "choices": [
+        { "label": "Hire {sibling} for real", "cost": "wage", "outcomes": [{ "p": 0.45, "text": "{sibling} turned out to be good at it. Flights, forms and saying no to people you can't say no to.", "fx": { "rel": { "sibling": 12 }, "stats": { "stress": -6 }, "pro": { "habit": -0.05 } } }, { "p": 0.55, "text": "{sibling} double booked you twice and called it networking. You let it go through the end of the season.", "fx": { "rel": { "sibling": -4 }, "stats": { "stress": 6 }, "pro": { "fans": -2 } } }] },
+        { "label": "Pay for classes in it first", "cost": "wage*0.4", "outcomes": [{ "text": "{sibling} took it as an insult for a month, and then took the classes. The new cards have a phone number that works.", "fx": { "rel": { "sibling": 8 }, "network": 4 } }] },
+        { "label": "Ask for the cards back", "outcomes": [{ "text": "You got most of them. They still turn up at gas stations.", "fx": { "rel": { "sibling": -11 }, "stats": { "discipline": 2 } } }] }
+      ] },
+    { "id": "pro_fourteen_percent", "title": "Fourteen percent", "topic": "pro", "tone": "mixed", "weight": 2.8, "when": { "notFlag": ["fund_gone"], "play": { "at": ["team", "farm", "abroad"], "season": [0, 8], "who": ["none", "planner"] } },
+      "text": "{man} knows your family from church. He runs money at {client} and says it makes 14% every year, good years and bad. He has never brought up a fee.",
+      "choices": [
+        { "label": "Ask for his license number", "outcomes": [{ "text": "He said it was in the car. He was gone before the coffee came.", "fx": { "stats": { "discipline": 3, "smarts": 1 }, "rel": { "parents": -2 } } }] },
+        { "label": "Let him look after it", "outcomes": [{ "text": "He shook your hand with both of his. The first statement said you were already up.", "fx": { "pro": { "who": "friend" }, "rel": { "parents": 3 }, "stats": { "stress": -3 } } }] },
+        { "label": "Hire a planner you pay by the year", "outcomes": [{ "text": "She charges one percent and has a boring office. She read his flyer and slid it back with one finger.", "fx": { "pro": { "who": "planner" }, "stats": { "discipline": 2 } } }] }
+      ] },
+    { "id": "pro_smudge", "title": "Where the date goes", "topic": "pro", "tone": "bad", "weight": 6, "when": { "play": { "who": ["friend"] } },
+      "text": "The statement from your friend's fund came six weeks late, with a smudge where the date goes. The number on it is very good.",
+      "choices": [
+        { "label": "Ask for all of it back, this week", "outcomes": [{ "p": 0.55, "text": "It took four calls and one visit in person. Most of it came back. He was hurt, or said he was.", "fx": { "pro": { "held": 0.8, "who": "planner" }, "stats": { "stress": 6, "discipline": 4 } } }, { "p": 0.45, "text": "He could do a third now, and the rest when the market settled. You took the third and hired a lawyer.", "fx": { "pro": { "held": 0.35, "who": "planner" }, "stats": { "stress": 12, "happiness": -5 } } }] },
+        { "label": "Take out half", "outcomes": [{ "text": "Half came, slowly, from an account with a different name on it.", "fx": { "pro": { "held": 0.45 }, "stats": { "stress": 7 } } }] },
+        { "label": "Let it ride", "outcomes": [{ "text": "The next one came on time and the number was even better.", "fx": { "stats": { "stress": -2, "discipline": -3 } } }] }
+      ] },
+    { "id": "pro_teammate_restaurant", "title": "It practically runs itself", "topic": "pro", "tone": "mixed", "weight": 2.2, "when": { "play": { "at": ["team"], "season": [2, null] } }, "amounts": { "share": { "income": 0.05, "min": 60000, "max": 1500000 } },
+      "text": "{teammate} wants to open a steakhouse and needs one more partner. It is {share} for a fifth. There is a menu already, and your name is on a dish.",
+      "choices": [
+        { "label": "Put the money in", "cost": "share", "outcomes": [{ "p": 0.25, "text": "It has a line out the door. You got it all back in two years, and then some, and the dish outsells the ribeye.", "fx": { "cash": "share*2.2", "pro": { "chem": 6 }, "stats": { "happiness": 5 } } }, { "p": 0.75, "text": "It was full for eight months. Then it was a different restaurant, with somebody else's dish.", "fx": { "stats": { "happiness": -5, "stress": 5 }, "pro": { "chem": -3 } } }] },
+        { "label": "Say no, and promise to eat there", "outcomes": [{ "text": "You ate there every Tuesday until it closed. {teammate} never held it against you.", "fx": { "pro": { "chem": 3 }, "stats": { "discipline": 2 } } }] },
+        { "label": "Ask to see who else is in", "outcomes": [{ "text": "Nobody else was in. You found that out in one phone call, and so did {teammate}.", "fx": { "stats": { "smarts": 1, "stress": 2 }, "network": 3 } }] }
+      ] },
+    { "id": "pro_cut_it_in_half", "title": "Cut it in half", "topic": "pro", "tone": "good", "weight": 3, "when": { "play": { "at": ["team"], "season": [0, 3], "spend": ["steady", "star"] } },
+      "text": "{teammate} has played eleven years and drives a truck. \"Take what you made. Cut it in half. Cut that in half. That is what you live on,\" {teammate} says, and goes back to the ice tub.",
+      "choices": [
+        { "label": "Ask for the name of whoever does the books", "outcomes": [{ "text": "You got a number and an appointment. You sold the second car on the way.", "fx": { "pro": { "habit": -0.35, "who": "planner" }, "stats": { "discipline": 4 } } }] },
+        { "label": "Do the math on a napkin", "outcomes": [{ "text": "You did it twice. You moved the napkin to your wallet and it has stayed there.", "fx": { "pro": { "habit": -0.2 }, "stats": { "discipline": 3 } } }] },
+        { "label": "Say you just got here", "outcomes": [{ "text": "\"So did I,\" said {teammate}.", "fx": { "pro": { "habit": 0.08, "chem": -2 }, "stats": { "happiness": 2 } } }] }
+      ] },
+    { "id": "pro_rookie_dinner", "title": "The rookies pay", "topic": "pro", "tone": "mixed", "weight": 2.4, "when": { "play": { "at": ["team"], "season": [0, 1] } }, "amounts": { "bill": [6200, 17400] },
+      "text": "The new players buy dinner. Nobody tells you until the lobster is on the table. Your half is {bill}.",
+      "choices": [
+        { "label": "Put it on your card and order dessert", "cost": "bill", "outcomes": [{ "text": "They sang to you. You were one of them before the check came back.", "fx": { "pro": { "chem": 12 }, "stats": { "happiness": 4 } } }] },
+        { "label": "Say you can cover the appetizers", "outcomes": [{ "text": "They laughed, and then they saw your face, and {teammate} covered it. You carried bags until the bye week.", "fx": { "pro": { "chem": 4 }, "stats": { "discipline": 2 } } }] }
+      ] },
+    { "id": "pro_wrote_you_off", "title": "They wrote that you were done", "topic": "pro", "tone": "bad", "weight": 2.4, "when": { "play": { "at": ["team"], "season": [4, null] } },
+      "text": "The column ran on a Monday. It had a chart. It said your best year was three years ago and that everybody in the building knew it.",
+      "choices": [
+        { "label": "Tape it inside your locker", "outcomes": [{ "text": "You read it every morning until you didn't need to.", "fx": { "skill": 1.2, "stats": { "discipline": 3, "stress": 5 } } }] },
+        { "label": "Call the writer and talk for an hour", "outcomes": [{ "text": "You both learned something. The next one was fair, and it was about your footwork.", "fx": { "pro": { "fans": 4 }, "network": 4 } }] },
+        { "label": "Answer it on your phone at midnight", "outcomes": [{ "text": "By breakfast it had been read four million times. {coach} asked for a word.", "fx": { "pro": { "fans": 3, "chem": -7 }, "stats": { "stress": 7, "reputation": -4 } } }] }
+      ] },
+    { "id": "pro_the_drop", "title": "Whose fault was it", "topic": "pro", "tone": "mixed", "weight": 2.2, "when": { "play": { "at": ["team"], "role": ["starter", "captain", "star"] } },
+      "text": "You lost by two. {teammate} made the mistake everybody saw. Eleven microphones want to know what you saw.",
+      "choices": [
+        { "label": "\"I had two chances to put it away before that\"", "outcomes": [{ "text": "{teammate} heard it on the radio driving home, and pulled over.", "fx": { "pro": { "chem": 11, "fans": 3 }, "stats": { "reputation": 4 } } }] },
+        { "label": "\"You all saw it\"", "outcomes": [{ "text": "It was true, and it was the headline. The room was different on Wednesday.", "fx": { "pro": { "chem": -13, "fans": 2 }, "stats": { "reputation": -3 } } }] },
+        { "label": "Say you are on to next week", "outcomes": [{ "text": "They wrote it down eleven times. Nobody was angry, and nobody was helped.", "fx": { "stats": { "discipline": 1, "stress": -1 } } }] }
+      ] },
+    { "id": "pro_rain", "title": "Still out there", "topic": "pro", "tone": "good", "weight": 2, "when": { "play": { "at": ["team"], "role": ["rotation", "starter", "captain", "star"] } },
+      "text": "It has been raining for an hour. There is one kid left at the fence, holding a marker and a jersey. The jersey is yours.",
+      "choices": [
+        { "label": "Walk over", "outcomes": [{ "text": "The marker was dead. You went back in and found another one. The kid's father could not talk.", "fx": { "pro": { "fans": 5 }, "impact": 3, "stats": { "happiness": 5 } } }] },
+        { "label": "Send an equipment kid out with a ball", "outcomes": [{ "text": "You watched from the tunnel. The kid looked past the ball, at the door.", "fx": { "pro": { "fans": 1 }, "stats": { "happiness": -2 } } }] }
+      ] },
+    { "id": "pro_the_shoot", "title": "Eleven hours for thirty seconds", "topic": "pro", "tone": "good", "weight": 2.4, "when": { "play": { "at": ["team"] }, "fans": [30, null] }, "amounts": { "ad": { "income": 0.06, "min": 40000, "max": 2600000 } },
+      "text": "A national brand wants you for a commercial. It is {ad} and one very long day. The day they want is the first day of your real vacation.",
+      "choices": [
+        { "label": "Do it", "outcomes": [{ "text": "You said one sentence sixty-one times. People say it to you in airports now.", "fx": { "cash": "ad", "pro": { "fans": 5 }, "stats": { "stress": 5 }, "rel": { "partner": -4, "kids": -3 } } }] },
+        { "label": "Do the car lot in {city} instead", "outcomes": [{ "text": "It took forty minutes and you got to pick the music. They play it during the local news.", "fx": { "cash": "ad*0.15", "pro": { "fans": 2 }, "stats": { "happiness": 3 } } }] },
+        { "label": "Take the vacation", "outcomes": [{ "text": "You slept nine hours a night for two weeks. Your knees stopped making the noise.", "fx": { "pro": { "wear": -4 }, "stats": { "happiness": 6, "stress": -8 }, "rel": { "partner": 5, "kids": 5 } } }] }
+      ] },
+    { "id": "pro_your_position", "title": "They drafted your position", "topic": "pro", "tone": "mixed", "weight": 2.8, "when": { "play": { "at": ["team"], "season": [3, null], "role": ["rotation", "starter", "captain", "star"] } },
+      "text": "They did not call first. {rookie} is twenty-two, plays {position}, and has the locker next to yours.",
+      "choices": [
+        { "label": "Teach {rookie} everything", "outcomes": [{ "text": "You stayed late with {rookie} three nights a week. You had to explain things you had only ever felt, and you got better at them.", "fx": { "pro": { "chem": 10, "points": 1 }, "impact": 3, "skill": 0.6 } }] },
+        { "label": "Say good morning and beat {rookie} every day", "outcomes": [{ "text": "Nobody in camp worked harder than the two of you. You both hurt until October.", "fx": { "skill": 1.6, "pro": { "wear": 4 }, "stats": { "stress": 4 } } }] },
+        { "label": "Have your agent ask what it means", "outcomes": [{ "text": "It means what you think it means. At least you asked before it was a surprise.", "fx": { "stats": { "stress": 5, "smarts": 1 }, "network": 3 } }] }
+      ] },
+    { "id": "pro_closed_door", "title": "The trainer closed the door", "topic": "pro", "tone": "bad", "weight": 2.6, "when": { "play": { "at": ["team"], "wear": [15, null] } }, "amounts": { "second": [1800, 4200] },
+      "text": "It is a small tear. The team doctor says three weeks. {coach} has not said anything, but has asked twice how it feels.",
+      "choices": [
+        { "label": "Take the three weeks", "outcomes": [{ "text": "You missed three games and won one of them from the couch. It healed clean.", "fx": { "pro": { "wear": -5, "chem": -2 }, "perf": -3, "stats": { "health": 3 } } }] },
+        { "label": "Tape it and play", "outcomes": [{ "text": "You played on it for five weeks. {coach} thanked you by name. You feel it on stairs, still.", "fx": { "pro": { "wear": 10, "chem": 7, "fans": 3 }, "stats": { "health": -5 } } }] },
+        { "label": "Pay your own doctor to look", "cost": "second", "outcomes": [{ "text": "Four weeks, not three, and she drew you a picture of why. You brought the picture to the team.", "fx": { "pro": { "wear": -7 }, "perf": -4, "stats": { "health": 4, "smarts": 1 } } }] }
+      ] },
+    { "id": "pro_who_is_hurt", "title": "He only wants to know who is hurt", "topic": "pro", "tone": "bad", "weight": 1.6, "lives": 0.6, "when": { "play": { "at": ["team"] } }, "amounts": { "fine": { "income": 0.35, "min": 60000, "max": 6000000 } },
+      "text": "{who} works for a betting outfit called {client}. No money, no favors. Just a text now and then about who is limping.",
+      "choices": [
+        { "label": "Report it to the league that night", "outcomes": [{ "text": "Two people in plain suits took notes for an hour. {client} was in the news by spring, and you were not.", "fx": { "stats": { "reputation": 6, "discipline": 3, "stress": 3 }, "pro": { "points": 1 } } }] },
+        { "label": "Block the number", "outcomes": [{ "text": "Another number wrote the next week, and then it stopped. You looked at your phone differently for a while.", "fx": { "stats": { "stress": 5, "discipline": 1 } } }] },
+        { "label": "Tell him about one ankle", "outcomes": [{ "p": 0.6, "text": "They had the texts. You were suspended for the year's biggest games and paid {fine}. You could not look at the ankle's owner.", "fx": { "cash": "-fine", "pro": { "fans": -28, "chem": -25, "points": -8 }, "stats": { "reputation": -26, "happiness": -14, "stress": 14 }, "regret": "Told a gambler about a teammate's ankle" } }, { "p": 0.4, "text": "Nothing happened. He sent a thumbs up, and you have been waiting for something to happen ever since.", "fx": { "pro": { "chem": -5 }, "stats": { "stress": 16, "reputation": -6, "happiness": -6 } } }] }
+      ] },
+    { "id": "pro_no_label", "title": "No label on it", "topic": "pro", "tone": "bad", "weight": 1.7, "lives": 0.6, "when": { "play": { "at": ["team", "farm"], "wear": [10, null] } }, "amounts": { "lost": { "income": 0.3, "min": 20000, "max": 7000000 } },
+      "text": "The man at {client} trains a few people you know. He gave you a bottle for recovery with nothing printed on it, and told you not to mention it to the team.",
+      "choices": [
+        { "label": "Hand it to the team doctor", "outcomes": [{ "text": "She read the results out loud, slowly. She wrote down his name. You went back to ice.", "fx": { "stats": { "discipline": 4, "reputation": 3 }, "pro": { "points": 1 } } }] },
+        { "label": "Drop it in the trash on the way out", "outcomes": [{ "text": "Two people you know failed a test in the fall. You sent one of them a card.", "fx": { "stats": { "discipline": 3 }, "pro": { "chem": 2 } } }] },
+        { "label": "Take it for a month", "outcomes": [{ "p": 0.55, "text": "The test was on a Tuesday. You sat out a third of the season, without {lost}, and read a statement you did not write.", "fx": { "cash": "-lost", "perf": -20, "pro": { "fans": -24, "chem": -12, "points": -10 }, "stats": { "reputation": -24, "happiness": -12 }, "regret": "Took a bottle with no label and failed the test" } }, { "p": 0.45, "text": "You felt nineteen for six weeks. Then you felt a good deal older than you are.", "fx": { "skill": 1, "pro": { "wear": 9 }, "stats": { "health": -8, "stress": 9 } } }] }
+      ] },
+    { "id": "pro_bus", "title": "Row nineteen", "topic": "pro", "tone": "mixed", "weight": 4, "when": { "play": { "at": ["farm"] } },
+      "text": "Six in the morning, middle seat, and a game tonight in front of nine hundred people. The one next to you was drafted in the first round, four years ago.",
+      "choices": [
+        { "label": "Ask what went wrong", "outcomes": [{ "text": "\"I was good at it,\" was the answer. \"I thought that was the job.\" You wrote that down.", "fx": { "skill": 1, "stats": { "discipline": 4 } } }] },
+        { "label": "Watch film on your phone the whole way", "outcomes": [{ "text": "You knew what they were going to run that night. Somebody in the ninth row was taking notes, and it was not a fan.", "fx": { "skill": 1.4, "stats": { "stress": 3 } } }] },
+        { "label": "Sleep", "outcomes": [{ "text": "You slept through a time zone and played like it. It was the first real rest since August.", "fx": { "pro": { "wear": -3 }, "stats": { "health": 2, "stress": -4 } } }] }
+      ] },
+    { "id": "pro_late_check", "title": "The check is on its way", "topic": "pro", "tone": "bad", "weight": 4, "when": { "play": { "at": ["abroad"] } }, "amounts": { "owed": { "income": 0.17, "min": 9000, "max": 220000 } },
+      "text": "You are playing well in a city whose name you can finally say. The club is two months behind on your pay. They keep telling you it is on its way.",
+      "choices": [
+        { "label": "Keep playing and send a letter through a lawyer", "outcomes": [{ "text": "The letter took a week and the money took five. All of it came, less her fee.", "fx": { "cash": "-owed*0.1", "stats": { "stress": 5, "discipline": 2 } } }] },
+        { "label": "Sit out until it comes", "outcomes": [{ "p": 0.6, "text": "It came on the fourth day, in full, with a note that was almost an apology.", "fx": { "perf": -3, "stats": { "stress": 4, "reputation": 2 } } }, { "p": 0.4, "text": "They signed somebody else for the month. You settled for half.", "fx": { "cash": "-owed*0.5", "perf": -8, "stats": { "stress": 8 } } }] },
+        { "label": "Let it go and enjoy the city", "outcomes": [{ "text": "You never saw that money. You did learn to cook four things, and a family down the hall still writes.", "fx": { "cash": "-owed", "stats": { "happiness": 8, "stress": -5 } } }] }
+      ] },
+    { "id": "pro_tuesday", "title": "Nobody called", "topic": "pro", "tone": "mixed", "weight": 4, "when": { "play": { "after": [0, 3] } },
+      "text": "For as long as you can remember, somebody told you where to be at seven. It is eleven in the morning, and nobody has called.",
+      "choices": [
+        { "label": "Call {teammate} and say it out loud", "outcomes": [{ "text": "\"First year is the worst one,\" said {teammate}. You talk every Tuesday now.", "fx": { "stats": { "happiness": 6, "stress": -7 }, "network": 3 } }] },
+        { "label": "Make a schedule and tape it to the fridge", "outcomes": [{ "text": "Seven, run. Nine, read. It looked silly, and it worked by March.", "fx": { "stats": { "discipline": 4, "health": 3, "happiness": 2 } } }] },
+        { "label": "Go buy something", "outcomes": [{ "text": "It was in the driveway by four. By Friday it was one more thing that needed gas.", "fx": { "pro": { "habit": 0.1 }, "cash": { "cash": -0.05, "min": -260000, "max": 0 }, "stats": { "happiness": 1 } } }] }
+      ] },
+    { "id": "pro_bills_did_not_retire", "title": "The bills did not retire", "topic": "pro", "tone": "bad", "weight": 5, "when": { "play": { "after": [0, 6], "habit": [90000, null] } },
+      "text": "You put it all on one page for the first time. The good life costs {habitCost} a year. The column next to it, what is coming in, is short.",
+      "choices": [
+        { "label": "Sell the cars and the lake house this month", "outcomes": [{ "text": "The man who bought the cars asked if you were who he thought you were. You said yes, and shook his hand.", "fx": { "pro": { "habit": -0.7 }, "stats": { "happiness": -6, "discipline": 5, "stress": -6 } } }] },
+        { "label": "Cancel what nobody would miss", "outcomes": [{ "text": "Three phones, two gyms and a boat slip in a city you left. It was a third of it.", "fx": { "pro": { "habit": -0.35 }, "stats": { "discipline": 3 } } }] },
+        { "label": "Put the page in a drawer", "outcomes": [{ "text": "You know exactly which drawer.", "fx": { "stats": { "stress": 10, "discipline": -3 } } }] }
+      ] },
+    { "id": "pro_phone_still_rings", "title": "The phone still rings", "topic": "pro", "tone": "mixed", "weight": 5, "when": { "play": { "after": [0, 8], "kin": [5000, null] } },
+      "text": "You send your family {kinPay} a year. The checks you wrote it from have stopped. Nobody has asked, and {sibling} has a roof that leaks.",
+      "choices": [
+        { "label": "Sit everybody down and show them the numbers", "outcomes": [{ "text": "It was a long dinner. {parent} said they should have asked. It is a tenth of what it was, and everybody still comes on Sundays.", "fx": { "pro": { "kin": -0.9 }, "rel": { "parents": 4, "sibling": 1 }, "stats": { "stress": -6 } } }] },
+        { "label": "Cut it in half and say why", "outcomes": [{ "text": "Some of them understood. The roof got fixed.", "fx": { "pro": { "kin": -0.5 }, "rel": { "sibling": 2 }, "stats": { "stress": 2 } } }] },
+        { "label": "Keep sending it", "outcomes": [{ "text": "The March one went out on time. You did not sleep that week.", "fx": { "rel": { "parents": 3, "sibling": 5 }, "stats": { "stress": 8 } } }] }
+      ] },
+    { "id": "pro_card_show", "title": "Table six", "topic": "pro", "tone": "mixed", "weight": 2.4, "when": { "play": { "after": [1, 30] } }, "amounts": { "fee": [2200, 9800] },
+      "text": "A hotel ballroom wants you to sign your name for four hours. It pays {fee}. You would be at table six, between a wrestler and a man who was in one movie.",
+      "choices": [
+        { "label": "Go, and talk to everybody", "outcomes": [{ "text": "A woman had your card laminated since she was nine. You stayed two hours past the end.", "fx": { "cash": "fee", "pro": { "fans": 3 }, "stats": { "happiness": 6 } } }] },
+        { "label": "Go, and sign fast", "outcomes": [{ "text": "Four hundred signatures. The wrestler shared his fries.", "fx": { "cash": "fee", "stats": { "happiness": 1 } } }] },
+        { "label": "Say you are busy that weekend", "outcomes": [{ "text": "You were not busy. You mowed the lawn twice.", "fx": { "stats": { "happiness": -2, "discipline": 1 } } }] }
+      ] },
+    { "id": "pro_stairs", "title": "Stairs", "topic": "pro", "tone": "bad", "weight": 3, "when": { "play": { "after": [2, null], "wear": [35, null] } }, "amounts": { "bill": [6400, 18800] },
+      "text": "You go down them sideways now. You have done it so long that the kids thought it was how you liked to do it.",
+      "choices": [
+        { "label": "Get the surgery", "cost": "bill", "outcomes": [{ "text": "Ten weeks on the couch, and then one morning you came down forward, holding coffee.", "fx": { "stats": { "health": 9, "happiness": 5 }, "pro": { "wear": -15 } } }] },
+        { "label": "Swim every morning instead", "outcomes": [{ "text": "You are the youngest person at the pool by twenty years, and the slowest. It helps.", "fx": { "stats": { "health": 5, "discipline": 3 } } }] },
+        { "label": "Keep going down sideways", "outcomes": [{ "text": "It is a good railing.", "fx": { "stats": { "health": -5, "stress": 2 } } }] }
+      ] },
+    { "id": "pro_old_school_gym", "title": "The same gym", "topic": "pro", "tone": "good", "weight": 2.6, "when": { "play": { "after": [0, 20] } }, "amounts": { "floor": [18000, 52000] },
+      "text": "Your high school asked you to speak. It has the same floor, the same smell and the same bucket under the same leak.",
+      "choices": [
+        { "label": "Pay for the roof and the floor", "cost": "floor", "outcomes": [{ "text": "They wanted to put your name on it. You had them put the janitor's.", "fx": { "impact": 9, "stats": { "happiness": 7, "reputation": 5 }, "win": "Fixed the gym where it started" } }] },
+        { "label": "Come back every Thursday to run practice", "outcomes": [{ "text": "You were hard on them. Eight of them went on to play somewhere, and all of them can guard.", "fx": { "impact": 8, "stats": { "happiness": 6, "discipline": 1 } } }] },
+        { "label": "Tell them the truth about the money", "outcomes": [{ "text": "You told them the number you made and the number you kept. Nobody looked at a phone for forty minutes.", "fx": { "impact": 6, "stats": { "reputation": 3, "stress": -3 } } }] }
+      ] }
+  ]
+}

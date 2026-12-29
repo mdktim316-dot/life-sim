@@ -43,7 +43,7 @@ export function HomeScreen({ life }: { life: Life }) {
 function MoveSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   const [to, setTo] = useState(life.city)
   const job = life.career.job
-  const leaves = job && !careerById(job.careerId).selfEmployed
+  const leaves = job && !careerById(job.careerId).selfEmployed && !careerById(job.careerId).anywhere
   return (
     <Sheet title="Compare cities" onClose={onClose} foot={<button className="go" disabled={to === life.city} onClick={() => { if (act({ t: 'move', city: to })) onClose() }}>{to !== life.city ? `Move to ${cityById(to).name}` : 'Pick a city'}</button>}>
       <CityCompare value={to} onPick={setTo} here={life.city} />

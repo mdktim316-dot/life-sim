@@ -1,4 +1,4 @@
-import { EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById } from '../data'
+import { EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, PROS, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
 import { big, bump, clamp, fresh, inline, isMinor, lerp, money, regret, round, say, tell, uid, win, news } from '../util'
@@ -6,6 +6,8 @@ import { hash, Rng, stream } from '../rng'
 import { campusYear, hasHealthCover, isResident, meets } from '../cond'
 import { addLoan } from './loans'
 import { charge } from './wallet'
+import { LEAGUE } from './sport'
+import { playing, proFx } from './pro'
 import { firstName, kidsOf, mateOf, meetPerson } from './people'
 import { endJob, makeOpening, offerCard, openingStanding, promote } from './career'
 import { pickTrack } from './tracks'
@@ -62,6 +64,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const ctx: Ctx = {
     ...(firm ? { firm: firm.name, place: kindOf(firm.careerId).place, places: placesWord(firm), staff: `${teamOf(firm)} people` } : {}),
     ...(life.sport.team ? { coach: `Coach ${life.sport.team.coach.split(' ').at(-1)}`, team: life.sport.team.name, sport: SPORTS.sports[life.sport.team.sport].word, position: sportPos(life.sport.team.sport, life.sport.team.pos).name.toLowerCase(), teammate: set.pick(PEOPLE.first[life.pronoun === 'she' ? 'she' : 'he'].filter(n => !taken.has(n) && n !== foundFirst)) } : {}),
+    ...proCtx(life, set, taken),
     partner: mate ? firstName(mate) : 'your ex', kid: kid ? firstName(kid) : 'your kid', kidId: kid?.id ?? '', kidPay: String(kid?.work?.pay ?? 0), partnerPay: String(mate?.work?.pay ?? 0),
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
@@ -71,6 +74,15 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   }
   for (const [key, amount] of Object.entries(event.amounts ?? {})) if (!(key in carried)) ctx[key] = String(amountOf(life, amount, rng, ctx))
   return ctx
+}
+/** Words for pro events: the team, the league, your spot, the coach and the teammate you know best. */
+function proCtx(life: Life, set: Rng, taken: Set<string>): Ctx {
+  const pro = life.sport.pro
+  if (!pro) return {}
+  const team = pro.team || [...life.sport.seasons].reverse().find(s => s.at === 'pro')?.team || LEAGUE[pro.league]
+  const coach = new Rng(hash(`procoach|${life.seed}|${team}`))
+  const mates = PEOPLE.first[pro.league === 'wnba' ? 'she' : 'he'].filter(n => !taken.has(n))
+  return { team, league: LEAGUE[pro.league], sport: SPORTS.sports[pro.sport].word, position: sportPos(pro.sport, pro.pos).name.toLowerCase(), coach: `Coach ${coach.pick(PEOPLE.last)}`, teammate: new Rng(hash(`mate|${life.seed}|${team}`)).pick(mates), rookie: set.pick(mates), kinPay: String(Math.round(pro.kin)), habitCost: String(Math.round(pro.habit)) }
 }
 /** The same person lives next door for as long as you live there. */
 function neighborOf(life: Life, who: 'next' | 'upstairs') {
@@ -133,7 +145,9 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   if (fx.pop && life.edu.pop > 0) life.edu.pop = clamp(life.edu.pop + fx.pop, 1, 100)
   if (fx.club && hasScene(life)) life.edu.club = fx.club
   if (fx.prof && campusYear(life)) life.edu.prof = clamp(life.edu.prof + fx.prof, 0, 100)
-  const sport = life.sport.team?.sport
+  const pro = life.sport.pro
+  const sport = life.sport.team?.sport ?? (pro && pro.at !== 'done' ? pro.sport : undefined)
+  if (fx.pro && pro) proFx(life, fx.pro)
   if (fx.skill && sport) life.sport.skill[sport] = clamp((life.sport.skill[sport] ?? 0) + fx.skill, 0, 99)
   if (fx.fit) life.sport.fit = clamp(life.sport.fit + fx.fit, 0, 100)
   if (fx.scout && life.sport.rating > 0) life.sport.rating = clamp(life.sport.rating + fx.scout, 0, 100)
@@ -223,10 +237,10 @@ function measure(life: Life) {
     money: life.money.cash + life.money.brokerage + life.money.k401 + life.money.roth - life.money.card - life.money.loans.reduce((a, l) => a + l.balance, 0),
     pay: life.career.job?.pay ?? 0, perf: life.career.job ? life.career.perf : 0, gpa: books && (life.edu.current || life.edu.k12?.stage !== 'elementary') && books.gpaYears ? books.gpaSum / books.gpaYears : 0,
     partner: rel(['partner', 'fiance', 'spouse']), kids: rel(['child']), parents: rel(['mother', 'father']), sibling: rel(['sibling']), friends: rel(['friend']), health: s.health, smarts: s.smarts, looks: s.looks, happiness: s.happiness, stress: s.stress, discipline: s.discipline, reputation: s.reputation, credit: life.credit, network: life.edu.network, people: life.people.length,
-    pop: life.edu.pop, prof: life.edu.prof, skill: life.sport.team ? (life.sport.skill[life.sport.team.sport] ?? 0) : 0, scouts: life.edu.k12 ? life.sport.rating : 0, home: life.homes[0]?.condition ?? 0, car: life.garage[0]?.condition ?? 0, rent: life.place?.rent ?? 0,
+    pop: life.edu.pop, prof: life.edu.prof, skill: life.sport.team ? (life.sport.skill[life.sport.team.sport] ?? 0) : life.sport.pro && life.sport.pro.at !== 'done' ? (life.sport.skill[life.sport.pro.sport] ?? 0) : 0, fans: life.sport.pro?.fans ?? 0, chem: life.sport.pro?.at === 'team' ? life.sport.pro.chem : 0, wear: life.sport.pro?.wear ?? 0, family: (life.sport.pro?.kin ?? 0), habit: life.sport.pro?.habit ?? 0, scouts: life.edu.k12 ? life.sport.rating : 0, home: life.homes[0]?.condition ?? 0, car: life.garage[0]?.condition ?? 0, rent: life.place?.rent ?? 0,
   }
 }
-const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['rent', 'Rent', 5], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['pop', 'Popularity', 1], ['prof', 'Professors', 1], ['skill', 'Skill', 0.5], ['scouts', 'Scouts', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['partner', 'Your relationship', 1], ['kids', 'Kids', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
+const SHOW: [keyof ReturnType<typeof measure>, string, number][] = [['pay', 'Pay', 100], ['rent', 'Rent', 5], ['perf', 'Performance', 1], ['gpa', 'GPA', 0.02], ['health', 'Health', 1], ['pop', 'Popularity', 1], ['prof', 'Professors', 1], ['skill', 'Skill', 0.5], ['fans', 'Fans', 1], ['chem', 'Chemistry', 1], ['wear', 'Wear', 1], ['family', 'Family help', 500], ['habit', 'Good life', 500], ['scouts', 'Scouts', 1], ['smarts', 'Smarts', 1], ['looks', 'Looks', 1], ['partner', 'Your relationship', 1], ['kids', 'Kids', 1], ['parents', 'Parents', 1], ['sibling', 'Sibling', 1], ['friends', 'Friends', 1], ['happiness', 'Happiness', 1], ['stress', 'Stress', 1], ['reputation', 'Reputation', 1], ['network', 'Network', 1], ['discipline', 'Discipline', 1], ['credit', 'Credit', 1], ['car', 'Car', 1], ['home', 'Home', 1]]
 function changes(a: ReturnType<typeof measure>, b: ReturnType<typeof measure>): string[] {
   const out: string[] = []
   const cash = Math.round(b.money - a.money)
@@ -362,7 +376,9 @@ const BOSSY = new Set(EVENTS.filter(e => /\{boss(First)?\}/.test(JSON.stringify(
 const ownBoss = (life: Life) => !!life.career.job && !!careerById(life.career.job.careerId).selfEmployed
 /** A resident is never talked out of the training by a card. Anything that could cost the job waits until it is done. */
 const COSTS_JOB = new Set(EVENTS.filter(e => /"losejob"/.test(JSON.stringify(e))).map(e => e.id))
-const fits = (life: Life, e: GameEvent) => !(BOSSY.has(e.id) && ownBoss(life)) && !(COSTS_JOB.has(e.id) && isResident(life))
+/** Office life means nothing to somebody who plays for a living: reviews, coworkers, raises and offers. */
+const OFFICE = new Set(EVENTS.filter(e => !e.when.play && !e.when.team && (/\{(boss|bossFirst|coworker|employer|title)\}|"(payPct|perf|promote|poach|offer|losejob|track)"/.test(JSON.stringify(e)) || e.when.employed || e.when.effort || e.when.group || e.when.career)).map(e => e.id))
+const fits = (life: Life, e: GameEvent) => !(OFFICE.has(e.id) && playing(life)) && !(BOSSY.has(e.id) && ownBoss(life)) && !(COSTS_JOB.has(e.id) && isResident(life))
 /** Something you read in an earlier life steps back: a lot if it was the last one, less if it was long ago. */
 const unread = (before: Map<string, number>, id: string) => { const at = before.get(id); return at === undefined ? 1 : lerp(0.4, 0.03, at) }
 /** Three years of running hot always end in a decision, and never the same one twice. */
@@ -386,6 +402,19 @@ function schoolMoment(life: Life, before: Map<string, number>): boolean {
   const rng = stream(life, 'moment')
   if (!rng.chance(life.edu.k12 ? SOCIAL.moments.k12 : SOCIAL.moments.college)) return false
   const open = EVENTS.filter(e => e.topic === MOMENT && !e.scheduled && inThisLife(life, e) && life.memory.seen[e.id] === undefined && meets(life, e.when))
+  if (!open.length) return false
+  fire(life, rng.weighted(open, e => e.weight * unread(before, e.id)))
+  return true
+}
+
+/** What goes with playing for a living, and what is left when it stops. Drawn on its own, like school. */
+const PRO = 'pro'
+function proMoment(life: Life, before: Map<string, number>): boolean {
+  const pro = life.sport.pro
+  if (!pro || life.pending.some(p => p.kind === 'market' || p.kind === 'afterball' || p.kind === 'draft')) return false
+  const rng = stream(life, 'promoment')
+  if (!rng.chance(pro.at === 'done' ? PROS.moments.after : PROS.moments.play)) return false
+  const open = EVENTS.filter(e => e.topic === PRO && !e.scheduled && inThisLife(life, e) && life.memory.seen[e.id] === undefined && meets(life, e.when))
   if (!open.length) return false
   fire(life, rng.weighted(open, e => e.weight * unread(before, e.id)))
   return true
@@ -416,10 +445,10 @@ export function eventsYear(life: Life) {
   // The same kind of trouble waits a while before it comes back in a new form
   const busy = new Set(EVENTS.filter(e => e.topic && life.turn - (life.memory.seen[e.id] ?? -99) < ((cfg.gap as Record<string, number>)[e.topic] ?? cfg.gap.other)).map(e => e.topic!))
   if (life.memory.flags.burned === life.turn) burnedOut(life, before, rng)
-  if (count + shown + life.pending.length < cfg.maxPerYear + 1 && schoolMoment(life, before)) count = Math.min(count, cfg.maxPerYear - 1)
+  if (count + shown + life.pending.length < cfg.maxPerYear + 1 && (schoolMoment(life, before) || proMoment(life, before))) count = Math.min(count, cfg.maxPerYear - 1)
   for (let i = 0; i < count; i++) {
     const open = EVENTS.filter(e => {
-      if (e.scheduled || e.topic === MOMENT || (e.story && !stories.includes(e.id))) return false
+      if (e.scheduled || e.topic === MOMENT || e.topic === PRO || (e.story && !stories.includes(e.id))) return false
       // Not every life gets the same bad luck, or the same good luck
       if (!inThisLife(life, e)) return false
       // Grown-up events never reach a kid unless they say so

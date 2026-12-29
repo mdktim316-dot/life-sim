@@ -1,6 +1,7 @@
 import { kinMoney } from './systems/firm'
 import { careTalk } from './systems/careTalk'
 import { fitYear, fixTeam } from './systems/sport'
+import { afterYear, fixPro, moneyMan } from './systems/pro'
 import type { Life } from './types'
 import { big, carsValue, clamp, money, homesValue, invested, netWorth, relAverage, totalDebt, tell } from './util'
 import { economyYear } from './systems/economy'
@@ -69,6 +70,8 @@ export function advanceYear(life: Life) {
     let carCosts = carsYear(life)
     if (!life.garage.length && !life.edu.current) carCosts += cityById(life.city).transit ? balance(life).transit.cityCost : balance(life).transit.noCarCost
     moneyYear(life, work, school, carCosts, homesYear(life))
+    moneyMan(life, work.salary + work.bonus + work.other)
+    afterYear(life)
     clean(life)
     creditYear(life)
   }
@@ -126,6 +129,7 @@ export function clean(life: Life) {
   if (!life.dead) {
     fixPlace(life)
     fixTeam(life)
+    fixPro(life)
   }
 }
 /** Remembers when you started doing something, for as long as you keep it up. */

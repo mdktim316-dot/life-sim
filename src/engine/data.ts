@@ -17,6 +17,7 @@ import economyFile from '../data/economy.json'
 import clubsFile from '../data/clubs.json'
 import socialFile from '../data/social.json'
 import sportsFile from '../data/sports.json'
+import prosFile from '../data/pros.json'
 import rentalsFile from '../data/rentals.json'
 import habitsFile from '../data/habits.json'
 import tracksFile from '../data/tracks.json'
@@ -46,12 +47,13 @@ import commonEvents from '../data/events/common.json'
 import legacyEvents from '../data/events/legacy.json'
 import sagaEvents from '../data/events/sagas.json'
 import ownerEvents from '../data/events/owner.json'
+import proEvents from '../data/events/pros.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import newsFile from '../data/news.json'
 import heirsFile from '../data/heirs.json'
 import firmsFile from '../data/firms.json'
 import phrasesFile from '../data/phrases.json'
-import type { Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, Life, Phase, SportId, StatKey, TeamRole, TeamWork, Wealth, Pronoun } from './types'
+import type { Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, League, Life, Phase, SportId, StatKey, TeamRole, TeamWork, Wealth, Pronoun } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
 export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean }
@@ -79,7 +81,7 @@ export interface CareerDef {
   id: string; group: string; name: string; effort: string; blurb: string
   pools: { pool: string; weight: number; shift: number; stress: number }[]
   cityAdjust: number; onlyCities?: string[]; layoff: number; match: { rate: number; upTo: number }; impact: number; joy: number
-  pension?: number; pensionYears?: number; contract?: number; selfEmployed?: boolean; swing?: number; startCost?: number; startLoan?: number; sale?: number; brand?: string; maxAge?: number; out?: string; payFromMajor?: boolean
+  pension?: number; pensionYears?: number; contract?: number; selfEmployed?: boolean; /** A special career: it has its own year, contract and page, and it does not tie you to a city */ anywhere?: boolean; swing?: number; startCost?: number; startLoan?: number; sale?: number; brand?: string; maxAge?: number; out?: string; payFromMajor?: boolean
   entries: { level: number; when: Cond }[]; levels: LevelDef[]
 }
 export interface EffortOption { id: Effort; label: string; detail: string; perf: number; hours: number; stress: number; happy: number; rel: number; pay: number; health: number }
@@ -133,6 +135,15 @@ export const SPORTS = sportsFile as unknown as Omit<typeof sportsFile, 'sports' 
   work: { id: TeamWork; name: string; detail: string; base: number; hours: number; stress: number; health: number; happy: number; grades: number; hurt: number; fit: number }[]
   hurt: { football: number; basketball: number; health: number; list: { name: string; miss: number; skill: number; health: number; odds: number; from?: number }[] }
 }
+export interface LeagueRules {
+  name: string; sport: SportId; games: number; per: number; rounds: number; final: string; ring: string; allstar: string; best: string; mvp: string; best1: string; rookie: { years: number; picks: number[][]; bonus?: number[][]; safeTo?: number; option?: number; steps?: number[]; safeYears?: number }
+  deep: string[]; in: string[]; farm: string; farmWord: string; farmBar: number; bar: number; bars: number[]; hall: string; wait: number; min: number[]; farmPay: number
+  twoWay?: { bar: number; pay: number }; star?: Record<string, number>; cap?: number; max?: number[]; market: number[][]; safe: number; fee: { big: number; small: number }; ads: number; cut: boolean; hurt: number
+  winter?: { name: string; detail: string; starter: number; other: number; wear: number; stress: number }
+}
+export interface Focus { id: string; name: string; detail: string; skill?: number; wear?: number; hurt?: number; chem?: number; stress?: number; happy?: number; fans?: number }
+/** Pro football and basketball. See the notes in pros.json. */
+export const PROS = prosFile as unknown as Omit<typeof prosFile, 'leagues' | 'focus' | 'prime'> & { leagues: Record<League, LeagueRules>; focus: { most: number; list: Focus[] }; prime: Record<string, [number, number]> & { grow: number; fall: number; wear: number } }
 export const sportPos = (sport: SportId, id: string) => SPORTS.sports[sport].positions.find(p => p.id === id) ?? SPORTS.sports[sport].positions[0]
 export const CROWDS = socialFile.crowds as unknown as Crowd[]
 export const RENTALS = rentalsFile
@@ -161,6 +172,8 @@ export const SCHOOL_TYPES = schools.types as SchoolType[]
 export const GRAD_PROGRAMS = schools.graduate as GradProgram[]
 export const MAJORS = majorsFile.majors as Major[]
 export const CAREERS = jobs.careers as unknown as CareerDef[]
+/** Careers nobody applies for, like playing for a living. Each has its own way in. */
+export const SPECIAL = jobs.special as unknown as CareerDef[]
 export const BUSINESSES = CAREERS.filter(c => c.selfEmployed)
 /** How one kind of business grows. extra is what each further place adds for you, as a share of the first. fall is how much safer size makes it. */
 export interface FirmKind { place: string; places: string; verb: string; sales: number; staff: number; cost: number; extra: number; national: string; pace?: number; settle?: number; bend?: number; fall?: number; at?: number[] }
@@ -239,7 +252,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [proEvents, lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
 export const HEIRS = heirsFile
@@ -259,7 +272,7 @@ const index = <T extends { id: string }>(list: T[]) => {
   }
 }
 export const cityById = index(CITIES)
-export const careerById = index(CAREERS)
+export const careerById = index([...CAREERS, ...SPECIAL])
 export const majorById = index(MAJORS)
 const oldCar = index(CARS)
 /** Any car by id: one from the catalog, or one of the seven from older saves. */

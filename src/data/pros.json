@@ -1,0 +1,131 @@
+{
+  "source": "tuning",
+  "note": "Pro football and basketball. Skill is the same 0 to 100 scale the school teams use. Every bar is shown to the player, and meeting one always gets you that spot. Money is in 2027 dollars and uses the 2026 league year.",
+  "leagues": {
+    "nfl": {
+      "name": "NFL", "sport": "football", "games": 17, "per": 32, "rounds": 7, "final": "the Super Bowl", "ring": "Super Bowl champion", "allstar": "Pro Bowl", "best": "All-Pro", "mvp": "NFL MVP", "best1": "Rookie of the Year", "deep": ["You lost in the conference championship.", "One game from the Super Bowl, and you lost it.", "You lost the conference title game by three."], "in": ["You made the playoffs and lost in the first round.", "You won a playoff game, then lost the next one.", "You got in on the last weekend and went home the week after.", "A cold playoff game on the road ended it.", "You lost a playoff game in overtime."],
+      "farm": "Practice squad", "farmWord": "the practice squad", "farmBar": 68, "bar": 73, "bars": [79, 85, 89, 93], "hall": "the Pro Football Hall of Fame", "wait": 5,
+      "min": [885000, 1005000, 1075000, 1145000, 1215000, 1215000, 1215000, 1300000],
+      "minSource": "https://legionreport.com/?p=19859", "minCheck": "League minimums for 2026 by credited seasons. Two trackers agree. We did not read the agreement itself.",
+      "farmPay": 261000, "farmSource": "https://www.si.com/nfl/what-is-the-nfl-practice-squad-salary", "farmCheck": "$14,500 a week in 2027, for 18 weeks.",
+      "rookie": { "years": 4, "picks": [[1, 57271500], [2, 52103630], [10, 31000000], [20, 20810383], [32, 16170000], [64, 9000000], [100, 6200000], [150, 4900000], [257, 4359000]], "bonus": [[1, 0.66], [10, 0.61], [20, 0.56], [32, 0.5], [64, 0.27], [100, 0.17], [257, 0.02]], "safeTo": 40, "option": 32, "source": "https://www.profootballnetwork.com/nfl-draft-rookie-scale-contracts-april-23-2026/", "check": "Four-year totals for the 2026 class from CBS Sports, FanSided and other trackers, which differ by up to 5% at the top. Picks between them are drawn as a line." },
+      "star": { "QB": 57000000, "RB": 17000000, "WR": 36000000, "TE": 18000000, "OL": 27800000, "DL": 36000000, "LB": 21000000, "DB": 28000000, "K": 6600000 },
+      "starSource": "https://www.nbcsports.com/nfl/profootballtalk/rumor-mill/news/nfl-announces-franchise-tag-transition-tag-values-for-2026", "starCheck": "What the best players at a spot sign for. Built from the 2026 franchise tags ($43.9 million for quarterbacks, $27.3 million for receivers, $14.3 million for running backs, $15 million for tight ends, $6.6 million for kickers) and moved up toward reported top contracts. The line and defense figures are estimates.",
+      "market": [[73, 0], [79, 0.05], [85, 0.28], [89, 0.55], [93, 0.85], [97, 1]], "safe": 0.48,
+      "fee": { "big": 0.03, "small": 0.015 }, "feeCheck": "The players' union caps NFL agents at 3%, and 1.5% is the default.",
+      "ads": 9000000, "cut": true, "hurt": 0.22
+    },
+    "nba": {
+      "name": "NBA", "sport": "basketball", "games": 82, "per": 30, "rounds": 2, "final": "the NBA Finals", "ring": "NBA champion", "allstar": "All-Star", "best": "All-NBA", "mvp": "NBA MVP", "best1": "Rookie of the Year", "deep": ["You lost in the conference finals.", "Two wins from the NBA Finals, and that was all.", "You lost a game seven in the conference finals."], "in": ["You made the playoffs and lost in the first round.", "You won a playoff series, then lost the next one.", "You got in through the play-in and lost in five.", "The playoffs ended in six games.", "You lost a game seven on the road."],
+      "farm": "G League", "farmWord": "the G League", "farmBar": 64, "bar": 77, "bars": [82, 87, 90, 93], "hall": "the Basketball Hall of Fame", "wait": 3,
+      "min": [1358000, 2180000, 2450000, 2540000, 2630000, 2850000, 3070000, 3290000, 3510000, 3530000, 3887000],
+      "minSource": "https://sports.betmgm.com/en/blog/nba/nba-minimum-salary-bm06/", "minCheck": "2026-27 minimums. We confirmed the figures for 0, 2 and 10 years and filled in the rest between them.",
+      "farmPay": 46350, "farmSource": "https://www.oursportscentral.com/guides/g-league-salary/", "farmCheck": "The base G League salary.",
+      "twoWay": { "bar": 72, "pay": 678882, "source": "https://pr.nba.com/2026-27-salary-cap/", "check": "The two-way salary for 2026-27, half the rookie minimum, from published cap trackers." },
+      "rookie": { "years": 4, "picks": [[1, 14750000], [3, 11900000], [8, 7348680], [14, 5000000], [18, 4257480], [27, 2988120], [30, 2900000]], "steps": [1, 1.05, 1.1, 1.386], "safeYears": 2, "source": "https://www.spotrac.com/nba/cba/rookie-scale", "check": "First-year pay at 120% of the 2026-27 rookie scale. Picks 1, 8, 18 and 27 are published figures and the rest is a line between them. Later years use the usual raises." },
+      "cap": 164961000, "max": [0.25, 0.3, 0.35], "maxSource": "https://pr.nba.com/2026-27-salary-cap/", "maxCheck": "The most a player can start at is 25%, 30% or 35% of the cap at 0, 7 and 10 seasons.",
+      "market": [[77, 0], [80, 0.06], [83, 0.18], [87, 0.45], [90, 0.72], [93, 1]], "safe": 1,
+      "fee": { "big": 0.04, "small": 0.02 }, "feeCheck": "The players' union caps NBA agents at 4%, and 2% on minimum deals.",
+      "ads": 22000000, "cut": false, "hurt": 0.15
+    },
+    "wnba": {
+      "name": "WNBA", "sport": "basketball", "games": 44, "per": 15, "rounds": 3, "final": "the WNBA Finals", "ring": "WNBA champion", "allstar": "All-Star", "best": "All-WNBA", "mvp": "WNBA MVP", "best1": "Rookie of the Year", "deep": ["You lost in the semifinals.", "One win from the Finals, and you did not get it.", "You lost the last game of the semifinals at home."], "in": ["You made the playoffs and lost in the first round.", "You won a playoff game and lost the series.", "You got the last playoff spot and one home game.", "The playoffs lasted a week.", "You lost the deciding game by a basket."],
+      "farm": "Development player", "farmWord": "a development spot", "farmBar": 70, "bar": 77, "bars": [82, 87, 90, 93], "hall": "the Basketball Hall of Fame", "wait": 3,
+      "min": [270000, 270000, 270000, 300000],
+      "minSource": "https://www.espn.com/wnba/story/_/id/48271630/wnba-cba-collective-bargaining-agreement-salary-supermax-rookie-wages-contracts", "minCheck": "2026 minimums under the new agreement. Veterans get about $300,000.",
+      "farmPay": 95000, "farmSource": "tuning", "farmCheck": "Development spots are new and we did not find the pay, so this is our estimate.",
+      "rookie": { "years": 4, "picks": [[1, 500000], [2, 466913], [3, 436016], [15, 289133], [16, 270000], [45, 270000]], "steps": [1, 1.05, 1.13, 1.297], "safeYears": 1, "source": "https://herhoopstats.com/salary-cap-sheet/wnba/rookie-scale/2026/" },
+      "cap": 7000000, "max": [0.17, 0.17, 0.2], "maxSource": "https://www.espn.com/wnba/story/_/id/48271630/wnba-cba-collective-bargaining-agreement-salary-supermax-rookie-wages-contracts", "maxCheck": "The 2026 cap is $7 million a team and the most one player can make is about $1.4 million.",
+      "market": [[77, 0.02], [80, 0.22], [83, 0.4], [87, 0.62], [90, 0.82], [93, 1]], "safe": 1,
+      "fee": { "big": 0.04, "small": 0.02 }, "feeCheck": "We did not find a cap on WNBA agent fees, so we use the NBA one.",
+      "ads": 4500000, "cut": false, "hurt": 0.15,
+      "winter": { "name": "Play the winter season too", "detail": "Unrivaled if you start, a team overseas if you don't. More money, and no real rest", "starter": 222000, "other": 110000, "wear": 4, "stress": 3, "source": "https://frontofficesports.com/article/wnba-project-b-salaries-unrivaled-cba/", "check": "Unrivaled reported an average of about $222,000 for 2026. The overseas figure is our estimate." }
+    }
+  },
+  "overseas": {
+    "note": "A season in another country, for basketball only. Pay follows skill.",
+    "bar": 62, "men": [[62, 60000], [70, 150000], [77, 500000], [84, 1500000], [92, 3000000]], "women": [[62, 45000], [70, 90000], [77, 150000], [84, 300000], [92, 600000]],
+    "places": ["Madrid", "Istanbul", "Athens", "Milan", "Belgrade", "Tel Aviv", "Melbourne", "Tokyo", "Lyon", "Berlin", "Vilnius", "Guangzhou"],
+    "source": "https://europrobasket.com/overseas-basketball-salaries/", "check": "Teams in Europe pay imports about $60,000 to $500,000 a season, with housing. The top end and the women's figures are our estimates."
+  },
+  "agents": [
+    { "id": "big", "name": "A big agency", "detail": "They know every general manager. They take the most", "deal": 1.06, "ads": 1.3 },
+    { "id": "small", "name": "A small agent", "detail": "Picks up on the first ring. A lower fee", "deal": 1, "ads": 1 },
+    { "id": "self", "name": "Nobody. You do it yourself", "detail": "You keep the fee, and teams know you are alone", "deal": 0.9, "ads": 0.45 }
+  ],
+  "work": { "note": "What a year in a pro building adds on top of the way you practice. gift is how much more every point of talent past 50 counts among pros, where everybody works.", "gym": 2, "gift": 0.1, "wear": { "coast": 2, "practice": 4, "hard": 6.5 } },
+  "focus": {
+    "note": "Two things to put the offseason into.", "most": 2,
+    "list": [
+      { "id": "skills", "name": "Skills coach", "detail": "One thing you are bad at, every morning", "skill": 3.5 },
+      { "id": "film", "name": "Study film", "detail": "Know the play before they run it", "skill": 3.5 },
+      { "id": "body", "name": "Take care of your body", "detail": "Recovery, sleep and a good trainer", "wear": -6, "hurt": 0.75 },
+      { "id": "team", "name": "Time with teammates", "detail": "Throwing in July. Dinners in October", "chem": 14 },
+      { "id": "rest", "name": "Rest", "detail": "Go home. Turn the phone off", "stress": -8, "happy": 4, "wear": -2 },
+      { "id": "fans", "name": "Show up for the fans", "detail": "Camps, commercials and signing things", "fans": 6, "stress": 1.5 }
+    ]
+  },
+  "hurtPlay": { "note": "Playing through an injury keeps you on the field. It costs skill now and miles later.", "back": 0.7, "skill": 1.2, "wear": 6 },
+  "chem": { "rest": 40, "pace": 0.35, "win": 0.0012 },
+  "prime": {
+    "note": "The last age before skill starts to slip, and how much goes each year after that. The drop grows every year. Wear moves the age earlier: every 25 points of it costs a year.",
+    "QB": [32, 1.8], "RB": [25, 2.8], "WR": [27, 2.4], "TE": [28, 2.2], "OL": [28, 2.2], "DL": [27, 2.3], "LB": [27, 2.4], "DB": [26, 2.4], "K": [37, 1.6],
+    "PG": [29, 2], "SG": [29, 2], "SF": [29, 2], "PF": [28, 2], "C": [28, 2.1],
+    "grow": 0.5, "wear": 25, "fall": 0.6,
+    "source": "https://runrepeat.com/nfl-player-career-length", "check": "Average careers run from about 2.6 years for running backs to 4.4 for quarterbacks. The ages here are for players who stay good enough to keep a job, and are ours."
+  },
+  "last": { "note": "Injuries that end a career only happen once you have played a long time.", "years": 8, "age": 31, "odds": 0.04 },
+  "season": {
+    "note": "Team strength drifts from year to year. you is how much one player moves the record for each role past the rotation. title is the shot at winning it all once you are in the playoffs, by win rate.",
+    "swing": 0.016, "noise": 0.07, "you": { "nfl": 0.028, "nba": 0.045, "wnba": 0.05 }, "in": 0.53, "title": [[0.5, 0.02], [0.6, 0.06], [0.7, 0.14], [0.8, 0.26], [0.9, 0.36]], "titleSmall": 1.6, "deep": 0.3
+  },
+  "awards": { "best": 94, "mvp": 95, "mvpWin": 0.62, "mvpOdds": 0.3, "rookie": 86, "rookieOdds": 0.55 },
+  "fans": { "note": "How many people know your name, 0 to 100. It drifts toward your role. Ads pay for the cube of it, so almost all of the money goes to stars.", "role": { "bench": 8, "rotation": 18, "starter": 32, "captain": 45, "star": 72 }, "pace": 0.4, "ring": 8, "mvp": 14, "award": 4, "fade": 0.88, "pos": { "QB": 1.6, "WR": 1.1, "RB": 1, "OL": 0.3, "TE": 0.8, "DL": 0.7, "LB": 0.6, "DB": 0.6, "K": 0.2 }, "source": "https://sports.yahoo.com/news/why-odell-beckham-apos-nike-185700857.html", "check": "Reported shoe deals run from nothing for most players to about $5 million a year in the NFL and $14 million in the NBA. The curve between is ours." },
+  "trade": { "note": "The chance a year brings a trade nobody asked you about, and what asking for one does.", "odds": 0.05, "asked": 0.7, "fans": -4 },
+  "spend": {
+    "note": "What the money turns into. share is the part of a year's pay that goes to the good life, on top of ordinary bills. Those habits stay after the paychecks stop: they fall by drop a year unless you cut them yourself. plain is how much of the pay counts toward the ordinary cost of living everybody has.",
+    "list": [
+      { "id": "saver", "name": "Live like a rookie", "detail": "One car, one house, the same friends", "share": 0.05, "happy": 0 },
+      { "id": "steady", "name": "Live well", "detail": "A nice house and good trips", "share": 0.18, "happy": 1.5 },
+      { "id": "star", "name": "Live like a star", "detail": "Two houses, six cars, eleven people at dinner", "share": 0.6, "happy": 3 }
+    ],
+    "plain": 400000, "up": 0.7, "drop": 0.18, "cut": 0.75, "cutHappy": -5,
+    "source": "https://www.nber.org/papers/w21085", "check": "A study of players drafted from 1996 to 2003 found 15.7% had filed for bankruptcy 12 years after they stopped, no matter how much they had made. The shares here are ours."
+  },
+  "money": {
+    "note": "Who looks after it.",
+    "list": [
+      { "id": "none", "name": "Nobody yet", "detail": "It sits in the bank" },
+      { "id": "planner", "name": "A fee-only planner", "detail": "Licensed, paid by you alone. 1% a year, and half of what is left goes to index funds before you see it", "fee": 0.01, "invest": 0.5 },
+      { "id": "friend", "name": "A friend of the family", "detail": "No license you can look up. Says he can get you 14% a year", "take": 0.3, "shows": 0.14, "years": [3, 7] }
+    ]
+  },
+  "moments": { "play": 0.8, "after": 0.4 },
+  "family": { "note": "People you help every year. It is a share of pay when you say yes, and it stays the same when the pay stops.", "no": -12 },
+  "hallPoints": { "note": "What a career adds up to. 60 gets you in.", "need": 60, "starter": 1.5, "captain": 3, "star": 6, "best": 4, "mvp": 12, "ring": 4 },
+  "teams": {
+    "nfl": ["Arizona Cardinals", "Atlanta Falcons", "Baltimore Ravens", "Buffalo Bills", "Carolina Panthers", "Chicago Bears", "Cincinnati Bengals", "Cleveland Browns", "Dallas Cowboys", "Denver Broncos", "Detroit Lions", "Green Bay Packers", "Houston Texans", "Indianapolis Colts", "Jacksonville Jaguars", "Kansas City Chiefs", "Las Vegas Raiders", "Los Angeles Chargers", "Los Angeles Rams", "Miami Dolphins", "Minnesota Vikings", "New England Patriots", "New Orleans Saints", "New York Giants", "New York Jets", "Philadelphia Eagles", "Pittsburgh Steelers", "San Francisco 49ers", "Seattle Seahawks", "Tampa Bay Buccaneers", "Tennessee Titans", "Washington Commanders"],
+    "nba": ["Atlanta Hawks", "Boston Celtics", "Brooklyn Nets", "Charlotte Hornets", "Chicago Bulls", "Cleveland Cavaliers", "Dallas Mavericks", "Denver Nuggets", "Detroit Pistons", "Golden State Warriors", "Houston Rockets", "Indiana Pacers", "LA Clippers", "Los Angeles Lakers", "Memphis Grizzlies", "Miami Heat", "Milwaukee Bucks", "Minnesota Timberwolves", "New Orleans Pelicans", "New York Knicks", "Oklahoma City Thunder", "Orlando Magic", "Philadelphia 76ers", "Phoenix Suns", "Portland Trail Blazers", "Sacramento Kings", "San Antonio Spurs", "Toronto Raptors", "Utah Jazz", "Washington Wizards"],
+    "wnba": ["Atlanta Dream", "Chicago Sky", "Connecticut Sun", "Dallas Wings", "Golden State Valkyries", "Indiana Fever", "Las Vegas Aces", "Los Angeles Sparks", "Minnesota Lynx", "New York Liberty", "Phoenix Mercury", "Portland Fire", "Seattle Storm", "Toronto Tempo", "Washington Mystics"]
+  },
+  "lines": {
+    "wait": ["The room is loud and then it isn't.", "Your mother has not sat down since the show started.", "Somebody's phone rings. It is not yours.", "Your agent looks at his screen and says nothing.", "The food is cold. Nobody is eating it.", "A cousin does the math out loud and gets shushed."],
+    "drafted": "The {team} took you in round {round}, pick {pick}.",
+    "silent": "The last pick went by and your phone never rang. It did not ring the next morning, or the one after that.",
+    "undrafted": "The last pick went by and your phone never rang. Teams can still call, and a few did.",
+    "camp": "You signed with the {team} without being drafted. You made the team in camp.",
+    "farm": { "nfl": "The {team} kept you on the practice squad.", "nba": "The {team} sent you to their G League team.", "wnba": "The {team} kept you as a development player." },
+    "up": "The {team} called you up to the roster.",
+    "overseas": "You signed for a season in {place}.",
+    "cut": ["The {team} let you go in camp. Somebody younger does it for less.", "The {team} released you. The meeting took four minutes.", "Your key card for the {team} stopped working on a Tuesday.", "The {team} needed the money for somebody else. They said it nicely.", "The {team} cut you. Your name was off the locker by lunch."],
+    "trade": ["You were traded to the {team}. You found out from your phone.", "The {team} traded for you. Your locker was empty by noon.", "You were traded to the {team} in the middle of lunch.", "The {team} gave up two picks for you. You packed one bag."],
+    "ring": "You won {final} with the {team}.",
+    "slip": ["You lost a step. You know it, and so does the film.", "Your body takes days to forget a game now.", "The young ones get there first now.", "You used to do that without thinking. Now you think.", "The trainer knows your knees by name.", "You see it coming a second sooner and get there a second later."],
+    "ended": "Your {injury} did not come back. After {years} seasons, the doctors told you to stop.",
+    "fund": "The fund your family friend ran turned out to be nothing. {money} of yours was in it.",
+    "friend": ["Your family friend says you are up 14%. The statement says {money}.", "The new statement says {money}. It came as a photo of a screen.", "You asked your family friend for the paperwork. He sent {money} on a page with no letterhead.", "On paper your family friend has you at {money}. He picked up lunch."],
+    "broke": "The money ran out. The big house, the cars and the boat went back. What is left of the good life costs {money} a year.",
+    "brokeAgain": ["The money ran out again. What is left of the good life costs {money} a year.", "You sold the last of the big things. It still costs {money} a year.", "Another account hit zero. The good life is down to {money} a year."],
+    "nobody": ["Nobody called. You spent the season in a gym by yourself.", "You kept your phone charged all season. Nobody called.", "You watched the season from the couch with your shoes on."]
+  }
+}

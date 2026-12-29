@@ -63,6 +63,29 @@ The request is in `docs/PHASE4.md`, word for word. Each step went out on its own
 - Quitting a team ends the scholarship that year, and the bill goes back to normal.
 - Save version 20.
 
+### Step 6: pro athlete
+
+- **Special Careers is open for Pro athlete.** The others still say Later. The page shows the whole road from any age: a school team, college ball, the league's age rule and the skill a roster spot takes.
+- **Leagues.** Men play in the NFL or the NBA, women in the WNBA. Women can also play overseas, and a WNBA player can add a winter season. All 32, 30 and 15 teams are real. Coaches and teammates are made up.
+- **Who can enter the draft:** 21 for the NFL, 19 for the NBA, 22 for the WNBA, with a college season in the last year. The page says where teams have you, and you can stay in school instead if you have seasons left. Entering ends school. The credits stay.
+- **Draft night** is three screens: where they have you, the wait, then the pick, the team and the contract. The pick can land a little before or after the projection. Undrafted players see who called: a camp, a practice squad or the G League, a team overseas, or a year of training and waiting.
+- **The same 0 to 100 skill scale as school.** A roster takes 73 in the NFL and 77 in the NBA and WNBA. Starting takes 85 or 87, being a star takes 93. Meet a bar and the spot is yours. Teams cut players who fall under the roster bar.
+- **Work gets you there and talent decides how far.** Everybody who practices harder every year from middle school ends up on a roster. Natural talent past 50 counts for more among pros than it did in school, and that is what separates a backup from a star.
+- **Every year** you set how hard you train and pick two things for the offseason: skills coach, film, taking care of your body, time with teammates, rest or fans. Playing through injuries is a switch.
+- **Age.** Skill peaks and then slips, sooner for running backs, later for quarterbacks and kickers. Wear from hard training and injuries brings it on: every 25 points ages you a year. Injuries cost games and wear. One can only end a career after eight seasons or at 31.
+- **Contracts** use the real rookie scale, league minimums, agent fee limits and the most a team can pay one player, with sources in `pros.json`. Football guarantees part of a deal and can cut you. Basketball guarantees all of it. What a player is worth on the open market is our own curve fitted to published contracts.
+- First-round picks who start in the NFL get the fifth-year option. You can ask for a trade once per deal. Trades also just happen.
+- **Pros keep the city they live in.** Taxes follow home, not the team. It keeps houses, families and schools in one place.
+- **The money.** How you live (like a rookie, well, like a star) turns pay into habits, and habits stay when the pay stops. They fall 18% a year on their own, or 75% at once if you cut back. Family help is a yearly amount that goes on until you say it has to stop. The page always says how many years your savings would last if the pay stopped today.
+- **Who looks after it:** nobody, a planner you pay, or a friend of the family whose fund always goes up on paper and is gone within seven years. That friend and every other crook works for a made-up company.
+- **Going broke** happens when savings run out with the good life still running. In our test, players who lived like a star with the friend's fund went broke about half the time, usually four to eight years after they stopped. Players who lived modestly with a planner never did. A published study found about 16% of NFL players filed for bankruptcy within twelve years of stopping.
+- **Awards, titles and the Hall of Fame.** Points for starting, starring, awards and titles add up to 60 for the Hall. The vote comes five years after you stop in the NFL and three in basketball.
+- **After playing:** finish the degree, coach, broadcast, work in a front office or start a business. Coaching jobs count years coaching, not years playing. The top seats (head coach, lead analyst, general manager) open rarely.
+- Pros can't hold another job, change careers or go back to school until they stop.
+- 26 events only happen to pros and people who used to be. Gambling, doping and fund stories never name a real team.
+- Check it with `npx tsx sim/pros.ts 24 60 football` (or `men`, `women`).
+- Save version 21.
+
 ## Phase 4A: owning a business
 
 The request: income from your own business should have no cap, more locations should push it higher, and seven, eight and nine figures should stay rare. Also hiring, expansion, handing it to your kids, and a car dealership. It should be realistic, fun and simple.
@@ -222,7 +245,7 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - **Gigs** can each be done once a year if you have the free hours, from age 6.
 - **Recruiter** takes one call a year after two years of full-time work. You say whether you want pay, a bigger job, better hours or a new city, and they only bring jobs you would get. It does not use up an application.
 - **Military** and the electrician apprenticeship start straight from their own page.
-- Special careers (acting, music, sports, content, writing, politics) are marked as coming later. So are the schools whose careers come with step 6.
+- Special careers (acting, music, content, writing, politics) are marked as coming later. Pro athlete opened in Phase 4. So are the schools whose careers come with step 6.
 - Big moments (promotion, new license, graduation, car, home, net worth milestones from $100k) stop for about two seconds and go away on a tap. At most three in a row. They hold still for anyone with reduced motion on.
 - **Pace.** Fewer decisions a year than before. By our own estimate (reading at four words a second plus taps), the middle life takes about 23 minutes and a year with no decision takes about 4 seconds. This is an estimate, not a stopwatch.
 

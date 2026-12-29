@@ -85,6 +85,11 @@
       "no": { "stamp": "Cut", "title": "You did not make the {sport} team", "why": "It was a close call at {odds}. Train this year and come back for the next one.", "stay": "Back to the team page" }
     },
     "drill": { "yes": { "stamp": "Trained", "title": "You put in a year of work", "why": "Your skill is {skill} now and your Athletic is {athletic}. Tryouts come back every year.", "stay": "Back to the team page" } },
+    "enterDraft": { "yes": { "stamp": "Entered", "title": "Your name is in", "why": "Teams have your film. Now you wait." } },
+    "hangUp": { "yes": { "stamp": "Last game", "title": "You stopped playing at {age}", "why": "{reason}" } },
+    "askTrade": { "yes": { "stamp": "Asked", "title": "The {team} know you want out", "why": "It works about seven times in ten. Some fans will remember." } },
+    "cutBack": { "yes": { "stamp": "Smaller", "title": "The good life got smaller", "why": "It costs {amount} a year now. It was {was}." } },
+    "stopKin": { "yes": { "stamp": "You said no", "title": "The checks to family stopped", "why": "That was {amount} a year. It hurts now, and it is most of what keeps players from going broke." } },
     "quitTeam": { "yes": { "stamp": "You quit", "title": "You turned in your jersey", "why": "{reason}" } },
     "sign": {
       "commit": { "stamp": "Committed", "title": "You committed to {school}", "why": "{reason}", "stay": "Look at the other offers" },
@@ -205,6 +210,18 @@
     "fund": { "yes": { "stamp": "Saved", "title": "{amount} for {who}", "why": "It grows every year, and what is left after school goes to them.", "stay": "Stay here" } }
   },
   "cards": {
+    "draft": {
+      "yes": { "stamp": "Drafted", "title": "You play for the {team} now", "why": "{years} years, {total}. {safe} of it is yours even if they let you go." }
+    },
+    "market": {
+      "signed": { "stamp": "Signed", "title": "You play for the {team} now", "why": "{deal}" },
+      "stayed": { "stamp": "Signed", "title": "You stayed with the {team}", "why": "{deal}" },
+      "farm": { "stamp": "Not yet", "title": "One step from the roster", "why": "A roster spot takes a skill of {bar}. You have {skill}." },
+      "abroad": { "stamp": "Packed", "title": "A season in {team}", "why": "{deal} A roster spot back home takes a skill of {bar}. You have {skill}." },
+      "cut": { "stamp": "Cut", "title": "You did not make the team", "why": "You were {short} short on skill. A year of hard training closes that." },
+      "wait": { "stamp": "Waiting", "title": "No team this year", "why": "Train hard, and look again next year." },
+      "quit": { "stamp": "Last game", "title": "You stopped playing at {age}", "why": "{reason}" }
+    },
     "offer": {
       "yes": { "stamp": "Hired", "title": "You work at {employer} now", "why": "You met everything they asked for." },
       "counter": { "stamp": "Hired", "title": "You work at {employer} now", "why": "Asking for more works about half the time, more often with a good name." },
@@ -265,6 +282,19 @@
     "teamWork": "{label}: {hours} hours a week. Your skill is heading for {skill} and your grades for about {gpa}.",
     "teamExtraOn": "You added {label}. Your skill is heading for {skill} next year.",
     "teamExtraOff": "You dropped {label}. Your skill is heading for {skill} next year.",
+    "proWork": "{label}. Your skill is heading for {skill} next year.",
+    "proFocusOn": "You added: {label}. Your skill is heading for {skill} next year.",
+    "proFocusOff": "You dropped: {label}. Your skill is heading for {skill} next year.",
+    "playHurtOn": "You will play through what you can. It costs skill now and miles later.",
+    "playHurtOff": "You will sit until the doctors say go.",
+    "winterOn": "You will play the winter season too.",
+    "winterOff": "Winters are for rest now.",
+    "agent": "{label} speaks for you now. The fee is {fee} of your salary.",
+    "agentSelf": "You speak for yourself now. No fee, and smaller offers.",
+    "spend": "{label}. The good life is heading for about {amount} a year.",
+    "adviserNone": "Nobody is managing your money now.",
+    "adviserPlanner": "A licensed planner looks after your money now. Half of what is left each year gets invested.",
+    "adviserFriend": "The family friend has your money now. You could not find a license.",
     "stayOn": "You will come back for another season when the credits are done.",
     "stayOff": "You will graduate when the credits are done.",
     "internTarget": "You will look for {label} this summer.",

@@ -1,6 +1,6 @@
 // School teams: tryouts, the work you put in, the season, recruiting and college ball. sports.json holds the numbers.
 import { NAMES, PEOPLE, SPORTS, sportPos, stateSchool, type SportsCollege, type Tier5 } from '../data'
-import type { Athlete, Life, Season, SportId, Team, TeamRole, TeamWork } from '../types'
+import type { Athlete, League, Life, Season, SportId, Team, TeamRole, TeamWork } from '../types'
 import { bump, clamp, fresh, lerp, money, news, say, tell } from '../util'
 import { hash, Rng, stream } from '../rng'
 import { atLeast, gpaText, judge, missingLine, must, whole, type Need, type Standing } from '../req'
@@ -13,7 +13,7 @@ const C = SPORTS
 export const ROLES: TeamRole[] = ['bench', 'rotation', 'starter', 'captain', 'star']
 export const roleName = (r: TeamRole) => C.roles[ROLES.indexOf(r)].name
 export const roleAt = (r: TeamRole) => ROLES.indexOf(r)
-export const newAthlete = (): Athlete => ({ fit: C.fit.rest, work: 'practice', extras: [], skill: {}, team: null, seasons: [], rating: 0, why: '', commit: null, tried: null, drilled: null, used: 0, stay: false, nil: 0 })
+export const newAthlete = (): Athlete => ({ fit: C.fit.rest, work: 'practice', extras: [], skill: {}, team: null, seasons: [], rating: 0, why: '', commit: null, tried: null, drilled: null, used: 0, stay: false, nil: 0, pro: null })
 /** Girls play basketball here. Boys can pick. */
 export const sportsFor = (life: Life): SportId[] => (life.pronoun === 'she' ? C.women : C.men) as SportId[]
 const curve = (list: number[][], x: number) => {
@@ -206,7 +206,8 @@ export function statLine(sport: SportId, posId: string, q: number, games: number
     if (how === -1) return `${Math.round(per)} percent made`
     if (how === -2) return `${(per * (0.55 + scale * 0.45) * (0.3 + 0.7 * share)).toFixed(1)} ${label}`
     const n = label === 'starts' ? played : per * (lo > hi ? 1 : 0.55 + scale * 0.45) * played * (0.45 + 0.55 * share)
-    return how === 1 ? `${(Math.round(n * 2) / 2).toFixed(1).replace('.0', '')} ${label}` : `${comma(n)} ${label}`
+    const shown = how === 1 ? (Math.round(n * 2) / 2).toFixed(1).replace('.0', '') : comma(n)
+    return `${shown} ${shown === '1' ? (label as string).replace(/(ch)es\b|s\b/, '$1') : label}`
   })) + (sport === 'basketball' ? ' a game' : '')
 }
 interface Outcome { record: string; how: 'title' | 'deep' | 'in' | 'out'; rate: number }
@@ -236,10 +237,12 @@ function awardsFor(at: Season['at'], role: TeamRole, skill: number): string[] {
 /** Training you have put in, for anybody at any age. Runs every year. */
 export function fitYear(life: Life) {
   const sp = life.sport
-  const goal = sp.team ? clamp(workOf(sp.work).fit + extrasOf(sp.extras).reduce((a, e) => a + e.fit, 0), 0, 95) : life.freeTime === 'fitness' ? C.fit.gym : C.fit.rest
+  const goal = sp.pro && sp.pro.at !== 'done' ? workOf(sp.work).fit : sp.team ? clamp(workOf(sp.work).fit + extrasOf(sp.extras).reduce((a, e) => a + e.fit, 0), 0, 95) : life.freeTime === 'fitness' ? C.fit.gym : C.fit.rest
   sp.fit = clamp(sp.fit + (goal - sp.fit) * C.fit.pace, 0, 100)
   if (sp.team) return
   sp.nil = 0
+  // Somebody who plays for a living already trained this year
+  if (sp.pro && sp.pro.at !== 'done') return
   // A sport you put down leaves slowly
   for (const s of Object.keys(sp.skill) as SportId[]) if (sp.drilled !== life.turn - 1) sp.skill[s] = sp.skill[s]! * 0.96
   if (!life.edu.k12 && life.age > C.recruit.last) sp.rating = 0
@@ -480,7 +483,6 @@ export function nilOf(life: Life): number {
   const base = t.sport === 'football' ? n.football : life.pronoun === 'she' ? n.women : n.men
   return Math.round((base * tierOf(t.tier).nil * (n.role as Record<string, number>)[t.role] * ((n.pos as Record<string, number>)[t.pos] ?? 1)) / 100) * 100
 }
-export type League = 'nfl' | 'nba' | 'wnba'
 export const leagueOf = (life: Life, sport: SportId): League => (sport === 'football' ? 'nfl' : life.pronoun === 'she' ? 'wnba' : 'nba')
 export const LEAGUE: Record<League, string> = { nfl: 'NFL', nba: 'NBA', wnba: 'WNBA' }
 /** What a front office sees: skill, how young you are, and what you did on the field. */

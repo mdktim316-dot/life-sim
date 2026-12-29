@@ -2,12 +2,18 @@ import { useState } from 'react'
 import type { Life } from '../engine'
 import { EVENTS, eventById } from '../engine/data'
 import { Sheet } from './parts'
+import { DraftCard } from './DraftCard'
 import { TipCard } from './TipCard'
 import { choiceTip } from './tips'
 import { act, useGame } from './store'
 
 /** Decisions the year put in front of you. They have to be answered before anything else. */
 export function PendingSheet({ life }: { life: Life }) {
+  const card = life.pending[0]
+  if (card.kind === 'draft') return <DraftCard key={card.id} life={life} card={card} />
+  return <Decision life={life} />
+}
+function Decision({ life }: { life: Life }) {
   const card = life.pending[0]
   const [name, setName] = useState('')
   const tip = choiceTip(useGame().tips)

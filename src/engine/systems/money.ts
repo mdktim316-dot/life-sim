@@ -1,4 +1,4 @@
-import { HOMES, LOANS, LOVE, MALPRACTICE, PHRASES, TAXES, balance, carName, careerById, cityById } from '../data'
+import { HOMES, LOANS, LOVE, MALPRACTICE, PHRASES, PROS, TAXES, balance, carName, careerById, cityById } from '../data'
 import type { Life, Loan, YearSheet } from '../types'
 import { stream } from '../rng'
 import { because, bump, cityCost, clamp, fresh, money, parentsOf, regret, say, sum, win, tell, news } from '../util'
@@ -14,6 +14,7 @@ import { childCredit, kidsBill, payOf, spouseOf } from './people'
 import type { WorkYear } from './career'
 import { monthlyRent, short } from './rentals'
 import { nowhere } from './nest'
+import { starCost } from './pro'
 
 /** Rent, or your share of it. A home you own is counted separately, because you may own several. */
 export function rentCost(life: Life): number {
@@ -26,11 +27,13 @@ export function rentCost(life: Life): number {
 }
 /** Rent plus taxes, insurance, dues and upkeep on whatever you own. Mortgages are counted with your debts. */
 export const housingCost = (life: Life) => rentCost(life) + homesCost(life)
+/** A pro's extra money goes where they choose on their own page, so the usual creep stops at the first part of it. */
+const livingShare = (life: Life, gross: number) => (life.sport.pro ? Math.min(gross, PROS.spend.plain) : gross)
 export function livingCost(life: Life, gross: number): number {
   const l = balance(life).living[life.lifestyle]
   const home = life.housing === 'parents' ? 0.72 : life.housing === 'barracks' ? 0.6 : life.housing === 'homeless' ? 0.5 : life.housing === 'couch' ? 0.8 : 1
   const spouse = life.love.together ? spouseOf(life) : undefined
-  return ((l.base * cityCost(life.city)) * home * (spouse ? 1.5 : 1) + gross * l.pct) * (spouse?.own ? LOVE.habits[spouse.own.habit].spend : 1)
+  return ((l.base * cityCost(life.city)) * home * (spouse ? 1.5 : 1) + livingShare(life, gross) * l.pct) * (spouse?.own ? LOVE.habits[spouse.own.habit].spend : 1)
 }
 export function healthCost(life: Life, gross: number): number {
   const h = balance(life).healthInsurance
@@ -97,7 +100,7 @@ export function flows(life: Life, work: WorkYear, inSchool: boolean, carCosts: n
   // With no paycheck and little in the bank, people cut back whether they planned to or not
   const broke = !life.career.job && !life.career.retired && m.cash + m.brokerage < 25000
   // School budgets already hold a normal room and board, so only the difference is yours
-  const living = inSchool ? livingCost(life, 0) - livingCost({ ...life, lifestyle: 'normal' }, 0) : livingCost(life, gross) * (broke ? 0.62 : 1)
+  const living = (inSchool ? livingCost(life, 0) - livingCost({ ...life, lifestyle: 'normal' }, 0) : livingCost(life, gross) * (broke ? 0.62 : 1)) + starCost(life)
   const health = healthCost(life, gross) + (life.career.extraCover && isAttending(life) ? MALPRACTICE.extraCover : 0)
   const familyCars = inSchool ? family(life).kidCars * (parentsOf(life).length ? 1 : 0) : 0
   const cars = carCosts * (1 - familyCars)
@@ -111,7 +114,7 @@ export function spread(life: Life, f: ReturnType<typeof flows>, available: numbe
   const m = life.money
   // Some of whatever is left always goes to things nobody planned. Less of it does with discipline.
   const l = balance(life).leak
-  const leak = life.edu.current ? 0 : available * clamp(l.base - life.stats.discipline * l.perDiscipline, l.min, 1)
+  const leak = life.edu.current ? 0 : livingShare(life, available) * clamp(l.base - life.stats.discipline * l.perDiscipline, l.min, 1)
   available -= leak
   const cardPaid = Math.min(m.card, Math.max(0, available))
   available -= cardPaid

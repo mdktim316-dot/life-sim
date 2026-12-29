@@ -20,6 +20,7 @@ import { apprenticeYear, masterCard } from '../careers/trade'
 import { partnerCard } from '../careers/accounting'
 import { attendingCard } from '../careers/medicine'
 import { firmYear, letGo, newFirm, sync } from './firm'
+import { proYear } from './pro'
 import { FIRM_LOAN, firmPay } from '../firms'
 import { fellowYear, fullTitle, keepTrack, trackCount, trackOf, trackPay, trackSeason } from './tracks'
 
@@ -68,9 +69,9 @@ export function jobTitle(life: Life, careerId: string, level: number, specialty?
 }
 
 export function employerName(pool: string, city: string, rng: Rng): string {
-  const here = (NAMES.local as Record<string, Record<string, string[]>>)[city]?.[pool === 'hospital' ? 'hospital' : pool.endsWith('_corporate') ? 'corporate' : '']
+  const here = (NAMES.local as Record<string, Record<string, string[]>>)[city]?.[pool === 'hospital' || pool === 'pro_team' ? pool : pool.endsWith('_corporate') ? 'corporate' : '']
   // Most hospitals are the ones in town, and about half the big offices are
-  const list = here && rng.chance(pool === 'hospital' ? 0.8 : 0.5) ? here : NAMES.employers[pool as keyof typeof NAMES.employers]
+  const list = here && (pool === 'pro_team' || rng.chance(pool === 'hospital' ? 0.8 : 0.5)) ? here : NAMES.employers[pool as keyof typeof NAMES.employers]
   return rng.pick(list).replace('{city}', cityById(city).name)
 }
 
@@ -361,6 +362,7 @@ export function workYear(life: Life): WorkYear {
     return { salary: half, bonus: 0, other: 0 }
   }
 
+  if (def.anywhere) return proYear(life)
   if (job.firm) {
     const year = firmYear(life, rng, effort.pay)
     if (life.career.job?.careerId === 'electrical_contractor') masterCard(life)
