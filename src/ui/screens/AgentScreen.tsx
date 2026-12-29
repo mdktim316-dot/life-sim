@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { HomeUse, Life } from '../../engine'
 import { AGENTS, HOMES, agentById, cityById, homeType, type AgentId } from '../../engine/data'
-import { agentName, findHome, homeCosts, homeDeal, homeInspection, homeListings, homeQuote, homeReport, listingMonthly, yearlyRent, type HomeListing } from '../../engine/systems/homes'
-import { HomeArt } from '../HomeArt'
+import { agentName, lookKey, findHome, homeCosts, homeDeal, homeInspection, homeListings, homeQuote, homeReport, listingMonthly, yearlyRent, type HomeListing } from '../../engine/systems/homes'
+import { HomePic } from '../HomeArt'
 import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Slide } from '../parts'
 import { icons } from '../icons'
 import { money, pct, plural, short } from '../format'
-import { act, back, open, sayLast } from '../store'
+import { act, back, open, sawHomes, sayLast } from '../store'
 
 export const homeShape = (n: number) => (n >= 92 ? 'Move-in perfect' : n >= 78 ? 'Very good' : n >= 62 ? 'Good' : n >= 45 ? 'Dated' : n >= 28 ? 'Needs work' : 'Falling apart')
 export const beds = (n: number) => (n === 0 ? 'Studio' : plural(n, 'bed'))
@@ -39,6 +39,7 @@ export function AgentScreen({ life, id }: { life: Life; id?: string }) {
   const [sort, setSort] = useState<Sort>(kept.sort)
   const [cap, setCap] = useState(kept.cap[agent.id] ?? 'any')
   const all = homeListings(life, agent.id)
+  useEffect(() => sawHomes(all.map(lookKey)), [agent.id, life.turn])
   const prices = all.map(l => l.price)
   const caps = CAPS.filter(c => c > Math.min(...prices) && c < Math.max(...prices))
   const can = (l: HomeListing) => homeQuote(life, l, 'loan', Math.max(l.price * 0.2, 0), 30, 'live').approved || homeQuote(life, l, 'loan', l.price * 0.04, 30, 'live').approved || homeQuote(life, l, 'cash', 0, 0, 'live').approved
@@ -54,12 +55,12 @@ export function AgentScreen({ life, id }: { life: Life; id?: string }) {
         const deal = homeDeal(l)
         return (
           <button key={l.id} onClick={() => open('homelisting', l.id)}>
-            <HomeArt art={homeType(l.typeId).art} color={l.color} />
+            <HomePic h={l} />
             <span>
               <b>{l.name}</b>
               <small>{beds(l.beds)}, {l.baths} bath, {l.size.toLocaleString('en-US')} sq ft</small>
               <span className="tagprice"><strong>{l.price >= 1e6 ? short(l.price) : money(l.price)}</strong>{deal.word !== 'Fair price' && <em className={deal.tone}>{deal.word}</em>}</span>
-              <small>{l.garage ? `${l.garage}-car garage` : 'No garage'}, about {money(listingMonthly(life, l))} a month</small>
+              <small>{l.garage ? `${l.garage}-car garage` : 'No garage'}, {money(listingMonthly(life, l))} a month</small>
             </span>
           </button>
         )
@@ -87,7 +88,7 @@ export function HomeListingPage({ life, id }: { life: Life; id?: string }) {
         <button className="go" disabled={life.age < 18} onClick={() => setBuying(true)}>{life.age < 18 ? 'From age 18' : 'Buy it'}</button>
       </div>}>
       <div className="hero small showcase">
-        <HomeArt art={type.art} color={l.color} title={l.name} />
+        <HomePic h={l} title={l.name} />
         <strong>{l.name}</strong>
         <span className="tagprice big"><strong>{money(l.price)}</strong><em className={deal.tone}>{deal.word}</em></span>
         {l.haggled && l.price < l.asking && <small>Down from {money(l.asking)}</small>}

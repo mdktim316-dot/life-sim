@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { activitiesFile, carArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
+import { activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, effortGroup, familyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -32,6 +32,17 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (!h.areas[t.area]) errors.push(`homes.json ${t.id}: unknown area ${t.area}`)
     if (!h.stories[t.id]?.length) errors.push(`homes.json ${t.id}: no stories`)
   }
+  // Every kind of home can be drawn four ways, and every part of the country has something for each agent to sell
+  shape('homeart.json', homeArtFile, files['homeart.json'])
+  const drawnHomes = files['homeart.json']
+  const regions = new Set(Object.values(h.regions) as string[])
+  for (const c of files['cities.json'].cities) if (!drawnHomes.regions[h.regions[c.id]]) errors.push(`homes.json: no region for ${c.id}`)
+  for (const t of h.types) {
+    if (!drawnHomes.homes[t.art]) errors.push(`homeart.json: nothing drawn for ${t.id}`)
+    for (const c of t.colors) if (!drawnHomes.palettes[c]) errors.push(`homeart.json: no palette ${c} for ${t.id}`)
+    for (const r of t.where ?? []) if (!regions.has(r)) errors.push(`homes.json ${t.id}: unknown region ${r}`)
+  }
+  for (const a of h.agents) for (const s of a.stock) for (const r of regions) if (!s.types.some((id: string) => { const t = h.types.find((x: any) => x.id === id); return t && (!t.where || t.where.includes(r)) })) errors.push(`homes.json ${a.id}: nothing to sell in ${r} out of ${s.types.join(', ')}`)
   for (const a of h.agents) {
     const n = a.stock.reduce((x: number, s: any) => x + s.n, 0)
     if (n < 8 || n > 15) errors.push(`homes.json ${a.id}: lists ${n} homes, needs 8 to 15`)

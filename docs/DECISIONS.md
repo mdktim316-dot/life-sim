@@ -90,13 +90,24 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 ## Phase 2, step 7: cars that look like the real car
 
 - Every one of the 263 models has its own drawing, and most have one per generation (467 shapes). A 2005 Civic and a 2027 Civic do not share a shape.
-- One set of tools draws all of them from side: `src/ui/art/carshape.ts` turns measurements into outlines and `src/data/carart.json` holds the measurements. About 40 shared bodies, then each model changes its own roofline, windows, lights, vents, wheels and spoiler. Trims that look different (Raptor, Type R, GT3 RS, convertibles) change it again.
+- One set of tools draws all of them from side: `src/ui/art/carshape.ts` turns measurements into outlines and `src/data/carart.json` holds the measurements. Sixteen shared bodies, then each model changes its own roofline, windows, lights, vents, wheels and spoiler. Trims that look different (Raptor, Type R, GT3 RS, convertibles) change it again.
 - Drawn by eye from sizes and known shapes. No photos, no tracing, no logos or badges. Red taillights and round lamps are fine, emblems are not.
 - Paint is the factory's own name for it (Guards Red, Nardo Gray, Rosso Corsa). Lists are per maker, or per model for cars known for certain colors. An F40 only comes in Rosso Corsa. The names are marked to be checked.
 - Everyday cars are mostly white, gray, silver and black, like a real parking lot. Fast ones come in anything.
 - Wear follows condition: dust under 78, scratches under 62, rust around the wheels under 48 and through the doors under 40. A crash that was never fixed leaves a primer front end. New wheels show up on the car.
 - Colors in older saves keep working.
-- The title screen has "Name that car": every car with its name covered, tap to check yourself. This is also the art check page.
+- The title screen has "Cars and homes": every car with its name covered, tap to check yourself. This is also the art check page.
+
+## Phase 2, step 8: houses
+
+- 35 kinds of home, up from 12: mobile, tiny, studio, walk-up, condo, high-rise, prewar co-op, loft, duplex, starter, bungalow, Cape Cod, ranch, split-level, townhouse, brownstone, suburban, colonial, craftsman, Spanish revival, mid-century, Victorian, Tudor, modern, farmhouse, modern farmhouse, log cabin, A-frame, lake house, penthouse, mansion, glass house, French chateau, horse ranch, estate.
+- Each has four floor plans, four roofs, six colors, four yards and four garages, and can be mirrored. That is over 12,000 pictures per kind. Garage doors match the number of spaces in the listing.
+- `src/data/homeart.json` holds the plans as short lists of parts. `src/ui/art/house.tsx` draws the parts. `src/ui/HomeArt.tsx` puts the house in a yard, on a street or on a lake, with the city's own backdrop: mountains in Denver, a grain elevator in Wichita, towers in New York and Chicago, hills in San Francisco.
+- Kinds are limited to places that have them. Brownstones and co-ops only come up in New York and Chicago, and no one sells a horse ranch there.
+- Prices for the new kinds are our own multiples of the city's typical home, like the old ones.
+- Repeats: every life goes through all the plan, roof and color combinations of a kind in its own order, and agents take turns with kinds from year to year. The phone also remembers the last 400 homes it showed, across lives, and a new life starts with ones that are not on that list. The list is saved with the life at birth, so the same life still replays the same way.
+- Wear shows here too: stains, a patched roof, tall grass, a boarded window.
+- Save version 7: a home remembers its own look. Homes from older saves get one and keep it.
 
 ## Changes after playing Phase 1 (these win over everything below)
 

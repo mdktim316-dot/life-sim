@@ -63,7 +63,7 @@ export function summarize(life: Life, cause: string): Summary {
   const longCar = [...allCars].sort((a, b) => b.to - b.from - (a.to - a.from))[0]
   if (bestCar && carModel(bestCar.modelId).level >= 5) lines.push(`People who knew ${life.pronoun === 'they' ? 'them' : life.pronoun === 'he' ? 'him' : 'her'} remember the ${carName(bestCar.modelId)}.`)
   else if (longCar && longCar.to - longCar.from >= 12) lines.push(`${They} drove the same ${carName(longCar.modelId)} for ${longCar.to - longCar.from} years.`)
-  const allHomes = [...life.pastHomes, ...life.homes.map(h => ({ name: h.name, typeId: h.typeId, city: h.city, from: h.boughtAge, to: life.age, paid: h.paid, sold: h.value, why: 'Kept to the end', lived: h.lived }))].sort((a, b) => a.from - b.from)
+  const allHomes = [...life.pastHomes, ...life.homes.map(h => ({ name: h.name, typeId: h.typeId, city: h.city, color: h.color, look: h.look, garage: h.garage, from: h.boughtAge, to: life.age, paid: h.paid, sold: h.value, why: 'Kept to the end', lived: h.lived }))].sort((a, b) => a.from - b.from)
   const longHome = [...allHomes].sort((a, b) => b.lived - a.lived)[0]
   if (longHome && longHome.lived >= 15) lines.push(`${They} lived in ${theHome(longHome.name)} for ${longHome.lived} years.`)
   const friends = life.people.filter(p => p.alive && p.rel >= 45)

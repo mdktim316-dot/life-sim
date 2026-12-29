@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AGENTS, HOMES, HOME_TYPES, PICKABLE, UPGRADES, homeType, renovationById } from '../src/engine/data'
-import { agentName, buyHome, costsOf, findHome, foreclose, giveHome, haggleHome, homeListings, homeQuote, homeReport, homesYear, inspectHome, listingMonthly, loanOf, moveOut, refiHome, refiQuote, renovate, renovationsFor, saleOf, sellHome, setUse, yearlyRent, type HomeListing } from '../src/engine/systems/homes'
+import { AGENTS, HOMES, HOME_TYPES, PICKABLE, UPGRADES, homeType, regionOf, renovationById } from '../src/engine/data'
+import { agentName, buyHome, costsOf, findHome, foreclose, giveHome, haggleHome, homeListings, homeQuote, homeReport, homesYear, inspectHome, listingMonthly, lookKey, loanOf, moveOut, refiHome, refiQuote, renovate, renovationsFor, saleOf, sellHome, setUse, yearlyRent, type HomeListing } from '../src/engine/systems/homes'
 import { garageSpots, inStorage, newCar } from '../src/engine/systems/cars'
 import { advanceYear } from '../src/engine/advance'
 import { perform, type Life } from '../src/engine'
@@ -61,6 +61,38 @@ describe('real estate agents', () => {
     const before = homeListings(life, 'family').map(l => l.name)
     life.turn = 4
     expect(homeListings(life, 'family').map(l => l.name)).not.toEqual(before)
+  })
+  it('come in 35 kinds that fit the part of the country they are in', () => {
+    expect(HOME_TYPES.length).toBeGreaterThanOrEqual(25)
+    for (const t of HOME_TYPES) expect(t.colors.length, t.id).toBeGreaterThanOrEqual(4)
+    for (const city of PICKABLE) for (let turn = 0; turn < 12; turn++) for (const a of AGENTS) {
+      const life = buyer({ city: city.id }); life.turn = turn
+      for (const l of homeListings(life, a.id)) { const where = homeType(l.typeId).where; expect(!where || where.includes(regionOf(city.id)), `${l.typeId} in ${city.id}`).toBe(true) }
+    }
+  })
+  it('do not show the same house again for years, or in the next life', () => {
+    const life = buyer()
+    const last = new Map<string, number>()
+    const kinds = new Set<string>()
+    let soon = 0, all = 0
+    for (let turn = 0; turn < 30; turn++) for (const a of AGENTS) {
+      life.turn = turn
+      for (const l of homeListings(life, a.id)) {
+        const key = lookKey(l)
+        all++; kinds.add(l.typeId)
+        if (turn - (last.get(key) ?? -99) < 6) soon++
+        last.set(key, turn)
+      }
+    }
+    expect(soon / all).toBeLessThan(0.05)
+    expect(kinds.size).toBeGreaterThan(24)
+    // A new life on the same phone is told what the last one saw
+    const seen = [...last.keys()]
+    const next = buyer({ seed: 77 })
+    next.setup.homesSeen = seen.slice(-400)
+    let again = 0, n = 0
+    for (let turn = 0; turn < 3; turn++) for (const a of AGENTS) { next.turn = turn; for (const l of homeListings(next, a.id)) { n++; if (next.setup.homesSeen.includes(lookKey(l))) again++ } }
+    expect(again / n).toBeLessThan(0.05)
   })
   it('price homes to fit the city', () => {
     const middle = (city: string) => {

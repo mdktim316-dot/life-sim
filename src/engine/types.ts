@@ -17,12 +17,14 @@ export type Effort = 'low' | 'mid' | 'high'
 export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'car' | 'home' | 'choice' | 'people' | 'death'
 
 /** A moment big enough to stop for: it pops up first, then stays in the log. */
-export interface Big { kind: 'promotion' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license' | 'birth' | 'wedding'; head: string; sub?: string; art?: string; color?: string; from?: number; to?: number }
+export interface Big { kind: 'promotion' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license' | 'birth' | 'wedding'; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number }
 export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big; rank?: number }
 
 export interface Setup {
   first: string; last: string; pronoun: Pronoun; city: string; wealth: Wealth
   stats: { happiness: number; health: number; smarts: number; looks: number }
+  /** Homes shown on this phone lately, in this life and the ones before it, so agents list something else. */
+  homesSeen?: string[]
 }
 
 export interface Enrollment {
@@ -104,13 +106,15 @@ export interface Car {
 }
 export type HomeUse = 'live' | 'rent' | 'empty'
 export interface Home {
+  /** Floor plan, roof, yard, garage and whether it is mirrored. Only the drawing uses it. */
+  look: number[]
   id: string; typeId: string; name: string; city: string; color: string; beds: number; baths: number; size: number; age: number; garage: number; condition: number
   core: number // what it would bring in average shape, moved by the market every year
   extra: number // what renovations still add
   value: number; issue: string | null; issueCost: number; boughtAge: number; paid: number; put: number; lived: number; loanId: string | null
   care: 'full' | 'basic' | 'skip'; use: HomeUse; work: Record<string, number>; history: { age: number; text: string }[]
 }
-export interface HomeRecord { name: string; typeId: string; city: string; from: number; to: number; paid: number; sold: number; why: string; lived: number }
+export interface HomeRecord { name: string; typeId: string; city: string; color?: string; look?: number[]; garage?: number; from: number; to: number; paid: number; sold: number; why: string; lived: number }
 /** What you did on the dealer lots this year. The cars themselves are worked out from the seed. */
 export interface LotState { turn: number; inspected: string[]; haggled: Record<string, number>; gone: string[] }
 export interface CarRecord { modelId: string; color: string; from: number; to: number; paid: number; sold: number; why: string }

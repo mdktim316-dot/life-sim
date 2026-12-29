@@ -1,8 +1,8 @@
 import type { Life } from '../../engine'
-import { careerById, carName, cityById, homeType } from '../../engine/data'
+import { careerById, carName, cityById } from '../../engine/data'
 import { carsValue, firmValue, homesValue, invested, netWorth, totalDebt } from '../../engine/util'
 import { CarArt } from '../CarArt'
-import { HomeArt } from '../HomeArt'
+import { HomePic } from '../HomeArt'
 import { MenuRow, Page, Row, Section } from '../parts'
 import { icons } from '../icons'
 import { money, plural } from '../format'
@@ -49,7 +49,7 @@ export function GarageScreen({ life }: { life: Life }) {
 export function HomesScreen({ life }: { life: Life }) {
   return (
     <Page title="Homes" aside={life.homes.length ? money(homesValue(life)) : undefined}>
-      {life.homes.length > 0 && <div className="lot">{life.homes.map(h => <button key={h.id} onClick={() => open('house', h.id)}><HomeArt art={homeType(h.typeId).art} color={h.color} /><span><b>{h.name}</b><small>{h.issue ? 'Needs a repair' : useWord(h)}{h.city !== life.city ? `, ${cityById(h.city).name}` : ''}</small></span><strong>{money(h.value)}</strong></button>)}</div>}
+      {life.homes.length > 0 && <div className="lot">{life.homes.map(h => <button key={h.id} onClick={() => open('house', h.id)}><HomePic h={h} /><span><b>{h.name}</b><small>{h.issue ? 'Needs a repair' : useWord(h)}{h.city !== life.city ? `, ${cityById(h.city).name}` : ''}</small></span><strong>{money(h.value)}</strong></button>)}</div>}
       <p className="note pad">{life.homes.length ? 'Tap a home to renovate, refinance, rent out, sell or give it away.' : RENTING[life.housing]}</p>
       {life.age >= 16 && <nav className="menulist flat"><MenuRow icon={icons.shopping} title="Browse homes" note={`Every agent in ${cityById(life.city).name}`} onClick={() => open('agents')} /></nav>}
       {life.age >= 18 && <nav className="menulist flat"><MenuRow icon={icons.tower} title="Where you live" note="Rent, move out or change cities" onClick={() => open('home')} /></nav>}

@@ -80,8 +80,19 @@ export function sayLast(kind?: string) {
   if (last) toast(headline(firstPerson(last.text))[0])
 }
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
+/** The homes agents have shown on this phone lately. It outlives any one life, so the next one starts with different houses. */
+const SEEN = 'odometer-homes'
+function homesSeen(): string[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(SEEN) ?? '[]')
+    return Array.isArray(list) ? list.filter(k => typeof k === 'string') : []
+  } catch { return [] }
+}
+export function sawHomes(keys: string[]) {
+  try { localStorage.setItem(SEEN, JSON.stringify([...homesSeen().filter(k => !keys.includes(k)), ...keys].slice(-400))) } catch { /* Private browsing. The next life may repeat a house. */ }
+}
 export function begin(setup: Setup, seed = newSeed()) {
-  const life = newLife(setup, seed)
+  const life = newLife({ ...setup, homesSeen: homesSeen() }, seed)
   set({ life, route: 'play', stack: [], fresh: 0, pops: [], result: null })
   queue(() => saveCurrent(life))
 }

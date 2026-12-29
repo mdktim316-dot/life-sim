@@ -2,10 +2,26 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { CATALOG, carId } from '../src/engine/catalog'
-import { CARS, colorName, paintHex, paintsFor } from '../src/engine/data'
+import { CARS, HOME_TYPES, colorName, paintHex, paintsFor } from '../src/engine/data'
 import { factoryColors } from '../src/engine/systems/dealers'
 import { CarArt, specOf } from '../src/ui/CarArt'
+import { HomeArt } from '../src/ui/HomeArt'
 import { shape } from '../src/ui/art/carshape'
+
+describe('home art', () => {
+  it('draws every kind, plan, roof, yard and garage, new and worn', () => {
+    for (const t of HOME_TYPES) for (let v = 0; v < 4; v++) for (const condition of [90, 25]) {
+      const html = renderToStaticMarkup(createElement(HomeArt, { typeId: t.id, color: t.colors[v % t.colors.length], look: [v, v, (v + 1) % 4, (v + 2) % 4, v % 2], city: 'denver', condition, garage: t.garage[1] }))
+      expect(html, t.id).not.toMatch(/NaN|undefined|Infinity/)
+      expect(html.length).toBeGreaterThan(3000)
+    }
+  })
+  it('gives every kind and plan its own drawing', () => {
+    const seen = new Set<string>()
+    for (const t of HOME_TYPES) for (let v = 0; v < 4; v++) seen.add(renderToStaticMarkup(createElement(HomeArt, { typeId: t.id, color: 'white', look: [v, 0, 0, 0, 0] })).replace(/url\(#[^)]+\)|id="[^"]+"/g, ''))
+    expect(seen.size).toBe(HOME_TYPES.length * 4)
+  })
+})
 
 describe('car art', () => {
   it('draws every model, trim and generation without a broken number', () => {

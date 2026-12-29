@@ -73,6 +73,14 @@ const paint = z.strictObject({ id: z.string().regex(/^[a-z0-9]+(_[a-z0-9]+)+$/),
 export const paintsFile = z.strictObject({ note: z.string(), makes: z.record(z.string(), z.array(paint).min(1)), models: z.record(z.string(), z.array(paint).min(1)), ...cited })
 const spec = z.looseObject({ d: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(), to: z.number().int().optional(), b: z.string().optional() })
 export const carArtFile = z.strictObject({ note: z.string().optional(), bases: z.record(z.string(), spec), trims: z.record(z.string(), spec), older: z.record(z.string(), z.string()), models: z.record(z.string(), z.array(spec).min(1)), ...cited })
+const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i)
+export const homeArtFile = z.strictObject({
+  note: z.string(), palettes: z.record(z.string(), z.strictObject({ a: hexColor, b: hexColor, t: hexColor, d: hexColor })), regions: z.record(z.string(), z.strictObject({ back: z.string(), trees: z.array(z.string()).length(2), grass: hexColor })),
+  homes: z.record(z.string(), z.strictObject({
+    g: z.enum(['side', 'in', 'city', 'none']), yard: z.string(), roofs: z.array(z.strictObject({ k: z.string(), c: hexColor })).length(4), stone: hexColor, gh: z.number().optional(), gm: z.string().optional(), big: z.number().optional(),
+    plans: z.array(z.strictObject({ w: z.number(), h: z.number(), terr: z.array(z.number()).length(3).optional(), p: z.array(z.array(z.union([z.string(), z.number()]))).min(4) })).length(4),
+  })), ...cited,
+})
 const pair = z.tuple([z.number(), z.number()])
 export const dealersFile = z.looseObject({
   dealers: z.array(z.strictObject({
@@ -85,7 +93,7 @@ export const dealersFile = z.looseObject({
 const spread = z.tuple([z.number().min(0), z.number().min(0)]).refine(p => p[0] <= p[1], 'low before high')
 export const homesFile = z.looseObject({
   types: z.array(z.strictObject({
-    id: z.string(), name: z.string(), art: z.string(), price: spread, beds: spread, baths: spread, size: spread, garage: spread, age: spread, happy: z.number(), looks: z.number(), flat: z.boolean().optional(), pull: share,
+    id: z.string(), name: z.string(), art: z.string(), price: spread, beds: spread, baths: spread, size: spread, garage: spread, age: spread, happy: z.number(), looks: z.number(), flat: z.boolean().optional(), pull: share, noun: z.string().optional(), where: strings.optional(), colors: z.array(z.string()).min(4),
     lot: pay.optional(), hoa: share.optional(), most: z.number(), drive: z.number(), grow: z.boolean(), barn: z.boolean().optional(), area: z.string(), ...cited,
   })).min(9),
   agents: z.array(z.strictObject({

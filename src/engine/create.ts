@@ -5,7 +5,7 @@ import { clamp, say, uid } from './util'
 import { birthStory } from './systems/child'
 import { snapshot } from './advance'
 
-export const SAVE_VERSION = 6
+export const SAVE_VERSION = 7
 
 export const setupFields = ['name', 'pronoun', 'city', 'wealth', 'happiness', 'health', 'smarts', 'looks'] as const
 export type SetupField = (typeof setupFields)[number]

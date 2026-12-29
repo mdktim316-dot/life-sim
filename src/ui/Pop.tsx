@@ -1,6 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { Big, LogEntry } from '../engine'
-import { homeType } from '../engine/data'
 import { CarArt } from './CarArt'
 import { HomeArt } from './HomeArt'
 import { money, short } from './format'
@@ -54,7 +53,7 @@ export function Pop({ big }: { big: Big }) {
       <span className="popcard">
         <span className="popart" aria-hidden="true">
           {big.kind === 'car' && big.art && <CarArt id={big.art} color={big.color ?? 'silver'} />}
-          {big.kind === 'home' && big.art && <HomeArt art={homeType(big.art).art} color={big.color ?? 'cream'} />}
+          {big.kind === 'home' && big.art && <HomeArt typeId={big.art} color={big.color ?? 'cream'} look={big.look} city={big.city} garage={big.garage} />}
           {(big.kind === 'promotion' || big.kind === 'job' || big.kind === 'license') && <svg viewBox="0 0 120 84"><g className="steps"><rect x="8" y="62" width="24" height="18" rx="3" /><rect x="36" y="46" width="24" height="34" rx="3" /><rect x="64" y="30" width="24" height="50" rx="3" /><rect x="92" y="12" width="24" height="68" rx="3" /></g></svg>}
           {big.kind === 'graduation' && <svg viewBox="0 0 120 84"><g className="toss"><path d="M60 14 108 34 60 54 12 34Z" /><path d="M34 45v14c8 6 16 8 26 8s18-2 26-8V45L60 56Z" className="under" /><path d="M100 37v20" className="cord" /><circle cx="100" cy="60" r="4" className="tassel" /></g></svg>}
           {big.kind === 'birth' && <svg viewBox="0 0 120 84"><g className="beat"><path d="M60 74S22 52 22 29a19 19 0 0 1 38-5 19 19 0 0 1 38 5c0 23-38 45-38 45Z" className="heart" /><path d="M47 41h.1M73 41h.1M50 50c5 5 15 5 20 0" className="face" /></g></svg>}

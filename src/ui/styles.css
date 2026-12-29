@@ -333,7 +333,7 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 /* Homes */
 .homeart { display: block; width: 100%; height: auto; }
 .showcase .homeart { max-width: 330px; justify-self: center; margin: 6px 0 8px; }
-.stock.homes button { grid-template-columns: 118px 1fr; }
+.stock.homes button { grid-template-columns: 138px 1fr; align-items: start; }
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4px 0; border-block: 1px solid var(--line); }
 .facts > div { padding: 10px 4px; text-align: center; } .facts > div + div { border-left: 1px solid var(--line); }
 .facts b { display: block; font: 700 23px/1.1 var(--sign); } .facts small { display: block; font-size: 13px; line-height: 1.2; }
@@ -369,7 +369,8 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 @media (min-width: 560px) { .app { border-inline: 1px solid var(--line); } }
 @media (max-width: 370px) { .compare table { font-size: 13.5px; } .compare th, .compare td { padding-left: 7px; } .compare thead th:first-child { padding-left: 0; } .compare tbody th { min-width: 84px; padding-left: 0; } .compare thead th { font-size: 12px; } .section > header small, .sectionhead small { font-size: 13px; } }
 
-/* Every car, names covered */
+/* Every car and home, names covered */
+.artseg { margin: 10px 14px 0; flex: none; } .artseg button[aria-pressed=true] { background: var(--ink); color: #14211c; font-weight: 600; }
 .chips.tight { scrollbar-width: none; }
 .screen > .chips { padding: 10px 14px; flex: none; }
 .top .chip { min-height: 44px; padding: 0 12px; border-radius: 8px; background: var(--raised); font-size: 14px; white-space: nowrap; }

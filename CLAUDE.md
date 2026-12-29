@@ -19,7 +19,8 @@ Read `docs/DECISIONS.md` first, then `docs/SPEC.md`. **DECISIONS wins** where th
 - **Career:** add it to `jobs.json`. Entry and promotion rules are requirements a player can see and meet (`src/engine/req.ts`), never a hidden roll. Only write code in `src/engine/careers` if it needs its own rules, like the CPA exam or the match. Every career also needs a ladder entry in `paths.json`.
 - **School or license exam:** programs are `graduate` in `schools.json` and exams are `exams` in `jobs.json`. Give a program a `goal` and it stays hidden until the player chooses it.
 - **Business:** a career with `selfEmployed`, `startCost`, `brand` and `sale`. It shows up on the Start a Business screen by itself.
-- **Car:** a row in `catalog.json` and a drawing in `carart.json` (start from a base with `b`, change what is different, `to` is the last model year of that shape). Check it on the Name that car page with the name covered.
+- **Car:** a row in `catalog.json` and a drawing in `carart.json` (start from a base with `b`, change what is different, `to` is the last model year of that shape). Check it on the Cars and homes page with the name covered.
+- **Home:** a row in `types` in `homes.json` (say `where` if it only exists in some regions) and four plans under the same id in `homeart.json`.
 - **Screen:** keep it to one thumb, 320 to 430 px wide, tap targets 44 px or more.
 
 ## Changing the shape of a save

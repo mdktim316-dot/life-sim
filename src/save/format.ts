@@ -5,6 +5,7 @@ import type { Setup, Wealth } from '../engine'
 import { clean } from '../engine/advance'
 import { CITIES, EVENTS, PICKABLE, cityById } from '../engine/data'
 import { refreshOpenings } from '../engine/systems/career'
+import { hash } from '../engine/rng'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
 export interface PastLife { id: string; name: string; age: number; score: number; netWorth: number; title: string; summary: Summary; snapshots: Snapshot[]; life: Life }
@@ -62,6 +63,11 @@ export const migrations: Record<number, (life: any) => any> = {
   5: life => {
     Object.assign(life.edu, { path: null, tests: {}, studyTest: null })
     life.career.tries = {}
+    return life
+  },
+  // Version 7: homes have their own look. The old ones get one that never changes again.
+  6: life => {
+    for (const h of life.homes) { const n = hash(`${h.id}${h.name}`); h.look = [n % 4, (n >>> 2) % 4, (n >>> 4) % 4, (n >>> 6) % 4, (n >>> 8) % 2] }
     return life
   },
 }

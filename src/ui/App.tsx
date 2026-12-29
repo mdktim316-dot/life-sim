@@ -83,7 +83,7 @@ function Title() {
           <button className={playing ? 'ghost' : 'go'} onClick={() => (playing ? setAsk(true) : go('setup'))}>New life<small>Start at birth. Everything else is up to you</small></button>
         </div>
         {past.length > 0 && <section className="past"><h2>Past lives</h2><div className="list">{[...past].sort((a, b) => b.score - a.score).map(p => <button key={p.id} onClick={() => viewPast(p)}><span>{p.name}, {p.age}<small>{p.title}, {short(p.netWorth)}</small></span><b>{p.score}</b></button>)}</div></section>}
-        <div className="chips center"><ImportButton /><button onClick={() => go('art')}>Name that car</button><button onClick={() => setAbout(true)}>About</button></div>
+        <div className="chips center"><ImportButton /><button onClick={() => go('art')}>Cars and homes</button><button onClick={() => setAbout(true)}>About</button></div>
       </main>
       {ask && <Sure title="Start over?" yes="Start a new life" text={`${life?.first} ${life?.last} is ${life?.age} and still going. Starting a new life replaces this one once you begin.`} onYes={() => go('setup')} onClose={() => setAsk(false)} />}
       {about && <Sheet title="About" onClose={() => setAbout(false)}>

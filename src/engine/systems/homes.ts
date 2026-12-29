@@ -1,7 +1,7 @@
 // Homes for sale, owning one and everything that can happen to it. Listings are worked out from the seed and the year, like the car lots.
-import { AGENTS, HOMES, NAMES, agentById, balance, cityById, homeType, renovationById, type Agent, type AgentId, type HomeType, type Renovation } from '../data'
+import { AGENTS, HOMES, NAMES, agentById, balance, cityById, homeNoun, homeType, regionOf, renovationById, type Agent, type AgentId, type HomeType, type Renovation } from '../data'
 import type { Home, HomeUse, Life, Loan } from '../types'
-import { hash, stream, type Rng } from '../rng'
+import { Rng, hash, stream } from '../rng'
 import { big, bump, clamp, lerp, money, parentsOf, regret, round, say, sum, uid, win, tell } from '../util'
 import { addLoan, isFederal, monthlyPayment, tierRate, totalInterest } from './loans'
 import { charge } from './wallet'
@@ -10,14 +10,37 @@ import { lot } from './dealers'
 import { studentBill } from './money'
 
 export interface HomeListing {
-  id: string; agent: AgentId; typeId: string; name: string; city: string; color: string; beds: number; baths: number; size: number; age: number; garage: number
+  id: string; agent: AgentId; typeId: string; name: string; city: string; color: string; look: number[]; beds: number; baths: number; size: number; age: number; garage: number
   /** What the listing says. */
   condition: number
   /** What is true. Only an inspection shows it before you buy. */
   real: { condition: number; issue: string | null; cost: number }
   core: number; fair: number; price: number; asking: number; story: string; inspected: boolean; haggled: boolean
 }
-const COLORS = ['cream', 'brick', 'sage', 'slate', 'white', 'sand', 'blue', 'rust']
+/** What you would recognize a home by. Two homes with the same key look nearly the same. */
+export const lookKey = (h: { typeId: string; color: string; look?: number[] }) => `${h.typeId}:${h.look?.[0] ?? 0}${h.look?.[1] ?? 0}:${h.color}`
+const orders = new Map<string, { plan: number; roof: number; color: string }[]>()
+/** Every plan, roof and color of one kind of home in an order that belongs to this life. The ones you saw lately, in this life or the last few, go to the back. */
+function lookOrder(life: Life, type: HomeType) {
+  const key = `${life.seed}:${life.setup.homesSeen?.length ?? 0}:${type.id}`
+  let list = orders.get(key)
+  if (!list) {
+    const all = type.colors.flatMap(color => [0, 1, 2, 3].flatMap(plan => [0, 1, 2, 3].map(roof => ({ plan, roof, color }))))
+    const seen = new Map((life.setup.homesSeen ?? []).map((k, i) => [k, i + 1]))
+    const when = (l: { plan: number; roof: number; color: string }) => seen.get(lookKey({ typeId: type.id, color: l.color, look: [l.plan, l.roof] })) ?? 0
+    list = new Rng(hash(`${life.seed}:look:${type.id}`)).shuffle(all).sort((a, b) => when(a) - when(b))
+    if (orders.size > 200) orders.clear()
+    orders.set(key, list)
+  }
+  return list
+}
+/** The next look in line. nth is unique for the year, so nothing comes around again for a long time. */
+function nextLook(life: Life, type: HomeType, nth: number): { color: string; look: number[] } {
+  const list = lookOrder(life, type)
+  const l = list[(life.turn * 15 + nth) % list.length]
+  const more = hash(`${life.seed}:${type.id}:${life.turn}:${nth}`)
+  return { color: l.color, look: [l.plan, l.roof, more % 4, (more >>> 3) % 4, (more >>> 6) % 2] }
+}
 export const agentName = (id: AgentId) => NAMES.realEstate[id]
 export const homeIssue = (id: string) => HOMES.issues.list.find(i => i.id === id)!
 /** "the Overlook mansion", never "the The Overlook mansion". */
@@ -27,7 +50,7 @@ export const conditionValue = (condition: number) => lerp(HOMES.pricing.conditio
 /** Expensive homes cost closer to the same everywhere than cheap ones do. */
 export const cityFactor = (city: string, type: HomeType) => Math.pow(cityById(city).home / HOMES.typical.value, type.pull)
 
-function makeListing(life: Life, agent: Agent, type: HomeType, top: boolean, rng: Rng, id: string): HomeListing {
+function makeListing(life: Life, agent: Agent, type: HomeType, top: boolean, rng: Rng, id: string, nth: number): HomeListing {
   const P = HOMES.pricing
   const s = top ? rng.range(0.55, 1) : Math.pow(rng.next(), 1.15)
   const at = (r: number[], t: number) => lerp(r[0], r[1], clamp(t, 0, 1))
@@ -49,7 +72,7 @@ function makeListing(life: Life, agent: Agent, type: HomeType, top: boolean, rng
   const price = raw >= 2e6 ? round(raw, 25000) : raw >= 1e6 ? round(raw, 5000) : round(raw, 1000) - 100
   const story = rng.pick((HOMES.stories as Record<string, string[]>)[type.id])
   return {
-    id, agent: agent.id, typeId: type.id, name: `${rng.pick(area.names)} ${type.name.toLowerCase()}`, city: life.city, color: rng.pick(COLORS), beds: Math.round(at(type.beds, s + rng.range(-0.15, 0.15))),
+    id, agent: agent.id, typeId: type.id, name: `${rng.pick(area.names)} ${homeNoun(type)}`, city: life.city, ...nextLook(life, type, nth), beds: Math.round(at(type.beds, s + rng.range(-0.15, 0.15))),
     baths: round(at(type.baths, s + rng.range(-0.12, 0.12)), 0.5), size: round(at(type.size, s + rng.range(-0.06, 0.06)), 10), age, garage: Math.round(at(type.garage, s * 0.7 + rng.next() * 0.35)),
     condition: Math.round(said), real: { condition, issue: issue?.id ?? null, cost }, core, fair: Math.round(fair), price, asking: price, story, inspected: false, haggled: false,
   }
@@ -66,9 +89,13 @@ export function homeListings(life: Life, id: AgentId): HomeListing[] {
     const out: HomeListing[] = []
     const stories = new Set<string>()
     const names = new Set<string>()
+    const counts: Record<string, number> = {}
     agent.stock.forEach((stock, s) => {
-      for (let i = 0; i < stock.n; i++) for (let attempt = 0; attempt < 12; attempt++) {
-        const l = makeListing(life, agent, homeType(rng.pick(stock.types)), !!stock.top, rng, `h:${life.city}:${id}:${s}${i}`)
+      // Only what gets built around here, taking turns so the same kinds do not come up every year
+      const local = stock.types.map(homeType).filter(t => !t.where || t.where.includes(regionOf(life.city)))
+      const start = hash(`${life.seed}:${id}:${s}`) + life.turn * stock.n
+      for (let i = 0; i < stock.n; i++) for (let attempt = 0, type = local[(start + i) % local.length], nth = (counts[type.id] = (counts[type.id] ?? -1) + 1) * 5 + AGENTS.indexOf(agent); attempt < 12; attempt++) {
+        const l = makeListing(life, agent, type, !!stock.top, rng, `h:${life.city}:${id}:${s}${i}`, nth)
         if (attempt < 11 && (stories.has(l.story) && attempt < 6 || names.has(l.name))) continue
         stories.add(l.story)
         names.add(l.name)
@@ -261,7 +288,7 @@ export function buyHome(life: Life, id: string, pay: 'cash' | 'loan', down: numb
   life.money.cash -= q.upfront
   const first = !life.homes.length && !life.pastHomes.length
   const home: Home = {
-    id: uid(life, 'home'), typeId: l.typeId, name: l.name, city: l.city, color: l.color, beds: l.beds, baths: l.baths, size: l.size, age: l.age, garage: l.garage, condition: l.real.condition,
+    id: uid(life, 'home'), typeId: l.typeId, name: l.name, city: l.city, color: l.color, look: l.look, beds: l.beds, baths: l.baths, size: l.size, age: l.age, garage: l.garage, condition: l.real.condition,
     core: l.core, extra: 0, value: 0, issue: l.real.issue, issueCost: l.real.cost, boughtAge: life.age, paid: l.price, put: 0, lived: 0, loanId: null, care: 'full', use: 'empty', work: {}, history: [],
   }
   home.value = homeValue(home)
@@ -273,7 +300,7 @@ export function buyHome(life: Life, id: string, pay: 'cash' | 'loan', down: numb
   ;(life.lot = lot(life)).gone.push(id)
   home.history.push({ age: life.age, text: `Bought through ${agentName(l.agent)} for ${money(l.price)}` })
   tell(life, 4, 'home', `You bought ${theHome(l.name)} for ${money(l.price)}: ${q.financed > 0 ? `${money(q.down)} down and ${money(q.total)} a month with taxes and insurance, for ${years} years at ${(q.rate * 100).toFixed(2)}%` : 'paid in full'}.`)
-  big(life, { kind: 'home', head: cap(l.name), sub: `${money(l.price)}, ${cityById(l.city).name}`, art: l.typeId, color: l.color })
+  big(life, { kind: 'home', head: cap(l.name), sub: `${money(l.price)}, ${cityById(l.city).name}`, art: l.typeId, color: l.color, look: l.look, city: l.city, garage: l.garage })
   if (use === 'live') moveIn(life, home, true)
   else if (use === 'rent') {
     home.use = 'rent'
@@ -317,7 +344,7 @@ export function setUse(life: Life, id: string, use: HomeUse): string | null {
 
 const removeHome = (life: Life, home: Home, sold: number, why: string) => {
   life.homes = life.homes.filter(h => h !== home)
-  life.pastHomes.push({ name: home.name, typeId: home.typeId, city: home.city, from: home.boughtAge, to: life.age, paid: home.paid, sold: Math.round(sold), why, lived: home.lived })
+  life.pastHomes.push({ name: home.name, typeId: home.typeId, city: home.city, color: home.color, look: home.look, garage: home.garage, from: home.boughtAge, to: life.age, paid: home.paid, sold: Math.round(sold), why, lived: home.lived })
 }
 const dropLoan = (life: Life, home: Home) => {
   const loan = loanOf(life, home)

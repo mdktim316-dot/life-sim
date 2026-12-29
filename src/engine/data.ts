@@ -137,6 +137,8 @@ export const DEALING = dealersFile
 export const UPGRADES = dealersFile.upgrades.list as Upgrade[]
 export type AgentId = 'starter' | 'city' | 'family' | 'luxury' | 'ultra'
 export interface HomeType {
+  /** noun is how the name reads in a sentence when lower case would be wrong. where limits it to some parts of the country. */
+  noun?: string; where?: string[]; colors: string[]
   id: string; name: string; art: string; price: [number, number]; beds: number[]; baths: number[]; size: number[]; garage: number[]; age: number[]; happy: number; looks: number
   flat?: boolean; pull: number; lot?: number; hoa?: number; most: number; drive: number; grow: boolean; barn?: boolean; area: string
 }
@@ -186,6 +188,8 @@ export const dealerById = index(DEALERS)
 export const dealerName = (id: DealerId) => names.carDealers[id]
 export const upgradeById = index(UPGRADES)
 export const homeType = index(HOME_TYPES)
+export const homeNoun = (t: HomeType) => t.noun ?? t.name.toLowerCase()
+export const regionOf = (city: string) => (homesFile.regions as Record<string, string>)[city] ?? 'midwest'
 export const agentById = index(AGENTS)
 export const renovationById = index(HOMES.renovations)
 export const specialtyById = index(SPECIALTIES)

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { Housing, Life } from '../../engine'
-import { balance, careerById, cityById, homeType } from '../../engine/data'
+import { balance, careerById, cityById } from '../../engine/data'
 import { liveHome } from '../../engine/systems/homes'
 import { rentCost } from '../../engine/systems/money'
 import { parentsOf } from '../../engine/util'
 import { CityCompare, cityLine } from '../CityCompare'
-import { HomeArt } from '../HomeArt'
+import { HomePic } from '../HomeArt'
 import { MenuRow, Page, Section, Sheet, Sure } from '../parts'
 import { icons } from '../icons'
 import { money } from '../format'
@@ -28,13 +28,13 @@ export function HomeScreen({ life }: { life: Life }) {
   return (
     <Page title="Home and city">
       <Section title="Where you live">
-        {mine && <div className="lot"><button onClick={() => open('house', mine.id)}><HomeArt art={homeType(mine.typeId).art} color={mine.color} /><span><b>{mine.name}</b><small>You own it and live here</small></span><strong>{money(mine.value)}</strong></button></div>}
+        {mine && <div className="lot"><button onClick={() => open('house', mine.id)}><HomePic h={mine} /><span><b>{mine.name}</b><small>You own it and live here</small></span><strong>{money(mine.value)}</strong></button></div>}
         {life.housing === 'campus' && <p className="note">You live on campus. It is part of the cost of school.</p>}
         {life.housing === 'barracks' && <p className="note">Your housing comes with the uniform. It is free and it is loud.</p>}
         {!fixed && <div className="list">{choices.map(c => <button key={c.id} aria-pressed={life.housing === c.id} onClick={() => (life.housing === c.id ? undefined : mine ? setLeaving(c.id) : act({ t: 'housing', value: c.id }))}><span>{c.name}<small>{c.note}</small></span></button>)}</div>}
         <nav className="menulist flat"><MenuRow icon={icons.home} title={life.homes.length ? 'Look at more homes' : 'Buy a home'} note={`Every agent in ${cityById(life.city).name}`} onClick={() => open('agents')} /></nav>
       </Section>
-      {others.length > 0 && <Section title="Your other homes"><div className="lot">{others.map(h => <button key={h.id} onClick={() => open('house', h.id)}><HomeArt art={homeType(h.typeId).art} color={h.color} /><span><b>{h.name}</b><small>{useWord(h)}, {cityById(h.city).name}</small></span><strong>{money(h.value)}</strong></button>)}</div></Section>}
+      {others.length > 0 && <Section title="Your other homes"><div className="lot">{others.map(h => <button key={h.id} onClick={() => open('house', h.id)}><HomePic h={h} /><span><b>{h.name}</b><small>{useWord(h)}, {cityById(h.city).name}</small></span><strong>{money(h.value)}</strong></button>)}</div></Section>}
       <Section title={cityById(life.city).name}>
         <p className="note">{cityLine(life.city)}</p>
         <button className="ghost gapup" onClick={() => setMove(true)}>Compare cities and move</button>

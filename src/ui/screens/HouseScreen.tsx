@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Home, HomeUse, Life } from '../../engine'
 import { HOMES, cityById, homeType } from '../../engine/data'
 import { costsOf, homeIssue, loanOf, refiQuote, renovationBlock, renovationCost, renovationsFor, saleOf, yearlyRent } from '../../engine/systems/homes'
-import { HomeArt } from '../HomeArt'
+import { HomePic } from '../HomeArt'
 import { Bar, Page, Pick, Row, Section, Sheet, Slide, Sure } from '../parts'
 import { money, pct, plural } from '../format'
 import { act, back, sayLast } from '../store'
@@ -27,7 +27,7 @@ function Owned({ life, home }: { life: Life; home: Home }) {
   return (
     <>
       <div className="hero small showcase">
-        <HomeArt art={type.art} color={home.color} title={home.name} />
+        <HomePic h={home} title={home.name} />
         <strong>{home.name}</strong>
         <span className="muted">{beds(home.beds)}, {home.baths} bath, {home.size.toLocaleString('en-US')} sq ft in {cityById(home.city).name}. {homeAge(home.age)}{life.age > home.boughtAge ? `, ${plural(life.age - home.boughtAge, 'year')} yours` : ''}.</span>
       </div>

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { Car, Home, Life } from '../../engine'
-import { AGENTS, DEALERS, carName, homeType } from '../../engine/data'
+import { AGENTS, DEALERS, carName } from '../../engine/data'
 import { salePrice } from '../../engine/systems/cars'
 import { saleOf } from '../../engine/systems/homes'
 import { CarArt } from '../CarArt'
-import { HomeArt } from '../HomeArt'
+import { HomePic } from '../HomeArt'
 import { MenuRow, Page, Section } from '../parts'
 import { icons } from '../icons'
 import { money, plural } from '../format'
@@ -36,7 +36,7 @@ export function SellScreen({ life }: { life: Life }) {
       })}</div></Section>}
       {life.homes.length > 0 && <Section title="Homes"><div className="lot">{life.homes.map(h => {
         const s = saleOf(life, h)
-        return <button key={h.id} onClick={() => setHome(h)}><HomeArt art={homeType(h.typeId).art} color={h.color} /><span><b>{h.name}</b><small>{s.owed ? `You owe ${money(s.owed)} on it` : `You paid ${money(h.paid)}`}. {s.net >= 0 ? `You keep about ${money(s.net)}` : 'You would owe money'}</small></span><strong>{money(s.price)}</strong></button>
+        return <button key={h.id} onClick={() => setHome(h)}><HomePic h={h} /><span><b>{h.name}</b><small>{s.owed ? `You owe ${money(s.owed)} on it` : `You paid ${money(h.paid)}`}. {s.net >= 0 ? `You keep about ${money(s.net)}` : 'You would owe money'}</small></span><strong>{money(s.price)}</strong></button>
       })}</div></Section>}
       {!life.garage.length && !life.homes.length && <p className="note pad">You don't own anything worth selling yet.</p>}
       {home && <SellHomeSure life={life} home={home} onClose={() => setHome(null)} />}
