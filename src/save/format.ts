@@ -93,6 +93,11 @@ export const migrations: Record<number, (life: any) => any> = {
     Object.assign(life.career, { track: null, trackYears: {}, training: null })
     return life
   },
+  // Version 12: plates and challenges. People who die are marked with your age at the time, and anyone lost before that stays unmarked.
+  11: life => {
+    if (['homeless', 'couch'].includes(life.housing)) life.memory.flags.slept_out ??= life.age
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

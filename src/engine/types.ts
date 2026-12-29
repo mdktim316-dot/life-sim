@@ -29,6 +29,8 @@ export interface Setup {
   homesSeen?: string[]
   /** Events from the last life or two, so this one leans on different ones. */
   eventsSeen?: string[]
+  /** The challenge this life was started for, from plates.json */
+  challenge?: string
 }
 
 export interface Enrollment {
@@ -152,6 +154,7 @@ export interface Person {
   /** What someone you date brings with them. bar is how much of what they look for you need. */
   own?: { saved: number; debt: number; habit: Habit; kids: 'yes' | 'open' | 'no'; bar: number }
   since?: number; wed?: number // your age when it started and when you married
+  gone?: number // your age when they died
   kid?: Kid; of?: string // whose parent or child this is
   mate?: string; little?: string[] // who they married and their kids' names
 }

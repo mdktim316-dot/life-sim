@@ -235,6 +235,7 @@ export function nowhere(life: Life, title: string, text: string, why?: string) {
     return
   }
   life.housing = 'homeless'
+  life.memory.flags.slept_out ??= life.age
   sleepAt(life, 'shelter')
   outCard(life, title, text, why)
 }

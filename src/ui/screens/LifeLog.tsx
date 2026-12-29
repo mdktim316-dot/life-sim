@@ -13,6 +13,7 @@ import { mustLeave } from '../../engine/systems/nest'
 import { moveInCost, rentals } from '../../engine/systems/rentals'
 import { firstPerson, headline } from '../../engine/voice'
 import { still } from '../Pop'
+import { challengeLine } from '../Plates'
 import { useScreen } from '../screen'
 import { open, show, told, useGame, type PageId } from '../store'
 
@@ -153,6 +154,7 @@ export function LifeLog({ life }: { life: Life }) {
   const { height, wide, side } = useScreen()
   useEffect(() => { if (box.current && now.current) box.current.scrollTop = Math.min(box.current.scrollHeight, now.current.offsetTop) }, [height, wide, side])
   const stress = life.stats.stress
+  const dare = useMemo(() => challengeLine(life), [life])
   return (
     <main className="log" aria-live="polite" ref={box} onPointerDown={() => cancelAnimationFrame(slide.current)} onWheel={() => cancelAnimationFrame(slide.current)}>
       {years.slice(0, -1).map(y => <Past key={y.age} y={y} life={life} />)}
@@ -164,6 +166,7 @@ export function LifeLog({ life }: { life: Life }) {
         </ul>
         {!telling && <>
           {stress > 74 && <p className="warnline">Stress is at {Math.round(stress)}. Years like this cost you your health.</p>}
+          {dare && <button className="nudge dare" onClick={() => open('profile')}><span>{dare}</span>{icons.next}</button>}
           {nudges(life).map(n => <button key={n.text} className="nudge" onClick={() => open(n.page, n.arg)}><span>{n.text}</span>{icons.next}</button>)}
         </>}
       </section>

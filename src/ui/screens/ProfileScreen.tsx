@@ -4,17 +4,20 @@ import { FAMILY, cityById } from '../../engine/data'
 import { pack } from '../../save/format'
 import { Bar, Page, Row, Section, Sure } from '../parts'
 import { GENDER, plural } from '../format'
-import { abandon, go, importLife, toast, useGame } from '../store'
+import { PLATES } from '../../engine/plates'
+import { ChallengeCard, platesFrom } from '../Plates'
+import { abandon, go, importLife, open, toast, useGame } from '../store'
 
 const MAIN: [keyof Stats, string, string][] = [['happiness', 'Happiness', 'People, money worries, work and small joys'], ['health', 'Health', 'Food, sleep, stress and luck'], ['smarts', 'Smarts', 'School, study and curiosity'], ['looks', 'Looks', 'Genes, sleep and the gym']]
 const MORE: [keyof Stats, string, string][] = [['discipline', 'Discipline', 'Studying, saving and showing up'], ['reputation', 'Reputation', 'What people say when you leave the room'], ['stress', 'Stress', 'Lower is better. Years above 70 wear you down']]
 
 export function ProfileScreen({ life }: { life: Life }) {
-  const { storage } = useGame()
+  const { storage, past } = useGame()
   const [ask, setAsk] = useState(false)
   const rows = (list: typeof MAIN) => list.map(([k, label, hint]) => <div className="meter stat" key={k}><span>{label}<small>{hint}</small></span><Bar value={life.stats[k]} tone={(k === 'stress' ? life.stats[k] > 70 : life.stats[k] < 30) ? 'low' : 'own'} /><b>{Math.round(life.stats[k])}</b></div>)
   return (
     <Page title={`${life.first} ${life.last}, ${life.age}`} aside={cityById(life.city).name}>
+      <ChallengeCard life={life} />
       <Section title="Stats">{rows(MAIN)}</Section>
       <Section title="Character">{rows(MORE)}</Section>
       <Section title="Where you come from">
@@ -22,8 +25,12 @@ export function ProfileScreen({ life }: { life: Life }) {
         <Row label="Family wealth" note={FAMILY.levels[life.wealth].detail} value={FAMILY.levels[life.wealth].name} />
         <Row label="Gender" value={GENDER[life.pronoun]} />
       </Section>
+      <Section title="Plates" aside={`${platesFrom(past).size} of ${PLATES.length}`}>
+        <p className="note">What your lives have earned so far. This one counts once it is over.</p>
+        <button className="ghost gapup" onClick={() => open('plates')}>See what each one takes</button>
+      </Section>
       <Section title="This save">
-        <p className="note">{storage ? 'Saved on this phone after every tap. Export a copy if you want a backup or plan to switch phones.' : 'This browser is blocking storage, so nothing is being saved. Export a copy before you close the page.'}</p>
+        <p className="note">{storage ? 'Saved on this device after every tap. Export a copy if you want a backup, or to move it between your phone and your laptop.' : 'This browser is blocking storage, so nothing is being saved. Export a copy before you close the page.'}</p>
         <div className="chips"><button onClick={() => exportLife(life)}>Export this life</button><ImportButton /></div>
         <div className="exits"><button className="ghost" onClick={() => go('title')}>Main menu</button><button className="link danger" onClick={() => setAsk(true)}>Abandon this life</button></div>
       </Section>

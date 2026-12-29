@@ -450,6 +450,20 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .wherenow { display: grid; gap: 8px; padding: 14px; margin: 4px 0 6px; border-radius: 12px; background: var(--raised); } .wherenow b { font-weight: 600; font-size: 17px; } .wherenow > strong { font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; } .wherenow small { color: var(--soft); font-size: 14px; line-height: 1.35; } .wherenow .trade i { background: rgba(0, 0, 0, .22); } .wherenow.rough { border-left: 4px solid var(--bad); }
 .wherenow .meter b { font-size: 14px; white-space: nowrap; }
 
+/* Plates: stamped steel, bone white, one color a group */
+.plates { display: grid; gap: 12px; padding: 6px 0 4px; } .plates li { display: grid; grid-template-columns: 122px 1fr; gap: 14px; align-items: center; } .plates li b { font-weight: 600; line-height: 1.25; } .plates li small { display: block; line-height: 1.35; } .plates em { margin-left: 8px; padding: 1px 7px; border-radius: 5px; background: var(--road); color: #1b1a10; font: 700 13px/1.4 var(--sign); }
+.plate { --tint: #1d4f8c; position: relative; display: grid; justify-items: center; align-content: center; width: 122px; height: 60px; border-radius: 8px; background: linear-gradient(#fbf9f0, #dcd9cb); color: var(--tint); box-shadow: inset 0 0 0 2px #fff8, inset 0 0 0 4px var(--tint), 0 2px 5px rgb(0 0 0 / .4); }
+.plate::before, .plate::after { content: ''; position: absolute; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: #8d8b80; box-shadow: inset 0 1px 1px #fff9; } .plate::before { left: 12px; } .plate::after { right: 12px; }
+.plate i { font: 600 11px/1 var(--sign); } .plate b { font: 700 27px/1.05 var(--sign); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plate.money { --tint: #1f6b45; } .plate.cars { --tint: #a5281f; } .plate.home { --tint: #8a4f12; } .plate.people { --tint: #7a2f78; } .plate.life { --tint: #23262b; }
+.plate.off { background: none; color: var(--soft); box-shadow: inset 0 0 0 1.5px var(--line); } .plate.off::before, .plate.off::after { background: var(--line); box-shadow: none; }
+.plate.fresh { animation: stamp .34s cubic-bezier(.3, 1.4, .5, 1) .3s both; }
+.challenge { display: grid; gap: 2px; margin: 14px 0 4px; padding: 13px 15px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--line); } .challenge.won { box-shadow: inset 0 0 0 2px var(--own); } .challenge > b { font: 700 21px/1.2 var(--sign); color: var(--road); }
+.challenge ul { display: grid; gap: 7px; padding-top: 9px; } .challenge li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; } .challenge li b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; } .challenge i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .1); color: var(--soft); } .challenge i svg { width: 13px; height: 13px; } .challenge .ok i { background: var(--own); color: #0d241b; } .challenge .miss i { background: #5a2f27; color: #ffd9d0; }
+.options button em { display: inline-flex; align-items: center; gap: 3px; margin-left: 9px; font-style: normal; font-size: 13.5px; color: var(--good); } .options button em svg { width: 13px; height: 13px; }
+.nudge.dare { color: var(--road); }
+.actions .last { order: 1; } .actions .wide2:nth-child(odd) { grid-column: 1 / -1; }
+
 /* A phone on its side: the log on the left, everything you tap on the right */
 .side .app { max-width: none; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
 .side .main { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(300px, 40%); }

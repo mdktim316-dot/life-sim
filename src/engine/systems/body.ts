@@ -146,6 +146,7 @@ export function peopleYear(life: Life) {
 
 function personDies(life: Life, p: Life['people'][number]) {
   p.alive = false
+  p.gone = life.age
   const role = roleName(p).toLowerCase().replace(/^engaged to you$/, 'partner')
   if (['spouse', 'fiance', 'partner'].includes(p.role)) widowed(life, p)
   for (const k of kidsOf(life)) if (k.kid?.other === p.id) k.kid.custody = 'full'

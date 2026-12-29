@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { carPhotosFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { carPhotosFile, platesFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -76,6 +76,15 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   }
   const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'base'
   for (const key of Object.keys(drawn.trims)) if (!rows.find(r => r.id === key.split('/')[0])?.trims.some((t: any) => slug(t.name) === key.split('/')[1])) errors.push(`carart.json: ${key} is not a trim`)
+  // Plates and challenges only ask about facts the game works out, and no two plates say the same thing
+  shape('plates.json', platesFile, files['plates.json'])
+  const stamped = new Set<string>()
+  for (const p of files['plates.json'].plates) {
+    if (!files['plates.json'].groups[p.group]) errors.push(`plates.json ${p.id}: no group ${p.group}`)
+    if (stamped.has(p.plate) || stamped.has(p.id)) errors.push(`plates.json ${p.id}: used twice`)
+    stamped.add(p.plate).add(p.id)
+  }
+  for (const p of [...files['plates.json'].plates, ...files['plates.json'].challenges]) for (const r of p.rules) if (!files['plates.json'].facts[r.fact]) errors.push(`plates.json ${p.id}: no fact ${r.fact}`)
   // Every photo has a picture, a known car and a paint that car came in
   shape('carphotos.json', carPhotosFile, files['carphotos.json'])
   const paintIds = new Set([...files['cars.json'].colors, ...Object.values(files['paints.json'].makes).flat(), ...Object.values(files['paints.json'].models).flat()].map((p: any) => p.id))

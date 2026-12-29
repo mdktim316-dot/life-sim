@@ -163,6 +163,18 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - **Openings put what you trained for first,** so a new teacher always sees teaching jobs even with this many careers.
 - **The balance report** now plays 24 plans. The newer ones and the easygoing ones get fewer lives each, so it finishes in a few minutes.
 
+## Phase 3: reasons to play another life
+
+The owner asked for the pull that keeps people in games like BitLife, without the parts that annoy them.
+
+- What the research says works: things to collect that last longer than one life (BitLife's ribbons), a themed challenge that changes every week, passing the family on, sessions of a few minutes, a result people like to compare, and goals that are nearly in reach. What players complain about is ads and paywalls.
+- **Plates.** 43 vanity plates, earned for how a whole life turned out. They are kept across lives, and lives that are already finished earn them too. Every plate says what it takes. The end screen shows what is new and the two you came closest to.
+- **Challenges.** 16 of them, one picked each week. Everyone who starts it that week is born to the same family. The others are always open.
+- **Share.** Copies or sends a few words about a life. Nothing leaves the phone until the player sends it.
+- **Another life right away.** The end screen starts the same setup, the same challenge or a random life with one tap, and says how close the score was to your best.
+- Left out on purpose: streaks you can lose, energy timers, ads, paid extras, notifications and anything that expires.
+- Next: play on as your child after you die. The save already keeps what it needs.
+
 ## Phase 3: phone and laptop
 
 The owner could not reach the yellow button on the buy and negotiate boxes on a phone. The game was sized to the whole page, and the browser's toolbar covered the last part of it.

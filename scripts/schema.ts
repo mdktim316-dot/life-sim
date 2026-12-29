@@ -96,6 +96,13 @@ export const catalogFile = z.looseObject({
 })
 const paint = z.strictObject({ id: z.string().regex(/^[a-z0-9]+(_[a-z0-9]+)+$/), name: z.string(), hex: z.string().regex(/^#[0-9a-f]{6}$/i) })
 export const paintsFile = z.strictObject({ note: z.string(), makes: z.record(z.string(), z.array(paint).min(1)), models: z.record(z.string(), z.array(paint).min(1)), ...cited })
+const plateRule = z.strictObject({ fact: z.string(), min: z.number().optional(), max: z.number().optional() }).refine(r => r.min !== undefined || r.max !== undefined, 'a rule needs a min or a max')
+export const platesFile = z.strictObject({
+  source: z.string(), note: z.string(), groups: z.record(z.string(), z.string()),
+  plates: z.array(z.strictObject({ id: z.string(), group: z.string(), plate: z.string().min(2).max(8).regex(/^[A-Z0-9 ]+$/), name: z.string().max(26), how: z.string().max(90), rules: z.array(plateRule).min(1) })),
+  facts: z.record(z.string(), z.strictObject({ as: z.enum(['money', 'years', 'at', 'count', 'yes']), label: z.string() })),
+  challenges: z.array(z.strictObject({ id: z.string(), name: z.string().max(26), text: z.string().max(130), start: z.strictObject({ wealth: z.enum(['poor', 'working', 'middle', 'upper', 'rich']).optional(), stats: z.strictObject({ happiness: z.number(), health: z.number(), smarts: z.number(), looks: z.number() }).optional() }), rules: z.array(plateRule).min(1) })),
+})
 /** Only licenses that let a game use and edit the photo. */
 export const photoLicense = z.string().regex(/^(CC0|Public domain|CC BY(-SA)? \d(\.\d)?( [a-z]{2})?)$/i)
 export const carPhotosFile = z.strictObject({

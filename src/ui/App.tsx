@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react'
-import type { Life, Stats } from '../engine'
+import { useEffect, useMemo, useState } from 'react'
+import { randomSetup, type Life, type Stats } from '../engine'
 import { netWorth } from '../engine/util'
 import { cityById } from '../engine/data'
 import { gradeName } from '../engine/systems/child'
 import { CarArt } from './CarArt'
 import { Credits } from './Credits'
+import { Challenges, PlateWall, platesFrom, weekly } from './Plates'
+import { PLATES } from '../engine/plates'
 import { PHOTOS } from '../engine/photos'
 import { money, short } from './format'
 import { icons } from './icons'
 import { PendingSheet } from './PendingSheet'
-import { Bar, Sheet, Sure } from './parts'
+import { Bar, Page as Whole, Sheet, Sure } from './parts'
 import { ArtScreen } from './screens/ArtScreen'
 import { ActivitiesScreen } from './screens/ActivitiesScreen'
 import { EconomyScreen } from './screens/EconomyScreen'
@@ -40,7 +42,7 @@ import { BusinessScreen, GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterSc
 import { Outcome, Pop, useRoll } from './Pop'
 import { birthSetup } from '../save/format'
 import { useScreen } from './screen'
-import { act, back, begin, go, hush, open, told, useGame, viewPast, type Page, type PageId } from './store'
+import { act, back, begin, go, hush, newSeed, open, told, useGame, viewPast, type Page, type PageId } from './store'
 
 export function App() {
   const g = useGame()
@@ -53,7 +55,7 @@ export function App() {
       {g.route === 'past' && g.viewing && (
         <div className="screen">
           <header className="top"><button className="icon" aria-label="Back" onClick={() => viewPast(null)}>{icons.back}</button><h1>{g.viewing.name}</h1></header>
-          <SummaryScreen name={g.viewing.name} summary={g.viewing.summary} snapshots={g.viewing.snapshots} actions={<><button className="go" onClick={() => begin(birthSetup(g.viewing!.life.setup))}>New life, same setup</button><button className="ghost" onClick={() => exportLife(g.viewing!.life)}>Export</button></>} />
+          <SummaryScreen name={g.viewing.name} summary={g.viewing.summary} snapshots={g.viewing.snapshots} life={g.viewing.life} past={g.past} actions={<><button className="go" onClick={() => begin(birthSetup(g.viewing!.life.setup))}>New life, same setup</button><button className="ghost" onClick={() => exportLife(g.viewing!.life)}>Export</button></>} />
         </div>
       )}
       {g.toast && <div className="toast" role="status">{g.toast}</div>}
@@ -79,6 +81,9 @@ function Title() {
   const [ask, setAsk] = useState(false)
   const [about, setAbout] = useState(false)
   const [credits, setCredits] = useState(false)
+  const [dare, setDare] = useState(false)
+  const [wall, setWall] = useState(false)
+  const plates = useMemo(() => platesFrom(past).size, [past])
   const playing = life && !life.dead
   return (
     <div className="screen title">
@@ -89,9 +94,10 @@ function Title() {
         <div className="menu">
           {playing && <button className="go" onClick={() => go('play')}>Continue as {life.first}, {life.age}<small>{where(life)}, {money(netWorth(life))}</small></button>}
           <button className={playing ? 'ghost' : 'go'} onClick={() => (playing ? setAsk(true) : go('setup'))}>New life<small>Start at birth. Everything else is up to you</small></button>
+          <button className="ghost" onClick={() => setDare(true)}>This week: {weekly().name}<small>{weekly().text}</small></button>
         </div>
         {past.length > 0 && <section className="past"><h2>Past lives</h2><div className="list">{[...past].sort((a, b) => b.score - a.score).map(p => <button key={p.id} onClick={() => viewPast(p)}><span>{p.name}, {p.age}<small>{p.title}, {short(p.netWorth)}</small></span><b>{p.score}</b></button>)}</div></section>}
-        <div className="chips center"><ImportButton /><button onClick={() => go('art')}>Cars and homes</button><button onClick={() => setAbout(true)}>About</button></div>
+        <div className="chips center"><button onClick={() => setWall(true)}>Plates {plates} of {PLATES.length}</button><ImportButton /><button onClick={() => go('art')}>Cars and homes</button><button onClick={() => setAbout(true)}>About</button></div>
       </main>
       {ask && <Sure title="Start over?" yes="Start a new life" text={`${life?.first} ${life?.last} is ${life?.age} and still going. Starting a new life replaces this one once you begin.`} onYes={() => go('setup')} onClose={() => setAsk(false)} />}
       {about && <Sheet title="About" onClose={() => setAbout(false)}>
@@ -100,6 +106,8 @@ function Title() {
         <p>This is a game, not financial advice. Your saves stay on this device.</p>
         {PHOTOS.length > 0 && <button className="ghost" onClick={() => { setAbout(false); setCredits(true) }}>Photo credits<small>Who took each car photo, and its license</small></button>}
       </Sheet>}
+      {dare && <Challenges past={past} playing={playing ? life : null} onClose={() => setDare(false)} />}
+      {wall && <Sheet title="Plates" onClose={() => setWall(false)}><PlateWall past={past} /></Sheet>}
       {credits && <Sheet title="Photo credits" onClose={() => setCredits(false)}><Credits /></Sheet>}
     </div>
   )
@@ -126,7 +134,7 @@ function Wallet({ life, away }: { life: Life; away: boolean }) {
 }
 /** The main screen: who you are, the log, five things to tap and four bars. Everything else opens on top of it. */
 function Play() {
-  const { life: maybe, stack, pop, result, telling } = useGame()
+  const { life: maybe, past, stack, pop, result, telling } = useGame()
   const { wide } = useScreen()
   const life = maybe!
   // Esc goes back one step, the way it does everywhere else on a laptop. A sheet or a pop-up handles its own
@@ -138,7 +146,7 @@ function Play() {
   if (life.dead) {
     return (
       <div className="screen">
-        <SummaryScreen name={`${life.first} ${life.last}`} summary={life.dead} snapshots={life.snapshots} actions={<><button className="go" onClick={() => begin(birthSetup(life.setup))}>New life, same setup</button><button className="ghost" onClick={() => go('title')}>Main menu</button></>} />
+        <SummaryScreen name={`${life.first} ${life.last}`} summary={life.dead} snapshots={life.snapshots} life={life} past={past} actions={<><button className="go" onClick={() => begin(birthSetup(life.setup))}>{life.setup.challenge ? 'Try it again' : 'New life, same setup'}</button><button className="ghost" onClick={() => begin(randomSetup(newSeed()))}>Random life</button><button className="ghost last" onClick={() => go('title')}>Main menu</button></>} />
       </div>
     )
   }
@@ -182,6 +190,7 @@ export function where(life: Life): string {
   if (edu.current) return edu.current.schoolName
   return career.job ? fullTitle(life) : career.retired ? 'Retired' : age < 18 ? 'Left school' : 'Out of work'
 }
+const PlatesPage = () => <Whole title="Plates"><PlateWall past={useGame().past} /></Whole>
 function Opened({ life, page }: { life: Life; page: Page }) {
   switch (page.id) {
     case 'career': return <CareerScreen life={life} />
@@ -192,6 +201,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'wedding': return <WeddingScreen life={life} />
     case 'children': return <ChildrenScreen life={life} />
     case 'activities': return <ActivitiesScreen life={life} />
+    case 'plates': return <PlatesPage />
     case 'profile': return <ProfileScreen life={life} />
     case 'school': return <SchoolScreen life={life} />
     case 'education': return <EducationScreen life={life} />
