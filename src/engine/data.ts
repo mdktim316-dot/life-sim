@@ -40,6 +40,7 @@ import causeEvents from '../data/events/cause.json'
 import trackEvents from '../data/events/tracks.json'
 import officeEvents from '../data/events/office.json'
 import commonEvents from '../data/events/common.json'
+import legacyEvents from '../data/events/legacy.json'
 import sagaEvents from '../data/events/sagas.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import newsFile from '../data/news.json'
@@ -205,7 +206,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents] as unknown as { events: GameEvent[] }[]
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
 export const HEIRS = heirsFile

@@ -1,7 +1,12 @@
 {
   "source": "tuning",
-  "note": "Playing on as a child or grandchild after you die. A grown one starts from the job, degree, family and debts the last life gave them. most is the oldest a new life can start. start is the age their working years began, by schooling. A grandchild gets no share of the estate, since that went to their parent, but can be left a car worth up to grandCar of it.",
+  "note": "Playing on as a child or grandchild after you die. A grown one starts from the job, degree, family and debts the last life gave them. most limits grandchildren only. start is the age their working years began, by schooling. A grandchild gets no share of the estate, since that went to their parent, but can be left a car worth up to grandCar of it.",
   "most": 60,
+  "will": [0, 25, 50, 75, 100],
+  "close": 75, "distant": 30, "spoiled": 45,
+  "invest": "Keep {amount} invested",
+  "invested": "You kept {amount} in investments.",
+  "changed": "You set your spouse’s share to {percent}% if you also leave children.",
   "start": { "none": 18, "trade": 20, "degree": 22 },
   "majors": { "software": "computer_science", "it_support": "information_systems", "nursing": "nursing", "nurse_practitioner": "nursing", "teacher": "education", "industry_accounting": "accounting", "public_audit": "accounting", "public_tax": "accounting", "public_advisory": "accounting", "engineering": "mechanical_engineering", "corporate_finance": "finance", "investment_banking": "finance", "consulting": "economics", "sales": "marketing", "tech_management": "computer_science", "medicine": "biology", "dentist": "biology", "dental_practice": "biology", "veterinarian": "biology", "pharmacist": "biology", "law_firm": "english", "big_law": "english", "public_law": "english", "in_house": "english", "police": "criminal_justice", "other": "communications" },
   "save": { "retire": 0.55, "cash": 0.25, "credit": [640, 7, 790] },
@@ -16,6 +21,8 @@
   "lines": {
     "died": "Your {role}, {parent}, died at {at} of {cause}.",
     "work": "You are {age}, and you work as {job} in {city}. The rest of this life is yours.",
+    "retired": "You are {age} and retired in {city}.",
+    "excluded": "The will left you no money.",
     "idle": "You are {age} and between jobs in {city}. The rest of this life is yours.",
     "student": "You are {age} and in the middle of a degree at {school}. The rest of this life is yours.",
     "grown": "You are {age}, done with high school and living in {city}. The rest of this life is yours.",
@@ -27,6 +34,8 @@
     "trust": "Your share of the estate, {amount}, waits in a trust until you turn 18.",
     "nothing": "There was no money left, only a box of photographs with nothing written on the back.",
     "grand": "The estate went to your parents' generation. What reached you was a box of photographs and a letter.",
+    "fundTrust": "Your college fund added {amount} to the trust.",
+    "fundCash": "You kept the {amount} left in your college fund.",
     "opened": "The trust your {role} left you opened on your birthday, with {amount} in it.",
     "loan": "You still owe {amount} in student loans."
   },

@@ -16,7 +16,7 @@ export const cond = z.strictObject({
   program: strings, resident: z.boolean(), attending: z.boolean(), housing: strings, lifestyle: strings, freeTime: strings, flag: strings, notFlag: strings, economy: z.array(z.enum(['boom', 'normal', 'recession'])),
   netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
   partner: z.array(z.enum(['partner', 'fiance', 'spouse', 'none'])).min(1), partnerRel: range, together: z.boolean(), kids: range, kidAge: range, hasEx: z.boolean(),
-  hasSibling: z.boolean(), parents: range, stage: z.array(z.enum(['elementary', 'middle', 'high'])), club: strings, study: z.array(z.enum(['hard', 'coast', 'slack'])), hours: z.array(z.enum(['none', 'few', 'lots'])), trouble: range,
+  legacy: z.enum(['any', 'close', 'distant', 'spoiled', 'home']), hasSibling: z.boolean(), parents: range, stage: z.array(z.enum(['elementary', 'middle', 'high'])), club: strings, study: z.array(z.enum(['hard', 'coast', 'slack'])), hours: z.array(z.enum(['none', 'few', 'lots'])), trouble: range,
   stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, trend: strings, parentAge: range, grandkids: z.boolean(), coverage: strings, ownsHome: z.boolean(), livesInHome: z.boolean(), landlord: z.boolean(), yard: z.boolean(), idle: z.boolean(), homeCondition: range,
   track: strings, trackYears: z.record(z.string(), z.number()),
   safety: range, commute: range, placeCondition: range, landlordCare: range, mates: range, carCare: strings, homeCare: strings, habit: z.record(z.string(), range), last: z.record(z.string(), range),
@@ -99,6 +99,7 @@ export const paintsFile = z.strictObject({ note: z.string(), makes: z.record(z.s
 const words = z.record(z.string(), z.string().min(3).max(130))
 /** Playing on as a child or grandchild. */
 export const heirsFile = z.strictObject({
+  will: z.array(z.number().int().min(0).max(100)), close: z.number(), distant: z.number(), spoiled: z.number(), changed: z.string(), invest: z.string(), invested: z.string(),
   source: z.string(), note: z.string(), most: z.number().int().min(30).max(75), start: z.strictObject({ none: z.number(), trade: z.number(), degree: z.number() }), majors: z.record(z.string(), z.string()),
   save: z.strictObject({ retire: z.number(), cash: z.number(), credit: z.tuple([z.number(), z.number(), z.number()]) }), loanYears: z.number(), wear: z.strictObject({ from: z.number(), health: z.number() }),
   cars: z.strictObject({ family: z.number(), nice: z.number() }), rel: z.record(z.string(), z.tuple([z.number(), z.number()])), grief: z.strictObject({ parent: z.number(), grand: z.number() }), grandCar: z.number().min(0).max(1), keep: z.number().int(),

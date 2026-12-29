@@ -8,7 +8,7 @@ import { Bar, Row, Section } from '../parts'
 import { money } from '../format'
 import type { PastLife } from '../../save/format'
 import { ChallengeCard, LifePlates, shareLife } from '../Plates'
-import { CarryOn, FamilyLine } from '../Family'
+import { CarryOn, Estate, FamilyLine } from '../Family'
 
 const verdict = (n: number) => (n >= 850 ? 'One of the great ones' : n >= 750 ? 'A life well lived' : n >= 620 ? 'A good life' : n >= 480 ? 'A life with real ups and downs' : n >= 330 ? 'A hard road' : 'It never quite came together')
 
@@ -33,9 +33,10 @@ export function SummaryScreen({ name, summary: s, snapshots, actions, life, past
         {snapshots.length > 1 && <NetWorthChart data={snapshots} />}
         <Row label="Highest" note={`At ${s.peakAge}`} value={money(s.peakNet)} />
         <Row label="At the end" value={money(s.finalNet)} />
+        <Estate life={life} />
         <Row label="Left behind" note="After debts were settled" value={money(s.estate)} />
       </Section>
-      {!!s.heirs?.length && <Section title="Family">{s.heirs.map(h => <Row key={h.person.id} label={h.person.name} note={`${roleName(h.person)}, ${h.person.age}. ${doing(h.person)}`} value={h.share >= 1 ? money(h.share) : 'Your things'} />)}</Section>}
+      {!!s.heirs?.length && <Section title="Family">{s.heirs.map(h => <Row key={h.person.id} label={h.person.name} note={`${roleName(h.person)}, ${h.person.age}. ${doing(h.person)}`} value={money(h.share)} />)}</Section>}
       <FamilyLine life={life} />
       {(s.wins.length > 0 || s.regrets.length > 0) && (
         <Section title="Looking back">

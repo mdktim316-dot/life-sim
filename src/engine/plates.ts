@@ -4,7 +4,7 @@ import { balance, careerById, carModel } from './data'
 import type { Life, Setup } from './types'
 import { clamp, money, netWorth, sum } from './util'
 import { scoreLife } from './systems/score'
-import { generation, leftTo } from './heir'
+import { generation, leftTo } from './lineage'
 
 export interface Rule { fact: string; min?: number; max?: number }
 export interface Plate { id: string; group: string; plate: string; name: string; how: string; rules: Rule[] }

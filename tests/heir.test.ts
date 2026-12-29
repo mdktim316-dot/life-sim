@@ -1,3 +1,6 @@
+import { meets } from '../src/engine/cond'
+import { EVENTS } from '../src/engine/data'
+import { resultOf } from '../src/engine/result'
 import { describe, expect, it } from 'vitest'
 import { heirSetup, heirsFor, newLife, perform, replay, step, type Life, type Person } from '../src/engine'
 import { CAREERS, careerById } from '../src/engine/data'
@@ -29,7 +32,7 @@ const start = (life: Life, id = 'k1', seed = 11) => newLife(heirSetup(life, id),
 describe('playing on', () => {
   it('is only offered once a life is over, and only for the living', () => {
     const life = over([kid(), kid({ id: 'k2', alive: false }), kid({ id: 'k3', age: 71 })])
-    expect(heirsFor(life).map(h => h.person.id)).toEqual(['k1'])
+    expect(heirsFor(life).map(h => h.person.id)).toEqual(['k3', 'k1'])
     expect(heirsFor({ ...life, dead: null })).toEqual([])
     expect(() => heirSetup(life, 'k2')).toThrow()
   })
@@ -120,7 +123,7 @@ describe('playing on', () => {
         if (!next.length) break
         life = newLife(heirSetup(life, rng.pick(next).person.id), i * 10 + gen)
         expect(life.setup.from!.line).toHaveLength(gen - 1)
-        expect(life.age).toBeLessThanOrEqual(60)
+        expect(life.age).toBe(life.setup.from!.me.age)
         longest = Math.max(longest, gen)
         const act = (a: Parameters<typeof perform>[1]) => { if (!perform(life, a)) life.history.push(a) }
         while (!life.dead && life.age < 121) {
@@ -136,4 +139,73 @@ describe('playing on', () => {
     }
     expect(longest).toBeGreaterThanOrEqual(3)
   }, 60000)
+})
+
+describe('family history', () => {
+  it('keeps three generations through a save and a death during childhood', () => {
+    const first = over([kid({ rel: 84 })])
+    const second = start(first)
+    expect(second.stats).toMatchObject(first.people[0].kid!.stats)
+    second.people.push(kid({ id: 'son', name: 'Lee Person', age: 7, work: undefined, rel: 20 }))
+    second.dead = summarize(second, 'an accident')
+    const third = unpack(pack(start(second, 'son', 99)))
+    expect(generation(third)).toBe(3)
+    expect(third.setup.from!.line.map(a => a.id)).toEqual([first.id, second.id])
+    expect(third.setup.from!.line[0].net).toBe(first.dead!.finalNet)
+    expect(third.age).toBe(7)
+    expect(third.money.trust).toBe(second.dead.estate)
+    expect(meets(third, { legacy: 'distant' })).toBe(true)
+    expect(meets(second, { legacy: 'close' })).toBe(true)
+    const stories = EVENTS.filter(e => e.when.legacy)
+    expect(stories.length).toBeGreaterThanOrEqual(15)
+    expect(stories.every(e => !meets(first, e.when))).toBe(true)
+  })
+  it('changes the will, settles debt once and divides every last dollar', () => {
+    const parent = over([kid({ role: 'spouse', id: 's' }), kid(), kid({ id: 'b' })], 1003)
+    parent.dead = null
+    parent.money.card = 100
+    const action = { t: 'will', percent: 25 } as const
+    const next = step(parent, action).state
+    expect(resultOf(parent, next, action)?.stamp).toBe('Signed')
+    expect(heirsOf(unpack(pack(next))).map(h => h.share)).toEqual([226, 339, 338])
+    expect(perform(next, { t: 'will', percent: 100 })).toBeNull()
+    expect(heirsOf(next).map(h => h.share)).toEqual([903, 0, 0])
+    next.money.card = 3000
+    expect(heirsOf(next).every(h => !h.share)).toBe(true)
+  })
+  it('keeps investments without also receiving their cash value', () => {
+    const parent = over([kid()])
+    parent.money.brokerage = 4000
+    const child = start(parent)
+    const action = { t: 'choose', option: 'invest' } as const
+    const after = step(child, action).state
+    expect(resultOf(child, after, action)?.title).toContain('invested')
+    expect(after.money.brokerage - child.money.brokerage).toBe(4000)
+    expect(netWorth(after)).toBeCloseTo(netWorth(child))
+  })
+  it('upgrades an old will to the original half share', () => {
+    const old = JSON.parse(pack(worker()))
+    delete old.life.spousePercent
+    old.life.saveVersion = 14
+    expect(unpack(JSON.stringify(old)).spousePercent).toBe(50)
+  })
+})
+
+it('keeps a surviving parent, personal cash and a college fund separate from the estate', () => {
+  const mother = over([kid({ role: 'spouse', id: 'dad', pronoun: 'he', name: 'Leo Person', age: 40 }),
+    kid({ age: 12, work: undefined, kid: { ...kid().kid!, other: 'dad', saved: 64, fund: 2700 } })], 10000, 39)
+  const child = start(mother)
+  expect(parentsOf(child).map(p => p.name)).toEqual(['Leo Person'])
+  expect(child.money.cash).toBe(64)
+  expect(child.money.trust).toBe(7700)
+})
+
+it('starts an older child retired with their earlier career and childhood memories', () => {
+  const parent = over([kid({ age: 71, rel: 78, work: null, was: kid().work!,
+    kid: { ...kid().kid!, retiredAt: 65, childhoodBond: 20 } })], 100, 94)
+  const life = start(parent)
+  expect(life.career.retired).toBe(true)
+  expect(life.career.history.at(-1)).toMatchObject({ careerId: 'nursing', to: 65, why: 'Retired' })
+  expect(meets(life, { legacy: 'distant' })).toBe(true)
+  expect(meets(life, { legacy: 'close' })).toBe(false)
 })

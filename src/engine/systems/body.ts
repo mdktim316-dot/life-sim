@@ -177,8 +177,9 @@ function personDies(life: Life, p: Life['people'][number]) {
     const estate = Math.round((kept.length ? sum(kept.map(x => x.estate!)) * rng.range(0.55, 1.05) : FAMILY.levels[life.wealth].inheritance * rng.range(0.4, 1.7)) / 500) * 500
     const share = splitEstate(estate, 0, heirs)[0]
     if (share > 0) {
-      life.money.cash += share
-      tell(life, 4, 'money', `Your parents' estate was settled. ${heirs > 1 ? `Split ${heirs} ways, your` : 'Your'} share came to ${money(share)}.`)
+      if (isMinor(life)) life.money.trust = (life.money.trust ?? 0) + share
+      else life.money.cash += share
+      tell(life, 4, 'money', `Your parents' estate was settled. ${heirs > 1 ? `Split ${heirs} ways, your` : 'Your'} share came to ${money(share)}${isMinor(life) ? ', in trust until 18' : ''}.`)
       news(life, 'estate', { amount: money(share) })
     }
   }

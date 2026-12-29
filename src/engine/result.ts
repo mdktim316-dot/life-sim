@@ -197,6 +197,7 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
       return yes({ hood: p?.hood ?? 'town', reason: rentReason(p!) }, 'good')
     }
     case 'move': return yes({ city: cityById(b.city).name })
+    case 'will': return yes({})
     case 'invest': return action.amount > 0 ? yes({ amount: money(b.money.brokerage - a.money.brokerage) }) : { key: 'no', tone: 'plain', words: { amount: money(b.money.cash - a.money.cash) } }
     case 'save': return action.key !== 'brokerage' || a.money.save.brokerage === b.money.save.brokerage ? null : b.money.save.brokerage > 0 ? yes({ amount: money(budget(b).base * b.money.save.brokerage) }) : { key: 'no', tone: 'plain', words: {} }
     case 'withdraw401k': return yes({ amount: money(a.money.k401 - b.money.k401) }, 'plain')
@@ -285,6 +286,7 @@ function choiceResult(a: Life, b: Life, option: string): Result {
   }
   if (card.kind === 'firstcar' && b.garage.length > a.garage.length) return make(CARDS.car as unknown as Words, 'good')
   if (card.kind === 'keepsake') {
+    if (option === 'invest') return make(CARDS.keepsake.invest, 'good', { amount: money(b.money.brokerage - a.money.brokerage) })
     const home = b.homes.length > a.homes.length
     return option === 'sell' ? make(CARDS.keepsake.sell, 'plain') : make(CARDS.keepsake[home ? 'home' : 'car'], 'good', { name: home ? theHome(b.homes.at(-1)!.name) : carName(b.garage[0].modelId) })
   }

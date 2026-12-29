@@ -1,4 +1,4 @@
-import { careerById, carModel, homeType } from './data'
+import { HEIRS, careerById, carModel, homeType } from './data'
 import { commute, where } from './systems/rentals'
 import type { Cond, Life, Range, StatKey } from './types'
 import { invested, netWorth } from './util'
@@ -88,6 +88,16 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.hasEx !== undefined && c.hasEx !== life.people.some(p => p.alive && p.role === 'ex')) return false
   if (!inRange(life.credit, c.credit)) return false
   if (c.insured !== undefined && c.insured !== hasHealthCover(life)) return false
+  if (c.legacy) {
+    const from = life.setup.from
+    if (!from) return false
+    const me = from.me
+    const bond = me.kid?.childhoodBond ?? me.rel
+    if (c.legacy === 'close' && bond < HEIRS.close) return false
+    if (c.legacy === 'distant' && bond > HEIRS.distant) return false
+    if (c.legacy === 'spoiled' && !(me.kid?.raise === 'easy' && me.kid.stats.discipline < HEIRS.spoiled)) return false
+    if (c.legacy === 'home' && !from.home) return false
+  }
   if (c.hasSibling !== undefined && c.hasSibling !== life.people.some(p => p.role === 'sibling' && p.alive)) return false
   if (c.parents && !inRange(life.people.filter(p => (p.role === 'mother' || p.role === 'father') && p.alive).length, c.parents)) return false
   if (c.parentAge && !life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive && inRange(p.age, c.parentAge))) return false

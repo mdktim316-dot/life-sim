@@ -2,6 +2,17 @@
 
 These carry through every phase and **override `docs/SPEC.md`** where they differ. The newest section wins over older ones.
 
+## Continue as your kid
+
+- Every living child is playable, even after 60. The earlier limit of 60 still applies to grandchildren. Stop here goes to the main menu. Past lives let you come back and pick another branch.
+- The child keeps the five stats the parent saw, their personality, schooling, work, family and personal savings. The game still estimates details it never tracked, including working savings and years on a job. New saves remember the job a child retired from. Older saves use the retirement status shown on the People screen and estimate any missing history.
+- A minor starts in the right grade with the surviving parent or an aunt. The aunt is the existing guardian in the log and on the profile. She has no separate relationship meter. An unused college fund goes to the child's trust, or their bank account at 18 and up. Later inheritances received as a minor also wait until 18. The trust moves with the market and opens with a news card.
+- Profile → My will previews the split today. Pick 0%, 25%, 50%, 75% or 100% for the spouse. The default stays at half. The children split the rest equally. A deceased child's children share that branch. With only a spouse or only children, that group gets everything. Otherwise surviving parents and siblings split it. Odd dollars go to earlier branches in family order.
+- Debts come out first. Nobody inherits a shortfall. A business is sold at the value already used in net worth, so the heir keeps their own career. Retirement accounts and other assets count toward the proceeds. Adults can keep their share of brokerage investments with a fresh cost basis instead of taking cash. This uses the same one-item choice as a paid-off car from age 16 or the paid-off family home when no spouse remains. The kept value comes out of the share.
+- The family tree follows the lives you played. Each new entry carries the life ID, final net worth and first earned plate alongside the existing age, name and best job. There are no character portraits. Past lives use the founder's name. Richest compares final net worth, and longest-lived compares age at death across the family's finished lives on this device. Old entries without IDs use name, age and score to find a saved life. Missing amounts stay unknown.
+- Sixteen events require a continued life. Childhood closeness is remembered before adulthood, with current closeness as the fallback for old saves. A close bond can bring advice back. A distant one can bring resentment. Easygoing parenting combined with low discipline opens spending temptations. Other stories depend on siblings and the family home.
+- Save version 15 gives older lives the original 50% will. Existing endings stay on file. The extra family details are optional so an old continuation still opens.
+
 ## Phase 3 (this wins over everything below)
 
 The full request is in `docs/PHASE3.md`. These are the defaults chosen while building it.

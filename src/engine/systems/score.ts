@@ -8,15 +8,22 @@ import { theHome } from './homes'
 const list = (words: string[], gap = ', ') => (words.length < 2 ? (words[0] ?? '') : `${words.slice(0, -1).join(gap)}${gap === ', ' ? '' : ';'} and ${words[words.length - 1]}`)
 /** "a nurse manager", "who is nine" */
 const after = (p: Person) => (p.work ? article(doing(p)) : p.age < 18 ? `who is ${p.age}` : p.kid?.school ? `a student at ${p.kid.school.name}` : `who is ${p.age}`)
-/** Who gets what. A spouse takes half and the kids split the rest. The share of a child who has died goes to their own kids, and any family left stands in if there is nobody else. */
+/** Who gets what. A spouse normally takes half and the kids split the rest. The share of a child who has died goes to their own kids, and any family left stands in if there is nobody else. */
 export function heirsOf(life: Life): { person: Person; share: number }[] {
   const estate = Math.max(0, Math.round(netWorth(life)))
   const mate = spouseOf(life)
   const kids = kidsOf(life)
   const branches = [...kids.map(k => [k]), ...life.people.filter(p => p.role === 'child' && !p.alive).map(k => life.people.filter(p => p.alive && p.role === 'grandchild' && p.of === k.id)).filter(b => b.length)]
   const next = !mate && !branches.length ? life.people.filter(p => p.alive && ['mother', 'father', 'sibling'].includes(p.role)).map(p => [p]) : branches
-  const rest = estate * (mate && next.length ? 0.5 : mate ? 0 : 1)
-  return [...(mate ? [{ person: mate, share: Math.round(estate - rest) }] : []), ...next.flatMap(b => b.map(person => ({ person, share: Math.round(rest / next.length / b.length) })))]
+  const spouse = mate ? next.length ? Math.round(estate * (life.spousePercent ?? 50) / 100) : estate : 0
+  // Give any odd dollars to the first branches, then split within each branch.
+  const part = (n: number, count: number, i: number) => Math.floor(n / count) + Number(i < n % count)
+  return [
+    ...(mate ? [{ person: mate, share: spouse }] : []),
+    ...next.flatMap((branch, i) => branch.map((person, j) => ({
+      person, share: part(part(estate - spouse, next.length, i), branch.length, j),
+    }))),
+  ]
 }
 const average = (list: number[]) => (list.length ? sum(list) / list.length : 0)
 

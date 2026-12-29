@@ -1,0 +1,695 @@
+{
+  "source": "tuning",
+  "events": [
+    {
+      "id": "legacy_the_long_way_home",
+      "title": "The long way home",
+      "text": "You pass the corner where you used to stop for ice cream together. The stools are still red.",
+      "tone": "mixed",
+      "weight": 12,
+      "when": {
+        "legacy": "close",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Sit at the counter",
+          "outcomes": [
+            {
+              "text": "I ordered two scoops and remembered the ride home.",
+              "fx": {
+                "stats": {
+                  "happiness": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Walk the old route",
+          "outcomes": [
+            {
+              "text": "I took the long way home and cleared my head.",
+              "fx": {
+                "stats": {
+                  "stress": -4
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_sleep_on_it",
+      "title": "Sleep on it",
+      "text": "A big decision keeps you up. You remember hearing the same advice at the kitchen table. Give it one night.",
+      "tone": "mixed",
+      "weight": 12,
+      "when": {
+        "legacy": "close",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Wait until morning",
+          "outcomes": [
+            {
+              "text": "I slept on it. The answer looked different in daylight.",
+              "fx": {
+                "stats": {
+                  "discipline": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Talk it through",
+          "outcomes": [
+            {
+              "text": "I called someone who knew us both. We talked until midnight.",
+              "fx": {
+                "stats": {
+                  "stress": -4
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_an_empty_chair",
+      "title": "An empty chair",
+      "text": "A relative tells you how proud they were of you. You remember looking for them in the crowd and never finding them.",
+      "tone": "mixed",
+      "weight": 12,
+      "when": {
+        "legacy": "distant",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Say what it was like",
+          "outcomes": [
+            {
+              "text": "I finally said how much those empty seats hurt.",
+              "fx": {
+                "stats": {
+                  "stress": -4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Let the story stand",
+          "outcomes": [
+            {
+              "text": "I kept quiet. I was still angry on the ride home.",
+              "fx": {
+                "stats": {
+                  "happiness": -3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_unsent_letters",
+      "title": "Unsent letters",
+      "text": "You find three birthday cards addressed to you. None has a stamp.",
+      "tone": "mixed",
+      "weight": 12,
+      "when": {
+        "legacy": "distant",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Read all three",
+          "outcomes": [
+            {
+              "text": "I learned things I wish we had talked about.",
+              "fx": {
+                "stats": {
+                  "happiness": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Leave them sealed",
+          "outcomes": [
+            {
+              "text": "I put the cards away. I get to decide when I am ready.",
+              "fx": {
+                "stats": {
+                  "stress": -4
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_somebody_always_paid",
+      "title": "Somebody always paid",
+      "text": "Growing up, someone always picked up the check. Tonight everyone looks at you.",
+      "tone": "mixed",
+      "weight": 12,
+      "when": {
+        "legacy": "spoiled",
+        "age": [
+          18,
+          null
+        ],
+        "cash": [
+          200,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Ask for separate checks",
+          "outcomes": [
+            {
+              "text": "I checked the bill and paid my part.",
+              "fx": {
+                "stats": {
+                  "discipline": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Cover the table",
+          "outcomes": [
+            {
+              "text": "I spent more than I meant to on dinner.",
+              "fx": {
+                "cash": -85,
+                "stats": {
+                  "happiness": 2
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_the_expensive_one",
+      "title": "The expensive one",
+      "text": "You reach for the most expensive coat out of habit. Nobody is buying it for you this time.",
+      "tone": "mixed",
+      "weight": 12,
+      "when": {
+        "legacy": "spoiled",
+        "age": [
+          18,
+          null
+        ],
+        "cash": [
+          200,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Check the lining",
+          "outcomes": [
+            {
+              "text": "I spotted a torn seam and put it back.",
+              "fx": {
+                "stats": {
+                  "discipline": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Buy it anyway",
+          "outcomes": [
+            {
+              "text": "I wore it home and avoided checking my balance.",
+              "fx": {
+                "cash": -180,
+                "stats": {
+                  "happiness": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_the_spare_key",
+      "title": "The spare key",
+      "text": "Your sibling says the family house should have been theirs. They still carry a key.",
+      "tone": "mixed",
+      "weight": 12,
+      "when": {
+        "legacy": "home",
+        "age": [
+          18,
+          null
+        ],
+        "hasSibling": true
+      },
+      "choices": [
+        {
+          "label": "Hear them out",
+          "outcomes": [
+            {
+              "text": "We sat on the steps until we could talk without shouting.",
+              "fx": {
+                "rel": {
+                  "sibling": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "End the argument",
+          "outcomes": [
+            {
+              "text": "I asked for the key back. We stopped talking for a while.",
+              "fx": {
+                "rel": {
+                  "sibling": -7
+                },
+                "stats": {
+                  "stress": -2
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_a_familiar_name",
+      "title": "A familiar name",
+      "text": "Someone reads your last name out loud and asks if you plan to live up to it.",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {
+        "legacy": "any",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Ask what they remember",
+          "outcomes": [
+            {
+              "text": "I heard a story about my family that made me proud.",
+              "fx": {
+                "stats": {
+                  "happiness": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Introduce yourself again",
+          "outcomes": [
+            {
+              "text": "I told them what I want to be known for.",
+              "fx": {
+                "stats": {
+                  "reputation": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_side_b",
+      "title": "Side B",
+      "text": "A cassette in a box of family things has your name on it. Side A is blank.",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {
+        "legacy": "any",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Turn it over",
+          "outcomes": [
+            {
+              "text": "I heard a familiar voice singing me to sleep.",
+              "fx": {
+                "stats": {
+                  "stress": -4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Save it for later",
+          "outcomes": [
+            {
+              "text": "I labeled the tape and put it somewhere safe.",
+              "fx": {
+                "stats": {
+                  "discipline": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_the_recipe_card",
+      "title": "The recipe card",
+      "text": "The handwriting on a stained recipe card stops you cold. The last step is missing.",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {
+        "legacy": "any",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Cook from memory",
+          "outcomes": [
+            {
+              "text": "I got the smell right on the second try.",
+              "fx": {
+                "stats": {
+                  "happiness": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Ask around",
+          "outcomes": [
+            {
+              "text": "I wrote down three versions of the last step.",
+              "fx": {
+                "stats": {
+                  "smarts": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_a_library_fine",
+      "title": "A library fine",
+      "text": "A book from the estate has a library slip inside. It is decades overdue.",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {
+        "legacy": "any",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Take it back",
+          "outcomes": [
+            {
+              "text": "The librarian waved off the fine and thanked me.",
+              "fx": {
+                "stats": {
+                  "reputation": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Read it first",
+          "outcomes": [
+            {
+              "text": "I finally understood the notes in the margins.",
+              "fx": {
+                "stats": {
+                  "smarts": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_two_copies",
+      "title": "Two copies",
+      "text": "Your sibling wants the only family album. You want it too.",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {
+        "legacy": "any",
+        "age": [
+          8,
+          null
+        ],
+        "hasSibling": true
+      },
+      "choices": [
+        {
+          "label": "Scan every page",
+          "outcomes": [
+            {
+              "text": "We split the work and each kept a copy.",
+              "fx": {
+                "rel": {
+                  "sibling": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Keep the original",
+          "outcomes": [
+            {
+              "text": "I took the album home. My sibling left early.",
+              "fx": {
+                "rel": {
+                  "sibling": -7
+                },
+                "stats": {
+                  "stress": -2
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_a_bench_by_the_river",
+      "title": "A bench by the river",
+      "text": "Someone has left fresh flowers at the bench your family used to visit.",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {
+        "legacy": "any",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Leave a note",
+          "outcomes": [
+            {
+              "text": "I thanked a stranger for remembering.",
+              "fx": {
+                "stats": {
+                  "happiness": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Stay a while",
+          "outcomes": [
+            {
+              "text": "I sat by the water until the path lights came on.",
+              "fx": {
+                "stats": {
+                  "stress": -4
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_the_old_address",
+      "title": "The old address",
+      "text": "A letter arrives for someone your family buried. It is an invitation to a reunion.",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {
+        "legacy": "any",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Write back",
+          "outcomes": [
+            {
+              "text": "I sent a photo for the memorial table.",
+              "fx": {
+                "stats": {
+                  "reputation": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Keep the envelope",
+          "outcomes": [
+            {
+              "text": "I traced the old address with my finger and smiled.",
+              "fx": {
+                "stats": {
+                  "happiness": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_the_tool_roll",
+      "title": "The tool roll",
+      "text": "You inherit a canvas roll of tools. Each handle has the same initials carved in it.",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {
+        "legacy": "any",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Learn to use them",
+          "outcomes": [
+            {
+              "text": "I fixed a loose hinge with a family screwdriver.",
+              "fx": {
+                "stats": {
+                  "smarts": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Clean the handles",
+          "outcomes": [
+            {
+              "text": "I rubbed oil into the wood until the initials stood out.",
+              "fx": {
+                "stats": {
+                  "discipline": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "legacy_birthday_reminder",
+      "title": "Birthday reminder",
+      "text": "Your phone reminds you to call someone who died. You forgot the reminder repeats.",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {
+        "legacy": "any",
+        "age": [
+          8,
+          null
+        ]
+      },
+      "choices": [
+        {
+          "label": "Change the reminder",
+          "outcomes": [
+            {
+              "text": "I set aside the day to remember them.",
+              "fx": {
+                "stats": {
+                  "stress": -4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "label": "Call family instead",
+          "outcomes": [
+            {
+              "text": "We traded birthday stories for an hour.",
+              "fx": {
+                "stats": {
+                  "happiness": 3
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
