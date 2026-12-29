@@ -163,6 +163,18 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - **Openings put what you trained for first,** so a new teacher always sees teaching jobs even with this many careers.
 - **The balance report** now plays 24 plans. The newer ones and the easygoing ones get fewer lives each, so it finishes in a few minutes.
 
+## Phase 3, step 6: real car photos
+
+This replaces the drawn cars. The side-view drawings stay as the placeholder for any car that has no photo, or when a photo will not load.
+
+- Photos come from Wikimedia Commons only. Allowed licenses: public domain, CC0, CC BY and CC BY-SA. The data check refuses anything else.
+- One photo per model and generation, and an extra one for a trim that looks different. A photo must be the exact generation. If there is no good one, the car keeps its drawing and goes on the list of missing photos. We never use a near match.
+- A listing's paint is the paint in the photo, so the words and the picture agree. Cars in old saves show their photo's paint too.
+- Photos are edited: background removed, plates blurred, people removed, light evened out, a light illustrated finish. The shape is never changed. Edited CC BY-SA photos keep that license, and the credits page says so.
+- The credits page shows the photo, its author, a link to the original and its license.
+- Photos are not part of the first download. The phone keeps each one after it has been seen once.
+- Downloads from Commons go one at a time at the pace their robots.txt asks for.
+
 ## Phase 2, step 7: cars that look like the real car
 
 - Every one of the 263 models has its own drawing, and most have one per generation (467 shapes). A 2005 Civic and a 2027 Civic do not share a shape.

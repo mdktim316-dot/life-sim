@@ -1,4 +1,5 @@
 // Dealer lots. Stock is worked out from the life's seed and the year, so it is never saved. Only what you did there is.
+import { photoOf } from '../photos'
 import { CATALOG, NEWEST, accidentFactor, carId, catalogRow, conditionFactor, fairPrice, isLux, kindOf, milesFactor, normalMiles, slug, trimFits, trimPrice, type CatalogRow, type Trim } from '../catalog'
 import { DEALERS, DEALING, carModel, dealerById, dealerName, paintsFor, type Dealer, type DealerId, type Stock } from '../data'
 import type { Life, LotState } from '../types'
@@ -17,6 +18,8 @@ export interface Listing {
 /** Fast cars come in any color. Most people buy everything else in white, gray, silver or black. */
 const isPlain = (hex: string) => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) < 26 }
 export function factoryColors(modelId: string, loud: boolean): string[] {
+  const photo = photoOf(modelId)
+  if (photo) return [photo.paint]
   const all = paintsFor(modelId)
   return all.concat(loud ? [] : all.filter(p => isPlain(p.hex)), loud ? [] : all.filter(p => isPlain(p.hex))).map(p => p.id)
 }

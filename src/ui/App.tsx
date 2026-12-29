@@ -4,6 +4,8 @@ import { netWorth } from '../engine/util'
 import { cityById } from '../engine/data'
 import { gradeName } from '../engine/systems/child'
 import { CarArt } from './CarArt'
+import { Credits } from './Credits'
+import { PHOTOS } from '../engine/photos'
 import { money, short } from './format'
 import { icons } from './icons'
 import { PendingSheet } from './PendingSheet'
@@ -75,6 +77,7 @@ function Title() {
   const { life, past } = useGame()
   const [ask, setAsk] = useState(false)
   const [about, setAbout] = useState(false)
+  const [credits, setCredits] = useState(false)
   const playing = life && !life.dead
   return (
     <div className="screen title">
@@ -94,7 +97,9 @@ function Title() {
         <p>All money is in 2027 dollars for your whole life, and investment returns are after inflation. Pay, taxes, tuition and loan rates come from published numbers where we could find them. The rest is our best estimate, and the math is simpler than real life.</p>
         <p>This game is fiction and is not affiliated with, or approved by, any company, school, hospital, store or car maker named in it. Their names belong to them. The people, events and storylines are made up, and so is every organization in a story about fraud, crime, lawsuits or malpractice.</p>
         <p>This is a game, not financial advice. Your saves stay on this device.</p>
+        {PHOTOS.length > 0 && <button className="ghost" onClick={() => { setAbout(false); setCredits(true) }}>Photo credits<small>Who took each car photo, and its license</small></button>}
       </Sheet>}
+      {credits && <Sheet title="Photo credits" onClose={() => setCredits(false)}><Credits /></Sheet>}
     </div>
   )
 }

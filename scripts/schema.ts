@@ -96,6 +96,12 @@ export const catalogFile = z.looseObject({
 })
 const paint = z.strictObject({ id: z.string().regex(/^[a-z0-9]+(_[a-z0-9]+)+$/), name: z.string(), hex: z.string().regex(/^#[0-9a-f]{6}$/i) })
 export const paintsFile = z.strictObject({ note: z.string(), makes: z.record(z.string(), z.array(paint).min(1)), models: z.record(z.string(), z.array(paint).min(1)), ...cited })
+/** Only licenses that let a game use and edit the photo. */
+export const photoLicense = z.string().regex(/^(CC0|Public domain|CC BY(-SA)? \d(\.\d)?( [a-z]{2})?)$/i)
+export const carPhotosFile = z.strictObject({
+  source: z.string().url(), note: z.string(), changes: z.string(), older: z.record(z.string(), z.string()),
+  photos: z.array(z.strictObject({ car: z.string(), to: z.number().int().optional(), trims: z.array(z.string()).min(1).optional(), pic: z.string().optional(), year: z.number().int(), paint: z.string(), by: z.string().min(1), license: photoLicense, licenseUrl: z.string(), page: z.string().startsWith('https://commons.wikimedia.org/wiki/File:') })),
+})
 const spec = z.looseObject({ d: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional(), to: z.number().int().optional(), b: z.string().optional() })
 export const carArtFile = z.strictObject({ note: z.string().optional(), bases: z.record(z.string(), spec), trims: z.record(z.string(), spec), older: z.record(z.string(), z.string()), models: z.record(z.string(), z.array(spec).min(1)), ...cited })
 const hexColor = z.string().regex(/^#[0-9a-f]{6}$/i)

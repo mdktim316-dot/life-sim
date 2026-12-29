@@ -1,0 +1,7 @@
+{
+  "source": "https://commons.wikimedia.org",
+  "note": "One real photo for each model and generation. 'to' is the last model year it covers, and the last one of a model has none. 'trims' limits a photo to those trims. The picture itself is public/cars/<car>-<to or now>.webp, or the name in 'pic'. Every photo needs its author, license and page. A car without a photo uses its drawing from carart.json.",
+  "changes": "The background was removed, the license plate was blurred, light and color were evened out, and a light illustrated finish was added. The car's shape and details were not changed.",
+  "older": {"civic_2005": "civic/lx/2005", "corolla_2012": "corolla/le/2012", "grand_cherokee_2016": "grand_cherokee/laredo/2016", "bmw3_2020": "bmw3/330i/2020", "c43_2023": "cclass/amg-c-43/2023", "c8_2021": "c8/1lt/2021", "z06_2027": "c8z06/1lz/2027"},
+  "photos": []
+}

@@ -1,7 +1,8 @@
 // Every car in the game from one set of tools. The measurements live in src/data/carart.json, one row per model and generation.
-import { memo, useId } from 'react'
+import { memo, useId, useState } from 'react'
 import art from '../data/carart.json'
 import { paintHex } from '../engine/data'
+import { photoOf, picName } from '../engine/photos'
 import { rounded, shape, type CarSpec, type Drawn, type Patch, type Pt } from './art/carshape'
 import { Face } from './art/wheels'
 
@@ -126,7 +127,16 @@ const RUST = '#7a4526'
 const bits = (seed: string) => { let h = 7; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return (n: number) => { h = (h * 1103515245 + 12345) >>> 0; return ((h >>> 8) % 1000) / 1000 * n } }
 
 export interface CarLook { id: string; color: string; condition?: number; accidents?: number; seed?: string; work?: Record<string, number>; title?: string }
-export const CarArt = memo(function CarArt({ id, color, condition = 90, accidents = 0, seed = id, work, title }: CarLook) {
+/** The real car if there is a photo of it, and the drawing if there is not or it will not load. */
+export const CarArt = memo(function CarArt(look: CarLook) {
+  const photo = photoOf(look.id)
+  const [lost, setLost] = useState('')
+  const name = photo && picName(photo)
+  if (!name || lost === name) return <Drawing {...look} />
+  const worn = Math.max(0, Math.min(1, (78 - (look.condition ?? 90)) / 60))
+  return <img className="car photo" src={`${import.meta.env.BASE_URL}cars/${name}.webp`} width={960} height={540} alt={look.title ?? ''} loading="lazy" decoding="async" draggable={false} onError={() => setLost(name)} style={worn ? { filter: `saturate(${1 - worn * 0.35}) sepia(${worn * 0.22}) brightness(${1 - worn * 0.14}) contrast(${1 - worn * 0.08})` } : undefined} />
+})
+function Drawing({ id, color, condition = 90, accidents = 0, seed = id, work, title }: CarLook) {
   const uid = useId().replace(/[^a-z0-9]/gi, '')
   const stock = specOf(id)
   const c = work?.wheels === undefined ? stock : { ...stock, wh: 'split', wc: 'bronze' }
@@ -220,4 +230,4 @@ export const CarArt = memo(function CarArt({ id, color, condition = 90, accident
       </g>}
     </svg>
   )
-})
+}

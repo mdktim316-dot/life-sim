@@ -25,7 +25,9 @@ export default defineConfig({
         ],
       },
       // Everything has to fit in the offline copy. The limit is per file
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Car photos are kept once you have seen them, so the first load stays small
+        runtimeCaching: [{ urlPattern: /\/cars\/[^/]+\.webp$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'cars', expiration: { maxEntries: 600 } } }] },
     }),
   ],
   // The stories, the drawings and React change at different times, so a small update stays a small download

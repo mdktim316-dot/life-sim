@@ -5,6 +5,7 @@ import { carQuote, carTerms, garageSpots } from '../../engine/systems/cars'
 import { dealWord, findListing, inspectionCost, listings, report, type Listing } from '../../engine/systems/dealers'
 import { freeCash } from '../../engine/systems/budget'
 import { FreeAfter } from '../Budget'
+import { paintShown } from '../../engine/photos'
 import { CarArt } from '../CarArt'
 import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Slide } from '../parts'
 import { icons } from '../icons'
@@ -70,7 +71,7 @@ function ListingRow({ l, story }: { l: Listing; story: boolean }) {
       <CarArt id={l.modelId} color={l.color} condition={l.inspected ? l.real.condition : l.condition} accidents={l.accidents} seed={l.id} />
       <span>
         <b>{l.name}</b>
-        <small>{l.isNew ? 'New' : miles(l.miles)}, {l.isNew ? colorName(l.color) : `${shape(l.condition).toLowerCase()}${l.accidents ? `, ${plural(l.accidents, 'accident')}` : ''}`}{l.certified ? ', certified' : ''}</small>
+        <small>{l.isNew ? 'New' : miles(l.miles)}, {l.isNew ? colorName(paintShown(l.modelId, l.color)) : `${shape(l.condition).toLowerCase()}${l.accidents ? `, ${plural(l.accidents, 'accident')}` : ''}`}{l.certified ? ', certified' : ''}</small>
         <span className="tagprice"><strong>{money(l.price)}</strong>{deal.word !== 'Fair price' && <em className={deal.tone}>{deal.word}</em>}</span>
         {story && <q>{l.story}</q>}
       </span>
@@ -96,14 +97,14 @@ export function ListingPage({ life, id }: { life: Life; id?: string }) {
         <button className="go" disabled={life.age < 16} onClick={() => setBuying(true)}>{life.age < 16 ? 'License at 16' : 'Buy it'}</button>
       </div>}>
       <div className="hero small showcase">
-        <CarArt id={l.modelId} color={l.color} condition={l.inspected ? l.real.condition : l.condition} accidents={l.accidents} seed={l.id} title={`${l.name}, ${colorName(l.color)}`} />
+        <CarArt id={l.modelId} color={l.color} condition={l.inspected ? l.real.condition : l.condition} accidents={l.accidents} seed={l.id} title={`${l.name}, ${colorName(paintShown(l.modelId, l.color))}`} />
         <strong>{l.name}</strong>
         <span className="tagprice big"><strong>{money(l.price)}</strong><em className={deal.tone}>{deal.word}</em></span>
         {l.haggled && l.price < l.asking && <small>Down from {money(l.asking)}</small>}
         <q>{l.story}</q>
       </div>
       <Section title={l.certified ? 'Certified used' : l.isNew ? 'Brand new' : 'The listing'} aside={l.inspected ? 'Inspected' : undefined}>
-        <Row label="Paint" value={colorName(l.color)} />
+        <Row label="Paint" value={colorName(paintShown(l.modelId, l.color))} />
         <Row label="Miles" note={l.isNew ? undefined : m.miles * 0.75 > l.miles ? 'Low for its age' : l.miles > m.miles * 1.3 ? 'High for its age' : undefined} value={l.miles.toLocaleString('en-US')} />
         <div className="meter wide"><span>Condition</span><Bar value={l.inspected ? l.real.condition : l.condition} tone={(l.inspected ? l.real.condition : l.condition) < 40 ? 'low' : 'own'} /><b>{shape(l.inspected ? l.real.condition : l.condition)}</b></div>
         <Row label="Accident history" value={crashes(l.inspected ? l.real.accidents : l.accidents)} tone={(l.inspected ? l.real.accidents : l.accidents) ? 'bad' : undefined} />

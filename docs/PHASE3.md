@@ -61,5 +61,19 @@ When done, tell me what changed, and also try to think of and research how other
 | 3. Housing and real consequences | done |
 | 4. Specialties | done |
 | 5. More variety | done, see `sim/REPEATS.md` |
-| 6. Car art | not started |
+| 6. Car photos (new approach, see below) | the game side is ready, photos not added yet, not published |
 | Research: what keeps players | not started |
+
+## Step 6 was replaced
+
+The owner stopped the drawn car art and sent this instead (the last line arrived cut off):
+
+> Stop the 3D car art, cancel any renders, and don't publish it. This replaces step 6. Put back the side-view art that was live before step 6 as a temporary placeholder, using git history. Don't undo steps 1 to 5.
+>
+> NEW APPROACH: stop drawing cars with code. Use real photos as the base so every car looks exactly like it does in real life.
+>
+> 1. Source photos from Wikimedia Commons.
+> 2. Match the exact model and generation. Front three-quarter view, whole car visible, clean light. Check each one by eye.
+> 3. Make them match: remove the background, same angle direction, size, ground shadow and backdrop. Blur license plates and remove people. Add a light illustrated finish like a car select screen in a racing game, but don't change the car's shape or details.
+> 4. Colors: make the listing's paint match the photo, or recolor only the body if it looks natural.
+> 5. Credits: add a page in About with each photo's author

@@ -1,7 +1,8 @@
 // The art page: every car and home in the game with the names covered. Tap one to see what it is.
 import { useState, type ReactNode } from 'react'
 import { CATALOG } from '../../engine/catalog'
-import { HOME_TYPES, PICKABLE, carName, paintsFor, regionOf } from '../../engine/data'
+import { HOME_TYPES, PICKABLE, carName, colorName, paintsFor, regionOf } from '../../engine/data'
+import { paintShown } from '../../engine/photos'
 import { CarArt } from '../CarArt'
 import { HomeArt } from '../HomeArt'
 import { icons } from '../icons'
@@ -16,8 +17,8 @@ function cars(kind: string): Piece[] {
   return CATALOG.filter(r => kind === 'all' || r.kind === kind).map(row => {
     const id = `${row.id}/base/${row.years[1]}`
     const paints = paintsFor(id)
-    const paint = paints[seedOf(row.id) % paints.length]
-    return { id, art: <CarArt id={id} color={paint.id} />, name: carName(id).replace(/ base$/i, ''), more: paint.name }
+    const paint = paintShown(id, paints[seedOf(row.id) % paints.length].id)
+    return { id, art: <CarArt id={id} color={paint} />, name: carName(id).replace(/ base$/i, ''), more: colorName(paint) }
   })
 }
 function homes(kind: string): Piece[] {
