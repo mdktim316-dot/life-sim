@@ -54,7 +54,7 @@ export const PATHS: PathId[] = ['accounting', 'banking', 'medicine', 'trade', 't
 /** Added later. The report plays fewer of these, savers only. */
 export const MORE = (Object.keys(PLANS) as PathId[]).filter(p => !PATHS.includes(p))
 export const WEALTHS: Wealth[] = ['poor', 'working', 'middle', 'upper', 'rich']
-export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; drive?: Drive; family?: boolean | 'busy'; until?: number; onYear?: (life: Life) => void }
+export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; drive?: Drive; family?: boolean | 'busy'; until?: number; seen?: string[]; onYear?: (life: Life) => void }
 
 export function setupFor(path: PathId, seed: number, o: BotOptions = {}): Setup {
   const rng = new Rng(hash(`bot|${path}|${seed}`))
@@ -65,7 +65,7 @@ export function setupFor(path: PathId, seed: number, o: BotOptions = {}): Setup 
 const rank = (path: PathId, id: string) => { const i = plan(path).want.indexOf(id); return i < 0 ? 9 : i }
 
 export function playLife(path: PathId, style: Style, seed: number, o: BotOptions = {}): Life {
-  const life = newLife(setupFor(path, seed, o), seed)
+  const life = newLife({ ...setupFor(path, seed, o), ...(o.seen ? { eventsSeen: o.seen } : {}) }, seed)
   const rng = new Rng(hash(`choices|${seed}|${style}`))
   const act = (a: Action) => {
     const error = perform(life, a)

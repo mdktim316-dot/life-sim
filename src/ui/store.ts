@@ -1,4 +1,5 @@
 // Holds the one life being played. Every action goes through `act`, which autosaves.
+import { addSeen } from '../engine/seen'
 import { useSyncExternalStore } from 'react'
 import { newLife, step, type Action, type Big, type Life, type Setup } from '../engine'
 import { refusal, resultOf, settingLine, type Result } from '../engine/result'
@@ -126,7 +127,7 @@ function eventsSeen(): string[] {
 function sawEvents(life: Life | null) {
   if (!life) return
   const now = Object.keys(life.memory.seen)
-  try { localStorage.setItem(TOLD, JSON.stringify([...eventsSeen().filter(k => !now.includes(k)), ...now].slice(-160))) } catch { /* Same as above. */ }
+  try { localStorage.setItem(TOLD, JSON.stringify(addSeen(eventsSeen(), now))) } catch { /* Same as above. */ }
 }
 export function begin(setup: Setup, seed = newSeed()) {
   sawEvents(state.life)
