@@ -3,7 +3,7 @@ import {
   type CareerDef, type LevelDef,
 } from '../data'
 import type { Effort, Job, Life, Opening, PendingOption } from '../types'
-import { band, bandPosition, big, bump, clamp, cityPay, inline, lerp, money, regret, round, say, uid, win, withArticle } from '../util'
+import { band, bandPosition, big, bump, clamp, cityPay, inline, lerp, money, regret, round, say, uid, win, withArticle, tell } from '../util'
 import { stream, type Rng } from '../rng'
 import { collegeDegree, currentGpa, isResident } from '../cond'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
@@ -151,7 +151,7 @@ export function endJob(life: Life, why: string) {
     if (job.years >= 3 && !('gi_bill' in life.memory.flags)) {
       life.memory.flags.gi_bill = life.turn
       life.memory.flags.gi_years = 4
-      say(life, 'good', 'You earned the GI Bill: four years of tuition and a housing check if you go to school.')
+      tell(life, 4, 'good', 'You earned the GI Bill: four years of tuition and a housing check if you go to school.')
     }
   }
   if (life.money.firmCapital > 0) {
@@ -190,7 +190,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
   life.career.part = null
   life.edu.hours = 'none'
   life.career.openings = life.career.openings.filter(x => !(x.careerId === o.careerId && x.employer === o.employer && x.level === o.level))
-  if (!quiet) say(life, 'work', `${def.selfEmployed ? `You went out on your own as ${withArticle(o.title)}` : `You started as ${withArticle(o.title)} at ${o.employer}`} for ${money(o.pay)}${moved ? `, and moved to ${cityById(o.city).name}` : ''}.`)
+  if (!quiet) tell(life, 2, 'good', `${def.selfEmployed ? `You went out on your own as ${withArticle(o.title)}` : `You started as ${withArticle(o.title)} at ${o.employer}`} for ${money(o.pay)}${moved ? `, and moved to ${cityById(o.city).name}` : ''}.`)
 }
 
 export function offerCard(life: Life, o: Opening) {
@@ -211,7 +211,7 @@ export function resolveOffer(life: Life, option: string, o: Opening) {
     const win = clamp(w.counterWin + (life.stats.reputation - 50) / 250 + (life.career.perf - 50) / 250, 0.25, 0.8)
     if (roll < win) {
       o.pay = round(o.pay * (1 + rng.range(w.counterBump[0], w.counterBump[1])), 250)
-      say(life, 'good', `They came back at ${money(o.pay)}.`)
+      say(life, 'good', `${o.employer} raised the offer to ${money(o.pay)}.`)
     } else if (roll > 1 - w.counterLose) {
       say(life, 'bad', `${o.employer} went with someone else after you asked for more.`)
       return
@@ -275,14 +275,14 @@ export function workYear(life: Life): WorkYear {
   if (def.swing) {
     const swing = clamp(1 + rng.normal(0, def.swing) + (life.world.phase === 'boom' ? 0.1 : life.world.phase === 'recession' ? -0.22 : 0) + (career.perf - 50) / 250, 0.35, 1.8)
     salary *= swing
-    say(life, swing < 0.85 ? 'bad' : swing > 1.15 ? 'good' : 'work', swing < 0.85 ? `Slow year for the business. You cleared ${money(salary)}.` : swing > 1.15 ? `The phone never stopped. You cleared ${money(salary)}.` : `A steady year for the business. You cleared ${money(salary)}.`)
+    tell(life, 3, swing < 0.85 ? 'bad' : swing > 1.15 ? 'good' : 'work', swing < 0.85 ? `Your business had a slow year and you cleared ${money(salary)}.` : swing > 1.15 ? `Your business had a big year and you cleared ${money(salary)}.` : `Your business had a steady year and you cleared ${money(salary)}.`)
   }
   if (lv.bonus) {
     const rank = clamp((career.perf - 38) / 42 + rng.normal(0, 0.14), 0, 1)
     const share = lerp(lv.bonus[0], lv.bonus[1], rank) * eco.bonus
     bonus = round(job.pay * share, 1000)
-    const bucket = rank > 0.68 ? 'Top bucket' : rank > 0.32 ? 'Middle bucket' : 'Bottom bucket'
-    say(life, rank > 0.68 ? 'good' : rank > 0.32 ? 'work' : 'bad', `Bonus day. ${bucket}: ${money(bonus)}${life.world.phase === 'recession' ? ' in a bad year for deals' : life.world.phase === 'boom' ? ' in a hot market' : ''}.`)
+    const bucket = rank > 0.68 ? 'in the top group' : rank > 0.32 ? 'in the middle group' : 'in the bottom group'
+    tell(life, 4, rank > 0.68 ? 'good' : rank > 0.32 ? 'work' : 'bad', `Your bonus was ${money(bonus)}, ${bucket}${life.world.phase === 'recession' ? ' in a bad year for deals' : life.world.phase === 'boom' ? ' in a hot market' : ''}.`)
     if (bonus > 400000) win(life, `A ${money(bonus)} bonus`, 70)
   } else if (career.perf >= 68 && !['retail', 'trade', 'teaching', 'medicine'].includes(def.group)) bonus = round(job.pay * 0.04, 100)
 
@@ -296,7 +296,7 @@ export function workYear(life: Life): WorkYear {
       job.level = 1
       startRepayment(life)
       job.level = 0
-      say(life, 'good', `You finished residency. ${years} years of ${inline(specialtyById(job.specialty!).name)} training, and you are finally the one who signs the chart.`)
+      tell(life, 1, 'good', `You finished residency. ${years} years of ${inline(specialtyById(job.specialty!).name)} training, and you are finally the one who signs the chart.`)
       big(life, { kind: 'license', head: specialtyById(job.specialty!).title, sub: `${years} years of residency, done` })
       win(life, `Became ${withArticle(specialtyById(job.specialty!).title)}`, 95)
       bump(life, 'reputation', 8)
@@ -308,7 +308,7 @@ export function workYear(life: Life): WorkYear {
   // Layoffs and firings
   const layoff = def.layoff * eco.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6)
   if (career.perf < w.firePerf && rng.chance(0.45)) {
-    say(life, 'bad', `${job.employer} let you go. ${job.boss} said your work had not been there for a while, and you could not really argue.`)
+    tell(life, 2, 'bad', `You were fired from ${job.employer}. ${job.boss} said your work had not been there for a while, and you could not really argue.`)
     regret(life, `Fired from ${job.employer}`, 35)
     bump(life, 'happiness', -12)
     bump(life, 'reputation', -7)
@@ -318,7 +318,7 @@ export function workYear(life: Life): WorkYear {
   if (rng.chance(layoff)) {
     const severance = round(job.pay * w.severance, 100)
     const ui = Math.min(18000, job.pay * w.unemploymentPay)
-    say(life, 'bad', `${job.employer} cut ${life.world.phase === 'recession' ? 'a tenth of the company' : 'your team'} and your job went with it. You got ${money(severance)} in severance.`)
+    tell(life, 2, 'bad', `You were laid off from ${job.employer} with ${money(severance)} in severance. They cut ${life.world.phase === 'recession' ? 'a tenth of the company' : 'your whole team'}.`)
     bump(life, 'happiness', -10)
     bump(life, 'stress', 10)
     endJob(life, 'Laid off')
@@ -338,7 +338,7 @@ export function workYear(life: Life): WorkYear {
       }
     } else {
       flags.ready_promo = life.turn
-      say(life, 'work', `You have everything it takes for ${step.title}. Ask for the promotion.`)
+      say(life, 'work', `You have everything it takes for ${step.title}, so ask for the promotion.`)
     }
   } else {
     delete flags.ready_promo
@@ -350,7 +350,7 @@ export function workYear(life: Life): WorkYear {
   }
   if (lv.maxYears && job.yearsAtLevel >= lv.maxYears && step?.standing.status !== 'ready') {
     const severance = round(job.pay * 0.25, 1000)
-    say(life, 'bad', `${job.employer} told you, politely, that there was no next step for you there. Up or out, and it was out. ${step ? `${missingLine(step.standing)}. ` : ''}They paid you ${money(severance)} to leave quietly.`)
+    tell(life, 2, 'bad', `You were not promoted at ${job.employer}, and it was up or out. ${step ? `${missingLine(step.standing)}. ` : ''}They paid you ${money(severance)} to leave quietly.`)
     bump(life, 'happiness', -8)
     endJob(life, 'Not promoted')
     return { salary, bonus, other: severance }
@@ -380,7 +380,7 @@ export function promote(life: Life) {
   job.pay = round(Math.max(before * 1.05, band(range, t)), 250)
   life.career.peakPay = Math.max(life.career.peakPay, job.pay)
   life.career.passedOver = 0
-  say(life, 'good', `${careerById(job.careerId).selfEmployed ? `Your own business grew: ${inline(job.title)}` : `Promoted to ${inline(job.title)} at ${job.employer}`}. Your pay goes from ${money(before)} to ${money(job.pay)}.`)
+  tell(life, 2, 'good', careerById(job.careerId).selfEmployed ? `Your own business grew to ${inline(job.title)}, and a normal year went from ${money(before)} to ${money(job.pay)}.` : `You were promoted to ${inline(job.title)} at ${job.employer}!`)
   big(life, { kind: 'promotion', head: job.title, sub: def.selfEmployed ? 'Your own business' : job.employer, from: Math.round(before), to: Math.round(job.pay) })
   win(life, `Made ${inline(job.title)}`, 25 + job.level * 9)
   bump(life, 'happiness', 6)
@@ -431,13 +431,12 @@ export function askRaise(life: Life): string | null {
   const rng = stream(life, 'askraise')
   if (standing.status === 'ready' || rng.chance(standing.odds)) {
     const [lo, hi] = PROMOTION.raise
-    const before = job.pay
-    job.pay = round(Math.min(payTop(life), before * (1 + lerp(lo, hi, clamp((life.career.perf - PROMOTION.raiseNeed) / 30, 0, 1)))), 50)
+    job.pay = round(Math.min(payTop(life), job.pay * (1 + lerp(lo, hi, clamp((life.career.perf - PROMOTION.raiseNeed) / 30, 0, 1)))), 50)
     life.career.peakPay = Math.max(life.career.peakPay, job.pay)
-    say(life, 'good', `You asked for a raise and got it. ${money(before)} to ${money(job.pay)}.`)
+    say(life, 'good', 'You asked for a raise and got it.')
     bump(life, 'happiness', 3)
   } else {
-    say(life, 'work', `You asked for a raise. ${job.boss} said to come back after a stronger year.`)
+    say(life, 'work', `You asked for a raise and ${job.boss} said to come back after a stronger year.`)
     bump(life, 'happiness', -2)
   }
   return null

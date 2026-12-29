@@ -1,7 +1,7 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "parent_diagnosis", "title": "A call from home", "tone": "bad", "weight": 1.1, "when": {"age": [27, 62], "hasParent": true},
+    {"id": "parent_diagnosis", "title": "A call from home", "tone": "bad", "news": 1, "weight": 1.1, "when": {"age": [27, 62], "hasParent": true},
       "text": "It is {parent}, and the small talk runs out fast. The scan found something, and the doctors want to start treatment next week. {parent} says you don't need to come, and then says it again.",
       "amounts": {"cost": [1800, 4200]},
       "choices": [
@@ -9,7 +9,7 @@
         {"label": "Send money and call on Sundays", "cost": "cost", "outcomes": [{"text": "The money covered a home aide and the parking. The Sunday calls got shorter as the weeks went on.", "fx": {"cash": "-cost", "rel": {"parents": 4}, "stats": {"stress": 4}}, "follow": {"event": "parent_recovery", "in": [1, 2]}}]},
         {"label": "Take them at their word", "outcomes": [{"text": "They said not to come, so you didn't. A cousin sent a photo from the hospital, and you looked at who was standing in it.", "fx": {"rel": {"parents": -14}, "stats": {"happiness": -5}, "regret": "Stayed away when a parent was sick"}}]}
       ] },
-    {"id": "parent_recovery", "title": "The scan came back", "tone": "mixed", "weight": 0, "scheduled": true, "when": {"hasParent": true},
+    {"id": "parent_recovery", "title": "The scan came back", "tone": "mixed", "news": 1, "weight": 0, "scheduled": true, "when": {"hasParent": true},
       "text": "",
       "outcomes": [
         {"p": 0.66, "text": "The scan was clean. {parent} read you the report over the phone, stopped, and read the good line again.", "kind": "good", "fx": {"stats": {"happiness": 8, "stress": -6}}},
@@ -37,13 +37,13 @@
         {"label": "Take the pills", "outcomes": [{"text": "One pill every morning with coffee. The number came down, and you felt exactly the same, which the doctor said was the point.", "fx": {"stats": {"health": 6}, "cash": -300, "flag": ["bp_seen"]}}]},
         {"label": "Say you'll keep an eye on it", "outcomes": [{"text": "You put the pamphlet in the glove box.", "fx": {"stats": {"health": -3}, "flag": ["bp_seen"]}, "follow": {"event": "heart_event", "in": [3, 9]}}]}
       ] },
-    {"id": "heart_event", "title": "Chest pain", "tone": "bad", "weight": 0, "scheduled": true, "when": {"stats": {"health": [0, 72]}},
+    {"id": "heart_event", "title": "Chest pain", "tone": "bad", "news": 1, "weight": 0, "scheduled": true, "when": {"stats": {"health": [0, 72]}},
       "text": "",
       "amounts": {"bill": [38000, 96000]},
       "outcomes": [
         {"text": "You thought it was something you ate. A stranger in the parking lot saw your face and called 911. The surgeon said another hour would have been the end of it, and asked if anyone had ever warned you.", "fx": {"medical": "bill", "stats": {"health": -20, "happiness": -8, "stress": 8}, "regret": "Ignored the first warning about your heart"}}
       ] },
-    {"id": "appendix", "title": "Three in the morning", "tone": "bad", "weight": 0.7, "when": {"age": [18, 55]},
+    {"id": "appendix", "title": "Three in the morning", "tone": "bad", "news": 1, "weight": 0.7, "when": {"age": [18, 55]},
       "text": "",
       "amounts": {"bill": [19000, 41000]},
       "outcomes": [
@@ -56,7 +56,7 @@
         {"label": "Do the full course of therapy", "cost": "therapy", "outcomes": [{"text": "Twice a week for four months, on a mat next to a man recovering from a hip. It worked. You still lift with your legs.", "fx": {"cash": "-therapy", "stats": {"health": 3, "stress": 2}}}]},
         {"label": "Rest it and push through", "outcomes": [{"p": 0.45, "text": "It took most of the year, but it settled down.", "fx": {"stats": {"health": -3, "happiness": -2}}}, {"p": 0.55, "text": "It never fully went away. You know before the weather does when it is going to rain.", "fx": {"stats": {"health": -8, "happiness": -4}}}]}
       ] },
-    {"id": "friend_wedding", "title": "Save the date", "tone": "good", "weight": 1.2, "when": {"age": [24, 38], "hasFriend": true},
+    {"id": "friend_wedding", "title": "Save the date", "tone": "good", "news": 1, "weight": 1.2, "when": {"age": [24, 38], "hasFriend": true},
       "text": "{friend} is getting married, three states away, on a Friday. With the flight, the hotel, the suit and the gift it comes to about {cost}.",
       "amounts": {"cost": [1100, 2300]},
       "choices": [
@@ -84,7 +84,7 @@
         {"label": "Take a real vacation", "cost": "trip", "outcomes": [{"p": 0.7, "text": "You turned the phone off at the airport. It took four days to stop reaching for it, and then you had three good ones.", "fx": {"cash": "-trip", "stats": {"stress": -11, "happiness": 5}, "perf": -1}}, {"p": 0.3, "text": "You answered email from a beach chair. You came home with a tan and the same jaw ache.", "fx": {"cash": "-trip", "stats": {"stress": -3}}}]},
         {"label": "Push through it", "outcomes": [{"p": 0.4, "text": "The busy stretch ended before you did. Barely.", "fx": {"stats": {"stress": 2, "health": -2}, "perf": 3}}, {"p": 0.6, "text": "You pushed through it the way people push through a wall. You were sick for most of November.", "fx": {"stats": {"stress": 7, "health": -7, "happiness": -4}}}]}
       ] },
-    {"id": "lump", "title": "A small lump", "tone": "bad", "weight": 0.9, "when": {"age": [40, 72]},
+    {"id": "lump", "title": "A small lump", "tone": "bad", "news": 1, "weight": 0.9, "when": {"age": [40, 72]},
       "text": "You find it in the shower and tell yourself it was always there. It does not hurt. You check it again the next morning, and the morning after that.",
       "choices": [
         {"label": "Call the doctor this week", "outcomes": [{"p": 0.72, "text": "It was nothing. The doctor said so kindly, as if you were not the first person that week to cry in the parking lot.", "fx": {"cash": -350, "stats": {"stress": 2, "happiness": 3}}}, {"p": 0.28, "text": "It was cancer, and it was early. Surgery, six weeks of radiation, and then a doctor who smiled with her whole face. Early was the only word that mattered.", "fx": {"medical": 61000, "stats": {"health": -9, "stress": 9, "happiness": -3}, "win": "Caught cancer early by calling the doctor that week"}}]},

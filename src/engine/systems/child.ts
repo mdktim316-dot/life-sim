@@ -2,7 +2,7 @@
 import { FAMILY, NAMES, balance, carModel, cityById } from '../data'
 import { newCar } from './cars'
 import type { Life, PendingOption, Stage } from '../types'
-import { big, bump, clamp, money, parentsOf, round, say, uid, win } from '../util'
+import { big, bump, clamp, money, parentsOf, round, say, uid, win, tell } from '../util'
 import { stream } from '../rng'
 import { colleges, costQuote, effortYear, family, gradeTarget, highSchoolGpa, offersOpen, schoolStanding, tutorDeal } from './school'
 import { makeOpening, refreshOpenings } from './career'
@@ -51,7 +51,7 @@ export function childYear(life: Life) {
     else {
       effortYear(life)
       const move = before === null || life.age === 12 ? '' : gpa > before + 0.12 ? ', up from last year' : gpa < before - 0.12 ? ', down from last year' : ''
-      say(life, 'school', `${gradeName(life.age - 1)}: ${gpa.toFixed(2)} GPA, a${/^[AF]/.test(letter(gpa)) ? 'n' : ''} ${letter(gpa)} average${move}.`)
+      say(life, 'school', `You finished ${gradeName(life.age - 1).toLowerCase()} with a ${gpa.toFixed(2)} GPA, a${/^[AF]/.test(letter(gpa)) ? 'n' : ''} ${letter(gpa)} average${move}.`)
       if (gpa >= 3.7) for (const p of parentsOf(life)) p.rel = clamp(p.rel + 1.5, 0, 100)
       if (gpa < 1.5) {
         for (const p of parentsOf(life)) p.rel = clamp(p.rel - 4, 0, 100)
@@ -74,7 +74,7 @@ export function childYear(life: Life) {
     life.tally.earned += pay
     if (life.age === 15 || !('first_check' in life.memory.flags)) {
       life.memory.flags.first_check = life.turn
-      say(life, 'money', `Your part-time job paid ${money(pay)} this year. You kept ${money(kept)} of it.`)
+      say(life, 'money', `Your part-time job paid ${money(pay)} and you kept ${money(kept)} of it.`)
     }
   }
 
@@ -82,7 +82,7 @@ export function childYear(life: Life) {
   if (life.age === 11) startStage(life, 'middle')
   if (life.age === 14) startStage(life, 'high')
   if (life.age === 16) firstCarCard(life)
-  if (life.age === 17 && edu.k12) say(life, 'school', 'Senior year. Applications are open. Pick your schools and compare what they ask for and what they cost.')
+  if (life.age === 17 && edu.k12) say(life, 'school', 'You are a senior, and college applications are open.')
   if (life.age === 18 && edu.k12) finishHighSchool(life)
 }
 
@@ -149,7 +149,7 @@ export function resolveFirstCar(life: Life, option: string, gifts: Record<string
     const model = carModel(gift.modelId)
     const giver = parentsOf(life)[0]?.role ?? 'family'
     life.garage.push(newCar(life, model.id, { color: stream(life, 'giftcolor').pick(['silver', 'blue', 'white', 'black', 'gray', 'red']), paid: 0, condition: model.isNew ? 100 : clamp(90 - model.age * 1.6, 50, 92), history: [{ age: life.age, text: `A gift from your ${giver}` }] }))
-    say(life, 'car', `Your first car: ${/^[aeiou8]/i.test(model.name) ? 'an' : 'a'} ${model.name}. You drove it nowhere in particular for two hours.`)
+    tell(life, 4, 'car', `You got your first car, ${/^[aeiou8]/i.test(model.name) ? 'an' : 'a'} ${model.name}. You drove it nowhere in particular for two hours.`)
     big(life, { kind: 'car', head: model.name, sub: 'Your first car', art: model.id, color: life.garage[life.garage.length - 1].color })
     win(life, `Got a first car, ${/^[aeiou8]/i.test(model.name) ? 'an' : 'a'} ${model.name}`, 12)
     bump(life, 'happiness', 8)
@@ -167,7 +167,7 @@ export function leaveHighSchool(life: Life) {
   life.edu.level = 'none'
   life.edu.club = null
   life.edu.tutor = false
-  say(life, 'choice', `You dropped out of ${k.name} at ${life.age}. A lot of doors just got heavier. None of them locked, and the GED is there when you want it.`)
+  tell(life, 1, 'choice', `You dropped out of ${k.name} at ${life.age}. A lot of doors just got heavier. None of them locked, and the GED is there when you want it.`)
   life.tally.regrets.push({ text: 'Left high school without a diploma', size: 24 })
   for (const p of parentsOf(life)) p.rel = clamp(p.rel - 14, 0, 100)
   bump(life, 'stress', -6)
@@ -180,10 +180,10 @@ function finishHighSchool(life: Life) {
   life.edu.k12 = null
   if (gpa < 1.2) {
     life.edu.level = 'none'
-    say(life, 'bad', `You did not have the credits to graduate from ${k.name}. The GED gets you the same doors.`)
+    tell(life, 1, 'bad', `You did not have the credits to graduate from ${k.name}. The GED gets you the same doors.`)
   } else {
     life.edu.level = 'hs'
-    say(life, 'good', `You graduated from ${k.name} with a ${gpa.toFixed(2)} GPA.${gpa >= 3.85 ? ' You gave a short speech and meant most of it.' : ''}`)
+    tell(life, 1, 'good', `You graduated from ${k.name} with a ${gpa.toFixed(2)} GPA.${gpa >= 3.85 ? ' You gave a short speech and meant most of it.' : ''}`)
     big(life, { kind: 'graduation', head: k.name, sub: `High school diploma, ${gpa.toFixed(2)} GPA` })
     if (gpa >= 3.7) win(life, `Graduated high school with a ${gpa.toFixed(2)}`, 14)
   }

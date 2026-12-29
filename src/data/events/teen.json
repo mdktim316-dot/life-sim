@@ -154,12 +154,12 @@
         {"label": "Read every page, then sign", "outcomes": [{"text": "It took two hours, and the lawyer stopped checking his watch after the first one. You asked for one change and they made it.", "fx": {"stats": {"smarts": 2, "discipline": 3, "reputation": 2}}, "follow": {"event": "trust_opens", "in": [8, 9]}}]},
         {"label": "Ask them to give part of it away", "outcomes": [{"text": "The room went still. In the end a third of it went to a clinic across town, with nobody's name on the wall. Your {parentRole} looked at you differently after that.", "fx": {"stats": {"happiness": 4}, "rel": {"parents": 5}, "impact": 14}, "follow": {"event": "trust_opens_small", "in": [8, 9]}}]}
       ] },
-    {"id": "trust_opens", "title": "Twenty-five", "tone": "good", "weight": 0, "scheduled": true, "when": {},
+    {"id": "trust_opens", "title": "Twenty-five", "tone": "good", "news": 4, "weight": 0, "scheduled": true, "when": {},
       "text": "",
       "outcomes": [
         {"text": "The trust opened on a Tuesday. A number appeared in your account that you had known about for years and still had to sit down for. It was $180,000, and one page of advice.", "fx": {"cash": 180000, "stats": {"happiness": 3, "stress": 2}}}
       ] },
-    {"id": "trust_opens_small", "title": "Twenty-five", "tone": "good", "weight": 0, "scheduled": true, "when": {},
+    {"id": "trust_opens_small", "title": "Twenty-five", "tone": "good", "news": 4, "weight": 0, "scheduled": true, "when": {},
       "text": "",
       "outcomes": [
         {"text": "The trust opened on a Tuesday, two thirds of what it might have been. It was $120,000. The same week the clinic sent a letter with a photo of its new waiting room.", "fx": {"cash": 120000, "stats": {"happiness": 5}, "impact": 4}}
@@ -249,7 +249,7 @@
         {"label": "Pull over until everybody sits down", "outcomes": [{"text": "They groaned, and somebody got out and walked. {friend} rode in front with the window down and did not say anything for a while.", "fx": {"stats": {"discipline": 3, "stress": 1}, "rel": {"friend": -4}}}]},
         {"label": "Take the hill road", "outcomes": [{"p": 0.68, "text": "All four tires left the ground. You have never heard five people scream like that and then laugh like that.", "fx": {"stats": {"happiness": 6, "discipline": -2}, "rel": {"friend": 9}, "carCondition": -4}}, {"p": 0.32, "text": "All four tires left the ground and two of them came down in the ditch. Everybody walked away. Everybody's parents were there within the hour.", "fx": {"stats": {"stress": 8}, "rel": {"parents": -12, "friend": -5}, "accident": true, "trouble": 1, "regret": "Crashed with four friends in the car"}}]}
       ] },
-    {"id": "teen_breakdown", "title": "Steam", "tone": "mixed", "weight": 2, "when": {"age": [16, 19], "car": true, "carCondition": [0, 74]},
+    {"id": "teen_breakdown", "title": "Steam", "tone": "mixed", "news": 1, "weight": 2, "when": {"age": [16, 19], "car": true, "carCondition": [0, 74]},
       "text": "There is steam coming out of your {car} at a red light, and the needle is where the needle should not be. You have a phone, a gallon of water in the trunk, and about four minutes before the light has changed three times.",
       "amounts": {"cost": [180, 460]},
       "choices": [

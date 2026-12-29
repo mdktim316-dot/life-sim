@@ -1,7 +1,7 @@
 import { isCatalog, marketValue, yearlyMiles } from '../catalog'
 import { DEALING, LOANS, UPGRADES, balance, carModel, carName, cityById, dealerById, homeType, type CarModel, type DealerId, type Upgrade } from '../data'
 import type { Car, Life } from '../types'
-import { big, bump, clamp, money, regret, round, say, uid, win } from '../util'
+import { big, bump, clamp, money, regret, round, say, uid, win, tell } from '../util'
 import { stream } from '../rng'
 import { addLoan, autoRate, monthlyPayment, totalInterest } from './loans'
 import { charge } from './wallet'
@@ -140,7 +140,7 @@ export function buyCar(life: Life, listingId: string, pay: 'cash' | 'loan', down
   const seller = sellerName(l)
   const how = q.financed > 0 ? `${money(q.down)} down and ${money(q.monthly)} a month for ${months} months at ${(q.rate * 100).toFixed(2)}%` : q.back > 0 ? `the trade covered it, and they wrote you a check for ${money(q.back)}` : `${money(q.down)} in cash`
   car.history.push({ age: life.age, text: `Bought from ${seller} for ${money(l.price)}` })
-  say(life, 'car', `You bought a ${model.name} from ${seller}: ${how}.${trade ? ` Your ${carName(trade.modelId)} went in on trade.` : ''}`)
+  tell(life, 4, 'car', `You bought a ${model.name} from ${seller}: ${how}.${trade ? ` Your ${carName(trade.modelId)} went in on trade.` : ''}`)
   big(life, { kind: 'car', head: model.name, sub: how, art: model.id, color: l.color })
   if (l.real.issue) {
     const issue = issueById(l.real.issue)
@@ -188,7 +188,7 @@ export function upgradeCar(life: Life, carId: string, id: string): string | null
   car.extra += cost * (u.value ?? 0) * (u.below ? 0 : 1)
   car.value = isCatalog(car.modelId) ? carWorth(car) : Math.round(car.value * (1 + (u.condition ?? 0) / 300) + cost * (u.value ?? 0))
   car.history.push({ age: life.age, text: `${u.name}, ${money(cost)}` })
-  say(life, 'car', `${u.name} for the ${carName(car.modelId)}, ${money(cost)}. ${u.detail}`)
+  say(life, 'car', `You paid ${money(cost)} for ${u.name.toLowerCase()} on the ${carName(car.modelId)}. ${u.detail}`)
   bump(life, 'happiness', Math.min(4, 0.6 + (u.joy ?? 0) * 1.4 + (u.below ? 3 : 0)))
   return null
 }
@@ -219,7 +219,7 @@ export function sellCar(life: Life, carId: string): string | null {
   dropCarLoan(life, car)
   life.money.cash += price - owed
   removeCar(life, car, price, 'Sold')
-  say(life, 'car', `You sold the ${carName(car.modelId)} for ${money(price)}. You paid ${money(car.paid)} at ${car.boughtAge}${owed > 0 ? `, and ${money(owed)} went straight to the lender` : ''}.`)
+  tell(life, 4, 'car', `You sold the ${carName(car.modelId)} for ${money(price)}. You paid ${money(car.paid)} at ${car.boughtAge}${owed > 0 ? `, and ${money(owed)} went straight to the lender` : ''}.`)
   if (owed > price) regret(life, `Sold the ${carName(car.modelId)} owing more than it was worth`, 20)
   return null
 }
@@ -231,7 +231,7 @@ export function totalCar(life: Life, car: Car, how: string) {
   removeCar(life, car, payout, how)
   if (payout >= owed) life.money.cash += payout - owed
   else charge(life, owed - payout)
-  say(life, 'bad', car.coverage === 'full'
+  tell(life, 4, 'bad', car.coverage === 'full'
     ? `Insurance paid ${money(payout)} for the ${carName(car.modelId)} after your deductible.${owed > payout ? ` You still owed ${money(owed - payout)} more than that, and it came out of your pocket.` : ''}`
     : `You only carried liability, so you got nothing for the ${carName(car.modelId)}.${owed > 0 ? ` The lender still wanted ${money(owed)}.` : ''}`)
   if (car.coverage !== 'full' && car.value > 5000) regret(life, `Lost the ${carName(car.modelId)} without full coverage`, 25)
@@ -265,9 +265,9 @@ export function carsYear(life: Life): number {
       const fixed = model.level >= 6 && part === 'turbo' ? 'cooling system' : part
       car.history.push({ age: life.age, text: `${fixed[0].toUpperCase()}${fixed.slice(1)} repair, ${money(cost)}` })
       // Small repairs live in the car's own history. Only the ones you would remember make the story of the year
-      if (cost >= cfg.notable || cost > (life.money.sheet?.salary ?? 0) * 0.04 || car.care === 'skip') say(life, 'car', `The ${carName(car.modelId)} needed ${fixed} work. ${money(cost)}${car.care === 'skip' ? ', and the mechanic asked when it was last serviced' : ''}.`)
+      if (cost >= cfg.notable || cost > (life.money.sheet?.salary ?? 0) * 0.04 || car.care === 'skip') say(life, 'car', `The ${carName(car.modelId)} needed ${fixed} work, ${money(cost)}.${car.care === 'skip' ? ' The mechanic asked when it was last serviced.' : ''}`)
       if (car.condition < 25 && rng.chance(0.4)) {
-        say(life, 'bad', `It was not worth fixing again. The ${carName(car.modelId)} went to the scrapyard at ${Math.round(car.miles / 1000)},000 miles.`)
+        say(life, 'bad', `You sent the ${carName(car.modelId)} to the scrapyard at ${Math.round(car.miles / 1000)},000 miles.`)
         const owed = dropCarLoan(life, car)
         if (owed > 0) charge(life, owed)
         removeCar(life, car, 0, 'Scrapped')
@@ -281,7 +281,7 @@ export function carsYear(life: Life): number {
     const odds = (life.age < 25 ? cfg.youngAccident : cfg.accident) * (1 + (55 - life.stats.discipline) / 160) * (model.hp > 380 ? 1.25 : 1) * (main.work.tires !== undefined ? 0.8 : 1)
     if (rng.chance(odds)) accident(life, main, rng.chance(0.55), rng.next())
     else if (rng.chance(cfg.theft * (cityById(life.city).level === 'very_high' ? 1.8 : cityById(life.city).level === 'high' ? 1.4 : 1))) {
-      say(life, 'bad', `You walked out one morning and the ${carName(main.modelId)} was not there. The police took a report and wished you luck.`)
+      tell(life, 4, 'bad', `Somebody stole the ${carName(main.modelId)}. The police took a report and wished you luck.`)
       totalCar(life, main, 'Stolen')
     }
   }
@@ -291,9 +291,9 @@ export function carsYear(life: Life): number {
 export function accident(life: Life, car: Car, atFault: boolean, severity: number, story?: string) {
   const cfg = balance(life).carInsurance
   if (atFault) life.tally.accidentUntil = life.turn + cfg.accidentYears + 1
-  const line = story ?? (atFault ? `You looked down for a second and hit the car in front of you. It was your fault.` : 'Someone ran a red light and hit you.')
+  const line = story ?? (atFault ? `You looked down for a second and hit the car in front of you.` : 'Someone ran a red light and hit you.')
   if (severity > 0.8) {
-    say(life, 'bad', `${line} The ${carName(car.modelId)} was totaled.${story === undefined ? ' You walked away sore and shaking.' : ''}`.trim())
+    tell(life, 4, 'bad', `${line} The ${carName(car.modelId)} was totaled.${story === undefined ? ' You walked away sore and shaking.' : ''}`.trim())
     bump(life, 'health', -4)
     totalCar(life, car, 'Totaled')
   } else {

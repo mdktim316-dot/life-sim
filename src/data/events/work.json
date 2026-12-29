@@ -35,7 +35,7 @@
         {"label": "Ask {bossFirst} about it", "outcomes": [{"p": 0.4, "text": "{bossFirst} went still, then picked up the phone and called legal with you in the room. It had been going on for three years.", "fx": {"perf": 8, "stats": {"reputation": 7}, "impact": 3}}, {"p": 0.6, "text": "{bossFirst} said it was handled. The next invoice was for a different round number.", "fx": {"stats": {"stress": 6}}, "follow": {"event": "vendor_breaks", "in": [1, 3]}}]},
         {"label": "It is above your pay grade", "outcomes": [{"text": "You approved the next one, because it was in your queue and it was late.", "fx": {"stats": {"stress": 5}}, "follow": {"event": "vendor_breaks", "in": [1, 3]}}]}
       ] },
-    {"id": "vendor_breaks", "title": "Investigators on the fourth floor", "tone": "bad", "weight": 0, "scheduled": true, "when": {"employed": true},
+    {"id": "vendor_breaks", "title": "Investigators on the fourth floor", "tone": "bad", "news": 2, "weight": 0, "scheduled": true, "when": {"employed": true},
       "text": "",
       "outcomes": [
         {"p": 0.45, "text": "The {fictional} invoices finally came apart, and yours were some of the initials on them. You were not charged with anything. You were just no longer needed.", "fx": {"losejob": "Let go in a fraud investigation", "stats": {"reputation": -16, "stress": 15, "happiness": -14}, "regret": "Looked away from fake invoices"}},

@@ -1,7 +1,7 @@
 import { FAMILY, PEOPLE, balance, careerById, cityById } from '../data'
 import deaths from '../../data/deaths.json'
 import type { Life, Pronoun } from '../types'
-import { clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, uid } from '../util'
+import { big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, uid, tell } from '../util'
 import { stream, type Rng } from '../rng'
 import { effortOf } from './career'
 import { garageJoy, garageLooks } from './cars'
@@ -88,7 +88,7 @@ export function bodyYear(life: Life) {
     bump(life, 'health', -5)
     bump(life, 'happiness', -8)
     life.career.perf = clamp(life.career.perf - 8, 0, 100)
-    say(life, 'bad', 'Three years of running hot caught up with you. You stopped sleeping, your work slipped, and your doctor used the word burnout.')
+    tell(life, 1, 'bad', 'You burned out after three years of running hot. You stopped sleeping, your work slipped, and your doctor used the word first.')
     life.tally.regrets.push({ text: 'Ran on stress until it broke your health', size: 30 })
   }
   life.tally.impact += job ? (def!.impact * (0.6 + life.career.perf / 125)) : 0
@@ -114,7 +114,8 @@ export function peopleYear(life: Life) {
     const p = rng.pick(['she', 'he'] as const)
     const first = rng.pick(PEOPLE.first[p].filter(n => n !== life.first && !life.people.some(x => x.name.startsWith(`${n} `))))
     life.people.push({ id: uid(life, 'per'), role: 'sibling', name: `${first} ${life.last}`, pronoun: p, age: 0, rel: rng.int(52, 70), alive: true })
-    say(life, 'people', `Your parents brought home a baby ${p === 'she' ? 'girl' : 'boy'}, ${first}. The house got louder and you got a job: helping.`)
+    tell(life, 1, 'people', `Your parents brought home a baby ${p === 'she' ? 'girl' : 'boy'}, ${first}. The house got louder and you got a job: helping.`)
+    big(life, { kind: 'birth', head: first, sub: `Your new ${p === 'she' ? 'sister' : 'brother'}` })
   }
   const friends = life.people.filter(p => p.role === 'friend' && p.alive)
   const lost = friends.find(p => p.rel < 8)
@@ -126,13 +127,13 @@ export function peopleYear(life: Life) {
 
 function personDies(life: Life, p: Life['people'][number]) {
   p.alive = false
-  const role = p.role === 'mother' ? 'mother' : p.role === 'father' ? 'father' : p.role === 'sibling' ? 'sibling' : 'friend'
-  say(life, 'people', p.rel >= 60
-    ? `Your ${role} ${p.name} died at ${p.age}. You were close, and the house was full at the service.`
+  const role = p.role === 'mother' ? 'mother' : p.role === 'father' ? 'father' : p.role === 'sibling' ? (p.pronoun === 'she' ? 'sister' : p.pronoun === 'he' ? 'brother' : 'sibling') : 'friend'
+  tell(life, 1, 'bad', p.rel >= 60
+    ? `Your ${role} ${p.name} died at ${p.age}. You talked most weeks, and the house was full at the service.`
     : p.rel >= 35 ? `Your ${role} ${p.name} died at ${p.age}. You had meant to call more often.`
     : `Your ${role} ${p.name} died at ${p.age}. You had not really talked in years, and now you would not.`)
   bump(life, 'happiness', role === 'friend' ? -8 : -13)
-  if (isMinor(life) && role !== 'friend' && role !== 'sibling' && !parentsOf(life).length) say(life, 'people', 'Your aunt came for the funeral and stayed. You finished growing up at her table.')
+  if (isMinor(life) && (p.role === 'mother' || p.role === 'father') && !parentsOf(life).length) tell(life, 1, 'people', 'Your aunt came for the funeral and stayed. You finished growing up at her table.')
   if (p.rel < 35 && role !== 'friend') life.tally.regrets.push({ text: `Never made things right with your ${role}`, size: 38 })
   const parents = life.people.filter(x => x.role === 'mother' || x.role === 'father')
   if (role !== 'friend' && parents.length && parents.every(x => !x.alive) && !('inherited' in life.memory.flags)) {
@@ -143,7 +144,7 @@ function personDies(life: Life, p: Life['people'][number]) {
     const share = splitEstate(estate, 0, heirs)[0]
     if (share > 0) {
       life.money.cash += share
-      say(life, 'money', `Your parents' estate was settled. ${heirs > 1 ? `Split ${heirs} ways, your` : 'Your'} share came to ${money(share)}.`)
+      tell(life, 4, 'money', `Your parents' estate was settled. ${heirs > 1 ? `Split ${heirs} ways, your` : 'Your'} share came to ${money(share)}.`)
     }
   }
 }

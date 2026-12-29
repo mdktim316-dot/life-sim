@@ -39,6 +39,16 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - Medical schools and the accounting master's are left out of the general school list until you are on that path. The Education menu always has them.
 - Major and internship are one line each in My School, with the choices behind a tap. Grades, stress and free time numbers moved behind Details.
 
+### Yearly recap
+
+- Every line the year brings has a rank: 1 life changes, 2 work, 3 pay, 4 big money, 5 the rest. The log shows them in that order. Things you do yourself after that stay in the order you did them.
+- Every pay change is written in one place (`payLine` in `actions.ts`), so a raise, a cut, a promotion, a new job and an event that changes your pay all get the same line. Your own business gets a line for a slow, steady or big year instead.
+- The engine still writes "you". `src/engine/voice.ts` turns the log into "I" when it is shown, so old saves read the same way. Words inside quotation marks are left alone. Decision cards and buttons still say "you".
+- One line per thing. A line with more to it says More and opens on a tap. After a choice, a card shows what came of it and what changed, and the log keeps the headline.
+- An investment year makes the news at +14% or better, or -7% or worse, once you have $3,000 invested. Home prices make it at +7.5% or -5.5%.
+- Choices turn green when everything about them went your way and red when nothing did.
+- Pop-ups now also cover births. Weddings are drawn and wait for step 9.
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.

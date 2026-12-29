@@ -1,6 +1,6 @@
 import { CPA, LOANS, PARTNERSHIP } from '../data'
 import type { Life } from '../types'
-import { anNumber, bump, clamp, money, round, say, uid, win } from '../util'
+import { anNumber, bump, clamp, money, round, say, uid, win, tell } from '../util'
 import { atLeast, judge, whole, type Standing } from '../req'
 import { stream } from '../rng'
 import { collegeDegree } from '../cond'
@@ -52,7 +52,7 @@ export function cpaYear(life: Life) {
       }
     }
     if (passed.length || failed.length) {
-      say(life, passed.length >= failed.length ? 'good' : 'bad', `CPA exam: ${passed.length ? `passed ${passed.join(' and ')}` : ''}${passed.length && failed.length ? ', ' : ''}${failed.length ? `failed ${failed.join(' and ')}. What you learned counts next time` : ''}. Fees and materials came to ${money(cost)}.`)
+      say(life, passed.length >= failed.length ? 'good' : 'bad', `${passed.length ? `You passed ${passed.join(' and ')} on the CPA exam` : ''}${passed.length && failed.length ? ', but ' : ''}${failed.length ? `${passed.length ? 'you' : 'You'} failed ${failed.join(' and ')}${passed.length ? '' : ' on the CPA exam'}. What you learned counts next time` : ''}. Fees and materials came to ${money(cost)}.`)
       bump(life, 'happiness', passed.length * 3 - failed.length * 2)
     }
   }
@@ -72,7 +72,7 @@ export function cpaYear(life: Life) {
     const enough = (life.edu.credits >= CPA.hoursNeeded && years >= CPA.expYears) || years >= CPA.expYearsAlt
     if (enough) {
       life.career.licenses.push('cpa')
-      say(life, 'good', `The license arrived. You are a CPA after ${cpa.attempts} exam sittings.`)
+      tell(life, 2, 'good', `You are a licensed CPA after ${cpa.attempts} exam sittings.`)
       win(life, 'Earned the CPA license', 50)
       bump(life, 'happiness', 10)
       bump(life, 'reputation', 7)
@@ -102,7 +102,7 @@ export function partnerCard(life: Life) {
   })
 }
 export function resolvePartner(life: Life, option: string, cost: number) {
-  if (!life.career.job) return say(life, 'bad', 'You lost the job before the partnership papers were signed.')
+  if (!life.career.job) return tell(life, 2, 'bad', 'You lost the job before the partnership papers were signed.')
   if (option === 'no') {
     say(life, 'choice', 'You turned down the partnership. The room got quiet, and then the meeting moved on.')
     return

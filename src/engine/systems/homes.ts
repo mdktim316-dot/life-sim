@@ -2,7 +2,7 @@
 import { AGENTS, HOMES, NAMES, agentById, balance, cityById, homeType, renovationById, type Agent, type AgentId, type HomeType, type Renovation } from '../data'
 import type { Home, HomeUse, Life, Loan } from '../types'
 import { hash, stream, type Rng } from '../rng'
-import { big, bump, clamp, lerp, money, parentsOf, regret, round, say, sum, uid, win } from '../util'
+import { big, bump, clamp, lerp, money, parentsOf, regret, round, say, sum, uid, win, tell } from '../util'
 import { addLoan, isFederal, monthlyPayment, tierRate, totalInterest } from './loans'
 import { charge } from './wallet'
 import { incomeForLender } from './cars'
@@ -272,7 +272,7 @@ export function buyHome(life: Life, id: string, pay: 'cash' | 'loan', down: numb
   life.homes.unshift(home)
   ;(life.lot = lot(life)).gone.push(id)
   home.history.push({ age: life.age, text: `Bought through ${agentName(l.agent)} for ${money(l.price)}` })
-  say(life, 'home', `You bought ${theHome(l.name)} for ${money(l.price)}: ${q.financed > 0 ? `${money(q.down)} down and ${money(q.total)} a month with taxes and insurance, for ${years} years at ${(q.rate * 100).toFixed(2)}%` : 'paid in full'}.`)
+  tell(life, 4, 'home', `You bought ${theHome(l.name)} for ${money(l.price)}: ${q.financed > 0 ? `${money(q.down)} down and ${money(q.total)} a month with taxes and insurance, for ${years} years at ${(q.rate * 100).toFixed(2)}%` : 'paid in full'}.`)
   big(life, { kind: 'home', head: cap(l.name), sub: `${money(l.price)}, ${cityById(l.city).name}`, art: l.typeId, color: l.color })
   if (use === 'live') moveIn(life, home, true)
   else if (use === 'rent') {
@@ -344,7 +344,7 @@ export function sellHome(life: Life, id: string): string | null {
   if (home.use === 'live') moveOut(life)
   removeHome(life, home, s.price, 'Sold')
   const made = s.price - home.paid - home.put
-  say(life, 'home', `You sold ${theHome(home.name)} for ${money(s.price)}. After fees${s.tax ? ', taxes' : ''}${s.owed ? ' and the mortgage' : ''}, ${s.net >= 0 ? `${money(s.net)} was yours` : `you had to bring ${money(-s.net)} to the table`}.`)
+  tell(life, 4, 'home', `You sold ${theHome(home.name)} for ${money(s.price)}. After fees${s.tax ? ', taxes' : ''}${s.owed ? ' and the mortgage' : ''}, ${s.net >= 0 ? `${money(s.net)} was yours` : `you had to bring ${money(-s.net)} to the table`}.`)
   if (made > 60000) win(life, `Made ${money(made)} on ${theHome(home.name)}`, Math.min(60, 20 + made / 20000))
   if (made < -25000) regret(life, `Lost ${money(-made)} on ${theHome(home.name)}`, Math.min(40, 12 - made / 12000))
   return null
@@ -406,7 +406,7 @@ export function renovate(life: Life, id: string, work: string): string | null {
   home.extra += Math.max(0, cost * r.back - (home.core * conditionValue(home.condition) - before))
   home.value = homeValue(home)
   home.history.push({ age: life.age, text: `${r.name}, ${money(cost)}` })
-  say(life, 'home', `${r.name} at ${theHome(home.name)}, ${money(cost)}. ${r.detail}`)
+  say(life, 'home', `You put ${money(cost)} into ${theHome(home.name)}: ${r.name.toLowerCase()}. ${r.detail}`)
   bump(life, 'happiness', home.use === 'rent' ? 0 : Math.min(5, r.joy * 1.5))
   bump(life, 'stress', cost > 60000 ? 3 : 1)
   return null
@@ -476,7 +476,7 @@ export function foreclose(life: Life, home: Home, taxes = false) {
   if (left > 0) addLoan(life, 'personal', 'Foreclosure balance', left, 0.09, 84)
   else life.money.cash += -left
   life.credit = clamp(life.credit - 90, 300, 850)
-  say(life, 'bad', `${taxes ? `The county took ${theHome(home.name)} over unpaid taxes and bills` : `The bank foreclosed on ${theHome(home.name)}`}. ${lived ? 'A deputy taped the notice to your front door, and you had two weeks to be out. ' : ''}It sold at auction for ${money(auction)}${left > 0 ? `, and you still owe ${money(left)}` : owed > 0 ? `. ${money(-left)} was left for you` : ''}.`)
+  tell(life, 4, 'bad', `${taxes ? `The county took ${theHome(home.name)} over unpaid taxes and bills` : `The bank foreclosed on ${theHome(home.name)}`}. ${lived ? 'A deputy taped the notice to your front door, and you had two weeks to be out. ' : ''}It sold at auction for ${money(auction)}${left > 0 ? `, and you still owe ${money(left)}` : owed > 0 ? `. ${money(-left)} was left for you` : ''}.`)
   if (lived) life.housing = parentsOf(life).length && life.age <= balance(life).housing.parentsMaxAge ? 'parents' : 'roommates'
   regret(life, `Lost ${theHome(home.name)}`, 72)
   bump(life, 'happiness', lived ? -14 : -6)
@@ -487,7 +487,7 @@ export function sellOffHomes(life: Life) {
   for (const h of life.homes.filter(x => x.use !== 'live')) {
     dropLoan(life, h)
     removeHome(life, h, h.value * HOMES.costs.auction, 'Sold in bankruptcy')
-    say(life, 'bad', `The court sold ${theHome(h.name)} to pay the people you owed.`)
+    tell(life, 4, 'bad', `The court sold ${theHome(h.name)} to pay the people you owed.`)
   }
 }
 
@@ -512,7 +512,7 @@ export function homesYear(life: Life): { cost: number; rent: number } {
       if (h.care === 'full') {
         cost += price
         h.history.push({ age: life.age, text: `Fixed: ${issue.name.toLowerCase()}, ${money(price)}` })
-        say(life, 'home', `${cap(theHome(h.name))} needed work this year: ${issue.name.toLowerCase()}. ${money(price)}, done right.`)
+        say(life, 'home', `${cap(theHome(h.name))} needed ${money(price)} of work this year: ${issue.name.toLowerCase()}.`)
       } else {
         h.issue = issue.id
         h.issueCost = price
@@ -532,7 +532,8 @@ export function homesYear(life: Life): { cost: number; rent: number } {
     }
   }
   const main = liveHome(life) ?? life.homes[0]
-  if (main && life.world.homeGrowth <= -0.055) say(life, 'money', `Home prices fell ${Math.round(-life.world.homeGrowth * 100)}% this year. ${cap(theHome(main.name))} is worth about ${money(round(main.value, 1000))} now.`)
+  if (main && life.world.homeGrowth <= -0.055) tell(life, 4, 'bad', `Home prices fell ${Math.round(-life.world.homeGrowth * 100)}%, so ${theHome(main.name)} is worth about ${money(round(main.value, 1000))} now.`)
+  if (main && life.world.homeGrowth >= 0.075) tell(life, 4, 'good', `Home prices jumped ${Math.round(life.world.homeGrowth * 100)}%, so ${theHome(main.name)} is worth about ${money(round(main.value, 1000))} now.`)
   return { cost, rent }
 }
 /** What your home adds to a good day. */

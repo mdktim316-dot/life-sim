@@ -12,6 +12,11 @@ export function say(life: Life, kind: LogKind, text: string, title?: string, pic
   // "Crow & Co." at the end of a sentence already brings its own period
   life.log.push({ age: life.age, kind, text: text.replace(/([^.])\.\.(?!\.)/g, '$1.'), ...(title ? { title } : {}), ...(pick ? { pick } : {}) })
 }
+/** Something worth reading before the rest of the year: 1 life changes, 2 work, 3 pay, 4 big money. Everything else is 5. */
+export function tell(life: Life, rank: 1 | 2 | 3 | 4, kind: LogKind, text: string) {
+  say(life, kind, text)
+  life.log[life.log.length - 1].rank = rank
+}
 /** Marks the line just written as a big moment. */
 export function big(life: Life, b: Big) { life.log[life.log.length - 1].big = b }
 const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU|English)$/

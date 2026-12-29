@@ -1,14 +1,14 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "debt_wall", "title": "The stack of envelopes", "tone": "bad", "weight": 14, "repeat": 9, "when": {"debt": {"unsecured": 12000}, "flag": ["missed_last"], "age": [20, 85], "credit": [300, 620]},
+    {"id": "debt_wall", "title": "The stack of envelopes", "tone": "bad", "news": 4, "weight": 14, "repeat": 9, "when": {"debt": {"unsecured": 12000}, "flag": ["missed_last"], "age": [20, 85], "credit": [300, 620]},
       "text": "You have stopped opening the mail. There is a stack by the door, and some of it is pink. A lawyer with an office over a nail salon says you have choices, and that people wait too long to make them.",
       "choices": [
         {"label": "File for bankruptcy", "detail": "Clears cards, medical and personal debt", "outcomes": [{"text": "The hearing took six minutes. The trustee did not look up. Outside, you noticed you had been holding your shoulders by your ears for about two years.", "fx": {"bankruptcy": true}}]},
         {"label": "Work out payment plans", "boost": {"discipline": 0.007}, "outcomes": [{"p": 0.55, "text": "You called every one of them, with a script. Most of them just wanted something regular.", "fx": {"stats": {"discipline": 4, "stress": -4}, "credit": 35, "unflag": ["missed_last", "card_missed"]}}, {"p": 0.45, "text": "You agreed to numbers you could not pay, because it got them off the phone.", "fx": {"stats": {"stress": 5}}}]},
         {"label": "Put the stack in a drawer", "outcomes": [{"text": "The drawer is full now too.", "fx": {"stats": {"stress": 7, "happiness": -3}}}]}
       ] },
-    {"id": "market_panic", "title": "Everything is red", "tone": "bad", "weight": 6, "repeat": 8, "when": {"economy": ["recession"], "invested": [15000, null]},
+    {"id": "market_panic", "title": "Everything is red", "tone": "bad", "news": 4, "weight": 6, "repeat": 8, "when": {"economy": ["recession"], "invested": [15000, null]},
       "text": "Your investments have been falling for months, and the news has a special graphic for it. {coworker} at work sold everything last week and will not stop talking about how well they sleep.",
       "choices": [
         {"label": "Leave it alone", "outcomes": [{"text": "You deleted the app from your phone. It was the smartest thing you did with money all year, and it did not feel like it.", "fx": {"stats": {"stress": 3, "discipline": 2}}}]},
@@ -22,14 +22,14 @@
         {"label": "Put in {stake}", "cost": "stake", "outcomes": [{"p": 0.14, "text": "It tripled. You sold with your heart in your throat, and you will tell this story for the rest of your life as if it were skill.", "fx": {"cash": "stake*2", "stats": {"happiness": 8, "stress": 3}, "win": "Got out of a mania with triple your money"}}, {"p": 0.26, "text": "It went up, then down, and you got out with about what you put in.", "fx": {"stats": {"stress": 4}}}, {"p": 0.6, "text": "It went to nothing over a long weekend. The company's website now sells mattresses. {friend} lost more than you did.", "fx": {"cash": "-stake", "stats": {"happiness": -7, "stress": 6}, "regret": "Bet {stake} on a sure thing"}}]},
         {"label": "Pass", "outcomes": [{"p": 0.75, "text": "You passed. Four months later {friend} was driving for a delivery app on weekends.", "fx": {"stats": {"discipline": 1}}}, {"p": 0.25, "text": "You passed. {friend} sold near the top and bought a boat. You have been on the boat. It is nice.", "fx": {"stats": {"happiness": -3}}}]}
       ] },
-    {"id": "tax_letter", "title": "A letter from the tax office", "tone": "bad", "weight": 0.9, "repeat": 18, "when": {"age": [23, 75], "income": [40000, null]},
+    {"id": "tax_letter", "title": "A letter from the tax office", "tone": "bad", "news": 4, "weight": 0.9, "repeat": 18, "when": {"age": [23, 75], "income": [40000, null]},
       "text": "The envelope is thin, which you decide is good, and it is not. They say you left something off your return two years ago and owe {owed} with interest. You have thirty days.",
       "amounts": {"owed": {"income": 0.035, "min": 900, "max": 14000}},
       "choices": [
         {"label": "Dig out the records and dispute it", "boost": {"discipline": 0.007, "smarts": 0.003}, "outcomes": [{"p": 0.52, "text": "You found the form in a box marked cables. They had counted it twice. The apology was one line long.", "fx": {"stats": {"stress": 3, "happiness": 3}}}, {"p": 0.48, "text": "You did leave it off. You paid it, plus a little more for the thirty days.", "fx": {"cash": "-owed*1.1", "stats": {"stress": 5}}}]},
         {"label": "Just pay it", "cost": "owed", "outcomes": [{"text": "You paid it that night and felt lighter and poorer.", "fx": {"cash": "-owed", "stats": {"stress": 1}}}]}
       ] },
-    {"id": "identity_theft", "title": "Someone in Reno", "tone": "bad", "weight": 0.8, "when": {"age": [21, 80]},
+    {"id": "identity_theft", "title": "Someone in Reno", "tone": "bad", "news": 4, "weight": 0.8, "when": {"age": [21, 80]},
       "text": "According to your credit report you live in Reno and just financed a jet ski. Someone has your name and your number, and they have been busy since March.",
       "choices": [
         {"label": "Spend the month fixing it", "outcomes": [{"text": "Forty phone calls, eleven letters, and one very good person named Gloria in the fraud department. Most of the damage came off.", "fx": {"credit": -12, "stats": {"stress": 7}}}]},

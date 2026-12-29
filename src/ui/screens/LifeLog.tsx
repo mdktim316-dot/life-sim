@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Life, LogEntry } from '../../engine'
 import { canSitCpa, cpaDone, examsComplete } from '../../engine/careers/accounting'
 import { matchTerms } from '../../engine/systems/money'
@@ -8,6 +8,7 @@ import { money, short } from '../format'
 import { gradeName } from '../../engine/systems/child'
 import { onPath } from '../../engine/paths'
 import { promotionStanding } from '../../engine/standing'
+import { firstPerson, headline } from '../../engine/voice'
 import { open, useGame, type PageId } from '../store'
 
 /** Things worth a tap before the year goes by. Two at most, most urgent first. They sit at the end of the log, so they never cover it. */
@@ -41,16 +42,24 @@ function Recap({ life, age, quiet }: { life: Life; age: number; quiet: boolean }
   const [now, prev] = [life.snapshots[i], life.snapshots[i - 1]]
   const change = now.netWorth - prev.netWorth
   const size = Math.abs(change)
-  return <li className="recap">{quiet && 'A quiet year. '}{now.income > 0 && <>Earned {short(now.income)}. </>}Net worth <b className={change < 0 ? 'bad' : 'good'}>{change < 0 ? 'down' : 'up'} {size < 1e5 ? money(size) : short(size)}</b>{now.phase === 'recession' ? ' in a recession' : ''}.</li>
+  return <li className="recap">{quiet && 'A quiet year. '}{now.income > 0 && <>I earned {short(now.income)}. </>}My net worth went <b className={change < 0 ? 'bad' : 'good'}>{change < 0 ? 'down' : 'up'} {size < 1e5 ? money(size) : short(size)}</b>{now.phase === 'recession' ? ' in a recession' : ''}.</li>
 }
-const Entry = ({ e }: { e: LogEntry }) => (
-  <li className={e.kind}>
-    {e.title && <b>{e.title}</b>}
-    {e.pick && <span className="chose">You chose: {e.pick}</span>}
-    <p>{e.text}</p>
-    {e.fx && <span className="effects">{e.fx.map(f => <i key={f}>{f}</i>)}</span>}
-  </li>
-)
+/** One line in your own words. If there is more to the story, a tap opens it. */
+function Entry({ e }: { e: LogEntry }) {
+  const [all, setAll] = useState(false)
+  const [line, rest] = headline(firstPerson(e.text), e.title ? 88 : 104)
+  const more = !!(rest || e.pick || (e.fx && e.title))
+  const body = <>{e.title && <b>{firstPerson(e.title)}. </b>}{line}</>
+  if (!more) return <li className={e.kind}><p>{body}</p></li>
+  return (
+    <li className={`${e.kind} opens`}>
+      <button aria-expanded={all} onClick={() => setAll(!all)}><p>{body}{all && rest ? ` ${rest}` : ''}</p>
+        {all && e.pick && <span className="chose">My choice: {firstPerson(e.pick)}</span>}
+        {all && e.fx && <span className="effects">{e.fx.map(f => <i key={f}>{f}</i>)}</span>}
+      </button>
+    </li>
+  )
+}
 /** Every year of your life, oldest first. It jumps to the new year when you age up, and to the newest line when you do something. */
 export function LifeLog({ life }: { life: Life }) {
   const { fresh } = useGame()
@@ -63,6 +72,8 @@ export function LifeLog({ life }: { life: Life }) {
       out.at(-1)!.list.push(e)
     }
     if (out.at(-1)?.age !== life.age) out.push({ age: life.age, list: [] })
+    // Biggest news first. What you did on your own after that stays in order
+    for (const y of out) if (y.list.some(e => e.rank)) y.list = [...y.list.filter(e => e.rank).sort((a, b) => a.rank! - b.rank!), ...y.list.filter(e => !e.rank)]
     return out
   }, [life.log.length, life.age])
   useLayoutEffect(() => {

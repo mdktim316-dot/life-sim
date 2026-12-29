@@ -15,7 +15,7 @@
         {"label": "Accept the explanation", "outcomes": [{"text": "You ticked the box next to in transit. The plant manager walked you to your car.", "fx": {"stats": {"stress": 7}}, "follow": {"event": "inventory_breaks", "in": [2, 4]}}]},
         {"label": "Pass it up and let {bossFirst} decide", "outcomes": [{"p": 0.6, "text": "{bossFirst} drove out there personally and came back with a different face. The right people were told that night.", "fx": {"perf": 6, "stats": {"reputation": 5}, "impact": 4}}, {"p": 0.4, "text": "{bossFirst} said it was immaterial. You looked up the number later. It was not.", "fx": {"stats": {"stress": 7}}, "follow": {"event": "inventory_breaks", "in": [2, 4]}}]}
       ] },
-    {"id": "inventory_breaks", "title": "{fictional} files for bankruptcy", "tone": "bad", "weight": 0, "scheduled": true, "when": {"employed": true},
+    {"id": "inventory_breaks", "title": "{fictional} files for bankruptcy", "tone": "bad", "news": 2, "weight": 0, "scheduled": true, "when": {"employed": true},
       "text": "",
       "outcomes": [
         {"p": 0.5, "text": "{fictional} collapsed, and the first question was who had counted the warehouse. You had. The state board suspended you for a year, and four hundred people lost their jobs.", "fx": {"losejob": "Suspended after an audit failure", "stats": {"reputation": -24, "stress": 16, "happiness": -16}, "impact": -8, "regret": "Signed off on inventory that was not there"}},
@@ -50,7 +50,7 @@
         {"label": "Change the subject", "outcomes": [{"p": 0.75, "text": "You asked about their mother. {friend} let it go.", "fx": {"stats": {"discipline": 2}, "flag": ["tip"]}}, {"p": 0.25, "text": "{friend} said you had gotten very important lately, and left you with the check.", "fx": {"rel": {"friend": -12}, "flag": ["tip"]}}]},
         {"label": "Tell them the name", "outcomes": [{"text": "You said it quietly, like that helped. {friend} squeezed your shoulder on the way out.", "fx": {"rel": {"friend": 7}, "stats": {"stress": 6}, "flag": ["tip"]}, "follow": {"event": "insider_inquiry", "in": [1, 3]}}]}
       ] },
-    {"id": "insider_inquiry", "title": "Two agents in the lobby", "tone": "bad", "weight": 0, "scheduled": true, "when": {},
+    {"id": "insider_inquiry", "title": "Two agents in the lobby", "tone": "bad", "news": 2, "weight": 0, "scheduled": true, "when": {},
       "text": "",
       "amounts": {"fine": {"income": 0.9, "min": 60000, "max": 600000}},
       "outcomes": [
@@ -68,7 +68,7 @@
       "outcomes": [
         {"text": "You worked Christmas for the third year running. {parent} set the phone at your place at the table so you could hear everyone eat. You listened for four minutes and got paged.", "fx": {"rel": {"all": -4}, "stats": {"happiness": -4, "discipline": 1}}}
       ] },
-    {"id": "malpractice", "title": "You have been served", "tone": "bad", "weight": 1.5, "repeat": 12, "when": {"attending": true},
+    {"id": "malpractice", "title": "You have been served", "tone": "bad", "news": 2, "weight": 1.5, "repeat": 12, "when": {"attending": true},
       "text": "A man at the front desk hands you an envelope and apologizes. A patient you treated while covering shifts at {fictionalHospital} had a complication. You remember them. You have gone over the chart a hundred times, and you think you did it right.",
       "amounts": {"gap": {"income": 0.35, "min": 40000, "max": 260000}},
       "choices": [
@@ -88,7 +88,7 @@
       "outcomes": [
         {"text": "A woman stopped you in the cereal aisle and said you would not remember her. You did. She pointed at a boy putting marshmallows in the cart and said that he was eight now.", "fx": {"impact": 5, "stats": {"happiness": 9, "stress": -4, "reputation": 4}, "perf": 5}}
       ] },
-    {"id": "live_panel", "title": "The panel was live", "tone": "bad", "weight": 2, "repeat": 8, "when": {"group": ["trade"]},
+    {"id": "live_panel", "title": "The panel was live", "tone": "bad", "news": 2, "weight": 2, "repeat": 8, "when": {"group": ["trade"]},
       "text": "The foreman on a {fictional} job says the panel is dead and the schedule is not. Something about it bothers you. Testing it properly means shutting down the floor for an hour while forty people stand around.",
       "choices": [
         {"label": "Shut it down and test", "outcomes": [{"p": 0.65, "text": "It was live. The foreman looked at the meter for a long time. Then he went and bought everyone lunch.", "fx": {"stats": {"reputation": 9, "happiness": 3}, "perf": 7, "impact": 4, "win": "Refused to trust a dead panel that was not dead"}}, {"p": 0.35, "text": "It was dead, just like he said. You lost the hour and took the jokes. You would do it again.", "fx": {"perf": -3, "stats": {"reputation": 2}}}]},

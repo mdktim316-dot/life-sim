@@ -1,7 +1,7 @@
 import { LOANS, PART_TIME, SCHOOLS, TAXES, balance, carName, careerById, cityById, clubById, majorById } from './data'
-import type { Action, Life, Opening } from './types'
+import type { Action, Life, Opening, Job } from './types'
 import { advanceYear, clean, retire } from './advance'
-import { bump, clamp, inline, invested, money, parentsOf, say, uid } from './util'
+import { bump, clamp, inline, invested, money, parentsOf, say, uid, tell } from './util'
 import { stream } from './rng'
 import { collegeDegree } from './cond'
 import { missingLine } from './req'
@@ -25,6 +25,29 @@ import { doActivity, doWith } from './systems/activities'
 /** Applies one action to `life` in place. Returns a message when it can't be done. */
 export function perform(life: Life, action: Action): string | null {
   if (life.dead) return 'This life is over.'
+  const from = life.log.length
+  const was = life.career.job && { ...life.career.job }
+  const error = run(life, action)
+  if (error) return error
+  payLine(life, was)
+  // Everything the year brings is sorted by how big it is. Anything you do on your own stays in the order you did it
+  const yearly = action.t === 'age' || action.t === 'choose'
+  for (const e of life.log.slice(from)) if (!yearly) delete e.rank; else e.rank ??= 5
+  return null
+}
+/** Every raise and every cut gets its own line, whatever caused it. */
+function payLine(life: Life, was: Job | null) {
+  const job = life.career.job
+  if (!job || !was || life.dead || careerById(job.careerId).selfEmployed || careerById(was.careerId).selfEmployed) return
+  const change = job.pay / was.pay - 1
+  if (Math.round(job.pay) === Math.round(was.pay) || Math.abs(change) < 0.0005) return
+  const size = Math.abs(change)
+  const pct = size < 0.0095 ? `${(size * 100).toFixed(1)}%` : `${Math.round(size * 100)}%`
+  const moved = job.employer !== was.employer || job.careerId !== was.careerId
+  const line = moved ? (change > 1 ? `The new job pays ${(1 + change).toFixed(1)} times as much.` : `The new job pays ${pct} ${change > 0 ? 'more' : 'less'}.`) : change > 0 ? `You got a ${pct} raise.` : `Your pay was cut ${pct}.`
+  tell(life, 3, change > 0 ? 'good' : 'bad', `${line} Your salary went from ${money(was.pay)} to ${money(job.pay)}.`)
+}
+function run(life: Life, action: Action): string | null {
   const m = life.money
   if (life.pending.length && action.t !== 'choose') return 'Make the decision in front of you first.'
   switch (action.t) {
@@ -176,7 +199,7 @@ export function perform(life: Life, action: Action): string | null {
     case 'quitJob':
       if (!life.career.job) return 'You are not working.'
       if (contractLeft(life)) return contractLine(life)
-      say(life, 'choice', `You quit your job at ${life.career.job.employer}.`)
+      tell(life, 2, 'choice', `You quit your job at ${life.career.job.employer}.`)
       endJob(life, 'Quit')
       refreshOpenings(life)
       return null
@@ -184,7 +207,7 @@ export function perform(life: Life, action: Action): string | null {
       if (life.career.retired) return 'You are already retired.'
       if (life.age < 50 && invested(life) + m.cash < 750000) return 'You can retire once you are 50, or once you have at least $750,000 put away.'
       retire(life)
-      say(life, 'good', `You retired at ${life.age} with ${money(invested(life) + m.cash)} saved. ${life.career.job ? 'They gave you a card everybody had signed.' : ''}`)
+      tell(life, 1, 'good', `You retired at ${life.age} with ${money(invested(life) + m.cash)} saved. ${life.career.job ? 'They gave you a card everybody had signed.' : ''}`)
       life.tally.bestDeal.push({ text: `Retired at ${life.age}`, size: life.age < 55 ? 75 : 25 })
       endJob(life, 'Retired')
       life.career.retired = true
@@ -226,7 +249,7 @@ export function perform(life: Life, action: Action): string | null {
       life.city = action.city
       leaveTown(life)
       for (const p of life.people) if (p.alive) p.rel = clamp(p.rel - 7, 0, 100)
-      say(life, 'choice', `You packed up and moved to ${cityById(action.city).name}. It cost ${money(cost)}${job ? ', and you left your job behind' : ''}.`)
+      tell(life, 2, 'choice', `You packed up and moved to ${cityById(action.city).name}. It cost ${money(cost)}${job ? ', and you left your job behind' : ''}.`)
       refreshOpenings(life)
       return null
     }

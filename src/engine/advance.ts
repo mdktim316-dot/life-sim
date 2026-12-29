@@ -1,5 +1,5 @@
 import type { Life } from './types'
-import { big, carsValue, clamp, money, homesValue, invested, netWorth, relAverage, say, totalDebt } from './util'
+import { big, carsValue, clamp, money, homesValue, invested, netWorth, relAverage, totalDebt, tell } from './util'
 import { economyYear } from './systems/economy'
 import { schoolYear, takeMcat } from './systems/school'
 import { childYear } from './systems/child'
@@ -65,14 +65,14 @@ export function advanceYear(life: Life) {
   goalsYear(life)
 
   const cause = deathCheck(life)
-  if (life.career.retired && life.age === TAXES.retirement.penaltyFreeAge && life.money.pension > 0) say(life, 'money', `Your pension started: $${Math.round(life.money.pension).toLocaleString('en-US')} a year.`)
+  if (life.career.retired && life.age === TAXES.retirement.penaltyFreeAge && life.money.pension > 0) tell(life, 4, 'money', `Your pension started: $${Math.round(life.money.pension).toLocaleString('en-US')} a year.`)
   snapshot(life)
   clean(life)
   if (!cause) milestone(life)
   if (cause) {
     life.pending = []
     life.dead = summarize(life, cause)
-    say(life, 'death', life.dead.obituary[0])
+    tell(life, 1, 'death', life.dead.obituary[0])
     return
   }
   refreshOpenings(life)
@@ -86,7 +86,7 @@ function milestone(life: Life) {
   for (const n of passed) life.memory.flags[`net_${n}`] = life.turn
   const top = passed.at(-1)
   if (!top || last.netWorth >= top) return
-  say(life, 'good', `Your net worth passed ${money(top)}. A year ago it was ${money(last.netWorth)}.`)
+  tell(life, 4, 'good', `Your net worth passed ${money(top)}. A year ago it was ${money(last.netWorth)}.`)
   big(life, { kind: 'milestone', head: money(top), sub: 'Net worth', from: Math.max(0, last.netWorth), to: now.netWorth })
 }
 

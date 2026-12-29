@@ -1,6 +1,6 @@
 import { HOMES, balance } from '../data'
 import type { Life, Phase } from '../types'
-import { bump, clamp, say } from '../util'
+import { bump, clamp, invested, tell } from '../util'
 import { stream } from '../rng'
 
 /** Everyone in the game lives through the same economy. */
@@ -27,16 +27,16 @@ export function economyYear(life: Life) {
     world.recessions++
     // From the back seat a recession is a mood at the dinner table
     if (kid) {
-      if (life.age > 3 && life.wealth !== 'rich') say(life, 'bad', life.wealth === 'upper' ? 'A recession started. Your parents turned the news down when you walked in, and the summer plans got smaller.' : 'A recession started. Somebody\'s hours got cut at home, and dinner got quieter for a while.')
+      if (life.age > 3 && life.wealth !== 'rich') tell(life, 4, 'bad', life.wealth === 'upper' ? 'A recession started. Your parents turned the news down when you walked in, and the summer plans got smaller.' : 'A recession started. Somebody\'s hours got cut at home, and dinner got quieter for a while.')
       if (life.wealth !== 'rich') bump(life, 'happiness', life.wealth === 'upper' ? -1 : -3)
       return
     }
-    say(life, 'bad', `The economy slipped into a recession. Companies froze hiring and the stock market ${world.stock < 0 ? `fell ${Math.round(-world.stock * 100)}%` : 'barely held on'}.`)
+    tell(life, 4, 'bad', `A recession started and companies froze hiring.${world.stock < 0 && invested(life) < 3000 ? ` Stocks fell ${Math.round(-world.stock * 100)}%.` : ''}`)
   } else if (kid) return
   else if (before === 'recession' && world.phase !== 'recession') {
-    say(life, 'info', `The recession ended.${world.stock > 0.05 ? ` Stocks climbed ${Math.round(world.stock * 100)}%.` : ''}`)
-  } else if (world.stock <= -0.2) {
-    say(life, 'bad', `Stocks fell ${Math.round(-world.stock * 100)}% this year.`)
+    tell(life, 4, 'info', `The recession ended${world.stock > 0.05 ? ` and stocks climbed ${Math.round(world.stock * 100)}%` : ''}.`)
+  } else if (world.stock <= -0.2 && invested(life) < 3000) {
+    tell(life, 4, 'bad', `Stocks fell ${Math.round(-world.stock * 100)}% this year.`)
   }
 }
 

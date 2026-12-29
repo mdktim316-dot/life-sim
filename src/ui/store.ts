@@ -1,6 +1,7 @@
 // Holds the one life being played. Every action goes through `act`, which autosaves.
+import { firstPerson, headline } from '../engine/voice'
 import { useSyncExternalStore } from 'react'
-import { newLife, step, type Action, type Big, type Life, type Setup } from '../engine'
+import { newLife, step, type Action, type Big, type LogEntry, type Life, type Setup } from '../engine'
 import { clearCurrent, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
 import { toPast, unpack, type PastLife } from '../save/format'
 
@@ -9,9 +10,9 @@ export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
 export type PageId = TabId | 'school' | 'education' | 'colleges' | 'work' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'mind' | 'fun' | 'give' | 'car' | 'house'
 export interface Page { id: PageId; arg?: string }
 export type Route = 'loading' | 'title' | 'setup' | 'play' | 'past'
-interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean; pops: Big[] }
+interface State { route: Route; stack: Page[]; life: Life | null; past: PastLife[]; viewing: PastLife | null; toast: string | null; fresh: number; storage: boolean; pops: Big[]; result: LogEntry | null }
 
-let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, fresh: 0, storage: true, pops: [] }
+let state: State = { route: 'loading', stack: [], life: null, past: [], viewing: null, toast: null, fresh: 0, storage: true, pops: [], result: null }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -61,7 +62,8 @@ export function act(action: Action): boolean {
   }
   const life = r.state
   const pops = life.dead ? [] : life.log.slice(before).flatMap(e => (e.big ? [e.big] : []))
-  set({ life, pops: [...state.pops, ...pops].slice(-3), fresh: action.t === 'age' ? before : state.fresh, ...(action.t === 'age' || life.dead ? { stack: [] } : {}) })
+  const result = action.t === 'choose' && !life.dead ? life.log.slice(before).find(e => e.pick) ?? null : null
+  set({ life, result, pops: [...state.pops, ...pops].slice(-3), fresh: action.t === 'age' ? before : state.fresh, ...(action.t === 'age' || life.dead ? { stack: [] } : {}) })
   queue(() => saveCurrent(life))
   if (life.dead) {
     const done = toPast(life)
@@ -75,17 +77,19 @@ export function act(action: Action): boolean {
 export function sayLast(kind?: string) {
   const log = state.life?.log ?? []
   const last = kind ? [...log].reverse().find(e => e.kind === kind) : log[log.length - 1]
-  if (last) toast(last.text)
+  if (last) toast(headline(firstPerson(last.text))[0])
 }
 export const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]
 export function begin(setup: Setup, seed = newSeed()) {
   const life = newLife(setup, seed)
-  set({ life, route: 'play', stack: [], fresh: 0, pops: [] })
+  set({ life, route: 'play', stack: [], fresh: 0, pops: [], result: null })
   queue(() => saveCurrent(life))
 }
 export const go = (route: Route) => set({ route })
 /** Open a page on top of whatever is showing. */
 export const open = (id: PageId, arg?: string) => set({ stack: [...state.stack, { id, arg }] })
+/** Done reading what came of a choice. */
+export const read = () => set({ result: null })
 /** On to the next big moment, or back to the year. */
 export const popped = () => set({ pops: state.pops.slice(1) })
 export const back = () => set({ stack: state.stack.slice(0, -1) })
@@ -99,7 +103,7 @@ export function abandon() {
 export function importLife(text: string) {
   try {
     const life = unpack(text)
-    set({ life, route: 'play', stack: [], fresh: life.log.length, pops: [] })
+    set({ life, route: 'play', stack: [], fresh: life.log.length, pops: [], result: null })
     queue(() => saveCurrent(life))
     toast(`Loaded ${life.first} ${life.last}, ${life.age}.`)
   } catch (e) {

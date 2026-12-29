@@ -1,12 +1,12 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "new_baby", "title": "Somebody new", "tone": "good", "weight": 1.5, "when": {"age": [2, 9], "parents": [2, 2], "hasSibling": false},
+    {"id": "new_baby", "title": "Somebody new", "tone": "good", "news": 1, "weight": 1.5, "when": {"age": [2, 9], "parents": [2, 2], "hasSibling": false},
       "text": "",
       "outcomes": [
         {"text": "Your parents came home from the hospital walking slowly and talking in whispers. They sat you on the couch, put a pillow under your arm and let you hold the baby for eleven seconds.", "fx": {"stats": {"happiness": 2}, "rel": {"parents": -3}, "baby": true}}
       ] },
-    {"id": "bad_lungs", "title": "A whistle in your chest", "tone": "bad", "weight": 0.5, "when": {"age": [2, 8]},
+    {"id": "bad_lungs", "title": "A whistle in your chest", "tone": "bad", "news": 1, "weight": 0.5, "when": {"age": [2, 8]},
       "text": "",
       "outcomes": [
         {"p": 0.6, "text": "You could not get to the end of a sentence without stopping. The clinic gave you an inhaler and a spacer shaped like a small balloon, and it helped.", "fx": {"stats": {"health": -4, "stress": 2}}, "follow": {"event": "outgrew_it", "in": [6, 10]}},
@@ -33,7 +33,7 @@
       "outcomes": [
         {"text": "You caught everything that went around, and one of your parents missed eleven days of work to sit with you. The doctor said you were building a good immune system. Your parents said it was expensive.", "fx": {"stats": {"health": 2, "stress": 1}, "rel": {"parents": 4}}}
       ] },
-    {"id": "stairs_fall", "title": "The top of the stairs", "tone": "bad", "weight": 0.7, "when": {"age": [1, 4]},
+    {"id": "stairs_fall", "title": "The top of the stairs", "tone": "bad", "news": 1, "weight": 0.7, "when": {"age": [1, 4]},
       "text": "",
       "outcomes": [
         {"text": "The gate was open for as long as it takes to answer a door. You broke your collarbone and got a scar through your eyebrow. Your parents still tell it differently from each other.", "fx": {"stats": {"health": -4, "looks": -1}, "rel": {"parents": 3}}}
@@ -49,13 +49,13 @@
         {"label": "Ask them to let her stay", "outcomes": [{"p": 0.5, "text": "You asked in front of everyone, and nobody knew where to look. She stayed until summer. Then she knelt down so you were the same height and said goodbye properly.", "fx": {"stats": {"happiness": -3}, "rel": {"parents": 2}}}, {"p": 0.5, "text": "They told you not to make it harder for her. You held on to her coat, and somebody had to open your fingers.", "fx": {"stats": {"happiness": -7, "stress": 4}, "rel": {"parents": -5}}}]},
         {"label": "Give her the drawing you made", "outcomes": [{"text": "She put it in her purse, not in a folder. Every birthday after that a card came with ten dollars in it.", "fx": {"cash": 60, "stats": {"happiness": -2}, "rel": {"parents": 1}}}]}
       ] },
-    {"id": "laid_off_early", "title": "The car was home at noon", "tone": "bad", "weight": 1.1, "when": {"age": [3, 8], "wealth": ["working", "middle", "upper"], "hasParent": true},
+    {"id": "laid_off_early", "title": "The car was home at noon", "tone": "bad", "news": 4, "weight": 1.1, "when": {"age": [3, 8], "wealth": ["working", "middle", "upper"], "hasParent": true},
       "text": "",
       "outcomes": [
         {"p": 0.6, "text": "Your {parentRole} was home when you got there, still in work clothes. For four months somebody walked you to school every morning. Then a new job started, and nobody did.", "fx": {"stats": {"stress": 2}, "rel": {"parents": 5}}},
         {"p": 0.4, "text": "Your {parentRole} was home when you got there, and was home the next day too. The new job took most of a year and paid less. You moved your bed into a smaller room.", "fx": {"stats": {"happiness": -4, "stress": 5}, "family": -1}}
       ] },
-    {"id": "laid_off", "title": "They are talking in the garage", "tone": "bad", "weight": 1, "when": {"age": [9, 16], "wealth": ["working", "middle", "upper"], "hasParent": true},
+    {"id": "laid_off", "title": "They are talking in the garage", "tone": "bad", "news": 4, "weight": 1, "when": {"age": [9, 16], "wealth": ["working", "middle", "upper"], "hasParent": true},
       "text": "Your {parentRole} got laid off on Tuesday. You know because you heard it through the wall. At dinner nobody says anything, and everybody eats a little less.",
       "amounts": {"jar": {"cash": 0.6, "min": 20, "max": 600}},
       "choices": [
@@ -63,18 +63,18 @@
         {"label": "Ask what is going to happen", "outcomes": [{"p": 0.6, "text": "They told you the truth, with numbers. It was four thin months and then it was over. You have been good at reading a bill ever since.", "fx": {"stats": {"discipline": 3, "stress": 3}, "rel": {"parents": 6}}}, {"p": 0.4, "text": "They told you the truth, with numbers. The numbers did not work, and the new job never quite caught up to them.", "fx": {"stats": {"discipline": 4, "stress": 6}, "rel": {"parents": 5}, "family": -1}}]},
         {"label": "Pretend you did not hear", "outcomes": [{"p": 0.6, "text": "You waited for somebody to bring it up. In March a new badge appeared on the hook by the door, and that was how you found out.", "fx": {"stats": {"stress": 5}, "rel": {"parents": -4}}}, {"p": 0.4, "text": "You waited for somebody to bring it up. Then the second car was gone, and the cable, and still nobody did.", "fx": {"stats": {"stress": 7}, "rel": {"parents": -6}, "family": -1}}]}
       ] },
-    {"id": "money_back", "title": "An envelope with a number on it", "tone": "good", "weight": 0, "scheduled": true, "when": {},
+    {"id": "money_back", "title": "An envelope with a number on it", "tone": "good", "news": 4, "weight": 0, "scheduled": true, "when": {},
       "text": "",
       "outcomes": [
         {"text": "Your parents handed you an envelope with {jar} written on the front and more than that inside. They had kept track the whole time.", "fx": {"cash": "jar*1.4", "rel": {"parents": 7}}}
       ] },
-    {"id": "better_job", "title": "Dress shoes by the door", "tone": "good", "weight": 1, "when": {"age": [4, 15], "wealth": ["poor", "working", "middle"], "hasParent": true},
+    {"id": "better_job", "title": "Dress shoes by the door", "tone": "good", "news": 4, "weight": 1, "when": {"age": [4, 15], "wealth": ["poor", "working", "middle"], "hasParent": true},
       "text": "",
       "outcomes": [
         {"p": 0.45, "text": "Your {parentRole} got the supervisor job. There were dress shoes by the door now, and a second car, and nobody did math out loud at the grocery store.", "fx": {"stats": {"happiness": 4}, "rel": {"parents": 2}, "family": 1}},
         {"p": 0.55, "text": "Your {parentRole} got the supervisor job. It paid a little more and took a lot more. Most nights there was one plate in the microwave, under foil.", "kind": "info", "fx": {"cash": 60, "stats": {"happiness": -1}, "rel": {"parents": -5}}}
       ] },
-    {"id": "eviction", "title": "The notice on the door", "tone": "bad", "weight": 2, "when": {"age": [5, 16], "wealth": ["poor"]},
+    {"id": "eviction", "title": "The notice on the door", "tone": "bad", "news": 4, "weight": 2, "when": {"age": [5, 16], "wealth": ["poor"]},
       "text": "The notice is orange so that everyone on the stairs can read it. You have ten days. Your family has done this before, and everybody already knows which boxes are theirs.",
       "choices": [
         {"label": "Pack and say it is fine", "outcomes": [{"text": "You were the one who labeled the boxes. The new place was four miles away and in a different school zone. Nobody there knew you, which was the good part and the bad part.", "fx": {"stats": {"happiness": -5, "stress": 7}, "rel": {"parents": 8}, "gpa": -0.1, "newSchool": true}}]},
@@ -305,13 +305,13 @@
         {"label": "Carry her boxes in", "outcomes": [{"text": "You slept on the couch for two years. She told you things about your parents that they would have paid to keep quiet, and she never once lost at cards.", "fx": {"stats": {"health": -1, "happiness": 3}, "rel": {"parents": 8}, "flag": ["grandma"]}, "follow": {"event": "grandma_gone", "in": [4, 9]}}]},
         {"label": "Ask why it has to be yours", "outcomes": [{"text": "She heard you. She offered to take the couch, and your {parentRole} looked at you until you carried the boxes in. It was a long time before you could look at her.", "fx": {"stats": {"happiness": -3, "stress": 3}, "rel": {"parents": -6}, "flag": ["grandma"]}, "follow": {"event": "grandma_gone", "in": [4, 9]}}]}
       ] },
-    {"id": "grandma_gone", "title": "The good suit", "tone": "bad", "weight": 0, "scheduled": true, "when": {"age": [8, 26]},
+    {"id": "grandma_gone", "title": "The good suit", "tone": "bad", "news": 1, "weight": 0, "scheduled": true, "when": {"age": [8, 26]},
       "text": "",
       "amounts": {"left": [400, 2600]},
       "outcomes": [
         {"text": "Your grandmother died in the spring. There was an envelope with your name on it in her sewing box. It held {left} in old bills, and a note that said not to spend it on anything sensible.", "fx": {"cash": "left", "stats": {"happiness": -6, "stress": 3}, "rel": {"parents": 4}}}
       ] },
-    {"id": "two_houses", "title": "Two houses", "tone": "bad", "weight": 1, "when": {"age": [6, 15], "parents": [2, 2], "notFlag": ["split"]},
+    {"id": "two_houses", "title": "Two houses", "tone": "bad", "news": 1, "weight": 1, "when": {"age": [6, 15], "parents": [2, 2], "notFlag": ["split"]},
       "text": "They sit you down at the kitchen table, both on the same side of it. They say it is nobody's fault. There is a calendar with two colors on it, and one of the colors is where you will be.",
       "choices": [
         {"label": "Ask if you can choose", "outcomes": [{"text": "They let you choose the weekends. It was more than most kids got, and heavier than it looked.", "fx": {"stats": {"happiness": -5, "stress": 6}, "rel": {"parents": 2}, "flag": ["split"]}}]},

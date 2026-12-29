@@ -1,7 +1,7 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "down_payment_gift", "title": "A check, folded once", "tone": "good", "weight": 2.2, "when": {"age": [24, 39], "ownsHome": false, "hasParent": true, "wealth": ["middle", "upper", "rich"], "employed": true},
+    {"id": "down_payment_gift", "title": "A check, folded once", "tone": "good", "news": 4, "weight": 2.2, "when": {"age": [24, 39], "ownsHome": false, "hasParent": true, "wealth": ["middle", "upper", "rich"], "employed": true},
       "text": "Your parents want to help you buy a place. The check is folded once and it is for {gift}. Your {parentRole} says there are no strings, and then asks if you have looked at anything near them.",
       "amounts": {"gift": [12000, 42000]},
       "choices": [
@@ -41,7 +41,7 @@
         {"label": "Hire a lawyer", "detail": "From $4,200", "cost": 4200, "outcomes": [{"p": 0.6, "text": "You kept the fence. It cost more than the fence, the strip and the grass on it put together. They built a taller one behind it.", "fx": {"cash": -4200, "stats": {"happiness": -3, "stress": 6}}}, {"p": 0.4, "text": "You lost the fence and paid for both lawyers.", "fx": {"cash": -9500, "stats": {"happiness": -5, "stress": 8}}}]},
         {"label": "Let them move it", "outcomes": [{"text": "It took an afternoon. You lost a strip of grass that you had never once walked on.", "fx": {"stats": {"happiness": -1}, "homeValuePct": -0.004}}]}
       ] },
-    {"id": "tax_assessment", "title": "The county says it is worth more", "tone": "mixed", "weight": 1, "repeat": 16, "when": {"ownsHome": true, "age": [24, 92]},
+    {"id": "tax_assessment", "title": "The county says it is worth more", "tone": "mixed", "news": 4, "weight": 1, "repeat": 16, "when": {"ownsHome": true, "age": [24, 92]},
       "text": "The county says your {home} went up by a third, and the tax bill went with it. There is a form for people who disagree. It is nine pages, and it is due Friday.",
       "amounts": {"bill": [700, 2400]},
       "choices": [

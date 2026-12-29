@@ -17,8 +17,8 @@ export type Effort = 'low' | 'mid' | 'high'
 export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'car' | 'home' | 'choice' | 'people' | 'death'
 
 /** A moment big enough to stop for: it pops up first, then stays in the log. */
-export interface Big { kind: 'promotion' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license'; head: string; sub?: string; art?: string; color?: string; from?: number; to?: number }
-export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big }
+export interface Big { kind: 'promotion' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license' | 'birth' | 'wedding'; head: string; sub?: string; art?: string; color?: string; from?: number; to?: number }
+export interface LogEntry { age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big; rank?: number }
 
 export interface Setup {
   first: string; last: string; pronoun: Pronoun; city: string; wealth: Wealth
@@ -233,6 +233,6 @@ export interface Fx {
 export interface Outcome { p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }
 export interface EventChoice { id?: string; label: string; detail?: string; when?: Cond; cost?: Amount; boost?: Partial<Record<StatKey, number>>; outcomes: Outcome[] }
 export interface GameEvent {
-  id: string; title: string; text: string; when: Cond; weight: number; tone: 'good' | 'bad' | 'mixed'; scheduled?: boolean; repeat?: number
+  id: string; title: string; text: string; when: Cond; weight: number; tone: 'good' | 'bad' | 'mixed'; news?: 1 | 2 | 4; scheduled?: boolean; repeat?: number
   choices?: EventChoice[]; outcomes?: Outcome[]; amounts?: Record<string, Amount>
 }

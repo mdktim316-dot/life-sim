@@ -76,7 +76,7 @@
         {"label": "Get it over with", "outcomes": [{"p": 0.7, "text": "Clean. Come back in ten years. You ate a very large breakfast.", "fx": {"stats": {"stress": -2, "health": 1}}}, {"p": 0.3, "text": "They found two small growths and took them out while you slept. The doctor said that in eight years she would have been having a different conversation with you.", "fx": {"medical": 4200, "stats": {"health": 3}, "win": "Went to the screening that caught it early"}}]},
         {"label": "Move it again", "outcomes": [{"text": "They stopped calling after the fifth time.", "fx": {"stats": {"stress": 2}}, "follow": {"event": "screening_late", "in": [5, 9]}}]}
       ] },
-    {"id": "screening_late", "title": "The appointment you never kept", "tone": "bad", "weight": 0, "scheduled": true, "when": {},
+    {"id": "screening_late", "title": "The appointment you never kept", "tone": "bad", "news": 1, "weight": 0, "scheduled": true, "when": {},
       "text": "",
       "outcomes": [
         {"p": 0.7, "text": "You finally went, years late, and it was fine. The nurse did not say anything about the gap in your chart. She did not have to.", "fx": {"stats": {"stress": 2}}},

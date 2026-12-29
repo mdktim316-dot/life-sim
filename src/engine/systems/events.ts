@@ -54,9 +54,9 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     if (n >= 0) life.money.cash += n
     else {
       const how = charge(life, -n)
-      if (how === 'card') say(life, 'money', `${money(-n)} was more than you had in the bank, so part of it went on the card.`)
-      if (how === 'investments') say(life, 'money', 'You sold investments to cover it.')
-      if (how === 'retirement') say(life, 'money', 'It came out of your retirement savings.')
+      if (how === 'card') say(life, 'money', `You did not have ${money(-n)} in the bank, so part of it went on the card.`)
+      if (how === 'investments') say(life, 'money', 'You sold investments to cover a bill.')
+      if (how === 'retirement') say(life, 'money', 'You took money out of your retirement savings to cover a bill.')
     }
   }
   if (fx.medical !== undefined) {
@@ -64,7 +64,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
     const cap = balance(life).healthInsurance.outOfPocketMax
     const covered = hasHealthCover(life)
     const pay = covered ? Math.min(cap, 400 + bill * 0.2) : bill
-    say(life, 'money', covered ? `The bill was ${money(bill)}. Insurance left you with ${money(pay)}.` : `You had no insurance. All ${money(bill)} was yours.`)
+    say(life, 'money', covered ? `The bill was ${money(bill)}, and insurance left you with ${money(pay)} of it.` : `You had no insurance, so all ${money(bill)} was yours to pay.`)
     if (!covered && bill > 8000) regret(life, 'Went without health insurance the year you needed it', 35)
     charge(life, pay, 'Medical debt')
   }
@@ -200,10 +200,17 @@ const toneKind: Record<string, LogKind> = { good: 'good', bad: 'bad', mixed: 'in
 function runOutcome(life: Life, event: GameEvent, o: Outcome, ctx: Ctx, rng: Rng, pick = '') {
   say(life, o.kind ?? (pick ? 'choice' : toneKind[event.tone]), fill(o.text, ctx), fill(event.title, ctx), pick)
   const entry = life.log[life.log.length - 1]
+  if (event.news) entry.rank = event.news
   const before = measure(life)
   if (o.fx) applyFx(life, o.fx, rng, ctx)
   const fx = changes(before, measure(life))
   if (fx.length) entry.fx = fx
+  // Green when everything about it went your way, red when nothing did
+  if (pick && fx.length && !o.kind) {
+    const good = fx.filter(f => (/^(Stress|-)/.test(f) ? / -\d/.test(f) : /\+/.test(f))).length
+    if (good === fx.length) entry.kind = 'good'
+    if (good === 0) entry.kind = 'bad'
+  }
   if (o.follow) life.memory.scheduled.push({ event: o.follow.event, turn: life.turn + rng.int(o.follow.in[0], o.follow.in[1]), ctx })
 }
 

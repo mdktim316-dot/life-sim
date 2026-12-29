@@ -1,6 +1,6 @@
 import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, balance, cityById, clubById, gradProgram, majorById, programName, schoolType } from '../data'
 import type { Enrollment, Hours, Life, SchoolOffer, Study } from '../types'
-import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win } from '../util'
+import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win, tell } from '../util'
 import { hash, Rng, stream } from '../rng'
 import { collegeDegree, currentGpa } from '../cond'
 import { atLeast, gpaText, judge, missingLine, must, whole, type Need, type Standing } from '../req'
@@ -221,13 +221,13 @@ export function applyTo(life: Life, id: string): string | null {
   if (med) edu.tried.med = life.turn
   edu.tried[id] = life.turn
   if (s.status === 'close' && !stream(life, `apply-${id}`).chance(s.odds)) {
-    say(life, 'bad', `${c.name} said no. You were just under the line: ${missingLine(s)}. You can apply again next year.`)
+    say(life, 'bad', `You did not get into ${c.name}. You were just under the line: ${missingLine(s)}. You can apply again next year.`)
     bump(life, 'happiness', med ? -6 : -3)
     return null
   }
   edu.offers = seats(life)
   edu.offers.push({ id, programId: c.programId, schoolName: c.name, turn: life.turn })
-  say(life, 'good', `${c.name} said yes${med ? ' to medical school' : ''}.`)
+  tell(life, 2, 'good', `You got into ${med ? 'medical school at ' : ''}${c.name}!`)
   bump(life, 'happiness', med ? 9 : c.programId === 'ivy' ? 7 : 3)
   return null
 }
@@ -338,12 +338,12 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
   if (now.level === 'bachelor' && now.credits >= 60) intern(life, total)
 
   const label = grad ? `${ordinal(now.year)} year of ${grad.name.toLowerCase()}` : ['Freshman', 'Sophomore', 'Junior', 'Senior'][now.year - 1] ? `${['Freshman', 'Sophomore', 'Junior', 'Senior'][now.year - 1]} year` : `Year ${now.year}`
-  say(life, 'school', `${label}: ${gpa.toFixed(2)} GPA${now.gpaYears > 1 ? `, ${total.toFixed(2)} overall` : ''}.${borrowed > 50 ? ` You borrowed ${money(borrowed)}.` : ''}`)
+  say(life, 'school', `You finished ${label[0].toLowerCase()}${label.slice(1)} with a ${gpa.toFixed(2)} GPA${now.gpaYears > 1 ? `, ${total.toFixed(2)} overall` : ''}.${borrowed > 50 ? ` You borrowed ${money(borrowed)}.` : ''}`)
 
   if (gpa < cfg.failGpa) {
     now.probation++
     if (now.probation >= cfg.probationYears) {
-      say(life, 'bad', `${now.schoolName} dismissed you for low grades. The credits stay on your record${life.money.loans.length ? ' and so do the loans' : ''}.`)
+      tell(life, 2, 'bad', `${now.schoolName} dismissed you for low grades. The credits stay on your record${life.money.loans.length ? ' and so do the loans' : ''}.`)
       life.tally.regrets.push({ text: `Failed out of ${now.schoolName}`, size: 40 })
       bump(life, 'happiness', -14)
       finishSchool(life)
@@ -389,7 +389,7 @@ function intern(life: Life, gpa: number) {
     const pool = target === 'banking' ? NAMES.employers.big_bank : target === 'accounting' ? NAMES.employers.big_accounting : target === 'teaching' ? null : NAMES.employers.big_corporate
     const pay = target === 'banking' ? 19000 : target === 'teaching' ? 1500 : 9000
     life.money.cash += pay * 0.6
-    say(life, 'good', pool ? `You landed a summer internship at ${rng.pick(pool)} and kept ${money(pay * 0.6)} of the pay.` : `You student-taught for a semester at ${NAMES.employers.school_district[0].replace('{city}', cityById(life.city).name)}.`)
+    tell(life, 2, 'good', pool ? `You landed a summer internship at ${rng.pick(pool)} and kept ${money(pay * 0.6)} of the pay.` : `You student-taught for a semester at ${NAMES.employers.school_district[0].replace('{city}', cityById(life.city).name)}.`)
   } else say(life, 'info', `No ${target === 'banking' ? 'banking ' : ''}internship this summer. ${missingLine(s)}.`)
 }
 
@@ -399,7 +399,7 @@ function graduate(life: Life, gpa: number) {
   life.edu.degrees.push({ level: now.level, schoolName: now.schoolName, schoolType: now.programId, major: now.major, gpa: Math.round(gpa * 100) / 100, age: life.age })
   if (eduRank[now.level] > eduRank[life.edu.level]) life.edu.level = now.level
   const what = grad ? (now.programId === 'med' ? 'your MD' : `a ${grad.name.toLowerCase()}`) : now.level === 'associate' ? 'an associate degree' : `a degree in ${inline(majorById(now.major ?? 'english').name)}`
-  say(life, 'good', `You graduated from ${now.schoolName} with ${what} and a ${gpa.toFixed(2)} GPA.`)
+  tell(life, 1, 'good', `You graduated from ${now.schoolName} with ${what} and a ${gpa.toFixed(2)} GPA.`)
   big(life, { kind: 'graduation', head: now.schoolName, sub: grad ? grad.name : now.level === 'associate' ? 'Associate degree' : `${majorById(now.major ?? 'english').name}, ${gpa.toFixed(2)} GPA` })
   win(life, `Earned ${what} from ${now.schoolName}`, grad ? 60 : 35)
   bump(life, 'happiness', 8)

@@ -1,6 +1,6 @@
 import { HOMES, LOANS, MALPRACTICE, TAXES, balance, careerById, cityById } from '../data'
 import type { Life, Loan, YearSheet } from '../types'
-import { bump, cityCost, clamp, money, parentsOf, regret, say, sum, win } from '../util'
+import { bump, cityCost, clamp, money, parentsOf, regret, say, sum, win, tell } from '../util'
 import { family } from './school'
 import { isAttending } from '../cond'
 import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateOf, stateTax } from './taxes'
@@ -75,7 +75,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   // Social Security and pension
   if (life.age === TAXES.socialSecurity.claimAge) {
     m.benefit = Math.round(socialSecurity(life.career.earnings))
-    if (m.benefit > 0) say(life, 'money', `Social Security starts: ${money(m.benefit)} a year, based on your 35 best years.`)
+    if (m.benefit > 0) tell(life, 4, 'money', `Social Security starts: ${money(m.benefit)} a year, based on your 35 best years.`)
   }
   const benefit = life.age >= TAXES.socialSecurity.claimAge ? m.benefit : 0
   const pension = life.career.retired && life.age >= 60 ? m.pension : 0
@@ -165,7 +165,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
       shortage -= take
       available += take
       borrowed += take
-      if (take > 500) say(life, 'money', `Money ran out before the year did. ${money(take)} went on the credit card at ${(LOANS.card.rate * 100).toFixed(1)}%.`)
+      if (take > 500) tell(life, 4, 'money', `You ran short and put ${money(take)} on the credit card at ${(LOANS.card.rate * 100).toFixed(1)}%.`)
     }
   }
 
@@ -179,7 +179,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
     if (cut > 1500 && life.lifestyle !== 'frugal') {
       life.lifestyle = 'frugal'
       const last = life.memory.flags.cut_back
-      if (last === undefined || life.turn - last > 3) say(life, 'bad', 'The cards are full and the account is empty. You cut everything you could cut.')
+      if (last === undefined || life.turn - last > 3) say(life, 'bad', 'Your cards are full and your account is empty, so you cut everything you could.')
       life.memory.flags.cut_back = life.turn
       bump(life, 'happiness', -5)
       bump(life, 'stress', 6)
@@ -207,15 +207,15 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
       if (behind >= 3) {
         delete life.memory.flags.house_behind
         foreclose(life, home, true)
-      } else say(life, 'bad', behind === 1 ? `You fell behind on taxes and bills for ${theHome(home.name)}. Sell something, or the county will.` : `Two years behind on ${theHome(home.name)}. The county set a date.`)
+      } else tell(life, 4, 'bad', behind === 1 ? `You fell behind on taxes and bills for ${theHome(home.name)}. Sell something, or the county will.` : `Two years behind on ${theHome(home.name)}. The county set a date.`)
       bump(life, 'stress', 6)
     } else if (life.housing !== 'parents' && life.age <= balance(life).housing.parentsMaxAge && life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) {
       life.housing = 'parents'
-      say(life, 'bad', 'You could not make rent. You moved back in with your parents.')
+      tell(life, 4, 'bad', 'You could not make rent and moved back in with your parents.')
       bump(life, 'happiness', -8)
     } else {
       if (life.housing === 'alone') life.housing = 'roommates'
-      if (!old) say(life, 'bad', 'You fell behind on rent and bills. Collectors have your number now.')
+      if (!old) tell(life, 4, 'bad', 'You fell behind on rent and bills, and collectors have your number now.')
       bump(life, 'happiness', -4)
       bump(life, 'stress', 6)
     }
@@ -253,6 +253,8 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   m.basis += brokerage
   m.cash += Math.max(0, m.cash) * balance(life).economy.cashReturn
   const growth = m.k401 + m.roth + m.brokerage - before - k401 - matched - roth - brokerage
+  if (before > 3000 && r >= balance(life).milestones.goodYear) tell(life, 4, 'good', `Your investments grew ${Math.round(r * 100)}% and made you ${money(growth)}.`)
+  if (before > 3000 && r <= balance(life).milestones.badYear) tell(life, 4, 'bad', `Your investments fell ${Math.round(-r * 100)}%, a ${money(-growth)} loss on paper.`)
 
   life.tally.earned += wages
   if (roth > 0 && rothLimit(life.age, taxable) > 0 && roth >= Math.min(rothCap, rothLimit(life.age, taxable)) - 1) life.tally.rothYears++
@@ -263,7 +265,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   }
   m.sheet = sheet
   if (matchMissed > 400 && life.career.job && life.career.job.years === 2) {
-    say(life, 'money', `Your employer offered ${money(fullMatch)} in 401(k) match last year and you left ${money(matchMissed)} of it behind.`)
+    say(life, 'money', `You left ${money(matchMissed)} of free 401(k) match behind this year.`)
   }
 }
 
@@ -308,7 +310,7 @@ function payDebts(life: Life, bill: { plan: 'standard' | 'income'; yearly: numbe
       interest += Math.min(result.interest, result.paid)
       loan.years = (loan.years ?? 0) + 1
       if (loan.years >= LOANS.incomeBased.forgiveYears && loan.balance > 0) {
-        say(life, 'good', `After ${LOANS.incomeBased.forgiveYears} years of payments, the last ${money(loan.balance)} of your ${loan.name.toLowerCase()} was forgiven.`)
+        tell(life, 4, 'good', `After ${LOANS.incomeBased.forgiveYears} years of payments, the last ${money(loan.balance)} of your ${loan.name.toLowerCase()} was forgiven.`)
         loan.balance = 0
       }
     } else {
@@ -329,27 +331,26 @@ function payDebts(life: Life, bill: { plan: 'standard' | 'income'; yearly: numbe
 export function loanDone(life: Life, loan: Loan) {
   const m = life.money
   m.loans = m.loans.filter(l => l !== loan)
-  const years = Math.round(loan.months / 12)
   if (loan.kind === 'home') {
     const home = life.homes.find(h => h.loanId === loan.id)
     if (home) home.loanId = null
-    say(life, 'good', `You made the last payment on ${home ? theHome(home.name) : 'the house'}. No bank has a claim on it anymore. It cost ${money(loan.interestPaid)} in interest.`)
+    tell(life, 4, 'good', `You paid off the mortgage on ${home ? theHome(home.name) : 'the house'}. No bank has a claim on it anymore. It cost ${money(loan.interestPaid)} in interest.`)
     win(life, `Paid off ${home ? theHome(home.name) : 'a mortgage'}`, 48)
     bump(life, 'happiness', 8)
     bump(life, 'stress', -6)
   } else if (loan.kind === 'auto') {
     const car = life.garage.find(c => c.loanId === loan.id)
     if (car) car.loanId = null
-    say(life, 'money', `You made the last payment on the ${loan.name.replace(' loan', '')}. That ${loan.months}-month loan cost you ${money(loan.interestPaid)} in interest${loan.months > 36 && loan.bestCase && loan.interestPaid > loan.bestCase * 1.25 ? `. A 36-month loan would have cost about ${money(loan.bestCase)}` : ''}.`)
+    tell(life, 4, 'good', `You paid off the ${loan.name.replace(' loan', '')}. That ${loan.months}-month loan cost you ${money(loan.interestPaid)} in interest${loan.months > 36 && loan.bestCase && loan.interestPaid > loan.bestCase * 1.25 ? `. A 36-month loan would have cost about ${money(loan.bestCase)}` : ''}.`)
   } else if (isFederal(loan) || loan.kind === 'private') {
-    say(life, 'good', `Your ${loan.name.toLowerCase()} are paid off. ${money(loan.interestPaid)} of what you paid was interest.`)
+    tell(life, 4, 'good', `You paid off your ${loan.name.toLowerCase()}. ${money(loan.interestPaid)} of what you paid was interest.`)
     win(life, `Paid off ${money(loan.original)} in student loans`, loan.original > 100000 ? 60 : 35)
     bump(life, 'happiness', 4)
-  } else say(life, 'money', `You finished paying off the ${loan.name.toLowerCase()}. It cost ${money(loan.interestPaid)} in interest${years > 1 ? '' : ''}.`)
+  } else tell(life, 4, 'good', `You paid off the ${loan.name.toLowerCase()}. It cost ${money(loan.interestPaid)} in interest.`)
 }
 
 function writeOff(life: Life, name: string, amount: number) {
-  say(life, 'bad', `After three years of missed payments, the lender gave up on your ${name.toLowerCase()} and wrote off ${money(amount)}. It will sit on your credit report for years.`)
+  tell(life, 4, 'bad', `After three years of missed payments, the lender gave up on your ${name.toLowerCase()} and wrote off ${money(amount)}. It will sit on your credit report for years.`)
   life.credit = clamp(life.credit - 60, 300, 850)
   regret(life, `Walked away from ${money(amount)} of debt`, 28)
 }
@@ -367,7 +368,7 @@ function missPayments(life: Life, missed: Loan[]) {
     if (home) {
       named = true
       if (loan.missed >= HOMES.costs.missesToLose) foreclose(life, home)
-      else say(life, 'bad', `You missed payments on ${theHome(home.name)}. The bank's letter used the word foreclosure. Miss another year and they take it. You could still sell it or refinance first.`)
+      else tell(life, 4, 'bad', `You missed payments on ${theHome(home.name)}. The bank's letter used the word foreclosure. Miss another year and they take it. You could still sell it or refinance first.`)
       continue
     }
     const car = loan.kind === 'auto' ? life.garage.find(c => c.loanId === loan.id) : undefined
@@ -377,7 +378,7 @@ function missPayments(life: Life, missed: Loan[]) {
       removeCar(life, car, auction, 'Repossessed')
       const left = Math.max(0, loan.balance - auction)
       if (left > 0) addLoan(life, 'personal', 'Repossession balance', left, LOANS.personal.rate, 60)
-      say(life, 'bad', `You missed payments and the bank took the car. It went to auction for ${money(auction)}${left > 0 ? `, and you still owe ${money(left)}` : ''}.`)
+      tell(life, 4, 'bad', `You missed payments and the bank took the car. It went to auction for ${money(auction)}${left > 0 ? `, and you still owe ${money(left)}` : ''}.`)
       regret(life, 'Had a car repossessed', 40)
       named = true
     } else if (loan.missed >= 3 && (loan.kind === 'personal' || loan.kind === 'medical' || loan.kind === 'practice')) {
@@ -386,7 +387,7 @@ function missPayments(life: Life, missed: Loan[]) {
       named = true
     }
   }
-  if (!named && flags.missed_last !== life.turn - 1) say(life, 'bad', 'You missed payments this year. Your credit score took the hit.')
+  if (!named && flags.missed_last !== life.turn - 1) tell(life, 4, 'bad', 'You missed payments this year and your credit score took the hit.')
   flags.missed_last = life.turn
   bump(life, 'stress', 8)
 }
@@ -402,7 +403,7 @@ export function bankruptcy(life: Life) {
   m.basis = 0
   m.bankruptAge = life.age
   life.credit = balance(life).credit.bankruptcy
-  say(life, 'bad', `You filed for bankruptcy. ${money(wiped)} in debt was wiped out, along with most of what you had saved outside retirement. Student loans don't go away. It stays on your record for years.`)
+  tell(life, 4, 'bad', `You filed for bankruptcy. ${money(wiped)} in debt was wiped out, along with most of what you had saved outside retirement. Student loans don't go away. It stays on your record for years.`)
   regret(life, 'Filed for bankruptcy', 60)
   bump(life, 'happiness', -8)
   bump(life, 'stress', -8)
