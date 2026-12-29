@@ -6,6 +6,7 @@ import { canStudyMcat } from '../../engine/systems/school'
 import { icons } from '../icons'
 import { money, short } from '../format'
 import { gradeName } from '../../engine/systems/child'
+import { onPath } from '../../engine/paths'
 import { promotionStanding } from '../../engine/standing'
 import { open, useGame, type PageId } from '../store'
 
@@ -23,7 +24,7 @@ function nudges(life: Life): { text: string; page: PageId; arg?: string }[] {
   if (life.age === 16 && edu.k12 && edu.sat === null) out.push({ text: 'You can take the SAT', page: 'school' })
   if (life.age === 11 && edu.k12 && edu.study === 'coast' && fresh('study_seen')) out.push({ text: 'Decide how hard you work in school', page: 'school' })
   if (edu.premed && edu.mcat === null && canStudyMcat(life) && !edu.studyMcat) out.push({ text: 'You can study for the MCAT this year', page: 'school' })
-  if (canSitCpa(life) && !cpaDone(life) && !examsComplete(life) && career.job && ['public_tax', 'public_audit', 'industry_accounting'].includes(career.job.careerId) && (career.cpa.study === 'none' || !career.cpa.sections.length)) out.push({ text: 'Plan your CPA exams', page: 'work' })
+  if (onPath(life, 'accounting') && career.job && canSitCpa(life) && !cpaDone(life) && !examsComplete(life) && (career.cpa.study === 'none' || !career.cpa.sections.length)) out.push({ text: 'Plan your CPA exams', page: 'work' })
   const broken = life.homes.find(h => h.issue && m.cash >= h.issueCost)
   if (broken) out.push({ text: `The ${broken.name.replace(/^The /, '')} needs a repair`, page: 'house', arg: broken.id })
   const match = matchTerms(life)

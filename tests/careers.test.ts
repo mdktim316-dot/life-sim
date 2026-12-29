@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { newLife, step, type Life } from '../src/engine'
 import { CAREERS, EDUCATION, FIELDS, LADDERS, PART_TIME, PATHS, careerById } from '../src/engine/data'
 import { branches, browsable, ladder } from '../src/engine/ladder'
+import { onPath } from '../src/engine/paths'
 import { openingStanding, refreshOpenings } from '../src/engine/systems/career'
 import { partPay, partStanding, recruiterStanding } from '../src/engine/systems/hiring'
 import { gigs } from '../src/engine/systems/activities'
-import { schoolsFor } from '../src/engine/systems/school'
+import { schoolChoices, schoolsFor } from '../src/engine/systems/school'
 import { babySetup, grad, nextAction, worker } from './helpers'
 
 const until = (age: number, seed = 11): Life => {
@@ -149,4 +150,24 @@ it('stops for the big moments and marks each net worth milestone once', () => {
   expect(big.some(b => b.kind === 'graduation')).toBe(true)
   const heads = big.filter(b => b.kind === 'milestone').map(b => b.head)
   expect(new Set(heads).size).toBe(heads.length)
+})
+
+describe('paths you have not chosen', () => {
+  it('keeps medicine out of sight until you choose it, from 14 on', () => {
+    expect(step(until(12), { t: 'premed', value: true }).error).toContain('14')
+    const teen = until(15)
+    expect(onPath(teen, 'medicine')).toBe(false)
+    expect(onPath(go(teen, { t: 'premed', value: true }), 'medicine')).toBe(true)
+    const life = grad()
+    expect(schoolChoices(life).some(c => c.school.programId === 'med')).toBe(false)
+    expect(schoolsFor(life, ['med']).length).toBeGreaterThan(0)
+    life.money.cash = 9000
+    expect(schoolChoices(go(life, { t: 'premed', value: true })).some(c => c.school.programId === 'med')).toBe(true)
+  })
+  it('only calls you an accountant if you are one', () => {
+    expect(onPath(grad(), 'accounting')).toBe(true) // the degree, and nothing else yet
+    expect(onPath(worker(), 'accounting')).toBe(true)
+    expect(onPath(worker({ careerId: 'retail' }), 'accounting')).toBe(false)
+    expect(onPath(worker({ careerId: 'electrician' }), 'medicine')).toBe(false)
+  })
 })

@@ -69,11 +69,13 @@ export function perform(life: Life, action: Action): string | null {
       life.edu.internTarget = action.value
       return null
     case 'premed':
+      if (action.value && life.age < 14) return 'You can choose this from 14.'
       if (action.value && !life.edu.current && collegeDegree(life) && !life.edu.premed) {
         if (m.cash < 6000) return 'Science classes after graduation cost about $6,000. You need it in cash.'
         m.cash -= 6000
         say(life, 'school', 'You signed up for the science classes medical schools require. They cost $6,000.')
       }
+      if (action.value && !life.edu.premed) say(life, 'choice', life.edu.k12 ? 'You told your parents you want to be a doctor, and you meant it.' : 'You decided to become a doctor.')
       life.edu.premed = action.value
       if (!action.value) life.edu.studyMcat = false
       return null

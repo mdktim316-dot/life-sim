@@ -6,9 +6,9 @@ import { gradeName, letter } from '../../engine/systems/child'
 import { freeHours, type Plan } from '../../engine/systems/time'
 import { boardsEstimate, specialtyStanding } from '../../engine/careers/medicine'
 import { collegeDegree, currentGpa } from '../../engine/cond'
-import { Bar, Compare, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
+import { onPath } from '../../engine/paths'
+import { Bar, Compare, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { EDU, money, plural, short, signed } from '../format'
-import { icons } from '../icons'
 import { act, open } from '../store'
 
 const anLetter = (gpa: number) => `${/^[AF]/.test(letter(gpa)) ? 'an' : 'a'} ${letter(gpa)}`
@@ -41,12 +41,12 @@ export function SchoolScreen({ life }: { life: Life }) {
       {(choices.length > 0 || offers.length > 0) && (
         <Section title={k ? 'After high school' : now ? 'What comes next' : 'Go to school'}>
           <nav className="menulist flat">
-            <MenuRow title={k ? 'Compare and apply to colleges' : 'Compare and apply'} note={offers.length ? `${plural(offers.length, 'school')} said yes` : `${choices.filter(c => c.standing.status === 'ready').length} of ${choices.length} would take you today`} onClick={() => open('colleges')} tag={life.age === 17 && k ? 'Open now' : undefined} />
+            {offers.length > 0 ? <MenuRow title="Pick a school" note={`${plural(offers.length, 'school')} said yes`} onClick={() => open('colleges')} /> : <MenuRow title={k ? 'Colleges, trades and the rest' : 'Look at schools'} note={`${choices.filter(c => c.standing.status === 'ready').length} of ${choices.length} would take you today`} onClick={() => open('education')} tag={life.age === 17 && k ? 'Open now' : undefined} />}
           </nav>
         </Section>
       )}
       {now?.level === 'bachelor' && <Direction life={life} />}
-      {!now && !k && collegeDegree(life) && !edu.degrees.some(d => d.schoolType === 'med') && <MedLater life={life} />}
+      {onPath(life, 'medicine') && now?.programId !== 'med' && !edu.degrees.some(d => d.schoolType === 'med') && <MedPath life={life} />}
       {now?.programId === 'med' && <MatchSection life={life} />}
       {now && <Paying life={life} />}
       {edu.level === 'none' && !k && life.age >= 16 && (
@@ -72,11 +72,11 @@ function EffortSection({ life }: { life: Life }) {
     <>
       <Section title="How hard you work" aside="Stays until you change it">
         <Efforts label="How hard you work" value={edu.study} onPick={value => act({ t: 'study', value })} options={(['slack', 'coast', 'hard'] as const).map(id => ({ id, label: { slack: 'Slack off', coast: 'Coast', hard: 'Study Harder' }[id], big: gpa({ study: id }).toFixed(1), under: `${free({ study: id })} free hours` }))} />
-        <div className="readout">
+        <Details><div className="readout">
           <div className="meter wide"><span>Grades</span><Bar value={now} max={4} tone={now < 2 ? 'low' : 'own'} /><b>{now.toFixed(2)}, {letter(now)}</b></div>
           <div className="meter wide"><span>Stress</span><Bar value={Math.max(0, strain + 10)} max={40} tone={strain > 14 ? 'low' : 'plain'} /><b>{signed(strain)} this year</b></div>
           <div className="meter wide"><span>Free time</span><Bar value={free()} max={50} tone="own" /><b>{free()} h a week</b></div>
-        </div>
+        </div></Details>
       </Section>
       <Section title="Extras">
         <Toggle label={deal.name} note={`Grades about ${signed(Math.round((gpa({ tutor: true }) - gpa({ tutor: false })) * 100) / 100)}. ${deal.cost ? `${money(deal.cost)} a year` : 'Free'}, ${c.tutorHours} hours a week.`} on={edu.tutor} onSet={value => act({ t: 'tutor', value })} />
@@ -101,44 +101,47 @@ function SatSection({ life }: { life: Life }) {
 
 const INTERN = [['field', 'My field', 'Something close to your major.'], ['accounting', 'Accounting', 'A winter at a firm. Most of them turn into offers.'], ['finance', 'Finance', 'A corporate finance team. Real work, normal hours.'], ['banking', 'Banking', 'The door to Wall Street.'], ['teaching', 'Teaching', 'A semester in a real classroom.']] as const
 function Direction({ life }: { life: Life }) {
+  const [sheet, setSheet] = useState<'intern' | 'major' | null>(null)
   const { edu } = life
   const now = edu.current!
   const s = internStanding(life)
   const has = edu.internships.includes(edu.internTarget)
+  const major = now.major ? majorById(now.major) : null
   return (
-    <>
-      <Section title="Internship to aim for" aside={has ? 'You have this one' : 'Every summer from sophomore year'}>
+    <Section title="Where this is going">
+      <nav className="menulist flat">
+        <MenuRow title={major ? `Major: ${major.name}` : 'Choose a major'} note={major ? `Pays about ${short(major.early)} early on, then ${short(major.mid)}` : 'It decides which jobs open first'} onClick={() => setSheet('major')} />
+        <MenuRow title={`Internship: ${INTERN.find(i => i[0] === edu.internTarget)![1].toLowerCase()}`} note={has ? 'You have this one' : <Status s={s} word={s.status === 'ready' ? 'On track for this summer' : undefined} />} onClick={() => setSheet('intern')} />
+      </nav>
+      {sheet === 'major' && <Sheet title="Major" onClose={() => setSheet(null)}>
+        <label className="field"><span>You can change it, but some credits stop counting later on</span><select id="change-major" value={now.major ?? ''} onChange={e => act({ t: 'changeMajor', major: e.target.value })}>{!now.major && <option value="">Undecided</option>}{MAJORS.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
+        {major && <Row label="What it pays" note="Middle pay early on, then mid-career" value={`${short(major.early)}, then ${short(major.mid)}`} />}
+      </Sheet>}
+      {sheet === 'intern' && <Sheet title="Internship to aim for" onClose={() => setSheet(null)}>
+        <p className="note">One try every summer from sophomore year.</p>
         <Pick label="Internship" value={edu.internTarget as 'field'} onPick={value => act({ t: 'internTarget', value })} options={INTERN.map(([id, label, detail]) => ({ id, label, detail }))} />
         {!has && <Needs s={s} />}
-      </Section>
-      <Section title="Major">
-        <label className="field"><span>You can change it, but some credits stop counting later on</span><select id="change-major" value={now.major ?? ''} onChange={e => act({ t: 'changeMajor', major: e.target.value })}>{!now.major && <option value="">Undecided</option>}{MAJORS.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
-        {now.major && <Row label="What it pays" note="Middle pay early on, then mid-career" value={`${short(majorById(now.major).early)}, then ${short(majorById(now.major).mid)}`} />}
-      </Section>
-      <Section title="Medical school">
-        <Toggle label="Pre-med track" note="The science classes every medical school asks for. Any major works." on={edu.premed} onSet={value => act({ t: 'premed', value })} />
-        {edu.premed && <Mcat life={life} />}
-      </Section>
-    </>
+      </Sheet>}
+    </Section>
   )
 }
-function Mcat({ life }: { life: Life }) {
+/** Only for someone who has decided on medicine. The way in is the Medical school line in the Education menu. */
+function MedPath({ life }: { life: Life }) {
+  const { edu } = life
   const can = canStudyMcat(life)
-  const guess = mcatEstimate(life, true)
+  const degree = edu.current ? null : collegeDegree(life)
+  const [quit, setQuit] = useState(false)
   return (
-    <>
-      {life.edu.mcat !== null && <Row label="Best MCAT" note="528 is perfect" value={life.edu.mcat} />}
-      {can ? <Toggle label={life.edu.mcat === null ? 'Study for the MCAT this year' : 'Retake the MCAT this year'} note={`Heading for about ${guess}. Takes five hours a week. Every try starts from what you already know.`} on={life.edu.studyMcat} onSet={value => act({ t: 'studyMcat', value })} /> : <p className="note">You can study for the MCAT from junior year on.</p>}
-    </>
-  )
-}
-function MedLater({ life }: { life: Life }) {
-  const degree = collegeDegree(life)!
-  return (
-    <Section title="Medical school">
-      <Toggle label="Pre-med classes" note="The science courses medical schools want, taken at night. $6,000." on={life.edu.premed} onSet={value => act({ t: 'premed', value })} />
-      {life.edu.premed && <Mcat life={life} />}
-      {degree.gpa < 3.9 && <><Row label="Your GPA" note="A year of night classes pulls it up" value={degree.gpa.toFixed(2)} /><button className="ghost" onClick={() => act({ t: 'moreClasses' })}>Take a year of classes to raise it, $6,000</button></>}
+    <Section title="On the way to medicine" aside={edu.mcat !== null ? `Best MCAT ${edu.mcat}` : edu.k12 ? undefined : 'Pre-med'}>
+      <p className="note">{edu.k12 ? 'Keep your grades up and get into a good college. The science classes start there, and any major works.' : can ? 'Medical schools look at your GPA and one long test.' : 'You are taking the science classes every medical school asks for. The MCAT opens junior year.'}</p>
+      {can && <Toggle label={edu.mcat === null ? 'Study for the MCAT this year' : 'Retake the MCAT this year'} note={`Heading for about ${mcatEstimate(life, true)} of 528. Takes five hours a week.`} on={edu.studyMcat} onSet={value => act({ t: 'studyMcat', value })} />}
+      {degree && degree.gpa < 3.9 && <button className="ghost" onClick={() => act({ t: 'moreClasses' })}>Take a year of classes to raise your {degree.gpa.toFixed(2)} GPA, $6,000</button>}
+      <nav className="menulist flat">
+        {!edu.k12 && <MenuRow title="Medical schools" note="What each one asks for and where you stand" onClick={() => open('colleges', 'medical')} />}
+        <MenuRow title="The road from here" note="Every step from pre-med to department chief" onClick={() => open('ladder', 'medicine')} />
+      </nav>
+      <button className="link danger" onClick={() => setQuit(true)}>I changed my mind</button>
+      {quit && <Sure title="Give up on medicine?" yes="Yes, something else" text="You keep your classes and any MCAT score. You can come back to it from the Education menu." onYes={() => act({ t: 'premed', value: false })} onClose={() => setQuit(false)} />}
     </Section>
   )
 }
@@ -230,4 +233,3 @@ export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
     </Page>
   )
 }
-export { icons }

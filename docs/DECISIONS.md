@@ -31,6 +31,14 @@ The full request is in `docs/PHASE2.md`. The goal is BitLife's speed on the surf
 - Big moments (promotion, new license, graduation, car, home, net worth milestones from $100k) stop for about two seconds and go away on a tap. At most three in a row. They hold still for anyone with reduced motion on.
 - **Pace.** Fewer decisions a year than before. By our own estimate (reading at four words a second plus taps), the middle life takes about 23 minutes and a year with no decision takes about 4 seconds. This is an estimate, not a stopwatch.
 
+### Only what applies to you
+
+- `src/engine/paths.ts` decides which path a life is on. Screens ask it before showing anything that belongs to one career.
+- **Medicine** starts from one line in the Education menu: Medical school, "I want to be a doctor", from age 14. After that My School shows the MCAT, the medical schools and the road ahead. "I changed my mind" hides it again and keeps your classes and score. Picking it after college still costs $6,000 for the science classes.
+- **CPA** shows with an accounting job, an accounting degree and no other job, or once you have started the exams. Anyone else who could sit for it finds it on the accounting ladder.
+- Medical schools and the accounting master's are left out of the general school list until you are on that path. The Education menu always has them.
+- Major and internship are one line each in My School, with the choices behind a tap. Grades, stress and free time numbers moved behind Details.
+
 ## Changes after playing Phase 1 (these win over everything below)
 
 The game is called **Odometer**.

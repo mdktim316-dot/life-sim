@@ -10,6 +10,7 @@ import { graduationCard, refreshOpenings } from './career'
 import { charge } from './wallet'
 import { landOn } from './homes'
 import { partPay } from './hiring'
+import { schoolFits } from '../paths'
 
 export const family = (life: Pick<Life, 'wealth'>) => FAMILY.levels[life.wealth]
 export const inSchoolNow = (life: Life) => !!life.edu.current || !!life.edu.k12
@@ -158,7 +159,7 @@ export function schoolStanding(life: Life, c: College): Standing {
     const major = degree?.major ?? edu.current?.major ?? ''
     const needs: Need[] = [must('Bachelor\'s degree', !!degree || finishing, degree ? 'Yes' : finishing ? 'one coming this spring' : 'No', 'Any major works.')]
     if (grad.majors) needs[0] = must('Bachelor\'s in accounting', (!!degree || finishing) && grad.majors.includes(major), degree || finishing ? majorById(major || 'english').name : 'No')
-    if (c.programId === 'med') needs.push(must('Pre-med classes', edu.premed, edu.premed ? 'Yes' : 'No', 'Turn on the pre-med track in college, or take the classes after.'))
+    if (c.programId === 'med') needs.push(must('Pre-med classes', edu.premed, edu.premed ? 'Yes' : 'No', 'Choose medicine under Education, Medical school.'))
     needs.push(atLeast('GPA', c.gpa, degree?.gpa ?? currentGpa(life), close.gpa, gpaText, 'Study Harder raises it every year you are in school.'))
     if (c.mcat) needs.push(edu.mcat === null ? must('MCAT', false, 'no score yet', 'Study for it from junior year on.', whole(c.mcat)) : atLeast('MCAT', c.mcat, edu.mcat, close.mcat, whole, 'You can retake it every year. Each try goes better.'))
     return judge(needs)
@@ -446,6 +447,7 @@ export function schoolChoices(life: Life): { school: College; standing: Standing
   if (collegeDegree(life) || edu.current?.level === 'bachelor') for (const c of gradSchools(life)) {
     const g = GRAD_PROGRAMS.find(p => p.id === c.programId)!
     if (edu.degrees.some(d => d.schoolType === c.programId) || edu.current?.programId === c.programId) continue
+    if (!schoolFits(life, c.programId)) continue
     if (g.majors && !g.majors.includes(collegeDegree(life)?.major ?? edu.current?.major ?? '')) continue
     add(c, true)
   }

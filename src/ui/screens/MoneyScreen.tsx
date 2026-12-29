@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { partTime } from '../../engine/systems/hiring'
 import type { Goal, Life, Lifestyle, Loan, YearSheet } from '../../engine'
 import { FAMILY, HOMES, LOANS, TAXES } from '../../engine/data'
 import { refinanceRate } from '../../engine/actions'
@@ -174,7 +175,7 @@ function KidMoney({ life }: { life: Life }) {
       <div className="hero"><small>Your savings</small><strong>{money(life.money.cash)}</strong><span className="muted">{life.age < 14 ? 'Allowance, birthday cards and whatever is in the couch.' : 'You keep about half of what you earn. The rest goes the way teenage money goes.'}</span></div>
       <Section title="Where it comes from">
         <Row label="Allowance" note={`Your family is ${FAMILY.levels[life.wealth].name.toLowerCase()}`} value={FAMILY.levels[life.wealth].allowance[1] ? `Up to ${money(FAMILY.levels[life.wealth].allowance[1])} a year` : 'None'} />
-        <Row label="Part-time job" note={life.age < 14 ? 'From 14' : 'Set your hours under School'} value={{ none: 'None', few: 'Some hours', lots: 'Many hours' }[life.edu.hours]} />
+        <Row label="Part-time job" note={life.age < 14 ? 'From 14' : 'Under School, Part-Time Jobs'} value={partTime(life.career.part)?.title ?? 'None'} />
       </Section>
     </Page>
   )

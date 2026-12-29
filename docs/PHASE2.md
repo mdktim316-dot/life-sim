@@ -117,7 +117,7 @@ When done or out of time, leave a short summary: what's finished, what isn't, sc
 | --- | --- |
 | Main layout | done and published |
 | 1. Career menu and quick play | done and published |
-| 2. Hide what doesn't apply | not started |
+| 2. Hide what doesn't apply | done and published |
 | 3. Yearly recap | not started |
 | 4. Top jobs take real effort | not started |
 | 5. Real names | not started |

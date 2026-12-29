@@ -4,6 +4,7 @@ import { CPA, MALPRACTICE, careerById, majorById, programName, specialtyById } f
 import { effortOf, effortOptions, payBand, payTop, perfTarget, reviewWord } from '../../engine/systems/career'
 import { promotionStanding, raiseStanding } from '../../engine/standing'
 import { canSitCpa, choicePassed, cpaDone, cpaStanding, cpaStatus, examsComplete } from '../../engine/careers/accounting'
+import { onPath } from '../../engine/paths'
 import { tradeStanding } from '../../engine/careers/trade'
 import { freeHours } from '../../engine/systems/time'
 import { bandPosition } from '../../engine/util'
@@ -35,7 +36,7 @@ export function WorkScreen({ life }: { life: Life }) {
         {job && !setPay && raise && <MenuRow icon={icons.loan} title="Ask for a raise" note={<Status s={raise} word={life.memory.flags.asked_raise === life.turn ? 'You asked this year' : raise.status === 'ready' ? 'Ask and get one' : undefined} />} onClick={() => (raise.status === 'ready' ? act({ t: 'askRaise' }) && sayLast() : setAsk('raise'))} />}
         {job && <MenuRow icon={icons.tower} title="Where this can go" note="The whole ladder, pay and what each step asks for" onClick={() => open('ladder', job.careerId)} />}
       </nav>
-      {canSitCpa(life) && !cpaDone(life) && <CpaPanel life={life} />}
+      {onPath(life, 'accounting') && canSitCpa(life) && !cpaDone(life) && <CpaPanel life={life} />}
       <Details label="Your record">
         <Row label="Education" value={edu.k12 ? 'In school' : EDU[edu.level]} />
         {edu.degrees.map((d, i) => <Row key={i} label={d.schoolName} note={`${d.major ? majorById(d.major).name : programName(d.schoolType)}, ${d.gpa.toFixed(2)} GPA`} value={`Age ${d.age}`} />)}
@@ -84,7 +85,7 @@ function JobNow({ life }: { life: Life }) {
           </div>
           {!def.selfEmployed && <Row label="Your boss" value={job.boss} />}
         </Details>
-        {life.career.licenses.includes('physician') && !resident(life) && <Toggle label="Extra malpractice cover" note={`${money(MALPRACTICE.extraCover)} a year. Most careers go by without needing it. Some don't.`} on={life.career.extraCover} onSet={value => act({ t: 'extraCover', value })} />}
+        {job.careerId === 'medicine' && !resident(life) && <Toggle label="Extra malpractice cover" note={`${money(MALPRACTICE.extraCover)} a year. Most careers go by without needing it. Some don't.`} on={life.career.extraCover} onSet={value => act({ t: 'extraCover', value })} />}
       </Section>
       {exam && <Section title="Journeyman license" aside={<Status s={exam} />}><Needs s={exam} /></Section>}
       {level.special === 'resident' && <Section title="Residency"><p className="note">{specialtyById(job.specialty!).name}. {plural(Math.max(0, specialtyById(job.specialty!).years - job.years), 'year')} to go, then {money(specialtyById(job.specialty!).pay)} on average.</p></Section>}
@@ -92,7 +93,7 @@ function JobNow({ life }: { life: Life }) {
   )
 }
 
-function CpaPanel({ life }: { life: Life }) {
+export function CpaPanel({ life }: { life: Life }) {
   const { cpa } = life.career
   const passed = (id: string) => id in cpa.passed
   const toggle = (id: string) => act({ t: 'cpaPlan', study: cpa.study === 'none' ? 'steady' : cpa.study, sections: cpa.sections.includes(id) ? cpa.sections.filter(s => s !== id) : [...cpa.sections.filter(s => !passed(s)), id] })

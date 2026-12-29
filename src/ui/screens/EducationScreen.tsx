@@ -7,6 +7,7 @@ import type { Standing } from '../../engine/req'
 import { MenuRow, Needs, Page, Row, Sheet, Status } from '../parts'
 import { EDU, short } from '../format'
 import { iconOf } from '../icons'
+import { onPath } from '../../engine/paths'
 import { act, open } from '../store'
 
 interface Look { years: string; cost: string; standing: Standing | null; block: string | null; got: boolean }
@@ -46,8 +47,10 @@ export function EducationScreen({ life }: { life: Life }) {
       {pick && look && (
         <Sheet title={pick.name} onClose={() => setPick(null)} foot={pick.later ? undefined : pick.start
           ? <button className="go" disabled={look.standing!.status !== 'ready' || !!look.block || !!life.edu.k12} onClick={() => { if (act({ t: 'startCareer', careerId: pick.start! })) setPick(null) }}>{look.block ?? (life.edu.k12 ? 'After high school' : 'Start an apprenticeship')}</button>
-          : <button className="go" onClick={() => open('colleges', pick.id)}>See the schools</button>}>
-          <p className="note">{pick.detail}</p>
+          : pick.id === 'medical' && !onPath(life, 'medicine') && life.age >= 14
+            ? <><button className="ghost" onClick={() => open('colleges', pick.id)}>See the schools</button><button className="go" onClick={() => { if (act({ t: 'premed', value: true })) open('school') }}>I want to be a doctor</button></>
+            : <button className="go" onClick={() => open('colleges', pick.id)}>See the schools</button>}>
+          <p className="note">{pick.detail}{pick.id === 'medical' && !onPath(life, 'medicine') ? ` ${life.age < 14 ? 'You can choose this path from 14.' : life.edu.current || life.edu.k12 ? 'Choosing it adds the science classes and the MCAT to My School.' : 'The science classes cost $6,000 if you already finished college.'}` : ''}</p>
           {pick.later ? <p>Coming later.</p> : <>
             <Row label="Length" value={look.years} />
             <Row label="Cost to you" value={look.cost.replace(/^from/, 'From')} />

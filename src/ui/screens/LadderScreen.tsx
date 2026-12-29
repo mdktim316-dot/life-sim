@@ -1,6 +1,9 @@
 import type { Life } from '../../engine'
 import { FIELDS, LADDERS, SPECIALTIES, careerById } from '../../engine/data'
 import { branches, browsable, fieldOf, ladder, type Rung } from '../../engine/ladder'
+import { onPath } from '../../engine/paths'
+import { canSitCpa } from '../../engine/careers/accounting'
+import { CpaPanel } from './WorkScreen'
 import { bestLevel } from '../../engine/standing'
 import { Details, MenuRow, Needs, Page, Row, Section, Status, statusWord } from '../parts'
 import { short } from '../format'
@@ -61,6 +64,7 @@ export function LadderScreen({ life, id }: { life: Life; id: string }) {
           </li>
         ))}
       </ol>
+      {LADDERS[id].field === 'accounting' && !onPath(life, 'accounting') && canSitCpa(life) && <CpaPanel life={life} />}
       {!here && best.standing.status !== 'ready' && <Section title="To get your foot in the door" aside={<Status s={best.standing} />}><Needs s={best.standing} /></Section>}
       {id === 'medicine' && <Section title="Specialties">{SPECIALTIES.map(s => <Row key={s.id} label={s.name} note={`${s.years} years of residency`} value={short(s.pay)} />)}</Section>}
       {ways.length > 0 && <Section title="Where people branch off"><nav className="menulist flat">{ways.map((w, i) => <MenuRow key={i} icon={iconOf(LADDERS[w.careerId].icon)} title={w.to} note={<>From {w.from.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())}. {w.why}. <Status s={w.standing} /></>} onClick={() => open('ladder', w.careerId)} />)}</nav></Section>}
