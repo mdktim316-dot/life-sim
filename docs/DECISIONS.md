@@ -25,6 +25,7 @@ These carry through every phase and **override `docs/SPEC.md`** where they diffe
 6. Raises slow down near the top of a job's pay range.
 7. Dating and marriage start in Phase 2.
 8. **Working style.** For small choices, pick a sensible default and note it here. Only stop if blocked or if something would change the game in a big way. End each phase with the phone link and five things to try.
+9. **Push often.** Commit and push to the working branch after every working step, even if a phase is unfinished. `main` only changes at the end of a phase, because a push there publishes the game.
 
 ## Defaults chosen while building
 

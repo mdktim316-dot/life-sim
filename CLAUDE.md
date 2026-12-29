@@ -29,6 +29,8 @@ Old saves must keep working. If you change what is stored in `Life`:
 
 ## Before you commit
 
+Commit and push to the working branch after every working step. Leave `main` alone until the phase is done, since a push there publishes the game.
+
 ```bash
 npm run check:list && npm run build && npm test
 ```
