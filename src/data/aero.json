@@ -23,7 +23,9 @@
         {"rung": 1, "title": "Engineering Manager", "years": 4, "pay": [130000, 168000, 190000]},
         {"rung": 2, "title": "Senior Engineering Manager", "years": 4, "pay": [165000, 200000, 238000]},
         {"rung": 4, "title": ["Chief Engineer", "Engineering Director"], "years": 5, "pay": [205000, 250000, 300000]},
-        {"rung": 6, "title": "Vice President of Engineering", "years": 99, "pay": [290000, 365000, 480000]}
+        {"rung": 6, "title": "Vice President of Engineering", "years": 5, "pay": [290000, 365000, 480000]},
+        {"rung": 7, "title": "Chief Operating Officer", "years": 4, "pay": [435000, 548000, 720000]},
+        {"rung": 8, "title": "Chief Executive Officer", "years": 99, "pay": [580000, 730000, 960000]}
       ],
       "more": ["https://job-boards.greenhouse.io/spacex/jobs/8226859002", "https://www.dice.com/job-detail/f63b7bd5-744e-4e79-9e97-d52bc093df04", "https://builtin.com/job/principal-starship-engineer/4300801", "https://job-boards.greenhouse.io/spacex/jobs/8555720002"],
       "unsure": ["Lead Engineer is a real title in their postings. We put it at the bottom of the management side, and that place is a guess.", "The titles and pay for Director and above.", "Senior Manager pay, and the size of the stock grants."],
@@ -41,7 +43,9 @@
         {"rung": 2, "title": "Senior Manager", "years": 4, "pay": [184000, 220000, 257000]},
         {"rung": 4, "title": ["Chief Engineer", "Engineering Director"], "years": 5, "pay": [205000, 248000, 295000]},
         {"rung": 5, "title": "Senior Director", "years": 5, "pay": [229000, 285000, 345000]},
-        {"rung": 6, "title": "Vice President of Engineering", "years": 99, "pay": [295000, 370000, 480000]}
+        {"rung": 6, "title": "Vice President of Engineering", "years": 5, "pay": [295000, 370000, 480000]},
+        {"rung": 7, "title": "Chief Operating Officer", "years": 4, "pay": [442000, 555000, 720000]},
+        {"rung": 8, "title": "Chief Executive Officer", "years": 99, "pay": [590000, 740000, 960000]}
       ],
       "more": ["https://www.theladders.com/job/senior-manager-turbomachinery-product-team-lead-engines-blueorigin-huntsville-al_88141494", "https://builtin.com/job/senior-director-tanks-and-structures-new-glenn/4542699"],
       "unsure": ["What the step above Senior is called. Postings use both Staff and Principal.", "The first manager step, and the titles and pay for Director and Vice President."],
@@ -61,7 +65,9 @@
         {"rung": 1, "title": "Engineering Manager", "years": 4, "pay": [128000, 172000, 226000]},
         {"rung": 2, "title": "Senior Engineering Manager", "years": 4, "pay": [165000, 207000, 250000]},
         {"rung": 4, "title": ["Chief Engineer", "Engineering Director"], "years": 5, "pay": [205000, 254000, 308000]},
-        {"rung": 6, "title": "Vice President of Engineering", "years": 99, "pay": [285000, 358000, 465000]}
+        {"rung": 6, "title": "Vice President of Engineering", "years": 5, "pay": [285000, 358000, 465000]},
+        {"rung": 7, "title": "Chief Operating Officer", "years": 4, "pay": [428000, 537000, 698000]},
+        {"rung": 8, "title": "Chief Executive Officer", "years": 99, "pay": [570000, 716000, 930000]}
       ],
       "more": ["https://news.lockheedmartin.com/2008-03-13-Local-Lockheed-Martin-Employees-Receive-Prestigious-Corporate-Distinction?asPDF=1", "https://www.lockheedmartinjobs.com/job/fort-worth/aeronautical-engineering-manager/694/97099431232"],
       "unsure": ["Pay from Principal Engineer up.", "The titles and pay above Engineering Manager."],
@@ -80,7 +86,9 @@
         {"rung": 2, "title": "Senior Engineering Manager", "years": 4, "pay": [145000, 188000, 232000]},
         {"rung": 3, "title": "Associate Director of Engineering", "years": 4, "pay": [147000, 221000, 295000]},
         {"rung": 4, "title": ["Chief Engineer", "Engineering Director"], "years": 5, "pay": [210000, 262000, 318000]},
-        {"rung": 6, "title": "Vice President of Engineering", "years": 99, "pay": [285000, 360000, 465000]}
+        {"rung": 6, "title": "Vice President of Engineering", "years": 5, "pay": [285000, 360000, 465000]},
+        {"rung": 7, "title": "Chief Operating Officer", "years": 4, "pay": [428000, 540000, 698000]},
+        {"rung": 8, "title": "Chief Executive Officer", "years": 99, "pay": [570000, 720000, 930000]}
       ],
       "more": ["https://themuse.com/jobs/rtx/associate-director-mission-engineering-hybrid"],
       "unsure": ["The ladder is from a third-party list. Collins Aerospace, Pratt & Whitney and Raytheon each run their own version.", "Fellow pay, and whether there is more than one Fellow step.", "Every management title except Associate Director."],
@@ -101,7 +109,9 @@
         {"rung": 3, "title": "Director of Engineering 1", "years": 4, "pay": [191000, 238000, 286000]},
         {"rung": 4, "title": ["Director of Chief Engineering", "Director, Engineering 2"], "years": 5, "pay": [209000, 261000, 314000]},
         {"rung": 5, "title": "Senior Engineering Director", "years": 5, "pay": [231000, 289000, 347000]},
-        {"rung": 6, "title": "Vice President of Engineering", "years": 99, "pay": [300000, 375000, 485000]}
+        {"rung": 6, "title": "Vice President of Engineering", "years": 5, "pay": [300000, 375000, 485000]},
+        {"rung": 7, "title": "Chief Operating Officer", "years": 4, "pay": [450000, 562000, 728000]},
+        {"rung": 8, "title": "Chief Executive Officer", "years": 99, "pay": [600000, 750000, 970000]}
       ],
       "more": ["https://www.themuse.com/jobs/northropgrumman/manager-engineering-2-department-manager-cfa7ef", "https://www.themuse.com/jobs/northropgrumman/director-of-engineering-1-f311a7", "https://www.themuse.com/jobs/northropgrumman/director-engineering-2-cbcb59"],
       "unsure": ["The titles above Senior Principal come from a third-party list.", "Manager, Engineering 1. We saw postings for 2 and assumed there is a 1.", "The Vice President title and pay."],
@@ -121,7 +131,9 @@
         {"rung": 1, "title": "First-Line Engineering Manager", "years": 4, "pay": [131000, 154000, 177000]},
         {"rung": 2, "title": "Senior Engineering Manager", "years": 4, "pay": [162000, 197000, 247000]},
         {"rung": 4, "title": ["Chief Engineer", "Engineering Director"], "years": 5, "pay": [205000, 252000, 305000]},
-        {"rung": 6, "title": "Vice President of Engineering", "years": 99, "pay": [285000, 358000, 465000]}
+        {"rung": 6, "title": "Vice President of Engineering", "years": 5, "pay": [285000, 358000, 465000]},
+        {"rung": 7, "title": "Chief Operating Officer", "years": 4, "pay": [428000, 537000, 698000]},
+        {"rung": 8, "title": "President and Chief Executive Officer", "years": 99, "pay": [570000, 716000, 930000]}
       ],
       "more": ["https://jobs.boeing.com/en/job/renton/737-payloads-engineer-associate-or-experienced/185/93820951296", "https://jobs.boeing.com/job/el-segundo/design-engineer-associate-experienced-or-senior/185/97198166144", "https://www.dice.com/job-detail/031329e1-171c-43d8-bc42-3c1c73b8e506"],
       "unsure": ["Whether Boeing Defense uses exactly the same steps as the rest of Boeing. We assumed it does."],
@@ -141,7 +153,9 @@
         {"rung": 1, "title": "First-Line Engineering Manager", "years": 4, "pay": [131000, 154000, 177000]},
         {"rung": 2, "title": "Senior Engineering Manager", "years": 4, "pay": [162000, 197000, 247000]},
         {"rung": 4, "title": ["Chief Engineer", "Engineering Director"], "years": 5, "pay": [205000, 252000, 305000]},
-        {"rung": 6, "title": "Vice President of Engineering", "years": 99, "pay": [285000, 358000, 465000]}
+        {"rung": 6, "title": "Vice President of Engineering", "years": 5, "pay": [285000, 358000, 465000]},
+        {"rung": 7, "title": "Chief Operating Officer", "years": 4, "pay": [428000, 537000, 698000]},
+        {"rung": 8, "title": "Chief Executive Officer", "years": 99, "pay": [570000, 716000, 930000]}
       ],
       "more": ["https://jobs.boeing.com/en/job/renton/737-payloads-engineer-associate-or-experienced/185/93820951296", "https://jobs.boeing.com/job/el-segundo/design-engineer-associate-experienced-or-senior/185/97198166144", "https://www.dice.com/job-detail/031329e1-171c-43d8-bc42-3c1c73b8e506"],
       "unsure": ["The order of Lead and Senior. Most postings say Lead is Level 4 and Senior is Level 5, but at least one calls Level 4 Senior.", "Fellow pay, and the titles and pay above Senior Engineering Manager.", "Wichita is the plant that used to be Spirit AeroSystems."],
@@ -161,7 +175,9 @@
         {"rung": 1, "title": "Engineering Manager", "years": 4, "pay": [150000, 175000, 200000]},
         {"rung": 2, "title": "Senior Engineering Manager", "years": 4, "pay": [167000, 196000, 222000]},
         {"rung": 4, "title": ["Chief Engineer", "Engineering Director"], "years": 5, "pay": [205000, 250000, 302000]},
-        {"rung": 6, "title": "Vice President of Engineering", "years": 99, "pay": [285000, 358000, 465000]}
+        {"rung": 6, "title": "Vice President of Engineering", "years": 5, "pay": [285000, 358000, 465000]},
+        {"rung": 7, "title": "Chief Operating Officer", "years": 4, "pay": [428000, 537000, 698000]},
+        {"rung": 8, "title": "Chief Executive Officer", "years": 99, "pay": [570000, 716000, 930000]}
       ],
       "more": ["https://www.dice.com/job-detail/7904d659-7993-4478-9fcb-901ead01897b", "https://www.dice.com/job-detail/e1bb6434-8c7b-4524-9fca-f9522cf6eaad"],
       "unsure": ["Every technical title is in their postings, but the order from Staff Engineer up is not published.", "Pay from Staff Engineer up, and the titles and pay above Senior Engineering Manager.", "The Indiana plant is in Lafayette, an hour from Indianapolis."],
@@ -179,7 +195,9 @@
         {"rung": 0, "title": "Team Lead", "years": 3, "pay": [123000, 155000, 199000]},
         {"rung": 1, "title": "Engineering Manager", "years": 4, "pay": [140000, 174000, 212000]},
         {"rung": 4, "title": ["Chief Engineer", "Engineering Director"], "years": 5, "pay": [200000, 245000, 298000]},
-        {"rung": 6, "title": "Vice President of Engineering", "years": 99, "pay": [275000, 345000, 450000]}
+        {"rung": 6, "title": "Vice President of Engineering", "years": 5, "pay": [275000, 345000, 450000]},
+        {"rung": 7, "title": "Chief Operating Officer", "years": 4, "pay": [412000, 518000, 675000]},
+        {"rung": 8, "title": "Chief Executive Officer", "years": 99, "pay": [550000, 690000, 900000]}
       ],
       "unsure": ["Every technical title is real. The order below Associate Fellow is a guess.", "The management titles above Team Lead, and Fellow pay."],
       "source": "https://www.rolls-royce.com/media/our-stories/discover/2019/meet-the-brilliant-minds-in-the-fellowship.aspx", "check": "What is not confirmed is listed in unsure."},
@@ -198,7 +216,9 @@
         {"rung": 1, "title": "Branch Chief, GS-15", "years": 4, "pay": [159000, 177000, 194000]},
         {"rung": 2, "title": "Division Chief, GS-15", "years": 4, "pay": [168000, 186000, 197000]},
         {"rung": 4, "title": ["Chief Engineer, SES", "Program Manager, SES"], "years": 5, "pay": [182000, 206000, 230000]},
-        {"rung": 6, "title": "Director of Engineering, SES", "years": 99, "pay": [205000, 228000, 256000]}
+        {"rung": 6, "title": "Director of Engineering, SES", "years": 5, "pay": [205000, 228000, 256000]},
+        {"rung": 7, "title": "Deputy Center Director, SES", "years": 4, "pay": [217000, 242000, 271000]},
+        {"rung": 8, "title": "Center Director, SES", "years": 99, "pay": [230000, 255000, 287000]}
       ],
       "more": ["https://sacd.larc.nasa.gov/?p=14834", "https://zerogtalent.com/blog/nasa-engineer-salary-2026"],
       "unsure": ["Pay from GS-11 up is a third-party summary for Houston and Huntsville, blended. Senior Executive (SES) pay is our estimate.", "Which titles sit at GS-14 and above changes by center."],

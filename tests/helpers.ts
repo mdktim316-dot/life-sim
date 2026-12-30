@@ -1,4 +1,8 @@
 import { newLife, perform, type Action, type Life, type Setup } from '../src/engine'
+import { careerById } from '../src/engine/data'
+import { aeroSpot, isAero } from '../src/engine/careers/aero'
+import { stream } from '../src/engine/rng'
+import { employerName, jobTitle, payBand, takeJob } from '../src/engine/systems/career'
 
 export const babySetup = (over: Partial<Setup> = {}): Setup => ({
   first: 'Test', last: 'Person', pronoun: 'she', city: 'chicago', wealth: 'middle', stats: { happiness: 60, health: 70, smarts: 65, looks: 50 }, ...over,
@@ -33,3 +37,18 @@ export function sit(life: Life, answer: 'yes' | 'a' | 'skip' = 'skip') {
 }
 /** A private student loan of this size, already being paid back. */
 export const newLoan = (balance: number): Life['money']['loans'][number] => ({ id: 'ln1', kind: 'private', name: 'Private student loan', original: balance, balance, rate: 0.08, months: 120, monthsLeft: 120, payment: balance * 0.0121, interestPaid: 0, status: 'repay', missed: 0 })
+/** Somebody who starts this job today, on this level. */
+export function hired(id: string, level = 0, seed = 5): Life {
+  const life = grad({}, seed)
+  life.age = life.turn = 30
+  const def = careerById(id)
+  life.career.licenses = ['cpa', 'physician', 'attorney']
+  life.edu.specialty = 'pediatrics'
+  const spot = isAero(id) ? aeroSpot(life, def, level, stream(life, 't')) : null
+  const at = spot ? spot.level : level
+  const specialty = id === 'medicine' ? 'pediatrics' : null
+  const pool = def.levels[level].pool ?? def.pools[0].pool
+  const employer = spot?.employer ?? (id.startsWith('pro_') ? 'the Dallas Cowboys' : id === 'astronaut' ? 'NASA Johnson Space Center' : id === 'coaching' ? 'Ohio State' : employerName(pool, life.city, stream(life, 'e')))
+  takeJob(life, { careerId: id, level: at, title: jobTitle(life, id, at, specialty, 0, employer), employer, pool: spot?.pool.pool ?? pool, pay: Math.round(payBand(life, id, at, life.city, specialty, employer)[1]), city: life.city, stressShift: 0, specialty })
+  return life
+}

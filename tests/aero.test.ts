@@ -47,7 +47,7 @@ describe('employers', () => {
     // They do not match: not in length, not in words, not in years
     expect(new Set(AERO.employers.map(e => e.ladder.length)).size).toBeGreaterThan(3)
     expect(AERO.employers.filter(e => e.name).map(e => e.name).sort()).toEqual(['Blue Origin', 'Boeing', 'Boeing Defense', 'GE Aerospace', 'Lockheed Martin', 'NASA', 'Northrop Grumman', 'RTX', 'Rolls-Royce', 'SpaceX'])
-    for (const e of AERO.employers) expect([e.lead.at(-1)!.title].flat().join(), e.id).toMatch(/Vice President|SES|Chief Technology/)
+    for (const e of AERO.employers) expect([e.lead.at(-1)!.title].flat().join(), e.id).toMatch(/Chief Executive|Center Director, SES/)
     expect(l.career.job!.title).toBe('Associate Engineer')
   })
   it('all have a pay row and a city for every step, and pay never goes down as you climb', () => {
@@ -322,7 +322,7 @@ describe('an astronaut', () => {
   it('can look up where the job goes', () => {
     const l = engineer('NASA', 3)
     l.career.job = { ...l.career.job!, careerId: 'astronaut', level: 0, title: 'Astronaut candidate', employer: 'NASA Johnson Space Center', pool: 'aero_gov' }
-    expect(ladder(l, 'astronaut').map(r => [r.title, r.state])).toEqual([['Astronaut candidate', 'here'], ['Astronaut', 'next'], ['Senior astronaut', 'ahead']])
+    expect(ladder(l, 'astronaut').map(r => [r.title, r.state])).toEqual([['Astronaut candidate', 'here'], ['Astronaut', 'next'], ['Senior astronaut', 'ahead'], ['Deputy chief of the Astronaut Office', 'ahead'], ['Chief of the Astronaut Office', 'ahead'], ['Center director', 'ahead']])
     expect(fieldOf('astronaut').name).toBe('Engineering')
     expect(branches(l, 'astronaut')).toEqual([])
   })

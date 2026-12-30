@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CAREERS, SPECIALTIES } from '../src/engine/data'
+import { careerById, CAREERS, SPECIALTIES } from '../src/engine/data'
 import { askPromotion, openingStanding, payBand, perfTarget, promote, refreshOpenings, workYear } from '../src/engine/systems/career'
 import { matchDay, specialtyStanding } from '../src/engine/careers/medicine'
 import { cpaScore, cpaYear } from '../src/engine/careers/accounting'
@@ -58,9 +58,10 @@ describe('promotions', () => {
     }
   })
   it('stop at the top of the ladder', () => {
-    const life = worker({ careerId: 'retail', level: 4, pay: 100000 })
+    const top = careerById('retail').levels.length - 1
+    const life = worker({ careerId: 'retail', level: top, pay: 900000 })
     promote(life)
-    expect(life.career.job!.level).toBe(4)
+    expect(life.career.job!.level).toBe(top)
   })
 })
 

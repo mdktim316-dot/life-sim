@@ -16,7 +16,7 @@ function lineFor(careerId: string, title: string, level?: number, company?: stri
   if (!lines) return (RESUME.extra as Record<string, string>)[careerId]
   const levels = isAero(careerId) && company ? stepsOf(employerOf(company), careerId) : careerById(careerId).levels
   const at = level ?? Math.max(0, careerById(careerId).levels.findIndex(l => title.includes(l.title)))
-  return at >= Math.max(1, Math.ceil(levels.length / 2)) ? lines[1] ?? lines[0] : lines[0]
+  return at >= Math.max(1, Math.ceil(levels.filter(l => !('summit' in l)).length / 2)) ? lines[1] ?? lines[0] : lines[0]
 }
 const hourly = (n: number) => `$${n.toFixed(2)} an hour`
 const internTitle: Record<string, string> = { field: 'Internship', open: 'Internship', accounting: 'Accounting internship', finance: 'Finance internship', banking: 'Banking internship', teaching: 'Student teaching', aerospace: 'Aerospace internship', coop: 'Aerospace co-op' }

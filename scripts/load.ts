@@ -89,6 +89,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (!chain) { errors.push(`chains.json: nobody is above ${d.id}`); continue }
     // Whatever level you are on, somebody has to outrank you
     d.levels.forEach((_: unknown, l: number) => { if (!chain.rungs.some((r: any) => !r.rare && r.of >= l && (r.from ?? 0) <= l)) errors.push(`chains.json ${d.id}: nobody is above level ${l}`) })
+    for (const r of chain.rungs) if (r.t && !r.why) errors.push(`chains.json ${d.id}: say why ${JSON.stringify(r.t)} is not a step on the ladder`)
     for (const r of chain.rungs) if (!r.c && !r.t && r.of >= r.l) errors.push(`chains.json ${d.id}: level ${r.l} can't be the boss of level ${r.of}`)
   }
   shape('world.json', worldFile, files['world.json'])

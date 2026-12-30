@@ -77,7 +77,7 @@ describe('ladders', () => {
     expect(rungs[at + 1].standing!.needs.some(n => n.label.includes('CPA'))).toBe(true)
   })
   it('walks a doctor from intern to chief resident', () => {
-    expect(ladder(until(10), 'medicine').map(r => r.title)).toEqual(['Pre-med student', 'Medical student', 'Intern', 'Resident', 'Chief resident', 'Attending', 'Department chief'])
+    expect(ladder(until(10), 'medicine').map(r => r.title)).toEqual(['Pre-med student', 'Medical student', 'Intern', 'Resident', 'Chief resident', 'Attending', 'Department chief', 'Chief medical officer', 'Hospital chief executive'])
     const life = worker({ careerId: 'medicine' })
     life.edu.specialty = life.career.job!.specialty = 'pediatrics'
     for (const [years, title] of [[0, 'Intern'], [1, 'Resident'], [2, 'Chief resident']] as const) {

@@ -7,7 +7,7 @@ import { coachPath, isCoach, laneOf, nextRung } from './careers/coach'
 import { jobTitle, payBand } from './systems/career'
 
 /** One seat above a ladder or on it, with everything a person in it needs. i is its place in the list, higher is further up. */
-export interface Seat { i: number; careerId: string; level: number; of: number; from: number; title: string; named: boolean; rare: boolean; over: boolean; pay: number }
+export interface Seat { i: number; why?: string; careerId: string; level: number; of: number; from: number; title: string; named: boolean; rare: boolean; over: boolean; pay: number }
 export const chainOf = (careerId: string) => CHAINS.careers[careerId]
 /** Aerospace companies each have their own number of steps, so a step there is read as a row of the plain ladder. */
 export const rowOf = (careerId: string, level: number, employer: string) => (careerId === 'aerospace' ? ruleRow(employerOf(employer), careerId, level) : level)
@@ -17,11 +17,11 @@ export function titleAt(life: Life, careerId: string, level: number, employer: s
   const def = careerById(careerId)
   if (def.payFromMajor && was) {
     const major = MAJORS.find(m => m.jobs.includes(was))
-    if (major) return major.jobs[level]
+    if (major) return major.jobs[level] ?? def.levels[level].title
   }
   if (careerId === 'medicine') {
     const s = SPECIALTIES.find(x => was && (was === x.title || was.endsWith(`, ${inline(x.name)}`) || was === `Chief of ${inline(x.name)}`)) ?? SPECIALTIES.find(x => x.id === life.career.job?.specialty)
-    if (s) return level === 0 ? `Resident, ${inline(s.name)}` : level === 1 ? s.title : `Chief of ${inline(s.name)}`
+    if (s) return level === 0 ? `Resident, ${inline(s.name)}` : level === 1 ? s.title : level > 2 ? def.levels[level].title : `Chief of ${inline(s.name)}`
   }
   if (isCoach(careerId) || isAero(careerId) || def.payFromMajor) return jobTitle(life, careerId, level, null, 0, employer)
   return def.levels[level].title
@@ -35,14 +35,21 @@ export function seatsOf(life: Life, careerId: string, employer: string): Seat[] 
     if (isAero(id) && !r.t && !stepAt(employerOf(employer), id, r.l)) return []
     // Basketball staffs have no step between assistant and top assistant
     if (isCoach(id) && !r.t && !coachPath(life).titles[r.l]) return []
-    const lane = isCoach(careerId) ? laneOf(employer, employer === job?.employer ? job.pool : '') : 'pro'
+    const lane = isCoach(careerId) ? laneOf(employer, employer === job?.employer ? job.pool : '') : isAero(careerId) ? (employerOf(employer).kind === 'gov' ? 'gov' : 'company') : 'pro'
     const title = !r.t ? titleAt(life, id, r.l, employer) : typeof r.t === 'string' ? r.t : r.t[lane]
     const level = isAero(id) && r.t ? topLevel(id, employer, r.l) : r.l
     const mid = payBand(life, id, level, life.city, careerId === 'medicine' ? job?.specialty : null, isAero(id) || isCoach(id) ? employer : undefined)[1]
-    return [{ i, careerId: id, level, of: r.of, from: r.from ?? 0, title, named: !!r.t, rare: !!r.rare, over: !!r.over, pay: mid * (r.pay ?? 1) }]
+    return [{ i, careerId: id, level, of: r.of, from: r.from ?? 0, title, named: !!r.t, rare: !!r.rare, over: !!r.over, ...(r.why ? { why: r.why } : {}), pay: mid * (r.pay ?? 1) }]
   })
 }
 const topLevel = (careerId: string, employer: string, most: number) => { for (let l = most; l > 0; l--) if (stepAt(employerOf(employer), careerId, l)) return l; return 0 }
+/** Who is over a ladder without being on it, and why it is not a step you can take. */
+export function outsiders(careerId: string, employer?: string): { title: string; why: string }[] {
+  const lane = isAero(careerId) && employer ? (employerOf(employer).kind === 'gov' ? 'gov' : 'company') : 'company'
+  const seen = new Map<string, string>()
+  for (const r of chainOf(careerId)?.rungs ?? []) if (r.t && r.why) seen.set(typeof r.t === 'string' ? r.t : r.t[lane] ?? [...new Set(Object.values(r.t))].join(', ').toLowerCase().replace(/^./, x => x.toUpperCase()), r.why)
+  return [...seen].map(([title, why]) => ({ title, why }))
+}
 /** The seats that outrank a level. */
 export const seatsAbove = (life: Life, careerId: string, level: number, employer: string): Seat[] => {
   const row = rowOf(careerId, level, employer)

@@ -16,7 +16,7 @@ import { noLove } from '../engine/create'
 import { adoptTeam, newAthlete } from '../engine/systems/sport'
 import { nameFamily, settle } from '../engine/systems/people'
 import { catchUpFolks } from '../engine/systems/folks'
-import { catchUp, meetCrew } from '../engine/systems/contacts'
+import { catchUp, meetCrew, seatsToSteps } from '../engine/systems/contacts'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
 export interface PastLife { id: string; name: string; age: number; score: number; netWorth: number; title: string; summary: Summary; snapshots: Snapshot[]; life: Life
@@ -355,7 +355,13 @@ export const migrations: Record<number, (life: any) => any> = {
     if (names.length) say(life, 'home', `You had ${life.homes.length === 1 ? 'your home' : 'your homes'} appraised again: ${names.join(', ')}. The years you have had a home and how you kept it count for more now.`)
     return life
   },
-
+  // Managing partner, chief executive and the like are steps you can reach, so the people who hold them stand on the ladder
+  38: life => {
+    if (life.dead) return life
+    seatsToSteps(life)
+    meetCrew(life)
+    return life
+  },
 }
 const MERGED: Record<string, string> = { aero_thermal: 'aero_structures', aero_manufacturing: 'aero_structures', aero_avionics: 'aero_gnc', aero_certification: 'aero_systems', aero_missions: 'aero_test' }
 /** Where everybody at a company we took out works now: the same sort of work, and close to home where we could. */

@@ -94,6 +94,8 @@ export interface LevelDef {
   /** Yearly odds at a top job once everything is met, when it is harder to get than most */
   odds?: number
   ready?: number; stress: number; needs?: Cond; special?: string; seat?: string; passed?: string; source: string
+  /** Past the old end of the ladder: one seat, held by few people */
+  summit?: true
   /** Employers for this step only, when moving up means moving on */
   pool?: string
   /** What a buyer pays for a business at this size, as a multiple of a normal year */
@@ -234,7 +236,9 @@ export const STAFF = staffFile as unknown as Omit<typeof staffFile, 'kinds' | 's
 }
 export const CONTACTS = contactsFile
 /** A seat over your level. l is a level on ladder c, or on your own. of is the highest level of yours it outranks. */
-export interface ChainRung { c?: string; l: number; of: number; from?: number; t?: string | Record<'hs' | 'college' | 'pro', string>; pay?: number; rare?: boolean; over?: boolean }
+export interface ChainRung { c?: string; l: number; of: number; from?: number; t?: string | Record<string, string>; /** Why this seat is not a step on the ladder */ why?: string; pay?: number; rare?: boolean; over?: boolean }
+/** How far most careers go. The seats past it are for one person at a time, so nobody around you is counted on to reach them. */
+export const plainTop = (def: CareerDef) => def.levels.findLastIndex(l => !l.summit)
 export const CHAINS = chainsFile as unknown as Omit<typeof chainsFile, 'careers'> & { careers: Record<string, { leads: number; usual?: Record<string, number>; rungs: ChainRung[] }> }
 export const PARTNERS = partnersFile
 export interface HelpRow { id: string; label: string; careers: string[]; save?: number; most?: number; rate?: number; open?: number; rep?: number; line: string; you: string }

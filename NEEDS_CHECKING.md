@@ -605,55 +605,87 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | Where | What to check | Source |
 | --- | --- | --- |
 | careers[public_tax].levels[partner] | Partner pay is the range from the brief, without a link. | tuning |
+| careers[public_tax].levels[managing_partner] | Pay and years for this seat are our own estimate. | tuning |
 | careers[public_audit].levels[director] | The Robert Half 2027 audit director range could not be found. | tuning |
 | careers[public_audit].levels[partner] | Partner pay is the range from the brief, without a link. | tuning |
+| careers[public_audit].levels[managing_partner] | Pay and years for this seat are our own estimate. | tuning |
 | careers[public_advisory].levels[associate] | Advisory pay is set a little above tax and audit. Mergers & Inquisitions puts deal teams 10 to 20 percent above audit, which the deal advisory specialty adds. | tuning |
 | careers[public_advisory].levels[senior] | Pay for this step is our estimate. | tuning |
 | careers[public_advisory].levels[manager] | Pay for this step is our estimate. | tuning |
 | careers[public_advisory].levels[senior_manager] | Pay for this step is our estimate. | tuning |
 | careers[public_advisory].levels[director] | Pay for this step is our estimate. | tuning |
 | careers[public_advisory].levels[partner] | Pay for this step is our estimate. | tuning |
+| careers[public_advisory].levels[managing_partner] | Pay and years for this seat are our own estimate. | tuning |
+| careers[industry_accounting].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[investment_banking].levels[head_of_investment_banking] | Pay and years for this seat are our own estimate. | tuning |
+| careers[investment_banking].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[corporate_finance].levels[analyst] | Only the $83,000 midpoint is confirmed. The low and high ends are estimates. | [link](https://www.roberthalf.com/us/en/insights/research/finance-and-accounting-salary-trends) |
 | careers[corporate_finance].levels[senior] | Midpoint is the BLS median for all analysts. The low and high ends are estimates. | [link](https://www.bls.gov/ooh/business-and-financial/financial-analysts.htm) |
 | careers[corporate_finance].levels[manager] | Robert Half finance manager range could not be found. | tuning |
 | careers[corporate_finance].levels[director] | Robert Half director of finance range could not be found. | tuning |
 | careers[corporate_finance].levels[vp] | Robert Half VP finance range could not be found. | tuning |
+| careers[corporate_finance].levels[chief_financial_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[corporate_finance].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[corporate_development].levels[associate] | Corporate development pay could not be confirmed. | tuning |
 | careers[corporate_development].levels[director] | Corporate development pay could not be confirmed. | tuning |
 | careers[corporate_development].levels[head] | Corporate development pay could not be confirmed. | tuning |
+| careers[corporate_development].levels[chief_financial_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[corporate_development].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[private_equity].levels[associate] | Totals are set near self-reported averages of $229,000 to $272,000 on a forum. | tuning |
 | careers[private_equity].levels[vp] | Private equity VP pay could not be confirmed. | tuning |
 | careers[private_equity].levels[partner] | Private equity partner pay could not be confirmed. | tuning |
+| careers[private_equity].levels[managing_partner] | Pay and years for this seat are our own estimate. | tuning |
 | careers[hedge_fund].levels[analyst] | Hedge fund pay swings with results, and we could not confirm a range. This is our estimate. | tuning |
 | careers[hedge_fund].levels[senior] | Hedge fund pay swings with results, and we could not confirm a range. This is our estimate. | tuning |
 | careers[hedge_fund].levels[pm] | Hedge fund pay swings with results, and we could not confirm a range. This is our estimate. | tuning |
+| careers[hedge_fund].levels[chief_investment_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[medicine].levels[attending] | New attendings start near 80% of the specialty average. | tuning |
 | careers[medicine].levels[chief] | Chief premium is an estimate. | tuning |
+| careers[medicine].levels[chief_medical_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[medicine].levels[hospital_chief_executive] | Pay and years for this seat are our own estimate. | tuning |
 | careers[electrician].levels[apprentice] | First-year pay matches one union local ($20.86 an hour) and the BLS 10th percentile. | [link](https://hirevets.shrm.org/jobs/63f39a26932fba001d600797) |
 | careers[electrician].levels[journeyman] | Built around the $63,190 median and $83,940 75th percentile. | [link](https://www.bls.gov/OOH/construction-and-extraction/electricians.htm) |
 | careers[electrician].levels[superintendent] | Superintendent pay is an estimate. | tuning |
+| careers[electrician].levels[operations_manager] | Pay and years for this seat are our own estimate. | tuning |
 | careers[electrical_contractor].levels[owner] | Self-employed electrician income is our estimate. | tuning |
 | careers[electrical_contractor].levels[crew] | Self-employed electrician income is our estimate. | tuning |
 | careers[retail].levels[district] | District manager pay is an estimate. | tuning |
+| careers[retail].levels[regional_vice_president] | Pay and years for this seat are our own estimate. | tuning |
+| careers[retail].levels[chief_operating_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[retail].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[office].levels[assistant] | Office pay is an estimate until Phase 2. | tuning |
 | careers[office].levels[administrator] | Office pay is an estimate until Phase 2. | tuning |
 | careers[office].levels[manager] | Office pay is an estimate until Phase 2. | tuning |
 | careers[office].levels[operations] | Office pay is an estimate until Phase 2. | tuning |
+| careers[office].levels[vice_president_of_operations] | Pay and years for this seat are our own estimate. | tuning |
+| careers[office].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[teacher].levels[assistant_principal] | Assistant principal pay is an estimate. | tuning |
+| careers[teacher].levels[assistant_superintendent_of_schools] | Pay and years for this seat are our own estimate. | tuning |
+| careers[teacher].levels[superintendent_of_schools] | Pay and years for this seat are our own estimate. | tuning |
+| careers[field].levels[division_director] | Pay and years for this seat are our own estimate. | tuning |
+| careers[field].levels[vice_president] | Pay and years for this seat are our own estimate. | tuning |
+| careers[field].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[military].levels[junior] | Base pay for 2026 plus an assumed raise. Only the first-year figure of $2,225.70 a month is confirmed. | [link](https://www.military.com/benefits/military-pay/charts) |
 | careers[military].levels[sergeant] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
 | careers[military].levels[senior_sergeant] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
 | careers[military].levels[master_sergeant] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military].levels[command_sergeant_major] | Pay and years for this seat are our own estimate. | tuning |
 | careers[military_officer].levels[lieutenant] | New officer pay of about $4,150 a month is confirmed for 2026. The rest is estimated. | [link](https://www.military.com/benefits/military-pay/charts) |
 | careers[military_officer].levels[captain] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
 | careers[military_officer].levels[major] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
 | careers[military_officer].levels[lt_colonel] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
 | careers[military_officer].levels[colonel] | Estimated from the 2026 chart. | [link](https://www.military.com/benefits/military-pay/charts) |
+| careers[military_officer].levels[brigadier_general] | Pay and years for this seat are our own estimate. | tuning |
+| careers[military_officer].levels[major_general] | Pay and years for this seat are our own estimate. | tuning |
+| careers[military_officer].levels[lieutenant_general] | Pay and years for this seat are our own estimate. | tuning |
+| careers[military_officer].levels[general] | Pay and years for this seat are our own estimate. | tuning |
 | careers[big_law].levels[associate] | First-year pay of $235,000 is the 2027 scale. The rest of the range is our estimate. | [link](https://taxprofblog.aals.org/2026/12/05/bonus-season-is-underway-for-biglaw-associates-in-2026/) |
 | careers[big_law].levels[midlevel] | Set between the first-year and eighth-year figures on the 2026 to 2027 scale. | [link](https://taxprofblog.aals.org/2026/12/05/bonus-season-is-underway-for-biglaw-associates-in-2026/) |
 | careers[big_law].levels[senior] | The $455,000 top is the eighth-year figure. | [link](https://taxprofblog.aals.org/2026/12/05/bonus-season-is-underway-for-biglaw-associates-in-2026/) |
 | careers[big_law].levels[counsel] | Pay for this step is our estimate. | tuning |
 | careers[big_law].levels[partner] | Pay for this step is our estimate. | tuning |
+| careers[big_law].levels[practice_group_leader] | Pay and years for this seat are our own estimate. | tuning |
+| careers[big_law].levels[managing_partner] | Pay and years for this seat are our own estimate. | tuning |
 | careers[law_firm].levels[associate] | Entry pay is our estimate. The BLS median for all lawyers is $151,160. | tuning |
 | careers[law_firm].levels[senior] | Built around the $151,160 median for all lawyers. | [link](https://www.bls.gov/ooh/legal/lawyers.htm) |
 | careers[law_firm].levels[junior_partner] | Pay for this step is our estimate. | tuning |
@@ -667,6 +699,7 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[in_house].levels[senior] | Pay for this step is our estimate. | tuning |
 | careers[in_house].levels[deputy] | Pay for this step is our estimate. | tuning |
 | careers[in_house].levels[general] | Pay for this step is our estimate. | tuning |
+| careers[in_house].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[software].levels[junior] | Entry pay is set near the $87,000 the New York Fed gives new computer science graduates. | tuning |
 | careers[software].levels[engineer] | Built around the $135,980 median. | [link](https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm) |
 | careers[software].levels[senior] | Pay for this step is our estimate. | tuning |
@@ -677,38 +710,53 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[tech_management].levels[director] | The top tenth of these managers earn more than $297,510. | [link](https://www.bls.gov/ooh/management/computer-and-information-systems-managers.htm) |
 | careers[tech_management].levels[vp] | Pay for this step is our estimate. | tuning |
 | careers[tech_management].levels[cto] | Pay for this step is our estimate. | tuning |
+| careers[tech_management].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[it_support].levels[help] | Pay for this step is our estimate. | tuning |
 | careers[it_support].levels[sysadmin] | Pay for this step is our estimate. | tuning |
 | careers[it_support].levels[network] | Pay for this step is our estimate. | tuning |
 | careers[it_support].levels[manager] | Pay for this step is our estimate. | tuning |
 | careers[it_support].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[it_support].levels[chief_information_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[it_support].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[nursing].levels[nurse] | Built around the $93,600 median. | [link](https://www.bls.gov/ooh/healthcare/registered-nurses.htm) |
 | careers[nursing].levels[charge] | Pay for this step is our estimate. | tuning |
 | careers[nursing].levels[manager] | Pay for this step is our estimate. | tuning |
 | careers[nursing].levels[director] | Pay for this step is our estimate. | tuning |
 | careers[nursing].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[nursing].levels[hospital_chief_executive] | Pay and years for this seat are our own estimate. | tuning |
 | careers[nurse_practitioner].levels[np] | Pay for this step is our estimate. | tuning |
 | careers[nurse_practitioner].levels[senior] | Pay for this step is our estimate. | tuning |
 | careers[nurse_practitioner].levels[lead] | Pay for this step is our estimate. | tuning |
 | careers[nurse_practitioner].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[nurse_practitioner].levels[chief_nursing_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[nurse_practitioner].levels[hospital_chief_executive] | Pay and years for this seat are our own estimate. | tuning |
 | careers[dentist].levels[associate] | Built around the $170,950 median for general dentists. | [link](https://www.bls.gov/ooh/healthcare/dentists.htm) |
 | careers[dentist].levels[senior] | Built around the $170,950 median for general dentists. | [link](https://www.bls.gov/ooh/healthcare/dentists.htm) |
 | careers[dentist].levels[lead] | Pay for this step is our estimate. | tuning |
 | careers[dentist].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[dentist].levels[chief_dental_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[dentist].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[pharmacist].levels[staff] | BLS lists $140,910 for pharmacists. We could not confirm which year that covers. | [link](https://www.bls.gov/ooh/healthcare/) |
 | careers[pharmacist].levels[manager] | Pay for this step is our estimate. | tuning |
 | careers[pharmacist].levels[district] | Pay for this step is our estimate. | tuning |
 | careers[pharmacist].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[pharmacist].levels[vice_president_of_pharmacy] | Pay and years for this seat are our own estimate. | tuning |
+| careers[pharmacist].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[veterinarian].levels[associate] | Built around the $125,510 median. | [link](https://www.bls.gov/ooh/healthcare/veterinarians.htm) |
 | careers[veterinarian].levels[senior] | Pay for this step is our estimate. | tuning |
 | careers[veterinarian].levels[lead] | Pay for this step is our estimate. | tuning |
 | careers[veterinarian].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[veterinarian].levels[regional_medical_director] | Pay and years for this seat are our own estimate. | tuning |
+| careers[veterinarian].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[pilot].levels[instructor] | Pay for this step is our estimate. | tuning |
 | careers[pilot].levels[regional_fo] | One regional airline pays $102 an hour with 75 hours guaranteed each month. That is the middle of this range. | [link](https://psaairlines.com/how-much-does-a-first-officer-pilot-make/) |
 | careers[pilot].levels[regional_captain] | Pay for this step is our estimate. | tuning |
 | careers[pilot].levels[major_fo] | Built around the BLS airline pilot figures of $198,100 and $226,600. | [link](https://www.bls.gov/ooh/transportation-and-material-moving/airline-and-commercial-pilots.htm) |
 | careers[pilot].levels[captain] | Pay for this step is our estimate. | tuning |
 | careers[pilot].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[pilot].levels[director_of_flight_operations] | Pay and years for this seat are our own estimate. | tuning |
+| careers[pilot].levels[vice_president_of_flight_operations] | Pay and years for this seat are our own estimate. | tuning |
+| careers[pilot].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[police].levels[officer] | Set a little under the $77,270 median for police and detectives. | [link](https://www.bls.gov/ooh/protective-service/police-and-detectives.htm) |
 | careers[police].levels[detective] | Set above the $77,270 median for police and detectives. | [link](https://www.bls.gov/ooh/protective-service/police-and-detectives.htm) |
 | careers[police].levels[sergeant] | Pay for this step is our estimate. | tuning |
@@ -725,39 +773,52 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[corporate_security].levels[manager] | Corporate security pay is our estimate. | tuning |
 | careers[corporate_security].levels[director] | Corporate security pay is our estimate. | tuning |
 | careers[corporate_security].levels[cso] | Corporate security pay is our estimate. | tuning |
+| careers[corporate_security].levels[chief_operating_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[corporate_security].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[sales].levels[rep] | Pay for this step is our estimate. | tuning |
 | careers[sales].levels[account] | Pay for this step is our estimate. | tuning |
 | careers[sales].levels[senior] | Pay for this step is our estimate. | tuning |
 | careers[sales].levels[manager] | Pay plus a normal bonus lands near the $148,270 median. | [link](https://www.bls.gov/ooh/management/sales-managers.htm) |
 | careers[sales].levels[director] | The top tenth of sales managers earn more than $290,540. | [link](https://www.bls.gov/ooh/management/sales-managers.htm) |
 | careers[sales].levels[vp] | Pay for this step is our estimate. | tuning |
+| careers[sales].levels[chief_revenue_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[sales].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[real_estate].levels[agent] | Built around the $52,830 median. | [link](https://www.bls.gov/ooh/sales/real-estate-brokers-and-sales-agents.htm) |
 | careers[real_estate].levels[top] | Pay for this step is our estimate. | tuning |
 | careers[real_estate].levels[team] | Pay for this step is our estimate. | tuning |
 | careers[real_estate].levels[broker] | Pay for this step is our estimate. | tuning |
+| careers[real_estate].levels[regional_vice_president] | Pay and years for this seat are our own estimate. | tuning |
+| careers[real_estate].levels[president_of_the_brokerage] | Pay and years for this seat are our own estimate. | tuning |
 | careers[chef].levels[prep] | Pay for this step is our estimate. | tuning |
 | careers[chef].levels[line] | Pay for this step is our estimate. | tuning |
 | careers[chef].levels[sous] | Pay for this step is our estimate. | tuning |
 | careers[chef].levels[head] | Built around the $60,990 median for chefs and head cooks. | [link](https://www.bls.gov/ooh/food-preparation-and-serving/chefs-and-head-cooks.htm) |
 | careers[chef].levels[executive] | Pay for this step is our estimate. | tuning |
+| careers[chef].levels[food_and_beverage_director] | Pay and years for this seat are our own estimate. | tuning |
 | careers[mechanical_engineer].levels[junior] | Entry pay is set near the New York Fed figure for new graduates in this major. | tuning |
 | careers[mechanical_engineer].levels[project] | Built around the $104,110 median for May 2025. | [link](https://www.bls.gov/ooh/architecture-and-engineering/mechanical-engineers.htm) |
 | careers[mechanical_engineer].levels[senior] | Pay for this step is our estimate. | tuning |
 | careers[mechanical_engineer].levels[manager] | Pay for this step is our estimate. | tuning |
 | careers[mechanical_engineer].levels[director] | Pay for this step is our estimate. | tuning |
 | careers[mechanical_engineer].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[mechanical_engineer].levels[chief_operating_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[mechanical_engineer].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[civil_engineer].levels[junior] | Entry pay is set near the New York Fed figure for new graduates in this major. | tuning |
 | careers[civil_engineer].levels[project] | Built around the $100,840 median for May 2025. | [link](https://www.bls.gov/ooh/architecture-and-engineering/civil-engineers.htm) |
 | careers[civil_engineer].levels[senior] | Pay for this step is our estimate. | tuning |
 | careers[civil_engineer].levels[manager] | Pay for this step is our estimate. | tuning |
 | careers[civil_engineer].levels[director] | Pay for this step is our estimate. | tuning |
 | careers[civil_engineer].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[civil_engineer].levels[chief_operating_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[civil_engineer].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[electrical_engineer].levels[junior] | Entry pay is set near the New York Fed figure for new graduates in this major. | tuning |
 | careers[electrical_engineer].levels[project] | Built around the $125,040 median for electrical and electronics engineers, May 2025. | [link](https://www.bls.gov/ooh/architecture-and-engineering/) |
 | careers[electrical_engineer].levels[senior] | Pay for this step is our estimate. | tuning |
 | careers[electrical_engineer].levels[manager] | Pay for this step is our estimate. | tuning |
 | careers[electrical_engineer].levels[director] | Pay for this step is our estimate. | tuning |
 | careers[electrical_engineer].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[electrical_engineer].levels[chief_operating_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[electrical_engineer].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[hardware_engineer].levels[junior] | Entry pay is set near the New York Fed figure for new graduates in this major. | tuning |
 | careers[hardware_engineer].levels[project] | Set a little under the BLS median of $161,740, which covers every level. | tuning |
 | careers[hardware_engineer].levels[senior] | Set above the $161,740 median for computer hardware engineers, May 2025. | [link](https://www.bls.gov/ooh/architecture-and-engineering/) |
@@ -769,6 +830,8 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[consulting].levels[manager] | Pay for this step is our estimate. | tuning |
 | careers[consulting].levels[associate_partner] | Pay for this step is our estimate. | tuning |
 | careers[consulting].levels[partner] | Pay for this step is our estimate. | tuning |
+| careers[consulting].levels[office_managing_partner] | Pay and years for this seat are our own estimate. | tuning |
+| careers[consulting].levels[global_managing_partner] | Pay and years for this seat are our own estimate. | tuning |
 | careers[cleaning] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
 | careers[cleaning].levels[solo] | Pay for this step is our estimate. | tuning |
 | careers[cleaning].levels[crew] | Pay for this step is our estimate. | tuning |
@@ -844,6 +907,7 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[front_office].levels[director] | Pay for this step is our estimate. | tuning |
 | careers[front_office].levels[assistant_gm] | Pay for this step is our estimate. | tuning |
 | careers[front_office].levels[gm] | Pay for this step is our estimate. | tuning |
+| careers[front_office].levels[team_president] | Pay and years for this seat are our own estimate. | tuning |
 | careers[aerospace].levels[s1] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
 | careers[aerospace].levels[s2] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
 | careers[aerospace].levels[s3] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
@@ -860,11 +924,17 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[aerospace_mgmt].levels[chief] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
 | careers[aerospace_mgmt].levels[senior_director] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
 | careers[aerospace_mgmt].levels[vp] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace_mgmt].levels[chief_operating_officer] | Pay and years for this seat are our own estimate. | tuning |
+| careers[aerospace_mgmt].levels[chief_executive_officer] | Pay and years for this seat are our own estimate. | tuning |
 | careers[professor] | The AAUP average for an assistant professor was $93,116 in 2021 to 2022. Engineering pays more, and the rest is our estimate. | [link](https://www.aaup.org/sites/default/files/AAUP-2022-SurveyTables.pdf) |
 | careers[professor].levels[assistant] | Pay for this step is our estimate. | tuning |
 | careers[professor].levels[associate] | Pay for this step is our estimate. | tuning |
 | careers[professor].levels[full] | Pay for this step is our estimate. | tuning |
 | careers[professor].levels[chair] | Pay for this step is our estimate. | tuning |
+| careers[professor].levels[department_chair] | Pay and years for this seat are our own estimate. | tuning |
+| careers[professor].levels[dean_of_engineering] | Pay and years for this seat are our own estimate. | tuning |
+| careers[professor].levels[provost] | Pay and years for this seat are our own estimate. | tuning |
+| careers[professor].levels[university_president] | Pay and years for this seat are our own estimate. | tuning |
 | careers[space_startup] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
 | careers[space_startup].levels[founder] | Pay for this step is our estimate. | tuning |
 | careers[space_startup].levels[funded] | Pay for this step is our estimate. | tuning |
@@ -878,6 +948,9 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | special[astronaut].levels[candidate] | Two years of training. | [link](https://www.nasa.gov/humans-in-space/astronauts/astronaut-candidates) |
 | special[astronaut].levels[astronaut] | Pay for this step is our estimate. | tuning |
 | special[astronaut].levels[senior] | Pay for this step is our estimate. | tuning |
+| special[astronaut].levels[deputy_chief_of_the_astronaut_office] | Pay and years for this seat are our own estimate. | tuning |
+| special[astronaut].levels[chief_of_the_astronaut_office] | Pay and years for this seat are our own estimate. | tuning |
+| special[astronaut].levels[center_director] | Pay and years for this seat are our own estimate. | tuning |
 | specialties[pediatrics] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
 | specialties[family] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
 | specialties[obgyn] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |

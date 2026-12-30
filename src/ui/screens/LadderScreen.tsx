@@ -1,6 +1,7 @@
 import type { Life } from '../../engine'
 import { AERO, FIELDS, LADDERS, SPECIALTIES, TRACKS, careerById } from '../../engine/data'
 import { branches, browsable, careerName, fieldOf, ladder, type Rung } from '../../engine/ladder'
+import { outsiders } from '../../engine/chain'
 import { onPath } from '../../engine/paths'
 import { canSitCpa } from '../../engine/careers/accounting'
 import { CpaPanel } from './WorkScreen'
@@ -58,6 +59,7 @@ export function LadderScreen({ life, id: arg }: { life: Life; id: string }) {
   const direct = LADDERS[id].direct && !here
   const shop = def.selfEmployed && !here
   const tracks = TRACKS.filter(t => t.careers.includes(id))
+  const above = outsiders(id, at?.name)
   const outside = rungs.filter(r => r.outside.length && r.level! > 0)
   return (
     <Page title={careerName(life, id)} aside={at ? (at === mine ? life.career.job!.employer : at.name || 'Rocket startup') : fieldOf(id).name} foot={shop ? <button className="go wide" onClick={() => open('business', id)}>What it takes to open one</button> : direct && best.standing.status === 'ready' && !life.edu.k12 && life.age >= 17 ? <button className="go wide" onClick={() => act({ t: 'startCareer', careerId: id })}>{id === 'electrician' ? 'Start as an apprentice' : 'Sign up'}</button> : !here && openings.length > 0 && best.standing.status !== 'no' ? <button className="go wide" onClick={() => open('jobs')}>See this year's openings</button> : undefined}>
@@ -74,6 +76,7 @@ export function LadderScreen({ life, id: arg }: { life: Life; id: string }) {
           </li>
         ))}
       </ol>}
+      {above.length > 0 && rungs.length > 0 && <Details label="Above this ladder">{above.map(x => <div key={x.title} className="wayin"><b>{x.title}</b><small>{x.why}</small></div>)}</Details>}
       {LADDERS[id].field === 'accounting' && !onPath(life, 'accounting') && canSitCpa(life) && <CpaPanel life={life} />}
       {isAero(id) && (at ? <Details label="Look at another company"><OtherLadders path={id} now={at} /></Details> : <OtherLadders path={id} />)}
       {!here && best.standing.status !== 'ready' && <Section title="To get your foot in the door" aside={<Status s={best.standing} />}><Needs s={best.standing} /></Section>}

@@ -1,6 +1,6 @@
 // What a whole life adds up to: vanity plates you keep, and challenges with something to aim for. Reads a life and never changes it.
 import file from '../data/plates.json'
-import { balance, careerById, carModel } from './data'
+import { plainTop, balance, careerById, carModel } from './data'
 import type { Life, Setup } from './types'
 import { clamp, money, netWorth, sum } from './util'
 import { scoreLife } from './systems/score'
@@ -56,7 +56,7 @@ export function factsOf(life: Life): Facts {
     peakNet: Math.max(netWorth(life) - left, ...snaps.map(net)), millionAt: snaps.find(s => net(s) >= 1000000)?.age ?? NEVER,
     comeback: low >= 0 && snaps.slice(low).some(s => net(s) >= 1000000) ? 1 : 0,
     missed: life.tally.missedPayments, interest: life.tally.interestPaid, rothYears: life.tally.rothYears, retiredAt: career.retiredAge ?? NEVER, goals: m.goals.filter(g => g.status === 'met').length,
-    topPay: Math.max(career.peakPay, ...jobs.map(j => j.pay)), careers: ids.length, tops: ids.filter(id => (level(id) >= careerById(id).levels.length - 1 || topFlight(id)) && (had(id) ?? -1) < careerById(id).levels.length - 1).length,
+    topPay: Math.max(career.peakPay, ...jobs.map(j => j.pay)), careers: ids.length, tops: ids.filter(id => (level(id) >= plainTop(careerById(id)) || topFlight(id)) && (had(id) ?? -1) < plainTop(careerById(id))).length,
     doctor: level('medicine') >= 1 && had('physician') === undefined ? 1 : 0, cpa: career.licenses.includes('cpa') && had('cpa') === undefined ? 1 : 0,
     years_law: inGroup('law'), years_teaching: inGroup('teaching'), years_served: inGroup('military', 'police', 'fire'), years_trade: inGroup('trade'),
     oneEmployer: most([...byEmployer.values()]), ownYears: years(id => !!careerById(id).selfEmployed),

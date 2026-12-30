@@ -5,7 +5,7 @@ import { cpus, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { MORE, PATHS, median, playLife, quantile, type Drive, type PathId, type Style } from './bots'
 import type { Life } from '../src/engine'
-import { careerById } from '../src/engine/data'
+import { careerById, plainTop } from '../src/engine/data'
 import { employerOf, isAero, topStep } from '../src/engine/careers/aero'
 
 const started = Date.now()
@@ -28,10 +28,10 @@ const watch = (l: Life) => {
   const job = l.career.job
   if (!job) return
   // In aerospace the last title on the employer's own ladder is as far as that building goes
-  const end = isAero(job.careerId) ? topStep(employerOf(job.employer), job.careerId) : careerById(job.careerId).levels.length - 1
+  const end = isAero(job.careerId) ? Math.min(6 + (job.careerId === 'aerospace' ? 2 : 0), topStep(employerOf(job.employer), job.careerId)) : plainTop(careerById(job.careerId))
   const levels = careerById(job.careerId).levels
   const was = best.get(l) ?? { step: 0, top: false }
-  best.set(l, { step: Math.max(was.step, end > 0 ? job.level / end : 0), top: was.top || !!levels[job.level].seat || (job.careerId === 'aerospace' && job.level >= end) })
+  best.set(l, { step: Math.max(was.step, end > 0 ? Math.min(1, job.level / end) : 0), top: was.top || !!levels[job.level].seat || (job.careerId === 'aerospace' && job.level >= end) })
 }
 const familyOf = (l: Life) => ({ wed: l.love.weddings > 0, ex: l.people.some(p => p.role === 'ex'), kids: l.people.filter(p => p.role === 'child').length, grown: l.people.filter(p => p.role === 'child' && p.age >= 24).length, degrees: l.people.filter(p => p.role === 'child' && p.age >= 24 && p.kid?.degree).length })
 const slim = (l: Life) => ({ fam: familyOf(l), age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, hard: l.career.hard, peakPay: l.career.peakPay, best: l.career.best }, top: false, step: 0, ...best.get(l), rel: relOf.get(l) ?? 50, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), rough: l.log.some(e => /You sleep (at a shelter|in the )/.test(e.text)), couch: l.log.some(e => /cleared a shelf for you/.test(e.text)), evicted: l.log.some(e => /You were evicted/.test(e.text)), why: l.log.filter(e => e.why).length, dead: l.dead! })

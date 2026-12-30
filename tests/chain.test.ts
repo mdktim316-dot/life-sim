@@ -2,30 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { type Contact, type Life } from '../src/engine'
 import { CAREERS, CHAINS, SPECIAL, TRACKS, careerById, trackById } from '../src/engine/data'
 import { chainOf, mainSeats, rowOf, seatFor, seatsAbove, seatsOf } from '../src/engine/chain'
-import { aeroSpot, isAero } from '../src/engine/careers/aero'
-import { answerLeap, employerName, jobTitle, payBand, promote, takeJob } from '../src/engine/systems/career'
+import { answerLeap, promote, takeJob } from '../src/engine/systems/career'
 import { chainNow, contactsYear, howWord, leapCard, meetCrew } from '../src/engine/systems/contacts'
-import { stream } from '../src/engine/rng'
 import { moveCost, pickTrack, trackStanding } from '../src/engine/systems/tracks'
 import { upgrade } from '../src/save/format'
-import { grad } from './helpers'
+import { hired } from './helpers'
 
 const all = [...CAREERS, ...SPECIAL].filter(c => !c.selfEmployed)
-/** Somebody who starts this job today, on this level. */
-export function hired(id: string, level = 0, seed = 5): Life {
-  const life = grad({}, seed)
-  life.age = life.turn = 30
-  const def = careerById(id)
-  life.career.licenses = ['cpa', 'physician', 'attorney']
-  life.edu.specialty = 'pediatrics'
-  const spot = isAero(id) ? aeroSpot(life, def, level, stream(life, 't')) : null
-  const at = spot ? spot.level : level
-  const specialty = id === 'medicine' ? 'pediatrics' : null
-  const pool = def.levels[level].pool ?? def.pools[0].pool
-  const employer = spot?.employer ?? (id.startsWith('pro_') ? 'the Dallas Cowboys' : id === 'astronaut' ? 'NASA Johnson Space Center' : id === 'coaching' ? 'Ohio State' : employerName(pool, life.city, stream(life, 'e')))
-  takeJob(life, { careerId: id, level: at, title: jobTitle(life, id, at, specialty, 0, employer), employer, pool: spot?.pool.pool ?? pool, pay: Math.round(payBand(life, id, at, life.city, specialty, employer)[1]), city: life.city, stressShift: 0, specialty })
-  return life
-}
 /** True for every direct boss in the game: over you, by the ladder and by the title. */
 function sane(life: Life, note: string) {
   const job = life.career.job!

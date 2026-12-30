@@ -85,7 +85,7 @@ const bracket = z.array(z.object({ upTo: z.number().nullable(), rate: share })).
 const effort = z.strictObject({ id: z.enum(['low', 'mid', 'high']), label: z.string(), detail: z.string(), perf: z.number().min(0).max(100), hours: z.number(), stress: z.number(), happy: z.number(), rel: z.number(), pay: z.number(), health: z.number() })
 const level = z.strictObject({
   id: z.string(), title: z.string(), pay: z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high'), bonus: z.tuple([z.number(), z.number()]).optional(), minYears: z.number(), maxYears: z.number().optional(),
-  pool: z.string().optional(), sale: z.number().optional(), ready: z.number().min(0).max(80).optional(), stress: z.number().min(0).max(100), needs: cond.optional(), special: z.enum(['apprentice', 'resident', 'specialtyPay', 'partner', 'early', 'between', 'mid']).optional(), odds: share.optional(), seat: z.string().optional(), passed: z.string().optional(), ...cited,
+  pool: z.string().optional(), sale: z.number().optional(), ready: z.number().min(0).max(80).optional(), stress: z.number().min(0).max(100), needs: cond.optional(), special: z.enum(['apprentice', 'resident', 'specialtyPay', 'partner', 'managing', 'early', 'between', 'mid']).optional(), odds: share.optional(), seat: z.string().optional(), passed: z.string().optional(), summit: z.literal(true).optional(), ...cited,
 })
 const career = z.strictObject({
   id: z.string(), group: z.string(), name: z.string(), effort: z.string(), blurb: z.string(), pools: z.array(z.strictObject({ pool: z.string(), weight: z.number(), shift: z.number(), stress: z.number() })).min(1),
@@ -166,7 +166,7 @@ export const chainsFile = z.strictObject({
   crowd: share, stuck: share, arrive: share, refill: share, retire: z.tuple([n, share]),
   leap: z.strictObject({ fast: share, rest: share, perf: n, pay: share, leave: share, hit: z.tuple([n, n]), title: z.string(), text: z.string(), options: z.record(z.enum(['take', 'aside', 'no']), z.tuple([z.string().max(60), z.string().max(64)])), lines: z.record(z.string(), z.string()) }),
   none: z.string(),
-  careers: z.record(z.string(), z.strictObject({ leads: n.int(), usual: z.record(z.string(), n).optional(), rungs: z.array(z.strictObject({ c: z.string().optional(), l: n.int(), of: n.int(), from: n.int().optional(), t: z.union([z.string(), z.strictObject({ hs: z.string(), college: z.string(), pro: z.string() })]).optional(), pay: n.optional(), rare: z.boolean().optional(), over: z.boolean().optional() })).min(2) })),
+  careers: z.record(z.string(), z.strictObject({ leads: n.int(), usual: z.record(z.string(), n).optional(), rungs: z.array(z.strictObject({ c: z.string().optional(), l: n.int(), of: n.int(), from: n.int().optional(), t: z.union([z.string(), z.strictObject({ hs: z.string(), college: z.string(), pro: z.string() }), z.strictObject({ company: z.string(), gov: z.string() })]).optional(), why: z.string().optional(), pay: n.optional(), rare: z.boolean().optional(), over: z.boolean().optional() })).min(2) })),
 })
 /** The people you work with. */
 export const contactsFile = z.strictObject({
@@ -388,8 +388,8 @@ export const aeroFile = z.strictObject({
   employers: z.array(z.strictObject({
     id: z.string(), name: z.string(), kind: aeroKind, types: z.array(aeroBuild).min(1), cities: strings.min(1), centers: z.record(z.string(), z.string()).optional(),
     ladder: z.array(z.strictObject({ title: z.string(), years: stepYears, pay: span3 })).min(4).max(8).refine(climbs, 'every step pays more than the last, and only the last one is open ended'),
-    lead: z.array(z.strictObject({ rung: z.number().int().min(0).max(6), title: z.union([z.string(), z.tuple([z.string(), z.string()])]), years: stepYears, pay: span3 })).min(4).max(7).refine(climbs, 'every seat pays more than the last, and only the last one is open ended')
-      .refine(l => l.every((r, i) => (!i || r.rung > l[i - 1].rung) && Array.isArray(r.title) === (r.rung === 4)) && l.at(-1)!.rung === 6 && l.some(r => r.rung === 4), 'rungs go up, the fourth is two jobs, and the last is the top'),
+    lead: z.array(z.strictObject({ rung: z.number().int().min(0).max(8), title: z.union([z.string(), z.tuple([z.string(), z.string()])]), years: stepYears, pay: span3 })).min(4).max(9).refine(climbs, 'every seat pays more than the last, and only the last one is open ended')
+      .refine(l => l.every((r, i) => (!i || r.rung > l[i - 1].rung) && Array.isArray(r.title) === (r.rung === 4)) && l.at(-1)!.rung === 8 && l.some(r => r.rung === 4), 'rungs go up, the fourth is two jobs, and the last is the top'),
     more: strings.optional(), unsure: strings.optional(), pace: z.array(z.number().int().min(1)).length(6).optional(), stock: z.strictObject({ share, open: z.boolean() }).optional(), ...cited,
   })).length(10),
   builds: z.record(aeroBuild, z.strictObject({ noun: z.string(), test: z.string(), testPlain: z.string(), fly: z.string(), flew: z.string(), scrub: z.string() })),

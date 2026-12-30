@@ -35,7 +35,7 @@ export function WorkScreen({ life }: { life: Life }) {
   const raise = job ? raiseStanding(life, payTop(life)) : null
   const level = job ? careerById(job.careerId).levels[job.level] : null
   const firm = !!job && !!careerById(job.careerId).selfEmployed
-  const setPay = !job || !!level?.special && level.special !== 'partner' && level.special !== 'specialtyPay' && !['early', 'between', 'mid'].includes(level.special) || careerById(job.careerId).selfEmployed || careerById(job.careerId).group === 'military'
+  const setPay = !job || !!level?.special && level.special !== 'partner' && level.special !== 'managing' && level.special !== 'specialtyPay' && !['early', 'between', 'mid'].includes(level.special) || careerById(job.careerId).selfEmployed || careerById(job.careerId).group === 'military'
   return (
     <Page title="My Job">
       {job && <JobNow life={life} />}

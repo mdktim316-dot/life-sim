@@ -70,8 +70,8 @@ export function jobTitle(life: Life, careerId: string, level: number, specialty?
   if (isCoach(careerId)) return coachTitle(life, level)
   if (isAero(careerId)) return aeroTitle(life, careerId, level, employer)
   if (def.selfEmployed && life.career.job?.firm?.careerId === careerId && life.career.job.level === level) return life.career.job.title
-  if (def.payFromMajor) return majorById(collegeDegree(life)?.major ?? 'english').jobs[level]
-  if (careerId === 'medicine' && specialty) {
+  if (def.payFromMajor) return majorById(collegeDegree(life)?.major ?? 'english').jobs[level] ?? def.levels[level].title
+  if (careerId === 'medicine' && specialty && level < 3) {
     const s = specialtyById(specialty)
     const sub = trackOf(life, careerId)
     if (level > 0 && sub?.title && sub.base!.includes(specialty)) return level === 1 ? sub.title : `Chief of ${inline(sub.name)}`
@@ -141,7 +141,7 @@ export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level
   const def = careerById(o.careerId)
   const lateral = o.via === 'recruiter' && job?.careerId === o.careerId && job.level === o.level &&
     (o.careerId !== 'medicine' || job.specialty === o.specialty) && !def.selfEmployed &&
-    !['partner', 'apprentice'].includes(def.levels[o.level].special ?? '')
+    !['partner', 'managing', 'apprentice'].includes(def.levels[o.level].special ?? '')
   const own = isCoach(def.id) ? coachStanding(life, o.level, o.employer) : isAero(def.id) ? aeroStanding(life, o) : entryStanding(life, def, o.level, lateral)
   const more = aeroNeeds(life, o)
   const s = more.length ? judge([...own.needs, ...more]) : own
@@ -230,7 +230,7 @@ export function endJob(life: Life, why: string, price?: number, soldTo?: string)
   }
   if (isCoach(job.careerId)) leaveCoach(life)
   life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why, city: life.city, level: job.level })
-  life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : isAero(job.careerId) ? ruleRow(employerOf(job.employer), job.careerId, job.level) : job.level)
+  life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : ['partner', 'managing'].includes(careerById(job.careerId).levels[job.level].special ?? '') ? careerById(job.careerId).levels.findIndex(l => l.special === 'partner') - 1 : isAero(job.careerId) ? ruleRow(employerOf(job.employer), job.careerId, job.level) : job.level)
   life.career.job = null
   if (life.fund && job.careerId === 'private_equity') shut(life)
   if (isAero(job.careerId)) leaveAero(life)

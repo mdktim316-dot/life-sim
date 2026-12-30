@@ -20,7 +20,8 @@ Every career except [aerospace](aerospace.md), [your own business](business.md) 
 - **A direct boss is never at or below your level.** Before you are promoted, whoever is in the way moves up, moves to another company, or retires. `meetCrew` runs after every action, so nothing can leave a hole. Going back a level for a new specialty brings in a boss close to that level (`meetCrew` with `lower`).
 - Everybody climbs at the usual years for their level, times 1.35, moved by skill, drive and the economy. Peers can pass you, and then they are ahead of you or become your boss.
 - When you climb much faster than usual with great reviews, there is a small chance the company offers you the job over your boss. Some of them stay and work for you, some leave, and it depends on who they are.
-- Seats above the ladder (`t`, a managing partner, a principal, a team president) have their own title and borrow a pay level. When nobody is above you, the page says so.
+- **Whoever is above you holds a job you can get.** Managing partner, chief executive, superintendent, general and the rest are steps on the ladder, marked `summit` in `jobs.json`. The old top job leads to them after about five years. One person holds each, so meeting everything gives you about a 2% to 3% chance a year at the very top and 8% to 13% on the way there, and unlike other top jobs a no never closes the door. `plainTop` is where a ladder ended before: parents, friends and the top job plates still go by that.
+- Seats that are not a step (`t`: a board chair, an owner, a mayor) each say why in one line (`why`). The ladder page lists them, and so does that person's page. When nobody is above you, the page says so.
 - **How to change it:** edit the career's `rungs` in `chains.json`: `l` is the level the seat pays like, `of` the highest level it is over, `from` the lowest. `tests/chain.test.ts` checks every career on every level for thirty years.
 
 ## Interviews, boss offers and the fast track

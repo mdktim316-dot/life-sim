@@ -1,6 +1,6 @@
 // The people you work with: who they are, how their own careers go, and what they can do for you.
 import { CHAINS, CONTACTS as C, FIRMS, LOVE, PEOPLE, WORLD, careerById } from '../data'
-import { leadsFrom, mainSeats, rowOf, seatFor, seatsAbove, seatsOf, stepUp, titleAt, usualYears, type Seat } from '../chain'
+import { chainOf, leadsFrom, mainSeats, rowOf, seatFor, seatsAbove, seatsOf, stepUp, titleAt, usualYears, type Seat } from '../chain'
 import { fitFor, freeSeat, named, rungsOf, spot, titleOf } from '../crew'
 import { allFirms, firmOf, kindOf, mineOf, valueOf } from '../firms'
 import { atLeast, judge, missingLine, must, whole, type Standing } from '../req'
@@ -83,7 +83,8 @@ function nextFor(life: Life, c: Contact): { careerId: string; level: number; tit
 function leave(life: Life, c: Contact, rng: Rng): string {
   const was = c.at
   const to = elsewhere(life, c, rng)
-  const up = rng.chance(0.4) ? nextFor(life, c) : null
+  const next = rng.chance(0.4) ? nextFor(life, c) : null
+  const up = next && careerById(c.careerId).levels[next.level]?.summit && !rng.chance(CHAINS.pace.seat) ? null : next
   if (up) give(life, c, up, rng)
   else { log(life, c); c.pay = round(c.pay * rng.range(1.02, 1.12), 500); c.since = life.age }
   c.at = to !== was ? to : `another office of ${was}`
@@ -186,6 +187,20 @@ export function meetCrew(life: Life, level = life.career.job?.level ?? 0, lower 
   while (beside() < C.team.peers[0]) life.contacts.push(somebody(life, 'peer', level, rng))
   if (leads && level > 0) for (let n = crewNow(life).filter(c => c.how === 'under').length; n < C.team.under; n++) life.contacts.push(somebody(life, 'under', level - 1, rng))
 }
+/** Old saves: seats that used to have only a title are steps on the ladder now, and whoever holds one stands on it. */
+export function seatsToSteps(life: Life) {
+  for (const c of life.contacts) {
+    if (!c.seat) continue
+    const held = c.seat.toLowerCase()
+    if (chainOf(c.careerId)?.rungs.some(r => typeof r.t === 'string' && r.t.toLowerCase() === held)) continue
+    const own = careerById(c.careerId).levels.findIndex(l => l.title.toLowerCase() === held)
+    const tech = own < 0 && c.careerId === 'hardware_engineer' ? CHAINS.careers.hardware_engineer.rungs.find(r => r.c && r.l === c.level - 3) : undefined
+    if (own >= 0) c.level = own
+    else if (tech) { c.careerId = tech.c!; c.level = held === 'chief technology officer' ? 3 : tech.l }
+    delete c.seat
+    c.title = titleAt(life, c.careerId, c.level, c.at, c.title)
+  }
+}
 /** Old saves: a boss who fell behind you gets the seat they should have, with the same name and the same history between you. */
 export function catchUp(life: Life, c: Contact) {
   const job = life.career.job!
@@ -244,7 +259,9 @@ export function contactsYear(life: Life) {
     }
     // Up a step when they have put in the years. The last one on a ladder is for a few
     const up = due(c, life) ? nextFor(life, c) : null
-    if (up && rng.chance(pace * (stepUp(life, c.careerId, up.level, c.at) === null ? CHAINS.pace.seat : 1))) {
+    // One person at a time holds a seat past the usual end of the ladder. Where you work, that is the one above you
+    const summit = !!up && !!careerById(c.careerId).levels[up.level]?.summit
+    if (up && !(summit && c.now) && rng.chance(pace * (summit ? CHAINS.pace.seat : 1) * (stepUp(life, c.careerId, up.level, c.at) === null ? CHAINS.pace.seat : 1))) {
       give(life, c, up, rng)
       if (c.rel >= C.news) line(L.up, { name: c.name, title: inline(c.title) })
       continue

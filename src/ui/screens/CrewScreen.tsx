@@ -3,6 +3,7 @@ import type { Contact, Firm, Life } from '../../engine'
 import { CHAINS, CONTACTS, STAFF } from '../../engine/data'
 import { bench, findStaffer, fitFor, lossOf, officePeople, payTable, peopleAt, peopleOn, placeOf, promoteStanding, rungTitle, spot, teamOf, topRung, whereOf, type Staffer } from '../../engine/crew'
 import { allFirms, firmOf, kindOf, mineOf, pickFirm, placesWord } from '../../engine/firms'
+import { outsiders } from '../../engine/chain'
 import { chainNow, contactDoing, howWord, leadsStanding, partnerPrice, partnerShare, recruitStanding, referStanding } from '../../engine/systems/contacts'
 import { spell } from '../../engine/systems/crew'
 import { firstName, traitOf } from '../../engine/systems/people'
@@ -178,6 +179,7 @@ export function ContactScreen({ life, id }: { life: Life; id?: string }) {
       <p className="note bio">{traitOf(c).name}. {traitOf(c).line}</p>
       <Section title="What you know">
         <Row label="How you know them" note={`Since you were ${c.met.age}, at ${c.met.at}`} value={howWord(c)} />
+        {c.now && c.seat && outsiders(c.careerId).concat(life.career.job ? outsiders(life.career.job.careerId, life.career.job.employer) : []).filter(x => x.title === c.seat).slice(0, 1).map(x => <Row key={x.title} label="Can you get this job?" note={x.why} value="No" />)}
         <Row label="How good they are" value={word(c.skill)} />
         <Row label="At work these days" value={mood(c.happy)} />
         <Row label="Makes about" value={money(c.pay)} />

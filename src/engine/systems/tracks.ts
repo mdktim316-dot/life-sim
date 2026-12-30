@@ -1,5 +1,5 @@
 // Specialties inside a career: picking one, changing your mind, extra training, and the doors each one opens.
-import { TRACKING, TRACKS, careerById, trackById, type Family, type Track } from '../data'
+import { plainTop, TRACKING, TRACKS, careerById, trackById, type Family, type Track } from '../data'
 import type { Job, Life, Opening, PendingOption } from '../types'
 import { band, bandPosition, big, bump, clamp, inline, money, round, say, tell, uid, win } from '../util'
 import { repay } from './firm'
@@ -73,7 +73,7 @@ export function moveCost(life: Life, t: Track): Move {
   if (t.near.includes(now.id) || now.near.includes(t.id)) return { kind: 'near', line: 'Close to what you do now. Your performance dips while you learn it.', perf: p.nearPerf, restart: false, down: false }
   const lv = job ? careerById(job.careerId).levels[job.level] : null
   const under = job ? below(job) : -1
-  const fall = !!job && years >= p.late && under >= 0 && !lv?.special && !careerById(job.careerId).selfEmployed && !careerById(job.careerId).contract
+  const fall = !!job && years >= p.late && under >= 0 && !lv?.special && !lv?.summit && !careerById(job.careerId).selfEmployed && !careerById(job.careerId).contract
   if (fall) return { kind: 'step', line: `After ${years} years, this costs you a level. You go back to ${inline(jobTitle(life, job!.careerId, under, job!.specialty, 0, job!.employer))} and work your way up again.`, perf: p.perf, restart: true, down: true }
   return { kind: 'late', line: 'Your years toward the next promotion start over, and your performance drops while you learn it.', perf: p.perf, restart: true, down: false }
 }
@@ -230,7 +230,7 @@ export function lineMoves(life: Life): Line[] {
     const def = careerById(careerId)
     const carries = !!trackOf(life, careerId)
     const early = years <= TRACKING.pivot.easy + 1
-    const level = Math.max(0, Math.min(job.level - (early || carries ? 0 : 1), def.levels.length - 2))
+    const level = Math.max(0, Math.min(job.level - (early || carries ? 0 : 1), plainTop(def) - 1))
     const target = payBand(life, careerId, level, life.city)
     const pay = round(band(target, clamp(bandPosition(payBand(life, job.careerId, job.level, life.city), job.pay), 0.15, 0.85)), 50)
     const standing = judge([atLeast('Years at this job', 1, job.years, 0, whole), ...condNeeds(life, def.levels[level].needs ?? {})])

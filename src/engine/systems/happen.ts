@@ -1,5 +1,5 @@
 // What an event does to somebody by name. The text says it happened, so their job, page, history and money change to match.
-import { HAPPEN, PEOPLE, careerById } from '../data'
+import { plainTop, HAPPEN, PEOPLE, careerById } from '../data'
 import type { Rng } from '../rng'
 import type { Happen, Life, Person } from '../types'
 import { clamp, round } from '../util'
@@ -69,7 +69,7 @@ function toPerson(life: Life, p: Person, h: Happen, ctx: Ctx, rng: Rng, amount: 
       // In charge of something now: the top half of their own ladder
       const was = p.work ?? p.was ?? findWork(life, 'middle', p.age, traitOf(p).drive, rng)
       const def = careerById(was.careerId)
-      const w = { ...was, level: Math.max(was.level, Math.min(def.levels.length - 1, Math.max(1, def.levels.length - 2))) }
+      const w = { ...was, level: Math.max(was.level, Math.min(plainTop(def), Math.max(1, plainTop(def) - 1))) }
       if (w.level > was.level) { w.level--; const q = { ...p, work: w }; stepUp(life, q, rng) }
       return startWork(life, p, w, rng, W.back)
     }

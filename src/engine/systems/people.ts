@@ -1,5 +1,5 @@
 // Everyone in your life: who they are, what they do for work and how their own year went.
-import { FAMILY, HAPPEN, LOVE, PEOPLE, SPECIALTIES, careerById, type Trait, firstNames } from '../data'
+import { plainTop, FAMILY, HAPPEN, LOVE, PEOPLE, SPECIALTIES, careerById, type Trait, firstNames } from '../data'
 import { hash, Rng, stream } from '../rng'
 import type { Life, Person, PersonWork, Pronoun, Role } from '../types'
 import { band, bump, cityCost, cityPay, clamp, fresh, inline, money, netWorth, round, say, sum, tell, uid, news } from '../util'
@@ -81,7 +81,7 @@ export function findWork(life: Life, tier: string, age: number, drive: number, r
     const s = rng.pick(SPECIALTIES)
     return { careerId: id, level: 1, pay: round(s.pay * place * rng.range(0.9, 1.1), 100), title: s.title }
   }
-  const top = Math.max(0, def.levels.length - 1 - (drive < 0.55 ? 2 : drive < 0.8 ? 1 : 0))
+  const top = Math.max(0, plainTop(def) - (drive < 0.55 ? 2 : drive < 0.8 ? 1 : 0))
   const level = clamp(Math.floor((age - 22) / (8.5 - drive * 4) + rng.range(-0.5, 0.5)), 0, top)
   return { careerId: id, level, pay: round(band(def.levels[level].pay as number[], rng.range(0.25, 0.75)) * place, 100) }
 }
@@ -187,7 +187,7 @@ export const retire = (p: Person) => {
 export function nextRung(p: Person): number | null {
   if (!p.work || p.work.title) return null
   const def = careerById(p.work.careerId)
-  return !def.selfEmployed && def.levels[p.work.level + 1] ? p.work.level + 1 : null
+  return !def.selfEmployed && p.work.level < plainTop(def) ? p.work.level + 1 : null
 }
 /** One step up, with the pay that comes with it. */
 export function stepUp(life: Life, p: Person, rng: Rng) {
@@ -235,7 +235,7 @@ function jobYear(life: Life, p: Person, rng: Rng, name: string, drive: number, h
   }
   const old = p.work.pay
   const level = p.work.level
-  const top = def.levels.length - (drive < 0.55 ? 2 : drive < 0.8 ? 1 : 0)
+  const top = plainTop(def) + 1 - (drive < 0.55 ? 2 : drive < 0.8 ? 1 : 0)
   // Once they have put in the usual years, somebody hungry moves up in about four more years and somebody content in about eight
   const ready = yearsOn(p) >= usualYears(p.work.careerId, level, '')
   if (nextRung(p) !== null && p.work.careerId !== 'medicine' && level + 1 < Math.max(2, top) && rng.chance((ready ? 0.05 : 0.004) + drive * (ready ? 0.17 : 0.02))) {

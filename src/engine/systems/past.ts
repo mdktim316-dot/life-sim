@@ -1,5 +1,5 @@
 // Where the people in your life went to school and worked. Made up once, kept in the save, and added to as their years go by.
-import { EXAMS, HEIRS, LOVE, NAMES, STATE_SCHOOLS, careerById, cityById, gradProgram, majorById } from '../data'
+import { plainTop, EXAMS, HEIRS, LOVE, NAMES, STATE_SCHOOLS, careerById, cityById, gradProgram, majorById } from '../data'
 import { licensesFor } from '../firms'
 import { hash, Rng } from '../rng'
 import type { Life, Past, PastSchool, Person, PersonWork, Stint } from '../types'
@@ -95,7 +95,7 @@ function workLife(life: Life, p: Person, w: PersonWork, began: number, end: numb
   if (feeder && end - from >= 4 && end > feeder[1]) {
     const over = clamp(feeder[1] + rng.int(0, 3), from + 2, end - 1)
     const def = careerById(feeder[0])
-    run(feeder[0], from, over, clamp(Math.floor((over - from) / 4), 0, def.levels.length - 2), false)
+    run(feeder[0], from, over, clamp(Math.floor((over - from) / 4), 0, Math.max(0, plainTop(def) - 1)), false)
     from = over
   }
   if (w.careerId === 'medicine' && w.level > 0 && end - from > 4) {

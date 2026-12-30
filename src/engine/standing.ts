@@ -94,9 +94,11 @@ export function bestLevel(life: Life, def: CareerDef): { level: number; standing
 
 /** A top job has one seat and somebody else decides. Meeting everything gets you considered, and each year they may say yes. */
 export interface Seat { line: string; passed: string; odds: number; tries: number; left: number }
-function seatFor(life: Life, bar: number, line: string, passed: string, base?: number): Seat {
+function seatFor(life: Life, bar: number, line: string, passed: string, base?: number, summit = false): Seat {
   const cfg = base ? { ...PROMOTION.seat, odds: base, best: base + PROMOTION.seat.best - PROMOTION.seat.odds } : PROMOTION.seat
   const seat = life.career.job!.seat
+  // One person holds a seat past the usual end of the ladder. It comes up again, so they never close the door on you
+  if (summit) return { line, passed, odds: seat?.won ? 1 : Math.round(clamp(base! + (life.career.perf - bar) * 0.004, base!, base! * 1.6) * 100) / 100, tries: 0, left: 99 }
   const odds = seat?.won ? 1 : Math.round(clamp(cfg.odds + (life.career.perf - bar) * cfg.perPoint, cfg.odds, cfg.best) * 100) / 100
   return { line, passed, odds, tries: seat?.tries ?? 0, left: seat?.won ? 1 : Math.max(0, cfg.tries - (seat?.tries ?? 0)) }
 }
@@ -129,7 +131,7 @@ export function promotionStanding(life: Life): { standing: Standing; title: stri
     atLeast('Performance', lv.ready ?? 60, life.career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'),
     ...condNeeds(life, rules), ...promoNeeds(life, to),
   ]
-  const seat = next.seat ? seatFor(life, lv.ready ?? 60, next.seat, next.passed!, next.odds) : null
+  const seat = next.seat ? seatFor(life, lv.ready ?? 60, next.seat, next.passed!, next.odds, next.summit) : null
   if (seat && fast) seat.odds = Math.min(1, seat.odds + INTERVIEWS.star.seat)
   if (seat && !seat.left) needs.push(must('A fresh start', false, `Passed over ${PROMOTION.seat.tries} times here`, 'This employer has made up its mind. Take the same job somewhere else and they will look at you again.', 'New employer'))
   return { standing: judge(needs), title: inline(e ? jobTitle(life, def.id, to) : next.title), level: to, seat }
