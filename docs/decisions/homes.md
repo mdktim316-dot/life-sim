@@ -7,10 +7,18 @@
 
 ## Renting
 
-- A yearly list of eight apartments per city. Neighborhood names are made up, and each city keeps the same six for a whole life. Rent, block, commute, building, landlord and roommates are real numbers behind the listing. It shows block, commute and building, and only hints at the landlord and roommates.
+- You pick a neighborhood first, then see its apartments and its homes for sale on one page. Every neighborhood has 2 to 5 places to rent each year, matched to what stands there: no studios in a suburb of houses. Rent, block, commute, building, landlord and roommates are real numbers behind the listing. It only hints at the landlord.
 - Moving in takes the first month and a deposit. Decent landlords give it back. Bad ones keep it.
 - A long commute costs free hours, stress, a little performance and closeness with whoever you live with. A rough block adds stress and makes car theft several times likelier. A bad building costs health. Homes you own have a block and a commute too.
 - A cheap place always gives something up, and a hint says so.
+
+## Neighborhoods
+
+- 16 cities have 9 or 10 real neighborhoods and suburbs in `hoods.json`: at least 2 cheap, 3 or 4 in the middle, 2 or 3 expensive. Cities from older saves have six plain ones without names.
+- Safety is a score from violent crimes per 100,000 people a year. With no number of its own, a place uses the city's and the page says it is not confirmed.
+- Safety moves break-ins, muggings, car theft, car insurance (15% lower to 30% higher than the rest of the city) and stress. Schools nudge how your kids do.
+- Each one can get better or slip, twice in a life, worked out from the seed. Safety, rent and home values move together, and the log says so when it is your street.
+- Family money picks the neighborhood you are born in, and that is where home is while you live with your parents.
 
 ## Losing your place
 
@@ -49,4 +57,5 @@
 ## How to change it
 
 - **Kind of home:** a row in `types` in `homes.json` (say `where` if it only exists in some regions) and four plans under the same id in `homeart.json`. `src/ui/art/house.tsx` draws the parts and `src/ui/HomeArt.tsx` puts it in a yard, a street or a lake.
-- **Apartments:** areas, sizes, hints, prices and the parents' patience are in `rentals.json`.
+- **Neighborhoods:** a row in `hoods.json`. `kinds` says which homes stand there, `crime` needs a source and a year, and a cheap one needs an `up`. The load check wants somewhere for every kind of home the city sells. The code is `systems/hoods.ts`. `Place.hood` and `Home.hood` hold the name, so renaming one needs a migration.
+- **Apartments:** sizes, hints, prices and the parents' patience are in `rentals.json`.

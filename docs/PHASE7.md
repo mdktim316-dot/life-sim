@@ -112,3 +112,12 @@ Update the topic files and docs/NEXT.md. Leave a short summary: what's live, wha
 - Only Detroit taxes income as a city, because that is what was asked. New York, Toledo and Indianapolis have one in real life and could be added in `taxes.json`.
 - Two more public colleges, Wayne State and Kennesaw State. Michigan and Georgia schools charge their own in-state tuition. The other states still use the national average.
 - A city can now have its own employers for any kind of job, not only hospitals and offices. Lockheed Martin's Marietta plant counts as Atlanta.
+
+**Part 7**
+- The four job-only cities have real neighborhoods too, so 16 in all, 9 or 10 places each. Cities from older saves keep six plain ones ("a rough part of town").
+- Safety comes from violent crimes per 100,000 people. Suburbs use FBI numbers for 2024. The FBI does not publish neighborhoods inside a city, so those are estimates from AreaVibes and HomeSnacks, noted as such. Where there was none, the page shows the whole city's number and says it is not confirmed. That is most of Charlotte, Oklahoma City, Huntsville and the city parts of Indianapolis, so a rough area there can look calmer than it is.
+- Rents and home prices are from RentCafe, Zumper, Zillow and Redfin where a search gave one. The rest are our estimates next to them. School levels, commutes and the size of insurance differences are ours.
+- About 1.2% of homes are broken into in an average year, up to about 6% on the roughest streets. Muggings run from 0.1% to 1.4%.
+- Each neighborhood can turn twice in a life, over 12 to 24 years. Cheap ones improve about a third of the time. Rent, home values and safety move together.
+- Lake houses, cabins, farms and horse ranches stand outside the city when no neighborhood has them.
+- If you never choose, you get an ordinary place that fits your pay.

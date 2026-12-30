@@ -370,6 +370,228 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | renovations[barn] | Our estimate for a six-car outbuilding. | tuning |
 | renovations[pool] | Our estimate for an in-ground pool. | tuning |
 
+## hoods.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| risk.steep | How much likelier trouble is in a high-crime neighborhood. Our curve. | tuning |
+| risk.breakin | 230 burglaries reported per 100,000 people in 2024 is about 0.6% of homes a year. We double it, because around half are never reported. | [link](https://bjs.ojp.gov/document/ckle24.pdf) |
+| risk.mugging | Robberies per person, reported and not. Close to national surveys, not confirmed. | tuning |
+| insurance | Insurers price by ZIP code. The size of the difference is our estimate. | tuning |
+| cities.indianapolis.hoods[haughville] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.indianapolis.hoods[martindale_brightwood] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.indianapolis.hoods[irvington] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.apartments.com/local-guide/irvington-indianapolis-in/) |
+| cities.indianapolis.hoods[fountain_square] | The rent is an average, and sizes differ by page. | [link](https://www.rentcafe.com/average-rent-market-trends/us/in/indianapolis/fountain-square/) |
+| cities.indianapolis.hoods[greenwood] | The rent is our estimate. | [link](https://www.zillow.com/Indianapolis-IN/) |
+| cities.indianapolis.hoods[broad_ripple] | The rent is an average, and sizes differ by page. | [link](https://www.rentcafe.com/average-rent-market-trends/us/in/indianapolis/broad-ripple/) |
+| cities.indianapolis.hoods[mass_ave] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.indianapolis.hoods[fishers] | The rent is our estimate. | [link](https://www.zillow.com/Indianapolis-IN/) |
+| cities.indianapolis.hoods[carmel] | The rent is our estimate. | [link](https://www.zillow.com/Indianapolis-IN/) |
+| cities.indianapolis.hoods[zionsville] | The rent is our estimate. | [link](https://www.zillow.com/Indianapolis-IN/) |
+| cities.detroit.hoods[brightmoor] | The rent is our estimate. | [link](https://www.zillow.com/detroit-mi/rent/) |
+| cities.detroit.hoods[brightmoor].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/detroit-mi/brightmoor/crime/) |
+| cities.detroit.hoods[warrendale] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.detroit.hoods[warrendale].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/detroit-mi/warrendale/crime/) |
+| cities.detroit.hoods[mexicantown] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.detroit.hoods[dearborn] | The rent is our estimate. | [link](https://www.zillow.com/home-values/24336/dearborn-mi/) |
+| cities.detroit.hoods[midtown] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.detroit.hoods[midtown].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/detroit-mi/midtown/crime/) |
+| cities.detroit.hoods[corktown] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.detroit.hoods[corktown].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/detroit-mi/corktown/crime/) |
+| cities.detroit.hoods[royal_oak] | The rent is our estimate. | [link](https://www.zillow.com/home-values/6855/royal-oak-mi/) |
+| cities.detroit.hoods[grosse_pointe] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.detroit.hoods[birmingham] | The rent is our estimate. | [link](https://www.zillow.com/home-values/78903/birmingham-mi-48012/) |
+| cities.detroit.hoods[bloomfield_hills] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.atlanta.hoods[grove_park] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.atlanta.hoods[grove_park].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/worst-atlanta-neighborhoods/) |
+| cities.atlanta.hoods[west_end] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.atlanta.hoods[west_end].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/atlanta-ga/west+end/crime/) |
+| cities.atlanta.hoods[east_point] | The rent is our estimate. | [link](https://www.zillow.com/home-values/71094/east-point-ga-30385/) |
+| cities.atlanta.hoods[east_atlanta] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.atlanta.hoods[east_atlanta].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/worst-atlanta-neighborhoods/) |
+| cities.atlanta.hoods[marietta] | The rent is our estimate. | [link](https://www.zillow.com/home-values/131115/powers-ferry%20vantage-marietta-ga/) |
+| cities.atlanta.hoods[old_fourth_ward] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.atlanta.hoods[old_fourth_ward].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/atlanta-ga/old+fourth+ward/crime/) |
+| cities.atlanta.hoods[decatur] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.atlanta.hoods[midtown] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.atlanta.hoods[midtown].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/worst-atlanta-neighborhoods/) |
+| cities.atlanta.hoods[alpharetta] | The rent is our estimate. | [link](https://www.zillow.com/home-values/16733/roswell-ga/) |
+| cities.atlanta.hoods[buckhead] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.atlanta.hoods[buckhead].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/worst-atlanta-neighborhoods/) |
+| cities.chicago.hoods[englewood] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/north-side-chicago/) |
+| cities.chicago.hoods[englewood].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/chicago-il/englewood/crime/) |
+| cities.chicago.hoods[austin] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/rogers-park/) |
+| cities.chicago.hoods[austin].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/chicago-il/austin/crime/) |
+| cities.chicago.hoods[rogers_park] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/rogers-park/) |
+| cities.chicago.hoods[rogers_park].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/chicago-il/rogers+park/crime/) |
+| cities.chicago.hoods[pilsen] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.chicago.hoods[pilsen].crime | HomeSnacks estimates part of its neighborhood numbers from city data. It is the figure for the Lower West Side, which includes Pilsen. | [link](https://www.homesnacks.com/these-are-the-10-worst-chicago-neighborhoods/) |
+| cities.chicago.hoods[hyde_park] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/hyde-park/) |
+| cities.chicago.hoods[hyde_park].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/chicago-il/hyde+park/crime/) |
+| cities.chicago.hoods[logan_square] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/logan-square/) |
+| cities.chicago.hoods[logan_square].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/these-are-the-10-worst-chicago-neighborhoods/) |
+| cities.chicago.hoods[naperville] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.chicago.hoods[lincoln_park] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/il/cook-county/chicago/lincoln-park/) |
+| cities.chicago.hoods[lincoln_park].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/these-are-the-10-worst-chicago-neighborhoods/) |
+| cities.chicago.hoods[gold_coast] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/rogers-park/) |
+| cities.chicago.hoods[gold_coast].crime | HomeSnacks estimates part of its neighborhood numbers from city data. It is the figure for the Near North Side, which includes the Gold Coast. | [link](https://www.homesnacks.com/these-are-the-10-worst-chicago-neighborhoods/) |
+| cities.charlotte.hoods[hidden_valley] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/nc/charlotte/) |
+| cities.charlotte.hoods[westerly_hills] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.charlotte.hoods[westerly_hills].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/charlotte-nc/westerly+hills/crime/) |
+| cities.charlotte.hoods[enderly_park] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/nc/charlotte/uptown-charlotte/) |
+| cities.charlotte.hoods[university_city] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.charlotte.hoods[university_city].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/charlotte-nc/university+city+north/crime/) |
+| cities.charlotte.hoods[noda] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.charlotte.hoods[plaza_midwood] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/nc/charlotte/plaza-midwood/) |
+| cities.charlotte.hoods[huntersville] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.charlotte.hoods[south_end] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.zumper.com/rent-research/charlotte-nc/the-south-end) |
+| cities.charlotte.hoods[ballantyne] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/nc/charlotte/ballantyne/) |
+| cities.charlotte.hoods[myers_park] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.dallas.hoods[south_dallas] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.dallas.hoods[south_dallas].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/dallas-tx/south+dallas/crime/) |
+| cities.dallas.hoods[pleasant_grove] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/) |
+| cities.dallas.hoods[pleasant_grove].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. It is the figure for Southeast Dallas, which includes Pleasant Grove. | [link](https://www.areavibes.com/dallas-tx/southeast+dallas/crime/) |
+| cities.dallas.hoods[lake_highlands] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/) |
+| cities.dallas.hoods[lake_highlands].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/worst-neighborhoods-in-dallas-tx/) |
+| cities.dallas.hoods[garland] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/) |
+| cities.dallas.hoods[deep_ellum] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/) |
+| cities.dallas.hoods[deep_ellum].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. It is the figure for Near East Dallas, which includes Deep Ellum. | [link](https://www.areavibes.com/dallas-tx/near+east/crime/) |
+| cities.dallas.hoods[plano] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/) |
+| cities.dallas.hoods[uptown] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/) |
+| cities.dallas.hoods[frisco] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/) |
+| cities.dallas.hoods[highland_park] | The rent is our estimate. | [link](https://www.zillow.com/home-values/396599/highland-park-tx/) |
+| cities.denver.hoods[westwood] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.zumper.com/rent-research/denver-co/westwood) |
+| cities.denver.hoods[westwood].crime | HomeSnacks estimates part of its neighborhood numbers from city data. It is the figure for Southwestern Denver, which includes Westwood. | [link](https://www.homesnacks.com/worst-denver-neighborhoods/) |
+| cities.denver.hoods[montbello] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/co/denver/) |
+| cities.denver.hoods[aurora] | The rent is our estimate. | [link](https://www.zillow.com/home-values/989/denver-county-co/) |
+| cities.denver.hoods[capitol_hill] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/co/denver-county/denver/capitol-hill/) |
+| cities.denver.hoods[capitol_hill].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/denver-co/most-dangerous-neighborhoods/) |
+| cities.denver.hoods[lakewood] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.denver.hoods[highland] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/co/denver/highland/) |
+| cities.denver.hoods[highland].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/denver-co/most-dangerous-neighborhoods/) |
+| cities.denver.hoods[washington_park] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.zumper.com/rent-research/denver-co/westwood) |
+| cities.denver.hoods[washington_park].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/co/washington-park-denver-neighborhood/) |
+| cities.denver.hoods[cherry_creek] | The rent is an average, and sizes differ by page. | [link](https://www.rentcafe.com/average-rent-market-trends/us/co/denver-county/denver/cherry-creek/) |
+| cities.denver.hoods[cherry_hills_village] | The rent is our estimate. | [link](https://www.zillow.com/home-values/37852/cherry-hills-village-co/) |
+| cities.oklahoma_city.hoods[capitol_hill] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.oklahoma_city.hoods[northeast_okc] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.oklahoma_city.hoods[del_city] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.oklahoma_city.hoods[del_city].crime | The page does not say which year. | [link](https://www.homesnacks.com/most-dangerous-cities-in-oklahoma/) |
+| cities.oklahoma_city.hoods[moore] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.oklahoma_city.hoods[norman] | The rent is our estimate. | [link](https://www.zillow.com/home-values/33136/norman-ok/) |
+| cities.oklahoma_city.hoods[plaza_district] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.oklahoma_city.hoods[midtown] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.oklahoma_city.hoods[deep_deuce] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.oklahoma_city.hoods[edmond] | The rent is our estimate. | [link](https://www.zillow.com/home-values/89912/edmond-ok-73083/) |
+| cities.oklahoma_city.hoods[nichols_hills] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.toledo.hoods[lagrange] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.toledo.hoods[lagrange].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/oh/la-grange-toledo-neighborhood/) |
+| cities.toledo.hoods[east_toledo] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.toledo.hoods[old_west_end] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.toledo.hoods[old_west_end].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/toledo-oh/old+west+end/crime/) |
+| cities.toledo.hoods[point_place] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.toledo.hoods[point_place].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/oh/point-place-toledo-neighborhood/) |
+| cities.toledo.hoods[downtown] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.toledo.hoods[downtown].crime | HomeSnacks estimates part of its neighborhood numbers from city data. It is the figure for City Center. | [link](https://www.homesnacks.com/safest-neighborhoods-in-toledo-oh/) |
+| cities.toledo.hoods[maumee] | The rent is our estimate. | [link](https://www.zillow.com/home-values/43407/maumee-oh/) |
+| cities.toledo.hoods[sylvania] | The rent is our estimate. | [link](https://www.zillow.com/home-values/43098/sylvania-oh/) |
+| cities.toledo.hoods[perrysburg] | The rent is our estimate. | [link](https://www.zillow.com/home-values/19911/perrysburg-oh/) |
+| cities.toledo.hoods[ottawa_hills] | The rent is our estimate. | [link](https://www.zillow.com/home-values/46938/toledo-oh/) |
+| cities.wichita.hoods[planeview] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.wichita.hoods[hilltop] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.wichita.hoods[hilltop].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/ks/hilltop-wichita-neighborhood/) |
+| cities.wichita.hoods[delano] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.wichita.hoods[riverside] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.wichita.hoods[old_town] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.wichita.hoods[derby] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.wichita.hoods[derby].crime | The page also gives 228 in its text. | [link](https://www.areavibes.com/derby-ks/crime/) |
+| cities.wichita.hoods[college_hill] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.wichita.hoods[college_hill].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/wichita-ks/college+hill/crime/) |
+| cities.wichita.hoods[andover] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.wichita.hoods[eastborough] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.wichita.hoods[eastborough].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/eastborough-ks/crime/) |
+| cities.new_york.hoods[brownsville] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ny/brooklyn/) |
+| cities.new_york.hoods[brownsville].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. HomeSnacks says 1,264. | [link](https://www.areavibes.com/new+york-ny/most-dangerous-neighborhoods/) |
+| cities.new_york.hoods[mott_haven] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.new_york.hoods[mott_haven].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. HomeSnacks says 2,039. | [link](https://www.areavibes.com/new+york-ny/mott+haven/crime/) |
+| cities.new_york.hoods[kingsbridge] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.new_york.hoods[kingsbridge].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/ny/kings-bridge-new-york-neighborhood/) |
+| cities.new_york.hoods[east_harlem] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.new_york.hoods[east_harlem].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/ny/east-harlem-new-york-neighborhood/) |
+| cities.new_york.hoods[washington_heights] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ny/manhattan/harlem/) |
+| cities.new_york.hoods[jackson_heights] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ny/queens/) |
+| cities.new_york.hoods[jackson_heights].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/new+york-ny/most-dangerous-neighborhoods/) |
+| cities.new_york.hoods[astoria] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ny/queens/) |
+| cities.new_york.hoods[park_slope] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ny/brooklyn/) |
+| cities.new_york.hoods[upper_west_side] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.new_york.hoods[upper_west_side].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/ny/upper-west-side-new-york-neighborhood/) |
+| cities.new_york.hoods[carnegie_hill] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.new_york.hoods[carnegie_hill].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/ny/carnegie-hill-new-york-neighborhood/) |
+| cities.san_francisco.hoods[bayview] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.san_francisco.hoods[bayview].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/san+francisco-ca/bayview/crime/) |
+| cities.san_francisco.hoods[oakland] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.san_francisco.hoods[visitacion_valley] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.san_francisco.hoods[visitacion_valley].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/ca/visitacion-valley-san-francisco-neighborhood/) |
+| cities.san_francisco.hoods[mission_district] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ca/san-francisco/) |
+| cities.san_francisco.hoods[mission_district].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/san+francisco-ca/mission/crime/) |
+| cities.san_francisco.hoods[inner_sunset] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.san_francisco.hoods[inner_sunset].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/ca/inner-sunset-san-francisco-neighborhood/) |
+| cities.san_francisco.hoods[the_castro] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.san_francisco.hoods[the_castro].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/ca/castro-upper-market-san-francisco-neighborhood/) |
+| cities.san_francisco.hoods[daly_city] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.san_francisco.hoods[noe_valley] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.san_francisco.hoods[noe_valley].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/safest-neighborhoods-in-san-francisco-ca/) |
+| cities.san_francisco.hoods[pacific_heights] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ca/san-francisco/) |
+| cities.san_francisco.hoods[pacific_heights].crime | HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old. | [link](https://www.homesnacks.com/ca/pacific-heights-san-francisco-neighborhood/) |
+| cities.san_francisco.hoods[palo_alto] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.los_angeles.hoods[watts] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.los_angeles.hoods[watts].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/worst-los-angeles-neighborhoods/) |
+| cities.los_angeles.hoods[compton] | The rent is our estimate. | [link](https://www.zillow.com/home-values/24174/compton-ca/) |
+| cities.los_angeles.hoods[koreatown] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ca/los-angeles/koreatown/) |
+| cities.los_angeles.hoods[van_nuys] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ca/los-angeles/van-nuys/) |
+| cities.los_angeles.hoods[van_nuys].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/worst-los-angeles-neighborhoods/) |
+| cities.los_angeles.hoods[highland_park] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/ca/los-angeles-county/los-angeles/highland-park/) |
+| cities.los_angeles.hoods[highland_park].crime | HomeSnacks estimates part of its neighborhood numbers from city data. | [link](https://www.homesnacks.com/worst-los-angeles-neighborhoods/) |
+| cities.los_angeles.hoods[torrance] | The rent is our estimate. | [link](https://www.zillow.com/learn/what-are-the-best-neighborhoods-in-los-angeles/) |
+| cities.los_angeles.hoods[santa_monica] | The rent is our estimate. | [link](https://www.zillow.com/home-values/96155/santa-monica-ca-90408/) |
+| cities.los_angeles.hoods[manhattan_beach] | The rent is our estimate. | [link](https://www.zillow.com/home-values/96117/manhattan-beach-ca-90266/) |
+| cities.los_angeles.hoods[beverly_hills] | The rent is our estimate. | [link](https://www.zillow.com/home-values/10389/beverly-hills-ca/) |
+| cities.seattle.hoods[rainier_beach] | The rent is our estimate. | [link](https://www.zillow.com/region-insights/seattle-wa/rainier-beach/251704/) |
+| cities.seattle.hoods[kent] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/) |
+| cities.seattle.hoods[beacon_hill] | The rent is our estimate. | [link](https://www.zillow.com/region-insights/seattle-wa/rainier-beach/251704/) |
+| cities.seattle.hoods[beacon_hill].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/seattle-wa/beacon+hill/crime/) |
+| cities.seattle.hoods[capitol_hill] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/capitol-hill/) |
+| cities.seattle.hoods[capitol_hill].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/seattle-wa/capitol+hill/crime/) |
+| cities.seattle.hoods[west_seattle] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.seattle.hoods[west_seattle].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/seattle-wa/west+seattle/crime/) |
+| cities.seattle.hoods[renton] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/) |
+| cities.seattle.hoods[queen_anne] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/queen-anne/) |
+| cities.seattle.hoods[bellevue] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/) |
+| cities.seattle.hoods[medina] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.seattle.hoods[medina].crime | The page also lists zero in its table. | [link](https://www.areavibes.com/medina-wa/crime/) |
+| cities.houston.hoods[sunnyside] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/) |
+| cities.houston.hoods[gulfton] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/) |
+| cities.houston.hoods[east_end] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.houston.hoods[east_end].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/houston-tx/east+end/crime/) |
+| cities.houston.hoods[montrose] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/) |
+| cities.houston.hoods[montrose].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/houston-tx/montrose/crime/) |
+| cities.houston.hoods[clear_lake] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/clear-lake/) |
+| cities.houston.hoods[katy] | The rent is our estimate. | [link](https://www.zillow.com/home-values/18800/katy-tx/) |
+| cities.houston.hoods[the_heights] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/greater-heights/) |
+| cities.houston.hoods[the_heights].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/houston-tx/greater+heights/crime/) |
+| cities.houston.hoods[river_oaks] | The rent is the average on that page, and pages disagree. The home price is our estimate. | [link](https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/) |
+| cities.houston.hoods[river_oaks].crime | AreaVibes estimates this from city data. The FBI does not publish neighborhoods. | [link](https://www.areavibes.com/houston-tx/river+oaks/crime/) |
+| cities.houston.hoods[the_woodlands] | The rent is our estimate. | [link](https://www.redfin.com/city/26049/TX/The-Woodlands/housing-market) |
+| cities.huntsville.hoods[terry_heights] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.huntsville.hoods[west_huntsville] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.huntsville.hoods[lowe_mill] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.huntsville.hoods[five_points] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.huntsville.hoods[harvest] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.huntsville.hoods[downtown] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.huntsville.hoods[madison] | The rent is our estimate. | [link](https://www.zillow.com/home-values/25704/huntsville-al/) |
+| cities.huntsville.hoods[blossomwood] | Rent and home price are our estimates next to the rest of the city. | tuning |
+| cities.huntsville.hoods[hampton_cove] | Rent and home price are our estimates next to the rest of the city. | tuning |
+
 ## internships.json
 
 | Where | What to check | Source |

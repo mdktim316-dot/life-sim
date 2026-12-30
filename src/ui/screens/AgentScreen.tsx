@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { Action, HomeUse, Life } from '../../engine'
-import { AGENTS, HOMES, agentById, cityById, homeType, type AgentId } from '../../engine/data'
+import { AGENTS, HOMES, HOODS, agentById, cityById, homeType, type AgentId } from '../../engine/data'
 import { agentName, lookKey, findHome, homeCosts, homeDeal, homeInspection, homeListings, homeQuote, homeReport, listingMonthly, yearlyRent, type HomeListing } from '../../engine/systems/homes'
 import { freeCash } from '../../engine/systems/budget'
 import { rentCost } from '../../engine/systems/money'
+import { hoodOf, schoolWord } from '../../engine/systems/hoods'
 import { ownedSpot, safetyWord, where } from '../../engine/systems/rentals'
 import { FreeAfter } from '../Budget'
 import { HomePic } from '../HomeArt'
@@ -21,12 +22,13 @@ export function AgentsScreen({ life }: { life: Life }) {
   return (
     <Page title="Real estate" aside={`${money(life.money.cash)} cash`}>
       <nav className="menulist dealers">
+        <MenuRow icon={icons.home} title="Pick a neighborhood first" note={`Prices, safety, schools and the trip downtown for every part of ${cityById(life.city).name}`} onClick={() => open('rent')} />
         {AGENTS.map(a => {
           const prices = homeListings(life, a.id).map(l => l.price)
           return <MenuRow key={a.id} icon={icons[a.icon as 'home']} title={agentName(a.id)} note={<>{a.detail}<span className="range">{plural(prices.length, 'home')}, {short(Math.min(...prices))} to {short(Math.max(...prices))}</span></>} onClick={() => open('agent', a.id)} />
         })}
       </nav>
-      <p className="note pad">Homes in {cityById(life.city).name}. New listings every year. To rent an apartment instead, look under Home and city.</p>
+      <p className="note pad">Homes in {cityById(life.city).name}. New listings every year. Apartments are listed by neighborhood too.</p>
     </Page>
   )
 }
@@ -43,18 +45,21 @@ export function AgentScreen({ life, id }: { life: Life; id?: string }) {
   const agent = agentById((id ?? 'starter') as AgentId)
   const [sort, setSort] = useState<Sort>(kept.sort)
   const [cap, setCap] = useState(kept.cap[agent.id] ?? 'any')
+  const [area, setArea] = useState('any')
   const all = homeListings(life, agent.id)
   useEffect(() => sawHomes(all.map(lookKey)), [agent.id, life.turn])
   const prices = all.map(l => l.price)
   const caps = CAPS.filter(c => c > Math.min(...prices) && c < Math.max(...prices))
   const can = (l: HomeListing) => homeQuote(life, l, 'loan', Math.max(l.price * 0.2, 0), 30, 'live').approved || homeQuote(life, l, 'loan', l.price * 0.04, 30, 'live').approved || homeQuote(life, l, 'cash', 0, 0, 'live').approved
-  const homes = all.filter(l => (cap === 'any' ? true : cap === 'can' ? can(l) : l.price <= Number(cap))).sort(by[sort])
+  const areas = [...new Set(all.map(l => l.hood))].sort()
+  const homes = all.filter(l => (area === 'any' || l.hood === area) && (cap === 'any' ? true : cap === 'can' ? can(l) : l.price <= Number(cap))).sort(by[sort])
   return (
     <Page title={agentName(agent.id)} aside={`${money(life.money.cash)} cash`}>
       <p className="lotline">{agent.tagline}</p>
-      <div className="two filters">
+      <div className="two filters three">
         <label className="field">Sort<select value={sort} onChange={e => { kept.sort = e.target.value as Sort; setSort(kept.sort) }}>{Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         <label className="field">Price<select value={cap} onChange={e => { kept.cap[agent.id] = e.target.value; setCap(e.target.value) }}><option value="any">Any price</option><option value="can">What I could buy today</option>{caps.map(c => <option key={c} value={c}>Under {short(c)}</option>)}</select></label>
+        <label className="field">Neighborhood<select value={area} onChange={e => setArea(e.target.value)}><option value="any">Anywhere</option>{areas.map(a => <option key={a} value={a}>{a}</option>)}</select></label>
       </div>
       <div className="stock homes">{homes.map(l => {
         const deal = homeDeal(l)
@@ -63,7 +68,7 @@ export function AgentScreen({ life, id }: { life: Life; id?: string }) {
             <HomePic h={l} />
             <span>
               <b>{l.name}</b>
-              <small>{beds(l.beds)}, {l.baths} bath, {l.size.toLocaleString('en-US')} sq ft</small>
+              <small>{l.name.startsWith(l.hood) ? '' : `${l.hood}. `}{beds(l.beds)}, {l.baths} bath, {l.size.toLocaleString('en-US')} sq ft</small>
               <span className="tagprice"><strong>{l.price >= 1e6 ? short(l.price) : money(l.price)}</strong>{deal.word !== 'Fair price' && <em className={deal.tone}>{deal.word}</em>}</span>
               <small>{l.garage ? `${l.garage}-car garage` : 'No garage'}, {money(listingMonthly(life, l))} a month</small>
             </span>
@@ -87,6 +92,7 @@ export function HomeListingPage({ life, id }: { life: Life; id?: string }) {
   const shown = l.inspected ? l.real.condition : l.condition
   const c = homeCosts({ ...l, value: l.price, care: 'full' })
   const spot = ownedSpot(life, l)
+  const hood = hoodOf(l.city, l.hood)
   return (
     <Page title={agentName(l.agent)} aside={`${money(life.money.cash)} cash`} foot={
       <div className="pair">
@@ -105,8 +111,10 @@ export function HomeListingPage({ life, id }: { life: Life; id?: string }) {
         <div className="facts"><div><b>{l.beds || 'Studio'}</b><small>{l.beds ? 'beds' : 'one room'}</small></div><div><b>{l.baths}</b><small>baths</small></div><div><b>{l.size.toLocaleString('en-US')}</b><small>sq ft</small></div><div><b>{l.garage}</b><small>{l.garage === 1 ? 'garage space' : 'garage spaces'}</small></div></div>
         <Row label="Age" value={homeAge(l.age)} />
         <div className="meter wide"><span>Condition</span><Bar value={shown} tone={shown < 45 ? 'low' : 'own'} /><b>{homeShape(shown)}</b></div>
+        <Row label="Neighborhood" note={hood?.line ?? HOODS.outside.line} value={l.hood} />
         <div className="meter wide"><span>Block</span><Bar value={spot.safety} tone={spot.safety < 45 ? 'low' : 'own'} /><b>{safetyWord(spot.safety)}</b></div>
         <Row label="Trip to work" note={life.career.job ? `${where(life).commute} minutes from where you live now` : undefined} value={`${spot.commute} min each way`} />
+        <Row label="Schools" value={schoolWord(hood?.schools ?? HOODS.outside.schools)} />
         <Row label="Room for cars" note={type.drive ? `Counting ${type.drive === 1 ? 'one' : type.drive} in the driveway` : undefined} value={l.garage + type.drive} />
       </Section>
       <Section title="What it costs">

@@ -12,8 +12,11 @@ import { mateReacts } from './people'
 import { lot } from './dealers'
 import { studentBill } from './money'
 import { nowhere } from './nest'
+import { addressFactor, areaOf, driftOf, homeHood, outsideOf, yearMove } from './hoods'
 
 export interface HomeListing {
+  /** The neighborhood it stands in. */
+  hood: string
   id: string; agent: AgentId; typeId: string; name: string; city: string; color: string; look: number[]; beds: number; baths: number; size: number; age: number; garage: number
   /** What the listing says. */
   condition: number
@@ -58,11 +61,12 @@ function makeListing(life: Life, agent: Agent, type: HomeType, top: boolean, rng
   const P = HOMES.pricing
   const s = top ? rng.range(0.55, 1) : Math.pow(rng.next(), 1.15)
   const at = (r: number[], t: number) => lerp(r[0], r[1], clamp(t, 0, 1))
-  const area = (HOMES.areas as unknown as Record<string, { factor: number[]; names: string[] }>)[type.area]
+  const hood = homeHood(life.city, type, rng)
+  const area = areaOf(type)
   const age = Math.round(at(type.age, Math.pow(rng.next(), 1.1)))
   const t = clamp(s * 0.82 + rng.range(-0.06, 0.2), 0, 1)
   const base = type.flat ? at(type.price, t) : type.price[0] * Math.pow(type.price[1] / type.price[0], t) * HOMES.typical.value
-  const core = base * cityFactor(life.city, type) * rng.range(area.factor[0], area.factor[1]) * (1 - Math.min(70, age) * 0.0012) * life.world.homes
+  const core = base * cityFactor(life.city, type) * (hood ? addressFactor(life.city, hood, type, driftOf(life, life.city, hood).price) * rng.range(P.street[0], P.street[1]) : rng.range(area.factor[0], area.factor[1])) * (1 - Math.min(70, age) * 0.0012) * life.world.homes
   const [mean, sd, floor, ceiling] = agent.condition
   const condition = Math.round(clamp(rng.normal(mean + (age < 6 ? 14 : 0) - Math.max(0, age - 45) * 0.12, sd), floor, ceiling))
   const list = HOMES.issues.list.filter(i => type.grow || !i.house)
@@ -76,7 +80,7 @@ function makeListing(life: Life, agent: Agent, type: HomeType, top: boolean, rng
   const price = raw >= 2e6 ? round(raw, 25000) : raw >= 1e6 ? round(raw, 5000) : round(raw, 1000) - 100
   const story = rng.pick((HOMES.stories as Record<string, string[]>)[type.id])
   return {
-    id, agent: agent.id, typeId: type.id, name: `${rng.pick(area.names)} ${homeNoun(type)}`, city: life.city, ...nextLook(life, type, nth), beds: Math.round(at(type.beds, s + rng.range(-0.15, 0.15))),
+    id, agent: agent.id, typeId: type.id, hood: hood?.name ?? outsideOf(life.city), name: `${hood?.name ?? rng.pick(area.names)} ${homeNoun(type)}`, city: life.city, ...nextLook(life, type, nth), beds: Math.round(at(type.beds, s + rng.range(-0.15, 0.15))),
     baths: round(at(type.baths, s + rng.range(-0.12, 0.12)), 0.5), size: round(at(type.size, s + rng.range(-0.06, 0.06)), 10), age, garage: Math.round(at(type.garage, s * 0.7 + rng.next() * 0.35)),
     condition: Math.round(said), real: { condition, issue: issue?.id ?? null, cost }, core, fair: Math.round(fair), price, asking: price, story, inspected: false, haggled: false,
   }
@@ -297,7 +301,7 @@ export function buyHome(life: Life, id: string, pay: 'cash' | 'loan', down: numb
   life.money.cash -= q.upfront
   const first = !life.homes.length && !life.pastHomes.length
   const home: Home = {
-    id: uid(life, 'home'), typeId: l.typeId, name: l.name, city: l.city, color: l.color, look: l.look, beds: l.beds, baths: l.baths, size: l.size, age: l.age, garage: l.garage, condition: l.real.condition,
+    id: uid(life, 'home'), typeId: l.typeId, name: l.name, hood: l.hood, city: l.city, color: l.color, look: l.look, beds: l.beds, baths: l.baths, size: l.size, age: l.age, garage: l.garage, condition: l.real.condition,
     core: l.core, extra: 0, value: 0, issue: l.real.issue, issueCost: l.real.cost, boughtAge: life.age, paid: l.price, put: 0, lived: 0, loanId: null, care: 'full', use: 'empty', work: {}, history: [],
   }
   home.value = homeValue(home)
@@ -540,7 +544,7 @@ export function homesYear(life: Life): { cost: number; rent: number } {
     const care = HOMES.care[h.care]
     h.age++
     if (h.use === 'live') h.lived++
-    h.core *= Math.max(0.6, 1 + life.world.homeGrowth + rng.normal(0, HOMES.market.noise))
+    h.core *= Math.max(0.6, 1 + life.world.homeGrowth + rng.normal(0, HOMES.market.noise)) * yearMove(life, h.city, h.hood)
     h.extra = Math.round(h.extra * c.extraFade)
     h.condition = clamp(h.condition + care.condition - (h.issue ? 3 : 0) - (h.use === 'rent' ? 0.8 : 0), 3, 100)
     const list = HOMES.issues.list.filter(i => type.grow || !i.house)

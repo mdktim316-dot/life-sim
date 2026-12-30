@@ -1,5 +1,6 @@
 // Growing up: school from kindergarten to graduation, allowance, a first car and the choice at eighteen.
 import { FAMILY, NAMES, SPORTS, balance, carModel, cityById } from '../data'
+import { birthHood } from './hoods'
 import { newCar } from './cars'
 import { factoryColors } from './dealers'
 import type { Life, PendingOption, Stage } from '../types'
@@ -239,6 +240,6 @@ export function birthStory(life: Life): string {
   const father = life.people.find(p => p.role === 'father')
   const older = life.people.filter(p => p.role === 'sibling').length
   const who = mother && father ? `${mother.name.split(' ')[0]} and ${father.name.split(' ')[0]}` : (mother ?? father)?.name.split(' ')[0] ?? 'your aunt'
-  return `You were born in ${cityById(life.city).name} to ${who}${older ? `, with ${older === 1 ? 'an older sibling' : `${older} older siblings`} already at home` : ''}. Home was ${rng.pick(f.homes)}, ${f.area}.`
+  return `You were born in ${cityById(life.city).name} to ${who}${older ? `, with ${older === 1 ? 'an older sibling' : `${older} older siblings`} already at home` : ''}. Home was ${rng.pick(f.homes)} in ${birthHood(life).name}, ${f.area}.`
 }
 export { tutorDeal }

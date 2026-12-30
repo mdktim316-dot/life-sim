@@ -1,17 +1,15 @@
-import { useState } from 'react'
 import type { Life } from '../../engine'
-import { cityById } from '../../engine/data'
-import { commute, conditionWord, moveInCost, rentals, rentalStanding, safetyWord, where, type Rental } from '../../engine/systems/rentals'
+import { hoodNow, hoodOf, schoolWord } from '../../engine/systems/hoods'
+import { commute, conditionWord, moveInCost, rentals, safetyWord, where } from '../../engine/systems/rentals'
 import { backStanding, couches, mustLeave } from '../../engine/systems/nest'
 import { firstName, roleName } from '../../engine/systems/people'
 import { parentsOf } from '../../engine/util'
-import { FreeAfter } from '../Budget'
-import { Bar, Needs, Page, Row, Section, Sheet } from '../parts'
+import { Bar } from '../parts'
 import { money } from '../format'
 import { act, open } from '../store'
 
-const tone = (n: number) => (n < 40 ? 'bad' : n < 58 ? 'meh' : 'good')
-const trip = (m: number) => (m > 46 ? 'bad' : m > 33 ? 'meh' : 'good')
+export const tone = (n: number) => (n < 40 ? 'bad' : n < 58 ? 'meh' : 'good')
+export const trip = (m: number) => (m > 46 ? 'bad' : m > 33 ? 'meh' : 'good')
 /** The three things you are really choosing between, in the same order everywhere. */
 export function Tradeoffs({ p }: { p: { safety: number; commute: number; condition: number; mates?: number } }) {
   return (
@@ -23,45 +21,6 @@ export function Tradeoffs({ p }: { p: { safety: number; commute: number; conditi
     </span>
   )
 }
-/** This year's apartments. Every one gives something up, and the listing hints at what. */
-export function RentScreen({ life }: { life: Life }) {
-  const [pick, setPick] = useState<Rental | null>(null)
-  const list = rentals(life)
-  const s = pick && rentalStanding(life, pick)
-  return (
-    <Page title="Apartments" aside={`${money(life.money.cash)} cash`}>
-      <p className="note pad">{cityById(life.city).name}. Cheap ones usually give something up: the block, the trip to work or the building. Read what the listing does not say.</p>
-      <div className="rents">{list.map(r => {
-        const mine = life.place?.id === r.id
-        const ready = rentalStanding(life, r).status === 'ready'
-        return (
-          <button key={r.id} disabled={mine} onClick={() => setPick(r)}>
-            <span className="top2"><b>{r.sizeName}</b><strong>{money(r.rent)}<small> a month</small></strong></span>
-            <small>{r.hood}{mine ? '. You live here' : ready ? '' : '. Out of reach for now'}</small>
-            <Tradeoffs p={r} />
-            <q>{r.hints[0]}</q>
-          </button>
-        )
-      })}</div>
-      {pick && s && <Sheet title={`${pick.sizeName} in ${pick.hood}`} onClose={() => setPick(null)} foot={<button className="go" onClick={() => { const id = pick.id; setPick(null); act({ t: 'rent', id }) }}>{s.status === 'ready' ? `Sign for ${money(moveInCost(life, pick))}` : 'Apply anyway'}</button>}>
-        {pick.hints.map(h => <p key={h} className="hint">{h}</p>)}
-        <Section title="What you get">
-          <div className="meter wide"><span>Block</span><Bar value={pick.safety} tone={pick.safety < 40 ? 'low' : 'own'} /><b>{safetyWord(pick.safety)}</b></div>
-          <div className="meter wide"><span>Building</span><Bar value={pick.condition} tone={pick.condition < 45 ? 'low' : 'own'} /><b>{conditionWord(pick.condition)}</b></div>
-          <Row label="Trip to work" note={pick.commute > 46 ? 'That eats free hours, energy and evenings at home' : undefined} value={`${pick.commute} min each way`} tone={pick.commute > 46 ? 'bad' : undefined} />
-          {pick.mates > 0 && <Row label="Roommates" value={pick.mates} />}
-        </Section>
-        <Section title="What it costs">
-          <Row label="Rent" value={`${money(pick.rent)} a month`} />
-          <Row label="To move in" note={'voucher' in life.memory.flags ? 'The housing program pays the first month and the deposit' : 'First month and a deposit. You have ' + money(life.money.cash)} value={money(moveInCost(life, pick))} />
-          {s.status === 'ready' && <FreeAfter life={life} action={{ t: 'rent', id: pick.id }} />}
-        </Section>
-        <Needs s={s} />
-      </Sheet>}
-    </Page>
-  )
-}
-
 /** Where you sleep now, what it is like, and what it takes to change it. */
 export function WhereNow({ life }: { life: Life }) {
   const p = life.place
@@ -69,6 +28,7 @@ export function WhereNow({ life }: { life: Life }) {
   const names = { room: 'A room in a house', share: 'Half of a two-bedroom', studio: 'A studio', one: 'A one-bedroom', two: 'A two-bedroom', couch: 'A couch', shelter: 'A bed at the shelter', car: 'Your car' } as Record<string, string>
   const host = p?.who ? life.people.find(x => x.id === p.who) : undefined
   const w = where(life)
+  const h = p && hoodOf(life.city, p.hood)
   if (life.housing === 'homeless' || life.housing === 'couch') {
     const need = moveInCost(life, rentals(life)[0])
     const share = Math.min(100, (life.money.cash / Math.max(1, need)) * 100)
@@ -90,7 +50,7 @@ export function WhereNow({ life }: { life: Life }) {
     <div className="wherenow">
       <b>{names[p.size]} in {p.hood}</b><strong>{money(p.rent)} a month</strong>
       <Tradeoffs p={{ safety: w.safety, commute: w.commute, condition: w.condition, mates: p.mates }} />
-      <small>{p.landlord < 32 ? 'The landlord does not call back.' : p.landlord > 74 ? 'The landlord fixes things the same week.' : 'The landlord gets to things eventually.'}{commute(life) > 46 ? ' The trip is taking your evenings.' : ''}</small>
+      <small>{p.landlord < 32 ? 'The landlord does not call back.' : p.landlord > 74 ? 'The landlord fixes things the same week.' : 'The landlord gets to things eventually.'}{commute(life) > 46 ? ' The trip is taking your evenings.' : ''}{h ? ` ${schoolWord(h.schools)} schools.${{ up: ' The neighborhood is getting better.', down: ' The neighborhood is slipping.', no: '' }[hoodNow(life, life.city, h).way ?? 'no']}` : ''}</small>
     </div>
   )
 }

@@ -24,6 +24,7 @@ import sportsFile from '../data/sports.json'
 import prosFile from '../data/pros.json'
 import purseFile from '../data/purse.json'
 import rentalsFile from '../data/rentals.json'
+import hoodsFile from '../data/hoods.json'
 import habitsFile from '../data/habits.json'
 import tracksFile from '../data/tracks.json'
 import activitiesFile from '../data/activities.json'
@@ -174,6 +175,7 @@ export const PROS = prosFile as unknown as Omit<typeof prosFile, 'leagues' | 'fo
 export const sportPos = (sport: SportId, id: string) => SPORTS.sports[sport].positions.find(p => p.id === id) ?? SPORTS.sports[sport].positions[0]
 export const CROWDS = socialFile.crowds as unknown as Crowd[]
 export const RENTALS = rentalsFile
+export const HOODS = hoodsFile
 export const HABITS = habitsFile.habits as { id: string; when: Cond }[]
 export interface Activity { id: string; menu: 'mind' | 'fun' | 'give' | 'gig' | 'school'; name: string; detail: string; when: Cond; hours: number; cost: number; fx: Fx; done: string[] }
 export interface PersonActivity { id: string; name: string; detail: string; minAge: number; roles?: string[]; kidAge?: [number, number]; kid?: Partial<Kid['stats']>; home?: string[]; small?: string[]; below?: number; hours: number; cost: number; rel: number; fx?: Fx; done: string[] }

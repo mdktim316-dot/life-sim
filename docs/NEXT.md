@@ -1,12 +1,13 @@
 # Where things stand
 
-Phase 7 is under way: `docs/PHASE7.md` holds the request and the defaults. Parts 1 to 6 are live.
+Phase 7 is under way: `docs/PHASE7.md` holds the request and the defaults. Parts 1 to 7 are live.
 
 ## Live
 
 https://mdktim316-dot.github.io/life-sim/ , version 0.8:
 
 - A whole life from birth, 66 careers, 19 kinds of business, 115 specialties, 949 events (840 with a choice), 16 long stories.
+- Real neighborhoods in 16 cities, each with its own rent, prices, schools and crime number, that change over a life.
 - School, teams, recruiting and pro football and basketball.
 - Coaching that starts from the position you played, with a record, firings and its own Hall of Fame.
 - One lifestyle setting, one investing area, advisers and 529 plans for everybody, under Assets.
@@ -23,10 +24,11 @@ https://mdktim316-dot.github.io/life-sim/ , version 0.8:
 
 - **Car photos: paused by the owner.** The code is ready and no photo is in, so every car shows its drawing. Don't pick it up until asked.
 - **Aerospace review.** A real engineer still has to go through `docs/AERO-REVIEW.md`. Least sure: pay above the middle levels, titles at BAE and Teledyne, the astronaut odds.
+- **Neighborhood crime.** About a third of the neighborhoods show their city's number, marked not confirmed. Police departments publish better ones by address.
 - **Special careers** other than pro athlete still say Later: actor, musician, content creator, author, politician.
 - **Never tried on a real phone:** the share menu for feedback, and the saves export through it.
 - **Coaching:** women coach in the WNBA and women's college ball only, and coaches keep the city they live in, like players. Pay for assistants is our estimate, since nobody publishes averages.
-- `NEEDS_CHECKING.md` lists 758 numbers that are estimates or not confirmed.
+- `NEEDS_CHECKING.md` lists about 1,000 numbers that are estimates or not confirmed.
 
 ## Next, if asked
 

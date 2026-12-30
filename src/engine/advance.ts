@@ -17,6 +17,8 @@ import { hallYear } from './careers/coach'
 import { aeroYear } from './careers/aero'
 import { carsYear } from './systems/cars'
 import { homesYear } from './systems/homes'
+import { hoodYear } from './systems/hoods'
+import { where } from './systems/rentals'
 import { childMoney, creditYear, moneyYear } from './systems/money'
 import { stressWarning, bodyYear, deathCheck, peopleYear } from './systems/body'
 import { eventsYear } from './systems/events'
@@ -83,6 +85,7 @@ export function advanceYear(life: Life) {
     creditYear(life)
   }
 
+  hoodYear(life, where(life))
   fitYear(life)
   bodyYear(life)
   peopleYear(life)

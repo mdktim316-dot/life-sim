@@ -31,7 +31,7 @@ Only build what was asked, then stop for feedback.
 | --- | --- | --- |
 | Jobs, exams, specialties | `careers.md` | `jobs.json`, `paths.json`, `tracks.json`, `engine/careers` |
 | Taxes, saving, the economy | `money.md` | `balance/normal.json`, `taxes.json`, `loans.json`, `economy.json` |
-| Rent, buying, parents, cities | `homes.md` | `homes.json`, `rentals.json`, `homeart.json`, `cities.json` |
+| Rent, buying, neighborhoods, parents, cities | `homes.md` | `homes.json`, `hoods.json`, `rentals.json`, `homeart.json`, `cities.json` |
 | Dealers, car art, photos | `cars.md` | `catalog.json`, `dealers.json`, `carart.json`, `carphotos.json` |
 | Dating, kids, wills, playing on | `family.md` | `love.json`, `heirs.json`, `engine/heir.ts` |
 | School, teams, pros, coaching | `school-and-sports.md` | `schools.json`, `social.json`, `sports.json`, `pros.json`, `coaching.json`, `engine/careers/coach.ts` |

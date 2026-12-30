@@ -1,9 +1,10 @@
 // What a save looks like on disk, and how old ones are brought up to date.
+import { closestHood, hoodForHome } from '../engine/systems/hoods'
 import oldNames from '../data/oldnames.json'
 import { SAVE_VERSION, type Life, type Snapshot, type Summary } from '../engine'
 import type { Setup, Wealth } from '../engine'
 import { clean } from '../engine/advance'
-import { CITIES, EVENTS, PICKABLE, careerById, cityById } from '../engine/data'
+import { CITIES, EVENTS, PICKABLE, careerById, cityById, RENTALS } from '../engine/data'
 import { brandOf, firmFrom, levelFor, takeOf, titleFor } from '../engine/firms'
 import { refreshOpenings } from '../engine/systems/career'
 import { hash } from '../engine/rng'
@@ -221,6 +222,16 @@ export const migrations: Record<number, (life: any) => any> = {
       const f = p.kid?.firm?.owns
       if (f && p.work) { f.brand = Math.round(brandOf(f) * 10) / 10; p.work.pay = takeOf(f) }
     }
+    return life
+  },
+  // 28 to 29: neighborhoods are real. You keep your lease, your rent and your house, on a street like the one you had
+  28: life => {
+    const p = life.place
+    if (p) {
+      const size = RENTALS.sizes.find(s => s.id === p.size)
+      p.hood = closestHood(p.city, { safety: p.safety, commute: p.commute, ...(size && p.rent ? { rent: p.rent / size.rent } : {}) }).name
+    }
+    for (const h of life.homes ?? []) h.hood = hoodForHome(h)
     return life
   },
 }

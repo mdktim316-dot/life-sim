@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { newLife, perform, step, type Life } from '../src/engine'
-import { HABITS, RENTALS } from '../src/engine/data'
+import { HABITS } from '../src/engine/data'
 import { backStanding, couches, mustLeave } from '../src/engine/systems/nest'
 import { commuteHours, moveInCost, rentals, rentalStanding, theftOdds, where } from '../src/engine/systems/rentals'
+import { birthHood } from '../src/engine/systems/hoods'
 import { rentCost } from '../src/engine/systems/money'
 import { babySetup, worker } from './helpers'
 
@@ -27,7 +28,7 @@ describe('apartments', () => {
     const life = atHome()
     const list = rentals(life)
     expect(list).toEqual(rentals(structuredClone(life)))
-    expect(list.length).toBe(RENTALS.shown)
+    expect(list.length).toBeGreaterThan(20)
     expect(new Set(list.map(r => r.hood)).size).toBeGreaterThan(2)
     expect(list[0].rent).toBeLessThan(list.at(-1)!.rent * 0.6)
   })
@@ -79,6 +80,7 @@ describe('apartments', () => {
   it('gives every home somewhere to be', () => {
     const life = atHome()
     expect(where(life).safety).toBeGreaterThan(0)
+    expect(where(life).hood).toBe(birthHood(life).name)
   })
 })
 

@@ -1,5 +1,6 @@
 // Where you live and what comes with it: the neighborhood, the trip to work, the building and who runs it.
-import { RENTALS, cityById } from '../data'
+import { HOODS, RENTALS } from '../data'
+import { birthHood, hasFlats, hoodNow, hoodOf, hoodsIn, type Hood } from './hoods'
 import type { Home, Life, Place, Person } from '../types'
 import { atLeast, judge, type Need, type Standing } from '../req'
 import { hash, Rng, stream } from '../rng'
@@ -7,58 +8,52 @@ import { clamp, money, parentsOf, round, say } from '../util'
 import { mateOf, spouseOf, spousePay } from './people'
 
 const R = RENTALS
-type Area = (typeof R.areas)[number]
-const areaOf = (id: string) => R.areas.find(a => a.id === id)!
 const word = (list: (string | number)[][], n: number) => String(list.find(([top]) => n < Number(top))![1])
 export const safetyWord = (n: number) => word(R.words.safety, n)
 export const conditionWord = (n: number) => word(R.words.condition, n)
 
-/** A city has the same six neighborhoods for a whole life, so you learn your way around. */
-export function hoods(life: Life, city = life.city): Record<string, string> {
-  const rng = new Rng(hash(`${life.seed}|hoods|${city}`))
-  const names = rng.shuffle([...R.hoods])
-  return Object.fromEntries(R.areas.map((a, i) => [a.id, names[i]]))
-}
-
-export interface Rental extends Place { area: string; sizeName: string; areaWord: string; hints: string[] }
+export interface Rental extends Place { sizeName: string; tier: string; hints: string[] }
 const cache = new Map<string, Rental[]>()
-function make(life: Life, area: Area, size: (typeof R.sizes)[number], i: number, rng: Rng, plain = false): Rental {
-  const city = cityById(life.city)
-  const cheap = area.rent < 0.9
+type Size = (typeof R.sizes)[number]
+function make(life: Life, home: Hood, size: Size, id: string, rng: Rng, told: Set<string>, plain = false): Rental {
+  const h0 = hoodNow(life, life.city, home)
+  const cheap = home.tier === 'cheap'
   const condition = plain ? 62 : clamp(rng.normal(cheap ? 50 : 72, 17), 12, 98)
   const landlord = plain ? 58 : clamp(rng.normal(cheap ? 46 : 62, 23), 6, 97)
   const p = R.pricing
-  const rent = city.rent * area.rent * size.rent * (condition < 45 ? p.worn : condition > 82 ? p.nice : p.fine) * (landlord < 30 ? p.badLandlord : 1) * (1 + (plain ? 0 : rng.normal(0, p.noise)))
-  const safety = Math.round(clamp(area.safety + (plain ? 0 : rng.range(-7, 7)), 5, 98))
-  const commute = Math.max(5, Math.round(area.commute * R.commuteBySize[city.level] * (plain ? 1 : rng.range(0.85, 1.18))))
+  const rent = h0.rent * size.rent * (condition < 45 ? p.worn : condition > 82 ? p.nice : p.fine) * (landlord < 30 ? p.badLandlord : 1) * (1 + (plain ? 0 : rng.normal(0, p.noise)))
+  const safety = Math.round(clamp(h0.safety + (plain ? 0 : rng.range(-5, 5)), 4, 98))
+  const commute = Math.max(5, Math.round(home.minutes * (plain ? 1 : rng.range(0.85, 1.18))))
   const mates = size.mates
   const matesGood = rng.chance(0.55)
   const h = R.hints
+  // The building first, then the street. Two places on one street never say the same thing if there is another way to put it
+  const tell = (list: string[]) => { const fresh = list.filter(x => !told.has(x)); const x = rng.pick(fresh.length ? fresh : list); told.add(x); return x }
   const hints = [
-    ...(safety < 48 ? [rng.pick(h.unsafe)] : safety > 80 ? [rng.pick(h.safe)] : []), ...(commute > 46 ? [rng.pick(h.far)] : commute < 16 ? [rng.pick(h.close)] : []),
-    ...(condition < 45 ? [rng.pick(h.worn)] : condition > 86 ? [rng.pick(h.nice)] : []), ...(landlord < 32 ? [rng.pick(h.badLandlord)] : landlord > 76 ? [rng.pick(h.goodLandlord)] : []), ...(mates > 1 ? [rng.pick(matesGood ? h.matesGood : h.mates)] : []),
+    ...(condition < 45 ? [tell(h.worn)] : condition > 86 ? [tell(h.nice)] : []), ...(landlord < 32 ? [tell(h.badLandlord)] : landlord > 76 ? [tell(h.goodLandlord)] : []), ...(mates > 1 ? [tell(matesGood ? h.matesGood : h.mates)] : []),
+    ...(safety < 48 ? [tell(h.unsafe)] : safety > 80 ? [tell(h.safe)] : []), ...(commute > 46 ? [tell(h.far)] : commute < 16 ? [tell(h.close)] : []),
   ]
-  const hood = hoods(life)[area.id]
   return {
-    id: `r${life.turn}-${i}`, kind: size.housing as 'alone', size: size.id, city: life.city, hood, rent: round(rent, 5), safety, commute, condition: Math.round(condition), landlord: Math.round(landlord), mates, since: life.age, deposit: 0,
-    area: area.id, areaWord: area.word, sizeName: size.name, hints: hints.length ? hints : [area.line],
+    id, kind: size.housing as 'alone', size: size.id, city: life.city, hood: home.name, rent: round(rent, 5), safety, commute, condition: Math.round(condition), landlord: Math.round(landlord), mates, since: life.age, deposit: 0,
+    tier: home.tier, sizeName: size.name, hints: hints.length ? hints : [home.line],
   }
 }
-/** What is for rent this year. The same life in the same year always sees the same places. */
+/** What is for rent this year, in every neighborhood. The same life in the same year always sees the same places. */
 export function rentals(life: Life): Rental[] {
   const key = `${life.seed}:${life.turn}:${life.city}`
   let all = cache.get(key)
   if (!all) {
     const rng = stream(life, 'rentals')
-    // There is always a cheap room somewhere, and always something decent
-    const [first, ...rest] = R.listing
-    const picked = [first, ...rng.shuffle(rest).slice(0, R.shown - 1)]
-    all = picked.map(([a, s], i) => make(life, areaOf(a), R.sizes.find(x => x.id === s)!, i, rng)).sort((a, b) => a.rent - b.rent)
+    all = hoodsIn(life.city).flatMap((h, i) => {
+      const told = new Set<string>()
+      return R.sizes.filter(s => s.in.some(k => h.kinds.includes(k))).map((s, j) => make(life, h, s, `r${life.turn}-${i}${j}`, rng, told))
+    }).sort((a, b) => a.rent - b.rent)
     if (cache.size > 30) cache.clear()
     cache.set(key, all)
   }
   return all
 }
+export const rentalsIn = (life: Life, hood: string) => rentals(life).filter(r => r.hood === hood)
 
 export const moveInCost = (life: Life, r: Pick<Place, 'rent'>) => Math.round(r.rent * ('voucher' in life.memory.flags ? 0 : 1 + R.rules.deposit))
 const cosigner = (life: Life): Person | undefined => (['working', 'middle', 'upper', 'rich'].includes(life.wealth) ? parentsOf(life).find(p => p.rel >= R.rules.cosign) : undefined)
@@ -121,10 +116,13 @@ export function leaveRental(life: Life): number {
   return p.landlord < 30 ? 0 : Math.round(p.deposit * (p.landlord < 50 ? 0.5 : 1))
 }
 
-/** An average place of this kind, for the times nobody stops to choose. */
+/** An ordinary place of this kind, for the times nobody stops to choose: the nicest middle neighborhood the paycheck covers. */
 function plainPlace(life: Life, kind: 'roommates' | 'alone'): Place {
   const rng = stream(life, 'plainplace')
-  return bare(make(life, areaOf('middle'), R.sizes.find(s => s.id === (kind === 'alone' ? 'one' : 'share'))!, 99, rng, true))
+  const size = R.sizes.find(s => s.id === (kind === 'alone' ? 'one' : 'share'))!
+  const middle = hoodsIn(life.city).filter(h => h.tier === 'middle' && hasFlats(h)).sort((a, b) => b.rent - a.rent)
+  const most = (((life.career.job?.pay ?? 0) + spousePay(life)) / 12) * R.rules.plainShare
+  return bare(make(life, middle.find(h => h.rent * size.rent <= most) ?? middle.at(-1)!, size, `r${life.turn}-plain`, rng, new Set(), true))
 }
 /** Keeps the place in step with where you live, however you got there. */
 export function fixPlace(life: Life) {
@@ -146,18 +144,24 @@ export function sleepAt(life: Life, where: 'shelter' | 'car' | 'couch', who?: st
   for (const h of life.homes) if (h.use === 'live') h.use = 'empty'
   const o = R.other[where]
   life.housing = where === 'couch' ? 'couch' : 'homeless'
-  life.place = { id: where, kind: life.housing, size: where, city: life.city, hood: hoods(life)[where === 'couch' ? 'middle' : where === 'car' ? 'edge' : 'rough'], rent: 0, safety: o.safety, commute: o.commute, condition: o.condition, landlord: o.landlord, mates: 0, since: life.age, deposit: 0, ...(who ? { who } : {}) }
+  life.place = { id: where, kind: life.housing, size: where, city: life.city, hood: roughHood(life, where === 'couch'), rent: 0, safety: o.safety, commute: o.commute, condition: o.condition, landlord: o.landlord, mates: 0, since: life.age, deposit: 0, ...(who ? { who } : {}) }
   if (life.housing === 'homeless') life.memory.flags.homeless_since ??= life.turn
 }
 
 export interface Where { hood: string; safety: number; commute: number; condition: number; landlord: number }
-/** A house you own sits somewhere too. Worked out from its name, so the listing and the house agree. */
-export function ownedSpot(life: Life, h: Pick<Home, 'name' | 'typeId' | 'city'>): Where {
+/** Where you end up with nowhere to go: a friend's ordinary street, or the roughest one in town. */
+function roughHood(life: Life, couch: boolean) {
+  const list = hoodsIn(life.city)
+  return (couch ? list.find(h => h.tier === 'middle')! : [...list].sort((a, b) => a.safety - b.safety)[0]).name
+}
+/** A house you own stands in a neighborhood too, or out past the last one. Each street is a little different. */
+export function ownedSpot(life: Life, h: Pick<Home, 'name' | 'typeId' | 'city' | 'hood'>): Where {
   const rng = new Rng(hash(`${life.seed}|spot|${h.city}|${h.name}|${h.typeId}`))
-  const k = Object.values(R.owned).find(g => g.types.includes(h.typeId as never)) ?? R.owned.family
-  const t = rng.next()
-  const safety = Math.round(k.safety[0] + (k.safety[1] - k.safety[0]) * rng.next())
-  return { hood: '', safety, commute: Math.round((k.commute[0] + (k.commute[1] - k.commute[0]) * t) * R.commuteBySize[cityById(h.city).level]), condition: 70, landlord: 60 }
+  const home = hoodOf(h.city, h.hood)
+  const O = HOODS.outside
+  const [a, b] = [rng.range(-5, 5), rng.next()]
+  if (!home) return { hood: h.hood, safety: Math.round(O.safety + a), commute: Math.round(O.commute[0] + (O.commute[1] - O.commute[0]) * b), condition: 70, landlord: 60 }
+  return { hood: home.name, safety: Math.round(clamp(hoodNow(life, h.city, home).safety + a, 4, 98)), commute: Math.max(5, Math.round(home.minutes * (0.85 + b * 0.33))), condition: 70, landlord: 60 }
 }
 /** Neighborhood, trip to work, building and landlord, wherever you sleep. */
 export function where(life: Life): Where {
@@ -167,6 +171,10 @@ export function where(life: Life): Where {
   }
   if (life.place) return life.place
   const o = R.other[life.housing as 'parents'] ?? R.other.parents
+  if (life.housing === 'parents' && life.city === life.setup.city) {
+    const h = hoodNow(life, life.city, birthHood(life))
+    return { ...o, hood: h.name, safety: h.safety, commute: h.minutes }
+  }
   return { hood: '', ...o }
 }
 /** Minutes each way, if there is anywhere to go. */
@@ -181,7 +189,7 @@ export function placeMood(life: Life) {
   const w = where(life)
   const minor = life.age < 18
   const special = life.housing === 'homeless' ? e.homeless : life.housing === 'couch' ? e.couch : null
-  const fear = minor || life.housing === 'own' ? 0 : Math.max(0, e.safetyFrom - w.safety) * e.fear
+  const fear = minor ? 0 : Math.max(0, e.safetyFrom - w.safety) * e.fear
   const shabby = minor || !life.place ? 0 : (w.condition - 62) * e.comfort
   return {
     stress: over(life) * e.stress + fear + (special?.stress ?? 0), happy: -over(life) * e.happy - fear * 0.6 + shabby + (special?.happy ?? 0), health: (special?.health ?? 0) - (life.place && w.condition < 35 ? 0.5 : 0),

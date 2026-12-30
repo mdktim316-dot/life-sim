@@ -28,7 +28,7 @@
     },
     "rich": {
       "name": "Rich", "detail": "Private school, a trust and a car in the driveway at 16. School is paid for and doors open early.",
-      "homes": ["a house with a gate and a guest house", "a penthouse with staff who knew your schedule better than you did", "an estate your grandfather bought"],
+      "homes": ["a house with a gate and a guest house", "a house with staff who knew your schedule better than you did", "an estate your grandfather bought"],
       "area": "on a street where the hedges are taller than the fences", "school": "It is private, with a waiting list and its own pool.", "schoolBoost": 0.08,
       "allowance": [2600, 12000], "covers": 1, "collegePays": 1, "grants": 0, "kidCars": 1, "fund": 70000, "network": 38, "health": 2, "joy": 3, "stress": 3, "parentRel": [38, 74], "inheritance": 1400000, "moveIn": 0.7
     }

@@ -115,7 +115,7 @@
     "basic": {"name": "Fix what breaks", "cost": 0.5, "condition": -2.6},
     "skip": {"name": "Ignore it", "cost": 0.1, "condition": -5.5}
   },
-  "pricing": {"source": "tuning", "conditionLow": 0.7, "conditionHigh": 1.07, "steal": [0.82, 0.91], "ripoff": [1.09, 1.18], "stealOdds": 0.09, "ripoffOdds": 0.1},
+  "pricing": {"source": "tuning", "street": [0.92, 1.1], "conditionLow": 0.7, "conditionHigh": 1.07, "steal": [0.82, 0.91], "ripoff": [1.09, 1.18], "stealOdds": 0.09, "ripoffOdds": 0.1},
   "inspection": {"source": "tuning", "cost": 450},
   "offers": {
     "source": "tuning",

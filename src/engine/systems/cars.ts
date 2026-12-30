@@ -10,6 +10,7 @@ import { charge } from './wallet'
 import { fuelPrice } from './economy'
 import { findListing, issueById, markGone, sellerName } from './dealers'
 import { theftOdds, where } from './rentals'
+import { addressInsurance } from './hoods'
 
 /** The parts of a listing a lender cares about. */
 export interface ForSale { modelId: string; dealer: DealerId; price: number; isNew: boolean }
@@ -35,7 +36,7 @@ export function insuranceCost(life: Life, model: CarModel, coverage: Car['covera
   const age = c.age.find(a => a.upTo === null || life.age <= a.upTo)!.mult
   const record = life.tally.accidentUntil > life.turn ? c.accident : 1
   const carPart = coverage === 'full' ? model.insure : 0.5 + model.insure * 0.5
-  return c[coverage] * age * record * carPart * cityById(life.city).insurance
+  return c[coverage] * age * record * carPart * cityById(life.city).insurance * addressInsurance(life.city, where(life).safety)
 }
 export const fuelCost = (life: Life, model: CarModel) => model.fuel * (cityById(life.city).transit ? 0.8 : 1) * fuelPrice(life)
 export function upkeepCost(life: Life, car: Car): number {
@@ -314,7 +315,7 @@ export function carsYear(life: Life): number {
     if (rng.chance(odds)) accident(life, main, rng.chance(0.55), rng.next())
     else if (rng.chance(cfg.theft * theftOdds(life) * (cityById(life.city).level === 'very_high' ? 1.8 : cityById(life.city).level === 'high' ? 1.4 : 1))) {
       tell(life, 4, 'bad', `Somebody stole the ${carName(main.modelId)}. The police took a report and wished you luck.`)
-      if (life.place && where(life).safety < 45) because(life, `you park on the street in ${life.place.hood}`)
+      if (where(life).hood && where(life).safety < 45) because(life, `you park on the street in ${where(life).hood}`)
       const at = life.log.length - 1
       totalCar(life, main, 'Stolen')
       news(life, 'stolen', { car: carName(main.modelId) }, look(main), at)

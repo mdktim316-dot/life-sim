@@ -1,4 +1,5 @@
 // Playing on as a child or grandchild. The last life says who they are, and this turns that into a life of its own.
+import { hoodForHome } from './systems/hoods'
 import { earned, factsOf } from './plates'
 export { generation, leftTo } from './lineage'
 import { CITIES, EXAMS, FAMILY, FIRMS, HEIRS, HOMES, LOANS, LOVE, PEOPLE, SCHOOL_TYPES, SPECIALTIES, STATE_SCHOOLS, balance, careerById, carModel, carName, cityById, gradProgram } from './data'
@@ -453,7 +454,7 @@ export function resolveKeepsake(life: Life, option: string, data: Record<string,
   if (option === 'home') {
     const home = data.home as Home
     pay(home.value)
-    life.homes.push({ ...copy(home), id: uid(life, 'home'), boughtAge: life.age, paid: home.value, put: 0, lived: 0, use: 'live', loanId: null, history: [...home.history.slice(-3), ...history] })
+    life.homes.push({ ...copy(home), hood: home.hood ?? hoodForHome(home), id: uid(life, 'home'), boughtAge: life.age, paid: home.value, put: 0, lived: 0, use: 'live', loanId: null, history: [...home.history.slice(-3), ...history] })
     life.housing = 'own'
     tell(life, 1, 'home', put(C.keptHome, { name: theHome(home.name) }))
     bump(life, 'happiness', 6)

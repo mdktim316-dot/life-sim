@@ -1,7 +1,7 @@
 import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -196,6 +196,21 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   if (new Set(teams.map(c => c.name)).size !== teams.length) errors.push('sports.json: a college is listed twice')
   for (const sport of ['football', 'men', 'women']) for (const tier of [1, 2, 3, 4, 5]) if (teams.filter(c => c[sport] === tier).length < 4) errors.push(`sports.json: needs four ${sport} teams at tier ${tier}`)
   shape('rentals.json', rentalsFile, files['rentals.json'])
+  shape('hoods.json', hoodsFile, files['hoods.json'])
+  // Every city you can live in has real neighborhoods, a fair spread of them, and somewhere for each kind of home it sells
+  const near = files['hoods.json']
+  for (const c of files['cities.json'].cities) {
+    if (c.old) continue
+    const here = near.cities[c.id]
+    if (!here) { errors.push(`hoods.json: no neighborhoods for ${c.id}`); continue }
+    const count = (t: string) => here.hoods.filter((x: any) => x.tier === t).length
+    if (count('cheap') < 2 || count('middle') < 3 || count('middle') > 4 || count('high') < 2 || count('high') > 3) errors.push(`hoods.json ${c.id}: needs 2 or more cheap, 3 or 4 middle and 2 or 3 expensive`)
+    if (new Set(here.hoods.map((x: any) => x.name)).size !== here.hoods.length) errors.push(`hoods.json ${c.id}: a name comes up twice`)
+    for (const x of here.hoods) for (const k of x.kinds) if (!near.kinds[k]) errors.push(`hoods.json ${c.id} ${x.id}: unknown kind ${k}`)
+    const built = new Set(here.hoods.flatMap((x: any) => x.kinds.flatMap((k: string) => near.kinds[k]?.types ?? [])))
+    for (const t of h.types) if (['modest', 'nice', 'lux', 'ultra'].includes(t.area) && !['mobile', 'tiny'].includes(t.id) && (!t.where || t.where.includes(h.regions[c.id])) && !built.has(t.id)) errors.push(`hoods.json ${c.id}: nowhere to put a ${t.id}`)
+  }
+  for (const [id, k] of Object.entries(near.kinds as Record<string, { types: string[] }>)) for (const t of k.types) if (!h.types.some((x: any) => x.id === t)) errors.push(`hoods.json kinds.${id}: unknown home type ${t}`)
   shape('habits.json', habitsFile, files['habits.json'])
   shape('tracks.json', tracksFile, files['tracks.json'])
   shape('activities.json', activitiesFile, files['activities.json'])

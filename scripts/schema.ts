@@ -58,11 +58,19 @@ export const eventFile = z.strictObject({
 })
 
 const spot = z.strictObject({ safety: z.number(), commute: z.number(), condition: z.number(), landlord: z.number() })
-const group = z.strictObject({ types: z.array(z.string()), safety: z.tuple([z.number(), z.number()]), commute: z.tuple([z.number(), z.number()]) })
 export const rentalsFile = z.looseObject({
-  source: src, hoods: strings.min(30), areas: z.array(z.strictObject({ id: z.string(), word: z.string(), rent: z.number(), safety: z.number(), commute: z.number(), line: z.string() })).length(6),
-  sizes: z.array(z.strictObject({ id: z.string(), housing: z.enum(['roommates', 'alone']), name: z.string(), rent: z.number(), mates: z.number().int() })), listing: z.array(z.tuple([z.string(), z.string()])), hints: z.record(z.string(), strings),
-  other: z.record(z.string(), spot), owned: z.record(z.string(), group), nest: z.looseObject({ source: src }),
+  source: src, sizes: z.array(z.strictObject({ id: z.string(), in: strings, housing: z.enum(['roommates', 'alone']), name: z.string(), rent: z.number(), mates: z.number().int() })), hints: z.record(z.string(), strings),
+  other: z.record(z.string(), spot), nest: z.looseObject({ source: src }),
+})
+const crime = z.strictObject({ rate: z.number().min(5).max(9000), year: z.number().int(), ...cited })
+const tier3 = z.enum(['cheap', 'middle', 'high'])
+const hood = z.strictObject({
+  id: z.string().regex(/^[a-z0-9_]+$/), name: z.string(), tier: tier3, out: z.literal(true).optional(), rent: z.number().min(400).max(9000), home: z.number().min(30000).max(9e6), ...cited, kinds: strings.min(1),
+  commute: z.strictObject({ source: src, minutes: z.number().min(4).max(75) }), schools: z.strictObject({ source: src, level: z.number().int().min(1).max(5) }), crime: crime.optional(), line: z.string().min(20).max(130), up: z.string().min(20).max(130).optional(),
+}).refine(h => h.tier !== 'cheap' || !!h.up, 'a cheap neighborhood needs an upside')
+export const hoodsFile = z.looseObject({
+  source: src, kinds: z.record(z.string(), z.strictObject({ word: z.string(), types: strings })), generic: z.array(z.looseObject({ id: z.string(), tier: tier3, kinds: strings, line: z.string() })).length(6),
+  cities: z.record(z.string(), z.strictObject({ crime, hoods: z.array(hood).min(8).max(10) })),
 })
 export const habitsFile = z.strictObject({ source: src, note: z.string(), habits: z.array(z.strictObject({ id: z.string().regex(/^[a-z_]+$/), when: cond })).min(5) })
 

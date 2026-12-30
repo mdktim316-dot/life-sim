@@ -221,6 +221,8 @@ export interface Car {
 }
 export type HomeUse = 'live' | 'rent' | 'empty'
 export interface Home {
+  /** The neighborhood it stands in. */
+  hood: string
   /** Floor plan, roof, yard, garage and whether it is mirrored. Only the drawing uses it. */
   look: number[]
   id: string; typeId: string; name: string; city: string; color: string; beds: number; baths: number; size: number; age: number; garage: number; condition: number

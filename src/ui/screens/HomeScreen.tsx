@@ -26,7 +26,7 @@ export function HomeScreen({ life }: { life: Life }) {
         {life.housing === 'barracks' && <p className="note">Your housing comes with the uniform. It is free and it is loud.</p>}
         {!fixed && !mine && <WhereNow life={life} />}
         <nav className="menulist flat">
-          {!fixed && <MenuRow icon={icons.key} title={mine ? 'Rent somewhere else' : 'Look for an apartment'} note={mine ? `The ${mine.name.replace(/^The /, '')} stays yours, with its bills` : `Rooms from ${money(low)} a month`} onClick={seeRentals} />}
+          {!fixed && <MenuRow icon={icons.key} title={mine ? 'Rent somewhere else' : 'Neighborhoods and apartments'} note={mine ? `The ${mine.name.replace(/^The /, '')} stays yours, with its bills` : `Rooms from ${money(low)} a month`} onClick={seeRentals} />}
           <MenuRow icon={icons.home} title={life.homes.length ? 'Look at more homes' : 'Buy a home'} note={`Every agent in ${cityById(life.city).name}`} onClick={() => open('agents')} />
         </nav>
         {!fixed && <div className="list"><OtherBeds life={life} /></div>}

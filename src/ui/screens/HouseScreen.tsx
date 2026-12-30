@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { hoodOf, schoolWord } from '../../engine/systems/hoods'
+import { ownedSpot, safetyWord } from '../../engine/systems/rentals'
 import type { Home, HomeUse, Life } from '../../engine'
-import { HOMES, cityById, homeType } from '../../engine/data'
+import { HOMES, HOODS, cityById, homeType } from '../../engine/data'
 import { costsOf, homeIssue, loanOf, refiQuote, renovationBlock, renovationCost, renovationsFor, saleOf, yearlyRent } from '../../engine/systems/homes'
 import { HomePic } from '../HomeArt'
 import { Bar, Page, Pick, Row, Section, Sheet, Slide, Sure } from '../parts'
@@ -40,6 +42,7 @@ function Owned({ life, home }: { life: Life; home: Home }) {
         {loan ? <Row label="Mortgage" note={`${pct(loan.rate, 2)}, ${money(loan.payment)} a month, ${plural(Math.ceil(loan.monthsLeft / 12), 'year')} left`} value={money(loan.balance)} tone={loan.balance > home.value ? 'bad' : undefined} /> : <Row label="Mortgage" value="None. It is yours" tone="good" />}
         {loan && <Row label="Your share of it" value={money(Math.max(0, home.value - loan.balance))} />}
         <div className="meter wide"><span>Condition</span><Bar value={home.condition} tone={home.condition < 45 ? 'low' : 'own'} /><b>{homeShape(home.condition)}</b></div>
+        <Row label="Neighborhood" note={`${safetyWord(ownedSpot(life, home).safety)}, ${schoolWord(hoodOf(home.city, home.hood)?.schools ?? HOODS.outside.schools).toLowerCase()} schools`} value={home.hood} />
         <Row label="Room for cars" note={`${plural(home.garage, 'garage space')}${type.drive ? ` and ${type.drive} in the driveway` : ''}`} value={home.garage + type.drive} />
         <Row label="Cost to own" note={`Tax ${money(c.tax)}, insurance ${money(c.insurance)}${c.hoa ? `, dues ${money(c.hoa)}` : ''}, upkeep ${money(c.upkeep)}${c.pmi ? `, mortgage insurance ${money(c.pmi)}` : ''}${loan ? ', plus the mortgage' : ''}`} value={`${money(total)} a year`} />
         {home.use === 'rent' && <Row label="Rent coming in" note="After empty months and the odd bad tenant" value={`${money(rent * (1 - HOMES.costs.vacancy))} a year`} tone="good" />}

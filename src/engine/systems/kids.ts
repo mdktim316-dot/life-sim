@@ -1,5 +1,7 @@
 // Having kids, raising them and watching them leave. What they turn into comes from how you raise them, and a grown kid is a whole person.
-import { KID_COLLEGE, LOVE, NAMES, gradProgram, PEOPLE, SCHOOL_TYPES, cityById, type KidRaise } from '../data'
+import { HOODS, KID_COLLEGE, LOVE, NAMES, gradProgram, PEOPLE, SCHOOL_TYPES, cityById, type KidRaise } from '../data'
+import { hoodOf } from './hoods'
+import { where } from './rentals'
 import { hash, Rng, stream } from '../rng'
 import type { Kid, Life, Person, Pronoun, Wealth } from '../types'
 import { hasHealthCover } from '../cond'
@@ -220,7 +222,7 @@ function grow(life: Life, p: Person, rng: Rng) {
   const pull = (key: keyof Kid['stats'], to: number, by: number) => { s[key] = clamp(s[key] + (clamp(to, 0, 100) - s[key]) * by + rng.normal(0, 2.2), 0, 100) }
   pull('happiness', 62 + near + how.happy + money - (k.split !== undefined && life.turn - k.split < 4 ? 12 : 0) + (life.stats.stress > 72 ? -6 : 0), 0.3)
   // Some of it is who they were born as, so nothing pulls all the way
-  pull('smarts', 48 + (life.stats.smarts - 50) * 0.4 + how.smarts + near * 0.4 + { poor: -4, working: -2, middle: 0, upper: 4, rich: 6 }[worthOf(life)], 0.055)
+  pull('smarts', 48 + (life.stats.smarts - 50) * 0.4 + how.smarts + near * 0.4 + { poor: -4, working: -2, middle: 0, upper: 4, rich: 6 }[worthOf(life)] + ((hoodOf(life.city, where(life).hood)?.schools ?? 3) - 3) * HOODS.kids.smarts, 0.055)
   pull('discipline', 46 + (traitOf(p).drive - 0.55) * 24 + how.discipline + (life.stats.discipline - 50) * 0.35 + near * 0.3, 0.09)
   pull('health', 78, 0.15)
   k.fund = k.fund > 0 ? k.fund * (1 + LOVE.plan.rate + life.world.stock * LOVE.plan.stock) : 0

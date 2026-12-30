@@ -1,0 +1,599 @@
+{
+  "source": "tuning",
+  "note": "Real neighborhoods and suburbs. rent is a one-bedroom by the month, home is the typical home there, minutes is each way to a job downtown. crime is violent crimes per 100,000 people a year. A neighborhood with no crime number of its own uses the city's, and the game says it is not confirmed. Schools run 1 to 5 and are our reading, not a rating. out means outside the city limits.",
+  "safety": {
+    "source": "tuning",
+    "per": 1400
+  },
+  "schools": [
+    "Struggling",
+    "Below average",
+    "Average",
+    "Strong",
+    "Among the best"
+  ],
+  "tiers": {
+    "cheap": "Lower cost",
+    "middle": "Middle",
+    "high": "Expensive"
+  },
+  "kinds": {
+    "mobile": {
+      "word": "mobile homes",
+      "types": [
+        "mobile"
+      ]
+    },
+    "small": {
+      "word": "small houses",
+      "types": [
+        "tiny",
+        "starter",
+        "bungalow",
+        "cape",
+        "ranch",
+        "duplex"
+      ]
+    },
+    "flats": {
+      "word": "apartments and condos",
+      "types": [
+        "studio",
+        "walkup",
+        "condo",
+        "duplex"
+      ]
+    },
+    "row": {
+      "word": "brownstones and co-ops",
+      "types": [
+        "brownstone",
+        "townhouse",
+        "coop",
+        "walkup"
+      ]
+    },
+    "tower": {
+      "word": "lofts and high-rises",
+      "types": [
+        "highrise",
+        "loft",
+        "studio",
+        "condo",
+        "penthouse",
+        "coop"
+      ]
+    },
+    "family": {
+      "word": "family houses",
+      "types": [
+        "split",
+        "townhouse",
+        "suburban",
+        "colonial",
+        "midcentury",
+        "ranch",
+        "modern"
+      ]
+    },
+    "old": {
+      "word": "old houses",
+      "types": [
+        "victorian",
+        "craftsman",
+        "tudor",
+        "bungalow",
+        "spanish"
+      ]
+    },
+    "grand": {
+      "word": "mansions",
+      "types": [
+        "mansion",
+        "chateau",
+        "glass",
+        "modern",
+        "estate",
+        "spanish",
+        "tudor",
+        "colonial"
+      ]
+    },
+    "country": {
+      "word": "farmhouses",
+      "types": [
+        "farmhouse",
+        "modernfarm"
+      ]
+    }
+  },
+  "rentFrom": [
+    "flats",
+    "tower",
+    "row"
+  ],
+  "pull": {
+    "source": "tuning",
+    "home": 0.5,
+    "top": 0.15
+  },
+  "outside": {
+    "source": "tuning",
+    "name": "Outside {city}",
+    "safety": 86,
+    "commute": [
+      48,
+      82
+    ],
+    "schools": 3,
+    "line": "Fields, gravel and stars. Bring what you need, because the store is not close."
+  },
+  "generic": [
+    {
+      "id": "rough",
+      "name": "a rough part of town",
+      "tier": "cheap",
+      "rent": 0.72,
+      "home": 0.5,
+      "safety": 24,
+      "commute": 18,
+      "schools": 1,
+      "kinds": [
+        "small",
+        "flats",
+        "mobile"
+      ],
+      "line": "Close to everything, including the sirens.",
+      "up": "Cheap, central and full of people who will watch your car."
+    },
+    {
+      "id": "edge",
+      "name": "the edge of downtown",
+      "tier": "cheap",
+      "rent": 0.8,
+      "home": 0.65,
+      "safety": 40,
+      "commute": 27,
+      "schools": 2,
+      "kinds": [
+        "small",
+        "flats",
+        "old"
+      ],
+      "line": "Two good blocks, then two that are not.",
+      "up": "Low rent now, on streets that are starting to change."
+    },
+    {
+      "id": "far",
+      "name": "the far suburbs",
+      "tier": "middle",
+      "rent": 0.76,
+      "home": 0.9,
+      "safety": 70,
+      "commute": 64,
+      "schools": 4,
+      "kinds": [
+        "family",
+        "country",
+        "small"
+      ],
+      "line": "Nice and quiet, and nowhere near your job."
+    },
+    {
+      "id": "middle",
+      "name": "the middle of town",
+      "tier": "middle",
+      "rent": 1.0,
+      "home": 1.0,
+      "safety": 63,
+      "commute": 32,
+      "schools": 3,
+      "kinds": [
+        "small",
+        "family",
+        "flats"
+      ],
+      "line": "A grocery store, a bus and people who mow."
+    },
+    {
+      "id": "lively",
+      "name": "downtown",
+      "tier": "middle",
+      "rent": 1.24,
+      "home": 1.2,
+      "safety": 58,
+      "commute": 13,
+      "schools": 3,
+      "kinds": [
+        "tower",
+        "flats",
+        "old",
+        "row"
+      ],
+      "line": "You can walk to work, and to four kinds of noodles."
+    },
+    {
+      "id": "best",
+      "name": "the best part of town",
+      "tier": "high",
+      "rent": 1.52,
+      "home": 2.2,
+      "safety": 90,
+      "commute": 19,
+      "schools": 5,
+      "kinds": [
+        "grand",
+        "family",
+        "old",
+        "tower",
+        "row"
+      ],
+      "line": "Trees, good schools and porch lights that work."
+    }
+  ],
+  "drift": {
+    "source": "tuning",
+    "note": "Every neighborhood gets two slow turns in a lifetime. up and down are the odds of each, safety is the most points it can move, price the most rent and home prices move with it.",
+    "odds": {
+      "cheap": {
+        "up": 0.34,
+        "down": 0.14
+      },
+      "middle": {
+        "up": 0.2,
+        "down": 0.18
+      },
+      "high": {
+        "up": 0.08,
+        "down": 0.1
+      }
+    },
+    "starts": [
+      [
+        2,
+        34
+      ],
+      [
+        42,
+        74
+      ]
+    ],
+    "years": [
+      12,
+      24
+    ],
+    "safety": {
+      "cheap": 20,
+      "middle": 13,
+      "high": 8
+    },
+    "price": {
+      "cheap": 0.38,
+      "middle": 0.2,
+      "high": 0.12
+    },
+    "words": {
+      "up": "Getting better",
+      "down": "Slipping"
+    },
+    "up": [
+      "{hood} is changing. A bakery opened where the check casher was, and rents are going up with it.",
+      "There are new trees and new bike racks in {hood}. The old owners get calls about selling.",
+      "{hood} made a list of up and coming neighborhoods. Everyone on your street already knew."
+    ],
+    "down": [
+      "The grocery store in {hood} closed. Two more signs went dark by summer.",
+      "More houses in {hood} have boards on the windows this year. People are quieter about it than you expected.",
+      "{hood} is slipping. The street lights take months to get fixed now."
+    ]
+  },
+  "born": {
+    "poor": [
+      "cheap"
+    ],
+    "working": [
+      "cheap",
+      "middle"
+    ],
+    "middle": [
+      "middle"
+    ],
+    "upper": [
+      "middle",
+      "high"
+    ],
+    "rich": [
+      "high"
+    ]
+  },
+  "kids": {
+    "source": "tuning",
+    "smarts": 1.2,
+    "note": "Points of school smarts for each step a neighborhood's schools are above or below average."
+  },
+  "risk": {
+    "steep": {
+      "source": "tuning",
+      "per": 30,
+      "middle": 77,
+      "most": 5.5,
+      "least": 0.4,
+      "check": "How much likelier trouble is in a high-crime neighborhood. Our curve."
+    },
+    "breakin": {
+      "source": "https://bjs.ojp.gov/document/ckle24.pdf",
+      "odds": 0.012,
+      "check": "230 burglaries reported per 100,000 people in 2024 is about 0.6% of homes a year. We double it, because around half are never reported."
+    },
+    "mugging": {
+      "source": "tuning",
+      "odds": 0.0025,
+      "check": "Robberies per person, reported and not. Close to national surveys, not confirmed."
+    },
+    "loss": {
+      "source": "tuning",
+      "breakin": [
+        600,
+        4200
+      ],
+      "mugging": [
+        120,
+        900
+      ],
+      "deductible": 1000,
+      "renters": 0.35
+    }
+  },
+  "insurance": {
+    "source": "tuning",
+    "per": 0.006,
+    "least": 0.85,
+    "most": 1.3,
+    "check": "Insurers price by ZIP code. The size of the difference is our estimate."
+  },
+  "lines": {
+    "breakin": [
+      "Somebody kicked in the back door in {hood} while you were at work. They took {loss} worth of what you own.",
+      "You came home to {hood} and the window was open. Drawers on the floor, {loss} gone.",
+      "They came through the bathroom window. The laptop, the watch and the good headphones, {loss} in all."
+    ],
+    "insured": " Insurance paid all but {paid}.",
+    "mugging": [
+      "A man in {hood} asked for the time, then for the rest. You gave him {loss} and your phone.",
+      "Two people followed you off the bus in {hood}. It cost you {loss} and a week of looking over your shoulder."
+    ]
+  },
+  "cities": {
+    "indianapolis": {
+      "crime": {"rate": 877.9, "year": 2024, "source": "https://www.homesnacks.com/in/indianapolis-crime/"},
+      "hoods": [
+        {"id": "haughville", "name": "Haughville", "tier": "cheap", "rent": 850, "home": 105000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "mobile"], "commute": {"source": "tuning", "minutes": 14}, "schools": {"source": "tuning", "level": 1}, "line": "Small frame houses west of the river, some fixed up and some with plywood in the windows.", "up": "Ten minutes from downtown for half the price of anywhere else that close."},
+        {"id": "martindale_brightwood", "name": "Martindale-Brightwood", "tier": "cheap", "rent": 900, "home": 130000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 15}, "schools": {"source": "tuning", "level": 1}, "line": "An old railroad neighborhood where new houses are going up between empty lots.", "up": "The Monon Trail runs along its edge, and prices have been climbing toward it."},
+        {"id": "irvington", "name": "Irvington", "tier": "cheap", "rent": 796, "home": 215000, "source": "https://www.apartments.com/local-guide/irvington-indianapolis-in/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "flats", "old"], "commute": {"source": "tuning", "minutes": 22}, "schools": {"source": "tuning", "level": 2}, "line": "Old houses on winding streets, a real main street, and a very serious Halloween festival.", "up": "An old house with a porch and a real main street, at half of what the north side charges."},
+        {"id": "fountain_square", "name": "Fountain Square", "tier": "middle", "rent": 1621, "home": 273021, "source": "https://www.rentcafe.com/average-rent-market-trends/us/in/indianapolis/fountain-square/", "check": "The rent is an average, and sizes differ by page.", "kinds": ["small", "flats", "old", "tower"], "commute": {"source": "tuning", "minutes": 12}, "schools": {"source": "tuning", "level": 2}, "line": "Duckpin bowling, music venues, and new townhouses next to houses that have not changed since 1950."},
+        {"id": "greenwood", "name": "Greenwood", "tier": "middle", "out": true, "rent": 1150, "home": 317624, "source": "https://www.zillow.com/Indianapolis-IN/", "check": "The rent is our estimate.", "kinds": ["flats", "family", "small"], "commute": {"source": "tuning", "minutes": 34}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 72.9, "year": 2024, "source": "https://www.homesnacks.com/in/greenwood-crime/"}, "line": "Subdivisions, a mall and a long drive up I-65 every morning."},
+        {"id": "broad_ripple", "name": "Broad Ripple", "tier": "middle", "rent": 1450, "home": 325500, "source": "https://www.rentcafe.com/average-rent-market-trends/us/in/indianapolis/broad-ripple/", "check": "The rent is an average, and sizes differ by page.", "kinds": ["flats", "small", "old", "family"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 3}, "line": "A canal, a trail and enough bars that weekends are loud until two."},
+        {"id": "mass_ave", "name": "Mass Ave", "tier": "high", "rent": 1850, "home": 420000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "flats", "old"], "commute": {"source": "tuning", "minutes": 7}, "schools": {"source": "tuning", "level": 3}, "line": "You can walk to work, to a theater and to dinner. Parking is its own monthly bill."},
+        {"id": "fishers", "name": "Fishers", "tier": "middle", "out": true, "rent": 1500, "home": 414106, "source": "https://www.zillow.com/Indianapolis-IN/", "check": "The rent is our estimate.", "kinds": ["family", "flats", "grand"], "commute": {"source": "tuning", "minutes": 38}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 73, "year": 2024, "source": "https://www.areavibes.com/fishers-in/crime/"}, "line": "New houses, busy youth sports and a slow crawl down I-69."},
+        {"id": "carmel", "name": "Carmel", "tier": "high", "out": true, "rent": 1600, "home": 531512, "source": "https://www.zillow.com/Indianapolis-IN/", "check": "The rent is our estimate.", "kinds": ["family", "grand", "flats", "old"], "commute": {"source": "tuning", "minutes": 33}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 66.0, "year": 2024, "source": "https://www.opencrime.us/safest-cities"}, "line": "More roundabouts than anywhere in the country, and a high school the size of a college."},
+        {"id": "zionsville", "name": "Zionsville", "tier": "high", "out": true, "rent": 1550, "home": 578225, "source": "https://www.zillow.com/Indianapolis-IN/", "check": "The rent is our estimate.", "kinds": ["family", "grand", "old", "country"], "commute": {"source": "tuning", "minutes": 36}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 21.1, "year": 2024, "source": "https://www.homesnacks.com/in/zionsville-crime/"}, "line": "A brick main street, horse fences at the edge of town, and not much to rent."}
+      ]
+    },
+    "detroit": {
+      "crime": {"rate": 1781, "year": 2024, "source": "https://usafacts.org/articles/how-does-crime-compare-by-city/"},
+      "hoods": [
+        {"id": "brightmoor", "name": "Brightmoor", "tier": "cheap", "rent": 750, "home": 52328, "source": "https://www.zillow.com/detroit-mi/rent/", "check": "The rent is our estimate.", "kinds": ["small", "mobile"], "commute": {"source": "tuning", "minutes": 26}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 3681, "year": 2024, "source": "https://www.areavibes.com/detroit-mi/brightmoor/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Whole blocks have gone back to grass. The people who stayed know each other by name.", "up": "You can buy a house for the price of a truck, and neighbors farm the empty lots."},
+        {"id": "warrendale", "name": "Warrendale", "tier": "cheap", "rent": 900, "home": 75000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 3821, "year": 2024, "source": "https://www.areavibes.com/detroit-mi/warrendale/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Brick bungalows on the west side, some with new roofs and some with none.", "up": "Solid brick houses at prices a first paycheck can handle, close to Dearborn."},
+        {"id": "mexicantown", "name": "Mexicantown", "tier": "cheap", "rent": 850, "home": 95000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "old"], "commute": {"source": "tuning", "minutes": 12}, "schools": {"source": "tuning", "level": 2}, "line": "Bakeries, murals, trucks headed for the bridge, and a line outside the taco place on Fridays.", "up": "The best food in the city is on your corner, and downtown is ten minutes away."},
+        {"id": "dearborn", "name": "Dearborn", "tier": "middle", "out": true, "rent": 1200, "home": 245402, "source": "https://www.zillow.com/home-values/24336/dearborn-mi/", "check": "The rent is our estimate.", "kinds": ["family", "small", "flats"], "commute": {"source": "tuning", "minutes": 22}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 292.6, "year": 2024, "source": "https://www.homesnacks.com/mi/dearborn-crime/"}, "line": "Ford built it. Tidy brick streets, and half the grocery signs are in Arabic."},
+        {"id": "midtown", "name": "Midtown", "tier": "middle", "rent": 1350, "home": 260000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "flats", "old"], "commute": {"source": "tuning", "minutes": 8}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 713, "year": 2024, "source": "https://www.areavibes.com/detroit-mi/midtown/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Museums, Wayne State, hospitals and a streetcar. Lock your car anyway."},
+        {"id": "corktown", "name": "Corktown", "tier": "middle", "rent": 1600, "home": 340000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["old", "tower", "flats"], "commute": {"source": "tuning", "minutes": 8}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 713, "year": 2024, "source": "https://www.areavibes.com/detroit-mi/corktown/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "The oldest neighborhood in the city, with Ford's rebuilt train station at the end of the street."},
+        {"id": "royal_oak", "name": "Royal Oak", "tier": "middle", "out": true, "rent": 1400, "home": 323610, "source": "https://www.zillow.com/home-values/6855/royal-oak-mi/", "check": "The rent is our estimate.", "kinds": ["family", "small", "flats", "old"], "commute": {"source": "tuning", "minutes": 28}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 124, "year": 2024, "source": "https://www.areavibes.com/royal+oak-mi/crime/"}, "line": "Bungalows, a busy downtown, and a zoo you can hear in the morning."},
+        {"id": "grosse_pointe", "name": "Grosse Pointe", "tier": "high", "out": true, "rent": 1500, "home": 450000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["old", "family", "grand"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 112, "year": 2024, "source": "https://www.opencrime.us/safest-cities-in/mi"}, "line": "Big old houses along the lake. The city changes at one street, and everyone knows which one."},
+        {"id": "birmingham", "name": "Birmingham", "tier": "high", "out": true, "rent": 2100, "home": 750135, "source": "https://www.zillow.com/home-values/78903/birmingham-mi-48012/", "check": "The rent is our estimate.", "kinds": ["grand", "family", "tower", "flats"], "commute": {"source": "tuning", "minutes": 32}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 56, "year": 2024, "source": "https://www.areavibes.com/birmingham-mi/crime/"}, "line": "Boutiques, valet parking and houses that get torn down to build bigger ones."},
+        {"id": "bloomfield_hills", "name": "Bloomfield Hills", "tier": "high", "out": true, "rent": 2200, "home": 900000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["grand", "family"], "commute": {"source": "tuning", "minutes": 36}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 115, "year": 2024, "source": "https://www.opencrime.us/safest-cities-in/mi"}, "line": "Long driveways and auto executives. You will drive to buy milk."}
+      ]
+    },
+    "atlanta": {
+      "crime": {"rate": 707.3, "year": 2024, "source": "https://www.homesnacks.com/ga/atlanta-crime/"},
+      "hoods": [
+        {"id": "grove_park", "name": "Grove Park", "tier": "cheap", "rent": 1150, "home": 215000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 20}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 1164, "year": 2024, "source": "https://www.homesnacks.com/worst-atlanta-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Small houses west of the park, where investors leave notes on the doors.", "up": "The city built its biggest park next door, and prices still have not caught up."},
+        {"id": "west_end", "name": "West End", "tier": "cheap", "rent": 1250, "home": 290000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "old", "flats"], "commute": {"source": "tuning", "minutes": 13}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 925, "year": 2024, "source": "https://www.areavibes.com/atlanta-ga/west+end/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Historic houses, a train stop, and blocks that change from one side of the street to the other.", "up": "A train station and the BeltLine for a lot less than the east side charges."},
+        {"id": "east_point", "name": "East Point", "tier": "cheap", "out": true, "rent": 1200, "home": 234977, "source": "https://www.zillow.com/home-values/71094/east-point-ga-30385/", "check": "The rent is our estimate.", "kinds": ["small", "flats", "family"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 1203.5, "year": 2024, "source": "https://www.opencrime.us/cities/east-point-georgia"}, "line": "Close to the airport, with a small downtown that is trying hard.", "up": "You can get a yard, a train to work and a ten minute drive to the airport."},
+        {"id": "east_atlanta", "name": "East Atlanta", "tier": "middle", "rent": 1500, "home": 430000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "old", "family"], "commute": {"source": "tuning", "minutes": 18}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 238, "year": 2024, "source": "https://www.homesnacks.com/worst-atlanta-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Bungalows and a strip of music bars. Fewer sidewalks than you would like."},
+        {"id": "marietta", "name": "Marietta", "tier": "middle", "out": true, "rent": 1450, "home": 480648, "source": "https://www.zillow.com/home-values/131115/powers-ferry%20vantage-marietta-ga/", "check": "The rent is our estimate.", "kinds": ["family", "flats", "small"], "commute": {"source": "tuning", "minutes": 46}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 298.4, "year": 2024, "source": "https://www.opencrime.us/cities/marietta-georgia"}, "line": "A town square, good schools in the right zone, and I-75 between you and everything."},
+        {"id": "old_fourth_ward", "name": "Old Fourth Ward", "tier": "middle", "rent": 1900, "home": 430000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "flats", "old"], "commute": {"source": "tuning", "minutes": 10}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 161, "year": 2024, "source": "https://www.areavibes.com/atlanta-ga/old+fourth+ward/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "The BeltLine, Ponce City Market and a wait at every restaurant."},
+        {"id": "decatur", "name": "Decatur", "tier": "middle", "out": true, "rent": 1750, "home": 560000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "family", "old", "flats"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 133, "year": 2024, "source": "https://www.opencrime.us/cities/decatur-georgia"}, "line": "A square with a bandstand, a train station and property taxes people complain about at both."},
+        {"id": "midtown", "name": "Midtown", "tier": "high", "rent": 2100, "home": 420000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "flats"], "commute": {"source": "tuning", "minutes": 8}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 429, "year": 2024, "source": "https://www.homesnacks.com/worst-atlanta-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Glass towers, Piedmont Park and an elevator you will know well."},
+        {"id": "alpharetta", "name": "Alpharetta", "tier": "high", "out": true, "rent": 1800, "home": 707905, "source": "https://www.zillow.com/home-values/16733/roswell-ga/", "check": "The rent is our estimate.", "kinds": ["family", "grand", "country"], "commute": {"source": "tuning", "minutes": 48}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 249, "year": 2024, "source": "https://www.opencrime.us/cities/alpharetta-georgia"}, "line": "New downtown, strong schools, and an hour on 400 if it rains."},
+        {"id": "buckhead", "name": "Buckhead", "tier": "high", "rent": 2200, "home": 850000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["grand", "tower", "family"], "commute": {"source": "tuning", "minutes": 20}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 261, "year": 2024, "source": "https://www.homesnacks.com/worst-atlanta-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Mansions, malls and high-rises. The traffic is as rich as the people."}
+      ]
+    },
+    "chicago": {
+      "crime": {"rate": 540, "year": 2024, "source": "https://www.areavibes.com/chicago-il/englewood/crime/"},
+      "hoods": [
+        {"id": "englewood", "name": "Englewood", "tier": "cheap", "rent": 1286, "home": 110000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/north-side-chicago/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 34}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 1109, "year": 2024, "source": "https://www.areavibes.com/chicago-il/englewood/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Empty lots, block clubs, and people who have asked for a grocery store for years.", "up": "A two-flat costs less here than a one-bedroom condo does downtown."},
+        {"id": "austin", "name": "Austin", "tier": "cheap", "rent": 1122, "home": 190000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/rogers-park/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "flats", "old"], "commute": {"source": "tuning", "minutes": 32}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 982, "year": 2024, "source": "https://www.areavibes.com/chicago-il/austin/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Big old houses on the west side, and long stretches of the avenue with the shutters down.", "up": "Grand Victorians at small-house prices, and the Green Line runs right through."},
+        {"id": "rogers_park", "name": "Rogers Park", "tier": "middle", "rent": 1526, "home": 260000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/rogers-park/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "old", "small"], "commute": {"source": "tuning", "minutes": 42}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 370, "year": 2024, "source": "https://www.areavibes.com/chicago-il/rogers+park/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Beaches at the ends of the streets, and a long ride on the Red Line to anywhere else."},
+        {"id": "pilsen", "name": "Pilsen", "tier": "middle", "rent": 1550, "home": 380000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["flats", "old", "row", "tower"], "commute": {"source": "tuning", "minutes": 18}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 680, "year": 2024, "source": "https://www.homesnacks.com/these-are-the-10-worst-chicago-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. It is the figure for the Lower West Side, which includes Pilsen."}, "line": "Murals, taquerias and rising rents that the older families talk about."},
+        {"id": "hyde_park", "name": "Hyde Park", "tier": "middle", "rent": 1624, "home": 280000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/hyde-park/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "row", "old", "tower", "family"], "commute": {"source": "tuning", "minutes": 28}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 358, "year": 2024, "source": "https://www.areavibes.com/chicago-il/hyde+park/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "The university, its police, its bookstores and the lake."},
+        {"id": "logan_square", "name": "Logan Square", "tier": "middle", "rent": 2303, "home": 520000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/logan-square/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "old", "row", "tower", "family"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 390, "year": 2024, "source": "https://www.homesnacks.com/these-are-the-10-worst-chicago-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Greystones on wide boulevards. Every third storefront sells coffee."},
+        {"id": "naperville", "name": "Naperville", "tier": "high", "out": true, "rent": 1950, "home": 580000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "grand", "flats"], "commute": {"source": "tuning", "minutes": 58}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 83.7, "year": 2024, "source": "https://www.opencrime.us/cities/naperville-illinois"}, "line": "Famous schools, a river walk and an hour on the train each way."},
+        {"id": "lincoln_park", "name": "Lincoln Park", "tier": "high", "rent": 3000, "home": 720000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/il/cook-county/chicago/lincoln-park/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["row", "old", "tower", "flats", "grand"], "commute": {"source": "tuning", "minutes": 20}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 248, "year": 2024, "source": "https://www.homesnacks.com/these-are-the-10-worst-chicago-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Brownstones, strollers, a free zoo and no parking at all."},
+        {"id": "gold_coast", "name": "Gold Coast", "tier": "high", "rent": 2714, "home": 650000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/il/chicago/rogers-park/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["tower", "row", "grand"], "commute": {"source": "tuning", "minutes": 12}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 652, "year": 2024, "source": "https://www.homesnacks.com/these-are-the-10-worst-chicago-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. It is the figure for the Near North Side, which includes the Gold Coast."}, "line": "Doormen, lake views and stores where nobody shows you the price first."}
+      ]
+    },
+    "charlotte": {
+      "crime": {"rate": 733, "year": 2024, "source": "https://www.areavibes.com/charlotte-nc/university+city+north/crime/"},
+      "hoods": [
+        {"id": "hidden_valley", "name": "Hidden Valley", "tier": "cheap", "rent": 1302, "home": 255000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/nc/charlotte/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "flats", "family"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 1}, "line": "Ranch houses from the sixties and neighbors who run the block watch themselves.", "up": "A house with a yard near the light rail, for less than anywhere else in town."},
+        {"id": "westerly_hills", "name": "Westerly Hills", "tier": "cheap", "rent": 1100, "home": 240000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 16}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 3339, "year": 2024, "source": "https://www.areavibes.com/charlotte-nc/westerly+hills/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "West side streets close to the airport, with planes low enough to read.", "up": "Fifteen minutes from uptown, and a small house is still possible on one paycheck."},
+        {"id": "enderly_park", "name": "Enderly Park", "tier": "cheap", "rent": 1050, "home": 280000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/nc/charlotte/uptown-charlotte/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 13}, "schools": {"source": "tuning", "level": 1}, "line": "Old mill houses with new ones squeezed in between.", "up": "You can see the skyline from the park, and builders have noticed."},
+        {"id": "university_city", "name": "University City", "tier": "middle", "rent": 1450, "home": 340000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["flats", "family"], "commute": {"source": "tuning", "minutes": 30}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 723, "year": 2024, "source": "https://www.areavibes.com/charlotte-nc/university+city+north/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Students, chain restaurants and the last stop on the light rail."},
+        {"id": "noda", "name": "NoDa", "tier": "middle", "rent": 1750, "home": 460000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "tower", "old"], "commute": {"source": "tuning", "minutes": 16}, "schools": {"source": "tuning", "level": 3}, "line": "Mill houses, breweries and a train whistle at night."},
+        {"id": "plaza_midwood", "name": "Plaza Midwood", "tier": "middle", "rent": 1695, "home": 560000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/nc/charlotte/plaza-midwood/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "old", "flats", "family"], "commute": {"source": "tuning", "minutes": 14}, "schools": {"source": "tuning", "level": 3}, "line": "Bungalows and a strip of odd shops fighting to stay odd."},
+        {"id": "huntersville", "name": "Huntersville", "tier": "middle", "out": true, "rent": 1550, "home": 500000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "flats", "country"], "commute": {"source": "tuning", "minutes": 40}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 143.0, "year": 2024, "source": "https://www.opencrime.us/cities/huntersville-north-carolina"}, "line": "New subdivisions near the lake, and a toll lane if you want to get home for dinner."},
+        {"id": "south_end", "name": "South End", "tier": "high", "rent": 2350, "home": 450000, "source": "https://www.zumper.com/rent-research/charlotte-nc/the-south-end", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["tower", "flats"], "commute": {"source": "tuning", "minutes": 9}, "schools": {"source": "tuning", "level": 3}, "line": "Rooftop pools, dogs in every bar and a train to uptown every ten minutes."},
+        {"id": "ballantyne", "name": "Ballantyne", "tier": "high", "rent": 1956, "home": 620000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/nc/charlotte/ballantyne/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "grand", "flats"], "commute": {"source": "tuning", "minutes": 36}, "schools": {"source": "tuning", "level": 5}, "line": "Office parks, golf and schools people move here for."},
+        {"id": "myers_park", "name": "Myers Park", "tier": "high", "rent": 1900, "home": 1300000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["grand", "old", "family"], "commute": {"source": "tuning", "minutes": 15}, "schools": {"source": "tuning", "level": 5}, "line": "Oaks that meet over the road, and money that has been here a while."}
+      ]
+    },
+    "dallas": {
+      "crime": {"rate": 658.2, "year": 2024, "source": "https://www.opencrime.us/crime-rate-in/dallas"},
+      "hoods": [
+        {"id": "south_dallas", "name": "South Dallas", "tier": "cheap", "rent": 1050, "home": 165000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 14}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 1204, "year": 2024, "source": "https://www.areavibes.com/dallas-tx/south+dallas/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Next to the fairgrounds, short on grocery stores and long on churches.", "up": "Downtown is ten minutes away, and lots sell for what a used car does."},
+        {"id": "pleasant_grove", "name": "Pleasant Grove", "tier": "cheap", "rent": 1198, "home": 210000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "flats", "family", "mobile"], "commute": {"source": "tuning", "minutes": 26}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 622, "year": 2024, "source": "https://www.areavibes.com/dallas-tx/southeast+dallas/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods. It is the figure for Southeast Dallas, which includes Pleasant Grove."}, "line": "Ranch houses with chain-link fences and a cookout on every other lawn.", "up": "Big lots, low prices and the best taquerias in the city."},
+        {"id": "lake_highlands", "name": "Lake Highlands", "tier": "middle", "rent": 1217, "home": 420000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "flats", "small"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 284, "year": 2024, "source": "https://www.homesnacks.com/worst-neighborhoods-in-dallas-tx/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Ranch houses under big trees, and Friday nights at the high school stadium."},
+        {"id": "garland", "name": "Garland", "tier": "middle", "out": true, "rent": 1432, "home": 290000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "small", "flats"], "commute": {"source": "tuning", "minutes": 34}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 232.7, "year": 2024, "source": "https://www.opencrime.us/cities/garland-texas"}, "line": "An older suburb where people fix their own trucks in the driveway."},
+        {"id": "deep_ellum", "name": "Deep Ellum", "tier": "middle", "rent": 1835, "home": 390000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["tower", "flats"], "commute": {"source": "tuning", "minutes": 8}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 713, "year": 2024, "source": "https://www.areavibes.com/dallas-tx/near+east/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods. It is the figure for Near East Dallas, which includes Deep Ellum."}, "line": "Music venues, murals and somebody else's bass through your wall."},
+        {"id": "plano", "name": "Plano", "tier": "middle", "out": true, "rent": 1703, "home": 520000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "flats", "grand"], "commute": {"source": "tuning", "minutes": 38}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 151.6, "year": 2024, "source": "https://www.opencrime.us/cities/plano-texas"}, "line": "Corporate campuses, good schools and six lanes to cross for a taco."},
+        {"id": "uptown", "name": "Uptown", "tier": "high", "rent": 2861, "home": 560000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["tower", "flats"], "commute": {"source": "tuning", "minutes": 9}, "schools": {"source": "tuning", "level": 3}, "line": "A trolley, a trail and a lobby that smells like a hotel."},
+        {"id": "frisco", "name": "Frisco", "tier": "high", "out": true, "rent": 1782, "home": 680000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/dallas/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "grand", "country"], "commute": {"source": "tuning", "minutes": 48}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 100.9, "year": 2024, "source": "https://www.opencrime.us/crime-rate-in/frisco"}, "line": "Everything is new, including the trees. The tollway bill comes monthly."},
+        {"id": "highland_park", "name": "Highland Park", "tier": "high", "out": true, "rent": 2900, "home": 2799655, "source": "https://www.zillow.com/home-values/396599/highland-park-tx/", "check": "The rent is our estimate.", "kinds": ["grand", "old", "family"], "commute": {"source": "tuning", "minutes": 13}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 57, "year": 2024, "source": "https://www.areavibes.com/highland+park-tx/crime/"}, "line": "Its own police, its own schools and hedges cut with a level."}
+      ]
+    },
+    "denver": {
+      "crime": {"rate": 993, "year": 2024, "source": "https://www.areavibes.com/denver-co/crime/"},
+      "hoods": [
+        {"id": "westwood", "name": "Westwood", "tier": "cheap", "rent": 1450, "home": 400000, "source": "https://www.zumper.com/rent-research/denver-co/westwood", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 22}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 860, "year": 2024, "source": "https://www.homesnacks.com/worst-denver-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. It is the figure for Southwestern Denver, which includes Westwood."}, "line": "Small brick houses, big families and the best pho and tacos in the state.", "up": "The cheapest houses inside the city, and a restaurant strip people drive across town for."},
+        {"id": "montbello", "name": "Montbello", "tier": "cheap", "rent": 1450, "home": 430000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/co/denver/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "family", "flats"], "commute": {"source": "tuning", "minutes": 32}, "schools": {"source": "tuning", "level": 2}, "line": "Seventies houses out by the airport highway, a long way from a supermarket.", "up": "Three bedrooms and a yard for the price of a one-bedroom condo downtown."},
+        {"id": "aurora", "name": "Aurora", "tier": "middle", "out": true, "rent": 1500, "home": 439515, "source": "https://www.zillow.com/home-values/989/denver-county-co/", "check": "The rent is our estimate.", "kinds": ["family", "small", "flats"], "commute": {"source": "tuning", "minutes": 34}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 947.8, "year": 2024, "source": "https://www.opencrime.us/cities/aurora-colorado"}, "line": "A huge suburb with a hundred languages in its schools. Some corners are quiet and some are not."},
+        {"id": "capitol_hill", "name": "Capitol Hill", "tier": "middle", "rent": 1698, "home": 380000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/co/denver-county/denver/capitol-hill/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "old", "tower"], "commute": {"source": "tuning", "minutes": 11}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 3074, "year": 2024, "source": "https://www.areavibes.com/denver-co/most-dangerous-neighborhoods/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Old mansions cut into apartments, dive bars and someone shouting on Colfax."},
+        {"id": "lakewood", "name": "Lakewood", "tier": "middle", "out": true, "rent": 1650, "home": 560000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "flats", "small"], "commute": {"source": "tuning", "minutes": 26}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 787.2, "year": 2024, "source": "https://www.opencrime.us/cities/lakewood-colorado"}, "line": "The first exit toward the mountains, and traffic on Saturday mornings to prove it."},
+        {"id": "highland", "name": "Highland", "tier": "middle", "rent": 2270, "home": 750000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/co/denver/highland/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["old", "flats", "tower", "family"], "commute": {"source": "tuning", "minutes": 14}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 869, "year": 2024, "source": "https://www.areavibes.com/denver-co/most-dangerous-neighborhoods/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Victorians next to glass boxes, and a footbridge that drops you downtown."},
+        {"id": "washington_park", "name": "Washington Park", "tier": "high", "rent": 2123, "home": 1150000, "source": "https://www.zumper.com/rent-research/denver-co/westwood", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["old", "small", "family", "grand"], "commute": {"source": "tuning", "minutes": 18}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 304, "year": 2024, "source": "https://www.homesnacks.com/co/washington-park-denver-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Two lakes, volleyball nets and bungalows that cost a million dollars."},
+        {"id": "cherry_creek", "name": "Cherry Creek", "tier": "high", "rent": 2966, "home": 1207268, "source": "https://www.rentcafe.com/average-rent-market-trends/us/co/denver-county/denver/cherry-creek/", "check": "The rent is an average, and sizes differ by page.", "kinds": ["tower", "family", "grand"], "commute": {"source": "tuning", "minutes": 15}, "schools": {"source": "tuning", "level": 4}, "line": "Galleries, a very good mall and dinner reservations."},
+        {"id": "cherry_hills_village", "name": "Cherry Hills Village", "tier": "high", "out": true, "rent": 3200, "home": 3272923, "source": "https://www.zillow.com/home-values/37852/cherry-hills-village-co/", "check": "The rent is our estimate.", "kinds": ["grand", "family", "country"], "commute": {"source": "tuning", "minutes": 30}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 48.2, "year": 2024, "source": "https://www.opencrime.us/cities/cherry-hills-village-colorado"}, "line": "Acre lots, horses and a golf club with a waiting list."}
+      ]
+    },
+    "oklahoma_city": {
+      "crime": {"rate": 676.0, "year": 2024, "source": "https://www.homesnacks.com/ok/oklahoma-city-crime/"},
+      "hoods": [
+        {"id": "capitol_hill", "name": "Capitol Hill", "tier": "cheap", "rent": 780, "home": 120000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 14}, "schools": {"source": "tuning", "level": 1}, "line": "An old main street south of the river, coming back one storefront at a time.", "up": "A main street you can walk, and houses that one paycheck can still cover."},
+        {"id": "northeast_okc", "name": "Northeast OKC", "tier": "cheap", "rent": 760, "home": 115000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "mobile"], "commute": {"source": "tuning", "minutes": 15}, "schools": {"source": "tuning", "level": 1}, "line": "Near the capitol and the hospitals, with more churches than places to buy groceries.", "up": "Close to the biggest hospital campus in the state, which is always hiring."},
+        {"id": "del_city", "name": "Del City", "tier": "cheap", "out": true, "rent": 850, "home": 140000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "mobile"], "commute": {"source": "tuning", "minutes": 18}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 525, "year": 2024, "source": "https://www.homesnacks.com/most-dangerous-cities-in-oklahoma/", "check": "The page does not say which year."}, "line": "Small houses by the Air Force base, where half the block works on airplanes.", "up": "A short drive to Tinker and a paid-off house by fifty is normal here."},
+        {"id": "moore", "name": "Moore", "tier": "middle", "out": true, "rent": 1050, "home": 215000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "small", "flats"], "commute": {"source": "tuning", "minutes": 22}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 190, "year": 2024, "source": "https://www.areavibes.com/moore-ok/crime/"}, "line": "Newer houses, good schools and a storm shelter in most garages. There is a reason for that."},
+        {"id": "norman", "name": "Norman", "tier": "middle", "out": true, "rent": 1000, "home": 265617, "source": "https://www.zillow.com/home-values/33136/norman-ok/", "check": "The rent is our estimate.", "kinds": ["family", "flats", "small", "old"], "commute": {"source": "tuning", "minutes": 32}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 260.2, "year": 2024, "source": "https://www.homesnacks.com/ok/norman-crime/"}, "line": "A college town. On six Saturdays a year you do not try to drive."},
+        {"id": "plaza_district", "name": "Plaza District", "tier": "middle", "rent": 1100, "home": 245000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "old", "flats"], "commute": {"source": "tuning", "minutes": 12}, "schools": {"source": "tuning", "level": 2}, "line": "Galleries, a theater and bungalows that were cheap ten years ago."},
+        {"id": "midtown", "name": "Midtown", "tier": "middle", "rent": 1350, "home": 300000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "flats", "old"], "commute": {"source": "tuning", "minutes": 7}, "schools": {"source": "tuning", "level": 2}, "line": "Restored brick buildings and a streetcar that mostly carries people to lunch."},
+        {"id": "deep_deuce", "name": "Deep Deuce", "tier": "high", "rent": 1550, "home": 350000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "flats"], "commute": {"source": "tuning", "minutes": 6}, "schools": {"source": "tuning", "level": 2}, "line": "Once the center of Black jazz in the city, now brick apartments a short walk from the arena."},
+        {"id": "edmond", "name": "Edmond", "tier": "high", "out": true, "rent": 1250, "home": 355447, "source": "https://www.zillow.com/home-values/89912/edmond-ok-73083/", "check": "The rent is our estimate.", "kinds": ["family", "grand", "flats", "country"], "commute": {"source": "tuning", "minutes": 34}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 165, "year": 2024, "source": "https://www.areavibes.com/edmond-ok/crime/"}, "line": "The schools everybody mentions, and the drive nobody does."},
+        {"id": "nichols_hills", "name": "Nichols Hills", "tier": "high", "out": true, "rent": 1700, "home": 850000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["grand", "old", "family"], "commute": {"source": "tuning", "minutes": 16}, "schools": {"source": "tuning", "level": 5}, "line": "Oil money, old trees and its own police force."}
+      ]
+    },
+    "toledo": {
+      "crime": {"rate": 1041, "year": 2024, "source": "https://www.areavibes.com/toledo-oh/crime/"},
+      "hoods": [
+        {"id": "lagrange", "name": "Lagrange", "tier": "cheap", "rent": 650, "home": 48000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "old"], "commute": {"source": "tuning", "minutes": 12}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 1438, "year": 2024, "source": "https://www.homesnacks.com/oh/la-grange-toledo-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "The old Polish neighborhood. The bakery is still open and a third of the houses are not.", "up": "A whole house costs what a new truck does."},
+        {"id": "east_toledo", "name": "East Toledo", "tier": "cheap", "rent": 700, "home": 62000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "mobile"], "commute": {"source": "tuning", "minutes": 14}, "schools": {"source": "tuning", "level": 1}, "line": "Across the river by the refineries, with a famous hot dog on the corner.", "up": "Cheap houses, union jobs close by, and neighbors who will lend you a ladder."},
+        {"id": "old_west_end", "name": "Old West End", "tier": "middle", "rent": 850, "home": 110000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["old", "flats", "small"], "commute": {"source": "tuning", "minutes": 10}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 1090, "year": 2024, "source": "https://www.areavibes.com/toledo-oh/old+west+end/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Blocks of huge Victorian houses, some restored to the doorknobs and some falling in."},
+        {"id": "point_place", "name": "Point Place", "tier": "middle", "rent": 850, "home": 120000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "family"], "commute": {"source": "tuning", "minutes": 18}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 895, "year": 2024, "source": "https://www.homesnacks.com/oh/point-place-toledo-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Boats in the driveways, water on three sides and a strong opinion about the bridge."},
+        {"id": "downtown", "name": "Downtown", "tier": "middle", "rent": 1150, "home": 230000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "flats"], "commute": {"source": "tuning", "minutes": 5}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 458, "year": 2024, "source": "https://www.homesnacks.com/safest-neighborhoods-in-toledo-oh/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. It is the figure for City Center."}, "line": "Old glass company offices turned into lofts, near the ballpark. Quiet after the last out."},
+        {"id": "maumee", "name": "Maumee", "tier": "middle", "out": true, "rent": 1050, "home": 284739, "source": "https://www.zillow.com/home-values/43407/maumee-oh/", "check": "The rent is our estimate.", "kinds": ["family", "small", "old", "flats"], "commute": {"source": "tuning", "minutes": 20}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 162, "year": 2024, "source": "https://www.areavibes.com/maumee-oh/crime/"}, "line": "A river town where everyone stands in cold water every spring to catch walleye."},
+        {"id": "sylvania", "name": "Sylvania", "tier": "high", "out": true, "rent": 1100, "home": 316368, "source": "https://www.zillow.com/home-values/43098/sylvania-oh/", "check": "The rent is our estimate.", "kinds": ["family", "flats", "old"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 63.0, "year": 2024, "source": "https://www.opencrime.us/cities/sylvania-ohio"}, "line": "Good schools, a small main street and subdivisions with ponds."},
+        {"id": "perrysburg", "name": "Perrysburg", "tier": "high", "out": true, "rent": 1200, "home": 338606, "source": "https://www.zillow.com/home-values/19911/perrysburg-oh/", "check": "The rent is our estimate.", "kinds": ["family", "grand", "old", "country"], "commute": {"source": "tuning", "minutes": 22}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 27.7, "year": 2024, "source": "https://www.opencrime.us/cities/perrysburg-ohio"}, "line": "White porches by the river and new houses in the old bean fields."},
+        {"id": "ottawa_hills", "name": "Ottawa Hills", "tier": "high", "out": true, "rent": 1300, "home": 394589, "source": "https://www.zillow.com/home-values/46938/toledo-oh/", "check": "The rent is our estimate.", "kinds": ["old", "grand", "family"], "commute": {"source": "tuning", "minutes": 15}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 21, "year": 2024, "source": "https://www.areavibes.com/ottawa+hills-oh/crime/"}, "line": "One square mile of tudors with its own school. People stay for decades."}
+      ]
+    },
+    "wichita": {
+      "crime": {"rate": 538.6, "year": 2024, "source": "https://www.homesnacks.com/ks/wichita-crime/"},
+      "hoods": [
+        {"id": "planeview", "name": "Planeview", "tier": "cheap", "rent": 600, "home": 75000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "mobile"], "commute": {"source": "tuning", "minutes": 16}, "schools": {"source": "tuning", "level": 1}, "line": "Built in a hurry for bomber workers in the war, and never really rebuilt.", "up": "Nowhere in the city is cheaper, and the plane plants are five minutes away."},
+        {"id": "hilltop", "name": "Hilltop", "tier": "cheap", "rent": 620, "home": 80000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 13}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 1826, "year": 2024, "source": "https://www.homesnacks.com/ks/hilltop-wichita-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Tiny wartime duplexes in rows, close together, with loud summers.", "up": "Rent is low enough to save on one paycheck, and the bus stops here."},
+        {"id": "delano", "name": "Delano", "tier": "middle", "rent": 750, "home": 130000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "old", "tower"], "commute": {"source": "tuning", "minutes": 8}, "schools": {"source": "tuning", "level": 2}, "line": "A cowboy main street across the river, now with record stores and a ballpark."},
+        {"id": "riverside", "name": "Riverside", "tier": "middle", "rent": 800, "home": 175000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["old", "small", "flats"], "commute": {"source": "tuning", "minutes": 10}, "schools": {"source": "tuning", "level": 3}, "line": "Big trees, a river on two sides, and a park everyone claims as theirs."},
+        {"id": "old_town", "name": "Old Town", "tier": "middle", "rent": 1050, "home": 230000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "flats"], "commute": {"source": "tuning", "minutes": 6}, "schools": {"source": "tuning", "level": 2}, "line": "Brick warehouses turned into lofts, over bars that close at two."},
+        {"id": "derby", "name": "Derby", "tier": "middle", "out": true, "rent": 900, "home": 255000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "small", "flats"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 357, "year": 2024, "source": "https://www.areavibes.com/derby-ks/crime/", "check": "The page also gives 228 in its text."}, "line": "A plane-builder suburb with a good football team and a lot of garage doors."},
+        {"id": "college_hill", "name": "College Hill", "tier": "high", "rent": 950, "home": 285000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["old", "family", "small"], "commute": {"source": "tuning", "minutes": 11}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 288, "year": 2024, "source": "https://www.areavibes.com/wichita-ks/college+hill/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "The prettiest old houses in town, and a sledding hill."},
+        {"id": "andover", "name": "Andover", "tier": "high", "out": true, "rent": 1100, "home": 340000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "grand", "flats", "country"], "commute": {"source": "tuning", "minutes": 26}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 74.5, "year": 2024, "source": "https://www.opencrime.us/cities/andover-kansas"}, "line": "New schools, new houses and wind."},
+        {"id": "eastborough", "name": "Eastborough", "tier": "high", "out": true, "rent": 1300, "home": 470000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["grand", "old", "family"], "commute": {"source": "tuning", "minutes": 14}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 177, "year": 2024, "source": "https://www.areavibes.com/eastborough-ks/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "An oil field turned into a tiny town of big houses, inside the city."}
+      ]
+    },
+    "new_york": {
+      "crime": {"rate": 671, "year": 2024, "source": "https://www.areavibes.com/new+york-ny/brownsville/crime/"},
+      "hoods": [
+        {"id": "brownsville", "name": "Brownsville", "tier": "cheap", "rent": 1864, "home": 560000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ny/brooklyn/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "row", "small"], "commute": {"source": "tuning", "minutes": 52}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 3541, "year": 2024, "source": "https://www.areavibes.com/new+york-ny/most-dangerous-neighborhoods/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods. HomeSnacks says 1,264."}, "line": "More public housing towers than anywhere in the country, and grandmothers who run the block.", "up": "The cheapest rent on the 3 train, and people who look out for you once they know you."},
+        {"id": "mott_haven", "name": "Mott Haven", "tier": "cheap", "rent": 2100, "home": 520000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["flats", "row", "tower"], "commute": {"source": "tuning", "minutes": 32}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 3247, "year": 2024, "source": "https://www.areavibes.com/new+york-ny/mott+haven/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods. HomeSnacks says 2,039."}, "line": "Old brownstones and new glass towers in the South Bronx, one stop from Harlem.", "up": "Twenty minutes to Grand Central at half of Manhattan's rent."},
+        {"id": "kingsbridge", "name": "Kingsbridge", "tier": "cheap", "rent": 2050, "home": 480000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["flats", "row", "small", "family"], "commute": {"source": "tuning", "minutes": 55}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 514, "year": 2024, "source": "https://www.homesnacks.com/ny/kings-bridge-new-york-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Hills, stairs between the streets and the last stops on the 1 train.", "up": "Big prewar apartments and a seat on the train every morning."},
+        {"id": "east_harlem", "name": "East Harlem", "tier": "middle", "rent": 2700, "home": 700000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["flats", "row", "tower"], "commute": {"source": "tuning", "minutes": 26}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 1616, "year": 2024, "source": "https://www.homesnacks.com/ny/east-harlem-new-york-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Murals, long lines for pastries and rents that climb each time a tower opens."},
+        {"id": "washington_heights", "name": "Washington Heights", "tier": "middle", "rent": 3211, "home": 560000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ny/manhattan/harlem/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "row"], "commute": {"source": "tuning", "minutes": 38}, "schools": {"source": "tuning", "level": 2}, "line": "Dominican bakeries, big prewar rooms and a hill on every walk home."},
+        {"id": "jackson_heights", "name": "Jackson Heights", "tier": "middle", "rent": 2741, "home": 520000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ny/queens/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "row", "family", "small"], "commute": {"source": "tuning", "minutes": 36}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 1796, "year": 2024, "source": "https://www.areavibes.com/new+york-ny/most-dangerous-neighborhoods/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Garden co-ops, and dinner from any country you can name under one train line."},
+        {"id": "astoria", "name": "Astoria", "tier": "middle", "rent": 3390, "home": 820000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ny/queens/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "row", "family", "small", "tower"], "commute": {"source": "tuning", "minutes": 28}, "schools": {"source": "tuning", "level": 3}, "line": "Greek cafes, beer gardens and one train everyone complains about."},
+        {"id": "park_slope", "name": "Park Slope", "tier": "high", "rent": 3431, "home": 1600000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ny/brooklyn/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["row", "flats", "old"], "commute": {"source": "tuning", "minutes": 34}, "schools": {"source": "tuning", "level": 5}, "line": "Brownstones, strollers and a food co-op with rules."},
+        {"id": "upper_west_side", "name": "Upper West Side", "tier": "high", "rent": 4900, "home": 1350000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["flats", "row", "tower"], "commute": {"source": "tuning", "minutes": 20}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 300, "year": 2024, "source": "https://www.homesnacks.com/ny/upper-west-side-new-york-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Two parks, prewar lobbies and neighbors who have opinions about bagels."},
+        {"id": "carnegie_hill", "name": "Carnegie Hill", "tier": "high", "rent": 5200, "home": 1900000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "row", "grand"], "commute": {"source": "tuning", "minutes": 22}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 96, "year": 2024, "source": "https://www.homesnacks.com/ny/carnegie-hill-new-york-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Museums on the avenue, private schools on the side streets and doormen on both."}
+      ]
+    },
+    "san_francisco": {
+      "crime": {"rate": 596, "year": 2024, "source": "https://www.areavibes.com/san+francisco-ca/mission/crime/"},
+      "hoods": [
+        {"id": "bayview", "name": "Bayview", "tier": "cheap", "rent": 2600, "home": 900000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "family"], "commute": {"source": "tuning", "minutes": 30}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 1880, "year": 2024, "source": "https://www.areavibes.com/san+francisco-ca/bayview/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Sunny, industrial and far from everything the city shows visitors.", "up": "The best weather in San Francisco and the only houses near a million."},
+        {"id": "oakland", "name": "Oakland", "tier": "cheap", "out": true, "rent": 1950, "home": 720000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "old", "tower"], "commute": {"source": "tuning", "minutes": 34}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 1925.3, "year": 2024, "source": "https://www.opencrime.us/most-dangerous-cities-in/ca"}, "line": "Across the bay. Great food, a real art scene, and you never leave a bag in the car.", "up": "Rent is half of the city's, and the train gets you there in twenty minutes."},
+        {"id": "visitacion_valley", "name": "Visitacion Valley", "tier": "cheap", "rent": 2500, "home": 950000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "family"], "commute": {"source": "tuning", "minutes": 36}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 521, "year": 2024, "source": "https://www.homesnacks.com/ca/visitacion-valley-san-francisco-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Stacked houses at the southern edge, where three generations share a kitchen.", "up": "A garage, a yard and a city address for less than the rest of town."},
+        {"id": "mission_district", "name": "Mission District", "tier": "middle", "rent": 3459, "home": 1200000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ca/san-francisco/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "old", "tower"], "commute": {"source": "tuning", "minutes": 18}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 1215, "year": 2024, "source": "https://www.areavibes.com/san+francisco-ca/mission/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Burritos, murals, sun, and people asleep in doorways that cost four thousand a month."},
+        {"id": "inner_sunset", "name": "Inner Sunset", "tier": "middle", "rent": 3100, "home": 1600000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["flats", "small", "family", "old"], "commute": {"source": "tuning", "minutes": 32}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 140, "year": 2024, "source": "https://www.homesnacks.com/ca/inner-sunset-san-francisco-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Fog until noon, the park at the end of the street, and good dumplings."},
+        {"id": "the_castro", "name": "The Castro", "tier": "middle", "rent": 3700, "home": 1600000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["old", "flats"], "commute": {"source": "tuning", "minutes": 20}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 748, "year": 2024, "source": "https://www.homesnacks.com/ca/castro-upper-market-san-francisco-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Victorians on steep streets, a landmark theater and the best window displays in town."},
+        {"id": "daly_city", "name": "Daly City", "tier": "middle", "out": true, "rent": 2700, "home": 1100000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "family", "flats"], "commute": {"source": "tuning", "minutes": 35}, "schools": {"source": "tuning", "level": 3}, "line": "Rows of pastel houses on the hills, in the fog, by the train."},
+        {"id": "noe_valley", "name": "Noe Valley", "tier": "high", "rent": 3900, "home": 2100000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["old", "family", "flats"], "commute": {"source": "tuning", "minutes": 26}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 195, "year": 2024, "source": "https://www.homesnacks.com/safest-neighborhoods-in-san-francisco-ca/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Quiet, sunny and full of people who sold a company and bought a stroller."},
+        {"id": "pacific_heights", "name": "Pacific Heights", "tier": "high", "rent": 4238, "home": 2000000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ca/san-francisco/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["grand", "old", "tower"], "commute": {"source": "tuning", "minutes": 22}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 206, "year": 2024, "source": "https://www.homesnacks.com/ca/pacific-heights-san-francisco-neighborhood/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data. The page is a few years old."}, "line": "Mansions with a view of the bridge, on hills that eat brakes."},
+        {"id": "palo_alto", "name": "Palo Alto", "tier": "high", "out": true, "rent": 3700, "home": 3400000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "grand", "small", "flats"], "commute": {"source": "tuning", "minutes": 50}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 212, "year": 2024, "source": "https://www.areavibes.com/palo+alto-ca/crime/"}, "line": "Small ranch houses at three million dollars, next to the people who can pay it."}
+      ]
+    },
+    "los_angeles": {
+      "crime": {"rate": 728.5, "year": 2024, "source": "https://www.opencrime.us/cities/los-angeles-california"},
+      "hoods": [
+        {"id": "watts", "name": "Watts", "tier": "cheap", "rent": 1750, "home": 580000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 32}, "schools": {"source": "tuning", "level": 1}, "crime": {"rate": 898, "year": 2024, "source": "https://www.homesnacks.com/worst-los-angeles-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Small houses, housing projects and the towers one man built by hand.", "up": "A house with a yard inside the city, and a train that goes straight downtown."},
+        {"id": "compton", "name": "Compton", "tier": "cheap", "out": true, "rent": 1800, "home": 645439, "source": "https://www.zillow.com/home-values/24174/compton-ca/", "check": "The rent is our estimate.", "kinds": ["small", "flats", "family", "mobile"], "commute": {"source": "tuning", "minutes": 34}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 1271.7, "year": 2024, "source": "https://www.opencrime.us/cities/compton-california"}, "line": "Tidy lawns, horses on some streets, and a name everyone thinks they know.", "up": "Homes for two thirds of the county price, in the middle of everything."},
+        {"id": "koreatown", "name": "Koreatown", "tier": "middle", "rent": 2264, "home": 650000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ca/los-angeles/koreatown/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "tower", "old"], "commute": {"source": "tuning", "minutes": 20}, "schools": {"source": "tuning", "level": 2}, "line": "The most crowded blocks in the city. Dinner at 2 a.m., parking never."},
+        {"id": "van_nuys", "name": "Van Nuys", "tier": "middle", "rent": 2078, "home": 800000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ca/los-angeles/van-nuys/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "flats", "small"], "commute": {"source": "tuning", "minutes": 42}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 521, "year": 2024, "source": "https://www.homesnacks.com/worst-los-angeles-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Hot, flat and practical. Ranch houses, auto shops and the 405."},
+        {"id": "highland_park", "name": "Highland Park", "tier": "middle", "rent": 2194, "home": 980000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/ca/los-angeles-county/los-angeles/highland-park/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "old", "flats"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 409, "year": 2024, "source": "https://www.homesnacks.com/worst-los-angeles-neighborhoods/", "check": "HomeSnacks estimates part of its neighborhood numbers from city data."}, "line": "Craftsman houses, vinyl bars and families who were here long before either got expensive."},
+        {"id": "torrance", "name": "Torrance", "tier": "middle", "out": true, "rent": 2350, "home": 1128110, "source": "https://www.zillow.com/learn/what-are-the-best-neighborhoods-in-los-angeles/", "check": "The rent is our estimate.", "kinds": ["family", "flats", "small"], "commute": {"source": "tuning", "minutes": 40}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 311.2, "year": 2024, "source": "https://www.opencrime.us/cities/torrance-california"}, "line": "Good schools, aerospace jobs, a refinery and a beach at the edge."},
+        {"id": "santa_monica", "name": "Santa Monica", "tier": "high", "out": true, "rent": 3100, "home": 1661164, "source": "https://www.zillow.com/home-values/96155/santa-monica-ca-90408/", "check": "The rent is our estimate.", "kinds": ["tower", "flats", "family", "old"], "commute": {"source": "tuning", "minutes": 42}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 778.0, "year": 2024, "source": "https://www.opencrime.us/cities/santa-monica-california"}, "line": "The beach, the pier, and tents within sight of both."},
+        {"id": "manhattan_beach", "name": "Manhattan Beach", "tier": "high", "out": true, "rent": 3600, "home": 3317804, "source": "https://www.zillow.com/home-values/96117/manhattan-beach-ca-90266/", "check": "The rent is our estimate.", "kinds": ["grand", "family"], "commute": {"source": "tuning", "minutes": 44}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 149.7, "year": 2024, "source": "https://www.opencrime.us/cities/manhattan-beach-california"}, "line": "Volleyball, walk streets and three-story houses on lots the size of a garage."},
+        {"id": "beverly_hills", "name": "Beverly Hills", "tier": "high", "out": true, "rent": 3500, "home": 3686749, "source": "https://www.zillow.com/home-values/10389/beverly-hills-ca/", "check": "The rent is our estimate.", "kinds": ["grand", "tower", "old"], "commute": {"source": "tuning", "minutes": 34}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 512.2, "year": 2024, "source": "https://www.opencrime.us/cities/beverly-hills-california"}, "line": "Palm trees in straight lines, tour buses, and gates."}
+      ]
+    },
+    "seattle": {
+      "crime": {"rate": 775, "year": 2024, "source": "https://www.areavibes.com/seattle-wa/west+seattle/crime/"},
+      "hoods": [
+        {"id": "rainier_beach", "name": "Rainier Beach", "tier": "cheap", "rent": 1750, "home": 731736, "source": "https://www.zillow.com/region-insights/seattle-wa/rainier-beach/251704/", "check": "The rent is our estimate.", "kinds": ["small", "flats", "family"], "commute": {"source": "tuning", "minutes": 38}, "schools": {"source": "tuning", "level": 2}, "line": "The end of the light rail line in the city, on the lake, with sirens some nights.", "up": "A lake at the bottom of the hill and a train to downtown, for the lowest prices in Seattle."},
+        {"id": "kent", "name": "Kent", "tier": "cheap", "out": true, "rent": 1942, "home": 640000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "flats", "small", "mobile"], "commute": {"source": "tuning", "minutes": 44}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 489.7, "year": 2024, "source": "https://www.opencrime.us/cities/kent-washington"}, "line": "Warehouses in the valley, apartments on the hill, and rockets built in between.", "up": "Rockets, planes and warehouses all hire here, so the drive to work can be five minutes."},
+        {"id": "beacon_hill", "name": "Beacon Hill", "tier": "middle", "rent": 2000, "home": 749730, "source": "https://www.zillow.com/region-insights/seattle-wa/rainier-beach/251704/", "check": "The rent is our estimate.", "kinds": ["small", "flats", "family"], "commute": {"source": "tuning", "minutes": 22}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 662, "year": 2024, "source": "https://www.areavibes.com/seattle-wa/beacon+hill/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Small houses with big views, and grandparents gardening at six in the morning."},
+        {"id": "capitol_hill", "name": "Capitol Hill", "tier": "middle", "rent": 2232, "home": 700000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/capitol-hill/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "tower", "old"], "commute": {"source": "tuning", "minutes": 13}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 955, "year": 2024, "source": "https://www.areavibes.com/seattle-wa/capitol+hill/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Bars, bookstores, protests and very small apartments."},
+        {"id": "west_seattle", "name": "West Seattle", "tier": "middle", "rent": 2050, "home": 800000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "small", "flats", "old"], "commute": {"source": "tuning", "minutes": 32}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 347, "year": 2024, "source": "https://www.areavibes.com/seattle-wa/west+seattle/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "A beach with a skyline view, and one bridge that everybody worries about."},
+        {"id": "renton", "name": "Renton", "tier": "middle", "out": true, "rent": 2169, "home": 750000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "flats", "small"], "commute": {"source": "tuning", "minutes": 36}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 339.2, "year": 2024, "source": "https://www.opencrime.us/cities/renton-washington"}, "line": "Where the 737 gets built. Lake, freeway, football team."},
+        {"id": "queen_anne", "name": "Queen Anne", "tier": "high", "rent": 2276, "home": 1150000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/queen-anne/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["old", "tower", "flats", "family"], "commute": {"source": "tuning", "minutes": 16}, "schools": {"source": "tuning", "level": 5}, "line": "The view from the postcards, and calves like a cyclist from the hill."},
+        {"id": "bellevue", "name": "Bellevue", "tier": "high", "out": true, "rent": 2783, "home": 1500000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/wa/seattle/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "tower", "grand", "flats"], "commute": {"source": "tuning", "minutes": 30}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 138.6, "year": 2024, "source": "https://www.opencrime.us/cities/bellevue-washington"}, "line": "Tech towers, very good schools and very clean sidewalks."},
+        {"id": "medina", "name": "Medina", "tier": "high", "out": true, "rent": 3500, "home": 4500000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["grand", "family"], "commute": {"source": "tuning", "minutes": 28}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 35, "year": 2024, "source": "https://www.areavibes.com/medina-wa/crime/", "check": "The page also lists zero in its table."}, "line": "Three thousand people, and some of them own a good part of the internet."}
+      ]
+    },
+    "houston": {
+      "crime": {"rate": 1148.2, "year": 2024, "source": "https://www.opencrime.us/crime-rate-in/houston"},
+      "hoods": [
+        {"id": "sunnyside", "name": "Sunnyside", "tier": "cheap", "rent": 1229, "home": 165000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 20}, "schools": {"source": "tuning", "level": 1}, "line": "Wide lots, ditches in place of sidewalks, and families who have been here since the forties.", "up": "A real yard fifteen minutes from the biggest medical center in the world."},
+        {"id": "gulfton", "name": "Gulfton", "tier": "cheap", "rent": 1036, "home": 150000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "small"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 1}, "line": "Miles of old apartment blocks, home to people from everywhere.", "up": "The lowest rent in the city, and somebody who speaks your language."},
+        {"id": "east_end", "name": "East End", "tier": "middle", "rent": 1450, "home": 290000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "tower", "old"], "commute": {"source": "tuning", "minutes": 12}, "schools": {"source": "tuning", "level": 2}, "crime": {"rate": 1221, "year": 2024, "source": "https://www.areavibes.com/houston-tx/east+end/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Bakeries, a rail line and townhouses going up behind old fences."},
+        {"id": "montrose", "name": "Montrose", "tier": "middle", "rent": 2280, "home": 520000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["flats", "old", "tower", "small"], "commute": {"source": "tuning", "minutes": 13}, "schools": {"source": "tuning", "level": 3}, "crime": {"rate": 977, "year": 2024, "source": "https://www.areavibes.com/houston-tx/montrose/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Museums, tattoo shops and porches. As close to walkable as Houston gets."},
+        {"id": "clear_lake", "name": "Clear Lake", "tier": "middle", "rent": 1078, "home": 280000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/clear-lake/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["family", "flats", "small"], "commute": {"source": "tuning", "minutes": 42}, "schools": {"source": "tuning", "level": 4}, "line": "Next door to Mission Control. Half the neighbors work on something in orbit."},
+        {"id": "katy", "name": "Katy", "tier": "middle", "out": true, "rent": 1500, "home": 330372, "source": "https://www.zillow.com/home-values/18800/katy-tx/", "check": "The rent is our estimate.", "kinds": ["family", "flats", "country"], "commute": {"source": "tuning", "minutes": 50}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 227, "year": 2024, "source": "https://www.areavibes.com/katy-tx/crime/"}, "line": "New schools, new houses, and the widest freeway you have ever sat still on."},
+        {"id": "the_heights", "name": "The Heights", "tier": "high", "rent": 1693, "home": 640000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/greater-heights/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["old", "small", "family", "tower"], "commute": {"source": "tuning", "minutes": 16}, "schools": {"source": "tuning", "level": 4}, "crime": {"rate": 823, "year": 2024, "source": "https://www.areavibes.com/houston-tx/greater+heights/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Bungalows and big porches, with a bike trail and three kinds of brunch."},
+        {"id": "river_oaks", "name": "River Oaks", "tier": "high", "rent": 2180, "home": 1900000, "source": "https://www.rentcafe.com/average-rent-market-trends/us/tx/houston/", "check": "The rent is the average on that page, and pages disagree. The home price is our estimate.", "kinds": ["grand", "tower", "old"], "commute": {"source": "tuning", "minutes": 14}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 456, "year": 2024, "source": "https://www.areavibes.com/houston-tx/river+oaks/crime/", "check": "AreaVibes estimates this from city data. The FBI does not publish neighborhoods."}, "line": "Oil families, azaleas and security cars that know your plate."},
+        {"id": "the_woodlands", "name": "The Woodlands", "tier": "high", "out": true, "rent": 1700, "home": 600564, "source": "https://www.redfin.com/city/26049/TX/The-Woodlands/housing-market", "check": "The rent is our estimate.", "kinds": ["family", "grand", "flats"], "commute": {"source": "tuning", "minutes": 52}, "schools": {"source": "tuning", "level": 5}, "line": "A planned town in the pines, with its own waterway and its own traffic."}
+      ]
+    },
+    "huntsville": {
+      "crime": {"rate": 483.2, "year": 2024, "source": "https://www.opencrime.us/cities/huntsville-alabama"},
+      "hoods": [
+        {"id": "terry_heights", "name": "Terry Heights", "tier": "cheap", "rent": 800, "home": 120000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats"], "commute": {"source": "tuning", "minutes": 12}, "schools": {"source": "tuning", "level": 1}, "line": "Small older houses near the university, with a lot of rentals and not many streetlights.", "up": "Close to the campus and the arsenal, at the lowest prices in town."},
+        {"id": "west_huntsville", "name": "West Huntsville", "tier": "cheap", "rent": 850, "home": 140000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "flats", "mobile"], "commute": {"source": "tuning", "minutes": 13}, "schools": {"source": "tuning", "level": 1}, "line": "Old mill village houses, some restored and some held up by habit.", "up": "The arts center is a walk away, and these are the lowest prices this close to downtown."},
+        {"id": "lowe_mill", "name": "Lowe Mill", "tier": "middle", "rent": 1050, "home": 230000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["small", "old", "flats"], "commute": {"source": "tuning", "minutes": 10}, "schools": {"source": "tuning", "level": 2}, "line": "A cotton mill turned into the biggest art studios in the South, with cottages around it."},
+        {"id": "five_points", "name": "Five Points", "tier": "middle", "rent": 1150, "home": 330000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["old", "small", "flats"], "commute": {"source": "tuning", "minutes": 9}, "schools": {"source": "tuning", "level": 3}, "line": "Bungalows, a corner grocery and a walk to downtown."},
+        {"id": "harvest", "name": "Harvest", "tier": "middle", "out": true, "rent": 1000, "home": 290000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "country", "mobile"], "commute": {"source": "tuning", "minutes": 30}, "schools": {"source": "tuning", "level": 4}, "line": "New brick houses in old cotton fields, and a two-lane road to all of them."},
+        {"id": "downtown", "name": "Downtown", "tier": "middle", "rent": 1450, "home": 360000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["tower", "flats", "old"], "commute": {"source": "tuning", "minutes": 6}, "schools": {"source": "tuning", "level": 3}, "line": "Apartments by the park, and engineers walking to dinner in badge lanyards."},
+        {"id": "madison", "name": "Madison", "tier": "high", "out": true, "rent": 1250, "home": 373931, "source": "https://www.zillow.com/home-values/25704/huntsville-al/", "check": "The rent is our estimate.", "kinds": ["family", "flats", "grand"], "commute": {"source": "tuning", "minutes": 24}, "schools": {"source": "tuning", "level": 5}, "crime": {"rate": 211.0, "year": 2024, "source": "https://www.opencrime.us/cities/madison-alabama"}, "line": "Rocket engineers, top schools, and roads built for half as many of them."},
+        {"id": "blossomwood", "name": "Blossomwood", "tier": "high", "rent": 1300, "home": 480000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["old", "family", "grand"], "commute": {"source": "tuning", "minutes": 11}, "schools": {"source": "tuning", "level": 5}, "line": "Shady streets at the foot of the mountain, and an elementary school people plan around."},
+        {"id": "hampton_cove", "name": "Hampton Cove", "tier": "high", "rent": 1400, "home": 470000, "source": "tuning", "check": "Rent and home price are our estimates next to the rest of the city.", "kinds": ["family", "grand", "country"], "commute": {"source": "tuning", "minutes": 26}, "schools": {"source": "tuning", "level": 5}, "line": "Golf course houses on the other side of the mountain."}
+      ]
+    }
+  }
+}
