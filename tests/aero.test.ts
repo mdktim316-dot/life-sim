@@ -11,7 +11,7 @@ import { clubsOpen } from '../src/engine/systems/school'
 import { playLife } from '../sim/bots'
 import { worker, sit } from './helpers'
 
-const kinds = ['defense', 'commercial', 'space', 'gov', 'startup'] as const
+const kinds = ['defense', 'commercial', 'space', 'gov'] as const
 /** Somebody at a real employer, with the program and the paperwork that come with it */
 function engineer(name = 'Lockheed Martin', level = 0, seed = 7): Life {
   const life = worker({ seed: 7 })
@@ -55,8 +55,8 @@ describe('employers', () => {
     for (const e of AERO.employers) {
       expect(e.cities.length, e.id).toBeGreaterThan(0)
       for (const path of ['aerospace', 'aerospace_mgmt'] as const) for (const [i, s] of stepsOf(e, path).entries()) {
-        expect(aeroTitle(l, path, s.level, e.name || 'Halcyre Launch'), e.id).toBeTruthy()
-        if (i) expect(aeroRow(l, path, s.level, e.name || 'Halcyre Launch')[1], `${e.id} ${i}`).toBeGreaterThan(aeroRow(l, path, stepsOf(e, path)[i - 1].level, e.name || 'Halcyre Launch')[1])
+        expect(aeroTitle(l, path, s.level, e.name), e.id).toBeTruthy()
+        if (i) expect(aeroRow(l, path, s.level, e.name)[1], `${e.id} ${i}`).toBeGreaterThan(aeroRow(l, path, stepsOf(e, path)[i - 1].level, e.name)[1])
       }
     }
   })
@@ -90,7 +90,7 @@ describe('changing companies', () => {
     const l = engineer('Lockheed Martin', 2)
     l.career.perf = 60
     const all = offers(l)
-    expect(new Set(all.map(o => employerOf(o.employer).id)).size).toBe(10)
+    expect(new Set(all.map(o => employerOf(o.employer).id)).size).toBe(9)
     const at = (id: string) => all.find(o => employerOf(o.employer).id === id)!
     // A Lockheed senior is five years up the ladder with three more behind them
     expect(at('northrop').title).toBe('Principal Engineer')
@@ -288,16 +288,16 @@ describe('the stories', () => {
     expect(tracks).toHaveLength(6)
     for (const t of tracks) expect(mine.filter(e => e.when.track?.includes(t.id)).length, t.name).toBeGreaterThanOrEqual(10)
   })
-  it('include at least three that run for years', () => {
+  it('include at least two that run for years', () => {
     const names = new Set(mine.flatMap(e => (e.story ? [e.story.name] : [])))
-    expect(names.size).toBeGreaterThanOrEqual(3)
+    expect(names.size).toBeGreaterThanOrEqual(2)
   })
   it('never put a real company next to a crash, a cover-up or a lie', () => {
     const real = AERO.employers.flatMap(e => (e.name ? [e.name] : [])).concat(Object.values(NAMES.employers).flat()).filter(n => n.length > 3)
     for (const e of mine) for (const n of real) expect(new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(JSON.stringify(e)), `${e.id} names ${n}`).toBe(false)
     // Asked to skip a test, hide a log or sign something weak: only by somebody who does not exist
     const dirty = /skip the|cover.?up|hide|crash|lost a wheel|split open|broke up|came apart/i
-    for (const e of mine) if (dirty.test(JSON.stringify(e)) && /\{employer\}/.test(JSON.stringify(e))) expect(e.when.aero?.kind ?? ['startup'], e.id).toEqual(['startup'])
+    for (const e of mine) if (/\{employer\}/.test(JSON.stringify(e))) expect(JSON.stringify(e), e.id).not.toMatch(dirty)
   })
   it('explain only words the game can define', () => {
     for (const e of EVENTS) for (const w of e.terms ?? []) expect(AERO.terms.some(t => t.word === w), `${e.id} ${w}`).toBe(true)
@@ -307,12 +307,10 @@ describe('the stories', () => {
 })
 
 describe('money in rocket stock', () => {
-  it('only sells when somebody is allowed to buy, and pays after tax', () => {
-    const l = when('rocketeer', [1, 2, 3, 4], x => !x.pending.length && !!x.career.aero?.stock.some(s => s.value > 10000 && !employerOf(s.employer).stock?.open))
-    const s = l.career.aero!.stock.find(x => x.value > 10000 && !employerOf(x.employer).stock?.open)!
-    s.window = false
-    expect(perform(l, { t: 'aero', id: `sell:${s.employer}` })).toMatch(/window/)
-    s.window = true
+  it('sells any year, and pays after tax', () => {
+    const l = engineer('SpaceX', 2)
+    l.career.aero!.stock = [{ employer: 'SpaceX', value: 50000, window: false, flew: false }]
+    const s = l.career.aero!.stock[0]
     const cash = l.money.cash
     const worth = s.value
     expect(perform(l, { t: 'aero', id: `sell:${s.employer}` })).toBeNull()

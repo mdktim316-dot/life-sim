@@ -2018,8 +2018,7 @@
         {"pool": "aero_defense", "weight": 30, "shift": 0, "stress": -2},
         {"pool": "aero_commercial", "weight": 26, "shift": 0, "stress": 0},
         {"pool": "aero_space", "weight": 20, "shift": 0, "stress": 8},
-        {"pool": "aero_gov", "weight": 14, "shift": 0, "stress": -5},
-        {"pool": "aero_startup", "weight": 10, "shift": 0, "stress": 11}
+        {"pool": "aero_gov", "weight": 14, "shift": 0, "stress": -5}
       ],
       "entries": [
         {"level": 0, "when": {"edu": ["bachelor", "master", "professional"], "major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"]}},
@@ -2059,8 +2058,7 @@
         {"pool": "aero_defense", "weight": 30, "shift": 0, "stress": -2},
         {"pool": "aero_commercial", "weight": 26, "shift": 0, "stress": 0},
         {"pool": "aero_space", "weight": 20, "shift": 0, "stress": 8},
-        {"pool": "aero_gov", "weight": 14, "shift": 0, "stress": -5},
-        {"pool": "aero_startup", "weight": 10, "shift": 0, "stress": 11}
+        {"pool": "aero_gov", "weight": 14, "shift": 0, "stress": -5}
       ],
       "entries": [
         {"level": 0, "when": {"exp": {"aerospace": 6}, "perf": [60, null], "hard": {"aerospace": 1}}},

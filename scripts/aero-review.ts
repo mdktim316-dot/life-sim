@@ -20,12 +20,12 @@ const box = (letter: string, text: string) => {
   return `- [ ] **${letter}${counts[letter]}** ${text}`
 }
 const nameOf = (e: AeroEmployer) => e.name || 'Rocket startup'
-const types: AeroKind[] = ['space', 'defense', 'commercial', 'gov', 'startup']
+const types: AeroKind[] = ['space', 'defense', 'commercial', 'gov']
 const list = types.flatMap(t => AERO.employers.filter(e => e.kind === t))
 const step = (s: AeroStep, i: number) => `${i + 1}. ${[s.title].flat().join(' or ')} (${k(s.pay[0])} to ${k(s.pay[2])}${s.years >= 90 ? '' : `, ${s.years} yr`})`
 const about = (e: AeroEmployer) => {
   const links = [e.source, ...(e.more ?? [])].filter(s => s !== 'tuning').map((s, i) => `[${i + 1}](${s})`)
-  const where = e.name ? `Cities: ${e.cities.map(c => cityById(c).name).join(', ')}.` : `Made up, all of them: ${AERO.startups.join(', ')}.`
+  const where = `Cities: ${e.cities.map(c => cityById(c).name).join(', ')}.`
   return [
     `### ${nameOf(e)} (${AERO.kinds[e.kind].short.toLowerCase()})`, '',
     box('L', `**Technical:** ${stepsOf(e, 'aerospace').map(step).join(' ')}`),

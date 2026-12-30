@@ -6,7 +6,7 @@ import { stream, hash, Rng } from '../rng'
 import { currentGpa, collegeDegree, isAero } from '../cond'
 import { atLeast, gpaText, judge as rule, missingLine, must, whole, type Need, type Standing } from '../req'
 import { bestLevel, entryStanding } from '../standing'
-import { endJob, jobTitle, makeOpening, payBand, takeJob } from '../systems/career'
+import { jobTitle, makeOpening, payBand, takeJob } from '../systems/career'
 
 type Words = Record<string, string>
 type Path = 'aerospace' | 'aerospace_mgmt'
@@ -18,7 +18,7 @@ const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'e
 const yearsWord = (n: number) => `${NUMBERS[n] ?? n} year${n === 1 ? '' : 's'}`
 
 // ---- Employers, titles and pay ----
-export const employerOf = (name: string): AeroEmployer => AERO.employers.find(e => e.name && (e.name === name || (e.centers && name.startsWith(`${e.name} `)))) ?? AERO.employers.find(e => e.id === 'startup')!
+export const employerOf = (name: string): AeroEmployer => AERO.employers.find(e => e.name && (e.name === name || (e.centers && name.startsWith(`${e.name} `)))) ?? AERO.employers[0]
 const kindOfPool = (pool: string): AeroKind | null => (pool.startsWith('aero_') ? pool.slice(5) as AeroKind : null)
 /** What sort of employer you work for. Null when the job is not in aerospace. */
 export const aeroKind = (life: Life): AeroKind | null => (life.career.job ? kindOfPool(life.career.job.pool) : null)
@@ -116,12 +116,12 @@ function placeFor(life: Life, def: CareerDef, level: number, rng: Rng, kind?: Ae
   const pool = def.pools.find(p => p.pool === `aero_${only?.kind ?? kind}`) ?? rng.weighted(def.pools, p => p.weight)
   const every = AERO.employers.filter(e => e.kind === kindOfPool(pool.pool))
   // The only one of its type may be the one you just left. Then it is there or nowhere
-  const away = every.filter(e => !here || employerOf(here) !== e || !e.name)
+  const away = every.filter(e => !here || employerOf(here) !== e)
   const list = only ? [only] : away.length ? away : every
   const near = list.filter(e => e.cities.includes(life.city))
   const e = near.length && rng.chance(0.7) ? rng.pick(near) : rng.pick(list)
   const city = e.cities.includes(life.city) ? life.city : rng.pick(e.cities)
-  return { pool, city, level: landAt(e, def.id, worthFor(life, def.id, level)).level, employer: e.centers ? `${e.name} ${e.centers[city]}` : e.name || rng.pick(AERO.startups.filter(s => s !== here)) }
+  return { pool, city, level: landAt(e, def.id, worthFor(life, def.id, level)).level, employer: e.centers ? `${e.name} ${e.centers[city]}` : e.name }
 }
 export const aeroSpot = placeFor
 /** Every company in the field, each at the step that fits you there, so picking one is a type and then a name. */
@@ -238,18 +238,14 @@ export function newProgram(life: Life, rng: Rng, how: 'join' | 'next' | 'quiet' 
   a.program = { name: names[n % names.length], what: rng.pick((AERO.what[e.id] ?? AERO.what[e.kind])[build]!), build, stage, years: 0, health: 60 + rng.int(-8, 8), since: life.age, own: 0 }
   if (how !== 'quiet') say(life, 'work', line(life, rng, AERO.lines.start, { program: a.program.name, what: a.program.what, stage: lower(stageOf(a.program).name) }))
 }
-/** In the middle of the story about the warehouse: that rocket is the program until it flies, and the company lasts at least as long. */
-const inWarehouse = (life: Life) => aeroKind(life) === 'startup' && life.memory.scheduled.some(s => /^aero_leave_[234]$/.test(s.event) && s.ctx?.startup === life.career.job?.employer)
 function programYear(life: Life, a: Aero, rng: Rng) {
   const p = a.program
   if (!p) return newProgram(life, rng)
   const job = life.career.job!
   const j = AERO.judge
-  const madeup = !!AERO.kinds[employerOf(job.employer).kind].madeup
   p.years++
   p.own++
   // A rocket startup you left everything for writes its own first launch
-  if (inWarehouse(life)) { p.years = 0; return }
   p.health = clamp(p.health + (a.judge - 50) * j.drift.judge + (life.career.perf - 60) * j.drift.perf + rng.normal(0, 3), 0, 100)
   if (p.years < paceOf(life, p.stage)) return
   const b = buildOf(p)
@@ -286,17 +282,6 @@ function programYear(life: Life, a: Aero, rng: Rng) {
   p.health = clamp(p.health + 12, 0, 100)
   bump(life, 'stress', 4)
   bump(life, 'happiness', -3)
-  if (stage === 'flight' && madeup && rng.chance(j.lost)) {
-    tell(life, 1, 'bad', line(life, rng, AERO.lines.lost, w))
-    news(life, 'aeroLost', { program: p.name })
-    p.stage = 3
-    p.years = 0
-    p.health = 45
-    life.memory.flags.aero_lost = life.turn
-    if (!life.memory.scheduled.some(x => x.event === 'aero_fishbone')) life.memory.scheduled.push({ event: 'aero_fishbone', turn: life.turn, ctx: { program: p.name } })
-    bump(life, 'happiness', -7)
-    return
-  }
   tell(life, 3, 'bad', line(life, rng, stage === 'flight' ? AERO.lines.scrub : stage === 'build' ? AERO.lines.testFail : AERO.lines.fail, w))
 }
 
@@ -410,43 +395,12 @@ export function openReview(life: Life, rng: Rng, issue: string) {
 export const stockOpen = (s: { employer: string; window: boolean }) => !!employerOf(s.employer).stock?.open || s.window
 function stockYear(life: Life, a: Aero, rng: Rng) {
   const job = life.career.job
-  const cfg = AERO.startup
   for (const s of [...a.stock]) {
     const e = employerOf(s.employer)
     const mine = job?.employer === s.employer
     const plan = e.stock!
     const w = () => ({ company: s.employer, worth: money(round(s.value, s.value > 100000 ? 1000 : 100)) })
     s.window = false
-    if (AERO.kinds[e.kind].madeup) {
-      s.value = Math.round(s.value * (1 + rng.range(cfg.swing[0], cfg.swing[1])) + (mine ? job!.pay * plan.share : 0))
-      const slump = life.world.phase === 'recession' ? 1.6 : life.world.phase === 'boom' ? 0.7 : 1
-      const roll = rng.next()
-      const fold = mine && inWarehouse(life) ? 0 : Math.max(0.02, (cfg.fold + (s.flew ? cfg.flewFold : 0)) * slump)
-      if (roll < fold) {
-        a.stock.splice(a.stock.indexOf(s), 1)
-        if (mine) {
-          tell(life, 2, 'bad', line(life, rng, AERO.lines.folded, w()))
-          news(life, 'aeroFolded', { company: s.employer })
-          bump(life, 'happiness', -9)
-          bump(life, 'stress', 8)
-          endJob(life, 'The company closed')
-          life.money.cash += Math.round(Math.min(18000, job!.pay * 0.15))
-        } else say(life, 'bad', line(life, rng, AERO.lines.folded, w()))
-        continue
-      }
-      if (roll > 1 - (cfg.exit + (s.flew ? cfg.flewExit : 0)) && s.value > 1000) {
-        const got = Math.round(s.value * rng.range(cfg.times[0], cfg.times[1]) * (1 - AERO.moves.sell.tax))
-        a.stock.splice(a.stock.indexOf(s), 1)
-        life.money.cash += got
-        tell(life, 1, 'good', line(life, rng, AERO.lines.exit, { company: s.employer, worth: money(got) }))
-        news(life, 'aeroExit', { company: s.employer })
-        win(life, `${s.employer} stock paid ${money(got)}`, got > 400000 ? 85 : 50)
-        bump(life, 'happiness', 10)
-        continue
-      }
-      if (mine) tell(life, 4, 'money', line(life, rng, AERO.lines.grant, w()))
-      continue
-    }
     s.value = Math.max(0, Math.round(s.value * (1 + clamp(life.world.stock * 0.6 + rng.normal(0.05, 0.2), -0.45, 0.8)) + (mine ? job!.pay * plan.share : 0)))
     s.window = !plan.open && s.value > 5000 && rng.chance(0.4)
     if (s.value > 1000 && (mine || s.window)) tell(life, 4, 'money', line(life, rng, s.window ? AERO.lines.window : plan.open ? AERO.lines.grantOpen : AERO.lines.grant, w()))
@@ -568,7 +522,7 @@ export function aeroMoves(life: Life): Move[] {
   if (job && isAero(job.careerId)) {
     const kind = aeroKind(life)!
     if (kind === 'defense' && ['none', 'lapsed', 'denied'].includes(a.clear.state)) add('clear', m.clear, a.clear.state === 'denied' ? [must('Waiting period', life.turn >= a.clear.until, `${Math.max(0, a.clear.until - life.turn)} to go`, undefined, 'Over')] : [])
-    if (!has('aero_ms') && !has('aero_phd') && !a.school) add('night', m.night, [atLeast('Years with this employer', 1, job.years, 0, whole), must('An employer that pays for it', kind !== 'startup', kind === 'startup' ? 'Not here' : 'Yes')])
+    if (!has('aero_ms') && !has('aero_phd') && !a.school) add('night', m.night, [atLeast('Years with this employer', 1, job.years, 0, whole)])
     if ((life.career.trackYears.aero_test ?? 0) > 0 && !life.career.licenses.includes('tps') && !a.school) {
       add('tps', m.tps, [atLeast(`Years in ${inline(trackById('aero_test').name)}`, m.tps.track, life.career.trackYears.aero_test ?? 0, 0, whole), atLeast('GPA', m.tps.gpa, collegeDegree(life)?.gpa ?? 0, 0, gpaText), atLeast('Health', m.tps.health, life.stats.health, 0, whole, 'Use your free time for fitness.'), atLeast('Performance', m.tps.perf, life.career.perf, 0, whole), must('Age', life.age >= m.tps.age[0] && life.age <= m.tps.age[1], String(life.age), undefined, m.tps.age.join(' to '))])
     }
@@ -709,9 +663,9 @@ export function aeroWords(life: Life, rng: Rng): Words {
   const p = life.career.aero?.program
   const b = p ? buildOf(p) : AERO.builds.aircraft
   const kind = aeroKind(life)
-  return { program: p?.name ?? 'program', what: p?.what ?? 'an aircraft', noun: b.noun, supplier: rng.pick(AERO.suppliers), startup: rng.pick(AERO.startups.filter(s => s !== life.career.job?.employer)), kindName: kind ? AERO.kinds[kind].short.toLowerCase() : 'aerospace' }
+  return { program: p?.name ?? 'program', what: p?.what ?? 'an aircraft', noun: b.noun, supplier: rng.pick(AERO.suppliers), kindName: kind ? AERO.kinds[kind].short.toLowerCase() : 'aerospace' }
 }
-export function aeroFx(life: Life, fx: NonNullable<Fx['aero']>, words: Words, rng: Rng) {
+export function aeroFx(life: Life, fx: NonNullable<Fx['aero']>, rng: Rng) {
   const a = aeroOf(life)
   const job = life.career.job
   const p = a.program
@@ -732,13 +686,6 @@ export function aeroFx(life: Life, fx: NonNullable<Fx['aero']>, words: Words, rn
   if (fx.clear === 'review') openReview(life, rng, 'what you left off the form')
   if (fx.stock && job) for (const s of a.stock) if (s.employer === job.employer) s.value = Math.round(s.value * (1 + fx.stock))
   if (fx.lead && job?.careerId === 'aerospace') aeroMove(life, 'lead')
-  if (fx.join && job && isAero(job.careerId)) {
-    const e = AERO.employers.find(x => x.id === 'startup')!
-    say(life, 'choice', `You left ${job.employer} for ${words.startup}.`)
-    const spot = placeFor(life, careerById(job.careerId), job.level, rng, undefined, e)
-    const o = makeOpening(life, careerById(job.careerId), job.level, rng, null, undefined, { ...spot, employer: words.startup })
-    takeJob(life, { ...o, pay: round(band(payBand(life, job.careerId, o.level, o.city, null, words.startup), 0.45), 250) })
-  }
 }
 /** Where you could live for it, in words. */
 export const citiesOf = (e: AeroEmployer) => e.cities.map(c => cityById(c).name)

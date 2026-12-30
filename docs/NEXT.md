@@ -1,12 +1,12 @@
 # Where things stand
 
-Phase 8 is under way. `docs/PHASE8.md` holds the request, part by part, and the defaults picked so far. Part 1 (the look, the spending warning, family history) part 2 (more than one business, the parent company, combined books), part 3 (business types, insurance, the CPA), part 4 (people from work), part 5 (your people, the hierarchy) part 6 (partners, your own money, now and after) and part 7 (private equity) are done. **Next: part 8, one connected world.**
+Phase 8 is done: the look, more than one business, business types, people from work, your staff, partners, private equity and one connected world. `docs/PHASE8.md` holds the request and the defaults.
 
 ## Live
 
-https://mdktim316-dot.github.io/life-sim/ , version 0.9:
+https://mdktim316-dot.github.io/life-sim/ , version 0.10:
 
-- A whole life from birth, 66 careers, 19 kinds of business, 110 specialties, 948 events (839 with a choice), 16 long stories.
+- A whole life from birth, 66 careers, 19 kinds of business, 110 specialties, 933 events (824 with a choice), 15 long stories.
 - Real neighborhoods in 16 cities, each with its own rent, prices, schools and crime number, that change over a life.
 - School, teams, recruiting and pro football and basketball.
 - Coaching that starts from the position you played, with a record, firings and its own Hall of Fame.
@@ -18,12 +18,15 @@ https://mdktim316-dot.github.io/life-sim/ , version 0.9:
 - Navy and gold pop-ups, a quick childhood, and 40 or more ways to meet somebody.
 - Family, wills and playing on as your kid.
 - Owners have no boss. They open as many places as they can pay or borrow for, with the risk shown first, build a name up to a national brand, read real books, and sell all or part of it.
+- Several businesses under a parent company, named staff, partners, private equity offers and a private equity firm of your own.
+- People from work and businesses you sold stay in the life, and can help, compete or come back.
 - A spouse talks to you before retiring, and a card says when they do.
 - Best lives, 56 plates, 20 weekly challenges, tips.
 - Update bar, Send feedback and the "Something broke" card.
 
 ## Unfinished
 
+- **Business:** tax on closing a C-corporation is not confirmed on an IRS page, and the deduction for owners of small businesses is left out. Raising or letting go of one person does not show a before and after.
 - **Car photos: paused by the owner.** The code is ready and no photo is in, so every car shows its drawing. Don't pick it up until asked.
 - **Aerospace review.** A real engineer still has to go through `docs/AERO-REVIEW.md`. Least sure: the usual years on each step, fellow pay, and management titles above the second level.
 - **Neighborhood crime.** About a third of the neighborhoods show their city's number, marked not confirmed. Police departments publish better ones by address.

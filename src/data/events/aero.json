@@ -3432,53 +3432,14 @@
       ]
     },
     {
-      "id": "aero_fishbone",
-      "title": "The fishbone",
-      "tone": "bad",
-      "weight": 0,
-      "scheduled": true,
-      "topic": "aero",
-      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov", "startup"], "madeup": true}},
-      "terms": ["fishbone"],
-      "text": "There is a chart on the wall called a fishbone. Every bone is a thing that could have killed the vehicle: 74 of them. You cross them off one at a time. After six weeks, two are left, and one of them is something you signed.",
-      "choices": [
-        {
-          "label": "Work your own bone first",
-          "detail": "In front of everybody",
-          "outcomes": [
-            {
-              "text": "It was not yours. It was a strut from {supplier} that was half as strong as its paperwork. But they had all watched you go first.",
-              "fx": {"aero": {"judge": 10, "health": 12}, "stats": {"reputation": 7, "stress": 6}, "perf": 5}
-            }
-          ]
-        },
-        {
-          "label": "Work the other one first",
-          "detail": "It is more likely",
-          "outcomes": [
-            {
-              "p": 0.5,
-              "text": "It was the other one. You found it in the video: one frame, one white puff. Then you did yours anyway.",
-              "fx": {"perf": 6, "aero": {"judge": 6, "health": 9}, "stats": {"stress": 5}}
-            },
-            {
-              "p": 0.5,
-              "text": "It was not the other one. Everyone had seen which one you left for last. Yours was fine, but it took a long time to feel that way.",
-              "fx": {"aero": {"judge": 3, "health": 6}, "stats": {"reputation": -3, "stress": 8}}
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "aero_anomaly_team",
       "title": "They want you on the investigation",
       "tone": "mixed",
       "weight": 1.4,
       "topic": "aero",
-      "when": {"aero": {"madeup": true}},
+      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov"]}},
       "terms": ["root cause"],
-      "text": "A stage came apart on the stand at {startup}. Nobody was hurt. They asked for somebody from outside to sit on the failure board, and they asked for you. It is eight weeks of nights on top of your job.",
+      "text": "An engine came apart on the test stand at {supplier}. Nobody was hurt. They asked for somebody from outside to sit on the failure board, and they asked for you. It is eight weeks of nights on top of your job.",
       "choices": [
         {
           "label": "Take it",
@@ -3503,9 +3464,9 @@
       "tone": "mixed",
       "weight": 1.2,
       "topic": "aero",
-      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov", "startup"]}},
+      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov"]}},
       "terms": ["max q"],
-      "text": "A small rocket from {startup} broke up at 38 seconds. It had the same kind of tank strut as the {program}. Same drawing style, different supplier. {coworker} says, \"Not ours.\"",
+      "text": "A small rocket broke up at 38 seconds. It had the same kind of tank strut as the {program}. Same drawing style, different supplier. {coworker} says, \"Not ours.\"",
       "choices": [
         {
           "label": "Pull one of yours and break it",
@@ -3628,7 +3589,7 @@
       "tone": "bad",
       "weight": 1.6,
       "topic": "aero",
-      "when": {"aero": {"kind": ["defense", "space", "gov", "startup"]}},
+      "when": {"aero": {"kind": ["defense", "space", "gov"]}},
       "terms": ["stop-work order"],
       "text": "A stop-work order. The customer has told you to put the {program} down and not touch it until they call. It could be a week, and it could be a year. You are paid from overhead now, and overhead does not last long.",
       "choices": [
@@ -3672,7 +3633,7 @@
       "tone": "good",
       "weight": 1.4,
       "topic": "aero",
-      "when": {"aero": {"kind": ["defense", "space", "gov", "startup"]}},
+      "when": {"aero": {"kind": ["defense", "space", "gov"]}},
       "text": "You gave nine weeks to a proposal. You wrote 40 pages of it at your kitchen table. Today everybody's phone rang at once. You won. Eight years of work, and it starts Monday.",
       "choices": [
         {
@@ -3698,9 +3659,9 @@
       "tone": "mixed",
       "weight": 1.4,
       "topic": "aero",
-      "when": {"aero": {"kind": ["defense", "space", "commercial", "startup"]}},
+      "when": {"aero": {"kind": ["defense", "space", "commercial"]}},
       "terms": ["fixed price"],
-      "text": "You are pricing a bid. Your honest number is $84 million. {coworker} hears that {startup} is going to bid 60, which can't be done, and everyone in the room knows it.",
+      "text": "You are pricing a bid. Your honest number is $84 million. {coworker} hears that somebody else is going to bid 60, which can't be done, and everyone in the room knows it.",
       "choices": [
         {
           "label": "Bid 84 and explain every dollar",
@@ -3713,7 +3674,7 @@
             },
             {
               "p": 0.5,
-              "text": "You lost. Two years later {startup} was at 130 and the customer called to ask if you were busy.",
+              "text": "You lost. Two years later the winner was at 130 and the customer called to ask if you were busy.",
               "fx": {"aero": {"judge": 5}, "stats": {"reputation": 4}, "perf": -2}
             }
           ]
@@ -3738,7 +3699,7 @@
       "topic": "aero",
       "when": {"aero": {"kind": ["defense", "space"]}},
       "terms": ["protest"],
-      "text": "Your team won the contract, and {startup} filed a protest. For a hundred days nobody can do any work on it. You have 30 people with nothing to charge to.",
+      "text": "Your team won the contract, and the team that lost filed a protest. For a hundred days nobody can do any work on it. You have 30 people with nothing to charge to.",
       "choices": [
         {
           "label": "Keep them learning something",
@@ -3915,7 +3876,7 @@
       "tone": "good",
       "weight": 2,
       "topic": "aero",
-      "when": {"aero": {"kind": ["space", "startup"], "stage": ["design", "detail", "build"]}},
+      "when": {"aero": {"kind": ["space"], "stage": ["design", "detail", "build"]}},
       "terms": ["burst test"],
       "text": "You have one tank and one question: where does it break? At your old school they would have written a paper about it. Here somebody has already parked the crane.",
       "choices": [
@@ -3947,7 +3908,7 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"aero": {"kind": ["space", "startup"]}},
+      "when": {"aero": {"kind": ["space"]}},
       "text": "It is the fourth week in a row that you have slept under your desk. The {program} is close. There is a cot now, and somebody has named it. You forgot a birthday on Tuesday.",
       "choices": [
         {
@@ -3994,7 +3955,7 @@
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"aero": {"kind": ["space", "startup"]}},
+      "when": {"aero": {"kind": ["space"]}},
       "text": "Somebody very senior stops at your screen and points at a bracket. \"Why does this exist?\" You have eleven seconds. The honest answer is that it was there when you got here.",
       "choices": [
         {
@@ -4027,7 +3988,7 @@
       "tone": "good",
       "weight": 2,
       "topic": "aero",
-      "when": {"aero": {"kind": ["space", "startup"], "build": ["rocket"], "stage": ["service"]}},
+      "when": {"aero": {"kind": ["space"], "build": ["rocket"], "stage": ["service"]}},
       "terms": ["refurbishment"],
       "text": "The {program} is back from its fourth flight, covered in soot. The plan says to take it all apart. You think you could wash it, look in six places and fly it again in nine days.",
       "choices": [
@@ -4172,191 +4133,6 @@
               "text": "A spare saved the schedule in the fall. Two people you trained work across the street now.",
               "fx": {"aero": {"judge": 7, "health": 10}, "network": -5, "stats": {"happiness": -3}}
             }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_payroll",
-      "title": "Payroll is Friday",
-      "tone": "bad",
-      "weight": 1.6,
-      "topic": "aero",
-      "when": {"aero": {"kind": ["startup"]}},
-      "text": "The founder of {employer} asks everyone to stay after lunch. There is enough money for this Friday, and maybe the one after. An investor is \"very close.\" He asks who can wait two weeks to be paid.",
-      "choices": [
-        {
-          "label": "Wait, and get it in writing",
-          "detail": "With extra shares",
-          "outcomes": [
-            {
-              "p": 0.6,
-              "text": "The money came on day twelve. The paper with the extra shares is in your desk.",
-              "fx": {"aero": {"stock": 0.35}, "stats": {"stress": 6}, "perf": 5, "cash": -3200}
-            },
-            {
-              "p": 0.4,
-              "text": "The money came on day forty. You ate a lot of rice, and you kept the shares.",
-              "fx": {"aero": {"stock": 0.35}, "stats": {"stress": 9}, "cash": -7000, "credit": -6}
-            }
-          ]
-        },
-        {
-          "label": "\"I need Friday's check.\"",
-          "detail": "You have rent",
-          "outcomes": [{"text": "He nodded and paid you. He never held it against you, and you checked.", "fx": {"stats": {"stress": 2}, "perf": -1, "aero": {"judge": 1}}}]
-        }
-      ]
-    },
-    {
-      "id": "aero_demo_day",
-      "title": "The demo has to work",
-      "tone": "mixed",
-      "weight": 1.6,
-      "topic": "aero",
-      "when": {"aero": {"kind": ["startup"], "stage": ["design", "detail", "build"]}},
-      "terms": ["hot fire"],
-      "text": "Investors come to {employer} on Tuesday. The engine has worked four times out of nine. The founder wants to light it in front of them and tell them that it works every time.",
-      "choices": [
-        {
-          "label": "\"Tell them four of nine, and what we learned.\"",
-          "detail": "Then light it",
-          "outcomes": [
-            {
-              "text": "It lit. But you saw one of them write down \"4 of 9\" and underline it, and that was the one who wrote the check.",
-              "fx": {"aero": {"judge": 10, "health": 7, "stock": 0.2}, "stats": {"reputation": 8, "stress": 5}, "perf": 5}
-            }
-          ]
-        },
-        {
-          "label": "Show the video of a good one",
-          "detail": "It is real footage",
-          "outcomes": [
-            {
-              "p": 0.6,
-              "text": "They liked it. They did not ask how many others there were, and you kept waiting for them to.",
-              "fx": {"perf": 5, "aero": {"stock": 0.15, "judge": -4}, "stats": {"stress": 5}}
-            },
-            {"p": 0.4, "text": "\"Can we see it now?\" one of them said.", "fx": {"perf": -4, "stats": {"reputation": -5, "stress": 6}, "aero": {"stock": -0.2}}}
-          ]
-        },
-        {
-          "label": "Say nothing while he says it",
-          "detail": "It is his company",
-          "outcomes": [
-            {
-              "text": "They invested. Their engineer asked for the logs in the spring. You were the one who had to send them.",
-              "fx": {"aero": {"judge": -8, "stock": 0.1}, "stats": {"reputation": -7, "stress": 8}, "flag": ["aero_demo"]}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_hats",
-      "title": "Four jobs",
-      "tone": "mixed",
-      "weight": 1.4,
-      "topic": "aero",
-      "when": {"aero": {"kind": ["startup"]}},
-      "text": "At {employer} you are the structures team, the test team, the person who orders gloves, and on Thursdays the person who takes out the trash. A big customer wants to know who your head of safety is.",
-      "choices": [
-        {
-          "label": "\"Me. Here is the stop button.\"",
-          "detail": "Then write the rules",
-          "outcomes": [
-            {
-              "text": "You wrote four pages on a Sunday. The third rule says that anyone can stop a test, including the intern. In June the intern did.",
-              "fx": {"aero": {"judge": 8, "health": 6}, "stats": {"reputation": 5, "stress": 5}}
-            }
-          ]
-        },
-        {
-          "label": "Hire somebody, before anything else",
-          "detail": "It is $140,000 you do not have",
-          "outcomes": [
-            {
-              "text": "She had done it for 22 years, and she was the best money {employer} ever spent. Now you only have three jobs.",
-              "fx": {"aero": {"judge": 5, "health": 7, "stock": -0.05}, "stats": {"stress": -3}}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_skip_test",
-      "title": "\"We don't have time for that one\"",
-      "tone": "bad",
-      "weight": 2,
-      "topic": "aero",
-      "when": {"aero": {"kind": ["startup"], "stage": ["build", "flight"]}},
-      "terms": ["proof test"],
-      "text": "The founder of {employer} wants to skip the pressure test on the second tank. It costs three weeks and there is money for five. \"The first one was fine,\" he says. The tank is right there, shining.",
-      "choices": [
-        {
-          "label": "\"Then I won't sign it.\"",
-          "detail": "It needs your name",
-          "outcomes": [
-            {
-              "text": "He walked around the parking lot for twenty minutes. Then he came back and said, \"Three weeks.\" It held to 1.4, and there was a weld you were glad to have met on the ground.",
-              "fx": {"aero": {"judge": 10, "health": 7, "slip": 1}, "stats": {"reputation": 7, "stress": 8}}
-            }
-          ]
-        },
-        {
-          "label": "Do a shorter test on Saturday",
-          "detail": "Water, not gas. Two days",
-          "outcomes": [
-            {
-              "p": 0.65,
-              "text": "It dripped. You found it with a flashlight and fixed it on Sunday with him holding the light.",
-              "fx": {"aero": {"judge": 7, "health": 6}, "perf": 6, "stats": {"stress": 6}}
-            },
-            {"p": 0.35, "text": "It held. You will never know by how much.", "fx": {"perf": 5, "aero": {"judge": 2, "health": 2}, "stats": {"stress": 5}}}
-          ]
-        },
-        {
-          "label": "Sign it",
-          "detail": "He has been right before",
-          "outcomes": [
-            {
-              "text": "You signed. It is a small word in a small box. You have looked at it since, more than once.",
-              "fx": {"aero": {"judge": -9, "health": -16}, "stats": {"stress": 9}, "flag": ["aero_signed_tank"]}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_investor_left",
-      "title": "The big one backed out",
-      "tone": "bad",
-      "weight": 1.2,
-      "topic": "aero",
-      "when": {"aero": {"kind": ["startup"]}},
-      "terms": ["runway"],
-      "text": "The investor {employer} was counting on is not coming. There are 41 people and five months of money. The founder drew two rockets on the board: the one you are building, and a smaller one.",
-      "choices": [
-        {
-          "label": "Build the smaller one",
-          "detail": "You could fly it in a year",
-          "outcomes": [
-            {
-              "text": "It hurt to put a sheet over the big one. The small one paid for itself, and that is not something many rockets can say.",
-              "fx": {"aero": {"judge": 6, "health": 8, "stock": 0.15}, "stats": {"stress": 4}}
-            }
-          ]
-        },
-        {
-          "label": "Keep building the big one and fly half of it",
-          "detail": "All or nothing",
-          "outcomes": [
-            {
-              "p": 0.4,
-              "text": "A customer saw the half and paid for the whole.",
-              "fx": {"aero": {"stock": 0.6, "health": 5}, "perf": 7, "stats": {"stress": 8, "reputation": 4}}
-            },
-            {"p": 0.6, "text": "Half a rocket is very hard to sell.", "fx": {"aero": {"stock": -0.4, "health": -7}, "stats": {"stress": 8}}}
           ]
         }
       ]
@@ -4665,7 +4441,7 @@
       "tone": "bad",
       "weight": 5,
       "topic": "aero",
-      "when": {"flag": ["aero_lied"], "aero": {"kind": ["defense", "commercial", "space", "gov", "startup"], "clear": ["waiting", "held", "review"]}},
+      "when": {"flag": ["aero_lied"], "aero": {"kind": ["defense", "commercial", "space", "gov"], "clear": ["waiting", "held", "review"]}},
       "terms": ["SF-86"],
       "text": "You left something off your clearance form. It is not a big thing. It gets bigger every time you walk past the security office. The door is open. Someone in there is watering a plant.",
       "choices": [
@@ -5019,7 +4795,7 @@
       "tone": "good",
       "weight": 1,
       "topic": "aero",
-      "when": {"exp": {"aerospace": 8}, "aero": {"kind": ["defense", "commercial", "space", "gov", "startup"]}},
+      "when": {"exp": {"aerospace": 8}, "aero": {"kind": ["defense", "commercial", "space", "gov"]}},
       "text": "A college nearby needs somebody to teach a class on Tuesday nights, for not much money. The book is the one you used. In your old copy there is a note in the margin that says \"WHY??\"",
       "choices": [
         {
@@ -5050,7 +4826,7 @@
       "tone": "good",
       "weight": 1.2,
       "topic": "aero",
-      "when": {"kidAge": [4, 12], "aero": {"kind": ["defense", "commercial", "space", "gov", "startup"]}},
+      "when": {"kidAge": [4, 12], "aero": {"kind": ["defense", "commercial", "space", "gov"]}},
       "text": "{kid} built a rocket out of a paper towel tube and wants to know if it will fly. You look at it for a second too long, the way you do at work.",
       "choices": [
         {
@@ -5081,7 +4857,7 @@
       "tone": "mixed",
       "weight": 1,
       "topic": "aero",
-      "when": {"exp": {"aerospace": 12}, "aero": {"kind": ["defense", "commercial", "space", "gov", "startup"]}},
+      "when": {"exp": {"aerospace": 12}, "aero": {"kind": ["defense", "commercial", "space", "gov"]}},
       "text": "The person who taught you how to read a stress plot is retiring. There is cake in a conference room. They hand you a green notebook with forty years of mistakes in it, numbered.",
       "choices": [
         {
@@ -5148,7 +4924,7 @@
       "story": {"name": "The little airplane", "part": 2},
       "scheduled": true,
       "topic": "aero",
-      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov", "startup"]}},
+      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov"]}},
       "text": "The little airplane carries four pounds of medicine and nine pounds of battery. A clinic you called said they need ten pounds, and they need it cold. You have six weeks of money left.",
       "choices": [
         {
@@ -5201,7 +4977,7 @@
       "story": {"name": "The little airplane", "part": 3},
       "scheduled": true,
       "topic": "aero",
-      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov", "startup"]}},
+      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov"]}},
       "terms": ["separation"],
       "text": "The little airplane has five people and a real budget. It also has a problem. It flies perfectly until it lets go of the box, and then the nose comes up and it stalls. There are 40 people coming to see it on Friday.",
       "choices": [
@@ -5244,7 +5020,7 @@
       "story": {"name": "The little airplane", "part": 4},
       "scheduled": true,
       "topic": "aero",
-      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov", "startup"]}},
+      "when": {"aero": {"kind": ["defense", "commercial", "space", "gov"]}},
       "text": "It works. Now they want to know who will pay for a thousand of them. One buyer wants it for the clinics, at a price that barely covers it. The other wants to deliver takeout, and has a great deal of money.",
       "choices": [
         {
@@ -5507,262 +5283,13 @@
       ]
     },
     {
-      "id": "aero_leave_1",
-      "title": "A napkin and a warehouse",
-      "tone": "mixed",
-      "weight": 5,
-      "lives": 0.6,
-      "story": {"name": "The warehouse", "part": 1},
-      "topic": "aero",
-      "when": {"exp": {"aerospace": 3}, "aero": {"kind": ["defense", "commercial", "gov"], "step": [1, 6]}},
-      "text": "{found} used to sit next to you. Now {found} has a warehouse, eleven people and a rocket the size of a school bus, half built. The company is called {startup}. \"You're the twelfth,\" {found} says. \"I can pay you about what you make, most months, and a piece of it.\"",
-      "choices": [
-        {
-          "label": "Take it",
-          "detail": "You have been walking slower lately",
-          "outcomes": [
-            {
-              "text": "On your last day there was a cake. On your first day there was a broom. {found} handed it to you and grinned.",
-              "fx": {"aero": {"join": true, "judge": 3}, "stats": {"happiness": 8, "stress": 6}, "network": 3},
-              "follow": {"event": "aero_leave_2", "in": [1, 2]}
-            }
-          ]
-        },
-        {
-          "label": "Keep the job, and help on weekends",
-          "detail": "You have a mortgage, or you will",
-          "outcomes": [
-            {
-              "text": "On Saturdays you bring coffee and check their math. You found two things in it that would have ended everything.",
-              "fx": {"aero": {"judge": 5}, "stats": {"stress": 5, "happiness": 3}, "network": 4},
-              "follow": {"event": "aero_leave_side", "in": [2, 3]}
-            }
-          ]
-        },
-        {
-          "label": "Wish {found} luck",
-          "detail": "You like your chair",
-          "outcomes": [
-            {
-              "text": "It is a good chair. You follow them online, and tell yourself that it is just to keep up with the field.",
-              "fx": {"stats": {"happiness": -1, "stress": -2}, "aero": {"judge": 1}},
-              "follow": {"event": "aero_leave_side", "in": [3, 4]}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_leave_2",
-      "title": "Your tank",
-      "tone": "mixed",
-      "weight": 0,
-      "story": {"name": "The warehouse", "part": 2},
-      "scheduled": true,
-      "topic": "aero",
-      "when": {"aero": {"madeup": true}},
-      "text": "At your old job it took fourteen people to approve a tank. Here it is you and {found}, and a welder named Ruth who has opinions. The tank is yours. {found} wants to fly in the spring.",
-      "choices": [
-        {
-          "label": "Pop the first one on purpose",
-          "detail": "It costs a month and $30,000",
-          "outcomes": [
-            {
-              "text": "It let go a foot from where you had said it would. Ruth moved one weld. The next one held twice as much, and it was lighter.",
-              "fx": {"aero": {"judge": 8, "health": 10}, "perf": 5, "stats": {"stress": 4}},
-              "follow": {"event": "aero_leave_3", "in": [1, 1]}
-            }
-          ]
-        },
-        {
-          "label": "Do it like the old place: paper first",
-          "detail": "You know that way",
-          "outcomes": [
-            {
-              "p": 0.5,
-              "text": "The paper found one thing that the test would have missed. {found} stopped making jokes about the paper.",
-              "fx": {"aero": {"judge": 7, "health": 9, "slip": 1}},
-              "follow": {"event": "aero_leave_3", "in": [1, 2]}
-            },
-            {
-              "p": 0.5,
-              "text": "The paper took five months, and there was money for six.",
-              "fx": {"aero": {"judge": 3, "health": 4, "stock": -0.1}, "stats": {"stress": 7}},
-              "follow": {"event": "aero_leave_3", "in": [1, 2]}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_leave_3",
-      "title": "Thirty-one seconds",
-      "tone": "bad",
-      "weight": 0,
-      "story": {"name": "The warehouse", "part": 3},
-      "scheduled": true,
-      "topic": "aero",
-      "when": {"aero": {"madeup": true}},
-      "text": "It flew for 31 seconds. Then it was a cloud, and then it was a lot of small pieces going into the sea. No one was near it. The video has four million views. In the warehouse nobody has turned on the lights.",
-      "choices": [
-        {
-          "label": "Turn on the lights. Write \"31\" on the wall",
-          "detail": "Then ask who saw what",
-          "outcomes": [
-            {
-              "text": "By midnight there were 60 notes under the number. Ruth's was the one: \"Engine two sounded wrong.\" It had.",
-              "fx": {"aero": {"judge": 8, "health": 10}, "stats": {"reputation": 5, "stress": 6}},
-              "follow": {"event": "aero_leave_4", "in": [1, 2]}
-            }
-          ]
-        },
-        {
-          "label": "Send everybody home, and stay",
-          "detail": "Watch the video until you see it",
-          "outcomes": [
-            {
-              "text": "You saw it at 4 a.m. Engine two had blinked. {found} came in with coffee and you pointed at one frame, and that was that.",
-              "fx": {"aero": {"judge": 7}, "perf": 6, "stats": {"stress": 9, "happiness": -2}},
-              "follow": {"event": "aero_leave_4", "in": [1, 2]}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_leave_4",
-      "title": "Enough for one more",
-      "tone": "mixed",
-      "weight": 0,
-      "story": {"name": "The warehouse", "part": 4},
-      "scheduled": true,
-      "topic": "aero",
-      "when": {"aero": {"madeup": true}},
-      "text": "There is enough money at {startup} for one more rocket. If it does not work, there is no thirteenth of anything. {found} asks everyone to vote on when: May, or whenever you say it is ready.",
-      "choices": [
-        {
-          "label": "\"When I say.\"",
-          "detail": "Then you have to say it",
-          "outcomes": [
-            {
-              "p": 0.75,
-              "text": "You said it on August 9. It went up through the morning like it was on a string. Eight and a half minutes later it was in orbit, and Ruth sat down on the floor.",
-              "fx": {
-                "aero": {"judge": 8, "stock": 1.2, "flew": true},
-                "stats": {"reputation": 9, "happiness": 15, "stress": 4},
-                "impact": 5,
-                "win": "Took a rocket from a warehouse to orbit"
-              },
-              "follow": {"event": "aero_leave_5", "in": [1, 1]}
-            },
-            {
-              "p": 0.25,
-              "text": "You said it on August 9. It got to space and came down again, two hundred miles short. Everyone knows what that is worth now. It is worth one more try.",
-              "fx": {"aero": {"judge": 7, "stock": 0.1}, "stats": {"reputation": 6, "happiness": 3, "stress": 7}},
-              "follow": {"event": "aero_leave_5", "in": [1, 2]}
-            }
-          ]
-        },
-        {
-          "label": "\"May.\"",
-          "detail": "The money runs out in June",
-          "outcomes": [
-            {
-              "p": 0.4,
-              "text": "It went. You do not know how. You have a list of eleven things that you would have fixed, and it went.",
-              "fx": {
-                "aero": {"judge": 1, "stock": 1.2, "flew": true},
-                "stats": {"reputation": 7, "happiness": 13, "stress": 8},
-                "win": "Took a rocket from a warehouse to orbit"
-              },
-              "follow": {"event": "aero_leave_5", "in": [1, 1]}
-            },
-            {
-              "p": 0.6,
-              "text": "It got nine feet off the pad, thought about it, and sat back down. Nobody was hurt. {startup} is still there, but it is smaller.",
-              "fx": {"aero": {"judge": 2, "stock": -0.6}, "stats": {"reputation": -1, "happiness": -9, "stress": 9}},
-              "follow": {"event": "aero_leave_5", "in": [1, 2]}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_leave_5",
-      "title": "The chair",
-      "tone": "mixed",
-      "weight": 0,
-      "story": {"name": "The warehouse", "part": 5},
-      "scheduled": true,
-      "topic": "aero",
-      "when": {"aero": {"madeup": true}},
-      "text": "Your old boss calls. The chair is still there, and so is the number, and the number has grown. There is a badge with your picture on it from when you had better hair.",
-      "choices": [
-        {
-          "label": "Stay in the warehouse",
-          "detail": "You sweep on Fridays now, by choice",
-          "outcomes": [
-            {
-              "text": "\"I thought so,\" said your old boss. \"I had to ask.\" You could hear the old hallway behind the voice, very quiet.",
-              "fx": {"stats": {"happiness": 7, "reputation": 6}, "aero": {"judge": 8}, "network": 6}
-            }
-          ]
-        },
-        {
-          "label": "Tell them you will think about it",
-          "detail": "You have a family, or a back, or a mortgage",
-          "outcomes": [
-            {
-              "text": "You thought about it. You did not go, but you slept better for knowing the door was open, and you told {found} so.",
-              "fx": {"stats": {"stress": -6, "happiness": 4}, "network": 10, "aero": {"judge": 4}}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_leave_side",
-      "title": "They made it without you",
-      "tone": "mixed",
-      "weight": 0,
-      "story": {"name": "The warehouse", "part": 6},
-      "scheduled": true,
-      "topic": "aero",
-      "when": {},
-      "text": "{startup} reached orbit this morning. {found} sent you a photo from the warehouse: everyone is holding up fingers to count themselves off, and there is a gap between eleven and thirteen.",
-      "choices": [
-        {
-          "label": "Call, and mean it",
-          "detail": "You would have been twelve",
-          "outcomes": [
-            {
-              "text": "\"It's your seat,\" said {found}. \"I just never filled it.\" You talked for two hours, mostly about a valve.",
-              "fx": {"network": 7, "stats": {"happiness": 5}, "aero": {"judge": 3}, "rel": {"friend": 4}}
-            }
-          ]
-        },
-        {
-          "label": "Ask if there is still room",
-          "detail": "It has been years",
-          "outcomes": [
-            {
-              "p": 0.6,
-              "text": "There was. It is not the twelfth seat, and nobody is broke now. It took you a week to find out where the brooms were.",
-              "fx": {"aero": {"join": true}, "stats": {"happiness": 4}, "network": 4}
-            },
-            {"p": 0.4, "text": "They hired somebody last month. {found} sounded sorry, and was.", "fx": {"stats": {"happiness": -4}, "network": 4, "aero": {"judge": 1}}}
-          ]
-        }
-      ]
-    },
-    {
       "id": "aero_valve_back",
       "title": "The valve",
       "tone": "bad",
       "weight": 6,
       "cause": {"flag": "aero_signed", "text": "you signed a report that proved very little, at {then}"},
       "topic": "aero",
-      "when": {"last": {"aero_signed": [1, 6]}, "flag": ["aero_signed"], "aero": {"kind": ["defense", "commercial", "space", "gov", "startup"]}},
+      "when": {"last": {"aero_signed": [1, 6]}, "flag": ["aero_signed"], "aero": {"kind": ["defense", "commercial", "space", "gov"]}},
       "terms": ["engineering judgment"],
       "text": "A mechanic found it on the ground: the valve from {supplier}, stuck shut. It was a cold morning. Your signature is on the report that said it could not. Nobody was hurt, because somebody walked around the airplane twice.",
       "choices": [
@@ -5783,71 +5310,6 @@
             {
               "text": "They asked for two hours. You kept your job, and you lost the right to sign things for a year.",
               "fx": {"perf": -10, "stats": {"reputation": -6, "happiness": -6}, "aero": {"judge": 5}, "regret": "Signed a safety report that proved nothing"}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_tank_back",
-      "title": "Your small word in a small box",
-      "tone": "bad",
-      "weight": 8,
-      "cause": {"flag": "aero_signed_tank", "text": "you signed off on a tank nobody tested, at {then}"},
-      "topic": "aero",
-      "when": {"last": {"aero_signed_tank": [0, 3]}, "flag": ["aero_signed_tank"], "aero": {"madeup": true}},
-      "terms": ["proof test"],
-      "text": "The second tank split open during loading at 5 in the morning. The pad was empty, because a technician at {employer} had not liked the look of it and had moved everybody back. The form with your name on it is on the founder's desk.",
-      "choices": [
-        {
-          "label": "\"I signed it, and I should not have.\"",
-          "detail": "Before he speaks",
-          "outcomes": [
-            {
-              "text": "He looked at the form for a while. \"I asked you to,\" he said. You bought the technician a very good dinner. Nobody skips that test now.",
-              "fx": {"aero": {"judge": 9, "health": -14, "slip": 1, "stock": -0.25}, "stats": {"reputation": 1, "stress": 7}}
-            }
-          ]
-        },
-        {
-          "label": "Say that he pushed you",
-          "detail": "He did",
-          "outcomes": [
-            {
-              "text": "He did, and it was your name. Both of those things stayed in the room for as long as you worked there.",
-              "fx": {"aero": {"judge": 2, "health": -16, "stock": -0.25}, "stats": {"reputation": -6, "stress": 9}}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_logs_ask",
-      "title": "The logs",
-      "tone": "bad",
-      "weight": 7,
-      "cause": {"flag": "aero_demo", "text": "you kept quiet about an engine that worked four times out of nine, at {then}"},
-      "topic": "aero",
-      "when": {"last": {"aero_demo": [0, 4]}, "flag": ["aero_demo"], "aero": {"madeup": true}},
-      "text": "The investor's engineer read the logs you sent. \"Four of nine,\" the message says. \"Were you in the room?\" You were in the room.",
-      "choices": [
-        {
-          "label": "\"Yes. I should have said it then.\"",
-          "detail": "One line",
-          "outcomes": [
-            {
-              "text": "The answer took two days. \"Thank you. Send us every test from now on, good or bad.\" They stayed in. The founder tells people the real number now.",
-              "fx": {"aero": {"judge": 10, "stock": -0.1}, "stats": {"reputation": 5, "stress": 5}}
-            }
-          ]
-        },
-        {
-          "label": "Let the founder answer",
-          "detail": "It was his sentence",
-          "outcomes": [
-            {
-              "text": "He answered with four pages, and they answered with a lawyer. The next check never came.",
-              "fx": {"stats": {"reputation": -8, "stress": 8}, "aero": {"stock": -0.45, "judge": -3}}
             }
           ]
         }

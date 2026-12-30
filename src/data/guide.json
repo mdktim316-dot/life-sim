@@ -9,7 +9,8 @@
     { "id": "activities", "from": 7, "text": "Activities are what you do with your free time. There are only so many hours, so pick what matters." },
     { "id": "choice", "from": 0, "when": "choice", "text": "Pick what you would really do. Every choice changes something, and you can't take it back." },
     { "id": "assets", "from": 14, "when": "money", "text": "Assets is your money. Free cash is what is left each year once the bills are paid. Keep it above zero." },
-    { "id": "career", "from": 14, "when": "career", "text": "Career is where you find work. Every job shows what it asks for. Meet it and you get in." }
+    { "id": "career", "from": 14, "when": "career", "text": "Career is where you find work. Every job shows what it asks for. Meet it and you get in." },
+    {"id": "business", "from": 18, "when": "business", "text": "Your business is under Career. Before you change anything, it shows you a normal year now and after."}
   ],
   "about": {
     "pitch": "A life simulator about careers, money and cars. You live it one year at a time.",
@@ -17,6 +18,7 @@
       { "icon": "check", "title": "You can see the bar", "text": "Every job, school and loan shows what it asks for. Meet it and you get in." },
       { "icon": "calc", "title": "The money works like money", "text": "Taxes, interest, raises and bad years all add up, so a choice at 22 still shows at 60." },
       { "icon": "car", "title": "Real names", "text": "Real cars, real employers and real colleges, with career ladders that go from the first day to the top." },
+      {"icon": "box", "title": "A business is run by people", "text": "Hire them, promote them, bring in family or a partner. Then sell it, hand it down or buy the next one."},
       { "icon": "people", "title": "It keeps going", "text": "When a life ends, you can carry on as one of your kids, with whatever you left them." }
     ],
     "how": [

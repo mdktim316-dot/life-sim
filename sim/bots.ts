@@ -87,7 +87,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
   const early = program?.after === 'diploma'
   const flies = path === 'aerospace' || path === 'rocketeer'
   /** The sort of aerospace employer this one is after */
-  const likes = (o: Opening) => (flies && o.pool === `aero_${['defense', 'commercial', 'space', 'gov', 'startup'][seed % 5]}` ? 0 : 1)
+  const likes = (o: Opening) => (flies && o.pool === `aero_${['defense', 'commercial', 'space', 'gov'][seed % 4]}` ? 0 : 1)
 
   const answer = () => {
     let guard = 0

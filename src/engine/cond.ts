@@ -47,7 +47,6 @@ function aeroMeets(life: Life, c: NonNullable<Cond['aero']>): boolean {
   if (!job || !aero || !job.pool.startsWith('aero_') || !(isAero(job.careerId) || job.careerId === 'astronaut')) return false
   const kind = job.pool.slice(5) as keyof typeof AERO.kinds
   if (c.kind && !c.kind.includes(kind)) return false
-  if (c.madeup !== undefined && c.madeup !== !!AERO.kinds[kind].madeup) return false
   if (c.path && c.path !== (job.careerId === 'aerospace' ? 'tech' : job.careerId === 'astronaut' ? 'space' : 'lead')) return false
   if (c.step && !(job.careerId === 'aerospace' && inRange(ruleRow(employerOf(job.employer), job.careerId, job.level), c.step))) return false
   if (c.stock && !inRange(aero.stock.find(s => s.employer === job.employer)?.value ?? 0, c.stock)) return false

@@ -3,10 +3,11 @@ import { useState } from 'react'
 import type { Action, Firm, Life } from '../../engine'
 import { netOf } from '../../engine/books'
 import { earnedFor, targetOf } from '../../engine/systems/equity'
+import { helpSave, helpersFor } from '../../engine/world'
 import { attention } from '../../engine/systems/firm'
-import { EQUITY, FIRMS, LADDERS, careerById } from '../../engine/data'
+import { WORLD, EQUITY, FIRMS, LADDERS, careerById } from '../../engine/data'
 import { exposed } from '../../engine/forms'
-import { formName, S as SEVERAL, awayFrom, allFirms, loanOf, pickFirm, tieOf, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, viewAs, valueOf, type FirmPay } from '../../engine/firms'
+import { formName, S as SEVERAL, awayFrom, allFirms, loanOf, pickFirm, tieOf, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, viewAs, valueOf, type FirmPay, salesOf } from '../../engine/firms'
 import { doing, firstName, kidsOf } from '../../engine/systems/people'
 import { inline } from '../../engine/util'
 import { AmountSheet, Bar, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Toggle } from '../parts'
@@ -34,6 +35,7 @@ export function FirmScreen({ life: whole, id }: { life: Life; id?: string }) {
   const owed = loanOf(life)
   const loan = owed && owed.balance > 0 ? owed : null
   const stage = stageOf(f)
+  const helpers = helpersFor(life, f)
   const up = nextStage(f)
   const most = Math.max(mostOpen(life, 'cash'), mostOpen(life, 'loan'))
   const easy = (['cash', 'loan'] as FirmPay[]).map(pay => openStanding(life, 1, pay))
@@ -92,6 +94,10 @@ export function FirmScreen({ life: whole, id }: { life: Life; id?: string }) {
       {whole.firms.length > 0 && <Section title="With your other businesses" aside={ties.from.length ? `${pc(ties.customers + ties.costs)} more profit` : 'No help'}>
         {ties.from.length ? ties.from.map((t, i) => <Row key={i} label={t.name.replace(/^[a-z]/, c => c.toUpperCase())} note={t.line} value="" />) : <p className="note">Nothing else you own sells to the same people or shares a cost with this one.</p>}
       </Section>}
+
+      <Section title="People who help" aside={helpers.length ? undefined : 'Nobody yet'}>
+        {helpers.length ? helpers.map(h => <Row key={h.id} label={WORLD.help.find(x => x.id === h.id)!.label} note={h.line} value={helpSave(h.id, salesOf(f)) ? `Saves ${money(helpSave(h.id, salesOf(f)))}` : ''} tone="good" />) : <p className="note">A friend, a relative or somebody from an old job can help with the books, the leases, a loan, a location or customers. So can work you did before.</p>}
+      </Section>
 
       <Section title="Your name" aside={stage.name}>
         <div className="meter wide"><span>How far it goes</span><Bar value={up ? brandOf(f) - stage.from : 1} max={up ? up.from - stage.from : 1} tone="own" /><b>{up ? up.name : 'Everywhere'}</b></div>

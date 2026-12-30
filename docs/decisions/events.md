@@ -16,7 +16,7 @@
 - Lines for things you do every year come from lists. A life uses all of them before it says one twice.
 - **16 long stories** across money, work, family, friends, cars, housing, sports and aerospace, over 5 to 20 years, with 3 or more endings. A life gets up to 5, new ones first. The card says which story and which part. If the person it is about dies or you split up, it stops or skips to its last part.
 - About 80 stories are only for growing up, around 8 in one childhood. Each kind of family and each club has its own.
-- Wrongdoing only happens at `{fictional}`, `{client}`, `{fictionalHospital}`, `{startup}` or `{supplier}`. Pressure to do something wrong comes from a made-up client.
+- Wrongdoing only happens at `{fictional}`, `{client}`, `{fictionalHospital}` or `{supplier}`. Pressure to do something wrong comes from a made-up client.
 - `npm run repeats` plays 100 lives and writes `sim/REPEATS.md`.
 
 ## Old choices come back

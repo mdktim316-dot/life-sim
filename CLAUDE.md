@@ -18,7 +18,8 @@ Only build what was asked, then stop for feedback.
 - A `Life` is plain JSON. No classes, dates, functions or `undefined` holes in it.
 - No game text or numbers in code if they can live in `src/data`. Every number needs a `source`. Use `tuning` when it is our own, and add a `check` note when a real one is not confirmed. **Never invent a source.**
 - All money is in 2027 dollars. The game never shows a calendar year.
-- Names come only from `names.json` and `colleges.json`. Companies, schools, hospitals, stores, teams and dealers are real. Fraud, crime, malpractice, lawsuits, scandals, crashes and cover-ups only use the made-up lists (`{fictional}`, `{client}`, `{fictionalHospital}`, `{startup}`, `{supplier}`). No logos, no real people.
+- Names come only from `names.json` and `colleges.json`. Companies, schools, hospitals, stores, teams and dealers are real. Fraud, crime, malpractice, lawsuits, scandals, crashes and cover-ups only use the made-up lists (`{fictional}`, `{client}`, `{fictionalHospital}`, `{supplier}`). No logos, no real people.
+- **Don't make up a new person or company when one in this life fits.** Look in `life.contacts`, `life.people` and `life.sold` first. The world should feel like one place.
 - Event writing is serious, specific and short. No jokes about the names, no lectures, no em dashes. Choices are things a person would say or do.
 - No how-to detail for anything illegal. Show choices and consequences. No romance, drugs or crime before 18.
 - New people are `she` or `he`, and a player meets the opposite gender. `they` stays in the types only for old saves.
@@ -36,7 +37,7 @@ Only build what was asked, then stop for feedback.
 | Dating, kids, wills, playing on | `family.md` | `love.json`, `heirs.json`, `engine/heir.ts` |
 | School, teams, pros, coaching | `school-and-sports.md` | `schools.json`, `social.json`, `sports.json`, `pros.json`, `coaching.json`, `engine/careers/coach.ts` |
 | Aerospace | `aerospace.md` | `aero.json`, `engine/careers/aero.ts` |
-| Owning a business | `business.md` | `firms.json`, `engine/firms.ts`, `systems/firm.ts` |
+| Owning a business | `business.md` | `firms.json`, `staff.json`, `contacts.json`, `partners.json`, `equity.json`, `world.json`, each with an `engine/` and `systems/` file |
 | Events, plates, health, score | `events.md` | `events/*.json`, `habits.json`, `plates.json` |
 | Pages, pop-ups, tips, saves | `screens.md` | `src/ui`, `results.json`, `news.json`, `guide.json` |
 

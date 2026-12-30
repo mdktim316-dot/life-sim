@@ -1,7 +1,7 @@
 // The people you work with: who they are, how their own careers go, and what they can do for you.
-import { CONTACTS as C, LOVE, PEOPLE, careerById } from '../data'
+import { CONTACTS as C, FIRMS, LOVE, PEOPLE, WORLD, careerById } from '../data'
 import { fitFor, freeSeat, named, rungsOf, spot, titleOf } from '../crew'
-import { allFirms, firmOf, mineOf, valueOf } from '../firms'
+import { allFirms, firmOf, kindOf, mineOf, valueOf } from '../firms'
 import { atLeast, judge, missingLine, must, whole, type Standing } from '../req'
 import { hash, Rng, stream } from '../rng'
 import type { Contact, Firm, Life, Member, Pronoun } from '../types'
@@ -101,6 +101,7 @@ export function contactsYear(life: Life) {
       c.happy = clamp(c.happy + 12, 0, 98)
       if (c.rel >= C.news) line(L.up, { name: c.name, title: inline(c.title) })
     }
+    if (life.world.phase === 'recession' && !c.now && !def.selfEmployed && c.rel >= C.news && rng.chance(WORLD.slow.odds)) { c.happy = WORLD.slow.happy; line(WORLD.slow.lines, { name: c.name, at: c.at }) }
     if (!def.selfEmployed && c.careerId !== 'military' && rng.chance(C.move * (c.happy < 35 ? 2.2 : 1))) {
       const at = elsewhere(life, c, rng)
       if (at !== c.at) {
@@ -250,11 +251,34 @@ export function backToContact(life: Life, f: Firm, m: Member, at?: string) {
     title: titleOf(f, m), at: at ?? hirer(life, careerId, level, rng), pay: round(def.levels[level].pay[1] || 60000, 500), how: 'under', met: { at: f.name, age: life.age - m.years },
   })
 }
+/** The businesses you sold keep going under somebody else. */
+export function soldYear(life: Life) {
+  const rng = stream(life, 'soldon')
+  let told = false
+  for (const s of life.sold ?? []) {
+    if (s.share || life.turn - s.turn > WORLD.sold.years || life.turn === s.turn || !FIRMS.kinds[s.careerId]) continue
+    const kind = kindOf(s.careerId)
+    const how = life.world.phase === 'recession' && s.places > 1 && rng.chance(0.5) ? 'down' : rng.chance(WORLD.sold.grow) ? 'up' : 'same'
+    if (!rng.chance(WORLD.sold.odds)) continue
+    const n = Math.max(1, Math.round(s.places * 0.06))
+    if (how !== 'same') s.places += how === 'up' ? n : -n
+    if (!told) say(life, 'work', put(fresh(life, rng, WORLD.sold[how]), { name: s.name, place: kind.place, places: `${s.places} ${s.places === 1 ? kind.place : kind.places}` }))
+    told = true
+  }
+}
 /** Now and then one of them calls you first. No card, just a line with a name you can tap. */
 export function reachOut(life: Life) {
   if (!allFirms(life).length || !stream(life, 'reach').chance(C.recruit.reach * 3)) return
   const f = firmOf(life)
   if (!f) return
+  // Somebody who worked for you before, whether they left or were let go
+  const old = life.contacts.find(x => !x.now && x.how === 'under' && x.met.at === f.name && x.rel >= 30 && x.happy < 70)
+  if (old && stream(life, 'back').chance(WORLD.back.odds * 2)) {
+    const [they] = them(old)
+    old.happy = Math.min(old.happy, 50)
+    old.rel = clamp(old.rel + 15, 0, 100)
+    return tell(life, 3, 'people', put(WORLD.back.lines[old.age % 2], { name: old.name, They: they.replace(/^./, x => x.toUpperCase()), are: they === 'they' ? 'are' : 'is', at: old.at, firm: f.name }))
+  }
   const c = life.contacts.filter(x => !x.now && x.rel >= C.recruit.close && x.happy < 50).sort((a, b) => b.rel - a.rel)[0]
   if (!c || recruitStanding(life, c, f).status !== 'ready') return
   const [they] = them(c)

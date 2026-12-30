@@ -38,7 +38,7 @@ describe('tips', () => {
       const main = seen.filter(s => s.id !== 'choice')
       expect(new Set(main.map(s => s.age)).size).toBe(main.length)
       expect(main.slice(0, 4).map(s => s.id)).toEqual(['age', 'log', 'stats', 'people'])
-      expect(seen.map(s => s.id).sort()).toEqual(TIPS.map(t => t.id).sort())
+      expect(seen.map(s => s.id).sort()).toEqual(TIPS.map(t => t.id).filter(id => id !== 'business').sort())
     }
   })
   it('wait until the thing they are about matters', () => {

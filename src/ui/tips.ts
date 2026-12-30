@@ -9,7 +9,7 @@ export const TIPS: Tip[] = guide.tips
 
 const student = (life: Life) => !!life.edu.k12 || !!life.edu.current
 const matters = (life: Life, when?: string) =>
-  when === 'school' ? student(life) : when === 'career' ? !student(life) && !life.career.retired : when === 'money' ? !!life.career.job || life.age >= 18 : when !== 'choice'
+  when === 'school' ? student(life) : when === 'career' ? !student(life) && !life.career.retired : when === 'money' ? !!life.career.job || life.age >= 18 : when === 'business' ? !!life.career.job?.firm : when !== 'choice'
 
 export function tipFor(life: Life, tips: Tips): Tip | null {
   if (!tips.on || life.dead || tips.last === life.age) return null
@@ -17,7 +17,7 @@ export function tipFor(life: Life, tips: Tips): Tip | null {
 }
 export const choiceTip = (tips: Tips): Tip | null => (tips.on && !tips.seen.includes('choice') ? TIPS.find(t => t.id === 'choice')! : null)
 /** The page a tip points at. Opening it says the tip did its job. */
-export const pointsAt = (id: string) => (id === 'school' ? 'career' : id)
+export const pointsAt = (id: string) => (id === 'school' || id === 'business' ? 'career' : id)
 
 const KEY = 'odometer-tips'
 /** On for somebody new, off for anyone who already has a life here. */

@@ -1,5 +1,5 @@
 // A career from the first step to the last, with where you stand on every rung. The screen only draws what this returns.
-import { AERO, APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, majorById, type AeroEmployer, type CareerDef } from './data'
+import { APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, majorById, type AeroEmployer, type CareerDef } from './data'
 import type { Life } from './types'
 import { collegeDegree, isAero, meets } from './cond'
 import { aeroStanding, employerOf, landAt, ruleRow, stepsOf, worthOfRow } from './careers/aero'
@@ -100,7 +100,7 @@ export function ladder(life: Life, careerId: string, at?: AeroEmployer): Rung[] 
 /** An aerospace company's own steps, its own usual years and its own pay. */
 function aeroRungs(life: Life, def: CareerDef, e: AeroEmployer, job: Life['career']['job'], best: ReturnType<typeof bestLevel>): Rung[] {
   const all = stepsOf(e, def.id)
-  const name = job?.employer ?? (e.name || AERO.startups[0])
+  const name = job?.employer ?? e.name
   const fit = !job && (life.career.job?.careerId === def.id || best.standing.status === 'ready') ? all.findLast(s => aeroStanding(life, { careerId: def.id, level: s.level, employer: name }).status === 'ready') : undefined
   const at = job ? all.findIndex(s => s.level === job.level) : fit ? all.indexOf(fit) : -1
   const title = (i: number) => (job && i === at ? job.title : [all[i].title].flat().join(' or '))
@@ -170,7 +170,7 @@ function payOf(life: Life, def: CareerDef, level: number): [number, number] {
 /** Other ladders people move to from this one, and whether you could make the move today. */
 export function branches(life: Life, careerId: string, at?: AeroEmployer): Branch[] {
   // At an aerospace company the way across starts and ends on that company's own steps
-  const own = (id: string, level: number) => jobTitle(life, id, at && isAero(id) ? landAt(at, id, worthOfRow(id, level)).level : level, null, 0, at && (at.name || AERO.startups[0]))
+  const own = (id: string, level: number) => jobTitle(life, id, at && isAero(id) ? landAt(at, id, worthOfRow(id, level)).level : level, null, 0, at && at.name)
   return (LADDERS[careerId].branches ?? []).map(b => {
     const to = careerById(b.to)
     return { from: own(careerId, b.from), to: own(b.to, b.level), field: to.name, careerId: b.to, why: b.why, standing: entryStanding(life, to, b.level) }

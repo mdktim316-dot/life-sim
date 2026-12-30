@@ -8,8 +8,7 @@
     "defense": {"name": "Defense", "short": "Defense", "blurb": "Long programs, steady hours and a badge. The contract decides more than the quarter does.", "hours": -1, "stress": -2, "layoff": 0.8, "clear": 3, "clearPay": 0.05, "pace": [2, 2, 2, 2, 1, 4], "gpa": 3.0, "source": "tuning"},
     "commercial": {"name": "Commercial aircraft and engines", "short": "Commercial", "blurb": "Airlines, certification and production rates. What you draw has to be built forty times a month and fly for thirty years.", "hours": 0, "stress": 0, "layoff": 1.1, "clear": null, "clearPay": 0, "pace": [2, 2, 2, 2, 1, 4], "gpa": 2.8, "source": "tuning"},
     "space": {"name": "New space", "short": "Space", "blurb": "Fast, long hours, and you test until something breaks. Part of the pay is stock.", "hours": 10, "stress": 8, "layoff": 1.2, "clear": null, "clearPay": 0, "pace": [1, 1, 1, 1, 1, 3], "gpa": 3.2, "hands": true, "source": "tuning"},
-    "gov": {"name": "Government and NASA", "short": "Government", "blurb": "Mission work, a pension and a lower ceiling. Congress writes the budget and some years it does not finish.", "hours": -4, "stress": -5, "layoff": 0.35, "clear": null, "clearPay": 0, "pace": [2, 2, 2, 3, 1, 5], "gpa": 3.0, "source": "tuning"},
-    "startup": {"name": "Rocket startup", "short": "Startup", "blurb": "Forty people, one engine and eighteen months of money. The stock is worth nothing or it is worth a house.", "hours": 13, "stress": 11, "layoff": 1.7, "clear": null, "clearPay": 0, "pace": [1, 1, 1, 1, 1, 2], "gpa": null, "madeup": true, "source": "tuning"}
+    "gov": {"name": "Government and NASA", "short": "Government", "blurb": "Mission work, a pension and a lower ceiling. Congress writes the budget and some years it does not finish.", "hours": -4, "stress": -5, "layoff": 0.35, "clear": null, "clearPay": 0, "pace": [2, 2, 2, 3, 1, 5], "gpa": 3.0, "source": "tuning"}
   },
   "employers": [
     {"id": "spacex", "name": "SpaceX", "kind": "space", "types": ["rocket", "craft"], "cities": ["los_angeles", "seattle"], "stock": {"share": 0.2, "open": true},
@@ -203,22 +202,7 @@
       ],
       "more": ["https://sacd.larc.nasa.gov/?p=14834", "https://zerogtalent.com/blog/nasa-engineer-salary-2026"],
       "unsure": ["Pay from GS-11 up is a third-party summary for Houston and Huntsville, blended. Senior Executive (SES) pay is our estimate.", "Which titles sit at GS-14 and above changes by center."],
-      "source": "https://www.nasa.gov/sacd-civil-servant-application-guide/", "check": "What is not confirmed is listed in unsure."},
-    {"id": "startup", "name": "", "kind": "startup", "types": ["rocket", "craft"], "cities": ["los_angeles", "seattle", "denver", "houston", "huntsville", "dallas"], "stock": {"share": 0.4, "open": false},
-      "ladder": [
-        {"title": "Engineer", "years": 2, "pay": [78000, 90000, 106000]},
-        {"title": "Engineer II", "years": 2, "pay": [96000, 114000, 136000]},
-        {"title": "Senior Engineer", "years": 3, "pay": [118000, 140000, 166000]},
-        {"title": "Lead Engineer", "years": 4, "pay": [140000, 164000, 194000]},
-        {"title": "Principal Engineer", "years": 99, "pay": [160000, 188000, 222000]}
-      ],
-      "lead": [
-        {"rung": 0, "title": "Team Lead", "years": 3, "pay": [130000, 154000, 182000]},
-        {"rung": 1, "title": "Head of Engineering", "years": 4, "pay": [148000, 174000, 206000]},
-        {"rung": 4, "title": ["Chief Engineer", "VP of Programs"], "years": 5, "pay": [205000, 244000, 292000]},
-        {"rung": 6, "title": "Chief Technology Officer", "years": 99, "pay": [255000, 315000, 400000]}
-      ],
-      "source": "tuning"}
+      "source": "https://www.nasa.gov/sacd-civil-servant-application-guide/", "check": "What is not confirmed is listed in unsure."}
   ],
   "builds": {
     "aircraft": {"noun": "aircraft", "test": "the static test", "testPlain": "loading the airframe on the ground until it proves its strength", "fly": "first flight", "flew": "took off, held together and came back", "scrub": "stayed on the ground"},
@@ -230,12 +214,10 @@
     "defense": {"aircraft": ["a cargo aircraft upgrade", "a patrol aircraft", "a trainer jet", "an uncrewed scout aircraft", "a tanker refresh"], "craft": ["a weather and warning satellite", "a communications satellite", "a navigation satellite"], "engine": ["a trainer jet engine", "an engine for an uncrewed aircraft", "an engine upgrade"], "rocket": ["a heavy launch vehicle", "a new upper stage"]},
     "commercial": {"aircraft": ["a single-aisle jet", "a wing for a new freighter", "a business jet", "a twin turboprop"], "engine": ["a turbofan for single-aisle jets", "a business jet engine", "a hybrid demonstrator engine"]},
     "space": {"rocket": ["a reusable booster", "a new upper stage", "a small launcher"], "craft": ["a cargo capsule", "a satellite bus", "a lunar lander", "a space station module"]},
-    "gov": {"craft": ["a climate satellite", "a Mars orbiter", "a comet probe", "a space telescope instrument"], "rocket": ["a deep space upper stage study", "a propulsion demonstrator"], "aircraft": ["a quiet research aircraft", "an electric research aircraft"]},
-    "startup": {"rocket": ["a small launcher", "a reusable upper stage", "a methane engine and the rocket around it"], "craft": ["a space tug", "a satellite refueler"]}
+    "gov": {"craft": ["a climate satellite", "a Mars orbiter", "a comet probe", "a space telescope instrument"], "rocket": ["a deep space upper stage study", "a propulsion demonstrator"], "aircraft": ["a quiet research aircraft", "an electric research aircraft"]}
   },
   "programs": ["Larkspur", "Bluestem", "Marigold", "Cottonwood", "Whimbrel", "Chickadee", "Foxglove", "Sagebrush", "Killdeer", "Buttonwood", "Thistledown", "Bobolink", "Switchgrass", "Catalpa", "Snowberry", "Nuthatch", "Yarrow", "Sweetgum", "Hollyhock", "Meadowlark", "Persimmon", "Milkweed", "Wood Thrush", "Hackberry"],
   "suppliers": ["Garrow Forge", "Penhallow Castings", "Stellick Fasteners", "Corwen Composites", "Ambrey Heat Treat"],
-  "startups": ["Halcyre Launch", "Orveda Space", "Brightmoor Rocket Works", "Veltrane Dynamics", "Marrowstone Aero", "Quillon Orbital", "Tessaly Flight Systems", "Dunmere Propulsion"],
   "stages": [
     {"id": "concept", "name": "Concept", "plain": "Trade studies and requirements. Nothing is frozen yet.", "gate": "the requirements review", "short": "SRR"},
     {"id": "design", "name": "Preliminary design", "plain": "Picking the shape of it and showing it can work.", "gate": "the preliminary design review", "short": "PDR"},
@@ -252,13 +234,10 @@
     "testFail": ["{gate} shut down early. The {program} is fine, and the schedule is not.", "A sensor stopped {gate} at the halfway mark. The {program} lost a year finding out why.", "{gate} found a problem you would rather find on the ground. The {program} slipped a year.", "You broke a part of the {program} in {gate}, on purpose and then not on purpose. Another year."],
     "flew": ["The {program} {flew}. You worked on that for {years}.", "You stood outside with everybody else and the {program} {flew}. {years} of work.", "The {program} {flew}, and a grown engineer next to you cried.", "{years} after you started, the {program} {flew}."],
     "scrub": ["The {program} {scrub}. One bad reading, and the window closed for the season.", "The count stopped and the {program} {scrub}. You try again next year.", "Weather and then a valve. The {program} {scrub}, and you get another year.", "The {program} {scrub} this year. The team wrote down why, and it was a good reason."],
-    "lost": ["The {program} was lost {when}. Nobody was hurt. You drove home and could not remember the drive.", "You lost the {program} {when}. Nobody was hurt, and nobody said anything for a long time.", "The {program} broke up {when}. The range was clear, everyone was safe, and two years of work was in the water."],
     "end": ["The {program} is somebody else's job to keep flying now. You are moving on.", "They closed out your part of the {program}. The drawings go to the archive with your name on them.", "Your years on the {program} are done, and there is something new on the board.", "The {program} flies without you now. That was the point."],
     "grant": ["Your stock at {company} is worth {worth} on paper.", "{company} gave you more stock, and it comes to {worth} now.", "On paper you hold {worth} of {company}.", "Your {company} shares are worth {worth} this year."],
     "grantOpen": ["Your {company} stock is worth {worth} now.", "{company} stock you own comes to {worth}.", "You hold {worth} of {company} stock.", "Another round of shares came in. Your {company} stock is worth {worth}."],
-    "window": ["{company} is letting people sell some stock this year. Yours is worth {worth}.", "A buyer is taking {company} shares from employees this year. Yours come to {worth}.", "{company} opened a short window to sell. You hold {worth}."],
-    "folded": ["{company} ran out of money. The stock is worth nothing and the engine is in a crate with a lawyer's tag on it.", "{company} missed one funding round and closed in six weeks. Your shares are paper.", "The bank took the building at {company}. The stock went to zero."],
-    "exit": ["A bigger company bought {company}, and your stock came to {worth} after tax.", "{company} went public, and you sold for {worth} after tax.", "{company} was sold, and the shares you had written off came to {worth} after tax."]
+    "window": ["{company} is letting people sell some stock this year. Yours is worth {worth}.", "A buyer is taking {company} shares from employees this year. Yours come to {worth}.", "{company} opened a short window to sell. You hold {worth}."]
   },
   "judge": {
     "source": "tuning",
@@ -277,18 +256,7 @@
     "phd": 8,
     "odds": {"base": 0.56, "health": 0.008, "judge": 0.006, "perf": 0.003, "least": 0.2, "most": 0.96},
     "drift": {"judge": 0.09, "perf": 0.07},
-    "after": 12,
-    "lost": 0.55
-  },
-  "startup": {
-    "source": "tuning",
-    "note": "Made-up companies only. fold is the yearly chance the money runs out, exit the yearly chance somebody buys them or they go public, flew is what a good flight does to both.",
-    "fold": 0.1,
-    "exit": 0.05,
-    "flewFold": -0.05,
-    "flewExit": 0.07,
-    "times": [1.4, 6.5],
-    "swing": [0.08, 0.3]
+    "after": 12
   },
   "clear": {
     "note": "A Secret clearance takes most of a year. Two years when something on the form needs a second look.",

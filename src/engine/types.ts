@@ -132,6 +132,8 @@ export interface Firm {
   pe?: { by: string; since: number; from: number; debt: number; due: number; missed: number }
   /** Your own money put in over the years, and the turn you last fixed it up or advertised */
   put?: { total: number; fix?: number; name?: number }
+  /** Who competes with it, for good, and what the people you know do for it */
+  rival?: string; help?: { ids: string[]; rate: number; open: number; rep: number }
   crew?: Member[]; crewFx?: { boost: number; extra: number }
   /** Chairs you emptied yourself, and when */
   turned?: Record<string, { n: number; at: number }>
@@ -240,7 +242,7 @@ export interface Coach {
   /** Turns: the last new scheme, the last time you called around, the last time teams called you, and when you stopped */
   changed: number; called: number; poached: number; left: number | null; seasons: CoachSeason[]
 }
-export type AeroKind = 'defense' | 'commercial' | 'space' | 'gov' | 'startup'
+export type AeroKind = 'defense' | 'commercial' | 'space' | 'gov'
 export type AeroBuild = 'aircraft' | 'engine' | 'rocket' | 'craft'
 /** What you are building. stage is a row in aero.json, years how long it has been there, health how ready it is from 0 to 100. */
 export interface AeroProgram { name: string; what: string; build: AeroBuild; stage: number; years: number; health: number; since: number; own: number }
@@ -607,7 +609,7 @@ export interface Cond {
   /** Years on a student rocket, airplane or wind tunnel */
   hands?: Range
   /** An aerospace job: what sort of employer, where the program is, whether a review comes next year, and where the clearance stands */
-  aero?: { kind?: AeroKind[]; stage?: string[]; gate?: boolean; build?: AeroBuild[]; clear?: Clearance['state'][]; judge?: Range; health?: Range; madeup?: boolean; step?: Range; path?: 'tech' | 'lead' | 'space'; stock?: Range }
+  aero?: { kind?: AeroKind[]; stage?: string[]; gate?: boolean; build?: AeroBuild[]; clear?: Clearance['state'][]; judge?: Range; health?: Range; step?: Range; path?: 'tech' | 'lead' | 'space'; stock?: Range }
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
@@ -628,7 +630,7 @@ export interface Fx {
   /** Another employer makes you an offer this much over what you make. track moves you into a specialty for free */
   poach?: number; track?: string
   /** Aerospace: judgment, how ready the program is, a lost year, a canceled program, the clearance, the stock, a job at the startup in the event, or a move into management */
-  aero?: { judge?: number; health?: number; slip?: 1; cancel?: boolean; clear?: 'review' | 'held'; stock?: number; join?: boolean; lead?: boolean; flew?: boolean }
+  aero?: { judge?: number; health?: number; slip?: 1; cancel?: boolean; clear?: 'review' | 'held'; stock?: number; lead?: boolean; flew?: boolean }
   /** Coaching: skill, how close you are to being fired, and how good the roster is */
   coach?: { craft?: number; seat?: number; build?: number }
   /** Your business: word of mouth, places opened or lost, what one place makes, and money left inside it */

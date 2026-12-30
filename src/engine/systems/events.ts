@@ -215,7 +215,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   if (fx.family) familyMoney(life, fx.family)
   if (fx.offer) someoneKnewSomeone(life)
   if (fx.track) pickTrack(life, fx.track, true)
-  if (fx.aero) aeroFx(life, fx.aero, ctx, rng)
+  if (fx.aero) aeroFx(life, fx.aero, rng)
   if (fx.coach) coachFx(life, fx.coach)
   if (fx.poach) poached(life, fx.poach, rng)
   if (fx.bankruptcy) bankruptcy(life)

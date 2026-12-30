@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Life } from '../../engine'
 import { FIRMS, PARTNERS } from '../../engine/data'
 import { balanceSheet, cashFlow, combined, incomeStatement, madeIn, netOf, normalBook, ratios, simpleYear, type BookLine } from '../../engine/books'
+import { fundsCan } from '../../engine/forms'
 import { allFirms, buyerRow, loanOf, pickFirm, firmOf, growthOf, kindOf, mineOf, placesWord, priceParts, proceeds, runWord, stageOf, valueOf, wholeOf } from '../../engine/firms'
 import { changesOf } from '../../engine/partners'
 import { NowAfter } from './PartnersScreen'
@@ -113,6 +114,7 @@ export function SellFirmScreen({ life: whole, id }: { life: Life; id?: string })
         {bids?.length ? <div className="list bids">{bids.map(b => <button key={b.id} onClick={() => setWho(b.id)}><span>{name(b)}<small>{buyer(b.id).part < 1 ? `For ${Math.round(buyer(b.id).part * 100)}% of it, and you keep running it` : 'For all of it'}</small></span><b>{money(b.price)}</b>{icons.next}</button>)}</div>
           : bids ? <p className="note">Everybody walked away. Ask again next year.</p>
           : <><p className="note">Ask around and see what people offer. You can say no to all of them.</p><button className="go" disabled={!f.years} onClick={() => act({ t: 'firmBids', firm: f.id })}>{f.years ? 'Ask for offers' : 'Nobody buys one in its first year'}</button></>}
+        {!fundsCan(f) && <><p className="note">Private equity can only buy all of it. The way it is set up, they can't own a part next to you.</p><nav className="menulist flat"><MenuRow icon={icons.scales} title="Change the business type" onClick={() => open('bizform', f.id)} /></nav></>}
         <nav className="menulist flat"><MenuRow icon={icons.people} title="Hand it to family instead" note={heirs ? 'They already work here' : 'Somebody has to work here first'} onClick={() => open('firm', f.id)} /></nav>
       </Section>
       <Section title="What moves the price">

@@ -9,7 +9,7 @@ import { AERO, CITIES, EVENTS, PICKABLE, careerById, cityById, RENTALS } from '.
 import { brandOf, firmFrom, levelFor, takeOf, titleFor } from '../engine/firms'
 import { refreshOpenings } from '../engine/systems/career'
 import { hash } from '../engine/rng'
-import { aeroTitle, employerOf, landAt, topStep } from '../engine/careers/aero'
+import { aeroTitle, employerOf, isAero, landAt, topStep } from '../engine/careers/aero'
 import { money, say, withArticle } from '../engine/util'
 import { noLove } from '../engine/create'
 import { adoptTeam, newAthlete } from '../engine/systems/sport'
@@ -309,7 +309,27 @@ export const migrations: Record<number, (life: any) => any> = {
       w.asked ??= life.turn
     }
     return life
+  },  // The invented rocket companies are gone. Anybody at one works at a real one now, and the stock was cashed in
+  34: life => {
+    const gone = ['Halcyre Launch', 'Orveda Space', 'Brightmoor Rocket Works', 'Veltrane Dynamics', 'Marrowstone Aero', 'Quillon Orbital', 'Tessaly Flight Systems', 'Dunmere Propulsion']
+    const now = (name: string) => (gone.indexOf(name) % 2 ? 'Blue Origin' : 'SpaceX')
+    for (const o of [life.career?.job, ...(life.career?.openings ?? []), ...life.pending.map((p: any) => p.offer)]) if (o && gone.includes(o.employer)) {
+      const e = employerOf(now(o.employer))
+      o.employer = e.name
+      o.pool = `aero_${e.kind}`
+      if (isAero(o.careerId)) { o.level = Math.min(o.level, topStep(e, o.careerId)); o.title = aeroTitle(life, o.careerId, o.level, e.name) }
+    }
+    const a = life.career?.aero
+    if (a) {
+      for (const s of a.stock) if (gone.includes(s.employer)) life.money.cash += Math.round(s.value)
+      a.stock = a.stock.filter((s: any) => !gone.includes(s.employer))
+    }
+    for (const c of life.contacts ?? []) if (gone.includes(c.at)) c.at = now(c.at)
+    for (const p of life.people) if (gone.includes(p.work?.employer)) p.work.employer = now(p.work.employer)
+    life.memory.scheduled = life.memory.scheduled.filter((s: any) => !/^aero_(leave|fishbone|tank_back|logs_ask)/.test(s.event))
+    return life
   },
+
 }
 const MERGED: Record<string, string> = { aero_thermal: 'aero_structures', aero_manufacturing: 'aero_structures', aero_avionics: 'aero_gnc', aero_certification: 'aero_systems', aero_missions: 'aero_test' }
 /** Where everybody at a company we took out works now: the same sort of work, and close to home where we could. */

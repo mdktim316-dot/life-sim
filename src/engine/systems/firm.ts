@@ -1,4 +1,5 @@
 // Running a business: a year of it, opening more places, hiring somebody to run it, and family coming in.
+import { helpFx, helpersFor, rivalFor } from '../world'
 import { crewFx, findStaffer, named, shortHanded, teamOf } from '../crew'
 import { EQUITY, PARTNERS, STAFF, BUSINESS, FIRMS, FORMS, LOANS, PEOPLE, TAXES, balance, careerById, type CareerDef } from '../data'
 import type { Firm, FirmBid, FirmBook, FirmYear, Life, Person } from '../types'
@@ -42,6 +43,9 @@ export function sync(life: Life) {
   const def = careerById(f.careerId)
   const [team, lift] = [crewFx(f), liftOf(f)]
   const fx = team || lift ? { boost: (team?.boost ?? 0) + lift, extra: team?.extra ?? 0 } : null
+  const help = helpersFor(life, f)
+  if (help.length) f.help = helpFx(help)
+  else delete f.help
   if (fx) f.crewFx = fx
   else delete f.crewFx
   job.pay = takeOf(f)
@@ -201,7 +205,7 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
 
   // What people say, and how far the name goes
   const newest = f.opened && f.opened.turn >= life.turn - 1 ? Math.min(f.opened.n, f.places - 1) : 0
-  const heading = staffing(f).rep + bossOf(f).rep + R.effort[effort] + (perf - 50) * R.perf + habitsOf(f).reduce((n, h) => n + h.rep, 0) + (kinIn(life).length ? R.kin : 0) + (f.hot ? FIRMS.hot.rep : 0) - Math.log10(f.places) * R.size
+  const heading = staffing(f).rep + bossOf(f).rep + R.effort[effort] + (perf - 50) * R.perf + habitsOf(f).reduce((n, h) => n + h.rep, 0) + (kinIn(life).length ? R.kin : 0) + (f.hot ? FIRMS.hot.rep : 0) + (f.help?.rep ?? 0) - Math.log10(f.places) * R.size
   f.rep = Math.round(clamp(lerp(f.rep, heading, R.pull) + rng.normal(0, R.noise), 5, 98) * 10) / 10
   const stage = stageOf(f)
   f.brand = Math.round(clamp(brandOf(f) + brandStep(f.rep, f.places) + (f.hot ? FIRMS.hot.brand : 0), 0, 100) * 10) / 10
@@ -421,7 +425,10 @@ const bidFor = (life: Life, f: Firm, id: string, rng: Rng, by?: { name: string; 
   const row = buyerOf(id)
   const b = { ...row, part: by && row.part < 1 ? rng.pick(EQUITY.sale.parts) : row.part }
   const price = wholeOf(f, life.career.perf) * mineOf(f) * b.part * rng.range(b.price[0], b.price[1]) * (b.part < 1 ? formOf(f).raise : 1) + (b.part === 1 ? f.fund : 0)
-  return { id, price: round(price, price > 1000000 ? 10000 : 500), ...(b.kin ? { who: kinIn(life)[0].id } : {}), ...(by ? { by: by.name, part: b.part, ...(by.tie ? { tie: by.tie } : {}) } : {}) }
+  // The competitor has a name, and keeps it
+  if (id === 'rival') f.rival = rivalFor(life, f, kindOf(f.careerId).place)
+  const known = id === 'rival' && !f.rival!.startsWith('the ') ? { by: f.rival! } : {}
+  return { id, price: round(price, price > 1000000 ? 10000 : 500), ...known, ...(b.kin ? { who: kinIn(life)[0].id } : {}), ...(by ? { by: by.name, part: b.part, ...(by.tie ? { tie: by.tie } : {}) } : {}) }
 }
 /** Word gets around that it might be for sale. Once a year, and you can still say no to everybody. */
 export function askBids(life: Life): string | null {
@@ -601,7 +608,7 @@ export function handOver(life: Life, who: string): string | null {
   return null
 }
 export function give(p: Person, f: Firm, debt: number) {
-  for (const k of ['bids', 'open', 'books', 'called', 'crew', 'crewFx', 'turned', 'hands', 'pe'] as const) delete f[k]
+  for (const k of ['bids', 'open', 'books', 'called', 'crew', 'crewFx', 'turned', 'hands', 'pe', 'help'] as const) delete f[k]
   p.kid!.firm!.owns = f
   p.kid!.firm!.debt = Math.round(debt)
   p.work = ownerWork(f)

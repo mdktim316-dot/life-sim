@@ -72,7 +72,7 @@ export function StockList({ life }: { life: Life }) {
   if (!stock.length) return null
   return (
     <Section title="Company stock">
-      <nav className="menulist flat">{stock.map(s => <MenuRow key={s.employer} dim={!stockOpen(s)} title={s.employer} right={short(s.value)} note={stockOpen(s) ? 'You can sell it this year' : AERO.kinds[employerOf(s.employer).kind].madeup ? 'Worth this on paper. It pays only if somebody buys the company or it goes public' : 'Private. A window to sell opens every few years'} onClick={() => stockOpen(s) && setSell(s.employer)} />)}</nav>
+      <nav className="menulist flat">{stock.map(s => <MenuRow key={s.employer} dim={!stockOpen(s)} title={s.employer} right={short(s.value)} note={stockOpen(s) ? 'You can sell it this year' : 'Private. A window to sell opens every few years'} onClick={() => stockOpen(s) && setSell(s.employer)} />)}</nav>
       {selling && <Sure strip="green" title={`Sell your ${selling.employer} stock?`} yes="Sell it" text={`It is worth ${money(selling.value)}. After ${Math.round(AERO.moves.sell.tax * 100)}% for taxes you keep about ${money(selling.value * (1 - AERO.moves.sell.tax))}.`} onYes={() => act({ t: 'aero', id: `sell:${selling.employer}` })} onClose={() => setSell(null)} />}
     </Section>
   )
@@ -112,16 +112,16 @@ export function Words() {
     </Details>
   )
 }
-const nameOf = (e: AeroEmployer) => e.name || 'A rocket startup'
-const TYPES = ['space', 'defense', 'commercial', 'gov', 'startup'] as AeroKind[]
-const typeIcon: Record<AeroKind, ReactNode> = { space: icons.rocket, defense: icons.badge, commercial: icons.plane, gov: icons.bank, startup: icons.flame }
+const nameOf = (e: AeroEmployer) => e.name
+const TYPES = ['space', 'defense', 'commercial', 'gov'] as AeroKind[]
+const typeIcon: Record<AeroKind, ReactNode> = { space: icons.rocket, defense: icons.badge, commercial: icons.plane, gov: icons.bank }
 /** Two taps to a company: the type of work, then the name. pick draws what the second tap opens. */
 export function TypeThenCompany({ of = AERO.employers, value, row }: { of?: AeroEmployer[]; value?: (all: AeroEmployer[]) => string; row: (e: AeroEmployer, name: string) => ReactNode }) {
   const [type, setType] = useState<AeroKind | null>(null)
   const inType = (k: AeroKind) => of.filter(e => e.kind === k)
   if (!type) return (
     <Section title="1. Pick a type">
-      <nav className="menulist flat">{TYPES.filter(k => inType(k).length).map(k => <MenuRow key={k} icon={typeIcon[k]} title={AERO.kinds[k].short} right={value?.(inType(k))} note={k === 'startup' ? 'Made-up companies, small and risky' : inType(k).map(nameOf).join(', ')} onClick={() => setType(k)} />)}</nav>
+      <nav className="menulist flat">{TYPES.filter(k => inType(k).length).map(k => <MenuRow key={k} icon={typeIcon[k]} title={AERO.kinds[k].short} right={value?.(inType(k))} note={inType(k).map(nameOf).join(', ')} onClick={() => setType(k)} />)}</nav>
     </Section>
   )
   return (

@@ -5,7 +5,7 @@ import { BUSINESSES, PARTNERS, careerById } from '../src/engine/data'
 import { firmOf, mineOf, takeOf } from '../src/engine/firms'
 import { changesOf, madeOf, matePrice, mates, outPrice, yearNow } from '../src/engine/partners'
 import { nowAfter } from '../src/engine/preview'
-import { newFirm } from '../src/engine/systems/firm'
+import { newFirm, sync } from '../src/engine/systems/firm'
 import { babySetup, nextAction } from './helpers'
 
 const year = (life: Life) => { const age = life.age; for (let i = 0; i < 40 && life.age === age && !life.dead; i++) life = step(life, nextAction(life)).state; return life }
@@ -74,6 +74,7 @@ describe('Partners', () => {
 describe('Your own money', () => {
   it('fixes it up, spreads the word, pays the loan or waits inside', () => {
     const life = owner()
+    sync(life)
     const was = firmOf(life)!
     const fix = go(life, { t: 'putIn', how: 'fix', amount: 60000 })
     expect(takeOf(firmOf(fix)!)).toBeGreaterThan(takeOf(was))

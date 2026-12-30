@@ -1,0 +1,30 @@
+{
+  "source": "tuning",
+  "note": "How the people and places in one life connect. rivals says which list in names.json a competitor comes from, and town is what we call one when no real company fits. help is who can lend a hand to a business: careers is the work they do or did, save is a share of sales off the costs with a yearly most, rate comes off a loan, open off a new place, rep adds to word of mouth. years is how long you need to have done it yourself.",
+  "rivals": {
+    "electrical_contractor": "electrical", "online_store": "retail", "food_truck": "restaurant", "restaurant": "restaurant", "startup": "mid_tech", "cpa_firm": "local_accounting",
+    "law_practice": "law_firm", "dental_practice": "dental", "vet_practice": "vet_clinic", "brokerage": "brokerage", "aero_consulting": "consulting"
+  },
+  "town": "the other {place} across town",
+  "years": 3,
+  "close": 55,
+  "customer": 72,
+  "help": [
+    {"id": "cpa", "label": "The books", "careers": ["public_tax", "public_audit", "public_advisory", "industry_accounting", "cpa_firm"], "save": 0.004, "most": 9000, "line": "{who} looks over the books before anything is filed.", "you": "You did this for a living, so nothing in the books surprises you."},
+    {"id": "lawyer", "label": "Contracts and leases", "careers": ["big_law", "law_firm", "public_law", "in_house", "law_practice"], "save": 0.003, "most": 7000, "line": "{who} reads every lease before you sign it.", "you": "You read your own leases. You used to write them."},
+    {"id": "banker", "label": "Loans", "careers": ["investment_banking", "corporate_finance", "corporate_development", "private_equity", "hedge_fund"], "rate": 0.005, "line": "{who} knows how a bank thinks, and new loans cost you half a point less.", "you": "You know how a bank reads a loan. New ones cost you half a point less."},
+    {"id": "realtor", "label": "Locations", "careers": ["real_estate", "brokerage"], "open": 0.04, "line": "{who} hears about good spaces first. A new place costs 4% less.", "you": "You hear about good spaces first. A new place costs 4% less."},
+    {"id": "customer", "label": "Customers", "careers": ["sales", "retail"], "rep": 2, "line": "{who} is a customer, and tells everybody.", "you": "You sold for a living. It shows in how people get treated."}
+  ],
+  "saves": "Saves about {amount} a year.",
+  "roles": {"spouse": "{name}, who you married,", "child": "{name}, your kid,", "mother": "Your mom", "father": "Your dad", "sibling": "{name}, your {kin},", "friend": "Your friend {name}", "contact": "{name}, from {at},", "inlaw": "{name}, from the family,"},
+  "sold": {
+    "odds": 0.16, "years": 20, "grow": 0.55,
+    "up": ["{name} opened another {place}. That makes {places}, and you started it.", "You drove past the newest {name}. They kept the sign you picked."],
+    "same": ["You stopped by {name}. Two people still knew you, and one of them would not let you pay.", "{name} is still going. They moved the counter. It was better where you had it."],
+    "down": ["{name} closed a {place} this year. They have {places} now. You read it twice."]
+  },
+  "slow": {"odds": 0.07, "happy": 22, "lines": ["They cut hours where {name} works. {name} would listen to an offer.", "{name} says it is quiet at {at}, the kind of quiet people notice."]},
+  "back": {"odds": 0.3, "lines": ["{name} used to work for you at {firm}. {They} {are} at {at} now, and wondered if there is room to come back.", "{name} called about {firm}. {They} said {at} is fine, in the voice people use for fine."]},
+  "deal": 0.35
+}

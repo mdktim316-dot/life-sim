@@ -81,6 +81,15 @@
 - After a sale `firm.pe` holds the number to hit. It grows 4% a year. Three years far behind and you are out, and your stake waits in `life.sold`. The line about being replaced never names the firm.
 - `life.sold` also remembers every business you sold.
 
+## One connected world
+
+- The rule: use a person or company that is already in this life before making a new one.
+- `world.json` and `engine/world.ts` (reads only). `firm.rival` is one competitor for good: a business you sold in the same line, then somewhere you worked, then a real company, then "the other shop across town". It hires your people away and may bid for the business. Hiring somebody is neutral, so a real name is fine.
+- `firm.help` is set in `sync`. One person for each kind of help: books, leases, loans, locations, customers. Your own old job counts after 3 years. It is worth a few thousand a year, on purpose.
+- Anybody you knew by name who leaves or is let go goes back to `life.contacts`, works somewhere, and may call to come back.
+- Businesses in `life.sold` keep opening and closing places for 20 years, and one can turn up for sale in your private equity firm.
+- `npx tsx sim/world.ts 40` plays one business, three related, three unrelated and a private equity firm, and counts the cards. At the last run staff cards came about once in 5 years and calls to sell once in 17.
+
 ## More than one
 
 - Your main business is your job (`career.job.firm`). Any others are in `life.firms`, each with its own job, firm and how well it runs. Every firm has an `id`, and its loan points at it.

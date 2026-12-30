@@ -1,6 +1,6 @@
 # Aerospace
 
-Ten employers and one startup path. `docs/AERO-REVIEW.md` lists what nobody has confirmed, then every ladder, with boxes to tick, in under 200 lines. `npm run aero:review` writes it from the data and won't write over a copy with ticks in it.
+Ten employers. `docs/AERO-REVIEW.md` lists what nobody has confirmed, then every ladder, with boxes to tick, in under 200 lines. `npm run aero:review` writes it from the data and won't write over a copy with ticks in it.
 
 ## Getting in
 
@@ -9,7 +9,7 @@ Ten employers and one startup path. `docs/AERO-REVIEW.md` lists what nobody has 
 - Purdue, Georgia Tech, Michigan, Embry-Riddle and MIT are on everybody's list, whatever state they are from.
 - A co-op is half a year at a time with one employer. It pays, counts as experience, and you graduate later.
 - **No PE license** on this path. The general engineering career keeps it.
-- **The employers:** SpaceX, Blue Origin, Lockheed Martin, RTX, Northrop Grumman, Boeing Defense, Boeing, GE Aerospace, Rolls-Royce and NASA, plus made-up rocket startups. The schema holds the list at eleven.
+- **The employers:** SpaceX, Blue Origin, Lockheed Martin, RTX, Northrop Grumman, Boeing Defense, Boeing, GE Aerospace, Rolls-Royce and NASA. The made-up rocket startups came out in phase 8, and save step 34 moves anybody who was at one.
 - **Two steps to a job:** the type, then the company. That goes for the graduation card, the Jobs page (one row that opens its own page) and the ladder page. Every company has an opening for you every year, at the step that fits you there.
 
 ## Moving up
@@ -23,7 +23,7 @@ Ten employers and one startup path. `docs/AERO-REVIEW.md` lists what nobody has 
 - **Judgment** runs 0 to 100. It grows with years, Work Harder and good calls, more slowly the higher it is. It moves performance a little, and with the health of the program it decides design reviews and first flights.
 - **A program** has six stages: concept, preliminary design, detailed design, build and test, first flight, in service. A failed review costs a year and leaves the program healthier. New space moves about twice as fast as defense.
 - **Clearance** is for defense only, from the fourth step up and from senior manager. It takes a year, two if something needs a look. Debt, credit under 620, a bankruptcy in seven years, an arrest or a lie can sink it. New debt can put it back under review. It lapses two years after you leave.
-- **Stock** is sold on the Investments page. SpaceX shares can be sold any year. Blue Origin opens a window now and then. A made-up startup's is worth nothing or a lot, and most fold.
+- **Stock** is sold on the Investments page. SpaceX shares can be sold any year.
 
 ## Specialties
 
@@ -36,7 +36,7 @@ Six: aerodynamics, structures (heat, factories and materials too), propulsion, c
 
 ## Rules
 
-- Nothing goes wrong at a real company beyond a delay, a canceled program or a failed test on a stand. Lost vehicles, skipped tests and cover-ups happen at the made-up startups and suppliers only. No real accidents, no weapon design details.
+- Nothing goes wrong at a real company beyond a delay, a canceled program or a failed test on a stand. Lost vehicles, skipped tests and cover-ups happen at the made-up suppliers only. No real accidents, no weapon design details.
 - One new technical word on a card at most, and it is explained under it. The data check stops a second one. The full list is on the aerospace page.
 
 ## How to change it
@@ -44,5 +44,5 @@ Six: aerodynamics, structures (heat, factories and materials too), propulsion, c
 - Employers, titles, pay, programs, clearance, moves and words are in `aero.json`, the rules in `src/engine/careers/aero.ts`, the page in `AeroScreen.tsx`. Never show `jobs.json` titles or pay for somebody who works there. Use `aeroTitle` and `aeroRow`. Never add one to `job.level`: use `stepAfter` and `stepsOf`.
 - `ladder` and `lead` in `aero.json` hold the steps. Anything we could not confirm goes in `unsure`, which is what the review file opens with.
 - Saves from before version 30 are moved by step 29 in `format.ts`: people at a removed company go to the closest one with the same pay.
-- Events are in `events/aero.json` with `topic` `aero` and `when.aero` (`kind`, `stage`, `build`, `gate`, `step`, `clear`) or `when.track`. `terms` lists the words the card explains. A crash, a skipped test or a cover-up uses `{startup}` or `{supplier}`.
+- Events are in `events/aero.json` with `topic` `aero` and `when.aero` (`kind`, `stage`, `build`, `gate`, `step`, `clear`) or `when.track`. `terms` lists the words the card explains. A crash, a skipped test or a cover-up uses `{supplier}`.
 - After any change run `npm run aero:review`. Check balance with `npx tsx sim/aero.ts 40 hard` (also `steady`, `coast`).

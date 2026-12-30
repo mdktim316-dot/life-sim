@@ -10,7 +10,7 @@ for (const drive of only ? [only] : (['hard', 'steady', 'coast'] as Drive[])) {
   const lives: Life[] = []
   const kinds: Record<string, number> = {}
   const at: Record<number, number[]> = { 30: [], 40: [], 50: [] }
-  const notes = { clear: 0, denied: 0, tps: 0, astro: 0, night: 0, folded: 0, exit: 0, flights: [] as number[], judge: [] as number[], lead: 0, vp: 0, top: 0, five: 0, laid: 0, lost: 0, stress: [] as number[], hours: 0, step: [] as number[] }
+  const notes = { clear: 0, denied: 0, tps: 0, astro: 0, night: 0, flights: [] as number[], judge: [] as number[], lead: 0, vp: 0, top: 0, five: 0, laid: 0, stress: [] as number[], hours: 0, step: [] as number[] }
   for (let seed = 1; seed <= n; seed++) {
     let best = -1
     let boss = -1
@@ -39,9 +39,6 @@ for (const drive of only ? [only] : (['hard', 'steady', 'coast'] as Drive[])) {
     if (life.career.licenses.includes('tps')) notes.tps++
     if (life.career.history.some(h => h.careerId === 'astronaut')) notes.astro++
     if (life.edu.degrees.some(d => d.schoolType === 'aero_ms')) notes.night++
-    if (said('aeroFolded')) notes.folded++
-    if (said('aeroExit')) notes.exit++
-    if (said('aeroLost')) notes.lost++
     if (life.career.history.some(h => h.careerId.startsWith('aero') && h.why === 'Laid off')) notes.laid++
     notes.flights.push(a.flights)
     notes.judge.push(a.judge)
@@ -54,6 +51,6 @@ for (const drive of only ? [only] : (['hard', 'steady', 'coast'] as Drive[])) {
   console.log(`  Principal level or higher ${pct(notes.five, m)}, Fellow ${pct(notes.top, m)}, managed ${pct(notes.lead, m)}, VP ${pct(notes.vp, m)}`)
   console.log(`  pay at 30/40/50 ${[30, 40, 50].map(a => Math.round(median(at[a]) / 1000)).join('k / ')}k, stress ${Math.round(notes.stress.reduce((a, b) => a + b, 0) / Math.max(1, notes.stress.length))}`)
   console.log(`  years by employer ${Object.entries(kinds).map(([k, v]) => `${k} ${pct(v, all)}`).join(', ')}`)
-  console.log(`  cleared ${notes.clear}, denied ${notes.denied}, test pilot school ${notes.tps}, astronaut ${notes.astro}, master's ${notes.night}, folded ${notes.folded}, paid off ${notes.exit}, lost a vehicle ${notes.lost}, laid off ${notes.laid}`)
+  console.log(`  cleared ${notes.clear}, denied ${notes.denied}, test pilot school ${notes.tps}, astronaut ${notes.astro}, master's ${notes.night}, laid off ${notes.laid}`)
   console.log(`  first flights ${median(notes.flights)}, judgment at the end ${Math.round(median(notes.judge))}, net worth at 60 ${Math.round(median(lives.map(l => l.snapshots.find(s => s.age === 60)?.netWorth ?? 0)) / 1000)}k`)
 }

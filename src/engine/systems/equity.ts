@@ -1,5 +1,5 @@
 // Private equity, year by year: deals at work, a fund of your own, and life after you sell most of a business.
-import { BUSINESSES, EQUITY as E, PEOPLE } from '../data'
+import { BUSINESSES, EQUITY as E, PEOPLE, WORLD, careerById } from '../data'
 import { canBuy, feeOfFund, firstSize, fundStanding, nextSize, planOf, priceOf, raiseStanding, signOf, stakeInFund, worthOfDeal } from '../equity'
 import { allFirms, firmOf, mineOf, proceeds, takeOf, withFirm, wholeOf } from '../firms'
 import { missingLine } from '../req'
@@ -20,9 +20,12 @@ const D = E.deal
 function offersFor(life: Life, fund: Fund, rng: Rng): Deal[] {
   const used = new Set([...fund.deals, ...fund.done].map(d => d.name))
   const friend = life.contacts.filter(c => c.rel >= 60).sort((a, b) => b.rel - a.rel)[0]
+  // One you built and sold can come up for sale again
+  const mine = (life.sold ?? []).find(s => !s.share && life.turn - s.turn >= 3 && !used.has(s.name))
+  const again = mine && rng.chance(WORLD.deal) ? mine : null
   return Array.from({ length: D.offers }, (_, i) => {
-    const def = rng.pick(BUSINESSES.filter(b => b.brand))
-    let name = ''
+    const def = again && i === 1 ? careerById(again.careerId) : rng.pick(BUSINESSES.filter(b => b.brand))
+    let name = again && i === 1 ? again.name : ''
     for (let n = 0; n < 6 && (!name || used.has(name)); n++) name = def.brand!.replace('{last}', rng.pick(PEOPLE.last)).replace('{first}', rng.pick(PEOPLE.first[rng.pick(['she', 'he'] as const)]))
     used.add(name)
     // A deal is a slice of the fund, so a bigger fund buys bigger companies

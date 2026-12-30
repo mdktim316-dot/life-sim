@@ -1,7 +1,7 @@
 import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, staffFile, contactsFile, partnersFile, equityFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, staffFile, contactsFile, partnersFile, equityFile, worldFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -81,6 +81,8 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('firms.json', firmsFile, files['firms.json'])
   shape('forms.json', formsFile, files['forms.json'])
   shape('contacts.json', contactsFile, files['contacts.json'])
+  shape('world.json', worldFile, files['world.json'])
+  for (const [id, pool] of Object.entries(files['world.json'].rivals)) if (!files['names.json'].employers[pool as string]) errors.push(`world.json ${id}: no list of companies called ${pool}`)
   shape('equity.json', equityFile, files['equity.json'])
   shape('partners.json', partnersFile, files['partners.json'])
   shape('staff.json', staffFile, files['staff.json'])
@@ -246,7 +248,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     for (const c of e.cities) if (!reach.has(c)) errors.push(`aero.json ${e.id}: ${c} is not a city you can live in`)
     for (const t of e.types) if (!(aero.what[e.id] ?? aero.what[e.kind])[t]?.length) errors.push(`aero.json ${e.id}: nothing to build called ${t}`)
   }
-  for (const n of [...aero.startups, ...aero.suppliers]) if (taken.has(n) || aero.employers.some((e: any) => e.name === n)) errors.push(`aero.json: ${n} is real and cannot be made up`)
+  for (const n of aero.suppliers) if (taken.has(n) || aero.employers.some((e: any) => e.name === n)) errors.push(`aero.json: ${n} is real and cannot be made up`)
   if (new Set(aero.terms.map((t: any) => t.word)).size !== aero.terms.length) errors.push('aero.json: a term is explained twice')
   // Ten cities to live in, two per cost tier, each with its state's taxes and schools
   const pick = files['cities.json'].cities.filter((c: any) => !c.old)
@@ -405,7 +407,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)
     // Words about a business only mean something to somebody who owns one
     const owner = !!e.when.places || !!e.when.kin || (e.when.career?.length && e.when.career.every((id: string) => firms.kinds[id]))
-    const known = new Set([...words, ...(owner ? ['firm', 'place', 'places', 'staff'] : []), ...(e.when.team || e.when.teamAt ? ['coach', 'team', 'sport', 'position', 'teammate'] : []), ...(e.when.play ? ['coach', 'team', 'league', 'sport', 'position', 'teammate', 'rookie', 'kinPay', 'habitCost'] : []), ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...(e.topic === 'coach' ? ['team', 'unit', 'star', 'backup', 'sport'] : []), ...(e.when.aero || e.topic === 'aero' || e.when.track?.every((t: string) => t.startsWith('aero_')) || e.id.startsWith('aero_') ? ['program', 'what', 'noun', 'supplier', 'startup', 'kindName'] : []), ...Object.keys(e.amounts ?? {})])
+    const known = new Set([...words, ...(owner ? ['firm', 'place', 'places', 'staff'] : []), ...(e.when.team || e.when.teamAt ? ['coach', 'team', 'sport', 'position', 'teammate'] : []), ...(e.when.play ? ['coach', 'team', 'league', 'sport', 'position', 'teammate', 'rookie', 'kinPay', 'habitCost'] : []), ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...(e.topic === 'coach' ? ['team', 'unit', 'star', 'backup', 'sport'] : []), ...(e.when.aero || e.topic === 'aero' || e.when.track?.every((t: string) => t.startsWith('aero_')) || e.id.startsWith('aero_') ? ['program', 'what', 'noun', 'supplier', 'kindName'] : []), ...Object.keys(e.amounts ?? {})])
     // Whatever an earlier part of the story set is still there later on
     for (let up = parents.get(e.id), n = 0; up && n < 9; up = parents.get(up.id), n++) for (const w of [...Object.keys(up.amounts ?? {}), ...(up.cars ? ['oldCar', 'oldCarValue'] : [])]) known.add(w)
     for (const t of e.when.trend ?? []) if (!trends.has(t)) errors.push(`event ${e.id}: no trend called ${t}`)

@@ -1,6 +1,7 @@
 // The math of a business you own: what it sells, what is left for you, and what it takes to make it bigger. Changes nothing.
 import { teamOf } from './crew'
 import { STAFF, BUSINESS, FIRMS, EQUITY, FORMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
+import { helpSave } from './world'
 import type { Firm, Life, Loan, Owned, Person, PersonWork, FirmParts } from './types'
 import { atLeast, judge, must, whole, type Need, type Standing } from './req'
 import { monthlyPayment } from './systems/loans'
@@ -112,7 +113,8 @@ export const coverOf = (f: Firm) => FORMS.cover.find(c => c.id === (f.cover ?? '
 /** Filings and insurance past what a plain LLC with basic insurance pays, which the running costs already hold. */
 /** Interest and payback on the debt a private equity owner put on it. */
 export const peCost = (f: Firm) => (f.pe ? f.pe.debt * (EQUITY.sale.rate + EQUITY.sale.back) : 0)
-export const extraOf = (f: Firm) => peCost(f) + formFee(f) - formOf({}).fee + (coverOf(f).cost ? salesOf(f) * coverOf(f).cost : 0)
+export const savedOn = (f: Firm) => (f.help?.ids ?? []).reduce((n, id) => n + helpSave(id, salesOf(f)), 0)
+export const extraOf = (f: Firm) => peCost(f) - savedOn(f) + formFee(f) - formOf({}).fee + (coverOf(f).cost ? salesOf(f) * coverOf(f).cost : 0)
 /** A fair salary for the owner of a corporation. The rest of the year comes home another way. */
 export const wageOf = (f: Firm, take = takeOf(f)) => Math.round(Math.min(take, Math.max(FORMS.wage.least, Math.min(FORMS.wage.most, take * FORMS.wage[f.boss]))))
 /** Where your part of a year goes. salary owes payroll tax, dist is taxed like income without it, div is a dividend. tax is what the business pays, and stay is what is left inside after that. */
@@ -255,7 +257,7 @@ export function proceeds(life: Life, price: number, part = 1) {
 export type FirmPay = 'cash' | 'loan'
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
 /** What n more cost. A good name gets better leases and better prices. */
-export const openCost = (f: Firm, n: number) => round(kindOf(f.careerId).cost * (1 - stageOf(f).cost - (f.rep - FIRMS.rep.start) * FIRMS.rep.cost), 100) * n
+export const openCost = (f: Firm, n: number) => round(kindOf(f.careerId).cost * (1 - (f.help?.open ?? 0)) * (1 - stageOf(f).cost - (f.rep - FIRMS.rep.start) * FIRMS.rep.cost), 100) * n
 /** Your part of that. Whoever owns the rest pays theirs. */
 export const yourCost = (f: Firm, n: number) => Math.round(openCost(f, n) * mineOf(f))
 export const downOf = (f: Firm, n: number, pay: FirmPay) => (pay === 'cash' ? yourCost(f, n) : Math.round(yourCost(f, n) * stageOf(f).down))
@@ -299,7 +301,7 @@ export function mostOpen(life: Life, pay: FirmPay): number {
   return low
 }
 /** The rate a new business loan would get. */
-export const rateOf = (f: Firm) => LOANS.practice.rate - stageOf(f).rate
+export const rateOf = (f: Firm) => LOANS.practice.rate - stageOf(f).rate - (f.help?.rate ?? 0)
 /** Yearly payments on the business loan, with this much more borrowed and the clock started over. */
 export function firmLoanYear(life: Life, more = 0, rate = LOANS.practice.rate): number {
   const now = loanOf(life)

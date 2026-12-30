@@ -1,17 +1,19 @@
 // What you do with the people in your business, and the one thing a year they need from you.
-import { NAMES, STAFF } from '../data'
+import { STAFF } from '../data'
 import { atOffice, bench, findStaffer, freeSeat, lossOf, madeUp, named, nextSeat, officePeople, peopleAt, placeName, placeOf, promoteStanding, rungTitle, spot, titleOf, topRung, whereOf, type Staffer } from '../crew'
-import { allFirms, firmOf, mineOf, withFirm } from '../firms'
+import { allFirms, firmOf, kindOf, mineOf, withFirm } from '../firms'
 import { missingLine } from '../req'
 import { stream, type Rng } from '../rng'
 import type { Firm, Life, Member, Person } from '../types'
-import { bump, clamp, fresh, inline, lerp, money, round, say, tell, uid, withArticle } from '../util'
+import { bump, clamp, fillIn, fresh, inline, lerp, money, round, say, tell, uid, withArticle } from '../util'
+import { rivalFor } from '../world'
 import { backToContact } from './contacts'
 import { sync } from './firm'
 import { firstName, them } from './people'
 
 const L = STAFF.lines, K = STAFF.cards, Y = STAFF.years
-const put = (t: string, w: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string) => w[k] ?? k).replace(/(^|[.!?] )([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
+const put = fillIn
+const rivalOf = (life: Life, f: Firm) => (f.rival = rivalFor(life, f, kindOf(f.careerId).place))
 export const spell = (n: number) => (n < 1 ? 'first year' : `${n} year${n === 1 ? '' : 's'}`)
 const kinOf = (life: Life, m: Member): Person | undefined => (m.kin ? life.people.find(p => p.id === m.kin) : undefined)
 const words = (m: Member) => { const [they, them_, their] = them(m); return { name: m.name, they, them: them_, their, They: they, are: they === 'they' ? 'are' : 'is' } }
@@ -104,7 +106,7 @@ export function staffAct(life: Life, act: 'raise' | 'promote' | 'move' | 'talk' 
       tell(life, 2, 'bad', put(L.kinGo, { name: firstName(s) }))
     } else {
       say(life, 'work', put(s.years < 1 ? L.letgoShort : L.letgo, { ...words(s), years: spell(s.years) }))
-      if (s.from === 'coworker') backToContact(life, f, s)
+      if (s.from === 'coworker' || s.years >= 2) backToContact(life, f, s)
       out(f, s)
     }
     f.rep = clamp(f.rep + STAFF.letgo.rep, 5, 98)
@@ -181,8 +183,8 @@ function oneYear(life: Life, f: Firm) {
     if (m.kin || m.share) continue
     const [gone, line] = m.age >= 67 ? [true, L.retired] : m.happy < Y.leave && rng.chance(0.6) ? [true, (m.passed ?? 0) >= Y.passed ? L.passed : fresh(life, rng, L.gone)] : [false, '']
     if (!gone) continue
-    say(life, 'work', put(line, { name: m.name, firm: f.name, rival: rng.pick(NAMES.fictional) }))
-    if (m.age < 67 && m.from === 'coworker') backToContact(life, f, m)
+    say(life, 'work', put(line, { name: m.name, firm: f.name, rival: rivalOf(life, f) }))
+    if (m.age < 67 && (m.from === 'coworker' || m.years >= 3 || (m.passed ?? 0) > 1)) backToContact(life, f, m, line === L.passed ? rivalOf(life, f) : undefined)
     out(f, m)
   }
   // Only so many people fit in one head. The least remarkable go back to being faces
@@ -248,7 +250,7 @@ function offerCard(life: Life, f: Firm, rng: Rng): boolean {
   const beat = round(bid * Y.beat, 500)
   const next = s.place >= 0 ? bench(life, f, s.rung, s.place).find(x => x.id !== m.id) : undefined
   const up = nextSeat(life, f, m)
-  const rival = rng.pick(NAMES.fictional)
+  const rival = rivalOf(life, f)
   const share = `${Math.round(Y.share * 100)}%`
   const w = { ...words(m), rival, firm: f.name, bid: money(bid), title: withArticle(m.title), place: whereOf(m), years: spell(m.years), perf: String(m.perf), pay: money(m.pay), loss: money(lossOf(f, m)), earns: s.place >= 0 ? put(K.offer.earns, { place: placeName(s.place), sales: money(placeOf(life, f, s.place).sales) }) : '', next: next ? put(K.offer.next, { name: next.name }) : K.offer.none }
   life.pending.push({
@@ -306,7 +308,7 @@ function settle(life: Life, option: string, data: Record<string, unknown>) {
     f.rep = clamp(f.rep - 2, 5, 98)
     f.fund = Math.max(0, f.fund - Math.round(lossOf(f, s) / 2))
     const seat = s.seat
-    if (s.from === 'coworker') backToContact(life, f, s, String(data.rival))
+    backToContact(life, f, s, String(data.rival))
     out(f, s)
     if (next && !f.crew?.some(m => m.seat === seat)) {
       const m = keep(life, f, next)
@@ -319,6 +321,7 @@ function settle(life: Life, option: string, data: Record<string, unknown>) {
   const m = keep(life, f, s)
   if (option === 'match' && m.happy < 30 && stream(life, 'match').chance(0.5)) {
     say(life, 'bad', put(K.offer.no, { name, rival: String(data.rival) }))
+    backToContact(life, f, m, String(data.rival))
     out(f, m)
     return done(life, f)
   }

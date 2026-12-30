@@ -67,6 +67,7 @@ import firmsFile from '../data/firms.json'
 import staffFile from '../data/staff.json'
 import contactsFile from '../data/contacts.json'
 import partnersFile from '../data/partners.json'
+import worldFile from '../data/world.json'
 import equityFile from '../data/equity.json'
 import formsFile from '../data/forms.json'
 import phrasesFile from '../data/phrases.json'
@@ -231,6 +232,8 @@ export const STAFF = staffFile as unknown as Omit<typeof staffFile, 'kinds' | 's
 }
 export const CONTACTS = contactsFile
 export const PARTNERS = partnersFile
+export interface HelpRow { id: string; label: string; careers: string[]; save?: number; most?: number; rate?: number; open?: number; rep?: number; line: string; you: string }
+export const WORLD = worldFile as Omit<typeof worldFile, 'help'> & { help: HelpRow[] }
 export const EQUITY = equityFile
 export const FORMS = formsFile as unknown as Omit<typeof formsFile, 'list' | 'cover'> & { list: FormRow[]; cover: { id: NonNullable<Firm['cover']>; label: string; detail: string; pays: number; cost: number }[] }
 export const FIRMS = firmsFile as unknown as Omit<typeof firmsFile, 'kinds' | 'bosses' | 'staff' | 'keep' | 'brand' | 'sale' | 'habits'> & {
@@ -339,7 +342,7 @@ export interface AeroEmployer {
   lead: { rung: number; title: string | string[]; years: number; pay: number[] }[]
   pace?: number[]; stock?: { share: number; open: boolean }
 }
-export interface AeroKindDef { check?: string; name: string; short: string; blurb: string; hours: number; stress: number; layoff: number; clear: number | null; clearPay: number; pace: number[]; gpa: number | null; hands?: boolean; madeup?: boolean }
+export interface AeroKindDef { check?: string; name: string; short: string; blurb: string; hours: number; stress: number; layoff: number; clear: number | null; clearPay: number; pace: number[]; gpa: number | null; hands?: boolean }
 /** One way to coach. edge is how much better you do, build lasts, swing makes years wilder, talent pays off with a strong roster and weak with a thin one. */
 export interface CoachOption { id: string; name: string; detail: string; edge?: number; build?: number; swing?: number; talent?: number; weak?: number; seat?: number }
 export interface CoachPath { side: 'offense' | 'defense' | 'special' | 'big'; titles: (string | null)[] }
