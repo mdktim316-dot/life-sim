@@ -629,6 +629,7 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | birth | $2,743 out of pocket and $20,416 in total on employer plans, 2021 to 2023, moved to 2027 dollars. Chances by age are our own rounding of common clinic figures. | [link](https://www.healthsystemtracker.org/spending/health-costs-associated-with-pregnancy-childbirth-and-postpartum-care/) |
 | clinic | One round at a clinic runs about $12,000 to $14,000 plus $3,000 to $6,000 in medication. Success by age and the surrogate price are our own. | [link](https://www.kiplinger.com/personal-finance/finances-of-fertility-choices-and-adoption) |
 | adopt | Private adoption estimates run from $20,000 to $65,000. Foster adoption averages $2,744. The credit is the 2026 maximum, reported by Kiplinger. | [link](https://adoption.com/domestic-adoption) |
+| plan | A 529 moves with part of the market, because most families use the mix that gets safer as the child gets older. expect is what we show for the years ahead, from the 7% a year our stock index compounds at. | tuning |
 
 ## majors.json
 

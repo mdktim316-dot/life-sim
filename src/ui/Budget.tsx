@@ -1,13 +1,14 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Action, Life, Lifestyle } from '../engine'
 import { PURSE, balance } from '../engine/data'
 import { canLive, helperOf, helperStanding, runway } from '../engine/systems/purse'
 import { budget, cushion, freeCash, lifestyleCost, type Budget } from '../engine/systems/budget'
 import { preview } from '../engine/trial'
 import text from '../data/results.json'
-import { Details, Pick, Row, Section, Sure } from './parts'
+import { planKids, planView } from '../engine/systems/kids'
+import { Bar, Details, Pick, Row, Section, Sure } from './parts'
 import { useRoll } from './Pop'
-import { money, plural, short } from './format'
+import { money, pct, plural, short } from './format'
 import { act } from './store'
 
 const STYLES: { id: Lifestyle; label: string; line: string }[] = [
@@ -124,6 +125,50 @@ export function Cushion({ life, cash, bills, quiet }: { life: Life; cash: number
   const line = text.cushion[c.word].replace('{months}', c.months >= 24 ? `${Math.floor(c.months / 12)} years` : c.months < 1.5 ? 'about a month' : `about ${Math.round(c.months)} months`)
   return <p className={c.word === 'none' ? 'warn' : c.word === 'thin' ? 'warn soft' : 'note'}>{line}</p>
 }
+
+/** A 529 for each child: put some in today, or a little every year, and see how far it goes. */
+export function CollegePlans({ life, at }: { life: Life; at?: string }) {
+  const kids = planKids(life)
+  const [who, setWho] = useState(at)
+  const [every, setEvery] = useState(true)
+  const [n, setN] = useState<number | null>(null)
+  const box = useRef<HTMLElement>(null)
+  useEffect(() => { if (at) box.current?.scrollIntoView({ block: 'start' }) }, [at])
+  const p = kids.find(k => k.id === who) ?? kids[0]
+  if (!p) return null
+  const name = p.name.split(' ')[0]
+  const k = p.kid!
+  const free = freeCash(life)
+  const now = k.save ?? 0
+  const top = Math.floor(every ? Math.min(100000, Math.max(now, now + Math.max(0, free))) : Math.min(life.money.cash, Math.max(5000, planView(life, p, 0).total)))
+  const unit = top > 20000 ? 500 : top > 2000 ? 100 : 10
+  const amount = Math.min(top, n ?? (every ? now : 0))
+  const view = planView(life, p, every ? amount : now, every ? 0 : amount)
+  const pick = (id: string) => { setWho(id); setN(null) }
+  const done = () => { if (act({ t: 'fund', who: p.id, amount, ...(every ? { every } : {}) })) setN(null) }
+  return (
+    <section className="block investing" ref={box}>
+      <header><h2>529 college plans</h2><span className="aside">Grows tax free</span></header>
+      {kids.length > 1 && <Pick label="Which child" value={p.id} onPick={pick} options={kids.map(x => ({ id: x.id, label: `${x.name.split(' ')[0]}, ${x.age}` }))} />}
+      <div className="pairs">
+        <Big label={`${name}'s plan`} value={k.fund} moved={false} />
+        <div className={amount !== (every ? now : 0) ? 'moving' : ''}><small>Should cover</small><strong className={view.covers >= 0.99 ? 'good' : ''}>{pct(view.covers)}</strong><small>of college</small></div>
+      </div>
+      <Bar value={view.covers * 100} tone="own" />
+      <p className="note">{k.school ? `${plural(view.years, 'year')} left at ${view.name} come to ${money(view.total)}.` : `${plural(view.years, 'year')} at ${SCHOOLISH[view.name] ?? view.name.toLowerCase()} come to ${money(view.total)}. ${view.holds > 0 ? `The plan should hold about ${short(view.holds)} when ${name} is 18.` : `${name} starts in ${plural(view.wait, 'year')}.`}`}{view.short > 0 ? ` That leaves ${short(view.short)} to find.` : ` Whatever is left goes to ${name}.`}</p>
+      <Pick label="How often" value={every ? 'year' : 'once'} onPick={v => { setEvery(v === 'year'); setN(null) }} options={[{ id: 'year', label: 'Every year' }, { id: 'once', label: 'Put in once' }]} />
+      {top >= 50 ? <>
+        <label className="slide">
+          <span className="row"><span>{every ? 'Out of your free cash' : 'Out of your cash'}</span><b>{money(amount)}{every ? ' a year' : ''}</b></span>
+          <input type="range" min={0} max={top} step={1} value={amount} aria-label="Amount for college" style={{ '--fill': `${(amount / top) * 100}%` } as React.CSSProperties} onChange={e => { const v = Number(e.target.value); setN(v >= top * 0.99 ? top : Math.round(v / unit) * unit) }} />
+        </label>
+        {!every && <Cushion life={life} cash={life.money.cash - amount} quiet />}
+        <button className="go" disabled={every ? Math.abs(amount - now) < 1 : amount < 50} onClick={done}>{every ? (amount > 0 && Math.abs(amount - now) < 1 ? `${money(now)} goes in every year` : amount > 0 ? `Save ${money(amount)} every year` : now > 0 ? 'Stop saving every year' : 'Pick an amount') : amount >= 50 ? `Put in ${money(amount)}` : 'Pick an amount'}</button>
+      </> : <p className="note">{every ? 'You have no free cash to set aside right now.' : 'You have no cash to put in yet.'}</p>}
+    </section>
+  )
+}
+const SCHOOLISH: Record<string, string> = { 'Community college': 'a community college', 'In-state public': 'a state school', 'Ivy-level': 'an Ivy-level school' }
 
 /** Two numbers and a slider: move cash once, or set aside some of every year. */
 export function InvestPanel({ life }: { life: Life }) {

@@ -175,6 +175,8 @@ export const migrations: Record<number, (life: any) => any> = {
     life.sport.pro = rest
     return life
   },
+  // Version 25: a child's college fund is a 529 plan and can fill itself every year. Nobody had set that up yet
+  24: life => life,
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

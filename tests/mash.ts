@@ -75,7 +75,7 @@ export function moves(life: Life, rng: Rng, all = true): Action[] {
   )
   if (life.career.job?.firm) wild.push({ t: 'grow', n: rng.int(1, 3), pay: rng.pick(['cash', 'loan']) }, { t: 'grow', n: 1, pay: 'loan' }, { t: 'firmBoss', value: rng.pick(['you', 'manager', 'office']) }, { t: 'firmStaff', value: rng.pick(['lean', 'right', 'extra']) }, { t: 'firmKeep', value: rng.pick(['home', 'some', 'most']) }, { t: 'firmDraw', amount: rng.range(0, 90000) }, ...life.people.filter(p => p.role === 'child').flatMap(p => [{ t: 'bringIn' as const, who: p.id }, { t: 'handOver' as const, who: p.id }]))
   if (near.length) wild.push({ t: 'moveIn' }, { t: 'moveIn' }, { t: 'propose', ring: 'none' }, { t: 'propose', ring: 'band' }, { t: 'prenup' }, { t: 'wed', wedding: rng.pick(LOVE.weddings).id }, { t: 'clinic', kind: rng.pick(['round', 'surrogate']) }, { t: 'adopt', kind: rng.pick(['foster', 'private']) }, { t: 'breakUp' }, { t: 'divorce', way: rng.pick(LOVE.divorce.ways).id, custody: 'half' }, ...near.map(p => ({ t: 'with' as const, id: 'time', who: p.id })))
-  for (const p of life.people) if (p.role === 'child') wild.push({ t: 'raise', who: p.id, value: rng.pick(['easy', 'steady', 'push']) }, { t: 'fund', who: p.id, amount: rng.range(100, 3000) })
+  for (const p of life.people) if (p.role === 'child') wild.push({ t: 'raise', who: p.id, value: rng.pick(['easy', 'steady', 'push']) }, { t: 'fund', who: p.id, amount: rng.range(100, 3000) }, { t: 'fund', who: p.id, amount: rng.range(0, 9000), every: true })
   if (life.career.aero || life.edu.current) wild.push(...flight(life, rng))
   if (life.sport.pro) wild.push(...star(rng), ...star(rng), ...star(rng), ...star(rng))
   else if (canDraft(life)) wild.push({ t: 'enterDraft' }, { t: 'enterDraft' })

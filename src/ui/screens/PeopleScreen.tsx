@@ -3,12 +3,12 @@ import type { Kid, Life, Person } from '../../engine'
 import { LOVE, careerById } from '../../engine/data'
 import { activityBlock, activityCost, doneThisYear, peopleActions } from '../../engine/systems/activities'
 import { appeal, around, readiness, ringsFor, splitFor, wasAsked, weddingPrice, yearsMarried, yearsWith } from '../../engine/systems/love'
-import { adoptView, babyOdds, clinicView, gradeOf, kidRoom, reportCard } from '../../engine/systems/kids'
+import { adoptView, babyOdds, canSave, clinicView, gradeOf, kidRoom, planView, reportCard } from '../../engine/systems/kids'
 import { custodyShare, doing, firstName, inLawOf, kidsBill, kidsOf, littleOnes, mateOf, mateView, roleName, traitOf } from '../../engine/systems/people'
 import { firmOf, placesWord } from '../../engine/firms'
 import { knowsWorth, worthOf } from '../../engine/systems/worth'
 import { cityCost } from '../../engine/util'
-import { AmountSheet, Bar, MenuRow, Page, Pick, Row, Section, Sheet, Sure } from '../parts'
+import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Sure } from '../parts'
 import { icons } from '../icons'
 import { money } from '../format'
 import { act, back, open } from '../store'
@@ -68,7 +68,7 @@ const years = (n: number) => (n < 1 ? 'This year' : `${n} year${n === 1 ? '' : '
 // ---- One person ----
 export function PersonPage({ life, id }: { life: Life; id?: string }) {
   const p = life.people.find(x => x.id === id && x.alive)
-  const [asking, setAsking] = useState<'propose' | 'end' | 'divorce' | 'fund' | null>(null)
+  const [asking, setAsking] = useState<'propose' | 'end' | 'divorce' | null>(null)
   if (!p) return <Page title="People"><p className="note pad">They are not in your life anymore.</p></Page>
   const t = traitOf(p)
   const mate = ['partner', 'fiance', 'spouse'].includes(p.role)
@@ -90,7 +90,9 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
         {p.role === 'partner' && <Step title="Propose" r={readiness(life, p, 'propose')} no={life.memory.flags[`asked_${p.id}`] === life.turn ? 'You asked this year' : undefined} onClick={() => setAsking('propose')} />}
         {p.role === 'fiance' && <button onClick={() => open('wedding')}><b>Plan the wedding</b><small>City hall to {money(weddingPrice(life, 'grand').cost)}, prenup too</small></button>}
       </div>}
-      {kid && p.age < 18 && <Raising life={life} p={p} kid={kid} onFund={() => setAsking('fund')} />}
+      {kid && p.age < 18 && <Raising life={life} p={p} kid={kid} />}
+
+      {kid && canSave(p) && <nav className="menulist flat"><MenuRow icon={icons.school} title="529 college plan" note={planNote(life, p)} onClick={() => open('invest', p.id)} /></nav>}
 
       {worth && <Section title="Work and money">
         {p.work ? <Row label={doing(p)} note="A year, before taxes" value={money(p.work.pay)} /> : <Row label="Work" value={doing(p)} />}
@@ -140,15 +142,18 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
       )}
       {asking === 'end' && <Sure title={`End it with ${name}?`} yes="End it" text={life.love.together ? 'You would each need your own place, and your own rent.' : 'You would both go back to being single.'} onYes={() => { act({ t: 'breakUp' }); back() }} onClose={() => setAsking(null)} />}
       {asking === 'divorce' && <DivorceSheet life={life} p={p} onClose={() => setAsking(null)} />}
-      {asking === 'fund' && <AmountSheet title={`${name}'s college fund`} verb="Put in" max={life.money.cash} note={() => 'It grows about 3% a year plus part of what the market does. What is left after school goes to them.'} onDone={n => act({ t: 'fund', who: p.id, amount: n })} onClose={() => setAsking(null)} />}
     </Page>
   )
+}
+const planNote = (life: Life, p: Person) => {
+  const k = p.kid!
+  return k.fund < 1 && !k.save ? 'Nothing saved yet' : `${money(k.fund)}${k.save ? `, plus ${money(k.save)} a year` : ''}. Should cover ${pct(planView(life, p).covers)}`
 }
 function Step({ title, r, no, detail, onClick }: { title: string; r: { status: string; why: string }; no?: string; detail?: string; onClick: () => void }) {
   const off = !!no || r.status === 'no'
   return <button disabled={off} onClick={onClick}><b>{title}</b><small>{no ?? `${r.why}${!off && detail ? `. ${detail}` : ''}`}</small></button>
 }
-function Raising({ life, p, kid, onFund }: { life: Life; p: Person; kid: Kid; onFund: () => void }) {
+function Raising({ life, p, kid }: { life: Life; p: Person; kid: Kid }) {
   const cost = kidsBill(life)
   const n = littleOnes(life).length
   return (
@@ -156,7 +161,6 @@ function Raising({ life, p, kid, onFund }: { life: Life; p: Person; kid: Kid; on
       <Pick label="How you raise them" value={kid.raise} options={LOVE.raise.map(r => ({ id: r.id as Kid['raise'], label: r.name, detail: r.detail }))} onPick={value => act({ t: 'raise', who: p.id, value })} />
       {(['happiness', 'smarts', 'discipline', 'health'] as const).map(k => <div className="meter" key={k}><span>{k[0].toUpperCase() + k.slice(1)}</span><Bar value={kid.stats[k]} tone="own" /><b>{Math.round(kid.stats[k])}</b></div>)}
       {p.age >= 6 && <Row label="At school" note={`${Math.round(gradeOf(p))} of 100. ${LOVE.kidJobs.grades.state} gets into a state school at 18, ${LOVE.kidJobs.grades.top} into a famous one`} value={reportCard(p)} />}
-      <Row label="College fund" value={<button className="link" onClick={onFund}>{money(kid.fund)}. Add</button>} />
       <Row label={n > 1 ? 'All your kids cost' : 'What a year costs'} note={cost.care >= 1 ? `${money(cost.care)} of it is child care` : 'Food, clothes and everything they lose'} value={money(cost.home + cost.care)} />
     </Section>
   )

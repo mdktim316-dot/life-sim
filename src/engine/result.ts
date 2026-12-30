@@ -14,7 +14,7 @@ import { findListing } from './systems/dealers'
 import { fill } from './systems/events'
 import { findHome, homeQuote, lenderIncome, loanOf, theHome } from './systems/homes'
 import { partPay, partStanding, partTime, recruiterStanding } from './systems/hiring'
-import { clinicView } from './systems/kids'
+import { clinicView, planView } from './systems/kids'
 import { appeal, around } from './systems/love'
 import { loanWord } from './systems/loans'
 import { rentCost } from './systems/money'
@@ -283,7 +283,11 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
     case 'hopes': return b.love.hopes === action.value ? yes({ reason: action.value === 'yes' ? 'You are trying. The log tells you when there is news.' : action.value === 'open' ? 'If it happens, it happens.' : 'Not now. You can bring it up again whenever you like.' }, 'plain') : no({ who: firstName(mateOf(b)!) }, [])
     case 'clinic': { const words = { odds: pct(clinicView(a, action.kind).odds) }; return b.pending.length > a.pending.length ? yes(words) : no(words, []) }
     case 'adopt': return yes()
-    case 'fund': return yes({ who: name(action.who), amount: money(a.money.cash - b.money.cash) })
+    case 'fund': {
+      if (!action.every) return yes({ who: name(action.who), amount: money(a.money.cash - b.money.cash) })
+      const p = b.people.find(x => x.id === action.who)
+      return p?.kid?.save ? { key: 'every', tone: 'good', words: { who: name(action.who), amount: money(p.kid.save), covers: pct(planView(b, p).covers) } } : { key: 'no', tone: 'plain', words: { who: name(action.who) } }
+    }
     default: return null
   }
 }

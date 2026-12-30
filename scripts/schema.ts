@@ -365,6 +365,7 @@ export const loveFile = z.strictObject({
   clinic: z.strictObject({ ...cited, round: pay, odds: curve, surrogate: pay, surrogateOdds: share, mostAge: pay }),
   adopt: z.strictObject({ ...cited, minAge: pay, minIncome: pay, private: pay, foster: pay, wait: z.tuple([z.number().int(), z.number().int()]), credit: pay, clean: z.boolean() }),
   raise: z.array(z.strictObject({ id: z.enum(['easy', 'steady', 'push']), name: z.string(), detail: z.string(), rel: z.number(), happy: z.number(), smarts: z.number(), discipline: z.number() })).length(3),
+  plan: z.strictObject({ ...cited, rate: share, stock: share, expect: share, knows: z.number().int(), most: z.number().int() }),
   kidHours: z.strictObject({ ...cited, note: z.string(), under5: pay, under12: pay, under18: pay, more: share, withPartner: share }),
   kidJobs: z.strictObject({ ...cited, note: z.string(), degree: jobOdds, trade: jobOdds, none: jobOdds, grades: z.strictObject({ note: z.string(), trade: pay, college: pay, state: pay, top: pay }), grad: z.array(z.strictObject({ program: z.string(), career: z.string(), smarts: pay, discipline: pay, odds: share })) }),
   starts: z.looseObject({ ...cited, note: z.string() }),

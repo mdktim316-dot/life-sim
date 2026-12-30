@@ -69,7 +69,7 @@ export function budget(life: Life): Budget {
     { name: 'Kids and support', lines: [['Home, food and activities', f.kids.home], ['Child care', f.kids.care], ['Their school', f.kids.school], ['Child support', f.kids.support], ['Alimony', f.kids.alimony]] },
     { name: 'School', lines: [['Your share of the cost', share], ['From savings or loans', -gap]] },
     { name: 'Debt payments', lines: [['Student loans', f.bill.yearly], ['Other loans', f.debtDue - f.bill.yearly - f.cardMin - mortgage], ['Credit card', f.cardMin + s.cardPaid]] },
-    { name: 'Savings set up', lines: [['401(k)', f.k401], ['Roth IRA', s.roth], ['Investments', s.brokerage]] },
+    { name: 'Savings set up', lines: [['401(k)', f.k401], ['Roth IRA', s.roth], ['529 plans', s.college], ['Investments', s.brokerage]] },
   ]
   const of = (name: string) => sum(parts.find(p => p.name === name)!.lines.map(l => l[1]))
   const out = { taxes: of('Taxes'), housing: of('Housing'), living: of('Living costs'), cars: of('Cars'), kids: of('Kids and support'), school: of('School'), debts: of('Debt payments'), saving: of('Savings set up') }

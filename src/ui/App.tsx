@@ -212,7 +212,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'networth': return <NetWorthScreen life={life} />
     case 'economy': return <EconomyScreen life={life} />
     case 'bank': return <BankScreen life={life} />
-    case 'invest': return <InvestScreen life={life} />
+    case 'invest': return <InvestScreen life={life} kid={page.arg} />
     case 'loans': return <LoansScreen life={life} />
     case 'goals': return <GoalsScreen life={life} />
     case 'shopping': return <ShoppingScreen life={life} />

@@ -10,7 +10,7 @@ import { isStudent } from '../../engine/systems/loans'
 import { cardLimit } from '../../engine/systems/wallet'
 import { careerById } from '../../engine/data'
 import { carsValue, firmValue, homesValue, invested, netWorth, sum, totalDebt } from '../../engine/util'
-import { Cushion, Helpers, InvestPanel } from '../Budget'
+import { CollegePlans, Cushion, Helpers, InvestPanel } from '../Budget'
 import { StockList } from './AeroScreen'
 import { freeCash } from '../../engine/systems/budget'
 import { AmountSheet, Bar, Details, Page, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
@@ -70,7 +70,7 @@ export function BankScreen({ life }: { life: Life }) {
   )
 }
 
-export function InvestScreen({ life }: { life: Life }) {
+export function InvestScreen({ life, kid }: { life: Life; kid?: string }) {
   const [move, setMove] = useState<'sell' | 'k401' | 'roth' | null>(null)
   const m = life.money
   const pay = life.career.job?.pay ?? 0
@@ -82,6 +82,7 @@ export function InvestScreen({ life }: { life: Life }) {
     <Page title="Investments">
       <div className="hero"><small>Invested</small><strong>{money(invested(life))}</strong>{m.sheet && <span className={m.sheet.growth < 0 ? 'bad' : 'good'}>{m.sheet.growth < 0 ? 'Lost' : 'Gained'} {money(Math.abs(m.sheet.growth))} in the market last year</span>}</div>
       <InvestPanel life={life} />
+      <CollegePlans life={life} at={kid} />
       <Helpers life={life} />
       <Section title="Retirement saving" aside="Every year">
         <Slide label="401(k)" value={m.save.k401} max={0.4} step={0.01} show={n => pct(n)} onSet={value => act({ t: 'save', key: 'k401', value })}
@@ -180,7 +181,7 @@ function KidMoney({ life }: { life: Life }) {
 function LastYear({ s }: { s: YearSheet }) {
   const inn: [string, number][] = [['Salary', s.salary], ['Bonus', s.bonus], ['Your spouse', s.spouse ?? 0], ['Other income', s.other], ['Employer match', s.match], ['Borrowed', s.borrowed]]
   const out: [string, number][] = [['Federal tax', s.fedTax], ['Social Security and Medicare', s.payroll], ['State tax', s.stateTax], ['Housing', s.housing], ['Living costs', s.living], ['Health', s.health], ['Cars', s.cars], ['Kids and support', s.kids ?? 0], ['School', s.school], ['Debt payments', s.debt], ['Unplanned spending', s.leak]]
-  const kept: [string, number][] = [['401(k), with match', s.k401 + s.match], ['Roth IRA', s.roth], ['Brokerage', s.brokerage], ['Card paid down', s.cardPaid], ['Cash', s.left]]
+  const kept: [string, number][] = [['401(k), with match', s.k401 + s.match], ['Roth IRA', s.roth], ['529 plans', s.college ?? 0], ['Brokerage', s.brokerage], ['Card paid down', s.cardPaid], ['Cash', s.left]]
   const group = (rows: [string, number][]) => rows.filter(r => Math.abs(r[1]) >= 1).map(([k, v]) => <Row key={k} label={k} value={money(v)} />)
   return (
     <Section title="Last year in full" aside={`Age ${s.age}`}>

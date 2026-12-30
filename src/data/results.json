@@ -217,7 +217,9 @@
       "no": { "stamp": "It did not take", "title": "Not this time", "why": "The odds were {odds}. You can try one round a year.", "stay": "Stay here" }
     },
     "adopt": { "yes": { "stamp": "On the list", "title": "Your family is on a list now", "why": "It takes one to three years. The log tells you the day it happens." } },
-    "fund": { "yes": { "stamp": "Saved", "title": "{amount} for {who}", "why": "It grows every year, and what is left after school goes to them.", "stay": "Stay here" } }
+    "fund": { "yes": { "stamp": "Saved", "title": "{amount} for {who}", "why": "It grows every year, and what is left after school goes to them.", "stay": "Stay here" },
+      "every": { "stamp": "Set up", "title": "{amount} a year for {who}", "why": "It goes into the 529 plan before you can spend it. At this pace it should cover {covers} of college.", "stay": "Stay here" },
+      "no": { "stamp": "Stopped", "title": "No more yearly money for {who}", "why": "What is in the 529 plan stays there and keeps growing.", "stay": "Stay here" } }
   },
   "cards": {
     "draft": {

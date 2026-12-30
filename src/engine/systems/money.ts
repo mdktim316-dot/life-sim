@@ -15,6 +15,7 @@ import type { WorkYear } from './career'
 import { monthlyRent, short } from './rentals'
 import { nowhere } from './nest'
 import { habitNext, helperOf } from './purse'
+import { fillPlans, planYearly } from './kids'
 
 /** Rent, or your share of it. A home you own is counted separately, because you may own several. */
 export function rentCost(life: Life): number {
@@ -122,10 +123,13 @@ export function spread(life: Life, f: ReturnType<typeof flows>, available: numbe
   const rothCap = Math.min(rothLimit(life.age, f.taxable, f.filing), f.wages)
   const roth = f.wages > 0 ? Math.min(rothCap * m.save.roth, Math.max(0, available)) : 0
   available -= roth
+  // The 529 plans fill before your own investing does
+  const college = Math.min(planYearly(life), Math.max(0, available))
+  available -= college
   // What they put away at work counts as money the two of you invested
   const theirs = f.spouse?.own ? f.matePay * LOVE.habits[f.spouse.own.habit].save : 0
   const brokerage = Math.min((f.gross - f.matePay) * m.save.brokerage + theirs, Math.max(0, available))
-  return { cardPaid, rothCap, roth, brokerage, leak, rest: available - brokerage }
+  return { cardPaid, rothCap, roth, college, brokerage, leak, rest: available - brokerage }
 }
 
 /** The yearly money screen: in, taxes, living, debt, savings, what's left. */
@@ -265,8 +269,9 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   available = Math.max(0, available)
 
   // What is left: card first, then the saving you set up, then the bank
-  const { cardPaid, rothCap, roth, brokerage, leak, rest } = spread(life, f, available)
+  const { cardPaid, rothCap, roth, college, brokerage, leak, rest } = spread(life, f, available)
   m.card -= cardPaid
+  fillPlans(life, college)
   available = rest
   m.cash += available
   if (m.card > 0 && m.cash > 2500) {
@@ -294,7 +299,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   const sheet: YearSheet = {
     age: life.age, salary: Math.round(work.salary + (inSchool ? school.earned : 0)), bonus: work.bonus, other: Math.round(other), k401: Math.round(k401), match: Math.round(matched), matchMissed: Math.round(matchMissed),
     fedTax: Math.round(fedTax), payroll: Math.round(payroll), stateTax: Math.round(stTax), housing: Math.round(housing), living: Math.round(living), health: Math.round(health), cars: Math.round(cars),
-    school: Math.round(school.paid), debt: Math.round(paidDebt), interest: Math.round(interest), roth: Math.round(roth), brokerage: Math.round(brokerage), leak: Math.round(leak), cardPaid: Math.round(cardPaid), left: Math.round(m.cash - startCash) || 0, growth: Math.round(growth), borrowed: Math.round(borrowed), ...(matePay ? { spouse: Math.round(matePay) } : {}), ...(Math.abs(kids.total) >= 1 ? { kids: Math.round(kids.total) } : {}),
+    school: Math.round(school.paid), debt: Math.round(paidDebt), interest: Math.round(interest), roth: Math.round(roth), brokerage: Math.round(brokerage), leak: Math.round(leak), cardPaid: Math.round(cardPaid), left: Math.round(m.cash - startCash) || 0, growth: Math.round(growth), borrowed: Math.round(borrowed), ...(matePay ? { spouse: Math.round(matePay) } : {}), ...(Math.abs(kids.total) >= 1 ? { kids: Math.round(kids.total) } : {}), ...(college >= 1 ? { college: Math.round(college) } : {}),
   }
   m.sheet = sheet
   if (matchMissed > 400 && life.career.job && life.career.job.years === 2) {

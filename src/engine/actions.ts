@@ -173,7 +173,7 @@ function run(life: Life, action: Action): string | null {
     case 'clinic': return clinic(life, action.kind)
     case 'adopt': return adopt(life, action.kind)
     case 'raise': return raiseKid(life, action.who, action.value)
-    case 'fund': return fundKid(life, action.who, action.amount)
+    case 'fund': return fundKid(life, action.who, action.amount, action.every)
     case 'sat':
       return takeSat(life)
     case 'internTarget':

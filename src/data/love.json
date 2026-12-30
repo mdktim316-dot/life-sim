@@ -179,6 +179,7 @@
     {"id": "steady", "name": "Steady", "detail": "Bedtimes, chores and a reason for both.", "rel": 0.4, "happy": 2, "smarts": 4, "discipline": 8},
     {"id": "push", "name": "Push hard", "detail": "Tutors, practice and high expectations. Results now, distance later.", "rel": -1.6, "happy": -9, "smarts": 11, "discipline": 13}
   ],
+  "plan": { "source": "tuning", "check": "A 529 moves with part of the market, because most families use the mix that gets safer as the child gets older. expect is what we show for the years ahead, from the 7% a year our stock index compounds at.", "rate": 0.03, "stock": 0.4, "expect": 0.058, "knows": 14, "most": 22 },
   "kidHours": {
     "source": "tuning",
     "note": "Hours a week one child takes from you, by age. A partner at home takes some of it.",

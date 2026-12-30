@@ -161,7 +161,7 @@ export interface YearSheet {
   age: number; salary: number; bonus: number; other: number; k401: number; match: number; matchMissed: number
   fedTax: number; payroll: number; stateTax: number; housing: number; living: number; health: number; cars: number; school: number
   debt: number; interest: number; roth: number; brokerage: number; leak: number; cardPaid: number; left: number; growth: number; borrowed: number
-  spouse?: number; kids?: number
+  spouse?: number; kids?: number; college?: number
 }
 export interface Money {
   cash: number; brokerage: number; basis: number; k401: number; roth: number; rothBasis: number
@@ -214,7 +214,8 @@ export interface Kid {
   stats: { health: number; happiness: number; smarts: number; looks: number; discipline: number }
   /** Works in your business, or owns it now. since is your age when they came in, before is the job they left */
   firm?: { since: number; at: string; before: PersonWork | null; owns?: Firm; debt?: number }
-  fund: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; college?: string; short?: boolean; debt?: number; saved?: number
+  /** The 529 plan: what it holds, and what goes in every year */
+  fund: number; save?: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; college?: string; short?: boolean; debt?: number; saved?: number
 }
 export interface Person {
   id: string; role: Role; name: string; pronoun: Pronoun; age: number; rel: number; alive: boolean; note?: string
@@ -359,7 +360,7 @@ export type Action =
   | { t: 'clinic'; kind: 'round' | 'surrogate' }
   | { t: 'adopt'; kind: 'foster' | 'private' }
   | { t: 'raise'; who: string; value: Kid['raise'] }
-  | { t: 'fund'; who: string; amount: number }
+  | { t: 'fund'; who: string; amount: number; every?: boolean }
   | { t: 'premed'; value: boolean }
   | { t: 'path'; value: string | null }
   | { t: 'studyTest'; value: string | null }

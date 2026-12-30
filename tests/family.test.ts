@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { newLife, perform, replay, step, type Action, type Life } from '../src/engine'
 import { LOVE } from '../src/engine/data'
 import { appeal, around, matchmaker, readiness, splitFor, startSeeing, wed, weddingPrice } from '../src/engine/systems/love'
-import { adoptView, babyOdds, clinicView, gradeOf } from '../src/engine/systems/kids'
+import { adoptView, babyOdds, clinicView, gradeOf, planView } from '../src/engine/systems/kids'
 import { childCredit, joinMoney, kidHours, kidsBill, kidsOf, mateOf, spouseOf } from '../src/engine/systems/people'
 import { heirsOf } from '../src/engine/systems/score'
 import { netWorth } from '../src/engine/util'
@@ -276,4 +276,35 @@ describe('family lives', () => {
       }
     }
   }, 30000)
+})
+
+describe('the 529 plan', () => {
+  it('fills itself every year out of free cash, and the year ahead already counts it', async () => {
+    const { budget } = await import('../src/engine/systems/budget')
+    const life = married()
+    const kid = baby(life)
+    life.career.job!.pay = 120000
+    const before = budget(life).free
+    expect(perform(life, { t: 'fund', who: kid.id, amount: 6000, every: true })).toBeNull()
+    expect(before - budget(life).free).toBeCloseTo(6000, -1)
+    const covers = planView(life, kid).covers
+    expect(covers).toBeGreaterThan(planView(life, kid, 0).covers)
+    advance(life)
+    expect(kid.kid!.fund).toBeGreaterThan(5000)
+    expect(life.money.sheet!.college).toBe(6000)
+    life.pending = []
+    expect(perform(life, { t: 'fund', who: kid.id, amount: 0, every: true })).toBeNull()
+    expect(kid.kid!.save).toBeUndefined()
+  })
+  it('puts in nothing in a year that could not cover it, and ends with school', () => {
+    const life = married()
+    const kid = baby(life)
+    kid.kid!.save = 90000
+    life.career.job!.pay = 30000
+    advance(life)
+    expect(life.money.sheet!.college ?? 0).toBeLessThan(20000)
+    Object.assign(kid, { age: 30, work: null })
+    expect(perform(life, { t: 'fund', who: kid.id, amount: 500, every: true })).not.toBeNull()
+    expect(perform(life, { t: 'fund', who: kid.id, amount: 500 })).not.toBeNull()
+  })
 })

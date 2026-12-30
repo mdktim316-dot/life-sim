@@ -40,6 +40,7 @@
 
 ## Who looks after it
 
+- **529 plans** sit on the investing page: pick a child, put money in once or every year, and see the balance and how much of college it should cover. The yearly amount comes out of free cash after the card and the Roth and before other investing, and a thin year puts in less. It grows 3% a year plus 40% of what stocks do (`love.json`, `plan`). Under 14 the estimate assumes a state school, after that it follows their grades. It stays out of your net worth, because it is theirs. The child's page only links here.
 - One investing page, under Assets, for every career. Anybody with $100,000 in cash and investments can hire one of three: a fee-only planner (1% a year, invests spare cash, cuts impulse buys), a wealth manager on commission (no bill, a 5.5% sales charge and 1.8% a year inside the funds), or a family friend whose fund is gone in three to seven years. The page shows what the first two cost last year.
 - Company stock from aerospace jobs and money saved in a business show there too. The career pages link to it.
 

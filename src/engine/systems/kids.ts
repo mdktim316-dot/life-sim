@@ -3,7 +3,7 @@ import { LOVE, NAMES, gradProgram, PEOPLE, SCHOOL_TYPES, STATE_SCHOOLS, cityById
 import { hash, Rng, stream } from '../rng'
 import type { Kid, Life, Person, Pronoun, Wealth } from '../types'
 import { hasHealthCover } from '../cond'
-import { big, bump, clamp, inline, isMinor, lerp, money, say, tell, uid, news } from '../util'
+import { big, bump, clamp, inline, isMinor, lerp, money, say, sum, tell, uid, news } from '../util'
 import { charge } from './wallet'
 import { article, doing, line, findWork, firstName, freshName, kidsOf, littleOnes, mateOf, meetPerson, ownYear, pronounWord, spousePay, traitOf } from './people'
 
@@ -149,15 +149,56 @@ export function raiseKid(life: Life, who: string, value: KidRaise): string | nul
   p.kid.raise = value
   return null
 }
-export function fundKid(life: Life, who: string, amount: number): string | null {
+/** Still young enough, or still in school, to save for. */
+export const canSave = (p: Person) => !!p.kid && (p.age < 18 || (!!p.kid.school && p.age <= LOVE.plan.most))
+/** Kids with a 529, or who could have one. */
+export const planKids = (life: Life) => kidsOf(life).filter(canSave)
+/** Puts money in a child's 529, once or every year from here on. */
+export function fundKid(life: Life, who: string, amount: number, every = false): string | null {
   const p = kidsOf(life).find(x => x.id === who)
-  if (!p?.kid || (p.age > 22 && !p.kid.school)) return 'There is no school to save for.'
+  if (!p?.kid || !canSave(p)) return 'There is no school to save for.'
+  const name = firstName(p)
+  if (every) {
+    if (!Number.isFinite(amount) || amount < 0) return 'Pick an amount.'
+    if (amount >= 1) p.kid.save = Math.round(amount)
+    else delete p.kid.save
+    say(life, 'money', amount >= 1 ? `You set up ${money(amount)} a year for ${name}'s 529 plan.` : `You stopped the yearly money for ${name}'s 529 plan.`)
+    return null
+  }
   if (!Number.isFinite(amount) || amount < 50) return 'Pick an amount.'
   if (amount > life.money.cash) return `You have ${money(life.money.cash)}.`
   life.money.cash -= amount
   p.kid.fund += amount
-  say(life, 'money', `You put ${money(amount)} into ${firstName(p)}'s college fund. It holds ${money(p.kid.fund)}.`)
+  say(life, 'money', `You put ${money(amount)} into ${name}'s 529 plan. It holds ${money(p.kid.fund)}.`)
   return null
+}
+/** What the yearly plans add up to. */
+export const planYearly = (life: Life) => sum(planKids(life).map(p => p.kid!.save ?? 0))
+/** The yearly money goes in, less for everybody in a year that could not cover it. */
+export function fillPlans(life: Life, paid: number) {
+  const want = planYearly(life)
+  if (want > 0) for (const p of planKids(life)) p.kid!.fund += (p.kid!.save ?? 0) * (paid / want)
+}
+/** Where a child is headed and what all of it would cost. Too young to tell means a state school. */
+export function collegeCost(life: Life, p: Person) {
+  const g = gradeOf(p)
+  const bar = LOVE.kidJobs.grades
+  const id = g >= bar.top ? 'ivy' : g >= bar.state ? 'in_state' : 'community'
+  const type = SCHOOL_TYPES.find(t => t.id === (p.age < LOVE.plan.knows ? 'in_state' : id))!
+  const income = (life.career.job?.pay ?? 0) + spousePay(life)
+  const yearly = Math.round(income > 170000 ? type.budget : type.net)
+  return { type, yearly, total: yearly * type.years }
+}
+/** What a 529 should hold when school starts, and how much of the bill that is. */
+export function planView(life: Life, p: Person, save = p.kid!.save ?? 0, extra = 0) {
+  const k = p.kid!
+  const cost = k.school ? { name: k.school.name, total: k.school.yearly * k.school.left, years: k.school.left } : (({ type, total }) => ({ name: type.name, total, years: type.years }))(collegeCost(life, p))
+  const wait = Math.max(0, 18 - p.age)
+  let holds = k.fund + extra
+  for (let i = 0; i < wait; i++) holds = (holds + save) * (1 + LOVE.plan.expect)
+  // What goes in while they are in school counts too
+  const during = save * Math.max(0, k.school ? cost.years - 1 : 0)
+  return { ...cost, wait, holds: Math.round(holds), covers: cost.total > 0 ? Math.min(1, (holds + during) / cost.total) : 1, short: Math.max(0, Math.round(cost.total - holds - during)) }
 }
 /** School readiness: how the teachers would put it, in one number. */
 export const gradeOf = (p: Person) => (p.kid ? p.kid.stats.smarts * 0.58 + p.kid.stats.discipline * 0.42 : 0)
@@ -180,7 +221,7 @@ function grow(life: Life, p: Person, rng: Rng) {
   pull('smarts', 48 + (life.stats.smarts - 50) * 0.4 + how.smarts + near * 0.4 + { poor: -4, working: -2, middle: 0, upper: 4, rich: 6 }[worthOf(life)], 0.055)
   pull('discipline', 46 + (traitOf(p).drive - 0.55) * 24 + how.discipline + (life.stats.discipline - 50) * 0.35 + near * 0.3, 0.09)
   pull('health', 78, 0.15)
-  k.fund = k.fund > 0 ? k.fund * (1 + 0.03 + life.world.stock * 0.4) : 0
+  k.fund = k.fund > 0 ? k.fund * (1 + LOVE.plan.rate + life.world.stock * LOVE.plan.stock) : 0
 }
 /** What a household making this much looks like from a kid's bedroom. */
 export const levelOf = (pay: number): Wealth => pay > 350000 ? 'rich' : pay > 170000 ? 'upper' : pay > 70000 ? 'middle' : pay > 38000 ? 'working' : 'poor'
@@ -219,23 +260,20 @@ function finishHigh(life: Life, p: Person) {
     tell(life, 1, 'good', `${name} graduated high school and wanted to learn a trade, not sit in another classroom.`)
     return firstJob(life, p, rng, 'trade')
   }
-  const income = (life.career.job?.pay ?? 0) + spousePay(life)
   const state = STATE_SCHOOLS.filter(s => s.state === cityById(life.city).state)
   const typeId = g >= bar.top ? 'ivy' : g >= bar.state ? 'in_state' : 'community'
-  const type = SCHOOL_TYPES.find(t => t.id === typeId)!
   const fits = state.filter(s => (g >= 72 ? s.tier >= 2 : s.tier <= 2))
   const names = NAMES.schools as unknown as { ivy: string[]; community: Record<string, string> }
   const school = typeId === 'ivy' ? rng.pick(names.ivy) : typeId === 'community' ? names.community[cityById(life.city).state] ?? 'the community college' : (rng.pick(fits.length ? fits : state.length ? state : STATE_SCHOOLS)).name
-  const yearly = Math.round(income > 170000 ? type.budget : type.net)
-  const total = yearly * type.years
+  const { type, yearly, total } = collegeCost(life, p)
   const fund = Math.round(k.fund)
   const short = Math.max(0, total - fund)
   life.pending.push({
     id: uid(life, 'p'), kind: 'college', title: `${name} got into ${school}`,
-    text: `${pronounWord(p, 'She', 'He', 'They')} read the email twice, then handed you the phone. ${type.years === 2 ? 'Two' : 'Four'} years come to about ${money(total)}${fund > 0 ? `, and the college fund holds ${money(fund)}` : ''}.`,
+    text: `${pronounWord(p, 'She', 'He', 'They')} read the email twice, then handed you the phone. ${type.years === 2 ? 'Two' : 'Four'} years come to about ${money(total)}${fund > 0 ? `, and the 529 plan holds ${money(fund)}` : ''}.`,
     options: [
-      { id: 'all', label: short ? 'Pay for all of it' : 'Pay it from the fund', detail: short ? `${money(short / type.years)} a year from you` : `${money(total)}, already saved` },
-      ...(short ? [{ id: 'half', label: 'Split it', detail: `${money(short / type.years / 2)} a year from you, the rest in loans` }, { id: 'none', label: fund ? 'Give the fund and wish them luck' : 'Tell them it has to be loans', detail: `${money(short)} in their name` }] : []),
+      { id: 'all', label: short ? 'Pay for all of it' : 'Pay it from the 529', detail: short ? `${money(short / type.years)} a year from you` : `${money(total)}, already saved` },
+      ...(short ? [{ id: 'half', label: 'Split it', detail: `${money(short / type.years / 2)} a year from you, the rest in loans` }, { id: 'none', label: fund ? 'Give the 529 and wish them luck' : 'Tell them it has to be loans', detail: `${money(short)} in their name` }] : []),
       { id: 'work', label: 'Say work first, school later' },
     ], data: { who: p.id, school, years: type.years, yearly, short: short / type.years },
   })
@@ -302,9 +340,10 @@ function firstJob(life: Life, p: Person, rng: Rng, how: 'degree' | 'trade' | 'no
   p.work = findWork(life, 'middle', p.age, traitOf(p).drive, rng, jobs)
   if (k.fund > 500 && !k.school) {
     // Whatever is left in the fund is theirs to start with
-    say(life, 'money', `You gave ${firstName(p)} the ${money(k.fund)} left in the college fund for a first apartment.`)
+    say(life, 'money', `You gave ${firstName(p)} the ${money(k.fund)} left in the 529 plan for a first apartment.`)
     k.saved = Math.round((k.saved ?? 0) + k.fund)
     k.fund = 0
+    delete k.save
     p.rel = clamp(p.rel + 5, 0, 100)
   }
   say(life, 'people', `${firstName(p)} started work as ${article(doing(p))}, at ${money(p.work.pay)} a year.`)
