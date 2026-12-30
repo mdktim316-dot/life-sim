@@ -148,7 +148,8 @@ export function callRecruiter(life: Life, want: Want): string | null {
     if (want === 'pay' && job && (offer.pay <= now || offer.employer === job.employer)) return
     if (openingStanding(life, offer).status === 'ready') out.push(offer)
   }
-  const same = job && !careerById(job.careerId).selfEmployed && !['partner', 'apprentice'].includes(careerById(job.careerId).levels[job.level].special ?? '') ? { def: careerById(job.careerId), level: job.level } : null
+  // Nobody recruits for a pro team or the astronaut office, so the calls are about everything else
+  const same = job && CAREERS.some(c => c.id === job.careerId) && !careerById(job.careerId).selfEmployed && !['partner', 'apprentice'].includes(careerById(job.careerId).levels[job.level].special ?? '') ? { def: careerById(job.careerId), level: job.level } : null
   const near = ready.filter(x => x.def.group === group).sort((a, b) => b.def.levels[b.level].pay[1] - a.def.levels[a.level].pay[1])
   if (want === 'pay') {
     if (same) for (let i = 0; i < 2; i++) add(same.def, same.level, life.city, cfg.pay as [number, number])

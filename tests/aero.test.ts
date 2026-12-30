@@ -226,6 +226,15 @@ describe('an astronaut', () => {
     expect(fieldOf('astronaut').name).toBe('Aerospace')
     expect(branches(l, 'astronaut')).toEqual([])
   })
+  it('can call a recruiter, who never offers a second astronaut office', () => {
+    for (const want of ['pay', 'step', 'hours', 'city'] as const) for (const seed of [1, 2, 3]) {
+      const l = engineer('NASA', 3, seed)
+      l.career.job = { ...l.career.job!, careerId: 'astronaut', level: 0, title: 'Astronaut candidate', employer: 'NASA Johnson Space Center', pool: 'aero_gov' }
+      l.career.expYears = 10
+      expect(perform(l, { t: 'recruiter', want })).toBeNull()
+      expect(l.career.openings.some(o => o.careerId === 'astronaut')).toBe(false)
+    }
+  })
 })
 
 describe('a whole life of it', () => {

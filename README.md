@@ -51,8 +51,8 @@ npm run check:data
 | Command | What it does |
 | --- | --- |
 | `npm test` | Unit tests |
-| `npm run sim` | Plays 14,000 lives and rewrites [sim/REPORT.md](sim/REPORT.md) |
-| `npm run sim -- 150` | A quick version, written to `sim/report-quick.md` |
+| `npm run sim` | Plays 5,813 lives and rewrites [sim/REPORT.md](sim/REPORT.md) |
+| `npm run sim -- 40` | A quick version, written to `sim/report-quick.md` |
 | `npm run check:list` | Rebuilds NEEDS_CHECKING.md from the notes in the data files |
 | `npm run build` | Checks everything and builds the site into `dist` |
 
@@ -66,4 +66,4 @@ Every push to `main` runs the tests, builds the game and publishes it to GitHub 
 - `src/ui` is the phone app, in React.
 - `src/save` handles saving, exporting and upgrading old saves.
 - `sim` plays thousands of lives to check the balance.
-- `docs/SPEC.md` is the full plan for all phases. `docs/DECISIONS.md` holds the choices that override it.
+- `docs/DECISIONS.md` is a short index of what was decided, with one file per topic in `docs/decisions`. `docs/NEXT.md` says what is live and what is next. `docs/SPEC.md` is the original plan.
