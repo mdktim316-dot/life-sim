@@ -251,6 +251,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | models[nevera] | The new price is from the source. Used values are estimates. | [link](https://www.motor1.com/features/308149/most-expensive-new-cars-ever/) |
 | models[valkyrie] | The new price is from the source. Used values are estimates. | [link](https://www.motor1.com/features/308149/most-expensive-new-cars-ever/) |
 
+## chains.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | Who answers to whom is how these jobs are normally set up, put together by us. Not confirmed employer by employer. Pay for seats above a ladder is our estimate. | tuning |
+
 ## cities.json
 
 | Where | What to check | Source |

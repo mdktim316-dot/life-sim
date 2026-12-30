@@ -366,6 +366,7 @@ function choiceResult(a: Life, b: Life, option: string): Result | null {
     return make(CARDS.interview[up ? 'up' : 'promised' in b.memory.flags ? 'wait' : 'no'], up ? 'good' : 'plain', { title: up ? withArticle(y.title) : withArticle(String(card.data!.title)), said })
   }
   if (card.kind === 'bossOffer') return make(CARDS.bossOffer[option === 'no' ? 'no' : 'up'], option === 'no' ? 'plain' : 'good', { title: y ? withArticle(y.title) : '' })
+  if (card.kind === 'leap') return make(CARDS.leap[option], option === 'no' ? 'plain' : 'good', { title: y ? withArticle(y.title) : '' })
   if (card.kind === 'star') return make(CARDS.star[option], option === 'no' ? 'plain' : 'good')
   if (card.kind === 'careTalk') return make(CARDS.careTalk[option], 'plain')
   if (card.kind === 'event') {

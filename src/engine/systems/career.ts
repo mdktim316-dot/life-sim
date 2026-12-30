@@ -1,9 +1,9 @@
-import { meetCrew } from './contacts'
+import { leapCard, leapOver, meetCrew, resolveLeap } from './contacts'
 import { lostPartners } from './partners'
 import { dealBonus, dealsYear, ownYear, shut } from './equity'
 import {
   AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
-  BUSINESS, LOANS, INTERVIEWS, INTERNSHIPS, gradProgram, type CareerDef, type LevelDef, FIRMS, FORMS,
+  BUSINESS, LOANS, INTERVIEWS, INTERNSHIPS, gradProgram, CHAINS, type CareerDef, type LevelDef, FIRMS, FORMS,
 } from '../data'
 import { placeMood } from './rentals'
 import type { Firm, AeroKind, Effort, Job, Life, Opening, PendingOption } from '../types'
@@ -352,8 +352,10 @@ export function openAnother(life: Life, o: Opening, holding?: string): string | 
   const was = structuredClone(c)
   const { retired } = c
   const flags = { ...life.memory.flags }
+  const crew = structuredClone(life.contacts)
   c.job = null
   takeJob(life, o)
+  life.contacts = crew
   const own = { job: c.job! as Job, perf: 54 }
   for (const k of Object.keys(c)) delete (c as unknown as Record<string, unknown>)[k]
   Object.assign(c, was)
@@ -558,7 +560,11 @@ export function workYear(life: Life): WorkYear {
   // Promotion: meet everything and it happens, whether you ask for it now or they get to it next year
   const flags = life.memory.flags
   const step = promotionStanding(life)
-  if (step?.standing.status === 'ready') {
+  const over = step?.standing.status === 'ready' && canOffer(life, step) ? leapOver(life, step) : null
+  if (over) {
+    delete flags.ready_promo
+    leapCard(life, over, step!.title, stepPay(life, step!.level))
+  } else if (step?.standing.status === 'ready') {
     if ('ready_promo' in flags || (lv.maxYears && job.yearsAtLevel >= lv.maxYears)) {
       delete flags.ready_promo
       // Next year they come to you. A seat somebody else hands out, or a firm that is up or out, does not wait for an answer
@@ -651,6 +657,14 @@ export function resolveBossOffer(life: Life, option: string) {
     say(life, won ? 'good' : 'info', fill(won ? O.won : O.held, { boss: job.boss }))
   }
   promote(life, extra)
+}
+/** They asked you to take the job your boss has. */
+export function answerLeap(life: Life, option: string, who: string) {
+  const step = life.career.job && promotionStanding(life)
+  if (!step || !resolveLeap(life, option, who)) return
+  delete life.memory.flags.ready_promo
+  promote(life, option === 'take' ? CHAINS.leap.pay : 0)
+  if (option === 'take') win(life, 'Promoted over the boss', 58)
 }
 /** The end of a fast track: it ran its years, or the work slowed down. */
 function fastYear(life: Life) {
@@ -791,6 +805,8 @@ export function promote(life: Life, extra = 0) {
   const level = isCoach(job.careerId) ? coachStep(life)?.level ?? job.level : isAero(job.careerId) ? stepAfter(employerOf(job.employer), job.careerId, job.level)?.level ?? job.level : job.level + 1
   if (level === job.level) return
   const pay = stepPay(life, level)
+  // Whoever has that level now moves on first, unless the next step is at another employer
+  if (!def.levels[level].pool || def.levels[level].pool === job.pool) meetCrew(life, level)
   job.level = level
   job.yearsAtLevel = 0
   delete job.seat

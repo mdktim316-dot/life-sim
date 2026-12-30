@@ -65,7 +65,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const man = rng.pick(PEOPLE.parents.he.filter(n => !taken.has(n)))
   const oldCar = event.cars ? set.pick(event.cars) : ''
   const firm = firmOf(life)
-  const mates = firm ? [] : life.contacts.filter(c => c.now && c.how !== 'boss').sort((a, b) => b.rel - a.rel)
+  const mates = firm ? [] : life.contacts.filter(c => c.now && c.how !== 'boss' && c.how !== 'above').sort((a, b) => b.rel - a.rel)
   const star = firm ? starOf(life, firm) : undefined
   const ctx: Ctx = {
     ...(firm ? { firm: firm.name, place: kindOf(firm.careerId).place, places: placesWord(firm), staff: `${teamOf(firm)} people` } : {}),
@@ -89,9 +89,10 @@ function proCtx(life: Life, set: Rng, taken: Set<string>): Ctx {
   const pro = life.sport.pro
   if (!pro) return {}
   const team = pro.team || [...life.sport.seasons].reverse().find(s => s.at === 'pro')?.team || LEAGUE[pro.league]
+  const known = life.contacts.find(c => c.now && c.seat === 'Head coach')
   const coach = new Rng(hash(`procoach|${life.seed}|${team}`))
   const mates = PEOPLE.first[pro.league === 'wnba' ? 'she' : 'he'].filter(n => !taken.has(n))
-  return { team, league: LEAGUE[pro.league], sport: SPORTS.sports[pro.sport].word, position: sportPos(pro.sport, pro.pos).name.toLowerCase(), coach: `Coach ${coach.pick(PEOPLE.last)}`, teammate: new Rng(hash(`mate|${life.seed}|${team}`)).pick(mates), rookie: set.pick(mates), kinPay: String(Math.round(life.money.kin)), habitCost: String(Math.round(life.money.habit)) }
+  return { team, league: LEAGUE[pro.league], sport: SPORTS.sports[pro.sport].word, position: sportPos(pro.sport, pro.pos).name.toLowerCase(), coach: `Coach ${known?.name.split(' ').at(-1) ?? coach.pick(PEOPLE.last)}`, teammate: new Rng(hash(`mate|${life.seed}|${team}`)).pick(mates), rookie: set.pick(mates), kinPay: String(Math.round(life.money.kin)), habitCost: String(Math.round(life.money.habit)) }
 }
 /** The same person lives next door for as long as you live there. */
 function neighborOf(life: Life, who: 'next' | 'upstairs') {

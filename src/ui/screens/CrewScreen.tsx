@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { Contact, Firm, Life } from '../../engine'
-import { CONTACTS, STAFF } from '../../engine/data'
+import { CHAINS, CONTACTS, STAFF } from '../../engine/data'
 import { bench, findStaffer, fitFor, lossOf, officePeople, payTable, peopleAt, peopleOn, placeOf, promoteStanding, rungTitle, spot, teamOf, topRung, whereOf, type Staffer } from '../../engine/crew'
 import { allFirms, firmOf, kindOf, mineOf, pickFirm, placesWord } from '../../engine/firms'
-import { contactDoing, howWord, leadsStanding, partnerPrice, partnerShare, recruitStanding, referStanding } from '../../engine/systems/contacts'
+import { chainNow, contactDoing, howWord, leadsStanding, partnerPrice, partnerShare, recruitStanding, referStanding } from '../../engine/systems/contacts'
 import { spell } from '../../engine/systems/crew'
 import { firstName, traitOf } from '../../engine/systems/people'
 import type { Standing } from '../../engine/req'
@@ -136,13 +136,22 @@ export function StafferScreen({ life: whole, arg }: { life: Life; arg?: string }
 
 // ---- People you worked with ----
 export const ContactRow = ({ c }: { c: Contact }) => <button onClick={() => open('contact', c.id)}><Face p={c} /><span>{c.name}<small>{c.now ? `${c.title}. ${howWord(c)}` : contactDoing(c)}</small></span><b><small>{bond(c.rel)}</small></b></button>
+const yearsOf = (n: number) => `${n} year${n === 1 ? '' : 's'}`
+/** Everybody over you, your own boss first. */
+export function Chain({ life }: { life: Life }) {
+  const chain = chainNow(life)
+  if (!chain.length) return <p className="note">{CHAINS.none}</p>
+  return <div className="list people">{chain.map(c => <button key={c.id} onClick={() => open('contact', c.id)}><Face p={c} /><span>{c.name} {c.how === 'boss' && <em className="tag">Your boss</em>}<small>{c.title}</small></span><b><small>{bond(c.rel)}</small></b></button>)}</div>
+}
 export function ContactsScreen({ life }: { life: Life }) {
   const sorted = [...life.contacts].sort((a, b) => b.rel - a.rel)
-  const now = sorted.filter(c => c.now), past = sorted.filter(c => !c.now)
+  const chain = chainNow(life)
+  const now = sorted.filter(c => c.now && !chain.includes(c)), past = sorted.filter(c => !c.now)
   return (
     <Page title="People from work">
       {!life.contacts.length && <p className="note pad">{CONTACTS.empty}</p>}
-      {now.length > 0 && <Section title={life.career.job ? `At ${life.career.job.employer}` : 'Now'}><div className="list people">{now.map(c => <ContactRow key={c.id} c={c} />)}</div></Section>}
+      {life.career.job && <Section title={`Above you at ${life.career.job.employer}`}><Chain life={life} /></Section>}
+      {now.length > 0 && <Section title={life.career.job ? 'Beside you and under you' : 'Now'}><div className="list people">{now.map(c => <ContactRow key={c.id} c={c} />)}</div></Section>}
       {past.length > 0 && <Section title="You used to work together"><div className="list people">{past.map(c => <ContactRow key={c.id} c={c} />)}</div></Section>}
       {life.contacts.length > 0 && <p className="note pad">Lunch now and then keeps people close. The rest drift away.</p>}
     </Page>
@@ -172,7 +181,7 @@ export function ContactScreen({ life, id }: { life: Life; id?: string }) {
         <Row label="At work these days" value={mood(c.happy)} />
         <Row label="Makes about" value={money(c.pay)} />
       </Section>
-      {!!c.was?.length && <Section title="Where they have been"><ul className="steps">{c.was.map((w, i) => <li key={i}><b>{w.title}</b><small>{w.at}</small></li>)}<li><b>{c.title}</b><small>{c.at}, now</small></li></ul></Section>}
+      <Section title="Where they have been"><ul className="steps">{c.was?.map((w, i, all) => <li key={i}><b>{w.title}</b><small>{w.at}. {`Until you were ${w.to}`}{all[i - 1] && w.to > all[i - 1].to ? `, after ${yearsOf(w.to - all[i - 1].to)}` : ''}{w.pay ? `, ${money(w.pay)} a year` : ''}</small></li>)}<li><b>{c.title}</b><small>{c.at}. {c.since !== undefined ? `Since you were ${c.since}` : 'Now'}, {money(c.pay)} a year</small></li></ul></Section>
       <Section title="What you can do"><div className="options">
         <Ask title="Catch up" note="Lunch, on you" off={c.lunch === life.turn ? 'You did this year' : undefined} onClick={() => act({ t: 'contact', act: 'lunch', who: c.id })} />
         {!c.now && <Ask title="Ask for a referral" note={`${name} can put your name in at ${c.at}`} s={referStanding(life, c)} onClick={() => act({ t: 'contact', act: 'refer', who: c.id })} />}

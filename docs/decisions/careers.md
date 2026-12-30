@@ -13,6 +13,16 @@ Every career except [aerospace](aerospace.md), [your own business](business.md) 
 - Hard work costs stress, happiness and closeness to people. Long weeks also shrink what free time does for you, down to half.
 - `sim/REPORT.md` has hard workers, steady workers and coasters side by side under "Who reaches the top".
 
+## The people above you
+
+- `chains.json` says, for every career, who is over each level: 2 to 4 real people from your direct boss to the top. `engine/chain.ts` reads it, and `systems/contacts.ts` keeps the people in the seats. The People tab, My Job, events and interviews all use the same ones.
+- A new hire answers to the first level that leads people (`leads`). One time in ten it is somebody a step below that (`rare`).
+- **A direct boss is never at or below your level.** Before you are promoted, whoever is in the way moves up, moves to another company, or retires. `meetCrew` runs after every action, so nothing can leave a hole.
+- Everybody climbs at the usual years for their level, times 1.35, moved by skill, drive and the economy. Peers can pass you, and then they are ahead of you or become your boss.
+- When you climb much faster than usual with great reviews, there is a small chance the company offers you the job over your boss. Some of them stay and work for you, some leave, and it depends on who they are.
+- Seats above the ladder (`t`, a managing partner, a principal, a team president) have their own title and borrow a pay level. When nobody is above you, the page says so.
+- **How to change it:** edit the career's `rungs` in `chains.json`: `l` is the level the seat pays like, `of` the highest level it is over, `from` the lowest. `tests/chain.test.ts` checks every career on every level for thirty years.
+
 ## Interviews, boss offers and the fast track
 
 - **Asking for a step to the third rung or higher starts three questions:** a very easy one, a harder one and one about your field. So does applying for a job at that height, or one that pays $100,000 or more. Small steps, raises and jobs you already held skip it.

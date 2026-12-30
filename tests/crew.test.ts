@@ -31,7 +31,8 @@ describe('People you work with', () => {
     const life = worker()
     const now = life.contacts.filter(c => c.now)
     expect(now.length).toBeGreaterThanOrEqual(3)
-    expect(now.length).toBeLessThanOrEqual(7)
+    // Up to four above you, three beside you and somebody under you, and now and then one more
+    expect(now.length).toBeLessThanOrEqual(10)
     expect(now.find(c => c.how === 'boss')?.name).toBe(life.career.job!.boss)
     expect(new Set(life.contacts.map(c => c.id)).size).toBe(life.contacts.length)
   })

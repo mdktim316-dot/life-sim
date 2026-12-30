@@ -14,10 +14,10 @@ import { missingLine } from './req'
 import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSchool, gedStanding, pickMajor, schoolStanding, startAt, takeSat, testAhead } from './systems/school'
 import { leaveHighSchool, resolveFirstCar, startCareer } from './systems/child'
 import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring'
-import { askPromotion, askRaise, companyCard, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveBossOffer, resolveInterview, resolveOffer, resolveStar, sitDown, takeJob } from './systems/career'
+import { askPromotion, askRaise, companyCard, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, answerLeap, resolveBossOffer, resolveInterview, resolveOffer, resolveStar, sitDown, takeJob } from './systems/career'
 import { setIntern } from './systems/intern'
 import { bigJob, type Sitting } from './systems/interview'
-import { contactAct, recruit } from './systems/contacts'
+import { contactAct, meetCrew, recruit } from './systems/contacts'
 import { resolveStaff, setHands, staffAct } from './systems/crew'
 import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, hireCpa, moveMoney, setCover, setForm, setKeep, setMain, setStaff, settleFirms, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
 import { resolvePartner } from './careers/accounting'
@@ -74,6 +74,7 @@ export function perform(life: Life, action: Action): string | null {
   // Whatever just happened, where you live and the place you rent have to agree
   if (!life.dead) fixPlace(life)
   settleFirms(life)
+  if (!life.dead) meetCrew(life)
   keepPasts(life)
   payLine(life, was)
   // Everything the year brings is sorted by how big it is. Anything you do or decide after that stays in the order you did it
@@ -627,6 +628,9 @@ function choose(life: Life, option: string): string | null {
       break
     case 'bossOffer':
       resolveBossOffer(life, option)
+      break
+    case 'leap':
+      answerLeap(life, option, String((card.data as { who?: string })?.who))
       break
     case 'star':
       resolveStar(life, option)

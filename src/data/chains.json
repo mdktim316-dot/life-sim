@@ -1,0 +1,560 @@
+{
+  "source": "tuning",
+  "check": "Who answers to whom is how these jobs are normally set up, put together by us. Not confirmed employer by employer. Pay for seats above a ladder is our estimate.",
+  "note": "Who is above you at work. rungs go from the closest boss to the top. l is a level on that ladder, or on ladder c. of is the highest level of yours it still outranks, and from the lowest. t is a title the ladder does not have, and pay is what it makes next to that level. rare is a boss you get only once in a while, and over is a seat above the ladder that shows when too few are left. leads is the first level that has people under it. usual replaces the years at a level where the ladder has none.",
+  "most": 4,
+  "least": 2,
+  "rare": 0.1,
+  "pace": {
+    "note": "slow is how much longer than the least years a step normally takes. chance is the odds each year after that, by economy. skill and drive move the wait. seat is how much rarer the last step is.",
+    "slow": 1.35,
+    "skill": 0.008,
+    "drive": 0.35,
+    "chance": { "boom": 0.65, "normal": 0.5, "recession": 0.22 },
+    "seat": 0.3
+  },
+  "crowd": 0.5,
+  "stuck": 0.12,
+  "arrive": 0.35,
+  "refill": 0.6,
+  "retire": [60, 0.14],
+  "leap": {
+    "fast": 0.6,
+    "rest": 0.06,
+    "perf": 86,
+    "pay": 0.05,
+    "leave": 0.45,
+    "hit": [6, 22],
+    "title": "They want you, not {boss}",
+    "text": "{top} closed the door before saying it. {employer} wants you as {title}, over {boss}, at {pay} a year. You did not ask, and {boss} does not know yet.",
+    "options": {
+      "take": ["Take it. {boss} will work for me", "Some people take that badly"],
+      "aside": ["Take it once {boss} has another job", "You both come out fine"],
+      "no": ["Not over {boss}", "You stay where you are"]
+    },
+    "lines": {
+      "take": "You took the job over {boss}. {First} works for you now.",
+      "left": "You took the job over {boss}. {First} cleared out the desk within the month and went to {new}.",
+      "aside": "You said yes once {boss} was taken care of. {employer} found {first} another job first.",
+      "no": "You would not take the job over {boss}. {First} heard about it anyway."
+    }
+  },
+  "none": "Nobody. You own it, so the last word is yours.",
+  "careers": {
+    "public_tax": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "t": "Managing partner", "l": 5, "of": 5, "pay": 1.6, "over": true },
+        { "t": "Chair of the partner board", "l": 5, "of": 5, "pay": 1.8, "over": true }
+      ]
+    },
+    "public_audit": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "t": "Managing partner", "l": 5, "of": 5, "pay": 1.6, "over": true },
+        { "t": "Chair of the partner board", "l": 5, "of": 5, "pay": 1.8, "over": true }
+      ]
+    },
+    "public_advisory": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "t": "Managing partner", "l": 5, "of": 5, "pay": 1.6, "over": true },
+        { "t": "Chair of the partner board", "l": 5, "of": 5, "pay": 1.8, "over": true }
+      ]
+    },
+    "industry_accounting": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "l": 6, "of": 5 },
+        { "l": 7, "of": 6 },
+        { "t": "Chief executive officer", "l": 7, "of": 7, "pay": 1.9, "over": true },
+        { "t": "Chair of the board", "l": 7, "of": 7, "pay": 1.9, "over": true }
+      ]
+    },
+    "investment_banking": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": "Head of investment banking", "l": 4, "of": 4, "pay": 2, "over": true },
+        { "t": "Chief executive officer", "l": 4, "of": 4, "pay": 3, "over": true }
+      ]
+    },
+    "corporate_finance": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": "Chief financial officer", "l": 4, "of": 4, "pay": 1.6, "over": true },
+        { "t": "Chief executive officer", "l": 4, "of": 4, "pay": 2.4, "over": true }
+      ]
+    },
+    "corporate_development": {
+      "leads": 1,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 2, "of": 1 },
+        { "t": "Chief financial officer", "l": 2, "of": 2, "pay": 1.3, "over": true },
+        { "t": "Chief executive officer", "l": 2, "of": 2, "pay": 2, "over": true }
+      ]
+    },
+    "private_equity": {
+      "leads": 1,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 2, "of": 1 },
+        { "t": "Managing partner", "l": 2, "of": 2, "pay": 2, "over": true },
+        { "t": "Founding partner", "l": 2, "of": 2, "pay": 2.6, "over": true }
+      ]
+    },
+    "hedge_fund": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "t": "Chief investment officer", "l": 2, "of": 2, "pay": 2, "over": true },
+        { "t": "Founding partner", "l": 2, "of": 2, "pay": 2.6, "over": true }
+      ]
+    },
+    "medicine": {
+      "leads": 1,
+      "usual": { "0": 4 },
+      "rungs": [
+        { "l": 1, "of": 0, "t": "Attending physician", "pay": 1 },
+        { "l": 2, "of": 1 },
+        { "t": "Chief medical officer", "l": 2, "of": 2, "pay": 1.15, "over": true },
+        { "t": "Hospital chief executive", "l": 2, "of": 2, "pay": 1.4, "over": true }
+      ]
+    },
+    "electrician": {
+      "leads": 2,
+      "usual": { "0": 4 },
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Operations manager", "l": 3, "of": 3, "pay": 1.2, "over": true },
+        { "t": "Company owner", "l": 3, "of": 3, "pay": 1.7, "over": true }
+      ]
+    },
+    "retail": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": "Regional vice president", "l": 4, "of": 4, "pay": 1.8, "over": true },
+        { "t": "Chief operating officer", "l": 4, "of": 4, "pay": 4, "over": true }
+      ]
+    },
+    "office": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Vice president of operations", "l": 3, "of": 3, "pay": 1.7, "over": true },
+        { "t": "Chief executive officer", "l": 3, "of": 3, "pay": 3, "over": true }
+      ]
+    },
+    "teacher": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 2 },
+        { "t": "Assistant superintendent of schools", "l": 3, "of": 3, "pay": 1.35, "over": true },
+        { "t": "Superintendent of schools", "l": 3, "of": 3, "pay": 1.6, "over": true }
+      ]
+    },
+    "field": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 2 },
+        { "t": "Division director", "l": 3, "of": 3, "pay": 1.3, "over": true },
+        { "t": "Vice president", "l": 3, "of": 3, "pay": 1.7, "over": true }
+      ]
+    },
+    "military": {
+      "leads": 1,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Command sergeant major", "l": 3, "of": 3, "pay": 1.15, "over": true },
+        { "t": "Battalion commander", "l": 3, "of": 3, "pay": 1.6, "over": true }
+      ]
+    },
+    "military_officer": {
+      "leads": 1,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": "Brigadier general", "l": 4, "of": 4, "pay": 1.15, "over": true },
+        { "t": "Major general", "l": 4, "of": 4, "pay": 1.25, "over": true }
+      ]
+    },
+    "big_law": {
+      "leads": 4,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 4, "of": 3 },
+        { "t": "Practice group leader", "l": 4, "of": 4, "pay": 1.3, "over": true },
+        { "t": "Managing partner", "l": 4, "of": 4, "pay": 1.6, "over": true }
+      ]
+    },
+    "law_firm": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": "Chair of the partner board", "l": 4, "of": 4, "pay": 1.1, "over": true },
+        { "t": "Founding partner", "l": 4, "of": 4, "pay": 1.3, "over": true }
+      ]
+    },
+    "public_law": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Chair of the county board", "l": 3, "of": 3, "pay": 1.05, "over": true }
+      ]
+    },
+    "in_house": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Chief executive officer", "l": 3, "of": 3, "pay": 1.8, "over": true },
+        { "t": "Chair of the board", "l": 3, "of": 3, "pay": 1.9, "over": true }
+      ]
+    },
+    "software": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "c": "tech_management", "l": 0, "of": 2 },
+        { "c": "tech_management", "l": 1, "of": 3 },
+        { "c": "tech_management", "l": 2, "of": 4 },
+        { "c": "tech_management", "l": 3, "of": 5 },
+        { "c": "tech_management", "l": 3, "of": 5, "t": "Chief executive officer", "pay": 1.7, "over": true }
+      ]
+    },
+    "tech_management": {
+      "leads": 0,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Chief executive officer", "l": 3, "of": 3, "pay": 1.7, "over": true },
+        { "t": "Chair of the board", "l": 3, "of": 3, "pay": 1.7, "over": true }
+      ]
+    },
+    "it_support": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": "Chief information officer", "l": 4, "of": 4, "pay": 1.5, "over": true },
+        { "t": "Chief executive officer", "l": 4, "of": 4, "pay": 2.2, "over": true }
+      ]
+    },
+    "nursing": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": "Hospital chief executive", "l": 4, "of": 4, "pay": 1.8, "over": true },
+        { "t": "Chair of the hospital board", "l": 4, "of": 4, "pay": 1.8, "over": true }
+      ]
+    },
+    "nurse_practitioner": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Chief nursing officer", "l": 3, "of": 3, "pay": 1.25, "over": true },
+        { "t": "Hospital chief executive", "l": 3, "of": 3, "pay": 2, "over": true }
+      ]
+    },
+    "dentist": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Chief dental officer", "l": 3, "of": 3, "pay": 1.25, "over": true },
+        { "t": "Chief executive officer", "l": 3, "of": 3, "pay": 1.5, "over": true }
+      ]
+    },
+    "pharmacist": {
+      "leads": 1,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Vice president of pharmacy", "l": 3, "of": 3, "pay": 1.3, "over": true },
+        { "t": "Chief executive officer", "l": 3, "of": 3, "pay": 2, "over": true }
+      ]
+    },
+    "veterinarian": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Regional medical director", "l": 3, "of": 3, "pay": 1.2, "over": true },
+        { "t": "Chief executive officer", "l": 3, "of": 3, "pay": 1.7, "over": true }
+      ]
+    },
+    "pilot": {
+      "leads": 5,
+      "rungs": [
+        { "t": "Chief flight instructor", "l": 0, "of": 0, "pay": 1.4 },
+        { "t": "Flight school director", "l": 0, "of": 0, "pay": 1.9 },
+        { "t": "Base chief pilot", "l": 2, "from": 1, "of": 2, "pay": 1.15 },
+        { "t": "Director of flight operations", "l": 2, "from": 1, "of": 2, "pay": 1.35 },
+        { "l": 5, "from": 3, "of": 4 },
+        { "t": "Director of flight operations", "l": 5, "from": 3, "of": 5, "pay": 1.15, "over": true },
+        { "t": "Vice president of flight operations", "l": 5, "from": 3, "of": 5, "pay": 1.4, "over": true }
+      ]
+    },
+    "police": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "t": "City manager", "l": 5, "of": 5, "pay": 1.2, "over": true },
+        { "t": "Mayor", "l": 5, "of": 5, "pay": 1.05, "over": true }
+      ]
+    },
+    "firefighter": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "t": "City manager", "l": 5, "of": 5, "pay": 1.25, "over": true },
+        { "t": "Mayor", "l": 5, "of": 5, "pay": 1.1, "over": true }
+      ]
+    },
+    "corporate_security": {
+      "leads": 1,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Chief operating officer", "l": 3, "of": 3, "pay": 1.6, "over": true },
+        { "t": "Chief executive officer", "l": 3, "of": 3, "pay": 2, "over": true }
+      ]
+    },
+    "sales": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "t": "Chief revenue officer", "l": 5, "of": 5, "pay": 1.4, "over": true },
+        { "t": "Chief executive officer", "l": 5, "of": 5, "pay": 2, "over": true }
+      ]
+    },
+    "real_estate": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Regional vice president", "l": 3, "of": 3, "pay": 1.3, "over": true },
+        { "t": "President of the brokerage", "l": 3, "of": 3, "pay": 1.7, "over": true }
+      ]
+    },
+    "chef": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": "Food and beverage director", "l": 4, "of": 4, "pay": 1.15, "over": true },
+        { "t": "Owner", "l": 4, "of": 4, "pay": 1.6, "over": true }
+      ]
+    },
+    "mechanical_engineer": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 2, "t": "Engineering manager", "pay": 1.05 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "t": "Chief operating officer", "l": 5, "of": 5, "pay": 1.4, "over": true },
+        { "t": "Chief executive officer", "l": 5, "of": 5, "pay": 1.8, "over": true }
+      ]
+    },
+    "civil_engineer": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 2, "t": "Engineering manager", "pay": 1.05 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "t": "Chief operating officer", "l": 5, "of": 5, "pay": 1.4, "over": true },
+        { "t": "Chief executive officer", "l": 5, "of": 5, "pay": 1.8, "over": true }
+      ]
+    },
+    "electrical_engineer": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 2, "t": "Engineering manager", "pay": 1.05 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "t": "Chief operating officer", "l": 5, "of": 5, "pay": 1.4, "over": true },
+        { "t": "Chief executive officer", "l": 5, "of": 5, "pay": 1.8, "over": true }
+      ]
+    },
+    "hardware_engineer": {
+      "leads": 3,
+      "rungs": [
+        { "l": 2, "of": 1, "rare": true },
+        { "l": 3, "of": 3, "t": "Hardware engineering manager", "pay": 1.05 },
+        { "l": 4, "of": 4, "t": "Director of hardware engineering", "pay": 1.1 },
+        { "l": 5, "of": 5, "t": "Vice president of hardware engineering", "pay": 1.2 },
+        { "t": "Chief technology officer", "l": 5, "of": 5, "pay": 1.5, "over": true }
+      ]
+    },
+    "consulting": {
+      "leads": 2,
+      "rungs": [
+        { "l": 1, "of": 0, "rare": true },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": "Office managing partner", "l": 4, "of": 4, "pay": 1.3, "over": true },
+        { "t": "Global managing partner", "l": 4, "of": 4, "pay": 1.8, "over": true }
+      ]
+    },
+    "coaching": {
+      "leads": 1,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "t": { "hs": "Athletic director", "college": "Athletic director", "pro": "General manager" }, "l": 4, "of": 4, "pay": 0.7, "over": true },
+        { "t": { "hs": "Principal", "college": "University president", "pro": "Team president" }, "l": 4, "of": 4, "pay": 0.8, "over": true }
+      ]
+    },
+    "broadcasting": {
+      "leads": 9,
+      "rungs": [
+        { "t": "Producer", "l": 1, "of": 1, "pay": 0.7 },
+        { "t": "Coordinating producer", "l": 1, "of": 3, "pay": 1.1 },
+        { "t": "Executive producer", "l": 1, "of": 3, "pay": 1.7 },
+        { "t": "President of sports", "l": 1, "of": 3, "pay": 4 }
+      ]
+    },
+    "front_office": {
+      "leads": 1,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "t": "Team president", "l": 3, "of": 3, "pay": 1.2, "over": true },
+        { "t": "Chair of the ownership group", "l": 3, "of": 3, "pay": 1.3, "over": true }
+      ]
+    },
+    "aerospace": {
+      "leads": 9,
+      "rungs": [
+        { "c": "aerospace_mgmt", "l": 0, "of": 2, "rare": true },
+        { "c": "aerospace_mgmt", "l": 1, "of": 5 },
+        { "c": "aerospace_mgmt", "l": 2, "of": 5 },
+        { "c": "aerospace_mgmt", "l": 3, "of": 5 },
+        { "c": "aerospace_mgmt", "l": 4, "of": 7 },
+        { "c": "aerospace_mgmt", "l": 5, "of": 7 },
+        { "c": "aerospace_mgmt", "l": 6, "of": 7 }
+      ]
+    },
+    "aerospace_mgmt": {
+      "leads": 0,
+      "rungs": [
+        { "l": 1, "of": 0 },
+        { "l": 2, "of": 1 },
+        { "l": 3, "of": 2 },
+        { "l": 4, "of": 3 },
+        { "l": 5, "of": 4 },
+        { "l": 6, "of": 5 },
+        { "t": "Chief operating officer", "l": 6, "of": 6, "pay": 1.5, "over": true },
+        { "t": "Chief executive officer", "l": 6, "of": 6, "pay": 2, "over": true }
+      ]
+    },
+    "professor": {
+      "leads": 9,
+      "rungs": [
+        { "t": "Department chair", "l": 2, "of": 3, "pay": 1.1 },
+        { "t": "Dean of engineering", "l": 3, "of": 3, "pay": 1.25 },
+        { "t": "Provost", "l": 3, "of": 3, "pay": 1.6 }
+      ]
+    },
+    "pro_football": {
+      "leads": 9,
+      "rungs": [
+        { "t": "Head coach", "l": 3, "of": 9, "pay": 0.8 },
+        { "t": "General manager", "l": 3, "of": 9, "pay": 0.5 }
+      ]
+    },
+    "pro_basketball": {
+      "leads": 9,
+      "rungs": [
+        { "t": "Head coach", "l": 3, "of": 9, "pay": 0.8 },
+        { "t": "General manager", "l": 3, "of": 9, "pay": 0.5 }
+      ]
+    },
+    "astronaut": {
+      "leads": 9,
+      "rungs": [
+        { "t": "Deputy chief of the Astronaut Office", "l": 2, "of": 2, "pay": 1.05 },
+        { "t": "Chief of the Astronaut Office", "l": 2, "of": 2, "pay": 1.12 },
+        { "t": "Center director", "l": 2, "of": 2, "pay": 1.2 }
+      ]
+    }
+  }
+}

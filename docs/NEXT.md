@@ -2,6 +2,8 @@
 
 Phase 8 is done: the look, more than one business, business types, people from work, your staff, partners, private equity and one connected world. `docs/PHASE8.md` holds the request and the defaults.
 
+Phase 8.1 is under way: fixes to people's careers, linked history, sorting and house growth. Done: part 1 (the people above you at work). Left: part 2 (parents' jobs and every event that says something about a named person), part 3 (sorts and filters), part 4 (houses that grow), part 5 (final check). `docs/PHASE81.md` holds the request.
+
 ## Live
 
 https://mdktim316-dot.github.io/life-sim/ , version 0.10:

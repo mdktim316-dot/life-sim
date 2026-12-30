@@ -18,6 +18,7 @@ import { money, plural, signed } from '../format'
 import { icons } from '../icons'
 import { AeroRow } from './AeroScreen'
 import { CoachRow } from './CoachScreen'
+import { Chain } from './CrewScreen'
 import { FreeAfter } from '../Budget'
 import { act, open } from '../store'
 
@@ -112,10 +113,10 @@ function JobNow({ life }: { life: Life }) {
             <div className="meter wide"><span>Free time</span><Bar value={freeHours(life)} max={50} tone="own" /><b>{freeHours(life)} h a week</b></div>
             {!def.selfEmployed && band[2] > band[0] && <div className="meter wide"><span>Pay range</span><Bar value={bandPosition(band, job.pay)} max={1} tone="own" /><b>{money(band[0])} to {money(band[2])}</b></div>}
           </div>
-          {!def.selfEmployed && <Row label="Your boss" value={job.boss} />}
         </Details>
         {job.careerId === 'medicine' && !resident(life) && <Toggle label="Extra malpractice cover" note={`${money(MALPRACTICE.extraCover)} a year. Most careers go by without needing it. Some don't.`} on={life.career.extraCover} onSet={value => act({ t: 'extraCover', value })} />}
       </Section>
+      <Section title="Above you"><Chain life={life} /></Section>
       {def.selfEmployed && <Row label="What the business is worth" note={job.years < 3 ? 'New ones are hard to sell. It grows for the first three years' : 'What a buyer would pay today, before taxes and fees'} value={money(firmValue(life))} />}
       {exam && <Section title="Journeyman license" aside={<Status s={exam} />}><Needs s={exam} /></Section>}
       {level.special === 'resident' && <Section title="Residency"><p className="note">{specialtyById(job.specialty!).name}. {plural(Math.max(0, specialtyById(job.specialty!).years - job.years), 'year')} to go, then {money(specialtyById(job.specialty!).pay)} on average.</p></Section>}

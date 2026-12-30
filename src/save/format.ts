@@ -14,6 +14,7 @@ import { money, say, withArticle } from '../engine/util'
 import { noLove } from '../engine/create'
 import { adoptTeam, newAthlete } from '../engine/systems/sport'
 import { nameFamily, settle } from '../engine/systems/people'
+import { catchUp, meetCrew } from '../engine/systems/contacts'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
 export interface PastLife { id: string; name: string; age: number; score: number; netWorth: number; title: string; summary: Summary; snapshots: Snapshot[]; life: Life
@@ -327,6 +328,15 @@ export const migrations: Record<number, (life: any) => any> = {
     for (const c of life.contacts ?? []) if (gone.includes(c.at)) c.at = now(c.at)
     for (const p of life.people) if (gone.includes(p.work?.employer)) p.work.employer = now(p.work.employer)
     life.memory.scheduled = life.memory.scheduled.filter((s: any) => !/^aero_(leave|fishbone|tank_back|logs_ask)/.test(s.event))
+    return life
+  },
+  // Everybody above you at work is a person with a level of their own, and your boss is over you again
+  35: life => {
+    const job = life.career.job
+    for (const c of life.contacts ?? []) c.since ??= Math.max(c.met.age, c.was?.at(-1)?.to ?? 0)
+    const boss = (life.contacts ?? []).find((c: any) => c.now && c.how === 'boss')
+    if (!life.dead && job && boss) catchUp(life, boss)
+    if (!life.dead) meetCrew(life)
     return life
   },
 

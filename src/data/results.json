@@ -290,6 +290,11 @@
       "up": { "stamp": "Promoted", "title": "You are {title} now", "why": "They came to you. That only happens when the work is hard to miss." },
       "no": { "stamp": "Staying put", "title": "You kept the job you have", "why": "You can still ask for the promotion yourself, any year you like." }
     },
+    "leap": {
+      "take": { "stamp": "Over the boss", "title": "You are {title} now", "why": "The person you worked for either works for you or is gone. Be decent about it." },
+      "aside": { "stamp": "Promoted", "title": "You are {title} now", "why": "They found your old boss another job first. People noticed how you did it." },
+      "no": { "stamp": "Not like that", "title": "You kept your job and your boss", "why": "You can still ask for the promotion yourself." }
+    },
     "star": {
       "go": { "stamp": "Fast track", "title": "You are going up, fast", "why": "Keep working hard. Slow down and it ends." },
       "terms": { "stamp": "Fast track", "title": "You are going up, on your terms", "why": "Keep working hard. Slow down and it ends." },

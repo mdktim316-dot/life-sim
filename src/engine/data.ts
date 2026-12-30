@@ -66,6 +66,7 @@ import heirsFile from '../data/heirs.json'
 import firmsFile from '../data/firms.json'
 import staffFile from '../data/staff.json'
 import contactsFile from '../data/contacts.json'
+import chainsFile from '../data/chains.json'
 import partnersFile from '../data/partners.json'
 import worldFile from '../data/world.json'
 import equityFile from '../data/equity.json'
@@ -231,6 +232,9 @@ export const STAFF = staffFile as unknown as Omit<typeof staffFile, 'kinds' | 's
   office: Omit<typeof staffFile.office, 'seats'> & { seats: [string, number][][] }; way: Omit<typeof staffFile.way, 'stay' | 'age' | 'perf'> & { stay: [number, number]; age: [number, number]; perf: [number, number] }
 }
 export const CONTACTS = contactsFile
+/** A seat over your level. l is a level on ladder c, or on your own. of is the highest level of yours it outranks. */
+export interface ChainRung { c?: string; l: number; of: number; from?: number; t?: string | Record<'hs' | 'college' | 'pro', string>; pay?: number; rare?: boolean; over?: boolean }
+export const CHAINS = chainsFile as unknown as Omit<typeof chainsFile, 'careers'> & { careers: Record<string, { leads: number; usual?: Record<string, number>; rungs: ChainRung[] }> }
 export const PARTNERS = partnersFile
 export interface HelpRow { id: string; label: string; careers: string[]; save?: number; most?: number; rate?: number; open?: number; rep?: number; line: string; you: string }
 export const WORLD = worldFile as Omit<typeof worldFile, 'help'> & { help: HelpRow[] }

@@ -58,7 +58,7 @@
 
 ## People from work
 
-- `contacts.json` and `systems/contacts.ts`. Three to five come with a job, and the boss is the same person events talk about. 14 stay in the save after you leave, the closest ones.
+- `contacts.json` and `systems/contacts.ts`. The people above you come from `chains.json` (see careers.md), with two or three beside you and one or two under you. 14 stay in the save after you leave, the closest ones.
 - A referral is a normal opening at their employer with one interview question already answered. It never replaces what a job asks for.
 - Somebody you recruit moves from `life.contacts` into `firm.crew`, and back again if they leave.
 

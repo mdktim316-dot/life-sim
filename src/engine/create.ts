@@ -10,7 +10,7 @@ import { pickUp } from './heir'
 import { newAthlete } from './systems/sport'
 import { noPurse } from './systems/purse'
 
-export const SAVE_VERSION = 35
+export const SAVE_VERSION = 36
 
 export const noLove = (): Love => ({ hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 

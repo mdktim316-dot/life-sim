@@ -152,6 +152,15 @@ export const staffFile = z.strictObject({
   years: z.strictObject({ note: z.string(), odds: share, offer: share, star: n, bid: z.tuple([n, n]), beat: n, share, leave: n, passed: n, drift: share, sour: n, wait: share }),
   lines: z.record(z.string(), z.union([z.string(), strings])), cards: z.record(z.string(), z.record(z.string(), z.union([z.string(), strings, z.record(z.string(), z.string())]))),
 })
+/** Who is above you at work, for every career. */
+export const chainsFile = z.strictObject({
+  ...cited, note: z.string(), most: n.int(), least: n.int(), rare: share,
+  pace: z.strictObject({ note: z.string(), slow: n, skill: n, drive: n, chance: z.strictObject({ boom: share, normal: share, recession: share }), seat: share }),
+  crowd: share, stuck: share, arrive: share, refill: share, retire: z.tuple([n, share]),
+  leap: z.strictObject({ fast: share, rest: share, perf: n, pay: share, leave: share, hit: z.tuple([n, n]), title: z.string(), text: z.string(), options: z.record(z.enum(['take', 'aside', 'no']), z.tuple([z.string().max(60), z.string().max(64)])), lines: z.record(z.string(), z.string()) }),
+  none: z.string(),
+  careers: z.record(z.string(), z.strictObject({ leads: n.int(), usual: z.record(z.string(), n).optional(), rungs: z.array(z.strictObject({ c: z.string().optional(), l: n.int(), of: n.int(), from: n.int().optional(), t: z.union([z.string(), z.strictObject({ hs: z.string(), college: z.string(), pro: z.string() })]).optional(), pay: n.optional(), rare: z.boolean().optional(), over: z.boolean().optional() })).min(2) })),
+})
 /** The people you work with. */
 export const contactsFile = z.strictObject({
   source: src, note: z.string(), team: z.strictObject({ peers: z.tuple([n, n]), under: n, from: n }), rel: z.tuple([n, n]), near: n, fade: n, calm: n, gone: n, keep: n, retire: n, move: share, up: share, news: n,

@@ -1,7 +1,7 @@
 import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, staffFile, contactsFile, partnersFile, equityFile, worldFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, staffFile, contactsFile, chainsFile, partnersFile, equityFile, worldFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -81,6 +81,15 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('firms.json', firmsFile, files['firms.json'])
   shape('forms.json', formsFile, files['forms.json'])
   shape('contacts.json', contactsFile, files['contacts.json'])
+  shape('chains.json', chainsFile, files['chains.json'])
+  for (const d of [...files['jobs.json'].careers, ...files['jobs.json'].special]) {
+    const chain = files['chains.json'].careers[d.id]
+    if (d.selfEmployed) continue
+    if (!chain) { errors.push(`chains.json: nobody is above ${d.id}`); continue }
+    // Whatever level you are on, somebody has to outrank you
+    d.levels.forEach((_: unknown, l: number) => { if (!chain.rungs.some((r: any) => !r.rare && r.of >= l && (r.from ?? 0) <= l)) errors.push(`chains.json ${d.id}: nobody is above level ${l}`) })
+    for (const r of chain.rungs) if (!r.c && !r.t && r.of >= r.l) errors.push(`chains.json ${d.id}: level ${r.l} can't be the boss of level ${r.of}`)
+  }
   shape('world.json', worldFile, files['world.json'])
   for (const [id, pool] of Object.entries(files['world.json'].rivals)) if (!files['names.json'].employers[pool as string]) errors.push(`world.json ${id}: no list of companies called ${pool}`)
   shape('equity.json', equityFile, files['equity.json'])

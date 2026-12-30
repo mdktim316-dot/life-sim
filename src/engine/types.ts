@@ -167,8 +167,16 @@ export interface Sold { name: string; careerId: string; places: number; to: stri
 export interface Contact {
   id: string; name: string; pronoun: Pronoun; age: number; rel: number; trait: string; skill: number; happy: number
   careerId: string; level: number; title: string; at: string; pay: number
-  how: 'boss' | 'peer' | 'under'; met: { at: string; age: number }; now?: true
-  was?: { title: string; at: string; to: number }[]
+  /** boss is who you answer to, above is anybody over them, and ahead is a peer who has passed you */
+  how: 'boss' | 'above' | 'ahead' | 'peer' | 'under'; met: { at: string; age: number }; now?: true
+  /** A title the ladder does not have, like managing partner */
+  seat?: string
+  /** Your age when they got the job they hold, or the title */
+  since?: number
+  /** You were given a job over them */
+  passed?: true
+  /** Every title and employer before this one, with your age when it ended and what it paid */
+  was?: { title: string; at: string; to: number; pay?: number }[]
   /** The turn of the last lunch, the last favor and the last time they sent you customers */
   lunch?: number; asked?: number; leads?: number
 }
@@ -376,7 +384,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'interview' | 'bossOffer' | 'star' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'staff' | 'owner' | 'deal' | 'peExit' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
+  id: string; why?: string; kind: 'strain' | 'interview' | 'bossOffer' | 'leap' | 'star' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'staff' | 'owner' | 'deal' | 'peExit' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
   title: string; text: string; options: PendingOption[]; eventId?: string; step?: string; said?: { ok: boolean; text: string }; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
