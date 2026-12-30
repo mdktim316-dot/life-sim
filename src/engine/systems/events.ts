@@ -1,3 +1,5 @@
+import { starOf } from './crew'
+import { teamOf } from '../crew'
 import { AERO, COACHING, EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, PROS, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById, findEvent } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
@@ -14,7 +16,7 @@ import { pickTrack } from './tracks'
 import { coachFx, coachWords } from '../careers/coach'
 import { aeroFx, aeroKind, aeroWords } from '../careers/aero'
 import { firmFx, repay } from './firm'
-import { firmOf, kinIn, kindOf, placesWord, teamOf } from '../firms'
+import { firmOf, kinIn, kindOf, placesWord } from '../firms'
 import { promotionStanding } from '../standing'
 import { accident, carWorth, newCar } from './cars'
 import { factoryColors } from './dealers'
@@ -63,6 +65,8 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   const man = rng.pick(PEOPLE.parents.he.filter(n => !taken.has(n)))
   const oldCar = event.cars ? set.pick(event.cars) : ''
   const firm = firmOf(life)
+  const mates = firm ? [] : life.contacts.filter(c => c.now && c.how !== 'boss').sort((a, b) => b.rel - a.rel)
+  const star = firm ? starOf(life, firm) : undefined
   const ctx: Ctx = {
     ...(firm ? { firm: firm.name, place: kindOf(firm.careerId).place, places: placesWord(firm), staff: `${teamOf(firm)} people` } : {}),
     ...(life.sport.team ? { coach: `Coach ${life.sport.team.coach.split(' ').at(-1)}`, team: life.sport.team.name, sport: SPORTS.sports[life.sport.team.sport].word, position: sportPos(life.sport.team.sport, life.sport.team.pos).name.toLowerCase(), teammate: set.pick(PEOPLE.first[life.pronoun === 'she' ? 'she' : 'he'].filter(n => !taken.has(n) && n !== foundFirst)) } : {}),
@@ -73,7 +77,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
     school: life.edu.current?.schoolName ?? life.edu.k12?.name ?? 'school', sibling: siblings[0]?.name.split(' ')[0] ?? 'your cousin', roomie: life.people.find(p => p.alive && p.id === life.edu.mate)?.name.split(' ')[0] ?? 'your roommate', car: car ? carName(car.modelId) : 'car', home: house ? theHome(house.name).slice(4) : 'house', homeId: house?.id ?? '', fictional, client: rng.pick(NAMES.fictional.filter(n => n !== fictional)), fictionalHospital: rng.pick(NAMES.fictionalHospitals),
-    coworker: rng.pick([...PEOPLE.first.she, ...PEOPLE.first.he].filter(n => !taken.has(n) && n !== outsider)), title: life.career.job ? inline(life.career.job.title) : '', hood: life.place?.hood || 'the neighborhood', rent: String(Math.round(monthlyRent(life))), who: outsider, man, neighbor: neighborOf(life, 'next').name, upstairs: neighborOf(life, 'upstairs').name,
+    coworker: rng.pick([...PEOPLE.first.she, ...PEOPLE.first.he].filter(n => !taken.has(n) && n !== outsider)), ...(star ? { coworker: firstName(star) } : mates.length ? { coworker: firstName(mates[life.turn % mates.length]), coworkerId: mates[life.turn % mates.length].id } : {}), title: life.career.job ? inline(life.career.job.title) : '', hood: life.place?.hood || 'the neighborhood', rent: String(Math.round(monthlyRent(life))), who: outsider, man, neighbor: neighborOf(life, 'next').name, upstairs: neighborOf(life, 'upstairs').name,
     found: foundFirst, foundName: `${foundFirst} ${set.pick(PEOPLE.last)}`, foundPronoun, ...(oldCar ? { oldCarId: oldCar, oldCar: carName(oldCar), oldCarValue: String(Math.round(carModel(oldCar).price)) } : {}), ...carried,
   }
   for (const [key, amount] of Object.entries(event.amounts ?? {})) if (!(key in carried)) ctx[key] = String(amountOf(life, amount, rng, ctx))
@@ -319,6 +323,9 @@ function runOutcome(life: Life, event: GameEvent, o: Outcome, ctx: Ctx, rng: Rng
   // The price on the button is what you pay. An outcome with its own cash says the whole amount itself, and 0 means it never left your hands
   if (price && o.fx?.cash === undefined) hand(life, price)
   if (o.fx) applyFx(life, o.fx, rng, ctx)
+  // Going through something together changes how somebody at work sees you
+  const mate = ctx.coworkerId ? life.contacts.find(c => c.id === ctx.coworkerId) : undefined
+  if (mate && JSON.stringify(event).includes('{coworker}')) mate.rel = clamp(mate.rel + ((o.fx?.stats?.happiness ?? 0) + (o.fx?.stats?.reputation ?? 0) + (o.fx?.impact ?? 0) < 0 ? -4 : 5), 0, 100)
   if (o.proceeds && life.money.cash > cash) {
     const total = Math.round(life.money.cash - cash)
     let left = total

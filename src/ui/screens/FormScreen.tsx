@@ -65,7 +65,7 @@ export function CpaWall({ life, f, open, pick, onHire }: { life: Life; f: Firm; 
       <p><b>{a.best.name}.</b> {a.why}</p>
       <h3>A normal year under each</h3>
       <div className="sideways"><table className="kinds"><thead><tr><th>Type</th><th>Payroll</th><th>Other tax</th><th>Filings</th><th>You keep</th></tr></thead>
-        <tbody>{all.map(c => <tr key={c.name} className={samePick(f, c.pick) ? 'now' : ''}><th>{c.name}{c === a.best || c.name === a.best.name ? <em>Pick</em> : null}</th><td>{short(c.payroll)}</td><td>{short(c.income)}</td><td>{money(c.fee)}</td><td><b>{short(c.keep)}</b></td></tr>)}</tbody></table></div>
+        <tbody>{all.map(c => <tr key={c.name} className={samePick(f, c.pick) ? 'now' : ''}><th>{c.name}{c === a.best || c.name === a.best.name ? <em>Pick</em> : null}</th><td>{short(c.payroll)}</td><td>{short(c.income)}</td><td>{short(c.fee)}</td><td><b>{short(c.keep)}</b></td></tr>)}</tbody></table></div>
       <h3>{row.name}: for and against</h3>
       <ul className="forand">{row.pros.map(x => <li key={x} className="yes">{icons.check}<span>{x}</span></li>)}{row.cons.map(x => <li key={x}>{icons.close}<span>{x}</span></li>)}</ul>
       <h3>What goes wrong in this line of work</h3>

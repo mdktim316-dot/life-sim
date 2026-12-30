@@ -1,3 +1,4 @@
+import { workNote } from './PeopleScreen'
 import type { Life } from '../../engine'
 import { fullTitle } from '../../engine/systems/tracks'
 import { BUSINESSES, PATHS, SPORTS } from '../../engine/data'
@@ -48,6 +49,7 @@ export function CareerScreen({ life }: { life: Life }) {
         {life.sport.pro && !job?.careerId.startsWith('pro_') && <MenuRow icon={icons.ball} title={life.sport.pro.at === 'done' ? 'Playing Days' : 'My Pro Career'} note={proWord(life)} onClick={() => open('pro')} />}
         {!student && age < 16 && <MenuRow dim icon={icons.book} title="My School" note="Kindergarten starts at 5" onClick={() => open('school')} />}
         {road && age >= 16 && <MenuRow icon={icons.book} title={road} note="What you need to get in" tag="Your path" onClick={() => open('school')} />}
+        {life.contacts.length > 0 && <MenuRow icon={icons.people} title="People from Work" note={workNote(life)} onClick={() => open('contacts')} />}
         {(age >= 18 || career.history.length > 0 || (career.parts?.length ?? 0) > 0 || !!career.part) && <MenuRow icon={icons.star} title="My Resume" note="School, work and awards on one page" onClick={() => open('resume')} />}
         <MenuRow icon={icons.cap} title="Education" note={student || age < 5 ? 'College, grad school, trades and the rest' : eduName(life)} tag={offersOpen(life).length ? 'Accepted' : age === 17 && k ? 'Apply' : undefined} onClick={() => open('education')} />
         <MenuRow dim={age < 16 || ball} icon={icons.tag} title="Jobs" note={ball ? later : age < 16 ? 'Openings show up at 16' : career.retired ? 'You are retired' : `${career.openings.length} openings, ${ready === 0 ? 'none you qualify for yet' : `${ready} you qualify for`}`} tag={!job && !student && age >= 18 && !career.retired ? 'Apply' : undefined} onClick={() => open('jobs')} />

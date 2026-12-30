@@ -1,10 +1,11 @@
 // Running a business: a year of it, opening more places, hiring somebody to run it, and family coming in.
-import { BUSINESS, FIRMS, FORMS, LOANS, PEOPLE, TAXES, balance, careerById, type CareerDef } from '../data'
+import { crewFx, findStaffer, named, shortHanded, teamOf } from '../crew'
+import { STAFF, BUSINESS, FIRMS, FORMS, LOANS, PEOPLE, TAXES, balance, careerById, type CareerDef } from '../data'
 import type { Firm, FirmBid, FirmBook, FirmYear, Life, Person } from '../types'
 import { Rng, stream } from '../rng'
 import { missingLine } from '../req'
 import { big, bump, clamp, fresh, inline, lerp, money, netWorth, news, regret, round, say, tell, uid, win, withArticle } from '../util'
-import { FIRM_LOAN, S as SEVERAL, allFirms, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, loanOf, otherDuties, payOut, formName, formOf, taxedAs, coverOf, tieOf, withFirm, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, teamOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
+import { FIRM_LOAN, S as SEVERAL, allFirms, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, loanOf, otherDuties, payOut, formName, formOf, taxedAs, coverOf, tieOf, withFirm, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
 import { advise, changeCost, changeStanding, claimOdds, cpaDeal, fundsCan, partnerStanding, riskRow, samePick, type FormPick } from '../forms'
 import { charge } from './wallet'
 import { addLoan, monthlyPayment } from './loans'
@@ -36,6 +37,9 @@ export function sync(life: Life) {
   const job = life.career.job!
   const f = job.firm!
   const def = careerById(f.careerId)
+  const fx = crewFx(f)
+  if (fx) f.crewFx = fx
+  else delete f.crewFx
   job.pay = takeOf(f)
   job.level = levelFor(def, f.places)
   job.title = titleFor(def, f.places)
@@ -74,6 +78,7 @@ export function openPlaces(life: Life, n: number, pay: FirmPay): string | null {
   if (!Number.isInteger(n) || n < 1) return 'Pick how many to open.'
   const s = openStanding(life, n, pay)
   if (s.status !== 'ready') return `${missingLine(s)}.`
+  const strangers = shortHanded(life, f, n)
   const down = downOf(f, n, pay)
   const inside = Math.min(f.fund, down)
   const [cost, yours] = [openCost(f, n), yourCost(f, n)]
@@ -97,6 +102,11 @@ export function openPlaces(life: Life, n: number, pay: FirmPay): string | null {
   f.opened = f.opened?.turn === life.turn ? { turn: life.turn, n: f.opened.n + n } : { turn: life.turn, n }
   sync(life)
   tell(life, 2, 'good', put(L.opened, { what: some(f, n), firm: f.name, cost: money(cost), loan: owed > 0 ? L.loan.replace('{amount}', money(owed)) : '', places: placesWord(f) }))
+  if (strangers) {
+    f.rep = clamp(f.rep - Math.min(8, (strangers / n) * 8), 5, 98)
+    say(life, 'work', put(STAFF.lines.strangers as string, { n: String(strangers), firm: f.name }))
+    sync(life)
+  }
   if (hired) say(life, 'work', put(L.boss[f.boss], { firm: f.name }))
   bump(life, 'happiness', 3)
   stepUp(life, was, pays)
@@ -506,6 +516,11 @@ export function bringIn(life: Life, who: string): string | null {
   if (s.status !== 'ready') return `${missingLine(s)}.`
   p.kid!.firm = { since: life.turn, at: f.name, before: p.work ?? null }
   p.work = { careerId: f.careerId, level: 0, pay: kinPay(f), title: `Manager at ${f.name}` }
+  const chair = named(life, f).find(m => m.kin === p.id)
+  if (chair) f.crew = [...(f.crew ?? []).filter(m => m.kin !== p.id), chair]
+  sync(life)
+  const seated = findStaffer(life, f, chair?.id)
+  if (seated) p.work = { ...p.work, pay: seated.pay, title: `${seated.title} at ${f.name}` }
   delete p.was
   p.rel = clamp(p.rel + 5, 0, 100)
   tell(life, 2, 'people', put(L.joined, { name: firstName(p), firm: f.name }))
@@ -550,7 +565,7 @@ export function handOver(life: Life, who: string): string | null {
   return null
 }
 export function give(p: Person, f: Firm, debt: number) {
-  for (const k of ['bids', 'open', 'books', 'called'] as const) delete f[k]
+  for (const k of ['bids', 'open', 'books', 'called', 'crew', 'crewFx', 'turned', 'hands'] as const) delete f[k]
   p.kid!.firm!.owns = f
   p.kid!.firm!.debt = Math.round(debt)
   p.work = ownerWork(f)
@@ -565,7 +580,7 @@ export function kinYear(life: Life, p: Person): boolean {
       leave(life, p, mine.at)
       return true
     }
-    p.work.pay = Math.min(K.most, round(p.work.pay * (1 + K.raise), 100))
+    if (!allFirms(life).some(o => o.job.firm!.name === mine.at)) p.work.pay = Math.min(K.most, round(p.work.pay * (1 + K.raise), 100))
     return true
   }
   const f = mine.owns

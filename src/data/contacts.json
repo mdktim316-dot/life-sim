@@ -1,0 +1,68 @@
+{
+  "source": "tuning",
+  "note": "The people you work with. A job comes with a boss and a few others. They get better, get promoted, change jobs and drift away unless you keep up. rel is how close you start. fade is what a year apart costs. keep is how many you remember after you leave.",
+  "team": {
+    "peers": [2, 3],
+    "under": 1,
+    "from": 2
+  },
+  "rel": [34, 54],
+  "near": 2.2,
+  "fade": 5,
+  "calm": 1,
+  "gone": 16,
+  "keep": 14,
+  "retire": 66,
+  "move": 0.09,
+  "up": 0.13,
+  "news": 58,
+  "catch": {
+    "rel": 9,
+    "happy": 1.5
+  },
+  "ask": {
+    "rel": 52,
+    "cost": 6,
+    "every": 3,
+    "pay": [1.02, 1.08]
+  },
+  "leads": {
+    "rel": 45,
+    "every": 3,
+    "rep": 3
+  },
+  "recruit": {
+    "rel": 45,
+    "pay": 0.95,
+    "rep": 42,
+    "boss": 40,
+    "raise": 1.05,
+    "happy": 55,
+    "reach": 0.05,
+    "close": 70
+  },
+  "how": {
+    "boss": "Your boss",
+    "peer": "You work together",
+    "under": "Works for you",
+    "wasboss": "Was your boss",
+    "waspeer": "Worked together",
+    "wasunder": "Worked for you"
+  },
+  "exec": "Executive",
+  "lines": {
+    "left": ["{name} left {at} for {new}.", "{name} has a new job at {new}. There was cake."],
+    "up": ["{name} made {title}.", "{name} got the promotion. {title} now."],
+    "boss": ["{name} left, and {boss} is your boss now."],
+    "retired": ["{name} retired after a long run at {at}."],
+    "catch": ["You caught up with {name} over lunch. {doing}.", "You and {name} talked for two hours. {doing}.", "{name} was glad you called. {doing}."],
+    "ask": ["{name} put your name in at {at}. They want to talk to you about a job as {title}."],
+    "askNo": ["{name} asked around at {at}. Nothing there fits you right now."],
+    "leads": ["{name} sent {n} people to {firm} and told them who to ask for."],
+    "join": ["{name} left {at} and came to work with you at {firm}, as {title}."],
+    "partner": ["{name} put in {put} and owns {share} of {firm} now."],
+    "reach": ["{name} called. {They} {are} tired of {at} and asked if {firm} has room."]
+  },
+  "doing": "Now {title} at {at}",
+  "empty": "You have not worked with anyone yet. A job brings people with it."
+}

@@ -15,6 +15,8 @@ import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring
 import { askPromotion, askRaise, companyCard, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveBossOffer, resolveInterview, resolveOffer, resolveStar, sitDown, takeJob } from './systems/career'
 import { setIntern } from './systems/intern'
 import { bigJob, type Sitting } from './systems/interview'
+import { contactAct, recruit } from './systems/contacts'
+import { resolveStaff, setHands, staffAct } from './systems/crew'
 import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, hireCpa, moveMoney, setCover, setForm, setKeep, setMain, setStaff, settleFirms, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
@@ -302,12 +304,12 @@ function run(life: Life, action: Action): string | null {
     case 'applyJob': {
       const o = life.career.openings.find(x => x.id === action.openingId)
       if (!o || o.status === 'rejected') return 'That opening is closed.'
-      if (o.via !== 'recruiter' && life.career.applied >= balance(life).work.maxApplications) return 'You have sent out all the applications you have time for this year.'
+      if (!o.via && life.career.applied >= balance(life).work.maxApplications) return 'You have sent out all the applications you have time for this year.'
       if (contractLeft(life)) return contractLine(life)
       if (playing(life)) return UNDER
       const standing = openingStanding(life, o)
       if (standing.status === 'no') return `${missingLine(standing)}.`
-      if (o.via !== 'recruiter') life.career.applied++
+      if (!o.via) life.career.applied++
       if (careerById(o.careerId).selfEmployed) {
         takeJob(life, o)
         return null
@@ -353,6 +355,10 @@ function run(life: Life, action: Action): string | null {
     case 'firmForm': return setForm(life, { form: action.form, ...(action.asS ? { asS: true as const } : {}) }, action.partner, action.share)
     case 'firmCover': return setCover(life, action.value)
     case 'hireCpa': return hireCpa(life, action.careerId)
+    case 'contact': return contactAct(life, action.act, action.who)
+    case 'recruit': return recruit(life, action.who, action.as)
+    case 'staffer': return staffAct(life, action.act, action.who)
+    case 'firmHands': return setHands(life, action.on)
     case 'firmMain': return setMain(life, action.firm)
     case 'firmMove': return moveMoney(life, action.from, action.to, action.amount)
     case 'quitJob':
@@ -642,6 +648,9 @@ function choose(life: Life, option: string): string | null {
       break
     case 'firm':
       resolveFirm(life, option)
+      break
+    case 'staff':
+      resolveStaff(life, option, data)
       break
     case 'firmCall':
       resolveCall(life, option, data)

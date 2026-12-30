@@ -32,33 +32,6 @@
       ]
     },
     {
-      "id": "firm_poached",
-      "title": "They offered double",
-      "tone": "mixed",
-      "weight": 2.4,
-      "when": {"places": [3, null]},
-      "text": "{coworker} runs your best {place}. {client} offered double. {coworker} came to you before answering, and looked sorry about it.",
-      "choices": [
-        {
-          "label": "Match it",
-          "outcomes": [{"text": "You matched it. Word got around, and three other people asked for a meeting.", "fx": {"firm": {"base": -0.03, "rep": 5}}}]
-        },
-        {
-          "label": "Offer a small piece of the profits instead",
-          "outcomes": [
-            {
-              "text": "{coworker} read it twice and signed it on the hood of a car. The numbers from that one have only gone up since.",
-              "fx": {"firm": {"base": -0.015, "rep": 7}, "impact": 5}
-            }
-          ]
-        },
-        {
-          "label": "Shake hands and wish {coworker} well",
-          "outcomes": [{"text": "You threw a party. It took you eight months and two wrong people to fill the job.", "fx": {"firm": {"rep": -8}, "stats": {"stress": 5}}}]
-        }
-      ]
-    },
-    {
       "id": "firm_investor",
       "title": "A fifth of it",
       "tone": "mixed",

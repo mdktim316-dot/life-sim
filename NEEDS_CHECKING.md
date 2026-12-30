@@ -983,6 +983,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | draft.wnba | Reported as unchanged in the 2026 agreement. We did not read the new text itself. | [link](https://www.cbssports.com/wnba/news/2025-wnba-draft-explaining-the-current-eligibility-rules-for-domestic-and-international-players) |
 | colleges | Tiers are our own read of recent seasons, not a ranking, and programs move. | tuning |
 
+## staff.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | The titles follow the real ladders in jobs.json where the game has one, and c points at that rung, so its pay is the pay there. The other pays are our estimates of a national middle. per is our estimate too. | tuning |
+
 ## taxes.json
 
 | Where | What to check | Source |

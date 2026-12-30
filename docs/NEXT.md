@@ -1,6 +1,6 @@
 # Where things stand
 
-Phase 8 is under way. `docs/PHASE8.md` holds the request, part by part, and the defaults picked so far. Part 1 (the look, the spending warning, family history) part 2 (more than one business, the parent company, combined books) and part 3 (business types, insurance, the CPA) are done. **Next: part 4, coworkers who are real people.**
+Phase 8 is under way. `docs/PHASE8.md` holds the request, part by part, and the defaults picked so far. Part 1 (the look, the spending warning, family history) part 2 (more than one business, the parent company, combined books), part 3 (business types, insurance, the CPA), part 4 (people from work) and part 5 (your people, the hierarchy) are done. **Next: part 6, partners, your own money, before and after.**
 
 ## Live
 

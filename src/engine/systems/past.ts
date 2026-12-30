@@ -203,12 +203,12 @@ function keep(life: Life, p: Person) {
   }
   const title = jobTitle(w)
   const kin = kinFirm(p)
-  if (open && open.careerId === w.careerId && (!kin || open.at === kin) && (kin || !/^Manager at |^Owner of /.test(open.steps.at(-1)!.title))) {
+  if (open && open.careerId === w.careerId && (!kin || open.at === kin) && (kin || !/ at |^Owner of /.test(open.steps.at(-1)!.title))) {
     if (open.steps.at(-1)!.title !== title) open.steps.push({ title, age: p.age })
     return
   }
   const last = h.work.at(-1)
-  if (open) close(open, kin ? P.why.family : p.kid && /^Manager at /.test(open.steps.at(-1)!.title) ? P.why.back : P.why.other)
+  if (open) close(open, kin ? P.why.family : p.kid && / at /.test(open.steps.at(-1)!.title) ? P.why.back : P.why.other)
   const back = last?.why === P.why.home && last.careerId === w.careerId
   h.work.push({ careerId: w.careerId, at: back ? last.at : placeFor(life, p, w, rng, true), from: p.age, to: null, steps: [{ title, age: p.age }] })
 }

@@ -1,7 +1,7 @@
 import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, staffFile, contactsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -80,6 +80,14 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('news.json', newsFile, files['news.json'])
   shape('firms.json', firmsFile, files['firms.json'])
   shape('forms.json', formsFile, files['forms.json'])
+  shape('contacts.json', contactsFile, files['contacts.json'])
+  shape('staff.json', staffFile, files['staff.json'])
+  const ladders = files['jobs.json'].careers
+  for (const id of Object.keys(files['firms.json'].kinds)) {
+    const kind = files['staff.json'].kinds[id]
+    if (!kind) errors.push(`staff.json: ${id} has no ladder`)
+    else for (const r of kind.rungs) if (r.c ? !ladders.find((c: any) => c.id === r.c[0])?.levels[r.c[1]]?.pay[1] : !r.pay) errors.push(`staff.json ${id}: ${r.t} has no pay`)
+  }
   for (const id of Object.keys(files['firms.json'].kinds)) if (files['forms.json'].risks.filter((r: any) => r.kinds.includes(id)).length !== 1) errors.push(`forms.json: ${id} needs one risk row`)
   const firms = files['firms.json']
   const owned = files['jobs.json'].careers.filter((c: any) => c.selfEmployed)

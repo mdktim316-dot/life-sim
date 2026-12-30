@@ -1,3 +1,4 @@
+import { meetCrew } from './contacts'
 import {
   AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
   BUSINESS, LOANS, INTERVIEWS, INTERNSHIPS, gradProgram, type CareerDef, type LevelDef, FIRMS,
@@ -327,6 +328,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
     tell(life, 2, 'good', `You opened ${o.employer} with ${money(def.startCost!)} of your own${def.startLoan ? ` and a ${money(def.startLoan)} loan` : ''}. A normal year should bring you about ${money(o.pay)}.`)
     big(life, { kind: 'job', head: o.employer, sub: 'Open for business' })
   } else if (!quiet) tell(life, 2, 'good', `${def.selfEmployed ? `You went out on your own as ${withArticle(o.title)}` : `You started as ${withArticle(o.title)} at ${o.employer}`} for ${money(o.pay)}${moved ? `, and moved to ${cityById(o.city).name}` : ''}.`)
+  meetCrew(life)
   if (isAero(o.careerId)) joinAero(life, before, quiet)
   if (isCoach(o.careerId)) joinCoach(life)
 }
@@ -726,7 +728,8 @@ function settle(life: Life, s: Omit<Sitting, 'q'>, skipped: boolean, said?: { ok
 /** What the room made of it, for the pop-up that follows. */
 const note = (life: Life, out: string[]) => { life.career.room = out.join(' ') }
 export function sitDown(life: Life, s: Pick<Sitting, 'for' | 'careerId' | 'title' | 'who' | 'opening'>) {
-  const start = { ...s, n: 0, right: 0 }
+  // Somebody there already told them about you
+  const start = s.opening?.via === 'referral' ? { ...s, n: 1, right: 1 } : { ...s, n: 0, right: 0 }
   if (!askNext(life, start)) settle(life, start, true)
 }
 export function resolveInterview(life: Life, option: string, data: Sitting) {

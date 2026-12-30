@@ -46,6 +46,22 @@
 - One change a year. Leaving a corporation is taxed as if you sold everything. After giving up S-corp taxes you wait 5 years.
 - The CPA costs $650, half if you are close to one, free if you are one. The advice lasts 2 years. They call at most once every 6 years, and only if changing is worth $9,000 a year.
 
+## The people in it
+
+- `staff.json` holds a ladder for each kind. A rung with `c` takes its pay from that rung in `jobs.json`. `crew.ts` builds everybody from the seed (`madeUp`), so 300 places cost nothing in the save. Only people you raised, promoted, talked to or hired yourself are in `firm.crew`, 60 at most.
+- A person's seat is `place.rung.number`, `hq.n` for the head office, `d.n` for a desk made for somebody whose field is not this business. Seats turn over every 2 to 9 years. `firm.turned` counts the ones you emptied.
+- `payTable` fits pay to the wages in the books, so they always agree. Past the first place the books always cover a full crew at 88% of the going rate (`fairWages`), which raised sales at big sizes and left your part alone.
+- People you put in place move a normal year by 6% at most (`crewFx`). What you pay over the going rate comes out of it.
+- One card a year at most, over everything you own (`crewYear`): an open chair with who your managers would pick, or a rival's offer for one of your best. The rival is from the made-up list. "Let my managers handle it" stops the first kind.
+- Opening more places than you have people ready for costs word of mouth.
+- Kids in the business sit on a rung that fits their degree and years. `tellKin` keeps their own page the same.
+
+## People from work
+
+- `contacts.json` and `systems/contacts.ts`. Three to five come with a job, and the boss is the same person events talk about. 14 stay in the save after you leave, the closest ones.
+- A referral is a normal opening at their employer with one interview question already answered. It never replaces what a job asks for.
+- Somebody you recruit moves from `life.contacts` into `firm.crew`, and back again if they leave.
+
 ## More than one
 
 - Your main business is your job (`career.job.firm`). Any others are in `life.firms`, each with its own job, firm and how well it runs. Every firm has an `id`, and its loan points at it.

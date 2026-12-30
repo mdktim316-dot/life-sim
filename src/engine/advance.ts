@@ -1,4 +1,6 @@
 import { closeBooks, kinMoney, sidesYear } from './systems/firm'
+import { contactsYear, reachOut } from './systems/contacts'
+import { crewYear } from './systems/crew'
 import { careTalk } from './systems/careTalk'
 import { retireTalk } from './systems/retireTalk'
 import { fitYear, fixTeam } from './systems/sport'
@@ -92,6 +94,8 @@ export function advanceYear(life: Life) {
   fitYear(life)
   bodyYear(life)
   peopleYear(life)
+  contactsYear(life)
+  crewYear(life)
   kidsYear(life)
   loveYear(life)
   nestYear(life)
@@ -100,6 +104,7 @@ export function advanceYear(life: Life) {
   retireTalk(life)
   partOffer(life)
   eventsYear(life)
+  reachOut(life)
   if (!life.career.job) life.pending = life.pending.filter(p => p.kind !== 'partner')
   goalsYear(life)
 

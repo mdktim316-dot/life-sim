@@ -141,6 +141,23 @@ export const formsFile = z.strictObject({
   split: z.strictObject({ options: z.array(share), close: pay, bill: z.number(), source: src, note: z.string() }), lines: z.record(z.string(), z.string()),
   cpa: z.strictObject({ fee: pay, friend: share, close: pay, good: pay, gap: pay, more: pay, source: src, careers: strings, note: z.string() }), risk: z.strictObject({ words: strings, at: z.array(share) }),
 })
+const rung = z.strictObject({ t: z.string().max(34), per: n, pay: pay.optional(), c: z.tuple([z.string(), n.int()]).optional() })
+/** The people inside a business. */
+export const staffFile = z.strictObject({
+  source: src, check: z.string(), note: z.string(), kinds: z.record(z.string(), z.strictObject({ rungs: z.array(rung).min(3).max(6), fields: strings.optional() })), same: z.record(z.string(), z.string()),
+  desks: z.record(z.string(), z.tuple([z.string(), z.string()])), places: z.array(z.string()).min(12),
+  office: z.strictObject({ note: z.string(), from: z.array(n), seats: z.array(z.array(z.tuple([z.string(), pay]))), regional: z.strictObject({ t: z.string(), pay, from: n, each: n, share }) }),
+  way: z.strictObject({ note: z.string(), stay: z.tuple([n, n]), age: z.tuple([n, n]), perf: z.tuple([n, n]), lean: n, extra: n, grow: z.tuple([n, n]), slack: share, part: share, fair: share }),
+  crew: z.strictObject({ note: z.string(), most: n, boost: share, each: share, share }), raise: z.strictObject({ by: share, happy: n, most: n }), talk: z.strictObject({ happy: n, perf: n }), letgo: z.strictObject({ rep: n, kin: n }),
+  years: z.strictObject({ note: z.string(), odds: share, offer: share, star: n, bid: z.tuple([n, n]), beat: n, share, leave: n, passed: n, drift: share, sour: n, wait: share }),
+  lines: z.record(z.string(), z.union([z.string(), strings])), cards: z.record(z.string(), z.record(z.string(), z.union([z.string(), strings, z.record(z.string(), z.string())]))),
+})
+/** The people you work with. */
+export const contactsFile = z.strictObject({
+  source: src, note: z.string(), team: z.strictObject({ peers: z.tuple([n, n]), under: n, from: n }), rel: z.tuple([n, n]), near: n, fade: n, calm: n, gone: n, keep: n, retire: n, move: share, up: share, news: n,
+  catch: z.strictObject({ rel: n, happy: n }), ask: z.strictObject({ rel: n, cost: n, every: n, pay: z.tuple([n, n]) }), leads: z.strictObject({ rel: n, every: n, rep: n }),
+  recruit: z.strictObject({ rel: n, pay: n, rep: n, boss: n, raise: n, happy: n, reach: share, close: n }), how: z.record(z.string(), z.string()), exec: z.string(), lines: z.record(z.string(), strings), doing: z.string(), empty: z.string(),
+})
 export const firmsFile = z.strictObject({
   source: src, check: z.string(), note: z.string(), crowd: share, bend: share, at: z.array(n.int()).length(4), national: n.int(), figures: z.array(pay).min(4),
   rep: z.strictObject({ note: z.string(), start: n, low: n, per: pay, pull: share, noise: n, perf: n, kin: n, size: n, cost: share, effort: z.strictObject({ low: n, mid: n, high: n }) }),

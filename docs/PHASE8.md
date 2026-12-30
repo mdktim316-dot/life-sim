@@ -103,3 +103,7 @@ A short list in plain language: what is live, what was decided, anything not fin
 **Part 2.** The parent company costs $3,000 and $1,200 a year. The business that gets most of your week is your job, and you can switch which one that is. Opening one while you have a job puts a manager in it from day one. Leaving for a job or retiring keeps any business somebody else runs, and sells the ones only you ran. Money moved between businesses is not taxed again. Related kinds add 3% to 7% each, 12% at most.
 
 **Part 3.** A plain LLC costs nothing extra to form. Basic insurance is already in the running costs, so old businesses pay what they did. With a parent company, a claim against a partnership stops at the parent company's cash. Partners are friends or family over 21 who you are close to and who have the money. Splits are 50, 60, 75 or 90%.
+
+**Part 4.** Closeness fades by about 5 a year apart, and one lunch a year adds 9. Coming in as a partner is 10% of the business at today's value. Events at work use the people next to you, and going through one together moves closeness.
+
+**Part 5.** Staff counts per place were lowered for some kinds so pay looks like real pay. First jobs are often part time. A promotion bumps the weakest person in the chair above. The small share you can offer a star is 3%. Family let go remember it (closeness drops 18). Changing the crew this way replaced the old "They offered double" event.

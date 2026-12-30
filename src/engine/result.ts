@@ -1,4 +1,5 @@
 // What came of a decision: the answer, what it changed and why. Worked out from the life before and after, so nothing extra is saved.
+import { teamOf } from './crew'
 import text from '../data/results.json'
 import { FIRMS, NEWS, PROS, SPORTS, sportPos, ACTIVITIES, AERO, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, findEvent, gradProgram, majorById, trackById, type Track } from './data'
 import type { Action, Big, Life, Person, Place, StatKey } from './types'
@@ -8,7 +9,7 @@ import { atLeast, whole, type Need, type Standing } from './req'
 import { internLabel } from './systems/intern'
 import { entryStanding, promotionStanding, raiseStanding } from './standing'
 import { changeStanding } from './forms'
-import { coverOf, formName, formOf, allFirms, S as SEVERAL, viewAs, bossOf, bossStanding, firmOf, habitCost, mineOf, proceeds, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf, teamOf } from './firms'
+import { coverOf, formName, formOf, allFirms, S as SEVERAL, viewAs, bossOf, bossStanding, firmOf, habitCost, mineOf, proceeds, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf } from './firms'
 import { planOptions } from './careers/coach'
 import { aeroMoves, astronautOdds } from './careers/aero'
 import { effortOf, openingStanding, payTop, perfTarget } from './systems/career'
@@ -480,6 +481,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'firmPush': return say('firmPush', { line: b.log.at(-1)!.text })
     case 'firmKeep': { const f = firmOf(b)!; return say(f.keep === 'home' ? 'firmHome' : 'firmKeep', { label: keeping(f).label, share: `${Math.round(keeping(f).share * 100)}%`, amount: money(Math.round(takeOf(f) * keeping(f).share / 1000) * 1000) }) }
     case 'firmCover': { const c = coverOf(firmOf(b)!); return say('firmCover', { label: c.label === 'None' ? 'No' : c.label, detail: c.detail }) }
+    case 'contact': case 'recruit': case 'staffer': case 'firmHands': return b.log.at(-1)!.text
     case 'hireCpa': return say('hireCpa', { line: b.log.at(-1)!.text })
     case 'firmMain': return put(SEVERAL.main, { firm: firmOf(b)!.name })
     case 'firmMove': return b.log.at(-1)!.text

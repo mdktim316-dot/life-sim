@@ -296,6 +296,11 @@ export const migrations: Record<number, (life: any) => any> = {
     if (mine) for (const l of life.money.loans) if (l.name === 'Business loan') l.firm = mine.id
     return life
   },
+  // Version 33: the people you work with
+  32: life => {
+    life.contacts ??= []
+    return life
+  },
 }
 const MERGED: Record<string, string> = { aero_thermal: 'aero_structures', aero_manufacturing: 'aero_structures', aero_avionics: 'aero_gnc', aero_certification: 'aero_systems', aero_missions: 'aero_test' }
 /** Where everybody at a company we took out works now: the same sort of work, and close to home where we could. */

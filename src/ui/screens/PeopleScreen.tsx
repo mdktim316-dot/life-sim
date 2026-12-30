@@ -59,11 +59,13 @@ export function PeopleScreen({ life }: { life: Life }) {
       </Section>}
       <Section title="Family">{family.length ? list(family) : <p className="note">Nobody left at home.</p>}</Section>
       <Section title="Friends">{friends.length ? list(friends) : <p className="note">{life.age < 5 ? 'You have not met anyone yet.' : 'Nobody close right now. Clubs, work and coaching all bring people in.'}</p>}</Section>
+      {life.contacts.length > 0 && <nav className="menulist"><MenuRow icon={icons.badge} title="People from work" note={workNote(life)} onClick={() => open('contacts')} /></nav>}
       {past.length > 0 && <Section title="Your past">{list(past)}</Section>}
       {gone.length > 0 && <Section title="In memory"><p className="note">{gone.map(p => `${p.name} (${roleName(p).toLowerCase()})`).join(', ')}</p></Section>}
     </Page>
   )
 }
+export const workNote = (life: Life) => { const now = life.contacts.filter(c => c.now).length; const n = life.contacts.length - now; return [now ? `${now} with you now` : '', n ? `${n} from before` : ''].filter(Boolean).join(', ') || 'Nobody yet' }
 const years = (n: number) => (n < 1 ? 'This year' : `${n} year${n === 1 ? '' : 's'}`)
 
 // ---- One person ----

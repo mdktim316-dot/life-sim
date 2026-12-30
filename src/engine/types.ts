@@ -124,10 +124,34 @@ export interface Firm {
   formed?: number; leftS?: number
   cover?: 'none' | 'basic' | 'full'
   owners?: Owner[]
+  crew?: Member[]; crewFx?: { boost: number; extra: number }
+  /** Chairs you emptied yourself, and when */
+  turned?: Record<string, { n: number; at: number }>
+  /** Your managers decide who moves up without asking */
+  hands?: true
   /** The turn a CPA last went through it, and the turn they last called */
   advice?: number; nudged?: number
   /** What your other businesses add to this one: extra customers, and costs you share */
   tie?: { customers: number; costs: number }
+}
+/** Somebody in your business you know by name. seat is place.rung.number, hq for the head office and d for a desk made for them.
+ *  over is their pay against what that job pays there. base is only for a desk. */
+export interface Member {
+  id: string; name: string; pronoun: Pronoun; age: number; seat: string; years: number
+  perf: number; pot: number; happy: number; trait: string; over: number; from: 'hired' | 'up' | 'coworker' | 'family'
+  field?: string; kin?: string; title?: string; base?: number; share?: number
+  steps?: { title: string; at: string; age: number }[]
+  /** Years as one of the best with nobody noticing, and the turn you last sat down with them */
+  passed?: number; talked?: number; worked?: string
+}
+/** Somebody you work with or used to. now is only while you share an employer. */
+export interface Contact {
+  id: string; name: string; pronoun: Pronoun; age: number; rel: number; trait: string; skill: number; happy: number
+  careerId: string; level: number; title: string; at: string; pay: number
+  how: 'boss' | 'peer' | 'under'; met: { at: string; age: number }; now?: true
+  was?: { title: string; at: string; to: number }[]
+  /** The turn of the last lunch, the last favor and the last time they sent you customers */
+  lunch?: number; asked?: number; leads?: number
 }
 /** A business you own that is not your main job. perf is how well it runs. */
 export type FormId = 'gp' | 'lp' | 'llc' | 's' | 'c'
@@ -158,7 +182,7 @@ export interface Interned { id: string; kind: string; title: string; company: st
 export interface PartRecord { id: string; employer: string; city: string; from: number; to: number; pay: number }
 export interface Opening {
   id: string; careerId: string; level: number; title: string; employer: string; pool: string
-  pay: number; city: string; stressShift: number; status: 'open' | 'rejected'; specialty?: string | null; via?: 'recruiter'
+  pay: number; city: string; stressShift: number; status: 'open' | 'rejected'; specialty?: string | null; via?: 'recruiter' | 'referral'; who?: string
 }
 export interface Career {
   /** Only while a page or an action looks at a business you own on the side of a job. Never saved */
@@ -327,7 +351,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'interview' | 'bossOffer' | 'star' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
+  id: string; why?: string; kind: 'strain' | 'interview' | 'bossOffer' | 'star' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'staff' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
   title: string; text: string; options: PendingOption[]; eventId?: string; step?: string; said?: { ok: boolean; text: string }; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -384,6 +408,8 @@ export interface Life {
   people: Person[]; love: Love; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
   /** Businesses you own besides the one that is your job */
   firms: Owned[]; holding?: Holding
+  /** People you work with or used to */
+  contacts: Contact[]
   /** Kinds of business a CPA has gone through with you before opening one, by turn */
   advice?: Record<string, number>
   sport: Athlete; tally: Tally; dead: Summary | null; count: number; history: Action[]
@@ -426,6 +452,10 @@ export type Action =
   | { t: 'firmForm'; form: FormId; asS?: boolean; partner?: string; share?: number; firm?: string }
   | { t: 'firmCover'; value: 'none' | 'basic' | 'full'; firm?: string }
   | { t: 'hireCpa'; careerId?: string; firm?: string }
+  | { t: 'contact'; act: 'lunch' | 'refer' | 'leads'; who: string }
+  | { t: 'recruit'; who: string; as: 'staff' | 'partner'; firm?: string }
+  | { t: 'staffer'; act: 'raise' | 'promote' | 'move' | 'talk' | 'letgo'; who: string; firm?: string }
+  | { t: 'firmHands'; on: boolean; firm?: string }
   | { t: 'recruiter'; want: 'pay' | 'step' | 'hours' | 'city' }
   | { t: 'sat' }
   | { t: 'do'; id: string }

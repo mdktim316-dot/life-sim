@@ -1,5 +1,6 @@
 // The math of a business you own: what it sells, what is left for you, and what it takes to make it bigger. Changes nothing.
-import { BUSINESS, FIRMS, FORMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
+import { teamOf } from './crew'
+import { STAFF, BUSINESS, FIRMS, FORMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
 import type { Firm, Life, Loan, Owned, Person, PersonWork } from './types'
 import { atLeast, judge, must, whole, type Need, type Standing } from './req'
 import { monthlyPayment } from './systems/loans'
@@ -89,7 +90,7 @@ export const habitsOf = (f: Firm) => FIRMS.habits.filter(h => f.habits?.includes
 export const mineOf = (f: Firm) => f.mine ?? 1
 
 /** What the business makes in a normal year before whoever runs it and anything you give back. */
-const profitOf = (f: Firm) => f.base * scaleOf(f.careerId, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * staffing(f).take * (1 + (f.tie?.customers ?? 0) + (f.tie?.costs ?? 0))
+const profitOf = (f: Firm) => f.base * scaleOf(f.careerId, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * staffing(f).take * (1 + (f.tie?.customers ?? 0) + (f.tie?.costs ?? 0)) * (1 + (f.crewFx?.boost ?? 0))
 export const habitCost = (f: Firm, list = habitsOf(f)) => profitOf(f) * list.reduce((n, h) => n + h.cost, 0)
 export const bossCost = (f: Firm, boss = bossOf(f)) => (boss.id === 'you' ? 0 : Math.max(boss.least, profitOf(f) * boss.share))
 /** Once investors own more than half, they pay you a salary to keep running it. */
@@ -123,7 +124,7 @@ export function payOut(f: Firm, take = takeOf(f)) {
   return { salary: wage, dist: 0, div: take - wage - corp - kept, kept, tax: corp, corp, stay: kept }
 }
 /** Profit in a normal year for everybody who owns it. */
-export const earnsOf = (f: Firm) => Math.max(1000, profitOf(f) - bossCost(f) - habitCost(f) - seatOf(f) - extraOf(f))
+export const earnsOf = (f: Firm) => Math.max(1000, profitOf(f) - bossCost(f) - habitCost(f) - seatOf(f) - extraOf(f) - (f.crewFx?.extra ?? 0))
 /** What comes home in a normal year, once what you leave inside has stayed there. */
 export const homeOf = (f: Firm) => { const p = payOut(f); return p.salary + p.dist + p.div }
 /** Your part of a normal year. */
@@ -134,7 +135,15 @@ export function salesOf(f: Firm): number {
   const seen = k.sales * reach(k, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * (1 + (f.tie?.customers ?? 0)) * Math.sqrt(f.base / middleOf(f.careerId))
   return round(Math.max(seen, leastSales(f, profitOf(f))), 1000)
 }
-const leastSales = (f: Firm, before: number) => { const k = kindOf(f.careerId); return before / Math.max(0.05, 1 - k.goods - k.other - 0.03) }
+const leastSales = (f: Firm, before: number) => { const k = kindOf(f.careerId); return Math.max(before / Math.max(0.05, 1 - k.goods - k.other - 0.03), (before + fairWages(f)) / (1 - k.goods - k.other)) }
+/** About what a full crew at every place costs at the going rate. The first shop gets by on you. */
+function fairWages(f: Firm): number {
+  const { rungs } = STAFF.kinds[f.careerId]
+  const each = rungs.reduce((n, r) => n + r.per * (r.c ? careerById(r.c[0]).levels[r.c[1]].pay[1] : r.pay!), 0)
+  const rest = Math.max(0, kindOf(f.careerId).staff * staffing(f).people - rungs.reduce((n, r) => n + r.per, 0))
+  const first = rungs[0].c ? careerById(rungs[0].c[0]).levels[rungs[0].c[1]].pay[1] : rungs[0].pay!
+  return (each + rest * first * STAFF.way.part) * STAFF.way.fair * (f.places - 1)
+}
 /** Where a year of sales went, down to the profit. The staff get what is left once everything else is counted. */
 export function splitOf(f: Firm, sales = salesOf(f), earns = earnsOf(f)) {
   const k = kindOf(f.careerId)
@@ -147,7 +156,6 @@ export function splitOf(f: Firm, sales = salesOf(f), earns = earnsOf(f)) {
   const wages = Math.round(Math.max(total * 0.02, total * (1 - k.goods - k.other) - boss - habits - profit - extra))
   return { sales: total, goods, wages, boss, habits, profit, other: total - goods - wages - boss - habits - profit }
 }
-export const teamOf = (f: Firm) => Math.max(1, Math.round(kindOf(f.careerId).staff * f.places * staffing(f).people)) + bossOf(f).people
 export const placesWord = (f: Pick<Firm, 'careerId' | 'places'>, n = f.places) => `${n} ${n === 1 ? kindOf(f.careerId).place : kindOf(f.careerId).places}`
 
 /** Titles come with size. The last ones are for a business the whole country knows. */

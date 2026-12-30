@@ -686,6 +686,19 @@ button.wide { width: 100%; margin-top: 10px; }
 .forms dl { display: grid; gap: 5px; margin: 6px 0 0; } .forms dl div { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; } .forms dd { display: flex; gap: 3px; margin: 0; }
 .forms i { width: 14px; height: 8px; border-radius: 3px; background: rgb(var(--wash) / .16); } .forms i.on { background: var(--sun); }
 .wall { border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 8px 0; background: var(--raised); display: grid; gap: 8px; } .wall.open { background: none; } .wall p { margin: 0; } .wall h3 { margin: 6px 0 0; }
-.sideways { overflow-x: auto; } .kinds { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .kinds th, .kinds td { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; } .kinds th:first-child { text-align: left; white-space: normal; min-width: 104px; font-weight: 600; } .kinds thead th { font-size: 12.5px; color: var(--soft); font-weight: 500; }
+.sideways { overflow-x: auto; } .kinds { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; } .kinds th, .kinds td { padding: 8px 3px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; } .kinds th:first-child { text-align: left; white-space: normal; min-width: 104px; font-weight: 600; } .kinds thead th { font-size: 12.5px; color: var(--soft); font-weight: 500; }
 .kinds tr.now { background: rgb(var(--wash) / .05); } .kinds em { display: inline-block; margin-left: 6px; font: 600 11.5px var(--body, inherit); padding: 1px 6px; border-radius: 5px; background: var(--sun); color: var(--on-sun); }
 .forand { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .forand li { display: flex; gap: 8px; font-size: 15px; } .forand svg { width: 17px; flex: none; color: var(--soft); } .forand .yes svg { color: var(--good, var(--road)); }
+
+/* The people in a business, top to bottom */
+.chart-org { display: grid; gap: 8px; margin: 10px 0; }
+.level { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.level.me { border-color: var(--sun); }
+.level > button, .level > .flat { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; text-align: left; min-height: 60px; }
+.level > button > span:first-child, .level > .flat > span { flex: 1; min-width: 0; display: grid; } .level b { font-size: 17px; } .level > * small { color: var(--soft); font-size: 14px; }
+.level > button > svg { width: 18px; flex: none; color: var(--soft); transition: transform .18s; } .level.on > button > svg { transform: rotate(90deg); } .level .how { display: grid; justify-items: end; gap: 4px; }
+.level .list { border-top: 1px solid var(--line); padding: 0 14px; }
+.perf { display: block; width: 72px; height: 6px; border-radius: 4px; background: rgb(var(--wash) / .14); overflow: hidden; } .perf > i { display: block; height: 100%; border-radius: 4px; background: var(--sun); } .perf > i.low { background: var(--bad); }
+.people b .perf { margin-left: auto; } .numbar { display: inline-flex; align-items: center; gap: 10px; } em.tag { font: 600 12px/1 var(--body, inherit); padding: 3px 6px; border-radius: 6px; background: rgb(var(--wash) / .08); color: var(--soft); white-space: nowrap; }
+button.more { width: 100%; min-height: 48px; font-weight: 600; color: var(--road); }
+.steps { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 12px; } .steps li { display: grid; } .steps small { color: var(--soft); font-size: 14px; }

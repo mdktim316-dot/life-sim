@@ -64,6 +64,8 @@ import aeroFile from '../data/aero.json'
 import coachFile from '../data/coaching.json'
 import heirsFile from '../data/heirs.json'
 import firmsFile from '../data/firms.json'
+import staffFile from '../data/staff.json'
+import contactsFile from '../data/contacts.json'
 import formsFile from '../data/forms.json'
 import phrasesFile from '../data/phrases.json'
 import type { Money, AeroBuild, AeroKind, Cond, Effort, Firm, FormId, Fx, GameEvent, Habit, Kid, League, Life, Phase, SportId, StatKey, TeamRole, TeamWork, Wealth, Pronoun } from './types'
@@ -220,6 +222,12 @@ export interface FirmStage { id: string; name: string; from: number; places: num
 export interface FirmBuyer { id: string; name: string; detail: string; price: [number, number]; part: number; most?: number; least?: number; places?: number; boss?: boolean; kin?: boolean }
 export interface FirmBoss { id: Firm['boss']; name: string; need: string; limit: number | null; detail: string; share: number; least: number; people: number; rep: number; stress: number; hours: number }
 export interface FormRow { id: FormId; name: string; tag: string; line: string; tax: 'pass' | 's' | 'c'; partner?: 'general' | 'limited'; protect: number; raise: number; meters: { protect: number; taxes: number; paper: number; raise: number }; fee: number; start: number; pros: string[]; cons: string[] }
+export interface StaffRung { t: string; per: number; c?: [string, number]; pay?: number }
+export const STAFF = staffFile as unknown as Omit<typeof staffFile, 'kinds' | 'same' | 'desks' | 'office' | 'way'> & {
+  kinds: Record<string, { rungs: StaffRung[]; fields?: string[] }>; same: Record<string, string>; desks: Record<string, [string, string]>
+  office: Omit<typeof staffFile.office, 'seats'> & { seats: [string, number][][] }; way: Omit<typeof staffFile.way, 'stay' | 'age' | 'perf'> & { stay: [number, number]; age: [number, number]; perf: [number, number] }
+}
+export const CONTACTS = contactsFile
 export const FORMS = formsFile as unknown as Omit<typeof formsFile, 'list' | 'cover'> & { list: FormRow[]; cover: { id: NonNullable<Firm['cover']>; label: string; detail: string; pays: number; cost: number }[] }
 export const FIRMS = firmsFile as unknown as Omit<typeof firmsFile, 'kinds' | 'bosses' | 'staff' | 'keep' | 'brand' | 'sale' | 'habits'> & {
   brand: Omit<typeof firmsFile.brand, 'stages'> & { stages: FirmStage[] }; sale: Omit<typeof firmsFile.sale, 'buyers' | 'rep' | 'fee' | 'growthRange'> & { buyers: FirmBuyer[]; rep: [number, number]; fee: [number, number]; growthRange: [number, number] }

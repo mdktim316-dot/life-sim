@@ -1,3 +1,4 @@
+import { officePeople, teamOf } from '../../engine/crew'
 import { useState } from 'react'
 import type { Life } from '../../engine'
 import { S as SEVERAL, allFirms, homeOf, valueOf } from '../../engine/firms'
@@ -31,6 +32,7 @@ export function HoldingScreen({ life }: { life: Life }) {
         <MenuRow icon={icons.trend} title="Move money" note="Between your businesses, the parent company and you" onClick={() => setMove(true)} />
         <MenuRow icon={icons.book} title="All the books together" note="One set of statements for everything" onClick={() => open('books', 'all')} />
       </nav>}
+      <Section title="Who runs what"><nav className="menulist flat">{all.map(o => { const f = o.job.firm!; const boss = f.boss === 'you' ? null : officePeople(life, f)[0]; return <MenuRow key={f.id} icon={icons.people} title={up(f.name)} note={boss ? `${boss.name}, ${boss.title.toLowerCase()}` : 'You run this one'} right={`${teamOf(f).toLocaleString('en-US')}`} onClick={() => open('crew', f.id)} /> })}</nav></Section>
       <Section title="Where the money sits">
         {h && <Row label={h.name} note={`The parent company. About ${money(SEVERAL.yearly)} a year to keep it going`} value={money(h.cash)} />}
         {all.map(o => <Row key={o.job.firm!.id} label={up(o.job.firm!.name)} note={`Would sell for ${money(valueOf(o.job.firm!, o.perf))}`} value={money(o.job.firm!.fund)} />)}

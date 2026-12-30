@@ -1,0 +1,119 @@
+{
+  "source": "tuning",
+  "check": "The titles follow the real ladders in jobs.json where the game has one, and c points at that rung, so its pay is the pay there. The other pays are our estimates of a national middle. per is our estimate too.",
+  "note": "The people inside a business you own. rungs run from the first job to the one who runs a place. per is how many a place has. The first rung fills whatever is left. Everybody's pay is then scaled so it adds up to the wages in the books, and when there is not enough for full weeks, the first jobs are part time. fields are what somebody can specialize in.",
+  "kinds": {
+    "electrical_contractor": {"rungs": [{"t": "Apprentice electrician", "per": 0, "c": ["electrician", 0]}, {"t": "Journeyman electrician", "per": 1, "c": ["electrician", 1]}, {"t": "Electrical foreman", "per": 1, "c": ["electrician", 2]}], "fields": ["Homes", "Offices and stores", "Factories", "Solar"]},
+    "cleaning": {"rungs": [{"t": "Cleaner", "per": 0, "pay": 33000}, {"t": "Senior cleaner", "per": 0.5, "pay": 36000}, {"t": "Crew lead", "per": 1, "pay": 42000}]},
+    "landscaping": {"rungs": [{"t": "Crew member", "per": 0, "pay": 35000}, {"t": "Equipment operator", "per": 0.5, "pay": 43000}, {"t": "Crew lead", "per": 1, "pay": 50000}]},
+    "online_store": {"rungs": [{"t": "Packer", "per": 0, "pay": 34000}, {"t": "Customer service rep", "per": 0.4, "pay": 41000}, {"t": "Product line manager", "per": 0.4, "pay": 72000}]},
+    "coffee_shop": {"rungs": [{"t": "Barista", "per": 0, "c": ["retail", 0]}, {"t": "Shift lead", "per": 1, "c": ["retail", 1]}, {"t": "Assistant manager", "per": 0.5, "c": ["retail", 2]}, {"t": "Shop manager", "per": 1, "pay": 54000}]},
+    "gym": {"rungs": [{"t": "Front desk", "per": 0, "pay": 30000}, {"t": "Trainer", "per": 1, "pay": 44000}, {"t": "Head trainer", "per": 0.5, "pay": 54000}, {"t": "Gym manager", "per": 1, "c": ["retail", 3]}]},
+    "auto_shop": {"rungs": [{"t": "Lube technician", "per": 0, "pay": 36000}, {"t": "Technician", "per": 2, "pay": 50000}, {"t": "Master technician", "per": 0.5, "pay": 70000}, {"t": "Shop manager", "per": 1, "pay": 80000}]},
+    "used_lot": {"rungs": [{"t": "Lot attendant", "per": 0, "pay": 33000}, {"t": "Salesperson", "per": 1, "c": ["sales", 0]}, {"t": "Senior salesperson", "per": 0.5, "c": ["sales", 1]}, {"t": "Lot manager", "per": 1, "pay": 92000}]},
+    "car_dealership": {"rungs": [{"t": "Lot attendant", "per": 0, "pay": 33000}, {"t": "Salesperson", "per": 4, "c": ["sales", 0]}, {"t": "Senior salesperson", "per": 1, "c": ["sales", 1]}, {"t": "Finance manager", "per": 0.5, "c": ["sales", 2]}, {"t": "Sales manager", "per": 1, "c": ["sales", 3]}, {"t": "General manager", "per": 1, "c": ["sales", 4]}]},
+    "food_truck": {"rungs": [{"t": "Cashier", "per": 0, "pay": 30000}, {"t": "Line cook", "per": 1, "c": ["chef", 1]}, {"t": "Truck manager", "per": 0.8, "c": ["chef", 2]}]},
+    "restaurant": {"rungs": [{"t": "Host", "per": 0, "pay": 29000}, {"t": "Server", "per": 4, "pay": 33000}, {"t": "Line cook", "per": 3, "c": ["chef", 1]}, {"t": "Sous chef", "per": 0.5, "c": ["chef", 2]}, {"t": "Head chef", "per": 1, "c": ["chef", 3]}, {"t": "General manager", "per": 1, "pay": 78000}]},
+    "startup": {"rungs": [{"t": "Junior software engineer", "per": 0, "c": ["software", 0]}, {"t": "Software engineer", "per": 1, "c": ["software", 1]}, {"t": "Senior software engineer", "per": 0.5, "c": ["software", 2]}, {"t": "Engineering manager", "per": 0.5, "c": ["tech_management", 0]}], "fields": ["Web and apps", "Servers and cloud", "Machine learning", "Security", "Data"]},
+    "space_startup": {"rungs": [{"t": "Associate engineer", "per": 0, "c": ["aerospace", 0]}, {"t": "Engineer", "per": 1, "c": ["aerospace", 1]}, {"t": "Senior engineer", "per": 0.5, "c": ["aerospace", 2]}, {"t": "Engineering lead", "per": 0.5, "c": ["aerospace_mgmt", 0]}], "fields": ["Propulsion", "Structures", "Aerodynamics", "Controls", "Test"]},
+    "aero_consulting": {"rungs": [{"t": "Associate engineer", "per": 0, "c": ["aerospace", 0]}, {"t": "Consulting engineer", "per": 1, "c": ["aerospace", 1]}, {"t": "Senior consulting engineer", "per": 0.5, "c": ["aerospace", 2]}, {"t": "Office lead", "per": 0.5, "c": ["aerospace_mgmt", 0]}], "fields": ["Propulsion", "Structures", "Aerodynamics", "Controls", "Systems"]},
+    "cpa_firm": {"rungs": [{"t": "{field} associate", "per": 0, "c": ["public_tax", 0]}, {"t": "Senior {field} associate", "per": 0.5, "c": ["public_tax", 1]}, {"t": "{Field} manager", "per": 0.4, "c": ["public_tax", 2]}, {"t": "Senior {field} manager", "per": 0.3, "c": ["public_tax", 3]}], "fields": ["tax", "audit", "advisory"]},
+    "law_practice": {"rungs": [{"t": "Legal assistant", "per": 0, "pay": 50000}, {"t": "Associate lawyer", "per": 1, "c": ["law_firm", 0]}, {"t": "Senior lawyer", "per": 0.4, "c": ["law_firm", 1]}, {"t": "Junior partner", "per": 0.3, "c": ["law_firm", 2]}], "fields": ["Litigation", "Real estate", "Family law", "Wills and estates", "Injury law", "Tax law"]},
+    "dental_practice": {"rungs": [{"t": "Dental assistant", "per": 0, "pay": 47000}, {"t": "Dental hygienist", "per": 1, "pay": 90000}, {"t": "Associate dentist", "per": 0.5, "c": ["dentist", 0]}, {"t": "Lead dentist", "per": 0.5, "c": ["dentist", 2]}]},
+    "vet_practice": {"rungs": [{"t": "Vet assistant", "per": 0, "pay": 38000}, {"t": "Vet technician", "per": 4, "pay": 46000}, {"t": "Associate veterinarian", "per": 1, "c": ["veterinarian", 0]}, {"t": "Lead veterinarian", "per": 1, "c": ["veterinarian", 2]}]},
+    "brokerage": {"rungs": [{"t": "Office coordinator", "per": 0, "pay": 44000}, {"t": "Real estate agent", "per": 3, "c": ["real_estate", 0]}, {"t": "Senior agent", "per": 1, "c": ["real_estate", 1]}, {"t": "Managing broker", "per": 0.5, "c": ["real_estate", 3]}]}
+  },
+  "same": {
+    "public_audit": "public_tax",
+    "public_advisory": "public_tax",
+    "electrical_contractor": "electrician",
+    "big_law": "law_firm",
+    "in_house": "law_firm",
+    "public_law": "law_firm",
+    "software": "software"
+  },
+  "office": {
+    "note": "Who the head office pays for, best first. from is how much it has to spend. The money is split by these pays, so it adds up to the head office line in the books.",
+    "from": [0, 300000, 900000, 3000000],
+    "seats": [[["General manager", 92000]], [["Head of operations", 115000], ["Controller", 108000]], [["Chief operating officer", 210000], ["Chief financial officer", 190000], ["Head of people", 115000], ["Marketing director", 125000]], [["Chief operating officer", 310000], ["Chief financial officer", 290000], ["General counsel", 270000], ["Chief people officer", 210000], ["Chief marketing officer", 220000], ["Head of real estate", 170000]]],
+    "regional": {"t": "Regional manager", "pay": 105000, "from": 12, "each": 10, "share": 0.5}
+  },
+  "way": {
+    "stay": [2, 9],
+    "age": [19, 4],
+    "perf": [60, 14],
+    "lean": -4,
+    "extra": 6,
+    "grow": [1, 8],
+    "slack": 0.35, "part": 0.6, "fair": 0.88,
+    "note": "stay is how many years ordinary staff last before the seat turns over. age is how old the first job starts and how many years each rung adds. part is the share of a full week the first jobs work on average. fair is how much of the going rate the wages in the books always cover past your first place. perf is the middle and spread of how good people are."
+  },
+  "crew": {
+    "most": 60,
+    "boost": 0.06,
+    "each": 0.12,
+    "share": 0.5,
+    "note": "most is how many people a business remembers by name. boost is the most they can move a year's profit, up or down."
+  },
+  "desks": {
+    "accounting": ["Controller", "They run the books, not the floor"],
+    "finance": ["Finance manager", "They run the money side"],
+    "banking": ["Finance manager", "They run the money side"],
+    "office": ["Operations manager", "They keep the office running"],
+    "consulting": ["Operations manager", "They fix how the work gets done"],
+    "tech": ["Technology manager", "They run the systems"],
+    "law": ["Company lawyer", "They read the contracts"],
+    "sales": ["Marketing manager", "They bring people in"]
+  },
+  "places": ["Main Street", "Riverside", "Oak Street", "Market Square", "Lakeside", "Union Station", "Hillcrest", "Park Avenue", "Westgate", "Mill Road", "Harbor", "Northside", "College Row", "Cedar Street", "Eastgate", "Fairview", "Orchard", "Bridge Street", "Southside", "Airport Road"],
+  "raise": {
+    "by": 0.08,
+    "happy": 12,
+    "most": 1.6
+  },
+  "talk": {
+    "happy": 8,
+    "perf": 3
+  },
+  "letgo": {
+    "rep": -1,
+    "kin": -18
+  },
+  "years": {
+    "note": "odds is the yearly chance that one of your staff stories comes up, over every business you own. star is how good somebody is before a rival calls. bid is what the rival pays over what you do. beat is what beating it adds. share is the small part you can offer.",
+    "odds": 0.42,
+    "offer": 0.45,
+    "star": 70,
+    "bid": [1.18, 1.45],
+    "beat": 1.08,
+    "share": 0.03,
+    "leave": 28,
+    "passed": 4,
+    "drift": 0.3,
+    "sour": 6,
+    "wait": 0.35
+  },
+  "lines": {
+    "raise": "{name} makes {pay} now.",
+    "promote": "{name} is {title} now. {old} moved on.",
+    "promoteNew": "{name} is {title} now.",
+    "move": "{name} works at {place} now.",
+    "talk": ["You asked {name} what would make this job better, and wrote it down.", "{name} had three things to say, and two of them were fair.", "You and {name} walked around the block twice."],
+    "letgo": "You let {name} go. {they} had been there {years}.",
+    "letgoShort": "You let {name} go in {their} first year.",
+    "kinGo": "You let {name} go. Dinner was quiet.",
+    "kinOver": "{other} had been doing better than {name}, and everybody at {place} knew it.",
+    "kinNoticed": "{other} left a few months after {name} got the job.",
+    "gone": ["{name} left {firm} for something else.", "{name} gave notice at {firm}."],
+    "passed": "{name} waited a long time to be asked, and then left {firm} for {rival}.",
+    "retired": "{name} retired from {firm}.",
+    "hands": "Your managers moved {name} up to {title} at {place}.",
+    "handsOn": "Your managers pick who moves up now.",
+    "handsOff": "They will ask you before anybody moves up.",
+    "between": "Between places", "strangers": "You ran out of people who were ready. {n} of the new ones opened with a stranger in charge, and it showed."
+  },
+  "cards": {
+    "up": {"title": ["Somebody has to run {place}", "An open chair at {place}", "{old} is leaving"], "text": "{old} is moving on, so {firm} needs {a} at {place}. {boss} would pick {name}: {years}, performance {perf} of 100. {risk}", "risk": {"waiting": "{name} has been passed over before and might not wait again.", "ready": "There is nobody else close.", "fine": "{other} could do it too."}, "yes": "Move {name} up", "other": "Give it to {name}", "otherNote": "Performance {perf}, {years}", "kin": "Family. Performance {perf}", "no": "Hold off", "noNote": "The chair stays empty for now", "done": "{name} is {title} at {place} now.", "held": "You left it open. {name} noticed."},
+    "offer": {"title": ["They want {name}", "A better offer for {name}"], "text": "{rival} offered {name} {bid} to leave {firm}. {They} {are} {title} at {place}, {years} in, performance {perf} of 100, and {pay} now. {earns}Losing {them} would cost you about {loss} while somebody learns the job. {next}", "earns": "{place} brings in {sales} a year. ", "next": "{name} could step up.", "none": "Nobody there is ready to step up.", "match": "Match it", "matchNote": "{bid} a year", "beat": "Beat it", "beatNote": "{bid} a year", "share": "Offer {share} of the business", "shareNote": "They own it for good, and stay", "up": "Move {them} up instead", "upNote": "{title}", "go": "Let {them} go", "goNote": "Shake hands", "stayed": "{name} stayed for {pay}.", "shared": "{name} stayed, and owns {share} of {firm} now.", "upped": "{name} stayed, as {title}.", "left": "{name} left for {rival}.", "leftNext": "{name} left for {rival}. {next} has the job now.", "no": "{name} thanked you and left for {rival} anyway."}
+  }
+}

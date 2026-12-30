@@ -1,10 +1,11 @@
+import { shortHanded, teamOf } from '../../engine/crew'
 import { useState } from 'react'
 import type { Action, Firm, Life } from '../../engine'
 import { netOf } from '../../engine/books'
 import { attention } from '../../engine/systems/firm'
 import { FIRMS, LADDERS, careerById } from '../../engine/data'
 import { exposed } from '../../engine/forms'
-import { formName, S as SEVERAL, awayFrom, allFirms, loanOf, pickFirm, tieOf, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, viewAs, teamOf, valueOf, type FirmPay } from '../../engine/firms'
+import { formName, S as SEVERAL, awayFrom, allFirms, loanOf, pickFirm, tieOf, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, viewAs, valueOf, type FirmPay } from '../../engine/firms'
 import { doing, firstName, kidsOf } from '../../engine/systems/people'
 import { inline } from '../../engine/util'
 import { AmountSheet, Bar, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Toggle } from '../parts'
@@ -52,11 +53,11 @@ export function FirmScreen({ life: whole, id }: { life: Life; id?: string }) {
       </div>
       <Row label="You take home" note={f.last ? `A normal year. Last year: ${money(f.last.take)}` : 'A normal year, before taxes'} value={money(takeOf(f))} />
       {f.last && <Row label="Sales last year" note={HOW[f.last.how]} value={money(f.last.sales)} />}
-      <Row label="People on the payroll" value={teamOf(f).toLocaleString('en-US')} />
       {mineOf(f) < 1 && <Row label="Your share" note={f.owners?.length ? `${f.owners.map(o => o.name).join(' and ')} ${f.owners.length === 1 ? 'owns' : 'own'} the rest` : 'Investors own the rest'} value={`${Math.round(mineOf(f) * 100)}%`} />}
       <nav className="menulist flat">
         <MenuRow icon={icons.book} title="The books" note="Where the money goes, and the three statements" onClick={() => open('books', f.id)} />
         <MenuRow icon={icons.gavel} title="What it would sell for" note={f.years < 3 ? 'It grows for the first three years' : loan ? `You owe ${money(loan.balance)} on it` : 'See the price and who would buy'} right={short(valueOf(f, life.career.perf))} onClick={() => open('sellfirm', f.id)} />
+        <MenuRow icon={icons.people} title="My people" note={`${teamOf(f).toLocaleString('en-US')} on the payroll, from the head of it to the first job`} onClick={() => open('crew', f.id)} />
         <MenuRow icon={icons.scales} title={formName(f)} note={exposed(life, f) ? 'Trouble here can reach your savings' : 'Business type, taxes and insurance'} onClick={() => open('bizform', f.id)} />
         {whole.holding && <MenuRow icon={icons.bank} title={whole.holding.name} note="Everything you own together, and money between them" onClick={() => open('holding')} />}
       </nav>
@@ -155,6 +156,7 @@ function GrowSheet({ life, act, onClose }: { life: Life; act: (a: Move) => unkno
       <Row label={pay === 'cash' ? 'You pay' : 'You pay now'} note={f.fund > 0 ? p.down <= f.fund ? 'All of it from what the business saved' : `${money(f.fund)} from the business, ${money(p.down - f.fund)} from your cash` : `You have ${money(life.money.cash)}`} value={money(p.down)} />
       {p.loan > 0 && <Row label="Business loan" note={`${money(Math.round(p.yearly / 100) * 100)} a year more in payments, for 10 years`} value={money(p.loan)} />}
       <Row label="People to hire" note={p.boss ? `And ${inline(p.boss.name)}, because ${f.places + n} is too many for ${bossOf(f).id === 'you' ? 'you' : inline(bossOf(f).name)}` : undefined} value={p.people.toLocaleString('en-US')} />
+      {shortHanded(life, f, n) > 0 && <Row label="Ready to run one" note="The others would open with a stranger in charge, and people notice" value={`${n - shortHanded(life, f, n)} of ${n}`} tone="bad" />}
       <Row label="The risk" note={p.lose ? `${pc(p.odds)} chance that ${p.lose[0] === p.lose[1] ? p.lose[0] : `${p.lose[0]} to ${p.lose[1]}`} of them close, at ${money(p.bill)} each, and the reviews get worse` : `You can look after up to ${p.safe} new ${p.safe === 1 ? kind.place : kind.places} a year`} value={p.word} tone={RISK[p.word]} />
       <Row label="A normal year for you" note={`Now ${money(p.now)}. New ones make ${p.fill >= 1 ? 'all' : `about ${pc(p.fill)}`} of that in their first year`} value={money(p.take)} tone={p.take > p.now ? 'good' : 'bad'} />
       <Needs s={s} />
