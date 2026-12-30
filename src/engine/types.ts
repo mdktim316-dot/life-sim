@@ -306,6 +306,8 @@ export interface Life {
   edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; homes: Home[]; pastHomes: HomeRecord[]; lot: LotState; place: Place | null; nest: Nest | null
   people: Person[]; love: Love; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
   sport: Athlete; tally: Tally; dead: Summary | null; count: number; history: Action[]
+  /** The last three cards you answered, for a feedback report */
+  picks: { age: number; title: string; choice: string }[]
 }
 
 export type Action =

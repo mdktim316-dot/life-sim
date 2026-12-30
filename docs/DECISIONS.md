@@ -37,6 +37,15 @@ The request is in `docs/PHASE5.md`, word for word. Each step goes out on its own
 - **Nothing goes wrong at a real company** beyond a delay, a canceled program or a failed test on a stand. Lost vehicles, skipped tests and cover-ups happen at the made-up startups and suppliers only.
 - **Real words** sit under the card that uses them, three at most, and the full list is on the aerospace page under "What the words mean".
 
+### Step 3: tester feedback
+
+- **Send feedback** is in Settings, at the end of a life, and on any past life. You type a note, and "Everything it will say" shows the whole report before anything leaves the game.
+- **The report is plain text:** the note, version, device and screen size, age, job and city, the last 10 log lines and the last 3 choices. No save file, no address, no name except what the log says about your character.
+- **Share** opens the phone's own menu. If that fails it copies instead, and if copying is blocked the words are shown so they can be pressed and held. A laptop without a share menu gets one Copy button.
+- **Nothing is sent by itself.** There is no address in the game and no server to send to. A test checks that the feedback code can't make a web request.
+- A half-written note is still there if you close the card. It is forgotten when the game closes.
+- **Saves are version 23.** A life remembers its last three choices, whatever kind of card they were on. Old saves fill them in from the log.
+
 ## Phase 4: the front of the game, school and sports
 
 The request is in `docs/PHASE4.md`, word for word. Each step went out on its own.

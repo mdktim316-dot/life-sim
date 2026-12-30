@@ -7,6 +7,7 @@ import { netWorth } from '../engine/util'
 import { where } from './App'
 import { CarArt } from './CarArt'
 import { Credits } from './Credits'
+import { Feedback } from './Feedback'
 import { Challenges, platesFrom, weekly } from './Plates'
 import { money } from './format'
 import { iconOf, icons } from './icons'
@@ -57,7 +58,7 @@ export function Title() {
         <nav className="extras" aria-label="More">
           <button onClick={() => visit('lives')}>{icons.crown}<span>Best lives<small>{past.length ? `${past.length === 1 ? '1 life' : `${past.length} lives`}, best ${best}` : 'None yet'}</small></span></button>
           <button onClick={() => visit('plates')}>{icons.medal}<span>Plates<small>{plates} of {PLATES.length}</small></span></button>
-          <button onClick={() => visit('settings')}>{icons.gear}<span>Settings<small>Saves and tips</small></span></button>
+          <button onClick={() => visit('settings')}>{icons.gear}<span>Settings<small>Saves, tips, feedback</small></span></button>
           <button onClick={() => visit('about')}>{icons.book}<span>About<small>Version {VERSION}</small></span></button>
           <Toggle label="Tips while I play" on={tips.on} onSet={switchTips} />
         </nav>
@@ -93,6 +94,7 @@ export function AboutScreen() {
 
 export function SettingsScreen() {
   const { life, storage, tips } = useGame()
+  const [tell, setTell] = useState(false)
   return (
     <Stand title="Settings">
       <Section title="Saves">
@@ -103,7 +105,12 @@ export function SettingsScreen() {
         <Toggle label="Tips while I play" note="One short tip a year, the first time each thing matters" on={tips.on} onSet={switchTips} />
         <button className="ghost gapup" onClick={tipsAgain}>Show tips again</button>
       </Section>
+      <Section title="Feedback">
+        <p className="note">Something wrong, confusing or boring? Write it down and pass it on. It adds what was going on in your life, and you see all of it first.</p>
+        <button className="ghost gapup" onClick={() => setTell(true)}>Send feedback</button>
+      </Section>
       <nav className="menulist"><MenuRow icon={icons.book} title="About" note="What this is, where the numbers come from and the fine print" onClick={() => visit('about')} /></nav>
+      {tell && <Feedback life={life} onClose={() => setTell(false)} />}
     </Stand>
   )
 }

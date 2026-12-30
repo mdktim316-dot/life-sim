@@ -43,8 +43,11 @@ export function perform(life: Life, action: Action): string | null {
   if (life.dead) return 'This life is over.'
   const from = life.log.length
   const was = life.career.job && { ...life.career.job }
+  const card = action.t === 'choose' ? life.pending[0] : undefined
+  const picked = card && { age: life.age, title: card.title, choice: card.options.find(o => o.id === (action as { option: string }).option)?.label ?? (action as { option: string }).option }
   const error = run(life, action)
   if (error) return error
+  if (picked) life.picks = [...life.picks, picked].slice(-3)
   // Whatever just happened, where you live and the place you rent have to agree
   if (!life.dead) fixPlace(life)
   payLine(life, was)

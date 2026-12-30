@@ -156,6 +156,11 @@ export const migrations: Record<number, (life: any) => any> = {
     life.career.aero = null
     return life
   },
+  // A feedback report carries the last three choices. The log already remembers the ones made on an event card
+  22: life => {
+    life.picks = life.log.filter((e: any) => e.title && e.pick).slice(-3).map((e: any) => ({ age: e.age, title: e.title, choice: e.pick }))
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

@@ -64,4 +64,4 @@ RULES
 
 - [x] Step 1, updates and pop-ups
 - [x] Step 2, aerospace engineering
-- [ ] Step 3, tester feedback
+- [x] Step 3, tester feedback

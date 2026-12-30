@@ -526,7 +526,7 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .options button em { display: inline-flex; align-items: center; gap: 3px; margin-left: 9px; font-style: normal; font-size: 13.5px; color: var(--good); } .options button em svg { width: 13px; height: 13px; }
 .nudge.dare { color: var(--road); }
 .actions.carry { grid-template-columns: 1fr; padding-bottom: 0; } .actions.carry + .actions { padding-top: 10px; }
-.actions .last { order: 1; } .actions .wide2:nth-child(odd) { grid-column: 1 / -1; }
+.actions .last { order: 1; grid-column: 1 / -1; }
 
 /* A phone on its side: the log on the left, everything you tap on the right */
 .side .app { max-width: none; padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); }
@@ -642,3 +642,8 @@ button.wide { width: 100%; margin-top: 10px; }
 .youhere { color: var(--road); }
 .veil .status { font-size: 15px; }
 .side .hero .stages { grid-column: 1 / -1; }
+/* A note from a tester, and everything that goes with it */
+.field textarea { width: 100%; min-height: 104px; padding: 11px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--night); color: var(--ink); font: inherit; font-size: 17px; line-height: 1.4; resize: vertical; }
+.veil .field textarea { background: #fffefa; border: 1.5px solid #a99d7f; }
+.report { margin: 8px 0 0; font: inherit; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); user-select: text; -webkit-user-select: text; }
+.sheet > footer > .ghost { flex: 1; }

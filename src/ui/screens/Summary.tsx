@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Life, Snapshot, Summary } from '../../engine'
 import { carModel } from '../../engine/data'
 import { doing, roleName } from '../../engine/systems/people'
@@ -8,11 +9,13 @@ import { Bar, Row, Section } from '../parts'
 import { money } from '../format'
 import type { PastLife } from '../../save/format'
 import { ChallengeCard, LifePlates, shareLife } from '../Plates'
+import { Feedback } from '../Feedback'
 import { CarryOn, Estate, FamilyLine } from '../Family'
 
 const verdict = (n: number) => (n >= 850 ? 'One of the great ones' : n >= 750 ? 'A life well lived' : n >= 620 ? 'A good life' : n >= 480 ? 'A life with real ups and downs' : n >= 330 ? 'A hard road' : 'It never quite came together')
 
 export function SummaryScreen({ name, summary: s, snapshots, actions, end, life, past }: { name: string; summary: Summary; snapshots: Snapshot[]; actions: React.ReactNode; end?: React.ReactNode; life: Life; past: PastLife[] }) {
+  const [tell, setTell] = useState(false)
   const best = Math.max(0, ...past.filter(p => p.id !== life.id).map(p => p.score))
   return (
     <main className="page summary">
@@ -22,7 +25,8 @@ export function SummaryScreen({ name, summary: s, snapshots, actions, end, life,
         <span className="muted">{verdict(s.score)}{best > 0 && (s.score > best ? `. Your best yet, up from ${best}` : best - s.score <= 60 && s.score < best ? `. ${best - s.score} short of your best` : '')}</span>
       </div>
       <CarryOn life={life} />
-      <div className="actions">{actions}<button className="ghost wide2" onClick={() => shareLife({ name, age: s.age, title: s.topTitle, score: s.score }, life)}>Share this life</button></div>
+      <div className="actions">{actions}<button className="ghost" onClick={() => shareLife({ name, age: s.age, title: s.topTitle, score: s.score }, life)}>Share this life</button><button className="ghost" onClick={() => setTell(true)}>Send feedback</button></div>
+      {tell && <Feedback life={life} onClose={() => setTell(false)} />}
       <ChallengeCard life={life} />
       <LifePlates life={life} past={past} />
       <section className="obit">{s.obituary.map((p, i) => <p key={i}>{p}</p>)}</section>
