@@ -1,10 +1,10 @@
 # Where things stand
 
-Updated at the end of Phase 6.
+Phase 7 is under way: `docs/PHASE7.md` holds the request and the defaults. Parts 1 and 2 are live.
 
 ## Live
 
-https://mdktim316-dot.github.io/life-sim/ , version 0.7. Everything through Phase 6 is published:
+https://mdktim316-dot.github.io/life-sim/ , version 0.8:
 
 - A whole life from birth, 66 careers, 19 kinds of business, 115 specialties, 949 events (840 with a choice), 16 long stories.
 - School, teams, recruiting and pro football and basketball.
@@ -14,7 +14,7 @@ https://mdktim316-dot.github.io/life-sim/ , version 0.7. Everything through Phas
 - Damaged saves are kept, exported and never written over.
 - Aerospace with each employer's own ladder.
 - Family, wills and playing on as your kid.
-- Owners have no boss: no promotions or reviews, and growing takes only word of mouth, time, money and somebody to run it.
+- Owners have no boss. They open as many places as they can pay or borrow for, with the risk shown first, build a name up to a national brand, read real books, and sell all or part of it.
 - A spouse talks to you before retiring, and a card says when they do.
 - Best lives, 56 plates, 20 weekly challenges, tips.
 - Update bar, Send feedback and the "Something broke" card.

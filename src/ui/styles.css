@@ -663,3 +663,11 @@ button.wide { width: 100%; margin-top: 10px; }
 .season dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; } .season dt { font-size: 13px; line-height: 1.3; color: var(--soft); } .season dd { margin: 0; font: 700 19px/1.2 var(--sign); font-variant-numeric: tabular-nums; }
 .season p { margin: 0; font-size: 14px; color: var(--soft); }
 .season ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; } .season li { padding: 3px 9px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--road); color: #1d1a08; }
+.stepper.wide { grid-template-columns: 1fr 44px minmax(44px, auto) 44px; }
+.books { margin: 6px 0 10px; }
+.books div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.books dt { flex: 1; min-width: 0; } .books dt small { display: block; color: var(--soft); line-height: 1.35; margin-top: 2px; }
+.list.bids span { flex: 1; }
+.books dd { flex: none; margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.books .total { border-bottom: 2px solid var(--soft); } .books .total dt, .books .total dd { font-weight: 700; } .books .total dt small { font-weight: 400; }
+.books .good { color: var(--good); } .books .bad { color: var(--bad); }

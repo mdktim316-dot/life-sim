@@ -1,12 +1,12 @@
 // Running a business: a year of it, opening more places, hiring somebody to run it, and family coming in.
-import { BUSINESS, FIRMS, LOANS, balance, careerById, type CareerDef } from '../data'
-import type { Firm, Life, Person } from '../types'
+import { BUSINESS, FIRMS, LOANS, PEOPLE, balance, careerById, type CareerDef } from '../data'
+import type { Firm, FirmBid, FirmBook, FirmYear, Life, Person } from '../types'
 import { Rng, stream } from '../rng'
 import { missingLine } from '../req'
-import { big, bump, clamp, fresh, inline, lerp, money, netWorth, news, regret, round, say, tell, win, withArticle } from '../util'
-import { FIRM_LOAN, bossOf, bossStanding, downOf, firmOf, handStanding, joinStanding, keeping, kindOf, cutOf, kinCut, kinIn, kinOwners, kinPay, levelFor, openCost, openStanding, ownerWork, paceLeft, placesWord, salesOf, settleLeft, staffing, takeOf, teamOf, titleFor, type FirmPay } from '../firms'
+import { big, bump, clamp, fresh, inline, lerp, money, netWorth, news, regret, round, say, tell, uid, win, withArticle } from '../util'
+import { FIRM_LOAN, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, keeping, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, teamOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
 import { addLoan, monthlyPayment } from './loans'
-import { closeFirm, endJob, refreshOpenings } from './career'
+import { closeFirm, endJob, partsWord, refreshOpenings, settleSale } from './career'
 import { fieldMood } from './economy'
 import { doing, firstName, traitOf } from './people'
 
@@ -18,8 +18,17 @@ const put = (line: string, words: Record<string, string>) => line.replace(/\{(\w
 export function newFirm(def: CareerDef, name: string, pay: number): Firm {
   const f: Firm = { careerId: def.id, name, places: 1, years: 0, base: pay, first: pay, rep: FIRMS.rep.start, staff: 'right', boss: 'you', keep: 'home', fund: 0, top: 0, most: 1 }
   f.base = f.first = Math.round(pay * (pay / takeOf({ ...f, base: Math.max(pay, 2000) })))
+  // The money it opened with is on the shelves and in the equipment
+  const [mine, bank] = [def.startCost ?? 0, def.startLoan ?? 0]
+  f.stock = Math.round(Math.min(stockEach(def.id), (mine + bank) * 0.6))
+  f.gear = mine + bank - f.stock
+  f.brand = 0
+  f.open = { cash: 0, loan: 0, built: mine + bank, borrowed: bank, putIn: mine, others: 0, lost: 0, bill: 0 }
   return f
 }
+const loanOn = (life: Life) => life.money.loans.find(l => l.name === FIRM_LOAN)?.balance ?? 0
+/** This year's movements so far. A business from an older save starts keeping them now. */
+const ledger = (life: Life, f: Firm): FirmYear => (f.open ??= { cash: f.fund, loan: Math.round(loanOn(life)), built: 0, borrowed: 0, putIn: 0, others: 0, lost: 0, bill: 0 })
 /** Your title and normal pay follow from the business, never the other way round. */
 export function sync(life: Life) {
   const job = life.career.job!
@@ -40,8 +49,12 @@ export function repay(life: Life, pay: number) {
 }
 export function borrow(life: Life, amount: number) {
   const months = BUSINESS.loanYears * 12
+  const f = firmOf(life)
+  const rate = f ? rateOf(f) : LOANS.practice.rate
   const loan = life.money.loans.find(l => l.name === FIRM_LOAN)
-  if (!loan) return void addLoan(life, 'practice', FIRM_LOAN, amount, LOANS.practice.rate, months)
+  if (f) ledger(life, f).borrowed += Math.round(amount)
+  if (!loan) return void addLoan(life, 'practice', FIRM_LOAN, amount, rate, months)
+  loan.rate = (loan.balance * loan.rate + amount * rate) / (loan.balance + amount)
   loan.balance += amount
   loan.original += amount
   loan.months = loan.monthsLeft = months
@@ -53,23 +66,32 @@ export function openPlaces(life: Life, n: number, pay: FirmPay): string | null {
   const f = firmOf(life)
   if (!f) return 'You do not own a business.'
   if (!Number.isInteger(n) || n < 1) return 'Pick how many to open.'
-  const wait = settleLeft(life)
-  if (wait) return `The newest one needs ${wait === 1 ? 'another year' : `${wait} more years`} to settle in. A head office lets you open every year.`
-  const left = paceLeft(life)
-  if (n > left) return left ? `You can open ${left} more this year. Any faster and nobody is watching the first ones.` : 'You opened all you can handle this year.'
   const s = openStanding(life, n, pay)
   if (s.status !== 'ready') return `${missingLine(s)}.`
   const down = downOf(f, n, pay)
   const inside = Math.min(f.fund, down)
-  const owed = openCost(f, n) - down
+  const [cost, yours] = [openCost(f, n), yourCost(f, n)]
+  const owed = yours - down
+  const book = ledger(life, f)
   f.fund -= inside
   life.money.cash -= down - inside
   if (owed > 0) borrow(life, owed)
+  book.putIn += down - inside
+  book.others -= cost - yours
+  book.built += cost
+  const shelves = Math.min(cost, stockEach(f.careerId) * n)
+  f.stock = stockOf(f) + shelves
+  f.gear = gearOf(f) + cost - shelves
   const [was, pays] = [life.career.job!.title, life.career.job!.pay]
   f.places += n
+  // Past a point somebody else has to run the day to day, so they come with it
+  const boss = bossFor(f, f.places)
+  const hired = boss.id !== f.boss
+  f.boss = boss.id
   f.opened = f.opened?.turn === life.turn ? { turn: life.turn, n: f.opened.n + n } : { turn: life.turn, n }
   sync(life)
-  tell(life, 2, 'good', put(L.opened, { what: some(f, n), firm: f.name, cost: money(openCost(f, n)), loan: owed > 0 ? L.loan.replace('{amount}', money(owed)) : '', places: placesWord(f) }))
+  tell(life, 2, 'good', put(L.opened, { what: some(f, n), firm: f.name, cost: money(cost), loan: owed > 0 ? L.loan.replace('{amount}', money(owed)) : '', places: placesWord(f) }))
+  if (hired) say(life, 'work', put(L.boss[f.boss], { firm: f.name }))
   bump(life, 'happiness', 3)
   stepUp(life, was, pays)
   return null
@@ -113,16 +135,25 @@ export function setKeep(life: Life, value: Firm['keep']): string | null {
   return null
 }
 
-/** Money you saved in the business, back in your own pocket. */
+/** Something you do every year to build the name, on or off. */
+export function setHabit(life: Life, id: string, on: boolean): string | null {
+  const f = firmOf(life)
+  if (!f || !FIRMS.habits.some(h => h.id === id)) return 'You do not own a business.'
+  f.habits = FIRMS.habits.map(h => h.id).filter(h => (h === id ? on : f.habits?.includes(h)))
+  sync(life)
+  return null
+}
+
+/** Money you saved in the business, back in your own pocket. The business already paid tax on it. */
 export function drawOut(life: Life, amount: number): string | null {
   const f = firmOf(life)
   if (!f) return 'You do not own a business.'
   const n = Math.round(Math.min(amount, f.fund))
   if (!(n >= 1)) return 'There is nothing saved in the business.'
-  const tax = Math.round(n * FIRMS.draw.tax)
+  ledger(life, f)
   f.fund -= n
-  life.money.cash += n - tax
-  say(life, 'money', put(L.draw, { amount: money(n), firm: f.name, tax: money(tax) }))
+  life.money.cash += n
+  say(life, 'money', put(L.draw, { amount: money(n), firm: f.name }))
   return null
 }
 /** Yearly odds that a place like this has to close, before size spreads it out. */
@@ -144,23 +175,35 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   const eco = balance(life).economy.phases[life.world.phase]
   const mood = fieldMood(life, def.group)
   const [R, D] = [FIRMS.rep, FIRMS.drift]
+  const book = ledger(life, f)
+  delete f.bids
 
-  const isNew = f.opened && f.opened.turn >= life.turn - 1 ? f.opened.n / f.places : 0
-  const heading = staffing(f).rep + bossOf(f).rep + R.effort[effort] + (perf - 50) * R.perf + (kinIn(life).length ? R.kin : 0) + (f.hot ? FIRMS.hot.rep : 0) - isNew * R.grow - Math.log10(f.places) * R.size
+  // What people say, and how far the name goes
+  const newest = f.opened && f.opened.turn >= life.turn - 1 ? Math.min(f.opened.n, f.places - 1) : 0
+  const heading = staffing(f).rep + bossOf(f).rep + R.effort[effort] + (perf - 50) * R.perf + habitsOf(f).reduce((n, h) => n + h.rep, 0) + (kinIn(life).length ? R.kin : 0) + (f.hot ? FIRMS.hot.rep : 0) - Math.log10(f.places) * R.size
   f.rep = Math.round(clamp(lerp(f.rep, heading, R.pull) + rng.normal(0, R.noise), 5, 98) * 10) / 10
+  const stage = stageOf(f)
+  f.brand = Math.round(clamp(brandOf(f) + brandStep(f.rep, f.places) + (f.hot ? FIRMS.hot.brand : 0), 0, 100) * 10) / 10
+  if (stageOf(f) !== stage) spread(life, f, stage)
   const room = 1 - clamp((f.base / f.first - 1) / (D.most - 1), 0, 1)
   const better = lerp(D.low, D.high, clamp((perf - 40) / 40, 0, 1))
   f.base = Math.round(f.base * (1 + (better > 0 ? better * room * mood.raise * eco.raise : better)))
   f.years++
   sync(life)
 
+  // What came in. New places take a while to fill up
   const wide = (def.swing ?? 0) * Math.max(FIRMS.swing.least, 1 - FIRMS.swing.size * Math.log10(f.places))
   const swing = clamp(1 + rng.normal(0, wide) + (life.world.phase === 'boom' ? 0.1 : life.world.phase === 'recession' ? -0.22 : 0) + (mood.hire - 1) * 0.3 + (perf - 50) / 250, 0.35, 1.8)
-  const sales = round(salesOf(f) * (1 + (swing - 1) * 0.5), 1000)
-  const take = Math.round(job.pay * swing * (1 + extra))
+  const less = { ...f, places: f.places - newest }
+  const [empty, quiet] = newest ? [Math.max(0, earnsOf(f) - earnsOf(less)) * (1 - fillOf(f)), (salesOf(f) - salesOf(less)) * (1 - fillOf(f)) * 0.7] : [0, 0]
+  const made = Math.round(Math.max(500, (earnsOf(f) - empty) * swing * (1 + extra)))
+  const split = splitOf(f, round((salesOf(f) - quiet) * (1 + (swing - 1) * 0.5), 1000), made)
+  const { sales } = split
+  const take = Math.round(made * mineOf(f) + seatOf(f))
   const kept = Math.round(take * keeping(f).share)
+  const tax = Math.round(kept * FIRMS.taxes.rate)
   const how = swing < 0.85 ? 'slow' : swing > 1.15 ? 'big' : 'steady'
-  f.fund += kept
+  f.fund += kept - tax
   f.last = { sales, take, how }
   tell(life, 3, how === 'slow' ? 'bad' : how === 'big' ? 'good' : 'work', put(fresh(life, rng, L.year[how]), { firm: f.name, sales: money(sales), take: money(take) }))
   const passed = FIRMS.figures.filter(n => sales >= n && f.top < n).at(-1)
@@ -172,19 +215,76 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   f.top = Math.max(f.top, sales)
   const best = life.career.best
   life.career.best = { sales: Math.max(best?.sales ?? 0, sales), places: Math.max(best?.places ?? 0, f.places), name: !best || sales >= best.sales ? f.name : best.name }
+  // Equipment wears out. Repairs, already in the running costs, keep it from going to nothing
+  const worn = gearOf(f)
+  f.gear = Math.round(Math.max(Math.min(worn, gearFloor(f)), worn * (1 - FIRMS.taxes.wear)))
+  f.stock = stockOf(f)
+  const wear = worn - f.gear
+  const pay = { salary: take - kept, bonus: 0, other: 0 }
 
-  // Nobody can fire you. The bank account can
+  if (!trouble(life, rng, f, newest)) return { salary: (take - kept) * 0.4, bonus: 0, other: 0 }
+
+  // The year goes in the books. The loan is filled in for real once your money for the year is settled
+  const owed = book.loan + book.borrowed
+  const paid = loanYear(life)
+  const { profit: _, ...lines } = split
+  const row: FirmBook = {
+    age: life.age, places: f.places, ...lines, bill: book.bill, wear, lost: book.lost, interest: paid.interest, tax, built: book.built, borrowed: book.borrowed, principal: owed - paid.left, putIn: book.putIn,
+    others: Math.round(made * (1 - mineOf(f))) + book.others, was: book.cash, cash: f.fund, stock: f.stock, gear: f.gear, loan: paid.left,
+  }
+  f.books = [...(f.books ?? []), row].slice(-6)
+  f.open = { cash: f.fund, loan: paid.left, built: 0, borrowed: 0, putIn: 0, others: 0, lost: 0, bill: 0 }
+  callYear(life, rng)
+  return pay
+}
+/** A year of payments on the business loan, before they are made. */
+function loanYear(life: Life) {
+  const l = life.money.loans.find(x => x.name === FIRM_LOAN)
+  if (!l) return { interest: 0, left: 0 }
+  let [left, interest] = [l.balance, 0]
+  for (let m = 0; m < 12 && left > 0.5; m++) { const i = left * l.rate / 12; interest += i; left = Math.max(0, left + i - l.payment) }
+  return { interest: Math.round(interest), left: Math.round(left) }
+}
+/** Once the year's bills are paid, the books say what the bank says. */
+export function closeBooks(life: Life) {
+  const f = firmOf(life)
+  const row = f?.books?.at(-1)
+  if (!f || !row || row.age !== life.age) return
+  const now = Math.round(loanOn(life))
+  row.principal += row.loan - now
+  row.loan = now
+  if (f.open) f.open.loan = now
+}
+/** The name reached somewhere new, or lost it. */
+function spread(life: Life, f: Firm, was: ReturnType<typeof stageOf>) {
+  const now = stageOf(f)
+  const up = now.from > was.from
+  tell(life, 2, up ? 'good' : 'bad', put(up ? L.stage : L.slipped, { firm: f.name, stage: inline((up ? now : was).name), line: now.line }))
+  if (up && FIRMS.brand.stages.indexOf(now) >= 3) win(life, `Made ${f.name} a ${inline(now.name)}`, now.id === 'national' ? 88 : 60)
+}
+/** Money the business has to find now: what is saved inside it first, then the bank. */
+function owe(life: Life, f: Firm, amount: number) {
+  const inside = Math.min(f.fund, amount)
+  f.fund -= inside
+  ledger(life, f).bill += Math.round(amount)
+  if (amount - inside > 0) borrow(life, amount - inside)
+}
+/** Everything that can go wrong in a year. False means the doors are closed for good. */
+function trouble(life: Life, rng: Rng, f: Firm, newest: number): boolean {
+  const def = careerById(f.careerId)
+  const job = life.career.job!
   const risk = riskOf(life, f)
   if (rng.chance(risk / strength(f))) {
     const need = Math.round(job.pay * FIRMS.cushion.years)
-    if (f.fund >= need) {
-      f.fund -= need
-      tell(life, 2, 'bad', put(L.cushion, { firm: f.name, amount: money(need) }))
-      bump(life, 'stress', 6)
-      return { salary: take - kept, bonus: 0, other: 0 }
+    if (f.fund < need) {
+      closeFirm(life)
+      return false
     }
-    closeFirm(life)
-    return { salary: (take - kept) * 0.4, bonus: 0, other: 0 }
+    f.fund -= need
+    ledger(life, f).bill += need
+    tell(life, 2, 'bad', put(L.cushion, { firm: f.name, amount: money(need) }))
+    bump(life, 'stress', 6)
+    return true
   }
   const H = FIRMS.hot
   if (f.hot) {
@@ -197,26 +297,184 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
     tell(life, 1, 'good', put(L.hot, { firm: f.name }))
     news(life, 'hot', { firm: f.name })
   }
+  // Opened more than it could look after
+  const O = FIRMS.open
+  const odds = newest ? rushOdds(f, newest, f.places - newest) : 0
+  if (odds && rng.chance(odds)) {
+    const n = clamp(Math.round(newest * rng.range(O.low, O.high)), 1, f.places - 1)
+    const bill = Math.round(openCost(f, 1) * O.bill * n * mineOf(f))
+    const share = n / f.places
+    dropPlaces(life, f, n)
+    owe(life, f, bill)
+    f.rep = clamp(f.rep - O.buzz * clamp(share * 2, 0.3, 1), 5, 98)
+    sync(life)
+    tell(life, 1, 'bad', put(L.rushed, { n: String(n), places: `${newest} ${newest === 1 ? kindOf(f.careerId).place : kindOf(f.careerId).places}`, firm: f.name, bill: money(bill) }))
+    news(life, 'shaken', { firm: f.name, n: `${n} ${n === 1 ? kindOf(f.careerId).place : kindOf(f.careerId).places}` })
+    regret(life, `Opened ${newest} ${kindOf(f.careerId).places} faster than anybody could run them`, 24)
+    bump(life, 'happiness', -5)
+    bump(life, 'stress', 8)
+    return true
+  }
+  if (odds > 0.25) {
+    f.rep = clamp(f.rep - 6, 5, 98)
+    sync(life)
+    say(life, 'work', put(L.reviews, { firm: f.name }))
+  }
   const S = FIRMS.shake
-  if (f.places >= S.from && rng.chance(clamp((risk / def.layoff) * S.odds + Math.max(0, isNew - S.calm) * S.fast, 0, 0.6))) {
+  if (f.places >= S.from && rng.chance(clamp((risk / def.layoff) * S.odds * stageOf(f).risk, 0, 0.6))) {
     const n = Math.max(2, Math.round(f.places * rng.range(S.low, S.high)))
     losePlaces(life, n, L.shaken, 1)
     news(life, 'shaken', { firm: f.name, n: `${n} ${kindOf(f.careerId).places}` })
     delete f.hot
     regret(life, `Closed ${n} ${kindOf(f.careerId).places} at once`, 20)
-    return { salary: take - kept, bonus: 0, other: 0 }
+    return true
   }
-  const lost = f.places > 1 ? Math.min(f.places - 1, Math.floor(f.places * risk * FIRMS.close.share + rng.next())) : 0
+  const lost = f.places > 1 ? Math.min(f.places - 1, Math.floor(f.places * risk * FIRMS.close.share * stageOf(f).risk + rng.next())) : 0
   if (lost) losePlaces(life, lost, life.world.phase === 'recession' ? L.slump : '')
-  return { salary: take - kept, bonus: 0, other: 0 }
+  return true
+}
+/** Doors close, and what was behind them goes with them. */
+function dropPlaces(life: Life, f: Firm, n: number) {
+  const part = n / f.places
+  const [stock, gear] = [Math.round(stockOf(f) * part), Math.round(gearOf(f) * part)]
+  f.stock = stockOf(f) - stock
+  f.gear = gearOf(f) - gear
+  ledger(life, f).lost += stock + gear
+  f.places -= n
+  if (f.opened) f.opened.n = Math.min(f.opened.n, f.places)
 }
 export function losePlaces(life: Life, n: number, why = '', size: 1 | 2 = 2) {
   const f = firmOf(life)!
-  f.places -= n
+  dropPlaces(life, f, n)
   sync(life)
   tell(life, size, 'bad', put(L.closed, { what: n === 1 ? `one of your ${kindOf(f.careerId).places}` : `${n} of your ${kindOf(f.careerId).places}`, firm: f.name, why, places: placesWord(f) }))
   bump(life, 'happiness', -3)
   bump(life, 'stress', 4)
+}
+
+// ---- Selling ----
+const SALE = FIRMS.sale
+const buyerOf = (id: string) => SALE.buyers.find(b => b.id === id)!
+/** Everybody who could want it today, and roughly what they would pay for their part. */
+function buyersFor(life: Life, f: Firm) {
+  const mine = wholeOf(f, life.career.perf) * mineOf(f)
+  const profit = takeOf({ ...f, mine: 1 })
+  return SALE.buyers.filter(b => {
+    if (b.part < 1 && mineOf(f) < 1) return false
+    if (b.boss && f.boss === 'you') return false
+    if (b.kin && !kinIn(life).length) return false
+    return (b.most === undefined || mine <= b.most) && (b.least === undefined || profit >= b.least) && (b.places === undefined || f.places >= b.places)
+  })
+}
+const bidFor = (life: Life, f: Firm, id: string, rng: Rng): FirmBid => {
+  const b = buyerOf(id)
+  const price = wholeOf(f, life.career.perf) * mineOf(f) * b.part * rng.range(b.price[0], b.price[1]) + (b.part === 1 ? f.fund : 0)
+  return { id, price: round(price, price > 1000000 ? 10000 : 500), ...(b.kin ? { who: kinIn(life)[0].id } : {}) }
+}
+/** Word gets around that it might be for sale. Once a year, and you can still say no to everybody. */
+export function askBids(life: Life): string | null {
+  const f = firmOf(life)
+  if (!f) return 'You do not own a business.'
+  if (f.bids?.turn === life.turn) return 'You already asked around this year.'
+  if (!f.years) return 'Nobody buys a business in its first year.'
+  const rng = stream(life, 'bids')
+  const from = buyersFor(life, f)
+  const list = (from.length ? from.map(b => b.id) : ['rival']).map(id => bidFor(life, f, id, rng)).filter(b => b.price > 0).sort((a, b) => b.price - a.price)
+  if (!list.length) return 'Nobody made an offer. There is not enough there yet.'
+  f.bids = { turn: life.turn, list }
+  say(life, 'work', put(L.bids, { firm: f.name }))
+  return null
+}
+const bidWho = (life: Life, b: FirmBid) => { const p = b.who && life.people.find(x => x.id === b.who); return p ? firstName(p) : buyerOf(b.id).name }
+/** Ask for more. They move, they do not, or they leave. */
+export function pushBid(life: Life, id: string): string | null {
+  const f = firmOf(life)
+  const bid = f?.bids?.list.find(b => b.id === id)
+  if (!f || !bid) return 'That offer is gone.'
+  if (bid.pushed) return 'You already asked for more once.'
+  const rng = stream(life, `push-${id}`)
+  const P = SALE.push
+  bid.pushed = true
+  const who = bidWho(life, bid)
+  if (rng.chance(P.odds + (f.rep - 50) / 400)) {
+    bid.price = round(bid.price * (1 + rng.range(P.up[0], P.up[1])), bid.price > 1000000 ? 10000 : 500)
+    tell(life, 3, 'good', put(L.pushed, { who, price: money(bid.price) }))
+  } else if (rng.chance(P.walk)) {
+    f.bids!.list = f.bids!.list.filter(b => b !== bid)
+    tell(life, 3, 'bad', put(L.walked, { who }))
+  } else tell(life, 3, 'info', put(L.held, { who, price: money(bid.price) }))
+  return null
+}
+/** Shake on it. All of it means you leave. Part of it means you stay and run it with partners. */
+export function takeBid(life: Life, id: string): string | null {
+  const f = firmOf(life)
+  const bid = f?.bids?.list.find(b => b.id === id)
+  if (!f || !bid) return 'That offer is gone.'
+  const buyer = buyerOf(id)
+  if (buyer.part === 1) {
+    const heir = bid.who ? life.people.find(p => p.id === bid.who) : null
+    const theirs: Firm | null = heir ? structuredClone(f) : null
+    endJob(life, bid.who ? `Sold it to ${bidWho(life, bid)}` : 'Sold it', bid.price)
+    if (heir && theirs) {
+      for (const k of ['bids', 'open', 'books'] as const) delete theirs[k]
+      theirs.fund = 0
+      heir.kid!.firm = { since: life.turn, at: theirs.name, before: null, paid: true }
+      give(heir, theirs, bid.price * 0.8)
+      heir.rel = clamp(heir.rel + 5, 0, 100)
+    }
+    refreshOpenings(life)
+    return null
+  }
+  const q = proceeds(life, bid.price, buyer.part)
+  settleSale(life, q)
+  f.mine = Math.round(mineOf(f) * (1 - buyer.part) * 1000) / 1000
+  delete f.bids
+  sync(life)
+  tell(life, 1, 'good', put(L.soldPart, { firm: f.name, part: `${Math.round(buyer.part * 100)}%`, price: money(q.price), parts: partsWord(q), keep: money(q.keep) }))
+  win(life, `Sold ${Math.round(buyer.part * 100)}% of ${f.name} for ${money(q.price)}`, q.price > 1000000 ? 88 : 50)
+  bump(life, 'happiness', 6)
+  return null
+}
+/** Now and then somebody calls first. Only about a business worth the flight. */
+function callYear(life: Life, rng: Rng) {
+  const f = firmOf(life)!
+  const C = SALE.calls
+  if (valueOf(f, life.career.perf) < C.from || life.turn - (f.called ?? -99) < C.gap || f.years < 3) return
+  if (!rng.chance(C.odds + FIRMS.brand.stages.indexOf(stageOf(f)) * C.stage)) return
+  const from = buyersFor(life, f).filter(b => b.id in L.call)
+  if (!from.length) return
+  f.called = life.turn
+  f.bids = { turn: life.turn, list: [bidFor(life, f, rng.pick(from).id, rng)] }
+  callCard(life, f, f.bids.list[0])
+}
+function callCard(life: Life, f: Firm, bid: FirmBid) {
+  const b = buyerOf(bid.id)
+  const q = proceeds(life, bid.price, b.part)
+  const C = L.call
+  const man = `${PEOPLE.first.he[(f.called ?? 0) % PEOPLE.first.he.length]} ${PEOPLE.last[(life.turn * 7) % PEOPLE.last.length]}`
+  life.pending.push({
+    id: uid(life, 'p'), kind: 'firmCall', title: put(C.title, { firm: f.name }),
+    text: bid.pushed ? put(C.again, { who: b.name, price: money(bid.price) }) : put((C as Record<string, string>)[bid.id], { firm: f.name, place: kindOf(f.careerId).place, price: money(bid.price), part: `${Math.round(b.part * 100)}%`, man }),
+    options: [
+      { id: 'sell', label: put(b.part === 1 ? C.sell : C.sellPart, { price: money(bid.price), part: `${Math.round(b.part * 100)}%` }), detail: put(b.part === 1 ? C.sellNote : C.partNote, { keep: money(q.keep) }) },
+      ...(bid.pushed ? [] : [{ id: 'push', label: C.push, detail: C.pushNote }]),
+      { id: 'no', label: C.no, detail: C.noNote },
+    ],
+    data: { bid: bid.id },
+  })
+}
+export function resolveCall(life: Life, option: string, data: Record<string, unknown>) {
+  const f = firmOf(life)
+  const bid = f?.bids?.list.find(b => b.id === data.bid)
+  if (!f || !bid) return
+  if (option === 'sell') return void takeBid(life, bid.id)
+  if (option === 'push') {
+    pushBid(life, bid.id)
+    if (f.bids?.list.includes(bid)) callCard(life, f, bid)
+    return
+  }
+  delete f.bids
+  say(life, 'choice', put(L.call.kept, { firm: f.name }))
 }
 
 // ---- Family ----
@@ -275,6 +533,7 @@ export function handOver(life: Life, who: string): string | null {
   return null
 }
 export function give(p: Person, f: Firm, debt: number) {
+  for (const k of ['bids', 'open', 'books', 'called'] as const) delete f[k]
   p.kid!.firm!.owns = f
   p.kid!.firm!.debt = Math.round(debt)
   p.work = ownerWork(f)
@@ -341,8 +600,22 @@ export function firmFx(life: Life, fx: { rep?: number; places?: number; base?: n
   if (!f) return
   if (fx.rep) f.rep = clamp(f.rep + fx.rep, 5, 98)
   if (fx.base) f.base = Math.round(f.base * (1 + fx.base))
-  if (fund) f.fund = Math.max(0, Math.round(f.fund + fund))
-  if (fx.places) f.places = Math.max(1, f.places + fx.places)
+  if (fund) {
+    const was = f.fund
+    const book = ledger(life, f)
+    f.fund = Math.max(0, Math.round(f.fund + fund))
+    book.bill -= f.fund - was
+  }
+  if ((fx.places ?? 0) < 0 && f.places > 1) dropPlaces(life, f, Math.min(f.places - 1, -fx.places!))
+  else if (fx.places) {
+    const [stock, gear] = [stockEach(f.careerId) * fx.places, Math.round((kindOf(f.careerId).cost - stockEach(f.careerId)) * fx.places * 0.6)]
+    const book = ledger(life, f)
+    f.stock = stockOf(f) + stock
+    f.gear = gearOf(f) + gear
+    book.lost -= stock + gear
+    f.places += fx.places
+    f.boss = bossFor(f, f.places).id
+  }
   const [was, pays] = [life.career.job!.title, life.career.job!.pay]
   sync(life)
   if ((fx.places ?? 0) > 0) stepUp(life, was, pays)

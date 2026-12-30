@@ -4,7 +4,7 @@ import { SAVE_VERSION, type Life, type Snapshot, type Summary } from '../engine'
 import type { Setup, Wealth } from '../engine'
 import { clean } from '../engine/advance'
 import { CITIES, EVENTS, PICKABLE, careerById, cityById } from '../engine/data'
-import { firmFrom, levelFor, takeOf, titleFor } from '../engine/firms'
+import { brandOf, firmFrom, levelFor, takeOf, titleFor } from '../engine/firms'
 import { refreshOpenings } from '../engine/systems/career'
 import { hash } from '../engine/rng'
 import { noLove } from '../engine/create'
@@ -207,6 +207,20 @@ export const migrations: Record<number, (life: any) => any> = {
     if (flags.held_coaching >= 2) flags.held_coaching = Math.min(4, flags.held_coaching + 1)
     life.career.openings = life.career.openings.filter((o: any) => o.careerId !== 'coaching')
     life.career.coach = null
+    return life
+  },
+  // Businesses got real margins, and a name that builds over the years. Pay follows the business right away
+  27: life => {
+    const job = life.career?.job
+    if (job?.firm && job.firm.careerId === job.careerId) {
+      job.firm.brand = Math.round(brandOf(job.firm) * 10) / 10
+      delete job.firm.opened
+      job.pay = takeOf(job.firm)
+    }
+    for (const p of life.people ?? []) {
+      const f = p.kid?.firm?.owns
+      if (f && p.work) { f.brand = Math.round(brandOf(f) * 10) / 10; p.work.pay = takeOf(f) }
+    }
     return life
   },
 }

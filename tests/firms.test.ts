@@ -2,8 +2,9 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { heirSetup, newLife, step, type Firm, type Life, type Person } from '../src/engine'
 import { BUSINESSES, FIRMS, careerById } from '../src/engine/data'
-import { FIRM_LOAN, bossStanding, equityOf, firmFrom, firmOf, firmPay, handStanding, joinStanding, kinIn, kinPay, levelFor, openCost, openStanding, paceLeft, placesFor, salesOf, settleLeft, successorOf, takeOf, titleFor, valueOf } from '../src/engine/firms'
-import { firmYear, losePlaces, sync } from '../src/engine/systems/firm'
+import { FIRM_LOAN, bossStanding, equityOf, firmFrom, firmOf, firmPay, handStanding, joinStanding, kinIn, kinPay, levelFor, brandOf, growPlan, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, priceParts, proceeds, rushOdds, safePace, salesOf, splitOf, stageOf, successorOf, takeOf, titleFor, valueOf } from '../src/engine/firms'
+import { closeBooks, firmYear, losePlaces, sync } from '../src/engine/systems/firm'
+import { balanceSheet, cashFlow, incomeStatement, normalBook, simpleYear } from '../src/engine/books'
 import { heirsOf, summarize } from '../src/engine/systems/score'
 import { entryStanding } from '../src/engine/standing'
 import { ladder } from '../src/engine/ladder'
@@ -48,7 +49,8 @@ describe('a business you own', () => {
       let last = 0
       for (const places of [40, 100, 400, 1500, 6000]) {
         const now = takeOf({ ...f, places, boss: 'office', rep: 60 })
-        expect(now, `${def.id} at ${places}`).toBeGreaterThan(last * 1.5)
+        // Past a point new ones take customers from the old ones, but there is always more
+        expect(now, `${def.id} at ${places}`).toBeGreaterThan(last * 1.02)
         last = now
       }
       expect(last, def.id).toBeGreaterThan(10000000)
@@ -78,31 +80,201 @@ describe('a business you own', () => {
       expect(next.career.job!.pay).toBeGreaterThan(was)
       expect(next.career.job!.pay).toBe(takeOf(firmOf(next)!))
     }
-    expect(no(owner('coffee_shop', { rep: 40 }), { t: 'grow', n: 1, pay: 'cash' })).toMatch(/[Ww]ord of mouth/)
     expect(no(owner('coffee_shop', {}, 100), { t: 'grow', n: 1, pay: 'cash' })).toMatch(/money/)
-    expect(no(owner('coffee_shop', { years: 0 }), { t: 'grow', n: 1, pay: 'cash' })).toMatch(/[Yy]ears/)
-    expect(no(owner('coffee_shop'), { t: 'grow', n: 5, pay: 'cash' })).toMatch(/1 more this year/)
     for (const n of [0, -1, 1.5, Number.NaN]) no(owner('coffee_shop'), { t: 'grow', n, pay: 'cash' })
     no(worker(), { t: 'grow', n: 1, pay: 'cash' })
   })
-  it('makes you wait for the new one, and lets a head office open more', () => {
-    const life = go(owner(), { t: 'grow', n: 1, pay: 'cash' })
-    expect(paceLeft(life)).toBe(0)
-    no(life, { t: 'grow', n: 1, pay: 'cash' })
-    life.turn++
-    expect(settleLeft(life)).toBe(1)
-    life.turn++
-    expect(paceLeft(life)).toBe(1)
-    const big = owner('coffee_shop', { places: 40, boss: 'office', opened: { turn: 39, n: 1 } })
-    expect(settleLeft(big)).toBe(0)
-    expect(paceLeft(big)).toBeGreaterThan(2)
+  it('has no limit on how many open at once, only what you can pay or borrow', () => {
+    const life = owner('coffee_shop', {}, 50000000)
+    const most = mostOpen(life, 'cash')
+    expect(most).toBeGreaterThan(100)
+    expect(openStanding(life, most, 'cash').status).toBe('ready')
+    expect(openStanding(life, most + 1, 'cash').status).toBe('no')
+    let next = go(life, { t: 'grow', n: 60, pay: 'cash' })
+    expect(firmOf(next)!.places).toBe(61)
+    // Nobody runs sixty of anything alone, so the head office comes with them
+    expect(firmOf(next)!.boss).toBe('office')
+    next = go(next, { t: 'grow', n: 3, pay: 'cash' })
+    expect(firmOf(next)!.opened!.n).toBe(63)
+    check(next)
+  })
+  it('says what it costs, who it takes and what could go wrong before you say yes', () => {
+    const [weak, strong] = [owner('restaurant', { places: 10, boss: 'manager', rep: 30, brand: 0 }), owner('restaurant', { places: 10, boss: 'manager', rep: 90, brand: 70 })]
+    const [a, b] = [growPlan(weak, 8, 'loan'), growPlan(strong, 8, 'loan')]
+    expect(a.odds).toBeGreaterThan(b.odds)
+    expect(a.cost).toBeGreaterThan(b.cost)
+    expect(a.down).toBeGreaterThan(b.down)
+    expect(a.fill).toBeLessThan(b.fill)
+    expect(a.people).toBeGreaterThan(0)
+    expect(a.boss?.id).toBe('office')
+    expect(growPlan(strong, 1, 'cash')).toMatchObject({ word: 'Steady', odds: 0, lose: null, loan: 0 })
+    expect(safePace(firmOf(strong)!)).toBeGreaterThan(safePace(firmOf(weak)!))
+  })
+  it('punishes a rush with a weak name: closings, reviews and debt', () => {
+    let failed = 0
+    for (let seed = 1; seed <= 30; seed++) {
+      let life = owner('restaurant', { places: 5, boss: 'manager', rep: 35, brand: 0 }, 10000000)
+      life = go(life, { t: 'grow', n: 20, pay: 'loan' })
+      life.money.cash = 0
+      const [debt, rep, bossed] = [loanOf(life), firmOf(life)!.rep, rushOdds(firmOf(life)!, 20, 5)]
+      expect(bossed).toBeGreaterThan(0.6)
+      firmYear(life, new Rng(seed), 0)
+      const f = firmOf(life)
+      if (!f || f.places >= 20) continue
+      failed++
+      expect(loanOf(life)).toBeGreaterThan(debt)
+      expect(f.rep).toBeLessThan(rep + 5)
+      expect(life.log.some(e => /never found their feet/.test(e.text))).toBe(true)
+    }
+    expect(failed).toBeGreaterThan(15)
+  })
+  it('builds a name from the neighborhood to the whole country, and each step is worth more', () => {
+    const f = firmOf(owner('coffee_shop', { places: 60, boss: 'office', brand: 0 }))!
+    let last = takeOf(f)
+    for (const [i, s] of FIRMS.brand.stages.entries()) {
+      const at = { ...f, brand: s.from }
+      expect(stageOf(at).id).toBe(s.id)
+      if (i) { expect(takeOf(at)).toBeGreaterThan(last); expect(openCost(at, 1)).toBeLessThan(openCost(f, 1)) }
+      last = takeOf(at)
+    }
+    expect(nextStage({ ...f, brand: 100 })).toBeNull()
+    const run = (habits: boolean) => {
+      const life = owner('coffee_shop', { places: 4, boss: 'manager', brand: 0, rep: 50 })
+      if (habits) for (const h of FIRMS.habits) Object.assign(life, go(life, { t: 'firmHabit', id: h.id, on: true }))
+      const before = takeOf(firmOf(life)!)
+      const rng = new Rng(9)
+      for (let i = 0; i < 6 && firmOf(life); i++) { life.turn++; firmYear(life, rng, 0) }
+      return { f: firmOf(life)!, before }
+    }
+    const [plain, good] = [run(false), run(true)]
+    expect(good.before).toBeLessThan(plain.before)
+    expect(good.f.rep).toBeGreaterThan(plain.f.rep + 8)
+    expect(brandOf(good.f)).toBeGreaterThan(brandOf(plain.f))
+  })
+  it('pays what a business that size really pays, for every kind', () => {
+    // Forty-eight used car lots selling most of a hundred million dollars a year
+    const lots: Firm = { ...firmFrom('used_lot', 0, 'Test', 72000, 14), places: 48, boss: 'office', rep: 70, brand: 55 }
+    lots.base = Math.round(lots.base * 1.35)
+    expect(salesOf(lots)).toBeGreaterThan(75000000)
+    expect(takeOf(lots)).toBeGreaterThan(5000000)
+    expect(takeOf(lots)).toBeLessThan(9000000)
+    expect(valueOf(lots, 70)).toBeGreaterThan(50000000)
+    for (const def of BUSINESSES) {
+      const f: Firm = { ...firmFrom(def.id, 0, 'Test', def.levels[0].pay[1], 12), places: 48, boss: 'office', rep: 68, brand: 55 }
+      const [margin, times] = [takeOf(f) / salesOf(f), valueOf(f, 70) / takeOf(f)]
+      expect(margin, def.id).toBeGreaterThan(0.03)
+      expect(margin, def.id).toBeLessThan(0.3)
+      expect(times, def.id).toBeGreaterThan(4)
+      expect(times, def.id).toBeLessThan(18)
+      const s = splitOf(f)
+      expect(s.goods + s.wages + s.other + s.boss + s.habits + s.profit, def.id).toBe(s.sales)
+      expect(Math.min(s.goods, s.wages, s.other, s.boss), def.id).toBeGreaterThanOrEqual(0)
+    }
+  })
+  it('keeps books that add up to the dollar, year after year', () => {
+    for (const id of ['coffee_shop', 'used_lot', 'startup', 'dental_practice']) {
+      let life = settle(go(owner(id, { rep: 75 }, 30000000), { t: 'firmKeep', value: 'some' }))
+      for (let y = 0; y < 9 && firmOf(life) && !life.dead; y++) {
+        const f = firmOf(life)!
+        const pay = y % 4 || openStanding(life, 1 + (y % 3), 'loan').status !== 'ready' ? 'cash' : 'loan'
+        if (y % 2 === 0) life = go(life, { t: 'grow', n: 1 + (y % 3), pay })
+        if (y === 5 && f.fund > 1000) life = go(life, { t: 'firmDraw', amount: Math.round(f.fund / 2) })
+        const before = firmOf(life)!.books?.at(-1)
+        life = step(life, { t: 'age' }).state
+        while (life.pending.length) { const p = life.pending[0]; life = step(life, p.kind === 'firmCall' ? { t: 'choose', option: 'no' } : nextAction(life)).state }
+        const now = firmOf(life)
+        if (!now) break
+        const b = now.books!.at(-1)!
+        const of = (list: { id: string; amount: number }[], k: string) => list.find(l => l.id === k)?.amount ?? 0
+        const sheet = balanceSheet(b)
+        expect(b.loan).toBeCloseTo(loanOf(life), -1)
+        expect(of(sheet, 'assets')).toBe(of(sheet, 'loan') + of(sheet, 'equity'))
+        const flow = cashFlow(b)
+        const parts = flow.filter(l => !l.total && l.id !== 'start').reduce((n, l) => n + l.amount, 0)
+        expect(parts, `${id} ${y}`).toBe(b.cash - b.was)
+        expect(of(flow, 'start') + of(flow, 'change')).toBe(b.cash)
+        const income = incomeStatement(b)
+        expect(income.filter(l => !l.total).reduce((n, l) => n + l.amount, 0)).toBe(of(income, 'net'))
+        if (before) {
+          // What the owners have grows by the profit and what they put in, and shrinks by what they take out
+          const eq = (x: typeof b) => x.cash + x.stock + x.gear - x.loan
+          expect(b.was).toBe(before.cash)
+          expect(eq(b) - eq(before)).toBeCloseTo(of(income, 'net') + b.putIn - b.others - (of(flow, 'covered') ? -of(flow, 'covered') : -of(flow, 'drew')), -1)
+        }
+        const plain = simpleYear(life, now, b)
+        expect(of(plain, 'sales') + of(plain, 'costs') + of(plain, 'staff') + of(plain, 'loans')).toBe(of(plain, 'profit'))
+      }
+    }
+    const fresh = go(owner(), { t: 'firmStaff', value: 'right' })
+    expect(balanceSheet(normalBook(fresh, firmOf(fresh)!)).length).toBeGreaterThan(3)
+  })
+  it('sells for more when it is bigger, better known and runs without you, and shows every dollar that comes out', () => {
+    const life = owner('auto_shop', { places: 12, boss: 'manager', brand: 40 })
+    const f = firmOf(life)!
+    const v = (over: Partial<Firm>) => valueOf({ ...f, ...over }, 75)
+    expect(v({ places: 30, boss: 'office' }) / 30).toBeGreaterThan(v({}) / 12)
+    expect(v({ rep: 90 })).toBeGreaterThan(v({ rep: 40 }))
+    expect(v({ brand: 60 })).toBeGreaterThan(v({ brand: 0 }))
+    expect(priceParts({ ...f, boss: 'you' }, 75).runs).toBeLessThan(priceParts(f, 75).runs)
+    const offers = go(life, { t: 'firmBids' })
+    no(offers, { t: 'firmBids' })
+    const list = firmOf(offers)!.bids!.list
+    expect(list.length).toBeGreaterThan(1)
+    const bid = list.find(b => FIRMS.sale.buyers.find(x => x.id === b.id)!.part === 1)!
+    const q = proceeds(offers, bid.price)
+    expect(q.price - q.fee - q.tax - q.debt).toBe(q.keep)
+    const sold = go(offers, { t: 'firmSell', id: bid.id })
+    expect(firmOf(sold)).toBeNull()
+    expect(sold.money.cash - offers.money.cash).toBeCloseTo(q.keep, -1)
+    expect(loanOf(sold)).toBeCloseTo(loanOf(offers) - q.debt, 0)
+    check(sold)
+  })
+  it('lets you ask for more, sell part and stay on', () => {
+    const life = owner('dental_practice', { places: 20, boss: 'office', brand: 40 })
+    let offers = go(life, { t: 'firmBids' })
+    const equity = firmOf(offers)!.bids!.list.find(b => b.id === 'equity')!
+    expect(equity).toBeTruthy()
+    const pushed = go(offers, { t: 'firmPush', id: 'piece' })
+    const after = firmOf(pushed)!.bids!.list.find(b => b.id === 'piece')
+    expect(!after || after.pushed).toBe(true)
+    if (after) no(pushed, { t: 'firmPush', id: 'piece' })
+    const part = go(offers, { t: 'firmSell', id: 'equity' })
+    expect(mineOf(firmOf(part)!)).toBeCloseTo(0.3, 5)
+    expect(part.career.job!.pay).toBe(takeOf(firmOf(part)!))
+    expect(part.career.job!.pay).toBeLessThan(life.career.job!.pay)
+    expect(part.money.cash).toBeGreaterThan(offers.money.cash)
+    check(part)
+    let later = part
+    for (let i = 0; i < 4 && firmOf(later); i++) { later = step(later, { t: 'age' }).state; while (later.pending.length) later = step(later, later.pending[0].kind === 'firmCall' ? { t: 'choose', option: 'no' } : nextAction(later)).state; check(later) }
+    offers = go(part.turn === life.turn ? { ...part, turn: part.turn + 1 } : part, { t: 'firmBids' })
+    expect(firmOf(offers)!.bids!.list.every(b => FIRMS.sale.buyers.find(x => x.id === b.id)!.part === 1)).toBe(true)
+  })
+  it('gets a call now and then, and every answer holds up', () => {
+    const seen = new Set<string>()
+    for (let seed = 1; seed < 60 && seen.size < 3; seed++) {
+      const life = owner('gym', { places: 25, boss: 'office', brand: 60 })
+      firmYear(life, new Rng(seed), 0)
+      closeBooks(life)
+      const card = life.pending.find(p => p.kind === 'firmCall')
+      if (!card) continue
+      expect(card.text).not.toMatch(/[{}]|undefined/)
+      life.pending = [card]
+      for (const option of ['sell', 'push', 'no']) {
+        const next = go(life, { t: 'choose', option })
+        seen.add(option)
+        check(next)
+        if (option === 'no') expect(firmOf(next)).not.toBeNull()
+        for (const p of next.pending.filter(x => x.kind === 'firmCall')) expect(p.options.map(o => o.id)).toEqual(['sell', 'no'])
+      }
+    }
+    expect(seen.size).toBe(3)
   })
   it('asks for somebody to run it once it is too big for one person', () => {
     const life = owner('coffee_shop', { places: 3 })
-    expect(openStanding(life, 1, 'cash').needs.find(n => !n.ok)?.label).toBe('Who runs it')
+    expect(growPlan(life, 1, 'cash').boss?.id).toBe('manager')
     const helped = go(life, { t: 'firmBoss', value: 'manager' })
     expect(helped.career.job!.pay).toBeLessThan(life.career.job!.pay)
-    expect(openStanding(helped, 1, 'cash').status).toBe('ready')
+    expect(growPlan(helped, 1, 'cash').boss).toBeNull()
     expect(bossStanding(owner('coffee_shop', { places: 9, boss: 'manager' }), 'you').status).toBe('no')
     no(owner('cleaning', { base: 20000 }), { t: 'firmBoss', value: 'office' })
   })
@@ -120,17 +292,17 @@ describe('a business you own', () => {
       expect(titleFor(def, 4000)).toBe(titleFor(def, FIRMS.national))
     }
   })
-  it('lets you save in the business, spend it on the next place, or take it out for a tax', () => {
+  it('lets you save in the business after its taxes, spend it on the next place, or take it out', () => {
     let life = go(owner('auto_shop'), { t: 'firmKeep', value: 'most' })
     const r = firmYear(life, new Rng(4), 0)
     const f = firmOf(life)!
-    expect(f.fund).toBeCloseTo(f.last!.take * 0.6, -1)
-    expect(r.salary + f.fund).toBeCloseTo(f.last!.take, -1)
+    expect(f.fund).toBeCloseTo(f.last!.take * 0.6 * (1 - FIRMS.taxes.rate), -1)
+    expect(r.salary + f.fund / (1 - FIRMS.taxes.rate)).toBeCloseTo(f.last!.take, -1)
     f.fund = 100000
     expect(valueOf(f, 80) - valueOf({ ...f, fund: 0 }, 80)).toBeCloseTo(100000, -2)
     const cash = life.money.cash
     const out = go(life, { t: 'firmDraw', amount: 40000 })
-    expect(out.money.cash - cash).toBe(30000)
+    expect(out.money.cash - cash).toBe(40000)
     expect(firmOf(out)!.fund).toBe(60000)
     no({ ...life, career: { ...life.career, job: { ...life.career.job!, firm: { ...f, fund: 0 } } } }, { t: 'firmDraw', amount: 500 })
     life = go(life, { t: 'grow', n: 1, pay: 'cash' })

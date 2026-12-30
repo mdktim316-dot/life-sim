@@ -9,29 +9,42 @@
 ## Running it
 
 - **Sales are what customers pay. Take-home is what is left for you.** Your pay always comes from the business: what one place makes, how many places, word of mouth, staff and who runs it. Events, luck and the economy move one of those.
-- **No ceiling.** Every place adds pay at any size, and the last step on each ladder says "and up". Big ones are rare because of the price of the next place, one opening at a time, a year or two to settle in (one more for a dealership), word of mouth that gets harder to keep, places that close, and now and then a year that takes back a fifth to a half of a chain.
-- **An owner has no boss.** No promotions, raises or reviews, and nothing about them on any page. The number that grades an employee shows as how the place runs, from Like clockwork to Coming apart. It moves word of mouth, a good or slow year and the odds of closing, and never decides whether you may grow.
-- **Opening another place** is your call. The checklist is only what it really takes: word of mouth of 58, the money, somebody to run it past 3 places and a head office past 12. Pay in full or put 30% down. All business borrowing is one loan.
-- **Catching on.** From three places up, a business people love has up to a 3% chance a year. For four years it can open four times as many. Most giants come from that.
+- **No limit on how many you open at once.** Only the money stops you: your cash, or a bank that wants a credit score of 640 and a normal year that covers the payments 1.9 times, counting half of what the new ones will make. The people to run them come along by themselves: a manager past 3, a head office past 12.
+- **The risk is shown before you say yes.** Every business can look after a share of new places a year: about 14% of its size at a middling word of mouth, more with a better one, a bigger name or while it catches on, and never less than one. Past that there is a chance part of the new ones fail, and each one costs 40% of its price to get out of, from savings first and then as debt, plus a real hit to word of mouth.
+- **There is no ceiling, but there is a market.** Each kind has a number of places where new ones start taking customers from the old ones (90 dealerships, 250 used lots, 800 coffee shops). Past it, every place still adds something, just less.
+- **An owner has no boss.** No promotions, raises or reviews, and nothing about them on any page. The number that grades an employee shows as how the place runs, from Like clockwork to Coming apart. It moves word of mouth, a good or slow year and the odds of closing.
+- **Profits.** The first place pays you for being there. Every one after it earns the real margin for its kind on what it sells, on the generous side. 48 used lots sell about $80 million a year and pay about $6 million. Margins, cost of goods and sale prices are per kind in `firms.json`, each with where it came from.
+- **The name** goes from nobody, to local name, city favorite, regional brand and national brand. It takes points (word of mouth over 46, and size, a little every year) and places (3, 10, 40). Each step brings customers, cheaper openings, smaller down payments, a better rate, quicker filling and less risk. Below 42 word of mouth it fades.
+- **Five habits** raise word of mouth for a share of the profit: honest prices, fair pay, fixing mistakes, sponsoring teams, giving back.
+- **Catching on.** From three places up, a business people love has up to a 3% chance a year. For four years it can look after two and a half times as many new ones, and they fill at once.
 - Your title follows its size: 1, 3, 8 and 14 places, then a national name at 40. The first time, a card says the business grew.
-- **Three settings:** your people (lean, full, the best), who runs it (you, a manager, a head office) and profits (take it home, save some, save most). Saved money pays for the next place, gets you through a bad year, and can come out any time with 25% to taxes.
+- **Three settings:** your people (lean, full, the best), who runs it (you, a manager, a head office) and profits (take it home, save some, save most). Saved money pays 25% in business taxes on the way in, then pays for the next place, gets you through a bad year, or comes out free.
+
+## The books
+
+- One page with four views of any of the last six years: the plain one (sales, costs, staff, loans, profit, then what stays in, taxes and what you keep), the income statement, the balance sheet and the cash flow statement. Every line says what it means in one sentence, and gives the accountant's word for it.
+- They tie to the dollar. The three statements come from one row a year (`f.books`), the loan matches the bank, and a test checks that they add up. Your own taxes on the plain view are an average, so that line says about.
 
 ## Losing it, selling it, handing it on
 
 - Slow years, coasting and recessions can close it. You lose the business and keep the loan. Nobody can fire you.
-- A buyer pays a multiple of a normal year once it has three years behind it. That value counts in net worth. Selling pays the bank first, and about 20% goes to taxes and fees.
+- **What it is worth** is a normal year times a number for its kind that grows with size, from about 2 to 3 for one place to 7 to 12 for a big one. Word of mouth, the name, whether it runs without you, years open and growth move it. Nothing sells in its first year. It counts in net worth.
+- **Selling** starts with asking around, once a year. Buyers: somebody nearby, a competitor, your managers, a private equity firm (70%, and you stay and run it), an investor (30%), or family who work there. Ask each for more once: they raise it, hold or walk. Every offer shows the price, fees (8% small, 2% large), 22% tax on the gain, the loan, and what you keep.
+- A business worth $2.5 million or more sometimes gets a call you did not ask for.
+- Own less than half and you get a salary for running it plus your share. Investors pay their part of new places.
 - **Family.** A grown child who is close to you, done with school and better paid here can come to work for you. A dental office, a vet hospital, a law practice, a CPA firm and an electrical shop take the license first. After three years there, and from your age 50, you can hand it over, loan and all, for 20% of what it makes each year. From 55 that is also your retirement. It lives on in their hands and counts in their net worth.
 - **If you die first**, the child who has worked there longest keeps it and the rest of the family splits everything else. If nobody works there, a grown child you play next can keep it by buying out the others, on a loan if it can carry one, or let it be sold.
 - One you inherited counts for plates only once you have made it half again as big.
 
 ## How often it gets big
 
-- In a test that opens at 30 with the money in hand and plays every year right until 66, small shops pass $10 million in yearly sales from 1 time in 10 (cleaning) to 3 in 4 (used cars), and almost never $100 million. A dealership opened at 30 usually passes $100 million, since one sells about $9.6 million a year. Opened at 45, about 1 in 20 does. At a normal pace people end up with one to five places.
-- Sales, price and staff of each kind are our estimates, listed in `NEEDS_CHECKING.md`.
+- In a test that opens at 30 with the money in hand, an owner who works a normal week, saves some and never outgrows what they can look after ends up with 1 to 40 places. About 1 in 10 used car owners passes $100 million in yearly sales, and coffee shops and restaurants almost never do. Somebody who gives it every hour, every dollar and every habit for 36 years usually builds a national chain. Rushing past what it can look after ends up smaller than that.
+- Sales, price, staff and margin of each kind are our estimates near the sources on each row, listed in `NEEDS_CHECKING.md`.
 
 ## How to change it
 
-- A career with `selfEmployed`, `startCost`, `brand` and `sale` in `jobs.json`, plus a row in `kinds` and a place on a shelf in `firms.json`. `levels` in `jobs.json` are only titles and the first year's pay, so no `needs` or `ready` on them. The owner's words are `runs` in `firms.json`. After that it comes from `src/engine/firms.ts` (the math) and `src/engine/systems/firm.ts` (the year, openings, family).
+- A career with `selfEmployed`, `startCost`, `brand` and `sale` in `jobs.json`, plus a row in `kinds` and a place on a shelf in `firms.json`. `levels` in `jobs.json` are only titles and the first year's pay, so no `needs` or `ready` on them. The owner's words are `runs` in `firms.json`. After that it comes from `src/engine/firms.ts` (the math) and `src/engine/systems/firm.ts` (the year, openings, selling, family) and `src/engine/books.ts` (the statements).
+- `salesOf`, `takeOf` and `splitOf` have to agree, so change margins in `firms.json`, not in code. Anything that moves the business's cash, shelves or equipment has to go in the ledger (`f.open`) or the books stop adding up.
 - Never set `job.pay` for an owner. Change the business, then `sync`, or use `repay`.
 - Owner events are in `events/owner.json` and use `places`, `kin` and the `firm` effect.
-- Keep big ones rare with `firms.json` and check with `npx tsx sim/firms.ts 40 all hard`.
+- Keep big ones rare with `firms.json` and check with `npx tsx sim/firms.ts 40 <kind> hard`, `steady`, `coast` or `rush`.

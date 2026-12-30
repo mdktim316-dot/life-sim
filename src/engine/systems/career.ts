@@ -23,7 +23,7 @@ import { firmYear, letGo, newFirm, sync } from './firm'
 import { proYear } from './pro'
 import { anyOpening, coachOpenings, coachRow, coachStanding, coachStep, coachTitle, coachYear, isCoach, joinCoach, leaveCoach } from '../careers/coach'
 import { aeroKind, aeroNeeds, aeroOpenings, aeroPerf, aeroRow, aeroSpot, aeroTitle, chiefCard, joinAero, leaveAero, titleNote } from '../careers/aero'
-import { FIRM_LOAN, firmPay } from '../firms'
+import { FIRM_LOAN, firmPay, proceeds } from '../firms'
 import { fellowYear, fullTitle, keepTrack, trackCount, trackOf, trackPay, trackSeason } from './tracks'
 
 /** An owner has the same hours to give, in an owner's words. */
@@ -200,12 +200,12 @@ export function refreshOpenings(life: Life) {
   life.career.openings = list
 }
 
-export function endJob(life: Life, why: string) {
+export function endJob(life: Life, why: string, price?: number) {
   const job = life.career.job
   if (!job) return
   const firm = job.firm
   if (firm) {
-    sellFirm(life, why)
+    sellFirm(life, why, price)
     letGo(life, firm.name)
   }
   if (isCoach(job.careerId)) leaveCoach(life)
@@ -228,23 +228,28 @@ export function endJob(life: Life, why: string) {
   }
 }
 
-/** Leaving your own business means selling it, unless it already closed. The bank gets paid first. */
-function sellFirm(life: Life, why: string) {
-  const job = life.career.job!
-  if (!job.firm) return
-  const value = why === 'Closed' ? 0 : firmValue(life) * (1 - BUSINESS.saleCost)
+/** What came out of the price, for one sentence. */
+export function partsWord(q: ReturnType<typeof proceeds>): string {
+  const list = [q.fee && `${money(q.fee)} in fees`, q.tax && `${money(q.tax)} in taxes`, q.debt && `the ${money(q.debt)} loan`].filter(Boolean) as string[]
+  return list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0] ?? 'nothing at all'
+}
+/** The price lands, and the bank gets paid first. */
+export function settleSale(life: Life, q: ReturnType<typeof proceeds>) {
   const loan = life.money.loans.find(l => l.name === FIRM_LOAN && l.balance > 0)
-  life.money.cash += value
-  const paid = loan ? Math.min(loan.balance, value) : 0
-  if (loan && paid > 0) {
-    loan.balance -= paid
-    life.money.cash -= paid
-    if (loan.balance < 1) life.money.loans = life.money.loans.filter(l => l !== loan)
-  }
-  if (value > 0) {
-    tell(life, 4, 'good', `You sold ${job.employer} for ${money(value)} after taxes${paid > 0 ? `, and ${money(paid)} of it paid down the business loan` : ''}.`)
-    win(life, `Sold ${job.employer} for ${money(value)}`, value > 1000000 ? 90 : value > 200000 ? 55 : 25)
-  } else if (why !== 'Closed') tell(life, 4, 'info', `You closed ${job.employer}. There was not enough there yet for anyone to buy.`)
+  life.money.cash += q.keep
+  if (!loan || !q.debt) return
+  loan.balance -= q.debt
+  if (loan.balance < 1) life.money.loans = life.money.loans.filter(l => l !== loan)
+}
+/** Leaving your own business means selling it, unless it already closed. */
+function sellFirm(life: Life, why: string, price = firmValue(life)) {
+  const job = life.career.job!
+  if (!job.firm || why === 'Closed' || why.startsWith('Handed')) return
+  if (price < 1) return void tell(life, 4, 'info', `You closed ${job.employer}. There was not enough there yet for anyone to buy.`)
+  const q = proceeds(life, price)
+  settleSale(life, q)
+  tell(life, 2, 'good', FIRMS.lines.sold.replace('{firm}', job.employer).replace('{price}', money(q.price)).replace('{parts}', partsWord(q)).replace('{keep}', money(q.keep)))
+  win(life, `Sold ${job.employer} for ${money(q.price)}`, price > 1000000 ? 90 : price > 200000 ? 55 : 25)
 }
 /** The money ran out. The loan did not. */
 export function closeFirm(life: Life) {

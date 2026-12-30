@@ -12,19 +12,53 @@ export const bossOf = (f: Firm) => FIRMS.bosses.find(b => b.id === f.boss)!
 export const staffing = (f: Firm) => FIRMS.staff.find(s => s.id === f.staff)!
 export const keeping = (f: Firm) => FIRMS.keep.find(k => k.id === f.keep)!
 
+const middleOf = (careerId: string) => careerById(careerId).levels[0].pay[1]
 /** How many normal places' worth of customers this many places bring, and how much of the profit reaches you. */
-const reach = (kind: FirmKind, n: number) => 1 + Math.pow(Math.max(0, n - 1), kind.bend ?? FIRMS.bend)
-export const scaleOf = (kind: FirmKind, n: number) => 1 + kind.extra * (reach(kind, n) - 1)
+const reach = (kind: FirmKind, n: number) => 1 + Math.pow(Math.max(0, n - 1), kind.bend ?? FIRMS.bend) / Math.pow(1 + (n - 1) / kind.market, (kind.bend ?? FIRMS.bend) - FIRMS.bend + FIRMS.crowd)
+/** Once it is this big, new places start taking customers from your own. */
+export const crowded = (f: Firm) => f.places > kindOf(f.careerId).market * 0.4
+/** The first place pays you for being there. Every one after it earns its margin on what it sells. */
+export const scaleOf = (careerId: string, n: number) => { const k = kindOf(careerId); return 1 + (k.margin * k.sales / middleOf(careerId)) * (reach(k, n) - 1) }
 const buzz = (rep: number) => FIRMS.rep.low + rep / FIRMS.rep.per
-/** What the business makes in a normal year before whoever runs it is paid. */
-const profitOf = (f: Firm) => f.base * scaleOf(kindOf(f.careerId), f.places) * buzz(f.rep) * staffing(f).take
+
+// ---- The name ----
+const B = FIRMS.brand
+/** Points a year the name gains, or loses. */
+export const brandStep = (rep: number, places: number) => (rep < B.under ? (rep - B.under) * B.drop : Math.max(0, rep - B.over) * B.gain + Math.log10(places) * B.size)
+/** A business from before names were kept gets what its years would have built. */
+export const brandOf = (f: Firm) => f.brand ?? clamp(f.years * Math.max(0, brandStep(f.rep, f.places)), 0, 90)
+export const stageOf = (f: Firm) => B.stages.filter(s => brandOf(f) >= s.from && f.places >= s.places).at(-1)!
+export const nextStage = (f: Firm) => B.stages[B.stages.indexOf(stageOf(f)) + 1] ?? null
+export const habitsOf = (f: Firm) => FIRMS.habits.filter(h => f.habits?.includes(h.id))
+export const mineOf = (f: Firm) => f.mine ?? 1
+
+/** What the business makes in a normal year before whoever runs it and anything you give back. */
+const profitOf = (f: Firm) => f.base * scaleOf(f.careerId, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * staffing(f).take
+export const habitCost = (f: Firm, list = habitsOf(f)) => profitOf(f) * list.reduce((n, h) => n + h.cost, 0)
 export const bossCost = (f: Firm, boss = bossOf(f)) => (boss.id === 'you' ? 0 : Math.max(boss.least, profitOf(f) * boss.share))
-/** Your take-home in a normal year. */
-export const takeOf = (f: Firm) => Math.round(Math.max(1000, profitOf(f) - bossCost(f)))
-/** What customers pay in a normal year. A better run place sells more. */
+/** Once investors own more than half, they pay you a salary to keep running it. */
+export const seatOf = (f: Firm) => { const s = FIRMS.sale.seat; return mineOf(f) < 0.5 ? clamp(profitOf(f) * s.share, s.least, s.most) : 0 }
+/** Profit in a normal year for everybody who owns it. */
+export const earnsOf = (f: Firm) => Math.max(1000, profitOf(f) - bossCost(f) - habitCost(f) - seatOf(f))
+/** Your part of a normal year. */
+export const takeOf = (f: Firm) => Math.round(Math.max(1000, earnsOf(f) * mineOf(f) + seatOf(f)))
+/** What customers pay in a normal year. A better run place sells more, and there is always something left for the staff. */
 export function salesOf(f: Firm): number {
-  const middle = careerById(f.careerId).levels[0].pay[1]
-  return round(kindOf(f.careerId).sales * reach(kindOf(f.careerId), f.places) * buzz(f.rep) * Math.sqrt(f.base / middle), 1000)
+  const k = kindOf(f.careerId)
+  const seen = k.sales * reach(k, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * Math.sqrt(f.base / middleOf(f.careerId))
+  return round(Math.max(seen, leastSales(f, profitOf(f))), 1000)
+}
+const leastSales = (f: Firm, before: number) => { const k = kindOf(f.careerId); return before / Math.max(0.05, 1 - k.goods - k.other - 0.03) }
+/** Where a year of sales went, down to the profit. The staff get what is left once everything else is counted. */
+export function splitOf(f: Firm, sales = salesOf(f), earns = earnsOf(f)) {
+  const k = kindOf(f.careerId)
+  const boss = Math.round(bossCost(f) + seatOf(f))
+  const habits = Math.round(habitCost(f))
+  const profit = Math.round(earns)
+  const total = Math.round(Math.max(sales, leastSales(f, profit + boss + habits)))
+  const goods = Math.round(total * k.goods)
+  const wages = Math.round(Math.max(total * 0.02, total * (1 - k.goods - k.other) - boss - habits - profit))
+  return { sales: total, goods, wages, boss, habits, profit, other: total - goods - wages - boss - habits - profit }
 }
 export const teamOf = (f: Firm) => Math.max(1, Math.round(kindOf(f.careerId).staff * f.places * staffing(f).people)) + bossOf(f).people
 export const placesWord = (f: Pick<Firm, 'careerId' | 'places'>, n = f.places) => `${n} ${n === 1 ? kindOf(f.careerId).place : kindOf(f.careerId).places}`
@@ -40,7 +74,7 @@ export function firmPay(def: CareerDef, level: number): [number, number, number]
 }
 export function firmPayAt(def: CareerDef, places: number): [number, number, number] {
   const boss = FIRMS.bosses.find(b => b.limit === null || b.limit >= places)!
-  const up = scaleOf(kindOf(def.id), places) * (1 - boss.share)
+  const up = scaleOf(def.id, places) * (1 - boss.share)
   return def.levels[0].pay.map(p => round(p * up, 1000)) as [number, number, number]
 }
 
@@ -56,58 +90,130 @@ export function firmFrom(careerId: string, level: number, name: string, pay: num
   f.top = salesOf(f)
   return f
 }
-/** What a buyer would pay. A new one is worth little until it has a few years behind it. */
-export function valueOf(f: Firm, perf: number): number {
-  const def = careerById(f.careerId)
-  const times = (def.levels[levelFor(def, f.places)].sale ?? def.sale ?? 0) * (1 + FIRMS.sale.size * Math.log10(f.places))
-  const running = takeOf(f) * times * clamp(perf / 70, 0.5, 1.2) * Math.min(1, f.years / 3)
-  const gear = (f.places - 1) * kindOf(f.careerId).cost * FIRMS.sale.gear
-  return round(Math.max(running, gear) + f.fund, 100)
+// ---- What is inside it ----
+export const stockEach = (careerId: string) => { const k = kindOf(careerId); return round(k.goods * k.sales * k.stock, 100) }
+/** Shelves and equipment. Repairs keep the equipment from ever being worth nothing. */
+export const stockOf = (f: Firm) => f.stock ?? stockEach(f.careerId) * f.places
+const newGear = (f: Firm, n: number) => Math.max(0, kindOf(f.careerId).cost - stockEach(f.careerId)) * n
+export const gearFloor = (f: Firm) => newGear(f, f.places) * 0.35
+export const gearOf = (f: Firm) => f.gear ?? Math.round(newGear(f, f.places) * 0.55)
+
+// ---- What a buyer would pay ----
+const SALE = FIRMS.sale
+/** 0 for a small one and 1 for a big one, by the money in it. */
+const sizeOf = (n: number) => clamp(Math.log10(Math.max(1, n) / SALE.small) / Math.log10(SALE.large / SALE.small), 0, 1)
+/** How sales have grown a year, over the years on the books. */
+export function growthOf(f: Firm): number {
+  const b = f.books ?? []
+  return b.length < 2 ? 0 : Math.pow(b.at(-1)!.sales / Math.max(1, b[0].sales), 1 / (b.length - 1)) - 1
+}
+/** Everything that moves the price, each as a number to multiply by. */
+export function priceParts(f: Firm, perf: number) {
+  const k = kindOf(f.careerId)
+  const [low, high] = SALE.growthRange
+  return {
+    profit: Math.max(0, takeOf({ ...f, mine: 1 })),
+    times: k.times[0] + (k.times[1] - k.times[0]) * sizeOf(takeOf({ ...f, mine: 1 })),
+    rep: SALE.rep[0] + (SALE.rep[1] - SALE.rep[0]) * (f.rep / 100),
+    brand: 1 + SALE.brand * B.stages.indexOf(stageOf(f)),
+    runs: SALE.runs[f.boss] * clamp(perf / 70, 0.8, 1.08),
+    years: Math.min(1, (f.years + 0.5) / 3) * Math.min(SALE.yearsMost, 1 + SALE.years * f.years),
+    growth: clamp(1 + growthOf(f) * SALE.growth, low, high),
+  }
+}
+/** All of it, before debt, without what is saved inside. */
+export function wholeOf(f: Firm, perf: number): number {
+  // Nobody buys one in its first year
+  if (!f.years) return 0
+  const p = priceParts(f, perf)
+  // Equipment and shelves are worth something even when the profit is not
+  const things = gearOf(f) * SALE.gear + stockOf(f) * SALE.stock
+  return Math.max(p.profit * p.times * p.rep * p.brand * p.runs * p.years * p.growth, things)
+}
+/** What your part of it would bring. */
+export const valueOf = (f: Firm, perf: number) => round(wholeOf(f, perf) * mineOf(f) + f.fund, 100)
+/** The price, and everything that comes out of it before it is yours. part is the share of what you own. */
+export function proceeds(life: Life, price: number, part = 1) {
+  const f = firmOf(life)!
+  const fee = Math.round(price * (SALE.fee[0] + (SALE.fee[1] - SALE.fee[0]) * sizeOf(price)))
+  const basis = (gearOf(f) + stockOf(f)) * mineOf(f) * part + (part === 1 ? f.fund : 0)
+  const tax = Math.round(Math.max(0, price - fee - basis) * SALE.tax)
+  const owed = life.money.loans.find(l => l.name === FIRM_LOAN)?.balance ?? 0
+  // The bank wants to be paid when the business changes hands. A small investor changes nothing
+  const debt = part < 0.5 ? 0 : Math.round(Math.min(owed, price - fee - tax))
+  return { price: Math.round(price), fee, tax, debt, keep: Math.round(price) - fee - tax - debt }
 }
 
 // ---- Getting bigger ----
 export type FirmPay = 'cash' | 'loan'
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-/** Years until the newest place has settled in and you can open another. */
-export function settleLeft(life: Life): number {
-  const f = firmOf(life)
-  return f?.opened && !f.hot && f.opened.turn !== life.turn ? Math.max(0, f.opened.turn + bossOf(f).settle + (kindOf(f.careerId).settle ?? 0) - life.turn) : 0
+/** What n more cost. A good name gets better leases and better prices. */
+export const openCost = (f: Firm, n: number) => round(kindOf(f.careerId).cost * (1 - stageOf(f).cost - (f.rep - FIRMS.rep.start) * FIRMS.rep.cost), 100) * n
+/** Your part of that. Whoever owns the rest pays theirs. */
+export const yourCost = (f: Firm, n: number) => Math.round(openCost(f, n) * mineOf(f))
+export const downOf = (f: Firm, n: number, pay: FirmPay) => (pay === 'cash' ? yourCost(f, n) : Math.round(yourCost(f, n) * stageOf(f).down))
+export const bossFor = (f: Firm, places: number) => { const now = bossOf(f); return now.limit === null || now.limit >= places ? now : FIRMS.bosses.find(b => b.limit === null || b.limit >= places)! }
+const openedNow = (life: Life, f: Firm) => (f.opened?.turn === life.turn ? f.opened.n : 0)
+/** How many a year it can open and still look after, before it starts to be a gamble. */
+export function safePace(f: Firm, before = f.places): number {
+  const o = FIRMS.open
+  const share = clamp(o.calm + (f.rep - FIRMS.rep.start) * o.safe, 0.05, o.most) + stageOf(f).safe
+  return Math.max(1, Math.round(before * share * (f.hot ? FIRMS.hot.safe : 1)))
 }
-/** How many more places you can open this year. */
-export function paceLeft(life: Life): number {
-  const f = firmOf(life)
-  if (!f || settleLeft(life)) return 0
-  const pace = kindOf(f.careerId).pace ?? FIRMS.open.pace
-  const before = f.places - (f.opened?.turn === life.turn ? f.opened.n : 0)
-  return Math.max(0, Math.max(1, Math.floor(pace * Math.pow(before, FIRMS.open.power) * (f.hot ? FIRMS.hot.pace : 1))) - (f.opened?.turn === life.turn ? f.opened.n : 0))
+/** Odds that some of the new ones fail, for this many in one year. */
+export const rushOdds = (f: Firm, n: number, before = f.places) => { const over = n / safePace(f, before) - 1; return over <= 0 ? 0 : clamp(over * FIRMS.open.odds * stageOf(f).risk, 0.05, 0.92) }
+export type RushWord = 'Steady' | 'A stretch' | 'Risky' | 'Reckless'
+/** Everything about opening n more, before you say yes. */
+export function growPlan(life: Life, n: number, pay: FirmPay) {
+  const f = firmOf(life)!
+  const done = openedNow(life, f)
+  const boss = bossFor(f, f.places + n)
+  const then: Firm = { ...f, places: f.places + n, boss: boss.id }
+  const odds = rushOdds(f, n + done, f.places - done)
+  const down = downOf(f, n, pay)
+  const loan = yourCost(f, n) - down
+  const word: RushWord = odds === 0 ? 'Steady' : odds < 0.25 ? 'A stretch' : odds < 0.6 ? 'Risky' : 'Reckless'
+  return {
+    cost: openCost(f, n), yours: yourCost(f, n), down, loan, yearly: loan > 0 ? firmLoanYear(life, loan, rateOf(f)) - firmLoanYear(life) : 0,
+    people: teamOf(then) - teamOf(f), boss: boss.id === f.boss ? null : boss, safe: safePace(f, f.places - done), odds, word,
+    lose: odds ? [Math.max(1, Math.round((n + done) * FIRMS.open.low)), Math.max(1, Math.round((n + done) * FIRMS.open.high))] as const : null,
+    bill: Math.round(openCost(f, 1) * FIRMS.open.bill), now: takeOf(f), take: takeOf(then), fill: fillOf(f),
+  }
 }
-export const openCost = (f: Firm, n: number) => kindOf(f.careerId).cost * n
-export const downOf = (f: Firm, n: number, pay: FirmPay) => (pay === 'cash' ? openCost(f, n) : Math.round(openCost(f, n) * FIRMS.open.down))
+/** How much of a normal year a new place makes in its first one. */
+export const fillOf = (f: Firm) => (f.hot ? 1 : clamp(FIRMS.open.fill + (f.rep - FIRMS.rep.start) * FIRMS.open.fillRep + stageOf(f).fill, 0.05, 1))
+/** The most you can pay for or borrow for today. */
+export function mostOpen(life: Life, pay: FirmPay): number {
+  const ok = (n: number) => openStanding(life, n, pay).status === 'ready'
+  if (!firmOf(life) || !ok(1)) return 0
+  let [low, high] = [1, 2]
+  while (high < 100000 && ok(high)) [low, high] = [high, high * 2]
+  while (high - low > 1) { const mid = Math.floor((low + high) / 2); if (ok(mid)) low = mid; else high = mid }
+  return low
+}
+/** The rate a new business loan would get. */
+export const rateOf = (f: Firm) => LOANS.practice.rate - stageOf(f).rate
 /** Yearly payments on the business loan, with this much more borrowed and the clock started over. */
-export function firmLoanYear(life: Life, more = 0): number {
+export function firmLoanYear(life: Life, more = 0, rate = LOANS.practice.rate): number {
   const now = life.money.loans.find(l => l.name === FIRM_LOAN)
   if (!more) return (now?.payment ?? 0) * 12
-  return monthlyPayment((now?.balance ?? 0) + more, LOANS.practice.rate, BUSINESS.loanYears * 12) * 12
+  const all = (now?.balance ?? 0) + more
+  return monthlyPayment(all, ((now?.balance ?? 0) * (now?.rate ?? 0) + more * rate) / all, BUSINESS.loanYears * 12) * 12
 }
 /** Payments for a year on a business loan of this size. */
 export const firmLoanCost = (amount: number) => monthlyPayment(amount, LOANS.practice.rate, BUSINESS.loanYears * 12) * 12
-/** What it takes to open n more. Everything on the list is something you can do something about. */
+/** What it takes to open n more: the money, and a bank that says yes. Nothing else stops you. */
 export function openStanding(life: Life, n: number, pay: FirmPay): Standing {
   const f = firmOf(life)!
   const o = FIRMS.open
-  const boss = FIRMS.bosses.find(b => b.limit === null || b.limit >= f.places + n)!
-  const mine = bossOf(f)
   const down = downOf(f, n, pay)
-  const loan = openCost(f, n) - down
-  const needs: Need[] = []
-  if (f.places === 1) needs.push(atLeast('Years open', o.wait, f.years, 0, whole, 'One place has to work before two can.'))
-  needs.push(atLeast('Word of mouth', FIRMS.rep.need, f.rep, 0, whole, 'More people, better people and a slower pace raise it.'))
-  if (mine.limit !== null && mine.limit < f.places + n) needs.push(must('Who runs it', false, mine.name, `Past ${mine.limit}, somebody else has to run the day to day.`, boss.need))
-  needs.push(atLeast(pay === 'cash' ? 'The money' : 'Your part of the money', down, f.fund + life.money.cash, 0, money, f.fund ? `${money(f.fund)} of it is in the business already.` : 'Your cash, or what you saved in the business.'))
+  const loan = yourCost(f, n) - down
+  const needs: Need[] = [atLeast(pay === 'cash' ? 'The money' : 'Your part of the money', down, f.fund + life.money.cash, 0, money, f.fund ? `${money(f.fund)} of it is in the business already.` : 'Your cash, or what you saved in the business.')]
   if (loan > 0) {
     needs.push(atLeast('Credit score', o.credit, life.credit, 0, whole, 'Paying everything on time raises it.'))
-    const room = firmLoanYear(life, loan) * o.cover
-    needs.push(atLeast('A normal year, for the bank', room, takeOf(f), 0, money, `They want it to cover the payments ${o.cover} times over.`))
+    const now = takeOf(f)
+    const later = takeOf({ ...f, places: f.places + n, boss: bossFor(f, f.places + n).id })
+    needs.push(atLeast('A normal year, for the bank', firmLoanYear(life, loan, rateOf(f)) * o.cover, now + Math.max(0, later - now) / 2, 0, money, `They want it to cover the payments ${o.cover} times over, and they count half of what the new ones will make.`))
   }
   return judge(needs)
 }
@@ -176,5 +282,5 @@ export const successorOf = (life: Life): Person | null => (firmOf(life) ? kinIn(
 const loanOn = (life: Life) => life.money.loans.find(l => l.name === FIRM_LOAN)?.balance ?? 0
 /** The part of the business that is really yours, once its loan is paid. */
 export const equityOf = (life: Life) => (firmOf(life) ? Math.max(0, valueOf(firmOf(life)!, life.career.perf) - loanOn(life)) : 0)
-export const cutOf = (p: Person) => round(takeOf(p.kid!.firm!.owns!) * K.cut, 100)
+export const cutOf = (p: Person) => p.kid!.firm!.paid ? 0 : round(takeOf(p.kid!.firm!.owns!) * K.cut, 100)
 export const kinCut = (life: Life) => kinOwners(life).reduce((n, p) => n + cutOf(p), 0)

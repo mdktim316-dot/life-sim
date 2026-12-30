@@ -8,6 +8,7 @@ import { browsable, careerName, ladder } from '../src/engine/ladder'
 import { refreshOpenings } from '../src/engine/systems/career'
 import { colleges, gradSchools, schoolChoices, schoolStanding, testAhead } from '../src/engine/systems/school'
 import { firmValue, netWorth } from '../src/engine/util'
+import { proceeds } from '../src/engine/firms'
 import { playLife, type PathId } from '../sim/bots'
 import { upgrade } from '../src/save/format'
 import { readFileSync } from 'node:fs'
@@ -180,12 +181,14 @@ describe('owning a business', () => {
     const value = firmValue(life)
     expect(value).toBeGreaterThan(20000)
     const [cash, debt] = [life.money.cash, life.money.loans.find(l => l.name === 'Business loan')!.balance]
+    const q = proceeds(life, value)
+    expect(q.keep + q.debt).toBeGreaterThan(value * 0.65)
     const next = go(life, { t: 'quitJob' })
     expect(next.career.job).toBeNull()
     const left = next.money.loans.find(l => l.name === 'Business loan')?.balance ?? 0
     expect(left).toBeLessThan(debt)
-    expect(next.money.cash - cash + (debt - left)).toBeCloseTo(value * 0.8, 0)
-    expect(netWorth(next)).toBeGreaterThan(netWorth(life) - value * 0.21)
+    expect(next.money.cash - cash + (debt - left)).toBeCloseTo(q.keep + q.debt, 0)
+    expect(netWorth(next)).toBeGreaterThan(netWorth(life) - value * 0.35)
   })
   it('sometimes fails, and leaves the loan behind', () => {
     let failed = 0

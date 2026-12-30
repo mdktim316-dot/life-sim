@@ -15,7 +15,7 @@ import { matchTerms } from '../src/engine/systems/money'
 import { canStudyMcat, clubsOpen, colleges, currentPlace, gradSchools, schoolStanding, testAhead, tutorDeal } from '../src/engine/systems/school'
 import { openingStanding } from '../src/engine/systems/career'
 import { entryStanding, promotionStanding } from '../src/engine/standing'
-import { bossStanding, firmOf, handStanding, joinStanding, kinIn, openStanding, paceLeft, takeOf, valueOf } from '../src/engine/firms'
+import { bossStanding, firmOf, handStanding, joinStanding, kinIn, mostOpen, safePace, takeOf, valueOf } from '../src/engine/firms'
 import { aeroMoves, stockOpen } from '../src/engine/careers/aero'
 import { lineMoves, trackOf, trackStanding, tracksFor } from '../src/engine/systems/tracks'
 
@@ -292,7 +292,11 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       if (drive !== 'coast') {
         if (firm.boss === 'you' && firm.places >= 3 && bossStanding(life, 'manager').status === 'ready') act({ t: 'firmBoss', value: 'manager' })
         if (firm.boss === 'manager' && firm.places >= 11 && bossStanding(life, 'office').status === 'ready') act({ t: 'firmBoss', value: 'office' })
-        for (let k = paceLeft(life); k > 0; k--) for (const how of ['cash', 'loan'] as const) if (paceLeft(life) >= k && openStanding(life, k, how).status === 'ready') act({ t: 'grow', n: k, pay: how })
+        for (const h of drive === 'hard' ? ['honest', 'fix', 'team'] : ['honest']) act({ t: 'firmHabit', id: h, on: true })
+        // They keep a cushion, so they only spend what is past it, and never open more than they can look after
+        const most = Math.max(mostOpen(life, 'cash'), mostOpen(life, 'loan'))
+        const n = Math.min(most, safePace(firm))
+        if (n > 0 && m.cash > 15000) act({ t: 'grow', n, pay: mostOpen(life, 'cash') >= n * 2 ? 'cash' : 'loan' })
       }
       for (const p of life.people) if (p.alive && p.role === 'child' && p.age >= 22 && !p.kid?.firm && !kinIn(life).length && joinStanding(life, p).status === 'ready') act({ t: 'bringIn', who: p.id })
       const next = kinIn(life)[0]

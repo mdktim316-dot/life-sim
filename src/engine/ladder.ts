@@ -122,7 +122,7 @@ function ownerRungs(life: Life, def: CareerDef): Rung[] {
   const size = (level: number) => (level < def.levels.length ? placesFor(def, level) : FIRMS.national)
   return [...def.levels.map(l => l.title), kind.national].map((title, i, all) => {
     const [from, to] = [size(i), i + 1 < all.length ? size(i + 1) - 1 : null]
-    const rules = i ? [`Word of mouth of ${FIRMS.rep.need}`] : []
+    const rules = i ? [`${from} ${kind.places}, opened as fast as you can pay for them`] : []
     const pay = i < def.levels.length ? payOf(life, def, i) : (firmPayAt(def, from).slice(0, 2) as [number, number])
     const state: RungState = firm ? (i < mine ? 'done' : i === mine ? 'here' : i === mine + 1 ? 'next' : 'ahead') : i ? 'ahead' : entryStanding(life, def, 0).status === 'ready' ? 'open' : 'next'
     return {

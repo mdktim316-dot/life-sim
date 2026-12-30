@@ -16,7 +16,7 @@
       "no": { "stamp": "Turned down", "title": "{employer} went with someone else", "why": "It was a close call at {odds}. Meet everything on the list and it stops being a gamble.", "stay": "Keep looking" }
     },
     "grow": {
-      "yes": { "stamp": "Open", "title": "You opened {what}", "why": "That makes {places}. A normal year goes from {old} to {take} for you, with {more} more people on the payroll.", "stay": "Back to the business" },
+      "yes": { "stamp": "Open", "title": "You opened {what}", "why": "That makes {places}. Once they fill up, a normal year goes from {old} to {take} for you, with {more} more people on the payroll.", "stay": "Back to the business" },
       "no": { "stamp": "Not yet", "title": "Not ready to grow yet", "stay": "Back to the business" }
     },
     "firmBoss": {
@@ -26,8 +26,19 @@
       "no": { "stamp": "Not yet", "title": "Not yet", "stay": "Back to the business" }
     },
     "firmDraw": {
-      "yes": { "stamp": "Moved", "title": "{amount} is yours to spend", "why": "That is what was left after taxes. The business still has {left} saved.", "stay": "Back to the business" },
+      "yes": { "stamp": "Moved", "title": "{amount} is yours to spend", "why": "The business already paid the tax on it. It still has {left} saved.", "stay": "Back to the business" },
       "no": { "stamp": "Not yet", "title": "Nothing to take out", "stay": "Back to the business" }
+    },
+    "firmBids": {
+      "no": { "stamp": "Not yet", "title": "Nobody made an offer", "stay": "Back to the business" }
+    },
+    "firmPush": {
+      "no": { "stamp": "Too late", "title": "That offer is gone", "stay": "Back to the offers" }
+    },
+    "firmSell": {
+      "yes": { "stamp": "Sold", "title": "You sold {firm}", "why": "The money is in your account." },
+      "part": { "stamp": "Partners", "title": "{firm} has new owners, and you are one of them", "why": "You own {mine} of it now. A normal year is {take} for you.", "stay": "Back to the business" },
+      "no": { "stamp": "Too late", "title": "That offer is gone", "stay": "Back to the offers" }
     },
     "bringIn": {
       "yes": { "stamp": "Hired", "title": "{name} works at {firm} now", "why": "{name} makes {pay} a year there. After a few years, you can hand it over.", "stay": "Back to the business" },
@@ -282,6 +293,12 @@
       "run": { "stamp": "Yours now", "title": "You run {firm}", "why": "{places}. A normal year brings you about {take}." },
       "sell": { "stamp": "Settled", "title": "{firm} is being sold", "why": "Your share of it is already in your account." }
     },
+    "firmCall": {
+      "sell": { "stamp": "Sold", "title": "You sold {firm}", "why": "The money is in your account." },
+      "part": { "stamp": "Partners", "title": "{firm} has new owners, and you are one of them", "why": "You own {mine} of it now. A normal year is {take} for you." },
+      "push": { "stamp": "Your move", "title": "You asked for more" },
+      "no": { "stamp": "Kept", "title": "{firm} is still yours" }
+    },
     "keepsake": {
       "invest": { "stamp": "Kept", "title": "{amount} stays invested", "why": "The rest of your share is in the bank." },
       "car": { "stamp": "Kept", "title": "The {name} stays in the family", "why": "Everything else from the estate is being sold." },
@@ -304,6 +321,10 @@
     "effort": "{label}: {hours} hours a week. Your performance is heading for {perf}.",
     "firmStaff": "{label}: {staff} people, and a normal year of {take} for you.",
     "firmKeep": "{label}. About {amount} a year stays in the business.",
+    "firmHabitOn": "{label}. It costs about {cost} a year, and people notice.",
+    "firmHabitOff": "{label} is off. That is {cost} a year back.",
+    "firmBids": "You asked around. {n}.",
+    "firmPush": "{line}",
     "firmHome": "All of it comes home with you now.",
     "study": "{label}. Your grades are heading for about {gpa}.",
     "tutorOn": "You have a tutor now. Your grades are heading for about {gpa}.",

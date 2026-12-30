@@ -83,3 +83,8 @@ Update the topic files and docs/NEXT.md. Leave a short summary: what's live, wha
 - **A pop-up that sends you to a page wins.** Everything else in line, cards and questions, waits until that page is closed. Tapping Age first shows what is waiting.
 - **Sales milestones** are their own card (`sales`), with your net worth under it. Hall of Fame and title cards had the same "Net worth" label by mistake, so they are now `honor`.
 - **Kids' colleges** come from 109 state schools and 61 private ones. A sibling or parent's school is followed 9% of the time, and another sibling landing on the same one by chance is rare.
+- **Used car lots at 48 places** pay about $6 million and sell for about $65 million at a good name. The first place of any kind is a small start. Every one after it is a full build, so it costs more.
+- **No locks on growing.** The old rules about word of mouth, years open and settling in are gone. They are risk now, and it is on the sheet before you tap.
+- **Market size** per kind is ours. Without it, a business doubled every few years until it was worth trillions.
+- **Business tax** of 25% is paid on what stays inside, so taking it out later is free. Older saves keep what they had saved and also take it out free.
+- **Older saves** get a name based on their years and word of mouth, and their pay moves to the new numbers right away.

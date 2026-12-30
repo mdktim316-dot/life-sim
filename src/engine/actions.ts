@@ -11,7 +11,7 @@ import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSch
 import { leaveHighSchool, resolveFirstCar, startCareer } from './systems/child'
 import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring'
 import { askPromotion, askRaise, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveOffer, takeJob } from './systems/career'
-import { bringIn, drawOut, handOver, hireBoss, openPlaces, setKeep, setStaff } from './systems/firm'
+import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, setKeep, setStaff, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
 import { pickTrack, switchLine } from './systems/tracks'
@@ -324,6 +324,10 @@ function run(life: Life, action: Action): string | null {
     case 'firmStaff': return setStaff(life, action.value)
     case 'firmKeep': return setKeep(life, action.value)
     case 'firmDraw': return drawOut(life, action.amount)
+    case 'firmHabit': return setHabit(life, action.id, action.on)
+    case 'firmBids': return askBids(life)
+    case 'firmPush': return pushBid(life, action.id)
+    case 'firmSell': return takeBid(life, action.id)
     case 'bringIn': return bringIn(life, action.who)
     case 'handOver': return handOver(life, action.who)
     case 'quitJob':
@@ -605,6 +609,9 @@ function choose(life: Life, option: string): string | null {
       break
     case 'firm':
       resolveFirm(life, option)
+      break
+    case 'firmCall':
+      resolveCall(life, option, data)
       break
     case 'graduate':
       return graduateChoice(life, option, data.offers as unknown as Opening[])

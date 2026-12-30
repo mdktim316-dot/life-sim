@@ -321,9 +321,29 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 
 | Where | What to check | Source |
 | --- | --- | --- |
-| whole file | Sales, cost, staff and profit for each kind of business are our estimates. The rest of the rules are ours. | tuning |
+| whole file | Sales, cost, staff and profit for each kind of business are our estimates, set near the sources named on each row. The rest of the rules are ours. | tuning |
+| sale | Fees, tax and what each kind of buyer pays are our estimates. | tuning |
 | kin | About 30% of family firms reach a second owner in the studies people quote, and those counted every sale as a failure. We make it a choice instead. | tuning |
-| kinds.car_dealership | The average new-car dealership sold about $73 million in 2024, read from a search summary of the NADA report and not from the report itself. Ours is an independent store that sells about 400 cars a year, and its sales and profit are our estimates. | [link](https://www.nada.org/nadadata/) |
+| kinds.electrical_contractor | Read from a search summary that listed this page with others, not from the page itself. Contractors sold for about 4.5 to 7.5 times profit in the middle, and 9 to 13 for regional groups. The margin is our estimate. | [link](https://www.acquirecalc.com/industry-multiples/hvac) |
+| kinds.cleaning | Read from a search summary that listed this page with others, not from the page itself. Commercial cleaning listings showed owners earning about 25% of sales and asking about 2.5 times that. We lower the margin for places somebody else runs. | [link](https://bigideasdb.com/is-a-cleaning-business-profitable) |
+| kinds.landscaping | Read from a search summary that listed this page with others, not from the page itself. Net margins of 10 to 15% for commercial landscaping. Small ones sell for about 2.6 times earnings. | [link](https://www.youraspire.com/blog/average-landscaping-business-profit-margin) |
+| kinds.online_store | Read from a search summary that listed this page with others, not from the page itself. Online stores sold for about 3.3 to 4 times profit. The margin is our estimate. | [link](https://flippa.com/blog/ecommerce-valuation-multiples/) |
+| kinds.coffee_shop | Read from a search summary that listed this page with others, not from the page itself. Independent shops net from 2.5% to 20%. Chains run about 12 to 15%, which is what each extra shop gets here. | [link](https://www.7shifts.com/blog/coffee-shop-profitability/) |
+| kinds.gym | Read from a search summary that listed this page with others, not from the page itself. Health clubs averaged about 22 to 24% before interest, taxes and wear. | [link](https://www.healthandfitness.org/?p=4228) |
+| kinds.auto_shop | Read from a search summary that listed this page with others, not from the page itself. Shops net 6 to 20% of sales. One shop sells for about 2 to 3.6 times earnings, and groups for 4 to 8. | [link](https://soferadvisors.com/insights/blog/auto-repair-shop-valuation-multiples-and-value-drivers/) |
+| kinds.used_lot | Read from a search summary that listed this page with others, not from the page itself. Used lots net 1 to 3% after everything, and the best more. Ours is on purpose generous, and is before loans and wear. Automotive businesses sold for about 2.96 times earnings. | [link](https://vantainsights.com/insights/used-car-dealership-profit-margins) |
+| kinds.car_dealership | Read from a search summary that listed this page with others, not from the page itself. New-car brands sold for 5 to 12 times profit in the Haig reports. An independent store of ours is smaller, and its margin is our estimate. | [link](https://www.businesswire.com/news/home/20260317422672/en) |
+| kinds.food_truck | Read from a search summary that listed this page with others, not from the page itself. The average small business sold for about 2.6 times earnings. Trucks are worth less, which is our estimate. | [link](https://www.bizbuysell.com/learning-center/industry-valuation-multiples) |
+| kinds.restaurant | Read from a search summary that listed this page with others, not from the page itself. 10 to 15% before interest, taxes and wear is called healthy. Restaurants net about 3 to 4% after it. The multiple is our estimate. | [link](https://pos.toasttab.com/blog/on-the-line/what-is-a-good-ebitda-for-a-restaurant) |
+| kinds.startup | Read from a search summary that listed this page with others, not from the page itself. Private software companies sold for about 9 to 12 times profit. Ours goes wider on both ends. | [link](https://firstpagesage.com/business/saas-valuation-multiples/) |
+| kinds.space_startup | Nobody publishes this for small launch companies, so the margin and the price are our estimates. | tuning |
+| kinds.aero_consulting | Margin and price are our estimates, set near other professional firms. | tuning |
+| kinds.cpa_firm | Read from a search summary that listed this page with others, not from the page itself. Accounting firms sold for about 3 to 6 times profit, and more to private equity. The margin is our estimate. | [link](https://jakenequities.com/articles/ebitda-multiple-industry-2025-valuation-benchmarks.html) |
+| kinds.law_practice | Only lawyers can own a law firm in most states, so buyers are few. Margin and price are our estimates. | tuning |
+| kinds.dental_practice | Read from a search summary that listed this page with others, not from the page itself. Overhead of 60 to 67% before the dentist is paid. Big groups sold for 9 to 11 times profit, single offices for 3 to 6. | [link](https://focusbankers.com/dental-practice-valuation/) |
+| kinds.vet_practice | Read from a search summary that listed this page with others, not from the page itself. Veterinary hospitals sold for about 5 to 12 times profit. The margin is our estimate. | [link](https://jakenequities.com/articles/ebitda-multiple-industry-2025-valuation-benchmarks.html) |
+| kinds.brokerage | Agent commissions are the cost of the sale. Margin and price are our estimates. | tuning |
+| taxes | A flat estimate of federal and state tax on business profit that stays inside. | tuning |
 
 ## homes.json
 
@@ -628,7 +648,6 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | partnership | Buy-in amounts are estimates. | tuning |
 | malpractice | Extra cover cost is an estimate. | tuning |
 | exams | The bar passing score of 266 is what many states use. The other exams report pass or fail, so 70 is our own practice score. Fees are estimates. | tuning |
-| business | Taxes and fees on a sale are our estimate. | tuning |
 
 ## loans.json
 

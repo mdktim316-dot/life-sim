@@ -38,6 +38,7 @@ import { SetupScreen } from './screens/Setup'
 import { SellScreen, ShoppingScreen } from './screens/ShoppingScreen'
 import { SummaryScreen } from './screens/Summary'
 import { FirmScreen } from './screens/FirmScreen'
+import { BooksScreen, SellFirmScreen } from './screens/BooksScreen'
 import { WorkScreen } from './screens/WorkScreen'
 import { fullTitle } from '../engine/systems/tracks'
 import { TrackScreen } from './screens/TrackScreen'
@@ -228,6 +229,8 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'military': return <MilitaryScreen life={life} />
     case 'business': return <BusinessScreen life={life} id={page.arg} />
     case 'firm': return <FirmScreen life={life} />
+    case 'books': return <BooksScreen life={life} />
+    case 'sellfirm': return <SellFirmScreen life={life} />
     case 'special': return <SpecialScreen life={life} />
     case 'garage': return <GarageScreen life={life} />
     case 'homes': return <HomesScreen life={life} />

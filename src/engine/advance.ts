@@ -1,4 +1,4 @@
-import { kinMoney } from './systems/firm'
+import { closeBooks, kinMoney } from './systems/firm'
 import { careTalk } from './systems/careTalk'
 import { retireTalk } from './systems/retireTalk'
 import { fitYear, fixTeam } from './systems/sport'
@@ -76,6 +76,7 @@ export function advanceYear(life: Life) {
     let carCosts = carsYear(life)
     if (!life.garage.length && !life.edu.current) carCosts += cityById(life.city).transit ? balance(life).transit.cityCost : balance(life).transit.noCarCost
     moneyYear(life, work, school, carCosts, homesYear(life))
+    closeBooks(life)
     helperYear(life, work.salary + work.bonus + work.other)
     afterYear(life)
     clean(life)

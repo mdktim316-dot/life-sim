@@ -349,8 +349,7 @@ function theFirm(life: Life, left: NonNullable<Heir['firm']>, loan = left.loan) 
   const f = copy(left.firm)
   job.firm = f
   job.employer = f.name
-  delete f.opened
-  delete f.last
+  for (const k of ['opened', 'last', 'bids', 'open', 'books', 'called'] as const) delete f[k]
   sync(life)
   // Being in the building all these years counts for something
   const def = careerById(f.careerId)

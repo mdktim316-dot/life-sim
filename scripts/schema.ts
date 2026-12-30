@@ -122,26 +122,37 @@ export const heirsFile = z.strictObject({
 const n = z.number(), some = z.array(z.string().min(10).max(150)).min(3)
 /** How a business you own grows. */
 export const firmsFile = z.strictObject({
-  source: src, check: z.string(), note: z.string(), bend: share, at: z.array(n.int()).length(4), national: n.int(), figures: z.array(pay).min(4),
-  rep: z.strictObject({ note: z.string(), start: n, low: n, per: pay, pull: share, noise: n, perf: n, grow: n, need: n, kin: n, size: n, effort: z.strictObject({ low: n, mid: n, high: n }) }),
-  drift: z.strictObject({ note: z.string(), low: n, high: n, most: n.min(1) }), open: z.strictObject({ note: z.string(), wait: n, pace: pay, power: share, down: share, credit: n, cover: n.min(1) }),
-  hot: z.strictObject({ note: z.string(), from: n.int(), over: n, odds: share, most: share, years: n.int(), pace: n.min(1), rep: n }),
-  shake: z.strictObject({ note: z.string(), from: n.int(), odds: share, fast: n, calm: share, low: share, high: share }),
-  close: z.strictObject({ note: z.string(), share, lean: pay, extra: pay }), swing: z.strictObject({ note: z.string(), size: share, least: share }), sale: z.strictObject({ note: z.string(), size: share, gear: share }),
+  source: src, check: z.string(), note: z.string(), crowd: share, bend: share, at: z.array(n.int()).length(4), national: n.int(), figures: z.array(pay).min(4),
+  rep: z.strictObject({ note: z.string(), start: n, low: n, per: pay, pull: share, noise: n, perf: n, kin: n, size: n, cost: share, effort: z.strictObject({ low: n, mid: n, high: n }) }),
+  drift: z.strictObject({ note: z.string(), low: n, high: n, most: n.min(1) }),
+  open: z.strictObject({ note: z.string(), down: share, credit: n, cover: n.min(1), calm: share, safe: share, most: pay, odds: share, bill: share, buzz: n, low: share, high: share, fill: share, fillRep: share }),
+  brand: z.strictObject({ source: src, note: z.string(), over: n, gain: n, size: n, drop: n, under: n, stages: z.array(z.strictObject({ id: z.string(), name: z.string().max(26), from: n, places: n.int().min(1), customers: share, cost: share, down: share, rate: share, fill: share, safe: share, risk: share, line: z.string().max(90) })).length(5) }),
+  habits: z.array(z.strictObject({ id: z.string(), label: z.string().max(28), detail: z.string().max(90), cost: share, rep: pay })).min(5),
+  taxes: z.strictObject({ source: src, check: z.string(), note: z.string(), rate: share, wear: share }),
+  hot: z.strictObject({ note: z.string(), from: n.int(), over: n, odds: share, most: share, years: n.int(), safe: n.min(1), rep: n, brand: n }),
+  shake: z.strictObject({ note: z.string(), from: n.int(), odds: share, low: share, high: share }),
+  close: z.strictObject({ note: z.string(), share, lean: pay, extra: pay }), swing: z.strictObject({ note: z.string(), size: share, least: share }),
+  sale: z.strictObject({
+    source: src, check: z.string(), note: z.string(), small: pay, large: pay, rep: z.tuple([pay, pay]), brand: share, runs: z.strictObject({ you: pay, manager: pay, office: pay }), years: share, yearsMost: n.min(1), growth: share, growthRange: z.tuple([pay, pay]), gear: share, stock: share, fee: z.tuple([share, share]), tax: share,
+    seat: z.strictObject({ share, least: pay, most: pay }), push: z.strictObject({ odds: share, up: z.tuple([share, share]), walk: share }), calls: z.strictObject({ from: pay, odds: share, stage: share, gap: n.int() }),
+    buyers: z.array(z.strictObject({ id: z.string(), name: z.string().max(30), detail: z.string().max(130), price: z.tuple([pay, pay]), part: share, most: pay.optional(), least: pay.optional(), places: n.int().optional(), boss: z.boolean().optional(), kin: z.boolean().optional() })).min(5),
+  }),
   staff: z.array(z.strictObject({ id: z.enum(['lean', 'right', 'extra']), label: z.string().max(20), detail: z.string().max(90), take: pay, people: pay, rep: n, stress: n })).length(3),
-  keep: z.array(z.strictObject({ id: z.enum(['home', 'some', 'most']), label: z.string().max(20), detail: z.string().max(90), share })).length(3),
-  bosses: z.array(z.strictObject({ id: z.enum(['you', 'manager', 'office']), name: z.string(), need: z.string(), limit: n.int().nullable(), detail: z.string().max(130), share, least: n, settle: n.int(), people: n, rep: n, stress: n, hours: n })).length(3),
+  keep: z.array(z.strictObject({ id: z.enum(['home', 'some', 'most']), label: z.string().max(20), detail: z.string().max(110), share })).length(3),
+  bosses: z.array(z.strictObject({ id: z.enum(['you', 'manager', 'office']), name: z.string(), need: z.string(), limit: n.int().nullable(), detail: z.string().max(130), share, least: n, people: n, rep: n, stress: n, hours: n })).length(3),
   runs: z.strictObject({ note: z.string(), title: z.string(), words: z.array(z.strictObject({ from: z.number(), word: z.string().max(16) })).min(2), effort: z.record(z.enum(['low', 'mid', 'high']), z.string().max(130)) }),
-  keepLeast: z.strictObject({ note: z.string(), amount: pay }), draw: z.strictObject({ note: z.string(), tax: share }), cushion: z.strictObject({ note: z.string(), years: pay }),
+  keepLeast: z.strictObject({ note: z.string(), amount: pay }), cushion: z.strictObject({ note: z.string(), years: pay }),
   kin: z.strictObject({ ...cited, note: z.string(), close: n, hand: n, years: n, age: n, retire: n, pay: share, least: pay, most: pay, raise: share, cut: share, grow: share, drive: share, slip: share, slump: share, step: share, debt: share }),
   shelves: z.array(z.strictObject({ name: z.string().max(40), kinds: z.array(z.string()).min(1) })),
   kinds: z.record(z.string(), z.strictObject({
-    place: z.string(), places: z.string(), verb: z.string().max(34), sales: pay, staff: pay, cost: pay, extra: pay, national: z.string().max(44), pace: pay.optional(), settle: z.number().int().min(0).max(3).optional(), bend: pay.optional(), fall: share.optional(), at: z.array(n.int()).optional(), source: src.optional(), check: z.string().optional(),
+    place: z.string(), places: z.string(), verb: z.string().max(34), sales: pay, staff: pay, cost: pay, margin: share, goods: share, other: share, stock: share, times: z.tuple([pay, pay]), market: pay, goodsName: z.string().max(32), national: z.string().max(44), bend: pay.optional(), fall: share.optional(), at: z.array(n.int()).optional(), source: src, check: z.string(),
   })),
   lines: z.strictObject({
     year: z.strictObject({ note: z.string(), slow: some, steady: some, big: some }), boss: z.strictObject({ you: z.string(), manager: z.string(), office: z.string() }),
     opened: z.string(), loan: z.string(), closed: z.string(), slump: z.string(), hot: z.string(), cooled: z.string(), cushion: z.string(), draw: z.string(), shaken: z.string(), record: z.string(), sales: z.string(), level: z.string(), joined: z.string(), back: z.string(), handed: z.string(), cut: z.string(), kinUp: z.string(), kinDown: z.string(), kinGone: z.string(), takeOver: z.string(), bought: z.string(), owes: z.string(),
+    rushed: z.string(), reviews: z.string(), stage: z.string(), slipped: z.string(), sold: z.string(), soldPart: z.string(), pushed: z.string(), held: z.string(), walked: z.string(), bids: z.string(), call: z.record(z.string(), z.string()),
   }),
+  words: z.record(z.string(), z.union([z.string(), z.array(z.string()).length(2), z.record(z.string(), z.array(z.string()).length(2))])),
 })
 /** Cards for what happens to you. The words in braces are filled in by the engine. */
 export const newsFile = z.strictObject({

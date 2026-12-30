@@ -9,7 +9,7 @@ import { icons } from '../icons'
 import { money, short } from '../format'
 import { gradeName } from '../../engine/systems/child'
 import { onPath } from '../../engine/paths'
-import { kindOf, openStanding, paceLeft } from '../../engine/firms'
+import { kindOf, openStanding, safePace } from '../../engine/firms'
 import { promotionStanding } from '../../engine/standing'
 import { mustLeave } from '../../engine/systems/nest'
 import { moveInCost, rentals } from '../../engine/systems/rentals'
@@ -32,7 +32,7 @@ function nudges(life: Life): { text: string; page: PageId; arg?: string }[] {
   const late = m.loans.find(l => l.kind === 'home' && l.missed > 0)
   const lateHome = late && life.homes.find(h => h.loanId === late.id)
   if (lateHome) out.push({ text: `You could lose the ${lateHome.name.replace(/^The /, '')}. Look at your options`, page: 'house', arg: lateHome.id })
-  if (career.job?.firm && paceLeft(life) && (['cash', 'loan'] as const).some(pay => openStanding(life, 1, pay).status === 'ready')) out.push({ text: `You are ready to open another ${kindOf(career.job.careerId).place}`, page: 'firm' })
+  if (career.job?.firm && (career.job.firm.opened?.turn === life.turn ? career.job.firm.opened.n : 0) < safePace(career.job.firm) && (['cash', 'loan'] as const).some(pay => openStanding(life, 1, pay).status === 'ready')) out.push({ text: `You are ready to open another ${kindOf(career.job.careerId).place}`, page: 'firm' })
   if (promotionStanding(life)?.standing.status === 'ready') out.push({ text: 'You can ask for a promotion', page: 'work' })
   if (life.age === 17 && edu.k12 && !edu.offers.length) out.push({ text: 'College applications are open', page: 'colleges', arg: 'university' })
   if (life.age === 16 && edu.k12 && edu.sat === null) out.push({ text: 'You can take the SAT', page: 'school' })

@@ -105,7 +105,25 @@ export interface Firm {
   hot?: number // years left of everybody wanting one
   opened?: { turn: number; n: number }
   last?: { sales: number; take: number; how: 'slow' | 'steady' | 'big' }
+  habits?: string[] // what you do every year to build the name
+  brand?: number // how far the name has spread, 0 to 100
+  mine?: number // the share you own. Missing means all of it
+  stock?: number; gear?: number // what is on the shelves and what the equipment is worth
+  open?: FirmYear // this year's movements so far
+  books?: FirmBook[] // the last few years, oldest first
+  bids?: { turn: number; list: FirmBid[] }
+  called?: number // the turn somebody last called to buy it
 }
+/** Money that moved between the business, the bank and its owners since the last year ended. */
+export interface FirmYear { cash: number; loan: number; built: number; borrowed: number; putIn: number; others: number; lost: number; bill: number }
+/** One finished year. Every number here is whole dollars, and the three statements all come from it. */
+export interface FirmBook {
+  age: number; places: number
+  sales: number; goods: number; wages: number; other: number; boss: number; habits: number; bill: number; wear: number; lost: number; interest: number; tax: number
+  built: number; borrowed: number; principal: number; putIn: number; others: number
+  was: number; cash: number; stock: number; gear: number; loan: number
+}
+export interface FirmBid { id: string; price: number; pushed?: boolean; who?: string }
 /** Extra training after residency: which kind, years to go, and what you made before it. */
 export interface Training { track: string; left: number; pay: number }
 export interface JobRecord { title: string; employer: string; careerId: string; from: number; to: number; lastPay: number; why: string }
@@ -227,7 +245,7 @@ export interface Kid {
   other: string | null; from: 'birth' | 'adopted'; raise: 'easy' | 'steady' | 'push'; custody: 'full' | 'mine' | 'half' | 'theirs'; split?: number
   stats: { health: number; happiness: number; smarts: number; looks: number; discipline: number }
   /** Works in your business, or owns it now. since is your age when they came in, before is the job they left */
-  firm?: { since: number; at: string; before: PersonWork | null; owns?: Firm; debt?: number }
+  firm?: { since: number; at: string; before: PersonWork | null; owns?: Firm; debt?: number; /** They bought it, so they send you nothing */ paid?: boolean }
   /** The 529 plan: what it holds, and what goes in every year */
   fund: number; save?: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; college?: string; major?: string; short?: boolean; debt?: number; saved?: number
 }
@@ -266,7 +284,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
+  id: string; why?: string; kind: 'strain' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -394,6 +412,10 @@ export type Action =
   | { t: 'firmStaff'; value: Firm['staff'] }
   | { t: 'firmKeep'; value: Firm['keep'] }
   | { t: 'firmDraw'; amount: number }
+  | { t: 'firmHabit'; id: string; on: boolean }
+  | { t: 'firmBids' }
+  | { t: 'firmPush'; id: string }
+  | { t: 'firmSell'; id: string }
   | { t: 'bringIn'; who: string }
   | { t: 'handOver'; who: string }
   | { t: 'askRaise' }

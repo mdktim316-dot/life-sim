@@ -2298,5 +2298,5 @@
       { "id": "cisa", "license": "cisa", "name": "the CISA exam", "word": "Certified IT auditor", "when": { "track": ["it_audit"], "trackYears": { "it_audit": 3 } }, "need": 70, "close": 6, "base": 42, "smarts": 0.25, "gpa": 0, "perf": 0.2, "retake": 8, "fee": 780, "tip": "Good years at work and every earlier try raise it." }
     ]
   },
-  "business": { "source": "tuning", "check": "Taxes and fees on a sale are our estimate.", "note": "saleCost is the share of a sale that goes to taxes and the broker. loanYears is how long a business loan runs.", "saleCost": 0.2, "loanYears": 10 }
+  "business": { "source": "tuning", "note": "loanYears is how long a business loan runs.", "loanYears": 10 }
 }

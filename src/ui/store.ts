@@ -14,7 +14,7 @@ import { ALL, type Filter, type SortKey } from './records'
 
 /** The four lists behind the bottom row, plus Profile behind your name. */
 export type TabId = 'career' | 'assets' | 'people' | 'activities' | 'profile'
-export type PageId = TabId | 'plates' | 'economy' | 'school' | 'social' | 'team' | 'recruit' | 'pro' | 'aero' | 'coach' | 'road' | 'education' | 'colleges' | 'work' | 'track' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'firm' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'rent' | 'mind' | 'fun' | 'give' | 'car' | 'house' | 'person' | 'dating' | 'wedding' | 'children'
+export type PageId = TabId | 'plates' | 'economy' | 'school' | 'social' | 'team' | 'recruit' | 'pro' | 'aero' | 'coach' | 'road' | 'education' | 'colleges' | 'work' | 'track' | 'jobs' | 'ladders' | 'ladder' | 'parttime' | 'gigs' | 'recruiter' | 'military' | 'business' | 'firm' | 'books' | 'sellfirm' | 'special' | 'garage' | 'homes' | 'networth' | 'bank' | 'invest' | 'loans' | 'goals' | 'shopping' | 'dealers' | 'dealer' | 'listing' | 'agents' | 'agent' | 'homelisting' | 'sell' | 'home' | 'rent' | 'mind' | 'fun' | 'give' | 'car' | 'house' | 'person' | 'dating' | 'wedding' | 'children'
 export interface Page { id: PageId; arg?: string }
 /** The pages off the title screen. Leaving one goes back to where you were */
 export type Side = 'about' | 'settings' | 'plates' | 'lives'

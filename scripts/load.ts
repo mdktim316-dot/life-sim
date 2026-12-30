@@ -85,6 +85,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     const kind = firms.kinds[c.id]
     if (!kind) errors.push(`firms.json: ${c.id} has no row`)
     else if ((kind.at ?? firms.at).length < c.levels.length) errors.push(`firms.json ${c.id}: every title needs a size`)
+    if (kind && kind.goods + kind.other + kind.margin > 0.97) errors.push(`firms.json ${c.id}: nothing is left to pay the staff`)
   }
   const shelved = firms.shelves.flatMap((s: any) => s.kinds)
   for (const id of Object.keys(firms.kinds)) if (shelved.filter((x: string) => x === id).length !== 1) errors.push(`firms.json: ${id} has to be on one shelf`)

@@ -62,14 +62,14 @@ export function WorkScreen({ life }: { life: Life }) {
       </Details>
       <div className="exits">
         {canRetire && <button className="ghost" onClick={() => setAsk('retire')}>Retire</button>}
-        {job && !resident(life) && <button className="link danger" onClick={() => setAsk('quit')}>{firm ? 'Sell the business' : 'Quit this job'}</button>}
+        {job && !resident(life) && <button className="link danger" onClick={() => (firm ? open('sellfirm') : setAsk('quit'))}>{firm ? 'Sell the business' : 'Quit this job'}</button>}
       </div>
       {ask === 'promotion' && up && <Sheet title={`Promotion to ${up.title}`} onClose={() => setAsk(null)} foot={<button className="go" disabled={up.standing.status === 'no' || askedUp} onClick={() => { act({ t: 'askPromotion' }); setAsk(null) }}>{askedUp ? 'You asked this year' : up.standing.status === 'no' ? 'Not ready yet' : up.standing.status === 'ready' ? 'Put your name in' : 'Ask anyway'}</button>}>
         {up.seat && <p className="note">{up.seat.line} {up.standing.status === 'ready' ? (up.seat.odds >= 1 ? 'They already said yes.' : `You have a ${Math.round(up.seat.odds * 100)}% chance this year.${up.seat.left < 3 ? ` ${up.seat.left === 1 ? 'This is your last try here.' : `${up.seat.left} tries left here.`}` : ''}`) : 'Meet all of this and you are in the running every year.'}</p>}
         <Needs s={up.standing} />
       </Sheet>}
       {ask === 'raise' && raise && <Sheet strip="green" title="Ask for a raise" onClose={() => setAsk(null)} foot={<button className="go" disabled={raise.status === 'no'} onClick={() => { act({ t: 'askRaise' }); setAsk(null) }}>{raise.status === 'no' ? 'Not ready yet' : 'Ask anyway'}</button>}><Needs s={raise} /></Sheet>}
-      {ask === 'quit' && <Sure title={firm ? `Sell ${job!.employer}?` : 'Quit your job?'} yes={firm ? 'Sell it' : 'Quit'} text={firm ? (firmValue(life) > 0 ? `It would sell for about ${money(firmValue(life))} before taxes and fees. Any business loan gets paid off first. After that you need something else to do.` : 'It is too new to be worth anything to a buyer, so you would just be closing the doors. Give it a few years.') : `You walk away from ${money(job?.pay ?? 0)} a year with nothing lined up. If you want something better, you can apply while you still have this one.`} onYes={() => act({ t: 'quitJob' })} onClose={() => setAsk(null)} />}
+      {ask === 'quit' && <Sure title="Quit your job?" yes="Quit" text={`You walk away from ${money(job?.pay ?? 0)} a year with nothing lined up. If you want something better, you can apply while you still have this one.`} onYes={() => act({ t: 'quitJob' })} onClose={() => setAsk(null)} />}
       {ask === 'retire' && <Sure title={`Retire at ${life.age}?`} yes="Retire" text={`Your savings and any Social Security or pension have to carry you from here. You spent about ${money((life.money.sheet?.living ?? 0) + (life.money.sheet?.housing ?? 0) + (life.money.sheet?.cars ?? 0))} last year.`} onYes={() => act({ t: 'retire' })} onClose={() => setAsk(null)} />}
     </Page>
   )

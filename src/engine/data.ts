@@ -199,9 +199,13 @@ export const CAREERS = jobs.careers as unknown as CareerDef[]
 export const SPECIAL = jobs.special as unknown as CareerDef[]
 export const BUSINESSES = CAREERS.filter(c => c.selfEmployed)
 /** How one kind of business grows. extra is what each further place adds for you, as a share of the first. fall is how much safer size makes it. */
-export interface FirmKind { place: string; places: string; verb: string; sales: number; staff: number; cost: number; extra: number; national: string; pace?: number; settle?: number; bend?: number; fall?: number; at?: number[] }
-export interface FirmBoss { id: Firm['boss']; name: string; need: string; limit: number | null; detail: string; share: number; least: number; settle: number; people: number; rep: number; stress: number; hours: number }
-export const FIRMS = firmsFile as unknown as Omit<typeof firmsFile, 'kinds' | 'bosses' | 'staff' | 'keep'> & {
+export interface FirmKind { place: string; places: string; verb: string; sales: number; staff: number; cost: number; margin: number; goods: number; other: number; stock: number; times: [number, number]; market: number; goodsName: string; national: string; bend?: number; fall?: number; at?: number[] }
+export interface FirmStage { id: string; name: string; from: number; places: number; customers: number; cost: number; down: number; rate: number; fill: number; safe: number; risk: number; line: string }
+export interface FirmBuyer { id: string; name: string; detail: string; price: [number, number]; part: number; most?: number; least?: number; places?: number; boss?: boolean; kin?: boolean }
+export interface FirmBoss { id: Firm['boss']; name: string; need: string; limit: number | null; detail: string; share: number; least: number; people: number; rep: number; stress: number; hours: number }
+export const FIRMS = firmsFile as unknown as Omit<typeof firmsFile, 'kinds' | 'bosses' | 'staff' | 'keep' | 'brand' | 'sale' | 'habits'> & {
+  brand: Omit<typeof firmsFile.brand, 'stages'> & { stages: FirmStage[] }; sale: Omit<typeof firmsFile.sale, 'buyers' | 'rep' | 'fee' | 'growthRange'> & { buyers: FirmBuyer[]; rep: [number, number]; fee: [number, number]; growthRange: [number, number] }
+  habits: { id: string; label: string; detail: string; cost: number; rep: number }[]
   kinds: Record<string, FirmKind>; bosses: FirmBoss[]
   staff: { id: Firm['staff']; label: string; detail: string; take: number; people: number; rep: number; stress: number }[]
   keep: { id: Firm['keep']; label: string; detail: string; share: number }[]
