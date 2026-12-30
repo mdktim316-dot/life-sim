@@ -1,10 +1,12 @@
 // Running a business: a year of it, opening more places, hiring somebody to run it, and family coming in.
-import { BUSINESS, FIRMS, LOANS, PEOPLE, balance, careerById, type CareerDef } from '../data'
+import { BUSINESS, FIRMS, FORMS, LOANS, PEOPLE, TAXES, balance, careerById, type CareerDef } from '../data'
 import type { Firm, FirmBid, FirmBook, FirmYear, Life, Person } from '../types'
 import { Rng, stream } from '../rng'
 import { missingLine } from '../req'
 import { big, bump, clamp, fresh, inline, lerp, money, netWorth, news, regret, round, say, tell, uid, win, withArticle } from '../util'
-import { FIRM_LOAN, S as SEVERAL, allFirms, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, keeping, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, loanOf, otherDuties, tieOf, withFirm, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, teamOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
+import { FIRM_LOAN, S as SEVERAL, allFirms, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, loanOf, otherDuties, payOut, formName, formOf, taxedAs, coverOf, tieOf, withFirm, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, teamOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
+import { advise, changeCost, changeStanding, claimOdds, cpaDeal, fundsCan, partnerStanding, riskRow, samePick, type FormPick } from '../forms'
+import { charge } from './wallet'
 import { addLoan, monthlyPayment } from './loans'
 import { closeFirm, endJob, partsWord, refreshOpenings, settleSale } from './career'
 import { fieldMood } from './economy'
@@ -156,8 +158,9 @@ export function drawOut(life: Life, amount: number): string | null {
   if (!(n >= 1)) return 'There is nothing saved in the business.'
   ledger(life, f)
   f.fund -= n
-  life.money.cash += n
-  say(life, 'money', put(L.draw, { amount: money(n), firm: f.name }))
+  const tax = dividendTax(f, n)
+  life.money.cash += n - tax
+  say(life, 'money', `${put(L.draw, { amount: money(n), firm: f.name })}${tax ? ` ${put(FORMS.lines.dividend, { tax: money(tax) })}` : ''}`)
   return null
 }
 /** Yearly odds that a place like this has to close, before size spreads it out. */
@@ -171,7 +174,7 @@ export function riskOf(life: Life, f: Firm): number {
 const strength = (f: Firm) => Math.pow(f.places, kindOf(f.careerId).fall ?? 1)
 
 /** A year of it: what people said, what came in, what you kept and what did not make it. */
-export function firmYear(life: Life, rng: Rng, extra: number): { salary: number; bonus: number; other: number } {
+export function firmYear(life: Life, rng: Rng, extra: number): { salary: number; bonus: number; other: number; div?: number } {
   const job = life.career.job!
   const f = job.firm!
   const def = careerById(f.careerId)
@@ -204,10 +207,10 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   const split = splitOf(f, round((salesOf(f) - quiet) * (1 + (swing - 1) * 0.5), 1000), made)
   const { sales } = split
   const take = Math.round(made * mineOf(f) + seatOf(f))
-  const kept = Math.round(take * keeping(f).share)
-  const tax = Math.round(kept * FIRMS.taxes.rate)
+  const out = payOut(f, take)
+  const { kept, tax } = out
   const how = swing < 0.85 ? 'slow' : swing > 1.15 ? 'big' : 'steady'
-  f.fund += kept - tax
+  f.fund += out.stay
   f.last = { sales, take, how }
   tell(life, 3, how === 'slow' ? 'bad' : how === 'big' ? 'good' : 'work', put(fresh(life, rng, L.year[how]), { firm: f.name, sales: money(sales), take: money(take) }))
   const passed = FIRMS.figures.filter(n => sales >= n && f.top < n).at(-1)
@@ -224,9 +227,10 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   f.gear = Math.round(Math.max(Math.min(worn, gearFloor(f)), worn * (1 - FIRMS.taxes.wear)))
   f.stock = stockOf(f)
   const wear = worn - f.gear
-  const pay = { salary: take - kept, bonus: 0, other: 0 }
+  const pay = { salary: out.salary, bonus: 0, other: out.dist + out.div, div: out.div }
+  claimYear(life, f)
 
-  if (!trouble(life, rng, f, newest)) return { salary: (take - kept) * 0.4, bonus: 0, other: 0 }
+  if (!trouble(life, rng, f, newest)) return { salary: (out.salary + out.dist + out.div) * 0.4, bonus: 0, other: 0 }
 
   // The year goes in the books. The loan is filled in for real once your money for the year is settled
   const owed = book.loan + book.borrowed
@@ -234,7 +238,7 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   const { profit: _, ...lines } = split
   const row: FirmBook = {
     age: life.age, places: f.places, ...lines, bill: book.bill, wear, lost: book.lost, interest: paid.interest, tax, built: book.built, borrowed: book.borrowed, principal: owed - paid.left, putIn: book.putIn,
-    others: Math.round(made * (1 - mineOf(f))) + book.others, was: book.cash, cash: f.fund, stock: f.stock, gear: f.gear, loan: paid.left, ...(book.moved ? { moved: book.moved } : {}),
+    others: Math.round(made * (1 - mineOf(f))) + book.others, was: book.cash, cash: f.fund, stock: f.stock, gear: f.gear, loan: paid.left, kept, ...(out.corp ? { corp: out.corp } : {}), ...(book.moved ? { moved: book.moved } : {}),
   }
   f.books = [...(f.books ?? []), row].slice(-6)
   f.open = { cash: f.fund, loan: paid.left, built: 0, borrowed: 0, putIn: 0, others: 0, lost: 0, bill: 0 }
@@ -263,6 +267,7 @@ function closeOne(life: Life) {
   row.principal += row.loan - now
   row.loan = now
   if (f.open) f.open.loan = now
+  nudge(life, f)
 }
 /** The name reached somewhere new, or lost it. */
 function spread(life: Life, f: Firm, was: ReturnType<typeof stageOf>) {
@@ -369,7 +374,7 @@ function buyersFor(life: Life, f: Firm) {
   const mine = wholeOf(f, life.career.perf) * mineOf(f)
   const profit = takeOf({ ...f, mine: 1 })
   return SALE.buyers.filter(b => {
-    if (b.part < 1 && mineOf(f) < 1) return false
+    if (b.part < 1 && (mineOf(f) < 1 || !fundsCan(f))) return false
     if (b.boss && f.boss === 'you') return false
     if (b.kin && !kinIn(life).length) return false
     return (b.most === undefined || mine <= b.most) && (b.least === undefined || profit >= b.least) && (b.places === undefined || f.places >= b.places)
@@ -377,7 +382,7 @@ function buyersFor(life: Life, f: Firm) {
 }
 const bidFor = (life: Life, f: Firm, id: string, rng: Rng): FirmBid => {
   const b = buyerOf(id)
-  const price = wholeOf(f, life.career.perf) * mineOf(f) * b.part * rng.range(b.price[0], b.price[1]) + (b.part === 1 ? f.fund : 0)
+  const price = wholeOf(f, life.career.perf) * mineOf(f) * b.part * rng.range(b.price[0], b.price[1]) * (b.part < 1 ? formOf(f).raise : 1) + (b.part === 1 ? f.fund : 0)
   return { id, price: round(price, price > 1000000 ? 10000 : 500), ...(b.kin ? { who: kinIn(life)[0].id } : {}) }
 }
 /** Word gets around that it might be for sale. Once a year, and you can still say no to everybody. */
@@ -633,6 +638,116 @@ export function firmFx(life: Life, fx: { rep?: number; places?: number; base?: n
   if ((fx.places ?? 0) > 0) stepUp(life, was, pays)
 }
 
+// ---- What kind it is on paper ----
+const X = FORMS.lines
+/** Money that leaves a C-corporation for its owner is a dividend, and gets taxed once more. */
+const dividendTax = (f: Firm, n: number) => (taxedAs(f) === 'c' ? Math.round(n * TAXES.capitalGains.rate) : 0)
+/** Now and then somebody gets hurt or loses money, and it lands on whoever stands behind the business. */
+function claimYear(life: Life, f: Firm) {
+  const C = FORMS.claims
+  const rng = stream(life, `claim-${f.id}`)
+  if (f.years < 1 || !rng.chance(claimOdds(f))) return
+  const mate = f.form === 'gp' && f.owners?.length && rng.chance(C.partner) ? f.owners[0] : null
+  const total = round(rng.range(C.size[0], C.size[1]) * (rng.chance(C.big) ? C.times : 1), 1000)
+  const why = put(mate ? FORMS.partnerLine : rng.pick(riskRow(f.careerId).lines), { firm: f.name, partner: mate?.name.split(' ')[0] ?? '' })
+  // A deal gone bad is not something insurance covers
+  const paid = mate ? 0 : round(total * coverOf(f).pays, 100)
+  let left = total - paid
+  const said = [put(X.claim, { why, total: money(total) }).trim(), paid ? put(X.insured, { paid: money(paid) }).trim() : mate ? '' : X.none]
+  const book = ledger(life, f)
+  const inside = Math.min(left, f.fund)
+  if (inside > 0) { f.fund -= inside; book.bill += inside; left -= inside; said.push(put(X.firm, { firm: f.name, amount: money(inside) }).trim()) }
+  const room = Math.max(0, valueOf(f, life.career.perf) * C.borrow - loanOn(life))
+  const lent = round(Math.min(left, room), 100)
+  if (lent > 0) { borrow(life, lent); book.bill += lent; left -= lent; said.push(put(X.loan, { amount: money(lent) }).trim()) }
+  if (left > 1) {
+    const h = life.holding
+    if (formOf(f).protect) said.push(put(X.wall, { amount: money(left) }))
+    else if (h) {
+      const from = Math.min(left, h.cash)
+      h.cash -= from
+      h.open.moved -= from
+      book.moved = (book.moved ?? 0) + from
+      book.bill += from
+      said.push(put(X.hold, { holding: h.name, amount: money(from) }))
+    } else {
+      charge(life, left)
+      book.putIn += left
+      book.bill += left
+      said.push(put(X.you, { form: formOf(f).name.toLowerCase(), amount: money(left) }))
+      regret(life, `Lost your own savings over ${f.name}`, 30)
+      bump(life, 'happiness', -8)
+    }
+  }
+  tell(life, 1, 'bad', said.filter(Boolean).join(' '))
+  f.rep = clamp(f.rep - 4, 5, 98)
+  sync(life)
+  bump(life, 'stress', 7)
+}
+/** Somebody comes in with money for a part of it. */
+export function joinOwners(life: Life, f: Firm, id: string, share: number, put_: number) {
+  const p = life.people.find(x => x.id === id)!
+  const kind = formOf(f).partner ?? 'member'
+  f.owners = [...(f.owners ?? []), { id, name: p.name, share: Math.round((1 - share) * 1000) / 1000, kind, put: put_, since: life.age }]
+  f.mine = Math.round((f.mine ?? 1) * share * 1000) / 1000
+  if (p.work && put_ > 0 && p.own) p.own.saved = Math.max(0, p.own.saved - put_)
+  say(life, 'work', put(X.with, { partner: p.name, amount: money(put_), share: `${Math.round((1 - share) * 100)}%` }))
+}
+export function setForm(life: Life, to: FormPick, partner?: string, share = FORMS.split.options[0]): string | null {
+  const f = firmOf(life)
+  if (!f) return 'You do not own a business.'
+  if (samePick(f, to)) return 'It is already that.'
+  const s = changeStanding(life, f, to, partner)
+  if (s.status !== 'ready') return `${missingLine(s)}.`
+  const { fee, tax } = changeCost(life, f, to)
+  const joins = formOf(to).partner && !f.owners?.length ? partner : undefined
+  const put_ = joins ? round(valueOf(f, life.career.perf) * (1 - share), 100) : 0
+  if (joins) {
+    const ok = partnerStanding(life, life.people.find(p => p.id === joins), put_)
+    if (ok.status !== 'ready') return `${missingLine(ok)}.`
+  }
+  life.money.cash -= fee + tax
+  if (taxedAs(f) === 's' && taxedAs(to) !== 's') f.leftS = life.turn
+  f.form = to.form
+  if (to.asS) f.asS = true
+  else delete f.asS
+  f.formed = life.turn
+  // They buy their part from you, so the money is yours
+  if (joins) { joinOwners(life, f, joins, share, put_); life.money.cash += put_ }
+  for (const o of f.owners ?? []) o.kind = formOf(f).partner ?? 'member'
+  sync(life)
+  tell(life, 2, 'work', put(tax ? X.changedTax : X.changed, { firm: f.name, form: formName(f), fee: money(fee), tax: money(tax) }).replace(/ a (S-|LLC)/, ' an $1'))
+  return null
+}
+export function setCover(life: Life, value: NonNullable<Firm['cover']>): string | null {
+  const f = firmOf(life)
+  if (!f) return 'You do not own a business.'
+  f.cover = value
+  sync(life)
+  return null
+}
+/** Somebody who knows goes through every kind with you, for the business you have or one you are about to open. */
+export function hireCpa(life: Life, careerId?: string): string | null {
+  const f = careerId ? null : firmOf(life)
+  if (!f && !(careerId && FIRMS.kinds[careerId])) return 'Pick a business first.'
+  const { fee, who, mine } = cpaDeal(life)
+  if (life.money.cash < fee) return `That costs ${money(fee)}. You have ${money(life.money.cash)}.`
+  life.money.cash -= fee
+  if (f) f.advice = life.turn
+  else life.advice = { ...life.advice, [careerId!]: life.turn }
+  say(life, 'money', put(mine ? X.cpaFree : who ? X.cpaFriend : X.cpa, { fee: money(fee), who: who?.name ?? '' }))
+  return null
+}
+/** Once in a long while the CPA who looked at it calls, when changing would be worth real money. */
+function nudge(life: Life, f: Firm) {
+  const C = FORMS.cpa
+  if (f.advice === undefined || life.turn - Math.max(f.advice, f.nudged ?? -99) < C.gap || f.years < 3) return
+  const a = advise(life, f)
+  if (a.more < C.more || samePick(f, a.best.pick)) return
+  f.nudged = life.turn
+  tell(life, 3, 'money', put(X.nudge, { firm: f.name, form: `${/^(LLC|S-)/.test(a.best.name) ? 'an' : 'a'} ${a.best.name}`, amount: money(round(a.more, 1000)) }))
+}
+
 // ---- More than one ----
 const H = SEVERAL.holding
 /** What they add to each other, worked out again whenever one opens, closes or is sold. */
@@ -701,11 +816,13 @@ export function moveMoney(life: Life, from: string, to: string, amount: number):
   if (from === 'me') life.money.cash -= n
   else if (a) { const y = ledger(life, a); a.fund -= n; if (!mine) y.moved = (y.moved ?? 0) - n }
   else { h!.cash -= n; if (mine) h!.open.out += n; else h!.open.moved -= n }
-  if (to === 'me') life.money.cash += n
+  const tax = a ? dividendTax(a, n) : 0
+  if (tax && to !== 'me') life.money.cash -= tax
+  if (to === 'me') life.money.cash += n - tax
   else if (b) { const y = ledger(life, b); b.fund += n; if (mine) y.putIn += n; else y.moved = (y.moved ?? 0) + n }
   else { h!.cash += n; if (mine) h!.open.putIn += n; else h!.open.moved += n }
   const name = (id: string, f?: Firm) => (id === 'holding' ? h!.name : f?.name ?? '')
-  say(life, 'money', put(from === 'me' ? H.in : to === 'me' ? H.out : H.moved, { amount: money(n), from: name(from, a), to: name(to, b) }))
+  say(life, 'money', put(from === 'me' ? H.in : to === 'me' ? H.out : H.moved, { amount: money(n), from: name(from, a), to: name(to, b) }) + (tax ? ` ${put(FORMS.lines.dividend, { tax: money(tax) })}` : ''))
   return null
 }
 /** Where a business that is not your job is heading: who runs it, and how thin you are spread. */
@@ -713,8 +830,8 @@ function sideTarget(life: Life, f: Firm) {
   return (f.boss === 'you' ? SEVERAL.you - SEVERAL.drag * otherDuties(life) : SEVERAL[f.boss]) + (life.stats.smarts - 55) * 0.05
 }
 /** A year at every business that is not your main job. What it pays you comes back as one number. */
-export function sidesYear(life: Life): number {
-  let home = 0
+export function sidesYear(life: Life): { salary: number; other: number; div: number } {
+  const home = { salary: 0, other: 0, div: 0 }
   for (const { job } of [...life.firms]) {
     const id = job.firm!.id
     withFirm(life, id, () => {
@@ -724,7 +841,9 @@ export function sidesYear(life: Life): number {
       job.years++
       job.yearsAtLevel++
       const y = firmYear(life, rng, 0)
-      home += y.salary + y.bonus + y.other
+      home.salary += y.salary + y.bonus
+      home.other += y.other
+      home.div += y.div ?? 0
     })
   }
   return home

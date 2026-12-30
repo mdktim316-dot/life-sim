@@ -15,7 +15,7 @@ import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring
 import { askPromotion, askRaise, companyCard, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveBossOffer, resolveInterview, resolveOffer, resolveStar, sitDown, takeJob } from './systems/career'
 import { setIntern } from './systems/intern'
 import { bigJob, type Sitting } from './systems/interview'
-import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, moveMoney, setKeep, setMain, setStaff, settleFirms, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
+import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, hireCpa, moveMoney, setCover, setForm, setKeep, setMain, setStaff, settleFirms, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
 import { pickTrack, switchLine } from './systems/tracks'
@@ -173,7 +173,7 @@ function run(life: Life, action: Action): string | null {
       return setPart(life, action.id, action.hours)
     case 'startCareer':
       if (playing(life)) return UNDER
-      return startNow(life, action.careerId, action.keep, action.holding)
+      return startNow(life, action.careerId, action.keep, action.holding, action)
     case 'recruiter':
       if (playing(life)) return UNDER
       return callRecruiter(life, action.want)
@@ -350,6 +350,9 @@ function run(life: Life, action: Action): string | null {
     case 'firmSell': return takeBid(life, action.id)
     case 'bringIn': return bringIn(life, action.who)
     case 'handOver': return handOver(life, action.who)
+    case 'firmForm': return setForm(life, { form: action.form, ...(action.asS ? { asS: true as const } : {}) }, action.partner, action.share)
+    case 'firmCover': return setCover(life, action.value)
+    case 'hireCpa': return hireCpa(life, action.careerId)
     case 'firmMain': return setMain(life, action.firm)
     case 'firmMove': return moveMoney(life, action.from, action.to, action.amount)
     case 'quitJob':

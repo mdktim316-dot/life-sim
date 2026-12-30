@@ -25,8 +25,12 @@
       "office": { "stamp": "Hired", "title": "{firm} has a head office", "why": "Nothing about the size of it stops you now. A normal year is {take} for you after it is paid.", "stay": "Back to the business" },
       "no": { "stamp": "Not yet", "title": "Not yet", "stay": "Back to the business" }
     },
+    "firmForm": {
+      "yes": { "stamp": "Filed", "title": "{firm} is now {form}", "why": "{line}", "stay": "Back to the business" },
+      "no": { "stamp": "Not yet", "title": "It can't change to that yet", "stay": "Back to the business" }
+    },
     "firmDraw": {
-      "yes": { "stamp": "Moved", "title": "{amount} is yours to spend", "why": "The business already paid the tax on it. It still has {left} saved.", "stay": "Back to the business" },
+      "yes": { "stamp": "Moved", "title": "{amount} is yours to spend", "why": "It still has {left} saved.", "stay": "Back to the business" },
       "no": { "stamp": "Not yet", "title": "Nothing to take out", "stay": "Back to the business" }
     },
     "firmBids": {
@@ -335,6 +339,8 @@
     "partNone": "No part-time hours this year.",
     "effortOwner": "{label}: {hours} hours a week. How well the place runs is heading for {perf}.",
     "effort": "{label}: {hours} hours a week. Your performance is heading for {perf}.",
+    "firmCover": "{label} insurance. {detail}",
+    "hireCpa": "{line}",
     "firmStaff": "{label}: {staff} people, and a normal year of {take} for you.",
     "firmKeep": "{label}. About {amount} a year stays in the business.",
     "firmHabitOn": "{label}. It costs about {cost} a year, and people notice.",

@@ -80,7 +80,8 @@ export function flows(life: Life, work: WorkYear, inSchool: boolean, carCosts: n
   const benefit = life.age >= TAXES.socialSecurity.claimAge ? m.benefit : 0
   const pension = life.career.retired && life.age >= 60 ? m.pension : 0
   const other = work.other + benefit + pension + homes.rent
-  const taxedOther = work.other + benefit * TAXES.socialSecurity.taxableShare + pension + homes.rent * HOMES.costs.rentTaxed
+  const div = work.div ?? 0
+  const taxedOther = work.other - div + benefit * TAXES.socialSecurity.taxableShare + pension + homes.rent * HOMES.costs.rentTaxed
   // A spouse's pay lands in the same account, and you file together
   const spouse = spouseOf(life)
   const matePay = payOf(spouse)
@@ -93,13 +94,13 @@ export function flows(life: Life, work: WorkYear, inSchool: boolean, carCosts: n
   const fullMatch = wages * match.upTo * match.rate
   const matched = Math.min(k401, wages * match.upTo) * match.rate
   const taxable = wages + taxedOther + matePay - k401
-  const fedTax = Math.max(0, federalTax(taxable, filing) - childCredit(life, gross, !!spouse))
+  const fedTax = Math.max(0, federalTax(taxable, filing) - childCredit(life, gross, !!spouse)) + div * TAXES.capitalGains.rate
   const side = work.side ?? 0
   // A business on the side of a job pays its owner's payroll tax on top of what your boss takes out
   const payroll = payrollTax(wages, !!def?.selfEmployed) + payrollTax(wages + side, true) - payrollTax(wages, true) + payrollTax(matePay)
   // State and city together. ctTax is the city's part of it
-  const stTax = localTax(taxable, life.city)
-  const ctTax = cityTax(taxable, life.city)
+  const stTax = localTax(taxable + div, life.city)
+  const ctTax = cityTax(taxable + div, life.city)
   const housing = (inSchool ? 0 : rentCost(life)) + homes.cost
   // With no paycheck and little in the bank, people cut back whether they planned to or not
   const broke = !life.career.job && !life.career.retired && m.cash + m.brokerage < 25000
@@ -178,7 +179,7 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
       const net = shortage * (take / need)
       m.k401 -= take
       const extraFed = federalTax(taxable + take, filing) - federalTax(taxable, filing) + (free ? 0 : take * TAXES.retirement.earlyPenalty)
-      const extraState = localTax(taxable + take, life.city) - stTax
+      const extraState = localTax(taxable + take, life.city) - localTax(taxable, life.city)
       ctTax = cityTax(taxable + take, life.city)
       fedTax += extraFed
       stTax += extraState

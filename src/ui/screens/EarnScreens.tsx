@@ -1,8 +1,10 @@
-import { allFirms, kindOf, tieOf, withManager } from '../../engine/firms'
+import { advisedOn, partnerPut, partnerStanding, type FormPick } from '../../engine/forms'
+import { CpaWall, FormCards, PartnerPick, TaxPick } from './FormScreen'
+import { allFirms, firmFrom, formOf, kindOf, tieOf, withManager } from '../../engine/firms'
 import { holdName } from '../../engine/systems/firm'
 import { useState } from 'react'
 import type { Hours, Life, Opening } from '../../engine'
-import { BUSINESSES, FIRMS, LADDERS, LOANS, PART_TIME, PATHS, balance, careerById, type PartTime } from '../../engine/data'
+import { BUSINESSES, FIRMS, FORMS, LADDERS, LOANS, PART_TIME, PATHS, balance, careerById, type PartTime } from '../../engine/data'
 import { activityBlock, activityCost, doneThisYear, gigs, timeLeft } from '../../engine/systems/activities'
 import { hourly, partPay, partStanding, recruiterStanding } from '../../engine/systems/hiring'
 import { gradeTarget } from '../../engine/systems/school'
@@ -130,15 +132,33 @@ function OpenSheet({ life, id, onClose }: { life: Life; id: string; onClose: () 
   const first = own.length > 0 && !life.holding
   const [keep, setKeep] = useState<'job' | 'leave'>(job ? 'job' : 'leave')
   const [name, setName] = useState(holdName(life))
+  const [step, setStep] = useState(1)
+  const [form, setForm] = useState<FormPick>({ form: 'llc' })
+  const [who, setWho] = useState<string | null>(null)
+  const [share, setShare] = useState(FORMS.split.options[0])
   const s = entryStanding(life, def, 0)
   const pay = payBand(life, def.id, 0, life.city)
   const ready = s.status === 'ready'
   const managed = (job && keep === 'job') || (life.career.retired && own.length > 0)
   const fee = first && !(job && keep === 'leave' && !own.length) ? FIRMS.several.fee : 0
-  const short = ready && life.money.cash < def.startCost! + fee
+  const row = formOf(form)
+  const paper = row.start + (form.asS ? FORMS.sTax.start : 0)
+  const paid = row.partner ? partnerPut(def.id, share) : 0
+  const total = def.startCost! + fee + paper
+  const short = ready && life.money.cash < total
+  const teamed = !row.partner || partnerStanding(life, life.people.find(p => p.id === who), paid).status === 'ready'
   const ties = own.length ? tieOf(life, { id: '', careerId: id }) : null
   return (
-    <Sheet title={def.name} onClose={onClose} foot={<><button className="ghost" onClick={() => open('ladder', def.id)}>See the ladder</button><button className="go" disabled={!ready || !!life.edu.k12 || short} onClick={() => { if (act({ t: 'startCareer', careerId: def.id, ...(own.length || keep === 'job' ? { keep: true } : {}), ...(first ? { holding: name } : {}) })) onClose() }}>{life.edu.k12 ? 'After high school' : !ready ? 'Not yet' : short ? `${money(def.startCost! + fee)} needed` : `Open ${brandOf(life, def)}`}</button></>}>
+    <Sheet title={def.name} onClose={onClose} foot={step === 1 ? <><button className="ghost" onClick={() => open('ladder', def.id)}>See the ladder</button><button className="go" disabled={!ready || !!life.edu.k12 || life.money.cash < def.startCost! + fee} onClick={() => setStep(2)}>{life.edu.k12 ? 'After high school' : !ready ? 'Not yet' : life.money.cash < def.startCost! + fee ? `${money(def.startCost! + fee)} needed` : 'Pick a type'}</button></> : <><button className="ghost" onClick={() => setStep(1)}>Back</button><button className="go" disabled={!ready || !!life.edu.k12 || short || !teamed} onClick={() => { if (act({ t: 'startCareer', careerId: def.id, ...(own.length || keep === 'job' ? { keep: true } : {}), ...(first ? { holding: name } : {}), ...form, ...(row.partner && who ? { partner: who, share } : {}) })) onClose() }}>{life.edu.k12 ? 'After high school' : !ready ? 'Not yet' : short ? `${money(total)} needed` : !teamed ? 'Pick a partner' : `Open ${brandOf(life, def)}`}</button></>}>
+      {step === 2 && <>
+        <p className="note">Every business is one of these on paper. You can change it later for a fee.</p>
+        <FormCards value={form.form} onPick={x => setForm({ form: x })} />
+        {form.form === 'llc' && <TaxPick value={!!form.asS} onPick={asS => setForm({ form: 'llc', ...(asS ? { asS: true as const } : {}) })} />}
+        {row.partner && <PartnerPick life={life} limited={row.partner === 'limited'} who={who} share={share} put={paid} onWho={setWho} onShare={setShare} />}
+        {paper > 0 && <Row label="Paperwork" note="On top of what it costs to open" value={money(paper)} />}
+        <CpaWall life={life} f={{ ...firmFrom(def.id, 0, def.name, pay[1], 0), id: 'new', form: form.form, asS: form.asS, boss: managed ? 'manager' : 'you' }} open={advisedOn(life, def.id)} pick={form} onHire={() => act({ t: 'hireCpa', careerId: def.id })} />
+      </>}
+      {step === 1 && <>
       <p className="note">{def.blurb}</p>
       {first && ready && <><h3>{FIRMS.several.holding.title}</h3><p className="note">{FIRMS.several.holding.text}</p><label className="field"><span>Its name</span><input value={name} maxLength={32} autoComplete="off" onChange={e => setName(e.target.value)} /></label><Row label="To set it up" note={`Then about ${money(FIRMS.several.yearly)} a year`} value={money(FIRMS.several.fee)} /></>}
       <Row label="To open" note={def.startLoan ? `Plus a ${money(def.startLoan)} loan at ${Math.round(LOANS.practice.rate * 100)}%` : 'Paid up front'} value={money(def.startCost!)} />
@@ -149,6 +169,7 @@ function OpenSheet({ life, id, onClose }: { life: Life; id: string; onClose: () 
       {ties && <Row label="With what you own" note={ties.from[0]?.line ?? 'Nothing in common with your other businesses.'} value={ties.from.length ? `${Math.round((ties.customers + ties.costs) * 100)}% more profit` : 'No help'} tone={ties.from.length ? 'good' : undefined} />}
       {own.length > 0 && !managed && <p className="note">You would run it yourself on top of what you have. {FIRMS.several.hours} hours a week, and everything you run gets less of you until you hire managers.</p>}
       <h3>{ready ? 'You are ready' : 'What you are missing'}</h3><Needs s={ready ? s : { ...s, needs: s.needs.filter(n => !n.ok) }} />
+      </>}
     </Sheet>
   )
 }

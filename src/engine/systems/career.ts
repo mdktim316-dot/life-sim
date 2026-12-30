@@ -435,7 +435,7 @@ export function companyCard(life: Life, type: string, offers: Opening[]) {
 }
 
 /** side is the part of other that comes from businesses besides your main job. It pays self-employment tax */
-export interface WorkYear { salary: number; bonus: number; other: number; side?: number }
+export interface WorkYear { salary: number; bonus: number; other: number; side?: number; /** The part of other that is dividends from a C-corporation */ div?: number }
 
 /** One year of work: pay, bonus, review, layoffs, promotion and raise. */
 export function workYear(life: Life): WorkYear {

@@ -118,10 +118,21 @@ export interface Firm {
   books?: FirmBook[] // the last few years, oldest first
   bids?: { turn: number; list: FirmBid[] }
   called?: number // the turn somebody last called to buy it
+  /** What kind of business it is on paper. Missing is an LLC. asS is an LLC that asked to be taxed as an S-corp */
+  form?: FormId; asS?: true
+  /** The turn it last changed kind, and the turn it gave up being taxed as an S-corp */
+  formed?: number; leftS?: number
+  cover?: 'none' | 'basic' | 'full'
+  owners?: Owner[]
+  /** The turn a CPA last went through it, and the turn they last called */
+  advice?: number; nudged?: number
   /** What your other businesses add to this one: extra customers, and costs you share */
   tie?: { customers: number; costs: number }
 }
 /** A business you own that is not your main job. perf is how well it runs. */
+export type FormId = 'gp' | 'lp' | 'llc' | 's' | 'c'
+/** Somebody who owns part of it with you. put is the money they paid in. */
+export interface Owner { id: string; name: string; share: number; kind: 'general' | 'limited' | 'member'; put: number; since: number }
 export interface Owned { job: Job; perf: number }
 /** A year of the parent company. moved is cash in from your businesses less cash sent to them. */
 export interface HoldYear { age: number; was: number; cash: number; moved: number; putIn: number; out: number; fee: number }
@@ -135,6 +146,8 @@ export interface FirmBook {
   sales: number; goods: number; wages: number; other: number; boss: number; habits: number; bill: number; wear: number; lost: number; interest: number; tax: number
   built: number; borrowed: number; principal: number; putIn: number; others: number
   was: number; cash: number; stock: number; gear: number; loan: number
+  /** Profit left inside, before the tax on it. corp is the tax a C-corporation paid */
+  kept?: number; corp?: number
   moved?: number // cash in from your other businesses, less cash sent to them
 }
 export interface FirmBid { id: string; price: number; pushed?: boolean; who?: string }
@@ -371,6 +384,8 @@ export interface Life {
   people: Person[]; love: Love; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
   /** Businesses you own besides the one that is your job */
   firms: Owned[]; holding?: Holding
+  /** Kinds of business a CPA has gone through with you before opening one, by turn */
+  advice?: Record<string, number>
   sport: Athlete; tally: Tally; dead: Summary | null; count: number; history: Action[]
   /** The last three cards you answered, for a feedback report */
   picks: { age: number; title: string; choice: string }[]
@@ -407,7 +422,10 @@ export type Action =
   | { t: 'stayOn'; value: boolean }
   | { t: 'hours'; value: Hours }
   | { t: 'partJob'; id: string | null; hours: Hours }
-  | { t: 'startCareer'; careerId: string; keep?: boolean; holding?: string }
+  | { t: 'startCareer'; careerId: string; keep?: boolean; holding?: string; form?: FormId; asS?: boolean; partner?: string; share?: number }
+  | { t: 'firmForm'; form: FormId; asS?: boolean; partner?: string; share?: number; firm?: string }
+  | { t: 'firmCover'; value: 'none' | 'basic' | 'full'; firm?: string }
+  | { t: 'hireCpa'; careerId?: string; firm?: string }
   | { t: 'recruiter'; want: 'pay' | 'step' | 'hours' | 'city' }
   | { t: 'sat' }
   | { t: 'do'; id: string }

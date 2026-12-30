@@ -337,6 +337,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | kinds.brokerage | Agent commissions are the cost of the sale. Margin and price are our estimates. | tuning |
 | taxes | A flat estimate of federal and state tax on business profit that stays inside. | tuning |
 
+## forms.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | Fees, meters, wage shares, insurance prices, claim odds and claim sizes are our estimates. The tax on turning a corporation into an LLC follows the general rule for closing a corporation and has not been checked against an IRS page. | [link](https://www.irs.gov/businesses/small-businesses-self-employed/business-structures) |
+
 ## homes.json
 
 | Where | What to check | Source |

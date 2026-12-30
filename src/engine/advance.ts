@@ -69,8 +69,10 @@ export function advanceYear(life: Life) {
     const stipend = researchYear(life)
     const startedNow = inSchool && !life.edu.current // graduated this year: work starts next year
     const work = startedNow && life.career.job && life.career.job.years === 0 && school.paid > 0 && life.career.job.startAge === life.age ? { salary: 0, bonus: 0, other: 0 } : workYear(life)
-    work.side = sidesYear(life)
-    work.other += work.side + stipend + (inSchool ? 0 : side) + kinMoney(life) + life.sport.nil
+    const own = sidesYear(life)
+    work.side = own.salary
+    work.div = (work.div ?? 0) + own.div
+    work.other += own.salary + own.other + stipend + (inSchool ? 0 : side) + kinMoney(life) + life.sport.nil
     cpaYear(life)
     examsYear(life)
     aeroYear(life)

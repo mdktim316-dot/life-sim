@@ -7,7 +7,8 @@ import { currentGpa } from './cond'
 import { atLeast, whole, type Need, type Standing } from './req'
 import { internLabel } from './systems/intern'
 import { entryStanding, promotionStanding, raiseStanding } from './standing'
-import { allFirms, S as SEVERAL, viewAs, bossOf, bossStanding, firmOf, habitCost, mineOf, proceeds, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf, teamOf } from './firms'
+import { changeStanding } from './forms'
+import { coverOf, formName, formOf, allFirms, S as SEVERAL, viewAs, bossOf, bossStanding, firmOf, habitCost, mineOf, proceeds, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf, teamOf } from './firms'
 import { planOptions } from './careers/coach'
 import { aeroMoves, astronautOdds } from './careers/aero'
 import { effortOf, openingStanding, payTop, perfTarget } from './systems/career'
@@ -129,6 +130,7 @@ export function checklist(life: Life, action: Action): Need[] {
     case 'line': return of(lineMoves(life).find(l => l.careerId === action.careerId)?.standing)
     case 'askRaise': return life.career.job ? of(raiseStanding(life, payTop(life))) : []
     case 'grow': return firmOf(life) ? of(openStanding(life, action.n, action.pay)) : []
+    case 'firmForm': return firmOf(life) ? of(changeStanding(life, firmOf(life)!, { form: action.form, ...(action.asS ? { asS: true as const } : {}) }, action.partner)) : []
     case 'firmBoss': return firmOf(life) ? of(bossStanding(life, action.value)) : []
     case 'bringIn': case 'handOver': { const p = life.people.find(x => x.id === action.who); return p && firmOf(life) ? of((action.t === 'bringIn' ? joinStanding : handStanding)(life, p)) : [] }
     case 'askPromotion': return of(promotionStanding(life)?.standing)
@@ -173,6 +175,7 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
     }
     case 'firmBoss': return { key: action.value, tone: 'good', words: { firm: firmOf(b)!.name, take: money(takeOf(firmOf(b)!)), limit: String(bossOf(firmOf(b)!).limit ?? '') } }
     case 'firmSell': { const bid = firmOf(a)!.bids!.list.find(x => x.id === action.id)!; const f = firmOf(b); return f ? { key: 'part', tone: 'good', words: { firm: f.name, mine: pct(mineOf(f)), take: money(takeOf(f)) }, sale: saleLines(a, bid.price, bid.id) } : { ...yes({ firm: firmOf(a)!.name }), sale: saleLines(a, bid.price, bid.id) } }
+    case 'firmForm': return yes({ firm: firmOf(b)!.name, form: `${/^[LS]/.test(formName(firmOf(b)!)) && firmOf(b)!.form !== 'lp' ? 'an' : 'a'} ${formName(firmOf(b)!)}`, line: formOf(firmOf(b)!).line })
     case 'firmDraw': return yes({ amount: money(b.money.cash - a.money.cash), left: money(firmOf(b)!.fund) })
     case 'bringIn': return yes({ name: name(action.who), firm: firmOf(b)!.name, pay: money(b.people.find(p => p.id === action.who)!.work!.pay) })
     case 'handOver': return yes({ name: name(action.who), firm: firmOf(a)!.name, cut: money(kinCut(b)) })
@@ -476,6 +479,8 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'firmBids': { const n = firmOf(b)?.bids?.list.length ?? 0; return say('firmBids', { n: n === 1 ? 'One offer came in' : `${n} offers came in` }) }
     case 'firmPush': return say('firmPush', { line: b.log.at(-1)!.text })
     case 'firmKeep': { const f = firmOf(b)!; return say(f.keep === 'home' ? 'firmHome' : 'firmKeep', { label: keeping(f).label, share: `${Math.round(keeping(f).share * 100)}%`, amount: money(Math.round(takeOf(f) * keeping(f).share / 1000) * 1000) }) }
+    case 'firmCover': { const c = coverOf(firmOf(b)!); return say('firmCover', { label: c.label === 'None' ? 'No' : c.label, detail: c.detail }) }
+    case 'hireCpa': return say('hireCpa', { line: b.log.at(-1)!.text })
     case 'firmMain': return put(SEVERAL.main, { firm: firmOf(b)!.name })
     case 'firmMove': return b.log.at(-1)!.text
     case 'dating': return say(action.on ? 'datingOn' : 'datingOff')

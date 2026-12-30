@@ -129,6 +129,18 @@ export const heirsFile = z.strictObject({
 })
 const n = z.number(), some = z.array(z.string().min(10).max(150)).min(3)
 /** How a business you own grows. */
+const dots = z.number().int().min(0).max(5)
+export const formsFile = z.strictObject({
+  ...cited, note: z.string(),
+  list: z.array(z.strictObject({ id: z.enum(['gp', 'lp', 'llc', 's', 'c']), name: z.string().max(24), tag: z.string().max(48), line: z.string().max(140), tax: z.enum(['pass', 's', 'c']), partner: z.enum(['general', 'limited']).optional(), protect: z.number(), raise: pay, meters: z.strictObject({ protect: dots, taxes: dots, paper: dots, raise: dots }), fee: pay, start: z.number().min(0), pros: strings, cons: strings, source: src })).length(5),
+  tax: z.strictObject({ corp: share, note: z.string(), source: src }), wage: z.strictObject({ you: share, manager: share, office: share, least: pay, most: pay, note: z.string(), source: src }),
+  sTax: z.strictObject({ name: z.string(), fee: pay, start: pay, wait: pay, source: src, note: z.string() }),
+  cover: z.array(z.strictObject({ id: z.enum(['none', 'basic', 'full']), label: z.string(), detail: z.string().max(70), pays: share, cost: z.number() })).length(3),
+  claims: z.strictObject({ size: z.tuple([pay, pay]), big: share, times: pay, grow: pay, most: share, partner: share, borrow: share, source: src, note: z.string() }),
+  risks: z.array(z.strictObject({ kinds: strings, odds: share, word: z.string().max(60), lines: strings })), partnerLine: z.string(),
+  split: z.strictObject({ options: z.array(share), close: pay, bill: z.number(), source: src, note: z.string() }), lines: z.record(z.string(), z.string()),
+  cpa: z.strictObject({ fee: pay, friend: share, close: pay, good: pay, gap: pay, more: pay, source: src, careers: strings, note: z.string() }), risk: z.strictObject({ words: strings, at: z.array(share) }),
+})
 export const firmsFile = z.strictObject({
   source: src, check: z.string(), note: z.string(), crowd: share, bend: share, at: z.array(n.int()).length(4), national: n.int(), figures: z.array(pay).min(4),
   rep: z.strictObject({ note: z.string(), start: n, low: n, per: pay, pull: share, noise: n, perf: n, kin: n, size: n, cost: share, effort: z.strictObject({ low: n, mid: n, high: n }) }),

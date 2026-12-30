@@ -1,7 +1,7 @@
 // The books of a business you own: one plain view of the year, and the three statements an accountant would hand you. Changes nothing.
 import { FIRMS } from './data'
 import type { Firm, FirmBook, Life } from './types'
-import { allFirms, gearOf, loanOf, mineOf, splitOf, stockOf } from './firms'
+import { allFirms, gearOf, loanOf, mineOf, payOut, splitOf, stockOf } from './firms'
 import { budget } from './systems/budget'
 import { sum } from './util'
 
@@ -53,12 +53,13 @@ export function simpleYear(life: Life, f: Firm | null, b: FirmBook): BookLine[] 
   const loans = b.interest + b.principal
   const profit = b.sales - costs - staff - loans
   const partners = f ? madeIn(b) * (1 - mineOf(f)) : b.others
-  const stays = b.tax / FIRMS.taxes.rate
-  const home = profit - partners - stays
+  const stays = b.kept ?? b.tax / FIRMS.taxes.rate
+  const corp = b.corp ?? 0
+  const home = profit - partners - stays - corp
   const tax = Math.max(0, (home + loans) * homeRate(life))
   return seen([
     line('sales', b.sales), line('costs', -costs), line('staff', -staff), line('loans', -loans), line('profit', profit, true),
-    line('partners', -partners), line('inside', -stays), line('yourTax', -tax), line('keep', profit - Math.round(partners) - Math.round(stays) - Math.round(tax), true),
+    line('partners', -partners), line('corpTax', -corp), line('inside', -stays), line('yourTax', -tax), line('keep', profit - Math.round(partners) - Math.round(stays) - Math.round(corp) - Math.round(tax), true),
   ])
 }
 /** A normal year, for a business too new to have one in the books. */
@@ -67,14 +68,13 @@ export function normalBook(life: Life, f: Firm): FirmBook {
   const { profit: _, ...rest } = s
   const loan = loanOf(life, f)
   const interest = loan ? Math.round(loan.balance * loan.rate) : 0
-  const kept = Math.round(s.profit * mineOf(f) * FIRMS.keep.find(k => k.id === f.keep)!.share)
-  const tax = Math.round(kept * FIRMS.taxes.rate)
+  const { kept, tax, corp, stay } = payOut(f, Math.round(s.profit * mineOf(f)))
   const gear = gearOf(f)
   const owed = Math.round(loan?.balance ?? 0)
   const principal = loan ? Math.round(Math.min(owed, Math.max(0, loan.payment * 12 - interest))) : 0
   return {
     age: life.age, places: f.places, ...rest, bill: 0, wear: Math.round(gear * FIRMS.taxes.wear), lost: 0, interest, tax, built: 0, borrowed: 0, principal, putIn: 0, others: Math.round(s.profit * (1 - mineOf(f))),
-    was: f.fund, cash: f.fund + kept - tax, stock: stockOf(f), gear: gear - Math.round(gear * FIRMS.taxes.wear), loan: owed - principal,
+    was: f.fund, cash: f.fund + stay, kept, ...(corp ? { corp } : {}), stock: stockOf(f), gear: gear - Math.round(gear * FIRMS.taxes.wear), loan: owed - principal,
   }
 }
 /** Cents of every dollar, and how the debt compares. The three numbers a bank looks at first. */
@@ -83,7 +83,7 @@ export function ratios(b: FirmBook) {
   return { gross: (b.sales - b.goods) / s, net: netOf(b) / s, cover: b.interest + b.principal > 0 ? madeIn(b) / (b.interest + b.principal) : null }
 }
 
-const NOTHING: FirmBook = { age: 0, places: 0, sales: 0, goods: 0, wages: 0, other: 0, boss: 0, habits: 0, bill: 0, wear: 0, lost: 0, interest: 0, tax: 0, built: 0, borrowed: 0, principal: 0, putIn: 0, others: 0, was: 0, cash: 0, stock: 0, gear: 0, loan: 0, moved: 0 }
+const NOTHING: FirmBook = { age: 0, places: 0, sales: 0, goods: 0, wages: 0, other: 0, boss: 0, habits: 0, bill: 0, wear: 0, lost: 0, interest: 0, tax: 0, built: 0, borrowed: 0, principal: 0, putIn: 0, others: 0, was: 0, cash: 0, stock: 0, gear: 0, loan: 0, moved: 0, kept: 0, corp: 0 }
 /** Every business and the parent company as one set of books, a finished year at a time. Money sent from one to another is plus in one and minus in the other, so it takes itself out. */
 export function combined(life: Life): { book: FirmBook; rows: { name: string; book: FirmBook }[] }[] {
   const h = life.holding

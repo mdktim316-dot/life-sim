@@ -1,15 +1,16 @@
 // Ways to earn besides the openings list: a recruiter's call, a part-time job, and careers you can walk straight into.
 import { suited } from '../ladder'
-import { CAREERS, LADDERS, PART_TIME, PATHS, PICKABLE, balance, careerById, cityById, type PartTime } from '../data'
-import type { Hours, Life, Opening } from '../types'
+import { CAREERS, FORMS, LADDERS, PART_TIME, PATHS, PICKABLE, balance, careerById, cityById, type PartTime } from '../data'
+import type { FormId, Hours, Life, Opening } from '../types'
 import { band, bump, money, round, say, uid, withArticle } from '../util'
 import { stream } from '../rng'
 import { isResident } from '../cond'
 import { condNeeds, entryStanding } from '../standing'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
 import { contractLeft, makeOpening, offerCard, openAnother, openingStanding, payBand, takeJob } from './career'
-import { nameFirm } from './firm'
-import { allFirms } from '../firms'
+import { joinOwners, nameFirm, sync } from './firm'
+import { allFirms, withFirm } from '../firms'
+import { partnerPut, partnerStanding } from '../forms'
 import { applyFx } from './events'
 import { isAero } from '../careers/aero'
 
@@ -107,7 +108,7 @@ export function partOffer(life: Life) {
 
 // ---- Straight in ----
 /** Apprenticeships and the military take you the day you qualify, all year round. */
-export function startNow(life: Life, careerId: string, keep = false, holding?: string): string | null {
+export function startNow(life: Life, careerId: string, keep = false, holding?: string, on: { form?: FormId; asS?: boolean; partner?: string; share?: number } = {}): string | null {
   if (!LADDERS[careerId]?.direct && !careerById(careerId).selfEmployed) return 'You have to apply for that one.'
   if (life.edu.k12) return 'Finish high school first, or leave it.'
   if (careerById(careerId).selfEmployed) {
@@ -121,11 +122,38 @@ export function startNow(life: Life, careerId: string, keep = false, holding?: s
   const def = careerById(careerId)
   const s = entryStanding(life, def, 0)
   if (s.status !== 'ready') return `${missingLine(s)}.`
+  const had = new Set(allFirms(life).map(x => x.job.firm!.id))
+  const row = FORMS.list.find(x => x.id === (on.form ?? 'llc'))
+  const share = on.share ?? FORMS.split.options[0]
+  if (own) {
+    if (!row || !(share > 0 && share < 1)) return 'Pick a business type.'
+    if (row.partner) {
+      const ok = partnerStanding(life, life.people.find(p => p.id === on.partner), partnerPut(careerId, share))
+      if (ok.status !== 'ready') return on.partner ? `${missingLine(ok)}.` : `${row.name} takes a partner. Pick one first.`
+    }
+    if (life.money.cash < def.startCost! + row.start) return `Opening costs ${money(def.startCost! + row.start)} with the paperwork. You have ${money(life.money.cash)}.`
+  }
   const o = makeOpening(life, def, 0, stream(life, `start-${careerId}`))
   if (own) o.employer = nameFirm(life, o.employer, cityById(life.city).name)
   // Owning one already, or keeping your job, means this one opens next to it
-  if (own && (keep || allFirms(life).length)) return openAnother(life, o, holding)
-  takeJob(life, o)
+  if (own && (keep || allFirms(life).length)) {
+    const no = openAnother(life, o, holding)
+    if (no) return no
+  } else takeJob(life, o)
+  const made = allFirms(life).find(x => !had.has(x.job.firm!.id))?.job.firm
+  if (own && made) withFirm(life, made.id, () => {
+    made.form = row!.id
+    if (row!.id === 'llc' && on.asS) made.asS = true
+    life.money.cash -= row!.start + (made.asS ? FORMS.sTax.start : 0)
+    if (row!.partner) {
+      const paid = partnerPut(careerId, share)
+      joinOwners(life, made, on.partner!, share, paid)
+      life.money.cash += paid
+      made.open!.putIn -= paid
+      made.open!.others -= paid
+    }
+    sync(life)
+  })
   return null
 }
 

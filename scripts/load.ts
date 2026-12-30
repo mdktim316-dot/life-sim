@@ -1,7 +1,7 @@
 import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -79,6 +79,8 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   for (const key of Object.keys(drawn.trims)) if (!rows.find(r => r.id === key.split('/')[0])?.trims.some((t: any) => slug(t.name) === key.split('/')[1])) errors.push(`carart.json: ${key} is not a trim`)
   shape('news.json', newsFile, files['news.json'])
   shape('firms.json', firmsFile, files['firms.json'])
+  shape('forms.json', formsFile, files['forms.json'])
+  for (const id of Object.keys(files['firms.json'].kinds)) if (files['forms.json'].risks.filter((r: any) => r.kinds.includes(id)).length !== 1) errors.push(`forms.json: ${id} needs one risk row`)
   const firms = files['firms.json']
   const owned = files['jobs.json'].careers.filter((c: any) => c.selfEmployed)
   for (const c of owned) {

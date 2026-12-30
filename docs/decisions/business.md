@@ -36,6 +36,16 @@
 - **If you die first**, the child who has worked there longest keeps it and the rest of the family splits everything else. If nobody works there, a grown child you play next can keep it by buying out the others, on a loan if it can carry one, or let it be sold.
 - One you inherited counts for plates only once you have made it half again as big.
 
+## What kind it is on paper
+
+- Five kinds in `forms.json`: general partnership, limited partnership, LLC, S-corporation, C-corporation. No form on a firm means an LLC, so every old save is one.
+- `payOut` in `firms.ts` splits a year: salary owes payroll tax, `dist` is taxed as income only, `div` is a dividend at the game's 15%. A C-corporation pays 21% first. The real 20% deduction for pass-through owners is left out.
+- The owner of a corporation takes a fair salary: half of a normal year if they run it, less if somebody else does, between $30,000 and $280,000. Our estimate.
+- Claims come from their own random stream (`claimYear`): insurance pays first, then the business, then a loan on it. Past that, an LLC or a corporation stops it. In a partnership it comes out of your own money, or out of the parent company if there is one.
+- Funds can't buy into an S-corporation or a general partnership, so they don't bid until you change.
+- One change a year. Leaving a corporation is taxed as if you sold everything. After giving up S-corp taxes you wait 5 years.
+- The CPA costs $650, half if you are close to one, free if you are one. The advice lasts 2 years. They call at most once every 6 years, and only if changing is worth $9,000 a year.
+
 ## More than one
 
 - Your main business is your job (`career.job.firm`). Any others are in `life.firms`, each with its own job, firm and how well it runs. Every firm has an `id`, and its loan points at it.

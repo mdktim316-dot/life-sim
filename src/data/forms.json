@@ -1,0 +1,56 @@
+{
+  "source": "https://www.irs.gov/businesses/small-businesses-self-employed/business-structures",
+  "check": "Fees, meters, wage shares, insurance prices, claim odds and claim sizes are our estimates. The tax on turning a corporation into an LLC follows the general rule for closing a corporation and has not been checked against an IRS page.",
+  "note": "The five kinds of business. fee is a normal year of filings, returns and payroll, start is what the paperwork costs on day one or when you change to it. Meters run 0 to 5. tax is how it is taxed: pass is on the owner's own return with self-employment tax on all of it, s pays the owner a wage and the rest has no self-employment tax, c pays its own tax and then the owner pays on dividends.",
+  "list": [
+    { "id": "gp", "name": "General partnership", "tag": "Two people and a handshake", "line": "Cheap and easy, but each partner can lose their own savings over the other one's mistake.", "tax": "pass", "partner": "general", "protect": 0, "raise": 1, "meters": { "protect": 0, "taxes": 2, "paper": 1, "raise": 1 }, "fee": 900, "start": 400,
+      "pros": ["Little to file and little to pay.", "Profit goes straight to the owners' own tax returns."],
+      "cons": ["Anyone the business owes can come after your savings and property.", "That includes debts your partner made without asking you.", "Outside investors stay away."],
+      "source": "https://www.irs.gov/taxtopics/tc554" },
+    { "id": "lp", "name": "Limited partnership", "tag": "One runs it, one pays for it", "line": "Somebody puts in money and stays out of the way. You run it and carry all the risk.", "tax": "pass", "partner": "limited", "protect": 0, "raise": 0.98, "meters": { "protect": 1, "taxes": 2, "paper": 3, "raise": 3 }, "fee": 1500, "start": 1200,
+      "pros": ["Your partner can only lose what they put in, so it is easier to find one.", "You make the decisions. A limited partner stays out of running it."],
+      "cons": ["You are the general partner. Anyone the business owes can come after your savings.", "You owe self-employment tax on your whole share."],
+      "source": "https://www.irs.gov/taxtopics/tc554" },
+    { "id": "llc", "name": "LLC", "tag": "Simple, with a wall around your savings", "line": "Trouble at the business usually stops at the business. Taxed on your own return, or as an S-corp if you ask.", "tax": "pass", "protect": 1, "raise": 1, "meters": { "protect": 4, "taxes": 2, "paper": 2, "raise": 3 }, "fee": 300, "start": 0,
+      "pros": ["Protects your own money from most of what can go wrong.", "Works alone or with partners.", "You can ask to be taxed as an S-corp later without changing the business."],
+      "cons": ["Taxed the normal way, you owe self-employment tax on all of the profit."],
+      "source": "https://www.irs.gov/publications/p3402" },
+    { "id": "s", "name": "S-corporation", "tag": "Pay yourself, then pay less", "line": "You take a fair salary with payroll tax. The rest of the profit skips self-employment tax.", "tax": "s", "protect": 1, "raise": 0.96, "meters": { "protect": 4, "taxes": 4, "paper": 4, "raise": 2 }, "fee": 2200, "start": 900,
+      "pros": ["No self-employment tax on profit past your salary.", "Protects your own money like an LLC."],
+      "cons": ["The salary has to be fair for the work, and somebody has to run payroll.", "One hundred owners at most and one class of stock.", "Most companies and funds can't own any of it."],
+      "source": "https://www.irs.gov/instructions/i2553" },
+    { "id": "c", "name": "C-corporation", "tag": "Built to raise big money", "line": "The company pays its own tax, then you pay again on what it sends you. Anybody can invest.", "tax": "c", "protect": 1, "raise": 1.06, "meters": { "protect": 5, "taxes": 1, "paper": 5, "raise": 5 }, "fee": 3500, "start": 1500,
+      "pros": ["Anybody can buy a piece of it, from a neighbor to a fund.", "Money left inside is taxed once, at 21%, until you take it out."],
+      "cons": ["Profit you take home is taxed twice.", "The most paperwork of the five.", "Hard to leave. Turning it into an LLC later can bring a big tax bill."],
+      "source": "https://www.irs.gov/businesses/small-businesses-self-employed/forming-a-corporation" }
+  ],
+  "tax": { "corp": 0.21, "source": "https://www.irs.gov/publications/p542", "note": "corp is the flat federal rate on a C-corporation. Dividends are taxed at the game's one long-term rate in taxes.json." },
+  "wage": { "you": 0.5, "manager": 0.2, "office": 0.15, "least": 30000, "most": 280000, "source": "tuning", "note": "A fair salary for the owner of an S-corp or C-corp, as a share of a normal year. Less when somebody else does the daily work." },
+  "sTax": { "name": "LLC taxed as an S-corp", "fee": 1700, "start": 500, "wait": 5, "source": "https://www.irs.gov/instructions/i2553", "note": "fee is on top of the LLC. wait is how many years after giving it up before you can ask again." },
+  "cover": [
+    { "id": "none", "label": "None", "detail": "Nothing to pay, and nobody to call.", "pays": 0, "cost": -0.005 },
+    { "id": "basic", "label": "Basic", "detail": "Pays most of a claim. This is what most places carry.", "pays": 0.75, "cost": 0 },
+    { "id": "full", "label": "Full", "detail": "Pays nearly all of a claim.", "pays": 0.96, "cost": 0.006 }
+  ],
+  "claims": { "size": [40000, 420000], "big": 0.12, "times": 4, "grow": 0.35, "most": 0.22, "partner": 0.5, "borrow": 0.6, "source": "tuning", "note": "size is a normal claim against one place, big is how often it is far worse and times is by how much. Odds grow with places to the power of grow. partner is how much a general partner adds to the odds. borrow is the most of the business that can be borrowed against to pay one." },
+  "risks": [
+    { "kinds": ["restaurant", "food_truck", "coffee_shop"], "odds": 0.011, "word": "Falls, burns and food that made somebody sick", "lines": ["A customer slipped on a wet floor at {firm} and broke a hip.", "Eleven people got sick after eating at {firm}, and the county traced it to one tray."] },
+    { "kinds": ["gym"], "odds": 0.014, "word": "People get hurt on the equipment", "lines": ["A cable snapped at {firm} and a member lost the use of two fingers."] },
+    { "kinds": ["dental_practice", "vet_practice"], "odds": 0.013, "word": "Something goes wrong in treatment", "lines": ["A procedure at {firm} went wrong, and the family hired a lawyer."] },
+    { "kinds": ["law_practice", "cpa_firm", "brokerage", "aero_consulting"], "odds": 0.01, "word": "Advice that cost a client money", "lines": ["A client says a missed deadline at {firm} cost them a fortune, and the dates are on their side."] },
+    { "kinds": ["electrical_contractor", "landscaping", "cleaning"], "odds": 0.012, "word": "Injuries and damage on the job", "lines": ["Somebody on a {firm} crew was hurt on a job, and the job site was a mess.", "Work by {firm} damaged a customer's house, and they want it made right."] },
+    { "kinds": ["auto_shop", "used_lot", "car_dealership"], "odds": 0.012, "word": "Repairs and cars that fail on the road", "lines": ["Brakes that came through {firm} failed on a highway. Everybody lived. The bills are long."] },
+    { "kinds": ["online_store", "startup", "space_startup"], "odds": 0.008, "word": "Products that break and data that leaks", "lines": ["Something {firm} sold caught fire on a charger, and three families want to be paid back."] }
+  ],
+  "partnerLine": "{partner} signed a deal for {firm} without telling you, and it went bad.",
+  "split": { "options": [0.5, 0.6, 0.75, 0.9], "close": 55, "bill": -14, "source": "tuning", "note": "Your part when there is a partner. close is how close somebody has to be to go into business with you, and bill is what it does to that when it goes under." },
+  "lines": {
+    "claim": "{why} The claim came to {total}. ", "insured": "Insurance paid {paid}. ", "firm": "{firm} paid {amount}. ", "loan": "It had to borrow {amount}. ",
+    "wall": "The other {amount} stopped at the business. Your own savings were never in it.", "you": "You are personally on the hook in a {form}, so {amount} came out of your own money.", "hold": "{holding} is the partner on paper, so {amount} came out of the parent company and the rest stopped there.",
+    "none": "Nobody had insurance for it.", "changed": "{firm} is a {form} now. The paperwork cost {fee}.", "changedTax": "{firm} is a {form} now. The paperwork cost {fee}, and the tax bill for changing was {tax}.",
+    "cpa": "A CPA went through your options for {fee}.", "cpaFree": "You went through the options yourself. You are a CPA, so nobody had to be paid.", "cpaFriend": "{who} went through your options for {fee}, half the usual price.",
+    "nudge": "Your CPA called about {firm}. As {form}, it could keep about {amount} more a year.", "dividend": "The company already paid tax on it, and you paid {tax} more because it is a dividend.", "with": "{partner} put in {amount} for {share} of it."
+  },
+  "cpa": { "fee": 650, "friend": 0.5, "close": 60, "good": 2, "gap": 6, "more": 9000, "source": "tuning", "careers": ["cpa_firm", "public_tax", "public_audit", "public_advisory", "industry_accounting"], "note": "good is how many years the advice stays current. gap is the least years between calls about changing, and more is how much a year it has to be worth." },
+  "risk": { "words": ["Low", "Some", "High"], "at": [0.01, 0.02] }
+}

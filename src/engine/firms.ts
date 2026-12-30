@@ -1,5 +1,5 @@
 // The math of a business you own: what it sells, what is left for you, and what it takes to make it bigger. Changes nothing.
-import { BUSINESS, FIRMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
+import { BUSINESS, FIRMS, FORMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
 import type { Firm, Life, Loan, Owned, Person, PersonWork } from './types'
 import { atLeast, judge, must, whole, type Need, type Standing } from './req'
 import { monthlyPayment } from './systems/loans'
@@ -94,10 +94,38 @@ export const habitCost = (f: Firm, list = habitsOf(f)) => profitOf(f) * list.red
 export const bossCost = (f: Firm, boss = bossOf(f)) => (boss.id === 'you' ? 0 : Math.max(boss.least, profitOf(f) * boss.share))
 /** Once investors own more than half, they pay you a salary to keep running it. */
 export const seatOf = (f: Firm) => { const s = FIRMS.sale.seat; return mineOf(f) < 0.5 ? clamp(profitOf(f) * s.share, s.least, s.most) : 0 }
+// ---- What kind it is on paper ----
+export const formOf = (f: Pick<Firm, 'form'>) => FORMS.list.find(x => x.id === (f.form ?? 'llc'))!
+export const taxedAs = (f: Pick<Firm, 'form' | 'asS'>) => (formOf(f).id === 'llc' && f.asS ? 's' : formOf(f).tax)
+export const formName = (f: Pick<Firm, 'form' | 'asS'>) => (formOf(f).id === 'llc' && f.asS ? FORMS.sTax.name : formOf(f).name)
+export const formFee = (f: Pick<Firm, 'form' | 'asS'>) => formOf(f).fee + (formOf(f).id === 'llc' && f.asS ? FORMS.sTax.fee : 0)
+export const coverOf = (f: Firm) => FORMS.cover.find(c => c.id === (f.cover ?? 'basic'))!
+/** Filings and insurance past what a plain LLC with basic insurance pays, which the running costs already hold. */
+export const extraOf = (f: Firm) => formFee(f) - formOf({}).fee + (coverOf(f).cost ? salesOf(f) * coverOf(f).cost : 0)
+/** A fair salary for the owner of a corporation. The rest of the year comes home another way. */
+export const wageOf = (f: Firm, take = takeOf(f)) => Math.round(Math.min(take, Math.max(FORMS.wage.least, Math.min(FORMS.wage.most, take * FORMS.wage[f.boss]))))
+/** Where your part of a year goes. salary owes payroll tax, dist is taxed like income without it, div is a dividend. tax is what the business pays, and stay is what is left inside after that. */
+export function payOut(f: Firm, take = takeOf(f)) {
+  const how = taxedAs(f)
+  if (how === 'pass') {
+    const kept = Math.round(take * keeping(f).share)
+    const tax = Math.round(kept * FIRMS.taxes.rate)
+    return { salary: take - kept, dist: 0, div: 0, kept, tax, corp: 0, stay: kept - tax }
+  }
+  const wage = wageOf(f, take)
+  if (how === 's') {
+    const kept = Math.min(take - wage, Math.round(take * keeping(f).share))
+    const tax = Math.round(kept * FIRMS.taxes.rate)
+    return { salary: wage, dist: take - wage - kept, div: 0, kept, tax, corp: 0, stay: kept - tax }
+  }
+  const corp = Math.round((take - wage) * FORMS.tax.corp)
+  const kept = Math.min(take - wage - corp, Math.round(take * keeping(f).share))
+  return { salary: wage, dist: 0, div: take - wage - corp - kept, kept, tax: corp, corp, stay: kept }
+}
 /** Profit in a normal year for everybody who owns it. */
-export const earnsOf = (f: Firm) => Math.max(1000, profitOf(f) - bossCost(f) - habitCost(f) - seatOf(f))
+export const earnsOf = (f: Firm) => Math.max(1000, profitOf(f) - bossCost(f) - habitCost(f) - seatOf(f) - extraOf(f))
 /** What comes home in a normal year, once what you leave inside has stayed there. */
-export const homeOf = (f: Firm) => Math.round(takeOf(f) * (1 - keeping(f).share))
+export const homeOf = (f: Firm) => { const p = payOut(f); return p.salary + p.dist + p.div }
 /** Your part of a normal year. */
 export const takeOf = (f: Firm) => Math.round(Math.max(1000, earnsOf(f) * mineOf(f) + seatOf(f)))
 /** What customers pay in a normal year. A better run place sells more, and there is always something left for the staff. */
@@ -113,9 +141,10 @@ export function splitOf(f: Firm, sales = salesOf(f), earns = earnsOf(f)) {
   const boss = Math.round(bossCost(f) + seatOf(f))
   const habits = Math.round(habitCost(f))
   const profit = Math.round(earns)
-  const total = Math.round(Math.max(sales, leastSales(f, profit + boss + habits)))
+  const extra = Math.round(extraOf(f))
+  const total = Math.round(Math.max(sales, leastSales(f, profit + boss + habits + Math.max(0, extra))))
   const goods = Math.round(total * k.goods)
-  const wages = Math.round(Math.max(total * 0.02, total * (1 - k.goods - k.other) - boss - habits - profit))
+  const wages = Math.round(Math.max(total * 0.02, total * (1 - k.goods - k.other) - boss - habits - profit - extra))
   return { sales: total, goods, wages, boss, habits, profit, other: total - goods - wages - boss - habits - profit }
 }
 export const teamOf = (f: Firm) => Math.max(1, Math.round(kindOf(f.careerId).staff * f.places * staffing(f).people)) + bossOf(f).people

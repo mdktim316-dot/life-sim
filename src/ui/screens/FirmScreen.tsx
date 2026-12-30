@@ -3,7 +3,8 @@ import type { Action, Firm, Life } from '../../engine'
 import { netOf } from '../../engine/books'
 import { attention } from '../../engine/systems/firm'
 import { FIRMS, LADDERS, careerById } from '../../engine/data'
-import { S as SEVERAL, awayFrom, allFirms, loanOf, pickFirm, tieOf, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, viewAs, teamOf, valueOf, type FirmPay } from '../../engine/firms'
+import { exposed } from '../../engine/forms'
+import { formName, S as SEVERAL, awayFrom, allFirms, loanOf, pickFirm, tieOf, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, viewAs, teamOf, valueOf, type FirmPay } from '../../engine/firms'
 import { doing, firstName, kidsOf } from '../../engine/systems/people'
 import { inline } from '../../engine/util'
 import { AmountSheet, Bar, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Toggle } from '../parts'
@@ -52,10 +53,11 @@ export function FirmScreen({ life: whole, id }: { life: Life; id?: string }) {
       <Row label="You take home" note={f.last ? `A normal year. Last year: ${money(f.last.take)}` : 'A normal year, before taxes'} value={money(takeOf(f))} />
       {f.last && <Row label="Sales last year" note={HOW[f.last.how]} value={money(f.last.sales)} />}
       <Row label="People on the payroll" value={teamOf(f).toLocaleString('en-US')} />
-      {mineOf(f) < 1 && <Row label="Your share" note="Investors own the rest" value={`${Math.round(mineOf(f) * 100)}%`} />}
+      {mineOf(f) < 1 && <Row label="Your share" note={f.owners?.length ? `${f.owners.map(o => o.name).join(' and ')} ${f.owners.length === 1 ? 'owns' : 'own'} the rest` : 'Investors own the rest'} value={`${Math.round(mineOf(f) * 100)}%`} />}
       <nav className="menulist flat">
         <MenuRow icon={icons.book} title="The books" note="Where the money goes, and the three statements" onClick={() => open('books', f.id)} />
         <MenuRow icon={icons.gavel} title="What it would sell for" note={f.years < 3 ? 'It grows for the first three years' : loan ? `You owe ${money(loan.balance)} on it` : 'See the price and who would buy'} right={short(valueOf(f, life.career.perf))} onClick={() => open('sellfirm', f.id)} />
+        <MenuRow icon={icons.scales} title={formName(f)} note={exposed(life, f) ? 'Trouble here can reach your savings' : 'Business type, taxes and insurance'} onClick={() => open('bizform', f.id)} />
         {whole.holding && <MenuRow icon={icons.bank} title={whole.holding.name} note="Everything you own together, and money between them" onClick={() => open('holding')} />}
       </nav>
 
