@@ -248,7 +248,7 @@ export const migrations: Record<number, (life: any) => any> = {
     life = JSON.parse(JSON.stringify(life).replace(/"(aero_(?:thermal|manufacturing|avionics|certification|missions))"/g, (_, id: string) => `"${MERGED[id]}"`))
     for (const p of life.pending) p.options = p.options.filter((o: any, i: number) => p.options.findIndex((x: any) => x.id === o.id) === i)
     for (const p of life.people) for (const w of [p.work, p.atHome?.job]) if (w?.careerId === 'aerospace_mgmt') w.level = SEAT[w.level] ?? w.level
-    for (const h of life.career.history) if (h.careerId === 'aerospace_mgmt' && h.level !== undefined) h.level = SEAT[h.level] ?? h.level
+    for (const h of life.career.history) if (h.careerId.startsWith('aerospace') && h.level !== undefined) h.level = newStep(h.employer, h.careerId, h.level)
     const job = life.career.job
     const aero = life.career.aero
     if (job && (job.careerId === 'aerospace' || job.careerId === 'aerospace_mgmt')) {

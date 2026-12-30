@@ -5,6 +5,7 @@ import type { Life, Setup } from './types'
 import { clamp, money, netWorth, sum } from './util'
 import { scoreLife } from './systems/score'
 import { generation, leftTo } from './lineage'
+import { employerOf, isAero, topStep } from './careers/aero'
 
 export interface Rule { fact: string; min?: number; max?: number }
 export interface Plate { id: string; group: string; plate: string; name: string; how: string; rules: Rule[] }
@@ -30,6 +31,8 @@ export function factsOf(life: Life): Facts {
   const byEmployer = new Map<string, number>()
   for (const j of jobs) byEmployer.set(j.employer, (byEmployer.get(j.employer) ?? 0) + j.years)
   const level = (id: string) => Math.max(life.memory.flags[`held_${id}`] ?? -1, career.job?.careerId === id ? career.job.level : -1)
+  // The last step at an aerospace company is a different step at each one
+  const topFlight = (id: string) => isAero(id) && [...career.history, ...(career.job ? [career.job] : [])].some(j => j.careerId === id && j.level !== undefined && j.level >= topStep(employerOf(j.employer), id))
   const ids = [...new Set(jobs.map(j => j.id))]
   const cars = [...life.pastCars.map(c => ({ id: c.modelId, years: c.to - c.from, paid: c.paid })), ...life.garage.map(c => ({ id: c.modelId, years: life.age - c.boughtAge, paid: c.paid }))]
   const homes = [...(life.pastHomes ?? []).map(h => ({ at: h.from, lived: h.lived })), ...(life.homes ?? []).map(h => ({ at: h.boughtAge, lived: h.lived }))]
@@ -53,7 +56,7 @@ export function factsOf(life: Life): Facts {
     peakNet: Math.max(netWorth(life) - left, ...snaps.map(net)), millionAt: snaps.find(s => net(s) >= 1000000)?.age ?? NEVER,
     comeback: low >= 0 && snaps.slice(low).some(s => net(s) >= 1000000) ? 1 : 0,
     missed: life.tally.missedPayments, interest: life.tally.interestPaid, rothYears: life.tally.rothYears, retiredAt: career.retiredAge ?? NEVER, goals: m.goals.filter(g => g.status === 'met').length,
-    topPay: Math.max(career.peakPay, ...jobs.map(j => j.pay)), careers: ids.length, tops: ids.filter(id => level(id) >= careerById(id).levels.length - 1 && (had(id) ?? -1) < careerById(id).levels.length - 1).length,
+    topPay: Math.max(career.peakPay, ...jobs.map(j => j.pay)), careers: ids.length, tops: ids.filter(id => (level(id) >= careerById(id).levels.length - 1 || topFlight(id)) && (had(id) ?? -1) < careerById(id).levels.length - 1).length,
     doctor: level('medicine') >= 1 && had('physician') === undefined ? 1 : 0, cpa: career.licenses.includes('cpa') && had('cpa') === undefined ? 1 : 0,
     years_law: inGroup('law'), years_teaching: inGroup('teaching'), years_served: inGroup('military', 'police', 'fire'), years_trade: inGroup('trade'),
     oneEmployer: most([...byEmployer.values()]), ownYears: years(id => !!careerById(id).selfEmployed),

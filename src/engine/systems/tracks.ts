@@ -7,7 +7,7 @@ import { stream } from '../rng'
 import { condNeeds } from '../standing'
 import { atLeast, judge, missingLine, must, whole, type Standing } from '../req'
 import { jobTitle, payBand } from './career'
-import { aeroLoad } from '../careers/aero'
+import { aeroLoad, employerOf, isAero, stepsOf } from '../careers/aero'
 
 export const familyOf = (t: Track): Family => TRACKING.families.find(f => f.id === t.family)!
 export const trackYears = (life: Life, id: string) => life.career.trackYears[id] ?? 0
@@ -57,6 +57,8 @@ export function trackStanding(life: Life, t: Track): Standing {
   return judge(needs)
 }
 
+/** The step under yours. Aerospace companies skip some of the seats in management. */
+const below = (job: Job) => (isAero(job.careerId) ? stepsOf(employerOf(job.employer), job.careerId).findLast(s => s.level < job.level)?.level ?? -1 : job.level - 1)
 export interface Move { kind: 'first' | 'easy' | 'near' | 'back' | 'late' | 'step'; line: string; perf: number; restart: boolean; down: boolean }
 /** What changing to this specialty costs. The first two years are free, then it costs time, and after that a level. */
 export function moveCost(life: Life, t: Track): Move {
@@ -69,8 +71,9 @@ export function moveCost(life: Life, t: Track): Move {
   if (trackYears(life, t.id) >= p.easy) return { kind: 'back', line: 'You have done this before, so it only takes a few months to catch up.', perf: p.nearPerf, restart: false, down: false }
   if (t.near.includes(now.id) || now.near.includes(t.id)) return { kind: 'near', line: 'Close to what you do now. Your performance dips while you learn it.', perf: p.nearPerf, restart: false, down: false }
   const lv = job ? careerById(job.careerId).levels[job.level] : null
-  const fall = !!job && years >= p.late && job.level > 0 && !lv?.special && !careerById(job.careerId).selfEmployed && !careerById(job.careerId).contract
-  if (fall) return { kind: 'step', line: `After ${years} years, this costs you a level. You go back to ${inline(careerById(job!.careerId).levels[job!.level - 1].title)} and work your way up again.`, perf: p.perf, restart: true, down: true }
+  const under = job ? below(job) : -1
+  const fall = !!job && years >= p.late && under >= 0 && !lv?.special && !careerById(job.careerId).selfEmployed && !careerById(job.careerId).contract
+  if (fall) return { kind: 'step', line: `After ${years} years, this costs you a level. You go back to ${inline(jobTitle(life, job!.careerId, under, job!.specialty, 0, job!.employer))} and work your way up again.`, perf: p.perf, restart: true, down: true }
   return { kind: 'late', line: 'Your years toward the next promotion start over, and your performance drops while you learn it.', perf: p.perf, restart: true, down: false }
 }
 /** What your pay becomes on the day you switch. */
@@ -80,7 +83,7 @@ export function payAfter(life: Life, t: Track, move = moveCost(life, t)): number
   const ratio = trackPay(life, t) / trackPay(life, trackOf(life))
   // Same pay means the very same number, not one rounded a few dollars away
   if (!move.down) return Math.abs(ratio - 1) < 0.005 ? job.pay : round(job.pay * ratio, 50)
-  const range = payBand({ ...life, career: { ...life.career, track: t.id } }, job.careerId, job.level - 1, life.city, job.specialty)
+  const range = payBand({ ...life, career: { ...life.career, track: t.id } }, job.careerId, below(job), life.city, job.specialty, job.employer)
   return round(Math.min(job.pay * ratio, band(range, 0.75)), 50)
 }
 
@@ -113,7 +116,7 @@ export function pickTrack(life: Life, id: string | null, free = false): string |
     say(life, 'choice', `You signed up for ${t.fellow === 1 ? 'a year' : `${t.fellow} years`} of extra training in ${inline(t.name)}, at ${money(TRACKING.fellow.pay)} a year.`)
     return null
   }
-  if (move.down) job.level--
+  if (move.down) job.level = below(job)
   if (move.restart) {
     job.yearsAtLevel = 0
     delete life.memory.flags.ready_promo

@@ -1,19 +1,21 @@
 # Where things stand
 
-Phase 7 is under way: `docs/PHASE7.md` holds the request and the defaults. Parts 1 to 7 are live.
+Phase 7 is done and live. `docs/PHASE7.md` holds the request and the defaults that were picked.
 
 ## Live
 
 https://mdktim316-dot.github.io/life-sim/ , version 0.8:
 
-- A whole life from birth, 66 careers, 19 kinds of business, 115 specialties, 949 events (840 with a choice), 16 long stories.
+- A whole life from birth, 66 careers, 19 kinds of business, 110 specialties, 948 events (839 with a choice), 16 long stories.
 - Real neighborhoods in 16 cities, each with its own rent, prices, schools and crime number, that change over a life.
 - School, teams, recruiting and pro football and basketball.
 - Coaching that starts from the position you played, with a record, firings and its own Hall of Fame.
 - One lifestyle setting, one investing area, advisers and 529 plans for everybody, under Assets.
 - One Engineering group: mechanical, civil, electrical, computer hardware and aerospace.
 - Damaged saves are kept, exported and never written over.
-- Aerospace with each employer's own ladder.
+- Aerospace with ten real companies, each with its own ladder, and a type-then-company way to pick one.
+- Promotions with short interviews, a resume page, and internships that show the company.
+- Navy and gold pop-ups, a quick childhood, and 40 or more ways to meet somebody.
 - Family, wills and playing on as your kid.
 - Owners have no boss. They open as many places as they can pay or borrow for, with the risk shown first, build a name up to a national brand, read real books, and sell all or part of it.
 - A spouse talks to you before retiring, and a card says when they do.
@@ -23,7 +25,7 @@ https://mdktim316-dot.github.io/life-sim/ , version 0.8:
 ## Unfinished
 
 - **Car photos: paused by the owner.** The code is ready and no photo is in, so every car shows its drawing. Don't pick it up until asked.
-- **Aerospace review.** A real engineer still has to go through `docs/AERO-REVIEW.md`. Least sure: pay above the middle levels, titles at BAE and Teledyne, the astronaut odds.
+- **Aerospace review.** A real engineer still has to go through `docs/AERO-REVIEW.md`. Least sure: the usual years on each step, fellow pay, and management titles above the second level.
 - **Neighborhood crime.** About a third of the neighborhoods show their city's number, marked not confirmed. Police departments publish better ones by address.
 - **Special careers** other than pro athlete still say Later: actor, musician, content creator, author, politician.
 - **Never tried on a real phone:** the share menu for feedback, and the saves export through it.

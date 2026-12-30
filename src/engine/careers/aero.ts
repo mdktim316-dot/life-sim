@@ -54,7 +54,7 @@ export function landAt(e: AeroEmployer, careerId: string, worth: number): AeroSt
   const all = stepsOf(e, careerId)
   return all.findLast(s => s.from <= worth) ?? all[0]
 }
-const worthOfRow = (careerId: string, row: number) => (careerId === 'aerospace' ? STARTS[row] : row)
+export const worthOfRow = (careerId: string, row: number) => (careerId === 'aerospace' ? STARTS[row] : row)
 /** Your record next to what this step takes. Doing the work already counts, and so does everything the plain ladder asks a stranger for. */
 export function aeroStanding(life: Life, o: { careerId: string; level: number; employer?: string }): Standing {
   const def = careerById(o.careerId)

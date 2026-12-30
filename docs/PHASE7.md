@@ -121,3 +121,13 @@ Update the topic files and docs/NEXT.md. Leave a short summary: what's live, wha
 - Each neighborhood can turn twice in a life, over 12 to 24 years. Cheap ones improve about a third of the time. Rent, home values and safety move together.
 - Lake houses, cabins, farms and horse ranches stand outside the city when no neighborhood has them.
 - If you never choose, you get an ordinary place that fits your pay.
+
+**Part 8**
+- What could be confirmed came from job postings, levels.fyi and OPM. What could not is at the top of `docs/AERO-REVIEW.md`: mostly the usual years on each step, fellow pay and management titles above the second level.
+- SpaceX postings use Lead Engineer, but it is a job with people under it, so it opens the management side there.
+- A step is worth the usual years it takes to get there. That is what decides where you land at another company, so moving never costs you your progress.
+- Every company has an opening each year, and they do not count against the rest of the job list.
+- A new aerospace graduate sees the five types first, then other engineering. Other engineers see their own field first.
+- Removed companies went to: L3Harris and Teledyne to RTX, United Launch Alliance and BAE to Lockheed Martin, Honeywell to GE Aerospace, Textron to Boeing, Rocket Lab, Relativity and Axiom to SpaceX, Stoke, Sierra and Intuitive Machines to Blue Origin, JPL and the FAA to NASA. Shares in one of them were paid out in cash after tax.
+- Years in two specialties that are now one were added together.
+- Honeywell and Textron are still employers for other kinds of engineers.

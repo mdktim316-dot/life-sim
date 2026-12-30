@@ -2,7 +2,7 @@
 import { AERO, APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, majorById, type AeroEmployer, type CareerDef } from './data'
 import type { Life } from './types'
 import { collegeDegree, isAero, meets } from './cond'
-import { aeroStanding, employerOf, ruleRow, stepsOf } from './careers/aero'
+import { aeroStanding, employerOf, landAt, ruleRow, stepsOf, worthOfRow } from './careers/aero'
 import { LANES, coachStep, coachPath, isCoach, laneNow, rowFor, spotStanding, tierOfTeam } from './careers/coach'
 import { bestLevel, condNeeds, entryStanding, promotionStanding } from './standing'
 import { judge, type Standing } from './req'
@@ -168,9 +168,11 @@ function payOf(life: Life, def: CareerDef, level: number): [number, number] {
   return [p[0] * (1 + (lv.bonus?.[0] ?? 0)), p[2] * (1 + (lv.bonus?.[1] ?? 0))]
 }
 /** Other ladders people move to from this one, and whether you could make the move today. */
-export function branches(life: Life, careerId: string): Branch[] {
+export function branches(life: Life, careerId: string, at?: AeroEmployer): Branch[] {
+  // At an aerospace company the way across starts and ends on that company's own steps
+  const own = (id: string, level: number) => jobTitle(life, id, at && isAero(id) ? landAt(at, id, worthOfRow(id, level)).level : level, null, 0, at && (at.name || AERO.startups[0]))
   return (LADDERS[careerId].branches ?? []).map(b => {
     const to = careerById(b.to)
-    return { from: jobTitle(life, careerId, b.from), to: jobTitle(life, b.to, b.level), field: to.name, careerId: b.to, why: b.why, standing: entryStanding(life, to, b.level) }
+    return { from: own(careerId, b.from), to: own(b.to, b.level), field: to.name, careerId: b.to, why: b.why, standing: entryStanding(life, to, b.level) }
   })
 }

@@ -4,17 +4,18 @@ import { fullTitle } from './systems/tracks'
 import { partTime, partPay } from './systems/hiring'
 import type { Life } from './types'
 import { money } from './util'
+import { employerOf, isAero, stepsOf } from './careers/aero'
 
 export interface Entry { kind: 'job' | 'part' | 'intern'; title: string; company: string; city?: string; from: number; to: number | null; pay?: string; line?: string; why?: string }
 export interface Resume { name: string; title: string; city: string; school: { name: string; what: string; note: string }[]; work: Entry[]; honors: { name: string; note?: string }[] }
 
 const place = (id?: string) => (id ? cityById(id).name : undefined)
 /** The first half of a ladder, then the second. */
-function lineFor(careerId: string, title: string, level?: number): string | undefined {
+function lineFor(careerId: string, title: string, level?: number, company?: string): string | undefined {
   const lines = (RESUME.jobs as Record<string, string[]>)[careerId]
   if (!lines) return (RESUME.extra as Record<string, string>)[careerId]
-  const levels = careerById(careerId).levels
-  const at = level ?? Math.max(0, levels.findIndex(l => title.includes(l.title)))
+  const levels = isAero(careerId) && company ? stepsOf(employerOf(company), careerId) : careerById(careerId).levels
+  const at = level ?? Math.max(0, careerById(careerId).levels.findIndex(l => title.includes(l.title)))
   return at >= Math.max(1, Math.ceil(levels.length / 2)) ? lines[1] ?? lines[0] : lines[0]
 }
 const hourly = (n: number) => `$${n.toFixed(2)} an hour`
@@ -48,8 +49,8 @@ function parts(life: Life): Entry[] {
 export function resume(life: Life): Resume {
   const { career, edu } = life
   const job = career.job
-  const work: Entry[] = career.history.map(h => ({ kind: 'job', title: h.title, company: h.employer, city: place(h.city), from: h.from, to: h.to, pay: `${money(h.lastPay)} a year`, line: lineFor(h.careerId, h.title, h.level), why: h.why }))
-  if (job) work.push({ kind: 'job', title: fullTitle(life), company: job.employer, city: place(life.city), from: job.startAge, to: null, pay: `${money(job.pay)} a year`, line: lineFor(job.careerId, job.title, job.level) })
+  const work: Entry[] = career.history.map(h => ({ kind: 'job', title: h.title, company: h.employer, city: place(h.city), from: h.from, to: h.to, pay: `${money(h.lastPay)} a year`, line: lineFor(h.careerId, h.title, h.level, h.employer), why: h.why }))
+  if (job) work.push({ kind: 'job', title: fullTitle(life), company: job.employer, city: place(life.city), from: job.startAge, to: null, pay: `${money(job.pay)} a year`, line: lineFor(job.careerId, job.title, job.level, job.employer) })
   work.push(...parts(life), ...interned(life))
   // Newest first: what you still do, then by the year it ended, then by the year it started
   work.sort((a, b) => (b.to ?? 999) - (a.to ?? 999) || Number(b.kind === 'job') - Number(a.kind === 'job') || b.from - a.from)

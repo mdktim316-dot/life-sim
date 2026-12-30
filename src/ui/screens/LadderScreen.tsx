@@ -7,6 +7,7 @@ import { CpaPanel } from './WorkScreen'
 import { OtherLadders } from './AeroScreen'
 import { employerOf, isAero } from '../../engine/careers/aero'
 import { bestLevel } from '../../engine/standing'
+import { inline } from '../../engine/util'
 import { Details, MenuRow, Needs, Page, Row, Section, Status, statusWord } from '../parts'
 import { short } from '../format'
 import { icons, iconOf } from '../icons'
@@ -49,7 +50,7 @@ export function LadderScreen({ life, id: arg }: { life: Life; id: string }) {
   const mine = isAero(id) && life.career.job?.careerId === id ? employerOf(life.career.job.employer) : undefined
   const at = AERO.employers.find(e => e.id === company) ?? mine
   const rungs = isAero(id) && !at ? [] : ladder(life, id, at)
-  const ways = branches(life, id)
+  const ways = branches(life, id, at)
   const best = bestLevel(life, def)
   const job = life.career.job
   const here = job?.careerId === id
@@ -78,7 +79,7 @@ export function LadderScreen({ life, id: arg }: { life: Life; id: string }) {
       {!here && best.standing.status !== 'ready' && <Section title="To get your foot in the door" aside={<Status s={best.standing} />}><Needs s={best.standing} /></Section>}
       {id === 'medicine' && <Section title="Specialties">{SPECIALTIES.map(s => <Row key={s.id} label={s.name} note={`${s.years} years of residency`} value={short(s.pay)} />)}</Section>}
       {tracks.length > 0 && <Details label={id === 'medicine' ? 'Where doctors go after residency' : 'What you can specialize in'}>{tracks.map(t => <div key={t.id} className="wayin"><b>{t.name}</b><small>{t.blurb} {trackWords(t)}.{t.exits.length > 0 && ` Leads to ${[...new Set(t.exits.map(x => careerById(x.to).name.toLowerCase()))].join(', ')}.`}</small></div>)}</Details>}
-      {ways.length > 0 && <Section title="Where people branch off"><nav className="menulist flat">{ways.map((w, i) => <MenuRow key={i} icon={iconOf(LADDERS[w.careerId].icon)} title={w.to} note={<>From {w.from.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())}. {w.why}. <Status s={w.standing} /></>} onClick={() => open('ladder', w.careerId)} />)}</nav></Section>}
+      {ways.length > 0 && <Section title="Where people branch off"><nav className="menulist flat">{ways.map((w, i) => <MenuRow key={i} icon={iconOf(LADDERS[w.careerId].icon)} title={w.to} note={<>From {inline(w.from)}. {w.why}. <Status s={w.standing} /></>} onClick={() => open('ladder', at && isAero(w.careerId) ? `${w.careerId}:${at.id}` : w.careerId)} />)}</nav></Section>}
       {outside.length > 0 && <Details label="Coming in from outside">{outside.map(r => <div key={r.key} className="wayin"><b>{r.title}</b>{r.outside.map((s, i) => <small key={i}>{s.needs.map(n => (n.need === 'Yes' ? n.label : `${n.label}: ${n.need}`)).join(', ')}. <Status s={s} word={statusWord(s)} /></small>)}</div>)}</Details>}
     </Page>
   )

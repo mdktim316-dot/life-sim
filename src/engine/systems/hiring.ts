@@ -9,6 +9,7 @@ import { condNeeds, entryStanding } from '../standing'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
 import { contractLeft, makeOpening, offerCard, openingStanding, payBand, takeJob } from './career'
 import { applyFx } from './events'
+import { isAero } from '../careers/aero'
 
 // ---- Part-time jobs ----
 export const partTime = (id: string | null): PartTime | null => PART_TIME.find(p => p.id === id) ?? null
@@ -149,8 +150,9 @@ export function callRecruiter(life: Life, want: Want): string | null {
   const now = job?.pay ?? life.career.history.at(-1)?.lastPay ?? 0
   const group = careerById(line).group
   const add = (def: typeof ready[number]['def'], level: number, city: string, times: [number, number]) => {
-    const top = payBand(life, def.id, level, city, job?.specialty ?? life.edu.specialty)
     const o = makeOpening({ ...life, city }, def, level, rng, job?.specialty ?? life.edu.specialty)
+    // An aerospace opening knows its own step and city, because every company has its own
+    const top = isAero(def.id) ? payBand(life, def.id, o.level, o.city, null, o.employer) : payBand(life, def.id, level, city, job?.specialty ?? life.edu.specialty)
     const base = Math.max(o.pay, def.group === group ? Math.min(now, top[2]) : 0)
     const offer: Opening = { ...o, id: uid(life, 'o'), pay: round(Math.min(base * rng.range(times[0], times[1]), top[2] * 1.12), 250), via: 'recruiter' }
     if (want === 'pay' && job && (offer.pay <= now || offer.employer === job.employer)) return
@@ -164,7 +166,7 @@ export function callRecruiter(life: Life, want: Want): string | null {
     for (const x of near.slice(0, 3 - out.length)) add(x.def, x.level, life.city, cfg.pay as [number, number])
   }
   if (want === 'step') {
-    const up = same && same.def.levels[same.level + 1] && entryStanding(life, same.def, same.level + 1).status !== 'no' ? [{ def: same.def, level: same.level + 1 }] : []
+    const up = same && same.def.levels[same.level + 1] && (isAero(same.def.id) || entryStanding(life, same.def, same.level + 1).status !== 'no') ? [{ def: same.def, level: same.level + 1 }] : []
     for (const x of [...up, ...ready.filter(x => (payBand(life, x.def.id, x.level, life.city, life.edu.specialty)[1]) > now * cfg.step)].slice(0, 3)) add(x.def, x.level, life.city, [1, 1.05])
   }
   if (want === 'hours') {

@@ -4,6 +4,7 @@ import { earned, factsOf } from './plates'
 export { generation, leftTo } from './lineage'
 import { CITIES, EXAMS, FAMILY, FIRMS, HEIRS, HOMES, LOANS, LOVE, PEOPLE, SCHOOL_TYPES, SPECIALTIES, STATE_SCHOOLS, balance, careerById, carModel, carName, cityById, gradProgram } from './data'
 import { hash, Rng } from './rng'
+import { isAero } from './careers/aero'
 import { FIRM_LOAN, equityOf, firmFrom, firmLoanCost, firmOf, licensesFor, mayRun, ownerWork, placesWord, successorOf, takeOf, valueOf } from './firms'
 import { borrow, sync, takeOverWords } from './systems/firm'
 import type { Ancestor, Car, EduLevel, Heir, Home, Kid, Life, Person, Pronoun, Role, Setup, Stage } from './types'
@@ -320,9 +321,10 @@ function grown(life: Life, from: Heir, rng: Rng) {
   const o = makeOpening(life, def, level, rng, specialty?.id ?? null)
   if (me.work) {
     const resident = doctor && level === 0
-    const title = resident || !work.title || doctor ? o.title : work.title
+    // A title at an aerospace company belongs to its own ladder
+    const title = resident || !work.title || doctor || isAero(def.id) ? o.title : work.title
     career.job = {
-      careerId: def.id, level, title, employer: o.employer, pool: o.pool, pay: Math.round(work.pay), yearsAtLevel: stay, years: resident ? Math.min(years, specialty!.years - 1) : Math.max(stay, Math.min(years, stay + level * 3)),
+      careerId: def.id, level: o.level, title, employer: o.employer, pool: o.pool, pay: Math.round(work.pay), yearsAtLevel: stay, years: resident ? Math.min(years, specialty!.years - 1) : Math.max(stay, Math.min(years, stay + level * 3)),
       startAge: 0, boss: `${rng.pick(PEOPLE.first[rng.pick(['she', 'he'] as const)])} ${rng.pick(PEOPLE.last)}`, stressShift: o.stressShift, specialty: specialty?.id ?? null,
     }
     career.job.startAge = me.age - career.job.years

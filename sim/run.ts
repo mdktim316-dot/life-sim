@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { MORE, PATHS, median, playLife, quantile, type Drive, type PathId, type Style } from './bots'
 import type { Life } from '../src/engine'
 import { careerById } from '../src/engine/data'
-import { employerOf, topStep } from '../src/engine/careers/aero'
+import { employerOf, isAero, topStep } from '../src/engine/careers/aero'
 
 const started = Date.now()
 const N = Number(process.argv[2] ?? 150)
@@ -28,7 +28,7 @@ const watch = (l: Life) => {
   const job = l.career.job
   if (!job) return
   // In aerospace the last title on the employer's own ladder is as far as that building goes
-  const end = job.careerId === 'aerospace' ? topStep(employerOf(job.employer), 'aerospace') : careerById(job.careerId).levels.length - 1
+  const end = isAero(job.careerId) ? topStep(employerOf(job.employer), job.careerId) : careerById(job.careerId).levels.length - 1
   const levels = careerById(job.careerId).levels
   const was = best.get(l) ?? { step: 0, top: false }
   best.set(l, { step: Math.max(was.step, end > 0 ? job.level / end : 0), top: was.top || !!levels[job.level].seat || (job.careerId === 'aerospace' && job.level >= end) })
