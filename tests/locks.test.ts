@@ -32,7 +32,7 @@ describe('Nothing hides until you qualify', () => {
     const life = baby()
     const menus: [FunctionComponent<any>, string[]][] = [
       [ActivitiesScreen, ['Shopping', 'Mind and Body', 'Fun', 'Home and city', 'Give back']],
-      [AssetsScreen, ['Business', 'Budget and lifestyle', 'Investments', '529 college plans', 'Loans', 'Net worth', 'Economy', 'Goals']],
+      [AssetsScreen, ['Budget and lifestyle', 'Investments', 'Loans', 'Net worth', 'Economy', 'Goals', 'Business']],
       [CareerScreen, ['My Job', 'My Team', 'Private Equity', 'People from work', 'My Resume', 'Start a Business']],
       [PeopleScreen, ['Dating', 'Plan the wedding', 'Have a child', 'People from work']],
       [SchoolScreen, ['How hard you study', 'Popularity', 'Teams', 'Clubs', 'SAT', 'Schools after this one', 'Choose a major', 'Internships']],
@@ -43,7 +43,11 @@ describe('Nothing hides until you qualify', () => {
   it('opens the 529 with a child and never before', () => {
     const life = grad()
     expect(lockOn(life, 'college529')).toMatch(/child/)
-    for (const page of [AssetsScreen, InvestScreen]) expect(draw(page, life)).toContain('529 college plans')
+    expect(draw(InvestScreen, life)).toContain('529 college plans')
+    // It lives under Investments only, and Business waits at the bottom of Assets
+    const assets = draw(AssetsScreen, life)
+    expect(assets).not.toContain('529')
+    expect(assets.indexOf('<b>Business</b>')).toBeGreaterThan(assets.indexOf('<b>Goals</b>'))
     life.people.push({ ...structuredClone(life.people[0]), id: 'kid1', role: 'child', age: 4, name: 'Sam Person', kid: { fund: 0 } } as never)
     expect(lockOn(life, 'college529')).toBeNull()
   })
