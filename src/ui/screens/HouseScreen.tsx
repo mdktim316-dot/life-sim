@@ -85,7 +85,7 @@ function Owned({ life, home }: { life: Life; home: Home }) {
 export function SellHomeSure({ life, home, onClose, onDone }: { life: Life; home: Home; onClose: () => void; onDone?: () => void }) {
   const s = saleOf(life, home)
   const parts = [`${money(s.fees)} goes to agents and fees`, ...(s.tax ? [`${money(s.tax)} to tax on the gain`] : []), ...(s.owed ? [`${money(s.owed)} to the mortgage`] : [])]
-  return <Sure title={`Sell the ${home.name}?`} yes="Sell it" text={`It would sell for about ${money(s.price)}. ${parts.join(', ')}. ${s.net >= 0 ? `You keep ${money(s.net)}.` : `You would have to pay ${money(-s.net)} to walk away.`}${home.use === 'live' ? ' You would move to a rented apartment.' : ''}${home.boughtAge === life.age ? ' Selling the year you bought it brings less.' : ''}`} onYes={() => { if (act({ t: 'sellHome', homeId: home.id })) onDone?.() }} onClose={onClose} />
+  return <Sure strip="green" title={`Sell the ${home.name}?`} yes="Sell it" text={`It would sell for about ${money(s.price)}. ${parts.join(', ')}. ${s.net >= 0 ? `You keep ${money(s.net)}.` : `You would have to pay ${money(-s.net)} to walk away.`}${home.use === 'live' ? ' You would move to a rented apartment.' : ''}${home.boughtAge === life.age ? ' Selling the year you bought it brings less.' : ''}`} onYes={() => { if (act({ t: 'sellHome', homeId: home.id })) onDone?.() }} onClose={onClose} />
 }
 function RefiSheet({ life, home, onClose }: { life: Life; home: Home; onClose: () => void }) {
   const [years, setYears] = useState(30)
@@ -93,7 +93,7 @@ function RefiSheet({ life, home, onClose }: { life: Life; home: Home; onClose: (
   const loan = loanOf(life, home)
   const q = refiQuote(life, home, years, out)
   return (
-    <Sheet title={loan ? 'Refinance' : 'Borrow against it'} onClose={onClose} foot={<button className="go" onClick={() => { if (act({ t: 'refiHome', homeId: home.id, years, cashOut: out })) onClose() }}><>Apply<small>{money(q.monthly)} a month</small></></button>}>
+    <Sheet strip="green" title={loan ? 'Refinance' : 'Borrow against it'} onClose={onClose} foot={<button className="go" onClick={() => { if (act({ t: 'refiHome', homeId: home.id, years, cashOut: out })) onClose() }}><>Apply<small>{money(q.monthly)} a month</small></></button>}>
       <div className="seg" role="radiogroup" aria-label="New loan length">{HOMES.mortgageRules.years.map(y => <button key={y} role="radio" aria-checked={y === years} onClick={() => setYears(y)}>{y} years</button>)}</div>
       {q.maxOut > 0 ? <Slide live label="Cash out" value={out} max={q.maxOut} step={1000} show={money} onSet={setOut} note={`Up to ${pct(HOMES.costs.cashOut)} of what it is worth, counting what you already owe.`} /> : <p className="note">You don't own enough of it yet to take cash out.</p>}
       <Row label="New rate" note={loan ? `You pay ${pct(loan.rate, 2)} now` : `With your ${Math.round(life.credit)} credit score`} value={pct(q.rate, 2)} tone={loan && q.rate < loan.rate ? 'good' : loan ? 'bad' : undefined} />

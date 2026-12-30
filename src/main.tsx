@@ -9,7 +9,9 @@ import './ui/styles.css'
 import { App } from './ui/App'
 import { watchScreen } from './ui/screen'
 import { boot } from './ui/store'
+import { watchUpdates } from './ui/update'
 
 watchScreen()
 createRoot(document.getElementById('root')!).render(<App />)
 boot()
+watchUpdates()

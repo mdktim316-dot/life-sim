@@ -49,6 +49,13 @@ const queue = (work: () => Promise<unknown>) => {
   return saving
 }
 
+/** Resolves once the last tap is on the phone */
+export const saved = () => saving
+/** A refresh for a new version comes back to the life you were in, not to the title */
+const BACK = 'odometer-back'
+export function leaveAt() { try { if (state.route === 'play' && state.life && !state.life.dead) sessionStorage.setItem(BACK, '1') } catch { /* Private browsing. It opens on the title. */ } }
+function cameBack() { try { const yes = sessionStorage.getItem(BACK) === '1'; sessionStorage.removeItem(BACK); return yes } catch { return false } }
+
 export async function boot() {
   let life: Life | null = null
   let past: PastLife[] = []
@@ -62,7 +69,7 @@ export async function boot() {
   const tips = loadTips(!life && !past.length && !problem)
   saveTips(tips)
   // The art page has no button. It opens from the address, for checking drawings
-  set({ route: location.hash === '#art' ? 'art' : 'title', life, past, tips, storage: !problem, from: life?.log.length ?? 0 })
+  set({ route: location.hash === '#art' ? 'art' : cameBack() && life ? 'play' : 'title', life, past, tips, storage: !problem, from: life?.log.length ?? 0 })
   if (problem) toast(problem)
   navigator.storage?.persist?.().catch(() => {})
 }

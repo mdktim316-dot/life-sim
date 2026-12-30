@@ -205,7 +205,7 @@ function GoalSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   const steps = { networth: [50000, 100000, 250000, 500000, 1000000, 2000000, 5000000], cash: [5000, 10000, 25000, 50000, 100000], carcash: [10000, 25000, 50000, 80000, 125000, 250000, 1000000], home: [100000, 200000, 300000, 500000, 1000000, 3000000, 10000000], salary: [60000, 80000, 100000, 150000, 250000, 500000] }[kind as 'networth'] ?? []
   const g: Goal = { id: 'x', kind, target: def.money ? (steps.includes(amount) ? amount : steps[2]) : 0, byAge, status: 'open', setAge: life.age, streak: 0 }
   return (
-    <Sheet title="Set a goal" onClose={onClose} foot={<button className="go" onClick={() => { if (act({ t: 'addGoal', kind, target: g.target, byAge })) onClose() }}>Set this goal</button>}>
+    <Sheet strip="green" title="Set a goal" onClose={onClose} foot={<button className="go" onClick={() => { if (act({ t: 'addGoal', kind, target: g.target, byAge })) onClose() }}>Set this goal</button>}>
       <div className="list">{GOAL_KINDS.map(k => <button key={k.kind} aria-pressed={k.kind === kind} onClick={() => setKind(k.kind)}><span>{k.label}<small>{k.hint}</small></span></button>)}</div>
       {def.money && <div className="chips">{steps.map(s => <button key={s} aria-pressed={g.target === s} onClick={() => setAmount(s)}>{short(s)}</button>)}</div>}
       <Slide live label="By age" value={byAge} min={life.age + 1} max={Math.max(life.age + 2, 90)} step={1} show={String} onSet={setByAge} />

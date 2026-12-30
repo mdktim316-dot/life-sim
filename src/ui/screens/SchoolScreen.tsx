@@ -248,7 +248,7 @@ function PayingSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   const now = life.edu.current!
   const rest = Math.max(0, now.yearlyCost - now.familyShare)
   return (
-    <Sheet title="Paying for it" onClose={onClose}>
+    <Sheet strip="green" title="Paying for it" onClose={onClose}>
       <Row label="A year, after aid" value={money(now.yearlyCost)} />
       <Row label="Your family covers" value={money(now.familyShare)} />
       <Row label="On you" note="Work and savings first, loans for the rest" value={money(rest)} />

@@ -36,7 +36,7 @@ export function DraftCard({ life, card }: { life: Life; card: Pending }) {
     </Sheet>
   )
   return (
-    <Sheet title={sign ? 'That is your name' : 'Undrafted'} foot={sign && <button className="go" onClick={() => act({ t: 'choose', option: 'sign' })}>{sign.label}</button>}>
+    <Sheet strip={sign ? 'gold' : 'red'} title={sign ? 'That is your name' : 'Undrafted'} foot={sign && <button className="go" onClick={() => act({ t: 'choose', option: 'sign' })}>{sign.label}</button>}>
       {sign ? <>
         <div className="hero small draft named"><small>{LEAGUE[league]}, round {night.round}</small><strong>Pick {night.pick}</strong><span>{night.team}</span></div>
         <Row label="Rookie contract" value={`${night.years} years`} />

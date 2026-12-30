@@ -48,6 +48,7 @@ import type { PastLife } from '../save/format'
 import { newsOf } from '../engine/result'
 import { useScreen } from './screen'
 import { TipCard } from './TipCard'
+import { refresh, useUpdate } from './update'
 import { pointsAt } from './tips'
 import { act, back, begin, go, hush, newSeed, open, starPast, tipNow, told, useGame, viewPast, type Page, type PageId } from './store'
 
@@ -55,6 +56,7 @@ export function App() {
   const g = useGame()
   return (
     <div className="app" onPointerDownCapture={g.toast ? hush : undefined}>
+      <UpdateBar busy={g.route === 'play' && (g.telling || !!g.result || !!g.pop || g.news !== null || g.due.length > 0 || !!g.life?.pending.length)} />
       {g.route === 'title' && <Title />}
       {g.route === 'setup' && <SetupScreen />}
       {g.route === 'about' && <AboutScreen />}
@@ -67,6 +69,13 @@ export function App() {
       {g.toast && <div className="toast" role="status">{g.toast}</div>}
     </div>
   )
+}
+
+/** A new version is on the phone. It sits above the page, so a choice or a pop-up always covers it, and it never does anything until it is tapped. */
+function UpdateBar({ busy }: { busy: boolean }) {
+  const [going, setGoing] = useState(false)
+  if (!useUpdate()) return null
+  return <aside className="update" role="status"><span>Update ready</span><button disabled={busy || going} onClick={() => { setGoing(true); refresh() }}>{going ? 'Saving' : 'Refresh'}</button></aside>
 }
 
 /** One finished life, opened from the record book. */

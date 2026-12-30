@@ -96,7 +96,7 @@ export function FirmScreen({ life }: { life: Life }) {
           <p className="note">After {FIRMS.kin.years} years here, you can hand it over from age {FIRMS.kin.age}.</p>
         </Sheet>
       ))}
-      {sheet === 'sell' && <Sure title={`Sell ${firm}?`} yes="Sell it" text={firmValue(life) > 0 ? `It would sell for about ${money(firmValue(life))} before taxes and fees. ${loan ? `The ${money(loan.balance)} loan gets paid off first. ` : ''}After that you need something else to do.` : 'It is too new for anyone to buy, so you would be closing it. After that you need something else to do.'} onYes={() => act({ t: 'quitJob' })} onClose={() => setSheet(null)} />}
+      {sheet === 'sell' && <Sure strip="green" title={`Sell ${firm}?`} yes="Sell it" text={firmValue(life) > 0 ? `It would sell for about ${money(firmValue(life))} before taxes and fees. ${loan ? `The ${money(loan.balance)} loan gets paid off first. ` : ''}After that you need something else to do.` : 'It is too new for anyone to buy, so you would be closing it. After that you need something else to do.'} onYes={() => act({ t: 'quitJob' })} onClose={() => setSheet(null)} />}
     </Page>
   )
 }

@@ -2,6 +2,20 @@
 
 These carry through every phase and **override `docs/SPEC.md`** where they differ. The newest section wins over older ones.
 
+## Phase 5: updates, one kind of pop-up, aerospace and feedback
+
+The request is in `docs/PHASE5.md`, word for word. Each step goes out on its own.
+
+### Step 1: updates and pop-ups
+
+- **Version.** The first part is `version` in `package.json`, now 0.6. The last part is the number of the publish, which GitHub counts, so it goes up by itself every time. About shows it with the date of that build. A build on a laptop says "test".
+- **Finding a new version.** The game asks for `version.json` when it opens and when you come back to it, once a minute at most. If the number is different it downloads the new copy in the background, and only then shows "Update ready". Nothing about the player is sent.
+- **Refresh** waits for the last save, reloads, and puts you back in the same life. The bar sits above the page, so every pop-up covers it and it can't be tapped during a choice. Nothing ever reloads by itself.
+- **Pop-ups are one light card.** Off-white, near-black text, the game dimmed behind it. The strip on top is gold for a win, red for bad news, blue for a choice and green for money. Titles are 28 px or more, body text 17 px or more, small notes 15 px or more.
+- **How the color is picked.** Bad news is always red. A promotion, a degree, a new car or home, a wedding or a birth is gold. Anything else that moved money is green. The rest is blue. The stamp says it in words too, so color is never the only sign.
+- **The full-screen moments are the same card now**, with an OK button. They no longer close by themselves after two seconds.
+- Menus that slide up are the same card, so there is only one thing to learn.
+
 ## Phase 4: the front of the game, school and sports
 
 The request is in `docs/PHASE4.md`, word for word. Each step went out on its own.
@@ -127,7 +141,7 @@ The request: income from your own business should have no cap, more locations sh
 ## Household work and payout cards
 
 - Results show the amount gained or lost alongside the old and new balances. Gigs show earnings and expenses separately. The successful book and film outcome assigns three quarters of the existing payout to book sales and the rest to film rights. This split is a storytelling choice. The total stays the same.
-- Pop-ups use a dark blue panel with lighter controls, pale text and signed amounts so color alone never has to signal a gain or loss.
+- Amounts on pop-ups are signed so color alone never has to signal a gain or loss.
 - Employed spouses can get raises of 1.5–4.5% within their current pay band. The yearly chance drops from 62% to 22% in a recession. Promotions still follow the existing career rules. Both make the news.
 - Working couples with a child under five can talk about staying home. Listening builds closeness and looking at numbers lowers stress. Both show the bank screen's annual budget with and without that paycheck. Defer once, split pickups, or take a year or until kindergarten at home. Returning to the same job and salary is guaranteed for simplicity.
 - From year two with the same part-time employer, each year has a 35% chance of a 25-cent hourly raise, capped at $1.50 extra. Changing hours preserves progress. Leaving resets it. Eligible adults with discipline of 60 or more have a 4% chance in a free year of an offer near the top of a related entry pay band. Qualifications still apply. The offer compares gross pay across both jobs and replaces both only on acceptance.

@@ -120,7 +120,7 @@ export function ListingPage({ life, id }: { life: Life; id?: string }) {
         {bad && !l.haggled && <p className="note">That gives you something to negotiate with.</p>}
       </Section>}
       {!room && <p className="warn soft">{dealer.trade && life.garage.length ? 'Your parking is full, so one of your cars would have to go in on trade.' : 'You have nowhere to park it. Sell something first.'}</p>}
-      {haggling && <Sheet title="Negotiate" onClose={() => setHaggling(false)}>
+      {haggling && <Sheet strip="green" title="Negotiate" onClose={() => setHaggling(false)}>
         <p className="note">You get one shot. {bad ? 'What the mechanic found is on your side.' : 'Push too hard and they may not move at all.'}</p>
         <div className="options gap">{DEALING.haggle.asks.map(a => <button key={a.id} onClick={() => { setHaggling(false); act({ t: 'haggle', listing: l.id, ask: a.id }) }}><b>{a.name}</b><small>Offer {money(Math.round((l.price * (1 - a.off)) / 50) * 50)}</small></button>)}</div>
       </Sheet>}
@@ -144,7 +144,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: Listing; onClose: () =>
   const stuck = full && !tradeIn
   const action: Action = { t: 'buyCar', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, months: pay === 'loan' ? months : 0, tradeIn }
   return (
-    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={stuck || (pay === 'cash' && !q.approved)} onClick={() => { if (act(action)) bought() }}>{stuck ? 'No room for it' : pay === 'loan' ? <>Apply for the loan<small>{money(q.monthly)} a month</small></> : !q.approved ? 'Not enough cash' : q.back > 0 ? 'Sign and take the check' : `Pay ${money(q.down)}`}</button>}>
+    <Sheet strip="green" title={l.name} onClose={onClose} foot={<button className="go" disabled={stuck || (pay === 'cash' && !q.approved)} onClick={() => { if (act(action)) bought() }}>{stuck ? 'No room for it' : pay === 'loan' ? <>Apply for the loan<small>{money(q.monthly)} a month</small></> : !q.approved ? 'Not enough cash' : q.back > 0 ? 'Sign and take the check' : `Pay ${money(q.down)}`}</button>}>
       <Pick label="Payment" value={pay} onPick={setPay} options={[{ id: 'cash', label: 'Pay cash' }, { id: 'loan', label: 'Finance' }]} />
       {dealer.trade && life.garage.length > 0 && <div className="chips">{life.garage.map(c => <button key={c.id} aria-pressed={tradeIn === c.id} onClick={() => setTrade(tradeIn === c.id ? null : c.id)}>Trade in the {carName(c.modelId)}</button>)}</div>}
       {pay === 'loan' && <>

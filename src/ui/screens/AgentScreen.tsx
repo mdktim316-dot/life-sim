@@ -124,7 +124,7 @@ export function HomeListingPage({ life, id }: { life: Life; id?: string }) {
         </>}
         {bad && !l.haggled && <p className="note">That gives you something to negotiate with.</p>}
       </Section>
-      {haggling && <Sheet title="Make an offer" onClose={() => setHaggling(false)}>
+      {haggling && <Sheet strip="green" title="Make an offer" onClose={() => setHaggling(false)}>
         <p className="note">You get one. {bad ? 'What the inspector found is on your side.' : 'Go too low and someone else may get it.'}</p>
         <div className="options gap">{HOMES.offers.asks.map(a => <button key={a.id} onClick={() => { setHaggling(false); act({ t: 'haggle', listing: l.id, ask: a.id }) }}><b>{a.name}</b><small>{money(Math.round((l.price * (1 - a.off)) / 500) * 500)}</small></button>)}</div>
       </Sheet>}
@@ -146,7 +146,7 @@ function BuySheet({ life, l, onClose }: { life: Life; l: HomeListing; onClose: (
   const step = max > 400000 ? 5000 : max > 40000 ? 1000 : 250
   const action: Action = { t: 'buyHome', listing: l.id, pay, down: pay === 'loan' ? q.down : 0, years: pay === 'loan' ? years : 0, use }
   return (
-    <Sheet title={l.name} onClose={onClose} foot={<button className="go" disabled={pay === 'cash' && !q.approved} onClick={() => { if (act(action)) { onClose(); back() } }}>{pay === 'loan' ? <>Apply for the mortgage<small>{money(q.total)} a month, everything included</small></> : !q.approved ? 'Not enough cash' : `Pay ${money(q.upfront)}`}</button>}>
+    <Sheet strip="green" title={l.name} onClose={onClose} foot={<button className="go" disabled={pay === 'cash' && !q.approved} onClick={() => { if (act(action)) { onClose(); back() } }}>{pay === 'loan' ? <>Apply for the mortgage<small>{money(q.total)} a month, everything included</small></> : !q.approved ? 'Not enough cash' : `Pay ${money(q.upfront)}`}</button>}>
       <Pick label="What for" value={use} onPick={setUse} options={[
         { id: 'live', label: 'Live in it', detail: life.housing === 'own' ? 'You move here and keep your old place until you sell it or rent it out.' : undefined, off: life.housing === 'barracks' ? 'on base' : undefined },
         { id: 'rent', label: 'Rent it out', detail: `About ${money(yearlyRent({ city: l.city, value: l.price, condition: l.condition }) / 12)} a month from tenants. Lenders want 20% down.` },

@@ -74,7 +74,7 @@ function Owned({ life, car }: { life: Life; car: Car }) {
 export function SellSure({ life, car, onClose, onDone }: { life: Life; car: Car; onClose: () => void; onDone?: () => void }) {
   const loan = life.money.loans.find(l => l.id === car.loanId)
   const price = salePrice(life, car)
-  return <Sure title={`Sell the ${carName(car.modelId)}?`} yes="Sell it" text={`You would get ${money(price)}.${loan ? ` ${money(loan.balance)} of that goes to the loan first${loan.balance > price ? ', and you cover the difference' : ''}.` : ''} Trading it in at a dealer pays a little less.`} onYes={() => { if (act({ t: 'sellCar', carId: car.id })) onDone?.() }} onClose={onClose} />
+  return <Sure strip="green" title={`Sell the ${carName(car.modelId)}?`} yes="Sell it" text={`You would get ${money(price)}.${loan ? ` ${money(loan.balance)} of that goes to the loan first${loan.balance > price ? ', and you cover the difference' : ''}.` : ''} Trading it in at a dealer pays a little less.`} onYes={() => { if (act({ t: 'sellCar', carId: car.id })) onDone?.() }} onClose={onClose} />
 }
 export function parking(life: Life) {
   const over = inStorage(life)

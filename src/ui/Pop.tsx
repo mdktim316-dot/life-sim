@@ -3,8 +3,8 @@ import type { Big } from '../engine'
 import { RESULT_WORDS, type Result } from '../engine/result'
 import { CarArt } from './CarArt'
 import { HomeArt } from './HomeArt'
-import { money, short } from './format'
-import { Needs } from './parts'
+import { money } from './format'
+import { Needs, Veil, type Strip } from './parts'
 import { NEWS } from '../engine/data'
 import { finish as close_, onward, popped, stay, type PageId } from './store'
 
@@ -89,12 +89,24 @@ const Picture = ({ big }: { big: Big }) => (
     {big.kind === 'milestone' && <Odometer to={Number(big.head.replace(/\D/g, ''))} />}
   </span>
 )
+/** Bad news is red whatever it was about. A real milestone is gold. Money that moved is green. The rest is the answer to a choice. */
+const stripOf = (r: Result): Strip => {
+  if (r.tone === 'bad') return 'red'
+  const art = NEWS.items[r.big?.id ?? '']?.art
+  if (r.big && r.big.kind !== 'news') return r.big.kind === 'milestone' ? 'green' : 'gold'
+  if (r.proceeds || art === 'coin' || r.changes.some(c => c.money)) return 'green'
+  return r.tone === 'good' ? 'gold' : 'blue'
+}
+/** The Age button sits under this card, so a tap already on its way must not close it unread */
+function useEarly() {
+  const [came] = useState(() => performance.now())
+  return () => performance.now() - came < 550
+}
 /** The answer to something you just did: what happened, what it changed and why. Done always goes back to the main screen. */
 export function Outcome({ r, news }: { r: Result; news?: boolean }) {
   // News is read, not finished: the year picks up where it stopped
-  // The Age button sits under this card, so a tap already on its way must not close it unread
-  const [came] = useState(() => performance.now())
-  const early = () => !!news && performance.now() - came < 550
+  const soon = useEarly()
+  const early = () => !!news && soon()
   const finish = () => { if (!early()) (news ? popped : close_)() }
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => { box.current?.focus({ preventScroll: true }) }, [])
@@ -103,7 +115,7 @@ export function Outcome({ r, news }: { r: Result; news?: boolean }) {
   const chips = r.changes.filter(c => !c.money)
   const done = <button key="done" className={r.lead || r.next ? 'ghost' : 'go'} onClick={finish}>{news ? NEWS.ok : RESULT_WORDS.done}</button>
   return (
-    <div className="veil center" onKeyDown={e => e.key === 'Escape' && finish()}>
+    <Veil center strip={stripOf(r)} onKeyDown={e => e.key === 'Escape' && finish()}>
       <div className={`outcome ${r.tone}`} role="alertdialog" aria-modal="true" aria-label={r.title} tabIndex={-1} ref={box}>
         <div className="scroll">
           {r.big && r.big.kind !== 'milestone' && <Art big={r.big} />}
@@ -127,25 +139,29 @@ export function Outcome({ r, news }: { r: Result; news?: boolean }) {
           {done}
         </footer>
       </div>
-    </div>
+    </Veil>
   )
 }
-/** A quick stop for something worth stopping for. Tap anywhere to move on, or wait and it goes by itself. */
+/** Something worth stopping for: a promotion, a wedding, the first million. */
 export function Pop({ big }: { big: Big }) {
-  useEffect(() => {
-    const timer = setTimeout(popped, big.kind === 'milestone' ? 2600 : 2300)
-    return () => clearTimeout(timer)
-  }, [])
+  const early = useEarly()
+  const done = () => { if (!early()) popped() }
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => { box.current?.focus({ preventScroll: true }) }, [])
+  const kind = big.kind as Exclude<Big['kind'], 'news'>
+  const rise = kind === 'promotion' && big.from !== undefined && big.to !== undefined
   return (
-    <button className={`pop ${big.kind}`} onClick={popped} aria-live="assertive">
-      <span className="rays" aria-hidden="true" />
-      <span className="popcard">
-        <Art big={big} />
-        <small>{big.kind !== 'news' && TITLE[big.kind]}</small>
-        {big.kind !== 'milestone' && <strong>{big.head}</strong>}
-        {big.from !== undefined && big.to !== undefined && big.kind === 'promotion' ? <span className="popsub">{big.sub}<b>{short(big.from)} to <Roll from={big.from} to={big.to} show={n => money(Math.round(n / 50) * 50)} /></b></span> : big.sub && big.kind !== 'milestone' && <span className="popsub">{big.sub}</span>}
-        {big.kind === 'milestone' && <span className="popsub">You passed {big.head}</span>}
-      </span>
-    </button>
+    <Veil center strip={kind === 'milestone' ? 'green' : 'gold'} onClick={e => e.target === e.currentTarget && done()} onKeyDown={e => e.key === 'Escape' && done()}>
+      <div className={`outcome moment ${kind}`} role="alertdialog" aria-modal="true" aria-label={`${TITLE[kind]}. ${big.head}`} tabIndex={-1} ref={box}>
+        <div className="scroll">
+          <Art big={big} />
+          <span className="stamp">{TITLE[kind]}</span>
+          <h2>{kind === 'milestone' ? `You passed ${big.head}` : big.head}</h2>
+          {big.sub && kind !== 'milestone' && <p className="story">{big.sub}</p>}
+          {rise && <p className="rise"><small>{money(big.from!)} to</small><b><Roll from={big.from!} to={big.to!} show={n => money(Math.round(n / 50) * 50)} /></b></p>}
+        </div>
+        <footer><button className="go" onClick={done}>{NEWS.ok}</button></footer>
+      </div>
+    </Veil>
   )
 }

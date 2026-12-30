@@ -12,9 +12,8 @@ import { money } from './format'
 import { iconOf, icons } from './icons'
 import { MenuRow, Section, Sure, Toggle } from './parts'
 import { ImportButton, exportLife } from './screens/ProfileScreen'
+import { VERSION, builtOn } from './update'
 import { go, leave, switchTips, tipsAgain, useGame, visit } from './store'
-
-declare const __VERSION__: string
 
 /** A page off the title screen, with one way back. */
 export const Stand = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) => (
@@ -59,7 +58,7 @@ export function Title() {
           <button onClick={() => visit('lives')}>{icons.crown}<span>Best lives<small>{past.length ? `${past.length === 1 ? '1 life' : `${past.length} lives`}, best ${best}` : 'None yet'}</small></span></button>
           <button onClick={() => visit('plates')}>{icons.medal}<span>Plates<small>{plates} of {PLATES.length}</small></span></button>
           <button onClick={() => visit('settings')}>{icons.gear}<span>Settings<small>Saves and tips</small></span></button>
-          <button onClick={() => visit('about')}>{icons.book}<span>About<small>Version {__VERSION__}</small></span></button>
+          <button onClick={() => visit('about')}>{icons.book}<span>About<small>Version {VERSION}</small></span></button>
           <Toggle label="Tips while I play" on={tips.on} onSet={switchTips} />
         </nav>
       </main>
@@ -79,7 +78,7 @@ export function AboutScreen() {
         <div className="mark"><CarArt id="240z/base/1972" color="dats_orange_918" /></div>
         <h2>Odometer</h2>
         <p>{a.pitch}</p>
-        <small>Version {__VERSION__}</small>
+        <small>Version {VERSION}, {builtOn()}</small>
       </div>
       <Section title="What makes it different"><ul className="points">{a.different.map(d => <li key={d.title}><i>{iconOf(d.icon)}</i><span><b>{d.title}</b>{d.text}</span></li>)}</ul></Section>
       <Section title="How it works"><ol className="points steps">{a.how.map((h, i) => <li key={h}><i>{i + 1}</i><span>{h}</span></li>)}</ol></Section>

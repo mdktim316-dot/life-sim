@@ -47,7 +47,15 @@ export function Toggle({ label, note, on, onSet }: { label: string; note?: React
 export function Bar({ value, max = 100, tone }: { value: number; max?: number; tone?: string }) {
   return <span className={`bar ${tone ?? ''}`}><i style={{ width: `${Math.max(0, Math.min(100, (value / max) * 100))}%` }} /></span>
 }
-export function Sheet({ title, onClose, children, foot }: { title: string; onClose?: () => void; children: ReactNode; foot?: ReactNode }) {
+/** The color across the top of a pop-up says what kind it is: a win, bad news, a choice or money. */
+export type Strip = 'gold' | 'red' | 'blue' | 'green'
+/** What every pop-up sits on. The game stays behind it, dimmed. It goes outside the page it opened from, so a swipe on it can only ever move the pop-up. */
+export function Veil({ strip, center, children, ...rest }: { strip: Strip; center?: boolean; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
+  const veil = <div className={`veil ${strip}${center ? ' center' : ''}`} {...rest}>{children}</div>
+  const host = document.querySelector('.app')
+  return host ? createPortal(veil, host) : veil
+}
+export function Sheet({ title, onClose, children, foot, strip = 'blue' }: { title: string; onClose?: () => void; children: ReactNode; foot?: ReactNode; strip?: Strip }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const last = document.activeElement as HTMLElement | null
@@ -59,18 +67,15 @@ export function Sheet({ title, onClose, children, foot }: { title: string; onClo
       last?.focus?.({ preventScroll: true })
     }
   }, [])
-  const sheet = (
-    <div className="veil" onClick={e => e.target === e.currentTarget && onClose?.()}>
+  return (
+    <Veil strip={strip} onClick={e => e.target === e.currentTarget && onClose?.()}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={box}>
         <header><h2>{title}</h2>{onClose && <button className="icon" aria-label="Close" onClick={onClose}>{icons.close}</button>}</header>
         <div className="scroll">{children}</div>
         {foot && <footer>{foot}</footer>}
       </div>
-    </div>
+    </Veil>
   )
-  // Outside the page it opened from, so a swipe on it can only ever move the sheet
-  const host = document.querySelector('.app')
-  return host ? createPortal(sheet, host) : sheet
 }
 /** Choose how much money to move. */
 export function AmountSheet({ title, max, verb, note, onDone, onClose }: { title: string; max: number; verb: string; note?: (n: number) => ReactNode; onDone: (n: number) => void; onClose: () => void }) {
@@ -78,7 +83,7 @@ export function AmountSheet({ title, max, verb, note, onDone, onClose }: { title
   const unit = top > 200000 ? 5000 : top > 20000 ? 500 : top > 2000 ? 100 : 10
   const [n, setN] = useState(Math.min(top, Math.max(unit, Math.round(top / 2 / unit) * unit)))
   return (
-    <Sheet title={title} onClose={onClose} foot={<button className="go" disabled={n <= 0} onClick={() => { onDone(n); onClose() }}>{verb} {money(n)}</button>}>
+    <Sheet strip="green" title={title} onClose={onClose} foot={<button className="go" disabled={n <= 0} onClick={() => { onDone(n); onClose() }}>{verb} {money(n)}</button>}>
       <Slide live label="Amount" value={n} max={top} step={1} show={money} onSet={v => setN(v >= top * 0.99 ? top : Math.round(v / unit) * unit)} />
       <div className="chips">{[0.25, 0.5, 0.75, 1].map(f => <button key={f} onClick={() => setN(f === 1 ? top : Math.round((top * f) / unit) * unit)}>{f === 1 ? `All ${money(top)}` : `${f * 100}%`}</button>)}</div>
       {note && <p className="note">{note(n)}</p>}
@@ -86,8 +91,8 @@ export function AmountSheet({ title, max, verb, note, onDone, onClose }: { title
   )
 }
 /** Asks once more before something you can't take back. */
-export function Sure({ title, text, yes, onYes, onClose }: { title: string; text: string; yes: string; onYes: () => void; onClose: () => void }) {
-  return <Sheet title={title} onClose={onClose} foot={<><button className="ghost" onClick={onClose}>Never mind</button><button className="go danger" onClick={() => { onYes(); onClose() }}>{yes}</button></>}><p>{text}</p></Sheet>
+export function Sure({ title, text, yes, strip, onYes, onClose }: { title: string; text: string; yes: string; strip?: Strip; onYes: () => void; onClose: () => void }) {
+  return <Sheet strip={strip} title={title} onClose={onClose} foot={<><button className="ghost" onClick={onClose}>Never mind</button><button className="go danger" onClick={() => { onYes(); onClose() }}>{yes}</button></>}><p>{text}</p></Sheet>
 }
 
 /** A full-screen page. The X always goes straight back to the main screen. On a laptop, the one that is always open has none. */
