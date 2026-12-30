@@ -73,7 +73,7 @@ export function CoachScreen({ life: real }: { life: Life }) {
         </> : <p className="note">Your first season goes here: wins, losses, the playoffs, awards and where your {unitName(life)} ranked.</p>}
       </Section>
       <Details label="What each level pays">
-        {coachPath(life).titles.map((t, level) => t && <Row key={level} label={t} note={LANES.map(l => `${l === 'pro' ? PROS.leagues[leagueFor(life)].name : l === 'hs' ? 'High school' : 'Big college'} ${short(rowFor(life, l, level, 2)[1])}`).join(', ')} value="" />)}
+        {coachPath(life).titles.map((t, level) => t && <Row key={level} label={t} note={LANES.filter(l => COACHING.lanes[l].craft[level] !== null).map(l => `${l === 'pro' ? PROS.leagues[leagueFor(life)].name : l === 'hs' ? 'High school' : 'Big college'} ${short(rowFor(life, l, level, 2)[1])}`).join(', ')} value="" />)}
         <p className="note">The middle of the range. High school pay includes teaching.</p>
       </Details>
       {pick && <Sheet title={name(pick, PLAN.find(p => p[0] === pick)![1])} onClose={() => setPick(null)}>

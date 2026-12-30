@@ -31,6 +31,12 @@ describe('the path follows the position', () => {
       expect(ladder(player(1, sport, p.id, 0), 'coaching').slice(1).map(r => r.title)).toEqual(list)
     }
   })
+  it('shows pay for the place you are in', () => {
+    const life = hired(player(2, 'football', 'DB', 6), 'college')
+    const row = ladder(life, 'coaching').find(r => r.level === life.career.job!.level)!
+    expect(life.career.job!.pay).toBeGreaterThanOrEqual(row.pay![0] * 0.99)
+    expect(life.career.job!.pay).toBeLessThanOrEqual(row.pay![1] * 1.01)
+  })
   it('gives basketball an offense, defense or big man focus', () => {
     expect(coachPath(player(1, 'basketball', 'PG', 0)).side).toBe('offense')
     expect(coachPath(player(1, 'basketball', 'SF', 0)).side).toBe('defense')

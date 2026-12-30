@@ -2,7 +2,7 @@
 import { APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, majorById, type CareerDef } from './data'
 import type { Life } from './types'
 import { collegeDegree, meets } from './cond'
-import { LANES, coachStep, coachPath, isCoach, laneNow, rowFor, spotStanding } from './careers/coach'
+import { LANES, coachStep, coachPath, isCoach, laneNow, rowFor, spotStanding, tierOfTeam } from './careers/coach'
 import { bestLevel, condNeeds, entryStanding, promotionStanding } from './standing'
 import { judge, type Standing } from './req'
 import { jobTitle, payBand } from './systems/career'
@@ -96,6 +96,7 @@ export function ladder(life: Life, careerId: string): Rung[] {
 /** A coach climbs by position, and the same rung pays very differently in a high school and in the pros. */
 function coachRungs(life: Life, job: Life['career']['job'], best: ReturnType<typeof bestLevel>): Rung[] {
   const lane = laneNow(life)
+  const tier = job && lane === 'college' ? tierOfTeam(life, job.employer) : 3
   const start = !job && best.standing.status === 'ready' ? best.level : -1
   const next = job ? coachStep(life)?.level ?? 99 : start < 0 ? 0 : 99
   const show = coachPath(life).titles.flatMap((title, level) => (title ? [{ title, level }] : []))
@@ -104,8 +105,8 @@ function coachRungs(life: Life, job: Life['career']['job'], best: ReturnType<typ
   const first: Rung = { key: 'b0', title: 'Player', state: ready ? 'done' : playing ? 'here' : 'ahead', years: 'High school, college or pro', level: null, pay: null, rules: [], standing: null, outside: [] }
   return [first, ...show.map(({ title, level }): Rung => {
     const all = LANES.map(l => rowFor(life, l, level))
-    const row = job ? rowFor(life, lane, level) : [Math.min(...all.map(r => r[0])), 0, Math.max(...all.map(r => r[2]))]
-    const s = spotStanding(life, { lane: job ? lane : 'hs', tier: 3, level })
+    const row = job ? rowFor(life, lane, level, tier) : [Math.min(...all.map(r => r[0])), 0, Math.max(...all.map(r => r[2]))]
+    const s = spotStanding(life, { lane: job ? lane : 'hs', tier, level })
     return {
       key: `l${level}`, title, level, pay: [row[0], row[2]], years: level === 4 ? 'As long as you win' : 'About 2 to 6 years',
       state: job ? (level < job.level ? 'done' : level === job.level ? 'here' : level === next ? 'next' : 'ahead') : level === start ? 'open' : level < start ? 'done' : level === next ? 'next' : 'ahead',
