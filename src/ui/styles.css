@@ -24,6 +24,7 @@ main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -
 .menulist.flat { gap: 8px; }
 .menurow > i { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px; background: var(--raised); color: var(--road); flex: none; }
 .menurow > span { flex: 1; min-width: min-content; } @media (max-width: 345px) { .menurow { gap: 10px; } } .menurow b { display: block; font-weight: 600; font-size: 17.5px; line-height: 1.25; } .menurow small { display: block; line-height: 1.35; }
+.menurow.sub { min-height: 54px; padding: 7px 14px 7px 72px; } .menurow.sub b { font-size: 16px; font-weight: 500; } .menurow.sub strong { font-size: 16px; }
 .menurow > svg { width: 18px; color: var(--soft); flex: none; }
 .menurow > em { font-style: normal; font-weight: 600; font-size: 13px; padding: 3px 8px; border-radius: 6px; background: var(--sun); color: var(--on-sun); }
 .menurow:active { background: var(--panel); }

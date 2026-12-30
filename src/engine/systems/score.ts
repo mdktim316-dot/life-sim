@@ -1,4 +1,4 @@
-import { equityOf, successorOf } from '../firms'
+import { firmTakers } from '../firms'
 import { balance, careerById, carModel, carName, cityById, majorById } from '../data'
 import type { Life, Person, ScorePart, Summary } from '../types'
 import { clamp, inline, money, netWorth, sum } from '../util'
@@ -12,9 +12,16 @@ const after = (p: Person) => (p.work ? article(doing(p)) : p.age < 18 ? `who is 
 /** Who gets what. A spouse normally takes half and the kids split the rest. The share of a child who has died goes to their own kids, and any family left stands in if there is nobody else. A child who works in your business gets it whole, and everybody splits the rest. */
 export function heirsOf(life: Life): { person: Person; share: number; firm?: number }[] {
   const all = Math.max(0, Math.round(netWorth(life)))
-  const taker = successorOf(life)
-  const firm = taker ? Math.min(all, Math.round(equityOf(life))) : 0
-  const estate = all - firm
+  // Every business with a child working in it goes to that child
+  const takers = firmTakers(life)
+  let left = all
+  const firmPart = new Map<string, number>()
+  for (const t of takers) {
+    const n = Math.min(left, Math.round(t.equity))
+    left -= n
+    firmPart.set(t.who.id, (firmPart.get(t.who.id) ?? 0) + n)
+  }
+  const estate = left
   const mate = spouseOf(life)
   const kids = kidsOf(life)
   const branches = [...kids.map(k => [k]), ...life.people.filter(p => p.role === 'child' && !p.alive).map(k => life.people.filter(p => p.alive && p.role === 'grandchild' && p.of === k.id)).filter(b => b.length)]
@@ -26,7 +33,8 @@ export function heirsOf(life: Life): { person: Person; share: number; firm?: num
     ...(mate ? [{ person: mate, share: spouse }] : []),
     ...next.flatMap((branch, i) => branch.map((person, j) => {
       const share = part(part(estate - spouse, next.length, i), branch.length, j)
-      return person === taker ? { person, share: share + firm, firm } : { person, share }
+      const firm = firmPart.get(person.id)
+      return firm === undefined ? { person, share } : { person, share: share + firm, firm }
     })),
   ]
 }

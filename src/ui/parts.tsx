@@ -110,8 +110,8 @@ export function Page({ title, aside, children, foot }: { title: string; aside?: 
   )
 }
 /** One row of a menu: icon, name, one line of what is going on in there. */
-export const MenuRow = ({ icon, title, note, onClick, tag, right, dim }: { icon?: ReactNode; title: ReactNode; note?: ReactNode; onClick: () => void; tag?: string; right?: ReactNode; dim?: boolean }) => (
-  <button className={dim ? 'menurow dim' : 'menurow'} onClick={onClick}>{icon && <i>{icon}</i>}<span><b>{title}</b>{note && <small>{note}</small>}</span>{tag && <em>{tag}</em>}{right && <strong>{right}</strong>}{dim ? icons.lock : icons.next}</button>
+export const MenuRow = ({ icon, title, note, onClick, tag, right, dim, sub }: { /** One of the things the row above it counts */ sub?: boolean; icon?: ReactNode; title: ReactNode; note?: ReactNode; onClick: () => void; tag?: string; right?: ReactNode; dim?: boolean }) => (
+  <button className={`menurow${dim ? ' dim' : ''}${sub ? ' sub' : ''}`} onClick={onClick}>{icon && <i>{icon}</i>}<span><b>{title}</b>{note && <small>{note}</small>}</span>{tag && <em>{tag}</em>}{right && <strong>{right}</strong>}{dim ? icons.lock : icons.next}</button>
 )
 export const statusWord = (s: Standing) => (s.status === 'ready' ? 'You qualify' : s.status === 'close' ? `Close call, ${Math.round(s.odds * 100)}%` : `${s.needs.filter(n => !n.ok).length} to go`)
 export const Status = ({ s, word }: { s: Standing; word?: string }) => <em className={`status ${s.status}`}>{word ?? statusWord(s)}</em>

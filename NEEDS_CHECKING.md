@@ -314,6 +314,7 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | --- | --- | --- |
 | whole file | Sales, cost, staff and profit for each kind of business are our estimates, set near the sources named on each row. The rest of the rules are ours. | tuning |
 | sale | Fees, tax and what each kind of buyer pays are our estimates. | tuning |
+| several | What it costs to set up and keep a parent company, and how much related businesses help each other, are our estimates. | tuning |
 | kin | About 30% of family firms reach a second owner in the studies people quote, and those counted every sale as a failure. We make it a choice instead. | tuning |
 | kinds.electrical_contractor | Read from a search summary that listed this page with others, not from the page itself. Contractors sold for about 4.5 to 7.5 times profit in the middle, and 9 to 13 for regional groups. The margin is our estimate. | [link](https://www.acquirecalc.com/industry-multiples/hvac) |
 | kinds.cleaning | Read from a search summary that listed this page with others, not from the page itself. Commercial cleaning listings showed owners earning about 25% of sales and asking about 2.5 times that. We lower the margin for places somebody else runs. | [link](https://bigideasdb.com/is-a-cleaning-business-profitable) |

@@ -6,7 +6,7 @@ import { appeal, around, looksLeft, readiness, ringsFor, scenesOpen, splitFor, w
 import { adoptView, babyOdds, canSave, clinicView, gradeOf, kidRoom, planView, reportCard } from '../../engine/systems/kids'
 import { custodyShare, doing, firstName, inLawOf, kidsBill, kidsOf, littleOnes, mateOf, mateView, roleName, traitOf } from '../../engine/systems/people'
 import { k12Of } from '../../engine/systems/past'
-import { firmOf, placesWord } from '../../engine/firms'
+import { allFirms, placesWord } from '../../engine/firms'
 import { knowsWorth, worthOf } from '../../engine/systems/worth'
 import { cityCost } from '../../engine/util'
 import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Sure, Toggle } from '../parts'
@@ -103,7 +103,7 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
         <Row label="Owes" value={money(worth.debt)} tone={worth.debt > 0 ? 'bad' : undefined} />
       </Section>}
 
-      {kid && p.age >= 18 && firmOf(life) && !kid.firm?.owns && !kid.retiredAt && <nav className="menulist flat"><MenuRow icon={icons.box} title="The family business" note={kid.firm ? `${name} works at ${firmOf(life)!.name}` : `Bring ${name} into ${firmOf(life)!.name}`} onClick={() => open('firm')} /></nav>}
+      {kid && p.age >= 18 && !kid.firm?.owns && !kid.retiredAt && allFirms(life).length > 0 && <nav className="menulist flat">{allFirms(life).filter(o => !kid.firm || kid.firm.at === o.job.firm!.name).map(o => <MenuRow key={o.job.firm!.id} icon={icons.box} title="The family business" note={kid.firm ? `${name} works at ${o.job.firm!.name}` : `Bring ${name} into ${o.job.firm!.name}`} onClick={() => open('firm', o.job.firm!.id)} />)}</nav>}
 
       <Section title="This year">
         <div className="options">

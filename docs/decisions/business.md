@@ -36,6 +36,16 @@
 - **If you die first**, the child who has worked there longest keeps it and the rest of the family splits everything else. If nobody works there, a grown child you play next can keep it by buying out the others, on a loan if it can carry one, or let it be sold.
 - One you inherited counts for plates only once you have made it half again as big.
 
+## More than one
+
+- Your main business is your job (`career.job.firm`). Any others are in `life.firms`, each with its own job, firm and how well it runs. Every firm has an `id`, and its loan points at it.
+- The second one needs a holding company (`life.holding`): $3,000 to set up and $1,200 a year, our estimates. It holds cash, keeps a yearly book, and closes by itself when nothing is left under it.
+- `combined` in `books.ts` adds every set of books and the parent company. Money sent from one to another is `moved` in both, so it cancels. Books of a sold one stay in `holding.gone` so old years still add up.
+- With a regular job, or retired, a new one opens with a manager. You can't run one yourself while you work somewhere else. Leave a business somebody else runs and it stays yours. One you run yourself gets sold.
+- Every other business you run yourself takes 16 hours a week and pulls down how all of them run. Managers settle a side business at 60, a head office at 65.
+- Related kinds help each other (`several.links`), 12% at most. The page says how much and why. Unrelated ones do nothing.
+- Each one goes to the grown child who works there. If nobody works in any of them, one child can be offered the biggest.
+
 ## How often it gets big
 
 - In a test that opens at 30 with the money in hand, an owner who works a normal week, saves some and never outgrows what they can look after ends up with 1 to 40 places. About 1 in 10 used car owners passes $100 million in yearly sales, and coffee shops and restaurants almost never do. Somebody who gives it every hour, every dollar and every habit for 36 years usually builds a national chain. Rushing past what it can look after ends up smaller than that.
@@ -48,3 +58,4 @@
 - Never set `job.pay` for an owner. Change the business, then `sync`, or use `repay`.
 - Owner events are in `events/owner.json` and use `places`, `kin` and the `firm` effect.
 - Keep big ones rare with `firms.json` and check with `npx tsx sim/firms.ts 40 <kind> hard`, `steady`, `coast` or `rush`.
+- Several businesses: `viewAs(life, id)` shows a life from one business and changes nothing. `withFirm(life, id, run)` runs a change on it and puts your job back. Every firm action takes `firm: id`. Never look a business loan up by name alone, use `loanOf`. Tests are in `tests/several.test.ts`.

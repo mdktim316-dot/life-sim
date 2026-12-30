@@ -11,7 +11,7 @@ export function short(n: number): string {
   return `${s}$${Math.round(a)}`
 }
 export const pct = (n: number, digits = 0) => `${(n * 100).toFixed(digits)}%`
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`
 export const EDU = { none: 'No diploma', ged: 'GED', hs: 'High school diploma', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Doctorate or professional degree' }
 /** Your highest finished degree by name, or your level of school. */
 export const eduName = (life: Life) => degreeName(life) ?? EDU[life.edu.level]

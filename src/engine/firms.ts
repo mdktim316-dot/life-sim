@@ -1,13 +1,69 @@
 // The math of a business you own: what it sells, what is left for you, and what it takes to make it bigger. Changes nothing.
 import { BUSINESS, FIRMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
-import type { Firm, Life, Person, PersonWork } from './types'
+import type { Firm, Life, Loan, Owned, Person, PersonWork } from './types'
 import { atLeast, judge, must, whole, type Need, type Standing } from './req'
 import { monthlyPayment } from './systems/loans'
 import { clamp, money, round } from './util'
 
 export const FIRM_LOAN = 'Business loan'
 export const kindOf = (careerId: string): FirmKind => FIRMS.kinds[careerId]
+/** The business that is your job, or the one being looked at when a page or an action points at another. */
 export const firmOf = (life: Life): Firm | null => life.career.job?.firm ?? null
+/** Every business you own, your main one first. */
+export const allFirms = (life: Life): Owned[] => [...(life.career.job?.firm ? [{ job: life.career.job, perf: life.career.perf }] : []), ...life.firms]
+export const firmCount = (life: Life) => life.firms.length + (firmOf(life) ? 1 : 0)
+/** The same life seen from one of your businesses, so every page and every sum works for any of them. Changes nothing. */
+export function viewAs(life: Life, id?: string): Life {
+  const own = id ? life.firms.find(o => o.job.firm!.id === id) : undefined
+  if (!own) return life
+  const c = life.career
+  const rest = c.job?.firm ? life.firms.map(o => (o === own ? { job: c.job!, perf: c.perf } : o)) : life.firms.filter(o => o !== own)
+  return { ...life, firms: rest, career: { ...c, job: own.job, perf: own.perf, effort: 'mid', ...(c.job?.firm ? {} : { away: true }) } }
+}
+/** Runs something on one of your other businesses as if it were your job, then puts your job back. */
+export function withFirm<T>(life: Life, id: string | undefined, run: () => T): T {
+  const own = id ? life.firms.find(o => o.job.firm!.id === id) : undefined
+  if (!own) return run()
+  const c = life.career
+  const { job, perf, effort, retired, retiredAge, unemployedYears } = c
+  const at = life.firms.indexOf(own)
+  const main: Owned | null = job?.firm ? { job, perf } : null
+  if (main) life.firms[at] = main
+  else {
+    life.firms.splice(at, 1)
+    c.away = true
+  }
+  Object.assign(c, { job: own.job, perf: own.perf, effort: 'mid' })
+  try { return run() } finally {
+    const back = c.job?.firm?.id === id ? [{ job: c.job!, perf: c.perf }] : []
+    if (main) life.firms.splice(life.firms.indexOf(main), 1, ...back)
+    else life.firms.splice(at, 0, ...back)
+    delete c.away
+    Object.assign(c, { job, perf, effort, retired, retiredAge, unemployedYears })
+  }
+}
+/** The loan on one business. Older saves had one loan and one business, so nothing on it says which. */
+export const loanOf = (life: Life, f: Pick<Firm, 'id'> | null = firmOf(life)): Loan | undefined => (f ? life.money.loans.find(l => l.name === FIRM_LOAN && (l.firm === undefined || l.firm === f.id)) : undefined)
+export const S = FIRMS.several
+/** Businesses you run yourself, besides this one, and the job you keep on the side of them. */
+export const otherDuties = (life: Life) => life.firms.filter(o => o.job.firm!.boss === 'you').length
+/** Somebody has to be there. You cannot be while you work for somebody else or after you retire. */
+export const awayFrom = (life: Life) => !!life.career.away
+/** What the rest of what you own does for this one. The same kind shares costs, and some kinds send each other customers. */
+export function tieOf(life: Life, f: Pick<Firm, 'id' | 'careerId'>): { customers: number; costs: number; from: { name: string; line: string }[] } {
+  const out = { customers: 0, costs: 0, from: [] as { name: string; line: string }[] }
+  for (const { job } of allFirms(life)) {
+    const o = job.firm!
+    if (o.id === f.id) continue
+    const same = o.careerId === f.careerId
+    const link = same ? S.same : S.links.find(l => l.kinds.includes(o.careerId) && l.kinds.includes(f.careerId))
+    if (!link) continue
+    out.customers += link.customers
+    out.costs += link.costs
+    out.from.push({ name: o.name, line: link.line })
+  }
+  return { ...out, customers: Math.min(S.most, out.customers), costs: Math.min(S.most, out.costs) }
+}
 export const bossOf = (f: Firm) => FIRMS.bosses.find(b => b.id === f.boss)!
 export const staffing = (f: Firm) => FIRMS.staff.find(s => s.id === f.staff)!
 export const keeping = (f: Firm) => FIRMS.keep.find(k => k.id === f.keep)!
@@ -33,19 +89,21 @@ export const habitsOf = (f: Firm) => FIRMS.habits.filter(h => f.habits?.includes
 export const mineOf = (f: Firm) => f.mine ?? 1
 
 /** What the business makes in a normal year before whoever runs it and anything you give back. */
-const profitOf = (f: Firm) => f.base * scaleOf(f.careerId, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * staffing(f).take
+const profitOf = (f: Firm) => f.base * scaleOf(f.careerId, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * staffing(f).take * (1 + (f.tie?.customers ?? 0) + (f.tie?.costs ?? 0))
 export const habitCost = (f: Firm, list = habitsOf(f)) => profitOf(f) * list.reduce((n, h) => n + h.cost, 0)
 export const bossCost = (f: Firm, boss = bossOf(f)) => (boss.id === 'you' ? 0 : Math.max(boss.least, profitOf(f) * boss.share))
 /** Once investors own more than half, they pay you a salary to keep running it. */
 export const seatOf = (f: Firm) => { const s = FIRMS.sale.seat; return mineOf(f) < 0.5 ? clamp(profitOf(f) * s.share, s.least, s.most) : 0 }
 /** Profit in a normal year for everybody who owns it. */
 export const earnsOf = (f: Firm) => Math.max(1000, profitOf(f) - bossCost(f) - habitCost(f) - seatOf(f))
+/** What comes home in a normal year, once what you leave inside has stayed there. */
+export const homeOf = (f: Firm) => Math.round(takeOf(f) * (1 - keeping(f).share))
 /** Your part of a normal year. */
 export const takeOf = (f: Firm) => Math.round(Math.max(1000, earnsOf(f) * mineOf(f) + seatOf(f)))
 /** What customers pay in a normal year. A better run place sells more, and there is always something left for the staff. */
 export function salesOf(f: Firm): number {
   const k = kindOf(f.careerId)
-  const seen = k.sales * reach(k, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * Math.sqrt(f.base / middleOf(f.careerId))
+  const seen = k.sales * reach(k, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * (1 + (f.tie?.customers ?? 0)) * Math.sqrt(f.base / middleOf(f.careerId))
   return round(Math.max(seen, leastSales(f, profitOf(f))), 1000)
 }
 const leastSales = (f: Firm, before: number) => { const k = kindOf(f.careerId); return before / Math.max(0.05, 1 - k.goods - k.other - 0.03) }
@@ -83,7 +141,7 @@ export function firmFrom(careerId: string, level: number, name: string, pay: num
   const def = careerById(careerId)
   const places = placesFor(def, Math.min(level, def.levels.length - 1))
   const boss = FIRMS.bosses.find(b => b.limit === null || b.limit >= places)!.id
-  const f: Firm = { careerId, name, places, years, base: pay, first: pay, rep: 50, staff: 'right', boss, keep: 'home', fund: 0, top: 0, most: places }
+  const f: Firm = { id: `biz-${careerId}`, careerId, name, places, years, base: pay, first: pay, rep: 50, staff: 'right', boss, keep: 'home', fund: 0, top: 0, most: places }
   // Whoever runs it has a lowest price, so it takes a few tries to land on the same pay
   for (let i = 0; i < 12; i++) f.base = Math.max(1000, f.base * (pay / takeOf(f)))
   f.base = f.first = Math.round(f.base)
@@ -138,7 +196,7 @@ export function proceeds(life: Life, price: number, part = 1) {
   const fee = Math.round(price * (SALE.fee[0] + (SALE.fee[1] - SALE.fee[0]) * sizeOf(price)))
   const basis = (gearOf(f) + stockOf(f)) * mineOf(f) * part + (part === 1 ? f.fund : 0)
   const tax = Math.round(Math.max(0, price - fee - basis) * SALE.tax)
-  const owed = life.money.loans.find(l => l.name === FIRM_LOAN)?.balance ?? 0
+  const owed = loanOf(life)?.balance ?? 0
   // The bank wants to be paid when the business changes hands. A small investor changes nothing
   const debt = part < 0.5 ? 0 : Math.round(Math.min(owed, price - fee - tax))
   return { price: Math.round(price), fee, tax, debt, keep: Math.round(price) - fee - tax - debt }
@@ -195,7 +253,7 @@ export function mostOpen(life: Life, pay: FirmPay): number {
 export const rateOf = (f: Firm) => LOANS.practice.rate - stageOf(f).rate
 /** Yearly payments on the business loan, with this much more borrowed and the clock started over. */
 export function firmLoanYear(life: Life, more = 0, rate = LOANS.practice.rate): number {
-  const now = life.money.loans.find(l => l.name === FIRM_LOAN)
+  const now = loanOf(life)
   if (!more) return (now?.payment ?? 0) * 12
   const all = (now?.balance ?? 0) + more
   return monthlyPayment(all, ((now?.balance ?? 0) * (now?.rate ?? 0) + more * rate) / all, BUSINESS.loanYears * 12) * 12
@@ -226,14 +284,22 @@ export function bossStanding(life: Life, id: Firm['boss']): Standing {
   const left = takeOf({ ...f, boss: id })
   const needs: Need[] = []
   if (boss.limit !== null && boss.limit < f.places) needs.push(must('Size', false, placesWord(f), 'Too big for that now.', `${boss.limit} or fewer`))
-  if (id !== 'you') needs.push(atLeast('Left for you in a normal year', FIRMS.keepLeast.amount, left, 0, money, 'A bigger or better run business can pay for it.'))
+  if (id === 'you' && awayFrom(life)) needs.push(must('Your time', false, life.career.retired ? 'You are retired' : 'You have a job', 'Somebody has to be there while you are not.', 'Free for it'))
+  if (id !== 'you') needs.push(atLeast('Left for you in a normal year', awayFrom(life) || life.firms.length ? S.least : FIRMS.keepLeast.amount, left, 0, money, 'A bigger or better run business can pay for it.'))
   return judge(needs)
 }
 export const yearsWord = (n: number) => plural(n, 'year')
 /** Fewer hours and less on your mind once somebody else opens up in the morning. */
 export function firmLoad(life: Life): { hours: number; stress: number } {
   const f = firmOf(life)
-  return f ? { hours: bossOf(f).hours, stress: bossOf(f).stress + staffing(f).stress } : { hours: 0, stress: 0 }
+  const out = f ? { hours: bossOf(f).hours, stress: bossOf(f).stress + staffing(f).stress } : { hours: 0, stress: 0 }
+  // The others take time too, far more when nobody runs them for you
+  for (const { job } of life.firms) {
+    const run = job.firm!.boss === 'you'
+    out.hours += run ? S.hours : S.watch
+    out.stress += run ? S.stress : 0
+  }
+  return out
 }
 
 // ---- Family in the business ----
@@ -279,8 +345,27 @@ export function ownerWork(f: Firm): PersonWork {
 }
 /** Who takes over if you die while it is still yours. Nobody in the business means it gets sold. */
 export const successorOf = (life: Life): Person | null => (firmOf(life) ? kinIn(life)[0] ?? null : null)
-const loanOn = (life: Life) => life.money.loans.find(l => l.name === FIRM_LOAN)?.balance ?? 0
+const loanOn = (life: Life) => loanOf(life)?.balance ?? 0
 /** The part of the business that is really yours, once its loan is paid. */
 export const equityOf = (life: Life) => (firmOf(life) ? Math.max(0, valueOf(firmOf(life)!, life.career.perf) - loanOn(life)) : 0)
+/** Every business that already has a child of yours working in it, and what it is worth to them. */
+export const firmTakers = (life: Life) => allFirms(life).flatMap(({ job }) => {
+  const at = viewAs(life, job.firm!.id)
+  const who = successorOf(at)
+  return who ? [{ who, firm: job.firm!, equity: equityOf(at), loan: Math.round(loanOf(at)?.balance ?? 0), perf: at.career.perf }] : []
+})
 export const cutOf = (p: Person) => p.kid!.firm!.paid ? 0 : round(takeOf(p.kid!.firm!.owns!) * K.cut, 100)
 export const kinCut = (life: Life) => kinOwners(life).reduce((n, p) => n + cutOf(p), 0)
+
+/** The one a page should show: the one asked for, or your main one. */
+export const pickFirm = (life: Life, id?: string): Life | null => {
+  const own = allFirms(life)
+  const hit = id ? own.find(o => o.job.firm!.id === id) : own[0]
+  return hit ? viewAs(life, hit.job.firm!.id) : null
+}
+/** What a new one would bring home in a normal year with a manager in it from the first day. */
+export function withManager(careerId: string, pay: number) {
+  const f = { careerId, base: pay, places: 1, rep: FIRMS.rep.start, staff: 'right', keep: 'home', boss: 'you' } as Firm
+  f.base = pay * pay / Math.max(1, takeOf(f))
+  return takeOf({ ...f, boss: 'manager' })
+}

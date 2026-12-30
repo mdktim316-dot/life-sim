@@ -1,12 +1,13 @@
 import { tracksFor } from '../src/engine/systems/tracks'
 import { rentals } from '../src/engine/systems/rentals'
 import { expect } from 'vitest'
-import { ACTIVITIES, AGENTS, CAREERS, CROWDS, DEALERS, GRAD_PROGRAMS, HOMES, LOVE, MAJORS, PART_TIME, PROS, SPORTS, UPGRADES } from '../src/engine/data'
+import { BUSINESSES, ACTIVITIES, AGENTS, CAREERS, CROWDS, DEALERS, GRAD_PROGRAMS, HOMES, LOVE, MAJORS, PART_TIME, PROS, SPORTS, UPGRADES } from '../src/engine/data'
 import { homeListings } from '../src/engine/systems/homes'
 import { around } from '../src/engine/systems/love'
 import { listings } from '../src/engine/systems/dealers'
 import { newLife, perform, randomSetup, type Action, type Life } from '../src/engine'
 import { colleges, gradSchools } from '../src/engine/systems/school'
+import { allFirms } from '../src/engine/firms'
 import { hash, Rng } from '../src/engine/rng'
 import { aeroMoves } from '../src/engine/careers/aero'
 import { canDraft } from '../src/engine/systems/pro'
@@ -75,6 +76,12 @@ export function moves(life: Life, rng: Rng, all = true): Action[] {
     { t: 'matchmaker' }, ...around(life).map(p => ({ t: 'askOut' as const, who: p.id })), { t: 'hopes', value: rng.pick(['yes', 'open', 'no']) }, { t: 'payCard', amount: rng.range(100, 4000) }, { t: 'premed', value: false },
   )
   if (life.career.job?.firm) wild.push({ t: 'grow', n: rng.int(1, 3), pay: rng.pick(['cash', 'loan']) }, { t: 'grow', n: 1, pay: 'loan' }, { t: 'firmBoss', value: rng.pick(['you', 'manager', 'office']) }, { t: 'firmStaff', value: rng.pick(['lean', 'right', 'extra']) }, { t: 'firmKeep', value: rng.pick(['home', 'some', 'most']) }, { t: 'firmDraw', amount: rng.range(0, 90000) }, ...life.people.filter(p => p.role === 'child').flatMap(p => [{ t: 'bringIn' as const, who: p.id }, { t: 'handOver' as const, who: p.id }]))
+  if (life.age >= 25) wild.push({ t: 'startCareer', careerId: rng.pick(BUSINESSES).id, keep: true, holding: 'Mash Holdings' })
+  if (life.firms.length) {
+    const firm = rng.pick(allFirms(life)).job.firm!.id
+    const spots = ['me', 'holding', ...allFirms(life).map(o => o.job.firm!.id)]
+    wild.push({ t: 'grow', n: 1, pay: 'loan', firm }, { t: 'firmBoss', value: rng.pick(['you', 'manager', 'office']), firm }, { t: 'firmKeep', value: rng.pick(['home', 'some', 'most']), firm }, { t: 'firmMain', firm }, { t: 'firmMove', from: rng.pick(spots), to: rng.pick(spots), amount: rng.range(1, 60000) }, { t: 'firmMove', from: rng.pick(spots), to: rng.pick(spots), amount: rng.range(1, 60000) }, { t: 'firmBids', firm }, { t: 'quitJob', firm })
+  }
   if (near.length) wild.push({ t: 'moveIn' }, { t: 'moveIn' }, { t: 'propose', ring: 'none' }, { t: 'propose', ring: 'band' }, { t: 'prenup' }, { t: 'wed', wedding: rng.pick(LOVE.weddings).id }, { t: 'clinic', kind: rng.pick(['round', 'surrogate']) }, { t: 'adopt', kind: rng.pick(['foster', 'private']) }, { t: 'breakUp' }, { t: 'divorce', way: rng.pick(LOVE.divorce.ways).id, custody: 'half' }, ...near.map(p => ({ t: 'with' as const, id: 'time', who: p.id })))
   for (const p of life.people) if (p.role === 'child') wild.push({ t: 'raise', who: p.id, value: rng.pick(['easy', 'steady', 'push']) }, { t: 'fund', who: p.id, amount: rng.range(100, 3000) }, { t: 'fund', who: p.id, amount: rng.range(0, 9000), every: true })
   if (life.career.aero || life.edu.current) wild.push(...flight(life, rng))

@@ -100,3 +100,4 @@ A short list in plain language: what is live, what was decided, anything not fin
 
 **Part 1.** Dark is navy and gold, light is warm white with the same navy and gold. A new player gets whatever their phone is set to. The spending warning counts stocks after tax and a home or business only as a last note. People in your life get one made-up history when an old save opens, then it only grows.
 
+**Part 2.** The parent company costs $3,000 and $1,200 a year. The business that gets most of your week is your job, and you can switch which one that is. Opening one while you have a job puts a manager in it from day one. Leaving for a job or retiring keeps any business somebody else runs, and sells the ones only you ran. Money moved between businesses is not taxed again. Related kinds add 3% to 7% each, 12% at most.

@@ -1,6 +1,6 @@
 // The year ahead from today's settings: what comes in, what is already spoken for, and what is free.
 // Every screen that shows free cash asks here, and moneyYear runs on the same flows.
-import { kinCut } from '../firms'
+import { homeOf, keeping, kinCut } from '../firms'
 import type { Life } from '../types'
 import { balance, cityById } from '../data'
 import { sum } from '../util'
@@ -43,8 +43,10 @@ export function budget(life: Life): Budget {
   const side = partPay(life) * (now?.level === 'professional' ? 0.6 : 1)
   const car = carsPlan(life)
   const homes = homesCost(life)
-  const salary = job ? job.pay * (1 + (effortOf(life)?.pay ?? 0)) : 0
-  const f = flows(life, { salary: now ? 0 : salary, bonus: 0, other: (now ? 0 : side) + kinCut(life) }, !!now, sum(Object.values(car)), { cost: homes, rent: rentIncome(life) })
+  const salary = job ? (job.pay * (job.firm ? 1 - keeping(job.firm).share : 1)) * (1 + (effortOf(life)?.pay ?? 0)) : 0
+  const own = life.firms.map(o => [`From ${o.job.employer}`, homeOf(o.job.firm!)] as Line)
+  const more = sum(own.map(l => l[1]))
+  const f = flows(life, { salary: now ? 0 : salary, bonus: 0, other: (now ? 0 : side) + kinCut(life) + more, side: more }, !!now, sum(Object.values(car)), { cost: homes, rent: rentIncome(life) })
   // School: work pays what it can, then savings and loans cover the rest
   const share = now ? Math.max(0, now.yearlyCost - now.familyShare) : 0
   const gap = Math.max(0, share - side * 0.9)
@@ -57,7 +59,7 @@ export function budget(life: Life): Budget {
   const rent = now ? 0 : rentCost(life)
   const income: Line[] = [
     [job && !now ? 'Your pay' : 'Part-time pay', now ? side : salary || side], ...(salary && side && !now ? [['Part-time pay', side] as Line] : []),
-    [f.spouse ? `${f.spouse.name.split(' ')[0]}'s pay` : '', f.matePay], ['From the family business', kinCut(life)], ['Rent you collect', rentIncome(life)], ['Social Security', f.benefit], ['Pension', f.pension],
+    [f.spouse ? `${f.spouse.name.split(' ')[0]}'s pay` : '', f.matePay], ...own, ['From the family business', kinCut(life)], ['Rent you collect', rentIncome(life)], ['Social Security', f.benefit], ['Pension', f.pension],
   ]
   // In school your family may carry part of the car
   const mine = f.cars / Math.max(1, sum(Object.values(car)))

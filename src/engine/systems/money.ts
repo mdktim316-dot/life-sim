@@ -94,7 +94,9 @@ export function flows(life: Life, work: WorkYear, inSchool: boolean, carCosts: n
   const matched = Math.min(k401, wages * match.upTo) * match.rate
   const taxable = wages + taxedOther + matePay - k401
   const fedTax = Math.max(0, federalTax(taxable, filing) - childCredit(life, gross, !!spouse))
-  const payroll = payrollTax(wages, !!def?.selfEmployed) + payrollTax(matePay)
+  const side = work.side ?? 0
+  // A business on the side of a job pays its owner's payroll tax on top of what your boss takes out
+  const payroll = payrollTax(wages, !!def?.selfEmployed) + payrollTax(wages + side, true) - payrollTax(wages, true) + payrollTax(matePay)
   // State and city together. ctTax is the city's part of it
   const stTax = localTax(taxable, life.city)
   const ctTax = cityTax(taxable, life.city)
@@ -137,7 +139,7 @@ export function spread(life: Life, f: ReturnType<typeof flows>, available: numbe
 export function moneyYear(life: Life, work: WorkYear, school: { earned: number; borrowed: number; paid: number }, carCosts: number, homes = { cost: 0, rent: 0 }) {
   const m = life.money
   const inSchool = !!life.edu.current || school.paid > 0
-  life.career.earnings.push(work.salary + work.bonus)
+  life.career.earnings.push(work.salary + work.bonus + (work.side ?? 0))
 
   // Social Security and pension
   if (life.age === TAXES.socialSecurity.claimAge) {

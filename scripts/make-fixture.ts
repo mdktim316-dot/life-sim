@@ -43,6 +43,9 @@ while (life.age < 45 && !life.dead && process.argv[2] !== 'pro') {
   const firm = life.career.job?.firm
   if (!life.pending.length && life.age >= 33 && !firm) act({ t: 'startCareer', careerId: 'cleaning' })
   if (!life.pending.length && firm) for (const a of [{ t: 'effort', value: 'high' }, { t: 'firmStaff', value: 'extra' }, { t: 'firmKeep', value: 'some' }, { t: 'grow', n: 1, pay: 'loan' }, { t: 'grow', n: 1, pay: 'cash' }] as Action[]) act(a)
+  // And a second one under a parent company, with money sent between them
+  if (!life.pending.length && firm && life.age >= 38 && !life.firms.length) { life.money.cash = Math.max(life.money.cash, 60000); act({ t: 'startCareer', careerId: 'landscaping', keep: true, holding: 'Family Holdings' }) }
+  if (!life.pending.length && firm && life.holding && firm.fund > 100) act({ t: 'firmMove', from: firm.id, to: 'holding', amount: 100 })
   act(nextAction(life))
 }
 writeFileSync(file, pack(life))

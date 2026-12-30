@@ -1,6 +1,7 @@
 import { decideCare } from './systems/careTalk'
 import { decideRetire } from './systems/retireTalk'
 import { HEIRS, LOANS, PART_TIME, SCHOOLS, SPORTS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
+import { withFirm } from './firms'
 import { keepPasts } from './systems/past'
 import type { Action, Life, Opening, Job } from './types'
 import { advanceYear, clean, retire } from './advance'
@@ -14,7 +15,7 @@ import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring
 import { askPromotion, askRaise, companyCard, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveBossOffer, resolveInterview, resolveOffer, resolveStar, sitDown, takeJob } from './systems/career'
 import { setIntern } from './systems/intern'
 import { bigJob, type Sitting } from './systems/interview'
-import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, setKeep, setStaff, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
+import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, moveMoney, setKeep, setMain, setStaff, settleFirms, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
 import { pickTrack, switchLine } from './systems/tracks'
@@ -52,13 +53,23 @@ export function perform(life: Life, action: Action): string | null {
   const card = action.t === 'choose' ? life.pending[0] : undefined
   const picked = card && { age: life.age, title: card.title, choice: card.options.find(o => o.id === (action as { option: string }).option)?.label ?? (action as { option: string }).option }
   const waiting = life.pending.map(c => c.id)
-  const error = run(life, action)
+  // A button on the page of one business only touches that one
+  const at = 'firm' in action && action.t !== 'firmMain' ? action.firm : undefined
+  const had = life.firms.length
+  const error = at ? withFirm(life, at, () => run(life, action)) : run(life, action)
+  // The board shows what fits your own job, not the business you just sold
+  if (at && life.firms.length < had) {
+    const { applied } = life.career
+    refreshOpenings(life)
+    life.career.applied = applied
+  }
   if (error) return error
   // A question that comes from what you just did goes ahead of the ones that were already waiting
   if (waiting.length && action.t !== 'age') life.pending = [...life.pending.filter(c => !waiting.includes(c.id)), ...life.pending.filter(c => waiting.includes(c.id))]
   if (picked) life.picks = [...life.picks, picked].slice(-3)
   // Whatever just happened, where you live and the place you rent have to agree
   if (!life.dead) fixPlace(life)
+  settleFirms(life)
   keepPasts(life)
   payLine(life, was)
   // Everything the year brings is sorted by how big it is. Anything you do or decide after that stays in the order you did it
@@ -162,7 +173,7 @@ function run(life: Life, action: Action): string | null {
       return setPart(life, action.id, action.hours)
     case 'startCareer':
       if (playing(life)) return UNDER
-      return startNow(life, action.careerId)
+      return startNow(life, action.careerId, action.keep, action.holding)
     case 'recruiter':
       if (playing(life)) return UNDER
       return callRecruiter(life, action.want)
@@ -339,6 +350,8 @@ function run(life: Life, action: Action): string | null {
     case 'firmSell': return takeBid(life, action.id)
     case 'bringIn': return bringIn(life, action.who)
     case 'handOver': return handOver(life, action.who)
+    case 'firmMain': return setMain(life, action.firm)
+    case 'firmMove': return moveMoney(life, action.from, action.to, action.amount)
     case 'quitJob':
       if (!life.career.job) return 'You are not working.'
       if (contractLeft(life)) return contractLine(life)
@@ -347,7 +360,7 @@ function run(life: Life, action: Action): string | null {
         return null
       }
       tell(life, 2, 'choice', life.career.job.firm ? `You put ${life.career.job.employer} up for sale.` : `You quit your job at ${life.career.job.employer}.`)
-      endJob(life, 'Quit')
+      endJob(life, life.career.job.firm ? 'Sold it' : 'Quit')
       refreshOpenings(life)
       return null
     case 'retire': {
@@ -355,7 +368,7 @@ function run(life: Life, action: Action): string | null {
       if (life.age < 50 && invested(life) + m.cash < 750000) return 'You can retire once you are 50, or once you have at least $750,000 put away.'
       if (active(life)) hangUp(life, 'Retired', false, false)
       retire(life)
-      tell(life, 1, 'good', `You retired at ${life.age} with ${money(invested(life) + m.cash)} saved.${life.career.job ? life.career.job.firm ? ' You turned the lights off yourself, and sold it.' : ' They gave you a card everybody had signed.' : ''}`)
+      tell(life, 1, 'good', `You retired at ${life.age} with ${money(invested(life) + m.cash)} saved.${life.career.job ? life.career.job.firm ? life.career.job.firm.boss === 'you' ? ' You turned the lights off yourself, and sold it.' : '' : ' They gave you a card everybody had signed.' : ''}`)
       life.tally.bestDeal.push({ text: `Retired at ${life.age}`, size: life.age < 55 ? 75 : 25 })
       endJob(life, 'Retired')
       life.career.retired = true

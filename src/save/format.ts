@@ -285,6 +285,17 @@ export const migrations: Record<number, (life: any) => any> = {
     if (!life.dead) keepPasts(life)
     return life
   },
+  // 31 to 32: a list of businesses in place of one. The one you had stays your main one, with a name tag its loan can point at
+  31: life => {
+    life.firms ??= []
+    const tag = (f: any) => { if (f) f.id ??= `biz-${f.careerId}` }
+    tag(life.career.job?.firm)
+    for (const p of life.people) tag(p.kid?.firm?.owns)
+    tag(life.setup?.from?.firm?.firm)
+    const mine = life.career.job?.firm
+    if (mine) for (const l of life.money.loans) if (l.name === 'Business loan') l.firm = mine.id
+    return life
+  },
 }
 const MERGED: Record<string, string> = { aero_thermal: 'aero_structures', aero_manufacturing: 'aero_structures', aero_avionics: 'aero_gnc', aero_certification: 'aero_systems', aero_missions: 'aero_test' }
 /** Where everybody at a company we took out works now: the same sort of work, and close to home where we could. */

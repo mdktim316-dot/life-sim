@@ -5,7 +5,7 @@ export { generation, leftTo } from './lineage'
 import { CITIES, FAMILY, FIRMS, HEIRS, HOMES, LOANS, LOVE, PEOPLE, SCHOOL_TYPES, SPECIALTIES, STATE_SCHOOLS, balance, careerById, carModel, carName, cityById, gradProgram } from './data'
 import { hash, Rng } from './rng'
 import { isAero } from './careers/aero'
-import { FIRM_LOAN, equityOf, firmFrom, firmLoanCost, firmOf, mayRun, ownerWork, placesWord, successorOf, takeOf, valueOf } from './firms'
+import { allFirms, firmTakers, loanOf, firmFrom, firmLoanCost, mayRun, ownerWork, placesWord, takeOf, valueOf, withFirm } from './firms'
 import { borrow, sync, takeOverWords } from './systems/firm'
 import { schoolingFor } from './systems/past'
 import type { Ancestor, Car, EduLevel, Heir, Home, Kid, Life, Person, Pronoun, Role, Setup, Stage } from './types'
@@ -45,7 +45,9 @@ export function heirSetup(life: Life, id: string): Setup {
   const { person, grand } = pick
   // The business is not cash, so it travels on its own
   const firm = firmFor(life, person)
-  const share = pick.share - (firm?.how === 'left' ? Math.min(pick.share, Math.round(equityOf(life))) : 0)
+  const mine = firmTakers(life).filter(t => t.who.id === id)
+  const more = mine.filter(t => t.firm.id !== firm?.firm.id).map(t => ({ firm: copy(t.firm), loan: t.loan, perf: t.perf }))
+  const share = pick.share - Math.min(pick.share, sum(mine.map(t => Math.round(t.equity))))
   const dead = life.dead!
   const rng = new Rng(hash(`${life.seed}|heir|${id}`))
   const you: Ancestor = { id: life.id, net: dead.finalNet, name: `${life.first} ${life.last}`, pronoun: life.pronoun, age: life.age, score: dead.score, title: dead.topTitle }
@@ -89,8 +91,8 @@ export function heirSetup(life: Life, id: string): Setup {
       people.push(o)
     }
     // One of them may be running the business now
-    const taker = successorOf(life)
-    for (const p of kidsOf(life)) if (p.id !== id) people.push({ ...folk(p, 'sibling', rng.range(lo, hi)), ...(p === taker ? { work: ownerWork(firmOf(life)!) } : {}) })
+    const takers = firmTakers(life)
+    for (const p of kidsOf(life)) if (p.id !== id) { const t = takers.find(x => x.who === p); people.push({ ...folk(p, 'sibling', rng.range(lo, hi)), ...(t ? { work: ownerWork(t.firm) } : {}) }) }
     // What the house made while they were small
     pay.push(...life.snapshots.filter(s => s.age >= life.age - person.age && s.age <= life.age - person.age + 18).map(s => s.income))
   }
@@ -117,7 +119,7 @@ export function heirSetup(life: Life, id: string): Setup {
   if (me.age >= 22 && !me.work && !me.was && !me.kid?.school) me.was = findWork(life, 'working', me.age, traitOf(me).drive, rng, LOVE.kidJobs.none as Record<string, number>)
   const from: Heir = {
     gen: (life.setup.from?.gen ?? 1) + 1, line: [...(life.setup.from?.line ?? []), you], role: grand ? (as(sex(life.pronoun)) === 'mother' ? 'grandmother' : 'grandfather') : as(sex(life.pronoun)), cause: dead.cause,
-    me, ...(!grand && inLawOf(life, person) ? { mate: copy(inLawOf(life, person)!) } : {}), people: [...people, ...little], portfolio: Math.min(share, Math.round(life.money.brokerage * share / Math.max(1, estate))), share: Math.round(share), estate, cars: copy(cars), home: home && copy(home), world: laterWorld(life, person.age), ...(firm ? { firm } : {}),
+    me, ...(more.length ? { more } : {}), ...(more.length && life.holding ? { holding: life.holding.name } : {}), ...(!grand && inLawOf(life, person) ? { mate: copy(inLawOf(life, person)!) } : {}), people: [...people, ...little], portfolio: Math.min(share, Math.round(life.money.brokerage * share / Math.max(1, estate))), share: Math.round(share), estate, cars: copy(cars), home: home && copy(home), world: laterWorld(life, person.age), ...(firm ? { firm } : {}),
   }
   return {
     first: firstName(person), last: lastName(person) || life.last, pronoun, city: town, wealth: levelOf(pay.length ? sum(pay) / pay.length : 0),
@@ -128,11 +130,14 @@ export function heirSetup(life: Life, id: string): Setup {
 function firmFor(life: Life, p: Person): Heir['firm'] {
   const own = p.kid?.firm?.owns
   if (own) return { firm: copy(own), loan: p.kid!.firm!.debt ?? 0, value: valueOf(own, 60), how: 'runs' }
-  const f = firmOf(life)
-  if (!f) return undefined
-  const taker = successorOf(life)
-  const all = { firm: copy(f), loan: Math.round(life.money.loans.find(l => l.name === FIRM_LOAN)?.balance ?? 0), value: valueOf(f, life.career.perf) }
-  if (taker) return taker.id === p.id ? { ...all, how: 'left' } : undefined
+  const [left] = firmTakers(life).filter(t => t.who.id === p.id)
+  if (left) return { firm: copy(left.firm), loan: left.loan, value: valueOf(left.firm, left.perf), how: 'left' }
+  // Nobody works in any of them, so the biggest one could stay in the family
+  if (firmTakers(life).length) return undefined
+  const [top] = allFirms(life).sort((a, b) => valueOf(b.job.firm!, b.perf) - valueOf(a.job.firm!, a.perf))
+  if (!top) return undefined
+  const f = top.job.firm!
+  const all = { firm: copy(f), loan: Math.round(loanOf(life, f)?.balance ?? 0), value: valueOf(f, top.perf) }
   return p.age >= 18 && p.age < H.firm.most && !p.kid?.school && !p.kid?.retiredAt && mayRun(p, f) ? { ...all, how: 'offer' } : undefined
 }
 const traitFrom = (life: Life) => life.setup.from?.me.trait || LOVE.traits[hash(`${life.seed}|self`) % LOVE.traits.length].id
@@ -379,6 +384,14 @@ function theFirm(life: Life, left: NonNullable<Heir['firm']>, loan = left.loan) 
   const asked = Math.max(0, ...def.levels.slice(0, job.level + 1).map(l => (l.needs?.hard as Record<string, number> | undefined)?.[def.group] ?? 0))
   life.career.hard[def.group] = Math.max(life.career.hard[def.group] ?? 0, asked)
   if (loan > 0) borrow(life, loan)
+  const from = life.setup.from!
+  for (const x of left.how === 'offer' ? [] : from.more ?? []) {
+    const g = copy(x.firm)
+    for (const k of ['opened', 'last', 'bids', 'open', 'books', 'called'] as const) delete g[k]
+    life.firms.push({ perf: x.perf, job: { careerId: g.careerId, level: 0, title: '', employer: g.name, pool: 'any', pay: 0, yearsAtLevel: 0, years: 0, startAge: life.age, boss: '', stressShift: 0, specialty: null, firm: g } })
+    withFirm(life, g.id, () => { sync(life); if (x.loan > 0) borrow(life, x.loan) })
+  }
+  if (from.holding && life.firms.length) life.holding = { name: from.holding, since: life.age, cash: 0, open: { age: life.age, was: 0, cash: 0, moved: 0, putIn: 0, out: 0, fee: 0 }, books: [] }
 }
 /** Savings, loans, credit and something to drive, about where their work and habits would have put them. */
 function money_(life: Life, from: Heir, rng: Rng) {

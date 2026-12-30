@@ -1,27 +1,32 @@
 import { useState } from 'react'
 import type { Life } from '../../engine'
 import { FIRMS } from '../../engine/data'
-import { balanceSheet, cashFlow, incomeStatement, normalBook, ratios, simpleYear, type BookLine } from '../../engine/books'
-import { FIRM_LOAN, firmOf, growthOf, kindOf, mineOf, placesWord, priceParts, proceeds, runWord, stageOf, valueOf, wholeOf } from '../../engine/firms'
+import { balanceSheet, cashFlow, combined, incomeStatement, netOf, normalBook, ratios, simpleYear, type BookLine } from '../../engine/books'
+import { allFirms, loanOf, pickFirm, firmOf, growthOf, kindOf, mineOf, placesWord, priceParts, proceeds, runWord, stageOf, valueOf, wholeOf } from '../../engine/firms'
 import { firstName, kidsOf } from '../../engine/systems/people'
 import { MenuRow, Page, Row, Section, Sheet, Sure } from '../parts'
 import { money, plural } from '../format'
 import { icons } from '../icons'
 import { act, back, open } from '../store'
+import { NoFirm } from './FirmScreen'
 
 const W = FIRMS.words as unknown as Record<string, [string, string]> & { ratios: Record<'gross' | 'net' | 'cover', [string, string]>; tabs: Record<Tab, [string, string]> }
 type Tab = 'year' | 'income' | 'owns' | 'cash'
 const TABS: Tab[] = ['year', 'income', 'owns', 'cash']
 
 /** What the business made, what it owns and where the cash went, one finished year at a time. */
-export function BooksScreen({ life }: { life: Life }) {
-  const f = firmOf(life)
+export function BooksScreen({ life: whole, id }: { life: Life; id?: string }) {
+  const all = id === 'all' ? combined(whole) : null
+  const life = all ? whole : pickFirm(whole, id) ?? whole
+  const f = all ? null : firmOf(life)
   const [tab, setTab] = useState<Tab>('year')
-  const books = f?.books ?? []
+  const books = all ? all.map(y => y.book) : f?.books ?? []
   const [at, setAt] = useState(books.length - 1)
-  if (!f) return <Page title="The books"><p className="note pad">You do not own a business right now.</p></Page>
-  const b = books[Math.min(at, books.length - 1)] ?? normalBook(life, f)
-  const goods = kindOf(f.careerId).goodsName
+  if (all && !all.length) return <Page title="All of it together"><p className="note pad">The first full year with a parent company is not over yet. After that, one set of books covers everything you own.</p></Page>
+  if (!f && !all) return <NoFirm life={whole} title="The books" />
+  const b = books[Math.min(at, books.length - 1)] ?? normalBook(life, f!)
+  const goods = f ? kindOf(f.careerId).goodsName : 'supplies'
+  const each = all?.[Math.min(at, books.length - 1)]?.rows ?? []
   const lines = tab === 'year' ? simpleYear(life, f, b) : tab === 'income' ? incomeStatement(b) : tab === 'owns' ? balanceSheet(b) : cashFlow(b)
   const r = ratios(b)
   const say = (l: BookLine) => {
@@ -29,11 +34,11 @@ export function BooksScreen({ life }: { life: Life }) {
     return [W[key][0].replace('{goods}', goods), W[key][1]] as const
   }
   return (
-    <Page title="The books">
+    <Page title={all ? 'All of it together' : 'The books'}>
       <div className="hero small">
-        <small>{f.name.replace(/^[a-z]/, c => c.toUpperCase())}</small>
+        <small>{f ? f.name.replace(/^[a-z]/, c => c.toUpperCase()) : whole.holding!.name}</small>
         <strong>{books.length ? `The year you were ${b.age}` : 'A normal year'}</strong>
-        <span className="muted">{books.length ? `${b.places} ${b.places === 1 ? kindOf(f.careerId).place : kindOf(f.careerId).places} open` : 'What to expect. The real books start after your first full year.'}</span>
+        <span className="muted">{!f ? `${plural(each.length, 'business', 'businesses')}, with money they sent each other taken out` : books.length ? `${b.places} ${b.places === 1 ? kindOf(f.careerId).place : kindOf(f.careerId).places} open` : 'What to expect. The real books start after your first full year.'}</span>
       </div>
       {books.length > 1 && <div className="chips tight">{books.map((x, i) => <button key={x.age} aria-pressed={i === Math.min(at, books.length - 1)} onClick={() => setAt(i)}>Age {x.age}</button>)}</div>}
       <div className="seg" role="radiogroup" aria-label="Which statement">{TABS.map(t => <button key={t} role="radio" aria-checked={t === tab} onClick={() => setTab(t)}>{W.tabs[t][0]}</button>)}</div>
@@ -44,6 +49,7 @@ export function BooksScreen({ life }: { life: Life }) {
           return <div key={`${l.id}${i}`} className={l.total ? 'total' : ''}><dt>{name}{means && <small>{means}</small>}</dt><dd className={l.total && l.amount < 0 ? 'bad' : l.id === 'keep' || l.id === 'net' && l.total ? 'good' : ''}>{l.amount < 0 ? `(${money(-l.amount)})` : money(l.amount)}</dd></div>
         })}
       </dl>
+      {each.length > 0 && <Section title="Net income of each">{each.map(r => <Row key={r.name} label={r.name.replace(/^[a-z]/, c => c.toUpperCase())} value={money(netOf(r.book))} tone={netOf(r.book) < 0 ? 'bad' : undefined} />)}<Row label={whole.holding!.name} note="What the parent company costs to keep" value={money(netOf(b) - each.reduce((n, r) => n + netOf(r.book), 0))} /><Row label="Together" value={money(netOf(b))} /></Section>}
       <p className="note">Numbers in parentheses are money going out. That is how accountants write it.</p>
       {tab === 'income' && <Section title="How healthy it is">
         <Row label={W.ratios.gross[0]} note={W.ratios.gross[1].replace('{n}', `${Math.round(r.gross * 100)}`)} value={`${(r.gross * 100).toFixed(0)}%`} />
@@ -57,11 +63,13 @@ export function BooksScreen({ life }: { life: Life }) {
 const word = (n: number) => (n >= 1.04 ? 'Helps' : n <= 0.96 ? 'Hurts' : 'About normal')
 const tone = (n: number) => (n >= 1.04 ? 'good' as const : n <= 0.96 ? 'bad' as const : undefined)
 /** The price, what goes into it, what you would keep, and who would pay it. */
-export function SellFirmScreen({ life }: { life: Life }) {
-  const f = firmOf(life)
+export function SellFirmScreen({ life: whole, id }: { life: Life; id?: string }) {
+  const life = pickFirm(whole, id) ?? whole
+  const f = pickFirm(whole, id) && firmOf(life)
   const [who, setWho] = useState<string | null>(null)
   const [close, setClose] = useState(false)
-  if (!f) return <Page title="Sell the business"><p className="note pad">You do not own a business right now.</p></Page>
+  if (!f) return <NoFirm life={whole} title="Sell the business" />
+  const rest = allFirms(whole).length > 1 || !whole.career.job?.firm
   const perf = life.career.perf
   const firm = f.name.replace(/^[a-z]/, c => c.toUpperCase())
   const value = valueOf(f, perf)
@@ -89,8 +97,8 @@ export function SellFirmScreen({ life }: { life: Life }) {
       <Section title="Who would buy it">
         {bids?.length ? <div className="list bids">{bids.map(b => <button key={b.id} onClick={() => setWho(b.id)}><span>{name(b)}<small>{buyer(b.id).part < 1 ? `For ${Math.round(buyer(b.id).part * 100)}% of it, and you keep running it` : 'For all of it'}</small></span><b>{money(b.price)}</b>{icons.next}</button>)}</div>
           : bids ? <p className="note">Everybody walked away. Ask again next year.</p>
-          : <><p className="note">Ask around and see what people offer. You can say no to all of them.</p><button className="go" disabled={!f.years} onClick={() => act({ t: 'firmBids' })}>{f.years ? 'Ask for offers' : 'Nobody buys one in its first year'}</button></>}
-        <nav className="menulist flat"><MenuRow icon={icons.people} title="Hand it to family instead" note={heirs ? 'They already work here' : 'Somebody has to work here first'} onClick={() => open('firm')} /></nav>
+          : <><p className="note">Ask around and see what people offer. You can say no to all of them.</p><button className="go" disabled={!f.years} onClick={() => act({ t: 'firmBids', firm: f.id })}>{f.years ? 'Ask for offers' : 'Nobody buys one in its first year'}</button></>}
+        <nav className="menulist flat"><MenuRow icon={icons.people} title="Hand it to family instead" note={heirs ? 'They already work here' : 'Somebody has to work here first'} onClick={() => open('firm', f.id)} /></nav>
       </Section>
       <Section title="What moves the price">
         <Row label="Profit" note="A normal year" value={money(parts.profit)} />
@@ -102,19 +110,19 @@ export function SellFirmScreen({ life }: { life: Life }) {
         <Row label="Growth" note={(f.books?.length ?? 0) > 1 ? `Sales ${growthOf(f) >= 0 ? 'up' : 'down'} ${Math.abs(Math.round(growthOf(f) * 100))}% a year` : 'Not enough years on the books yet'} value={word(parts.growth)} tone={tone(parts.growth)} />
       </Section>
       {!f.years && <div className="exits"><button className="link danger" onClick={() => setClose(true)}>Close it for good</button></div>}
-      {close && <Sure title={`Close ${firm}?`} yes="Close it" text={`It is too new for anybody to buy.${life.money.loans.some(l => l.name === FIRM_LOAN) ? ' You would still owe the bank.' : ''} After that you need something else to do.`} onYes={() => { act({ t: 'quitJob' }) }} onClose={() => setClose(false)} />}
+      {close && <Sure title={`Close ${firm}?`} yes="Close it" text={`It is too new for anybody to buy.${loanOf(life) ? ' You would still owe the bank.' : ''}${rest ? '' : ' After that you need something else to do.'}`} onYes={() => { act({ t: 'quitJob', firm: f.id }) }} onClose={() => setClose(false)} />}
       {bid && (() => {
         const b = buyer(bid.id)
         const x = proceeds(life, bid.price, b.part)
         return (
-          <Sheet strip="green" title={name(bid)} onClose={() => setWho(null)} foot={<><button className="ghost" disabled={!!bid.pushed} onClick={() => { act({ t: 'firmPush', id: bid.id }); setWho(null) }}>{bid.pushed ? 'Final offer' : 'Ask for more'}</button><button className="go" onClick={() => { setWho(null); if (act({ t: 'firmSell', id: bid.id }) && b.part === 1) back() }}>{b.part < 1 ? `Sell ${Math.round(b.part * 100)}%` : 'Sell it'}</button></>}>
+          <Sheet strip="green" title={name(bid)} onClose={() => setWho(null)} foot={<><button className="ghost" disabled={!!bid.pushed} onClick={() => { act({ t: 'firmPush', id: bid.id, firm: f.id }); setWho(null) }}>{bid.pushed ? 'Final offer' : 'Ask for more'}</button><button className="go" onClick={() => { setWho(null); if (act({ t: 'firmSell', id: bid.id, firm: f.id }) && b.part === 1) back() }}>{b.part < 1 ? `Sell ${Math.round(b.part * 100)}%` : 'Sell it'}</button></>}>
             <p className="note">{b.detail}</p>
             <Row label="Their price" note={b.part < 1 ? `For ${Math.round(b.part * 100)}% of it` : 'For all of it'} value={money(x.price)} />
             <Row label="Fees" value={`-${money(x.fee)}`} />
             <Row label="Taxes" value={`-${money(x.tax)}`} />
             {x.debt > 0 && <Row label="The business loan" value={`-${money(x.debt)}`} />}
             <Row label="You keep" value={money(x.keep)} tone={x.keep > 0 ? 'good' : 'bad'} />
-            <p className="note">{b.part >= 0.5 && b.part < 1 ? `You stay and run it for a salary, and you still own ${Math.round((1 - b.part) * 100)}%.` : b.part < 1 ? `You still own ${Math.round((1 - b.part) * 100)}% and nobody tells you what to do.` : 'You leave, and you need something else to do.'}{bid.pushed ? '' : ' If you ask for more, they might raise it, hold, or walk away.'}</p>
+            <p className="note">{b.part >= 0.5 && b.part < 1 ? `You stay and run it for a salary, and you still own ${Math.round((1 - b.part) * 100)}%.` : b.part < 1 ? `You still own ${Math.round((1 - b.part) * 100)}% and nobody tells you what to do.` : rest ? 'It leaves your hands. Everything else you own stays yours.' : 'You leave, and you need something else to do.'}{bid.pushed ? '' : ' If you ask for more, they might raise it, hold, or walk away.'}</p>
           </Sheet>
         )
       })()}

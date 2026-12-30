@@ -7,7 +7,7 @@ import { currentGpa } from './cond'
 import { atLeast, whole, type Need, type Standing } from './req'
 import { internLabel } from './systems/intern'
 import { entryStanding, promotionStanding, raiseStanding } from './standing'
-import { bossOf, bossStanding, firmOf, habitCost, mineOf, proceeds, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf, teamOf } from './firms'
+import { allFirms, S as SEVERAL, viewAs, bossOf, bossStanding, firmOf, habitCost, mineOf, proceeds, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf, teamOf } from './firms'
 import { planOptions } from './careers/coach'
 import { aeroMoves, astronautOdds } from './careers/aero'
 import { effortOf, openingStanding, payTop, perfTarget } from './systems/career'
@@ -63,7 +63,9 @@ const put = (line: string, words: Record<string, string>) => line.replace(/\{(\w
 // ---- What changed ----
 const monthly = (life: Life) => sum(life.money.loans.filter(l => l.status === 'repay').map(l => l.payment))
 const STATS: [StatKey, string][] = [['happiness', 'Happiness'], ['health', 'Health'], ['smarts', 'Smarts'], ['looks', 'Looks'], ['stress', 'Stress'], ['discipline', 'Discipline'], ['reputation', 'Reputation']]
-export function changesOf(a: Life, b: Life): Change[] {
+export function changesOf(a: Life, b: Life, id?: string): Change[] {
+  // Your job line and how it runs come from the business the button was on. Everything else is your whole life
+  const [was_, now_] = [viewAs(a, id), viewAs(b, id)]
   const out: Change[] = []
   const cash = (label: string, x: number, y: number, up: Tone = 'good', least = 1) => {
     if (Math.abs(y - x) < least) return
@@ -78,7 +80,7 @@ export function changesOf(a: Life, b: Life): Change[] {
   if (ownsBudget(a) && ownsBudget(b) && !a.edu.current && !b.edu.current) cash('Free cash a year', freeCash(a), freeCash(b), 'good', 50)
   cash('Spouse pay a year', spousePay(a), spousePay(b))
   cash('Child care a year', kidsBill(a).care, kidsBill(b).care, 'bad')
-  cash(firmOf(a) ? 'You take home' : 'Salary', a.career.job?.pay ?? 0, b.career.job?.pay ?? 0)
+  if (was_.career.job && now_.career.job || !id) cash(firmOf(was_) ? 'You take home' : 'Salary', was_.career.job?.pay ?? 0, now_.career.job?.pay ?? 0)
   cash('Loan payments a month', monthly(a), monthly(b), 'bad')
   if (a.age >= 18 && !a.edu.current && !b.edu.current) cash('Rent a month', rentCost(a) / 12, rentCost(b) / 12, 'bad')
   cash('Invested', invested(a), invested(b))
@@ -86,7 +88,7 @@ export function changesOf(a: Life, b: Life): Change[] {
   if (Math.abs(netWorth(b) - netWorth(a) - (b.money.cash - a.money.cash)) > 1) cash('Net worth', netWorth(a), netWorth(b), 'good', 50)
   num('Credit score', a.credit, b.credit)
   for (const [key, label] of STATS) num(label, a.stats[key], b.stats[key], key === 'stress' ? 'bad' : 'good')
-  if (a.career.job && b.career.job) num('Performance', a.career.perf, b.career.perf)
+  if (was_.career.job && now_.career.job && !id) num('Performance', a.career.perf, b.career.perf)
   const [coach, was] = [b.career.coach, a.career.coach]
   if (coach && was) {
     num('Coaching skill', was.craft, coach.craft)
@@ -113,6 +115,7 @@ function saleLines(before: Life, price: number, buyer: string) {
 // ---- Requirements behind an answer ----
 /** The checklist somebody on the other side went through, if there was one. */
 export function checklist(life: Life, action: Action): Need[] {
+  if (firmAt(action)) life = viewAs(life, firmAt(action))
   const of = (s: Standing | null | undefined) => s?.needs ?? []
   switch (action.t) {
     case 'applyJob': { const o = life.career.openings.find(x => x.id === action.openingId); return o ? of(openingStanding(life, o)) : [] }
@@ -146,8 +149,12 @@ const trainingWords = (b: Life) => { const { track, left, pay } = b.career.train
 const missing = (life: Life, action: Action) => checklist(life, action).filter(n => !n.ok)
 
 // ---- Which answer it was ----
+const firmAt = (action: Action) => ('firm' in action && action.t !== 'firmMain' ? action.firm : undefined)
+const gone = (life: Life, id: string) => !allFirms(life).some(o => o.job.firm!.id === id)
 interface Verdict { key: string; tone?: Tone; sale?: Result['proceeds']; words?: Record<string, string>; needs?: Need[] }
 function verdict(a: Life, b: Life, action: Action): Verdict | null {
+  const at = firmAt(action)
+  if (at) [a, b] = [viewAs(a, at), gone(b, at) ? { ...b, career: { ...b.career, job: null } } : viewAs(b, at)]
   const name = (id: string) => { const p = b.people.find(x => x.id === id) ?? around(a).find(x => x.id === id); return p ? firstName(p) : 'They' }
   const yes = (words: Record<string, string> = {}, tone: Tone = 'good'): Verdict => ({ key: 'yes', tone, words })
   const no = (words: Record<string, string> = {}, needs = missing(a, action)): Verdict => ({ key: 'no', tone: 'bad', words, needs })
@@ -158,7 +165,7 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
       if (b.pending.length > a.pending.length) return null
       return b.career.job !== null && b.career.job.employer === o.employer && careerById(o.careerId).selfEmployed ? yes({ firm: o.employer }) : no({ employer: cap(o.employer), ...odds(openingStanding(a, o)) })
     }
-    case 'startCareer': return careerById(action.careerId).selfEmployed ? { key: 'firm', tone: 'good', words: { firm: b.career.job!.employer } } : yes({ title: withArticle(b.career.job!.title) })
+    case 'startCareer': return careerById(action.careerId).selfEmployed ? { key: 'firm', tone: 'good', words: { firm: allFirms(b).find(o => !allFirms(a).some(x => x.job.firm!.id === o.job.firm!.id))!.job.employer } } : yes({ title: withArticle(b.career.job!.title) })
     case 'grow': {
       const [was, f] = [firmOf(a)!, firmOf(b)!]
       const kind = kindOf(f.careerId)
@@ -393,8 +400,10 @@ function choiceResult(a: Life, b: Life, option: string): Result | null {
   if (card.kind === 'firstcar' && b.garage.length > a.garage.length) return make(CARDS.car as unknown as Words, 'good')
   if (card.kind === 'firm') return option === 'run' ? make(CARDS.firm.run, 'good', { firm: b.career.job!.employer, places: placesWord(firmOf(b)!), take: money(b.career.job!.pay) }) : make(CARDS.firm.sell, 'plain', { firm: b.setup.from!.firm!.firm.name })
   if (card.kind === 'firmCall') {
+    const id = card.data?.firm as string | undefined ?? firmOf(a)!.id
+    a = viewAs(a, id)
     const was = firmOf(a)!
-    const now = firmOf(b)
+    const now = allFirms(b).find(o => o.job.firm!.id === id)?.job.firm ?? null
     const bid = was.bids?.list.find(x => x.id === card.data?.bid)
     const sold = option === 'sell' && bid ? { proceeds: saleLines(a, bid.price, bid.id) } : {}
     return { ...make(CARDS.firmCall[option === 'sell' && now ? 'part' : option], option === 'sell' ? 'good' : 'plain', { firm: was.name, mine: now ? pct(mineOf(now)) : '', take: now ? money(takeOf(now)) : '' }), ...sold }
@@ -433,7 +442,7 @@ export function resultOf(a: Life, b: Life, action: Action): Result | null {
   const proceeds = gig ? [{ label: gig.name, amount: Math.round(b.money.cash - a.money.cash) + cost },
     ...(cost ? [{ label: 'Expenses', amount: -cost }] : [])] : undefined
   return {
-    proceeds: v.sale ?? proceeds, tone: v.tone ?? 'plain', stamp: put(w.stamp, words), title: put(w.title, words), story: lines.map(e => told(e.text)), ...(w.why ? { why: put(w.why, words) } : {}), changes: changesOf(a, b), needs: v.needs ?? [],
+    proceeds: v.sale ?? proceeds, tone: v.tone ?? 'plain', stamp: put(w.stamp, words), title: put(w.title, words), story: lines.map(e => told(e.text)), ...(w.why ? { why: put(w.why, words) } : {}), changes: changesOf(a, b, firmAt(action)), needs: v.needs ?? [],
     big: lines.find(e => e.big)?.big, ...(w.stay ? { stay: w.stay } : {}), ...(w.lead ? { lead: true } : {}), ...(w.next ? { next: { page: w.next[0], label: w.next[1] } } : {}),
   }
 }
@@ -456,6 +465,7 @@ export function refusal(life: Life, action: Action, error: string): Result {
 
 /** One line for a switch or a slider: what it is set to and where that takes you. Null when it was a decision. */
 export function settingLine(b: Life, action: Action): string | null {
+  if (firmAt(action)) b = viewAs(b, firmAt(action))
   const s = SET as Record<string, string>
   const say = (key: string, words: Record<string, string> = {}) => put(s[key], words)
   const gpa = () => gradeTarget(b).toFixed(2)
@@ -466,6 +476,8 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'firmBids': { const n = firmOf(b)?.bids?.list.length ?? 0; return say('firmBids', { n: n === 1 ? 'One offer came in' : `${n} offers came in` }) }
     case 'firmPush': return say('firmPush', { line: b.log.at(-1)!.text })
     case 'firmKeep': { const f = firmOf(b)!; return say(f.keep === 'home' ? 'firmHome' : 'firmKeep', { label: keeping(f).label, share: `${Math.round(keeping(f).share * 100)}%`, amount: money(Math.round(takeOf(f) * keeping(f).share / 1000) * 1000) }) }
+    case 'firmMain': return put(SEVERAL.main, { firm: firmOf(b)!.name })
+    case 'firmMove': return b.log.at(-1)!.text
     case 'dating': return say(action.on ? 'datingOn' : 'datingOff')
     case 'study': return say('study', { label: { slack: 'Slacking off', coast: 'Coasting', hard: 'Studying hard' }[action.value], gpa: gpa() })
     case 'tutor': return say(action.value ? 'tutorOn' : 'tutorOff', { gpa: gpa() })

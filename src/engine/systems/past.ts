@@ -1,6 +1,6 @@
 // Where the people in your life went to school and worked. Made up once, kept in the save, and added to as their years go by.
 import { EXAMS, HEIRS, LOVE, NAMES, STATE_SCHOOLS, careerById, cityById, gradProgram, majorById } from '../data'
-import { firmOf, licensesFor } from '../firms'
+import { licensesFor } from '../firms'
 import { hash, Rng } from '../rng'
 import type { Life, Past, PastSchool, Person, PersonWork, Stint } from '../types'
 import { clamp } from '../util'
@@ -40,9 +40,9 @@ export function k12Of(life: Life, p: Person): { name: string; gpa: number | null
   return { name, gpa: p.age < 6 ? null : schoolGpa(p, own(life, p, 'gpa').range(-14, 16)) }
 }
 
-const kinFirm = (life: Life, p: Person) => (p.kid?.firm ? p.kid.firm.owns?.name ?? firmOf(life)?.name : undefined)
+const kinFirm = (p: Person) => (p.kid?.firm ? p.kid.firm.owns?.name ?? p.kid.firm.at : undefined)
 function placeFor(life: Life, p: Person, w: PersonWork, rng: Rng, now = false): string {
-  const kin = now ? kinFirm(life, p) : undefined
+  const kin = now ? kinFirm(p) : undefined
   if (kin) return kin
   const said = / (?:at|of) (.+)$/.exec(w.title ?? '')
   if (said) return said[1]
@@ -114,7 +114,7 @@ function begin(life: Life, p: Person): Past {
   let gpa = schoolGpa(p, rng.range(-14, 16))
   const past: Past = { hs: gpa, school: [], work: [] }
   const k = p.kid
-  const kin = kinFirm(life, p)
+  const kin = kinFirm(p)
   const kept = kin ? k!.firm!.before : null
   let w = kin ? kept : p.work ?? p.was ?? p.atHome?.job ?? null
   const done = !p.work && !p.was && !p.atHome
@@ -202,7 +202,7 @@ function keep(life: Life, p: Person) {
     return
   }
   const title = jobTitle(w)
-  const kin = kinFirm(life, p)
+  const kin = kinFirm(p)
   if (open && open.careerId === w.careerId && (!kin || open.at === kin) && (kin || !/^Manager at |^Owner of /.test(open.steps.at(-1)!.title))) {
     if (open.steps.at(-1)!.title !== title) open.steps.push({ title, age: p.age })
     return

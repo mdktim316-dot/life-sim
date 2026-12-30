@@ -1,27 +1,34 @@
 import { useState } from 'react'
-import type { Firm, Life } from '../../engine'
-import { FIRMS, careerById } from '../../engine/data'
-import { FIRM_LOAN, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, teamOf, type FirmPay } from '../../engine/firms'
+import type { Action, Firm, Life } from '../../engine'
+import { netOf } from '../../engine/books'
+import { attention } from '../../engine/systems/firm'
+import { FIRMS, LADDERS, careerById } from '../../engine/data'
+import { S as SEVERAL, awayFrom, allFirms, loanOf, pickFirm, tieOf, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, viewAs, teamOf, valueOf, type FirmPay } from '../../engine/firms'
 import { doing, firstName, kidsOf } from '../../engine/systems/people'
-import { firmValue, inline } from '../../engine/util'
+import { inline } from '../../engine/util'
 import { AmountSheet, Bar, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Toggle } from '../parts'
 import { money, plural, short } from '../format'
-import { icons } from '../icons'
-import { act, open } from '../store'
+import { iconOf, icons } from '../icons'
+import { act as send, open } from '../store'
 import { Face } from './PeopleScreen'
 
 const buzz = (n: number) => (n >= 75 ? 'People love it' : n >= 58 ? 'Good' : n >= 42 ? 'Mixed' : n >= 25 ? 'Not great' : 'People warn each other')
 const HOW = { slow: 'A slow year', steady: 'A steady year', big: 'A big year' }
 
 /** Everything about the business you own on one page: what it makes, how it runs, and how to make it bigger. */
-export function FirmScreen({ life }: { life: Life }) {
+export function FirmScreen({ life: whole, id }: { life: Life; id?: string }) {
   const [sheet, setSheet] = useState<'grow' | 'draw' | `boss:${Firm['boss']}` | `kid:${string}` | null>(null)
-  const f = firmOf(life)
-  if (!f) return <Page title="My Business"><p className="note pad">You do not own a business right now.</p><nav className="menulist"><MenuRow icon={icons.box} title="Start a Business" onClick={() => open('business')} /></nav></Page>
+  const life = pickFirm(whole, id)
+  if (!life) return <NoFirm life={whole} title="My Business" />
+  const f = firmOf(life)!
+  const act = (a: Move) => send({ ...a, firm: f.id })
+  const main = whole.career.job?.firm?.id === f.id
+  const ties = tieOf(life, f)
   const def = careerById(f.careerId)
   const kind = kindOf(f.careerId)
   const job = life.career.job!
-  const loan = life.money.loans.find(l => l.name === FIRM_LOAN && l.balance > 0)
+  const owed = loanOf(life)
+  const loan = owed && owed.balance > 0 ? owed : null
   const stage = stageOf(f)
   const up = nextStage(f)
   const most = Math.max(mostOpen(life, 'cash'), mostOpen(life, 'loan'))
@@ -47,17 +54,27 @@ export function FirmScreen({ life }: { life: Life }) {
       <Row label="People on the payroll" value={teamOf(f).toLocaleString('en-US')} />
       {mineOf(f) < 1 && <Row label="Your share" note="Investors own the rest" value={`${Math.round(mineOf(f) * 100)}%`} />}
       <nav className="menulist flat">
-        <MenuRow icon={icons.book} title="The books" note="Where the money goes, and the three statements" onClick={() => open('books')} />
-        <MenuRow icon={icons.gavel} title="What it would sell for" note={f.years < 3 ? 'It grows for the first three years' : loan ? `You owe ${money(loan.balance)} on it` : 'See the price and who would buy'} right={short(firmValue(life))} onClick={() => open('sellfirm')} />
+        <MenuRow icon={icons.book} title="The books" note="Where the money goes, and the three statements" onClick={() => open('books', f.id)} />
+        <MenuRow icon={icons.gavel} title="What it would sell for" note={f.years < 3 ? 'It grows for the first three years' : loan ? `You owe ${money(loan.balance)} on it` : 'See the price and who would buy'} right={short(valueOf(f, life.career.perf))} onClick={() => open('sellfirm', f.id)} />
+        {whole.holding && <MenuRow icon={icons.bank} title={whole.holding.name} note="Everything you own together, and money between them" onClick={() => open('holding')} />}
       </nav>
 
       <Section title="Grow">
         <nav className="menulist flat">
           <MenuRow icon={icons.plus} title={kind.verb} note={<>{most > 1 ? `You could pay for ${most.toLocaleString('en-US')}. ` : ''}<Status s={best} word={best.status === 'ready' ? `Up to ${safePace(f)} a year is steady` : undefined} /></>} right={short(openCost(f, 1))} onClick={() => setSheet('grow')} />
-          <MenuRow icon={icons.career} title="How hard you work" note={`How it runs: ${runWord(life.career.perf).toLowerCase()}`} onClick={() => open('work')} />
+          {main && <MenuRow icon={icons.career} title="How hard you work" note={`How it runs: ${runWord(life.career.perf).toLowerCase()}`} onClick={() => open('work')} />}
         </nav>
         <p className="note">{next ? `At ${at} ${kind.places} you become ${/^[aeiou]/i.test(next.title) ? 'an' : 'a'} ${inline(next.title)}.` : at ? `At ${at} ${kind.places} the whole country knows your title.` : 'Your title is as big as it gets.'}{crowded(f) ? ` New ${kind.places} are starting to take customers from your old ones, so each one adds a little less.` : ' There is no top.'}</p>
       </Section>
+
+      {(whole.firms.length > 0 || !main) && <Section title="Your time" aside={main ? 'Most of your week' : awayFrom(life) ? 'While you do something else' : 'A few hours a week'}>
+        <div className="meter wide"><span>How it runs</span><Bar value={life.career.perf} tone={life.career.perf < 38 ? 'low' : 'own'} /><b>{runWord(life.career.perf)}</b></div>
+        <p className="note">{spread(life, f)}</p>
+        {!main && !awayFrom(life) && <button className="ghost gapup" onClick={() => send({ t: 'firmMain', firm: f.id })}>Give this one most of your week</button>}
+      </Section>}
+      {whole.firms.length > 0 && <Section title="With your other businesses" aside={ties.from.length ? `${pc(ties.customers + ties.costs)} more profit` : 'No help'}>
+        {ties.from.length ? ties.from.map((t, i) => <Row key={i} label={t.name.replace(/^[a-z]/, c => c.toUpperCase())} note={t.line} value="" />) : <p className="note">Nothing else you own sells to the same people or shares a cost with this one.</p>}
+      </Section>}
 
       <Section title="Your name" aside={stage.name}>
         <div className="meter wide"><span>How far it goes</span><Bar value={up ? brandOf(f) - stage.from : 1} max={up ? up.from - stage.from : 1} tone="own" /><b>{up ? up.name : 'Everywhere'}</b></div>
@@ -89,14 +106,14 @@ export function FirmScreen({ life }: { life: Life }) {
         <p className="note">{inside.length ? `If you die first, ${firstName(inside[0])} keeps the business and the rest of the family splits everything else.` : kids.length ? 'Bring one of them in, and one day the business can be theirs.' : 'Once you have a grown child, they can work here and take it over one day.'}</p>
       </Section>
 
-      <div className="exits"><button className="link" onClick={() => open('sellfirm')}>Sell the business</button></div>
+      <div className="exits"><button className="link" onClick={() => open('sellfirm', f.id)}>Sell the business</button></div>
 
-      {sheet === 'grow' && <GrowSheet life={life} onClose={() => setSheet(null)} />}
+      {sheet === 'grow' && <GrowSheet life={life} act={act} onClose={() => setSheet(null)} />}
       {sheet === 'draw' && <AmountSheet title="Take money out" max={f.fund} verb="Take" note={() => 'The business already paid tax on it, so all of it is yours. Money left inside gets the business through a bad year.'} onDone={amount => act({ t: 'firmDraw', amount })} onClose={() => setSheet(null)} />}
-      {boss && <BossSheet life={life} id={boss.id} onClose={() => setSheet(null)} />}
+      {boss && <BossSheet life={life} act={act} id={boss.id} onClose={() => setSheet(null)} />}
       {kid && (inside.includes(kid) ? (
         <Sheet title={`Hand it to ${firstName(kid)}`} onClose={() => setSheet(null)} foot={<button className="go" disabled={handStanding(life, kid).status !== 'ready'} onClick={() => { act({ t: 'handOver', who: kid.id }); setSheet(null) }}>{handStanding(life, kid).status === 'ready' ? `Hand over ${firm}` : 'Not ready yet'}</button>}>
-          <p className="note">{firstName(kid)} gets all of it{loan ? ', and the loan with it' : ''}{f.fund > 0 ? `, and the ${money(f.fund)} saved inside. Take that out first if you want it` : ''}. You get {Math.round(FIRMS.kin.cut * 100)}% of what it makes every year, about {money(Math.round(takeOf(f) * FIRMS.kin.cut / 1000) * 1000)} in a normal one.{life.age >= FIRMS.kin.retire ? ' This is also the day you retire.' : ' You would need something else to do.'} There is no taking it back.</p>
+          <p className="note">{firstName(kid)} gets all of it{loan ? ', and the loan with it' : ''}{f.fund > 0 ? `, and the ${money(f.fund)} saved inside. Take that out first if you want it` : ''}. You get {Math.round(FIRMS.kin.cut * 100)}% of what it makes every year, about {money(Math.round(takeOf(f) * FIRMS.kin.cut / 1000) * 1000)} in a normal one.{life.age >= FIRMS.kin.retire ? ' This is also the day you retire.' : whole.firms.length || !main ? '' : ' You would need something else to do.'} There is no taking it back.</p>
           <Needs s={handStanding(life, kid)} />
         </Sheet>
       ) : (
@@ -116,7 +133,7 @@ const perks = (s: ReturnType<typeof stageOf>) => (s.customers ? `It brings ${pc(
 const RISK = { Steady: 'good', 'A stretch': undefined, Risky: 'bad', Reckless: 'bad' } as const
 
 /** Opening more: how many, how you pay, and what it costs, who you need and what could go wrong before you say yes. */
-function GrowSheet({ life, onClose }: { life: Life; onClose: () => void }) {
+function GrowSheet({ life, act, onClose }: { life: Life; act: (a: Move) => unknown; onClose: () => void }) {
   const f = firmOf(life)!
   const kind = kindOf(f.careerId)
   const [pay, setPay] = useState<FirmPay>(() => (openStanding(life, 1, 'cash').status === 'ready' ? 'cash' : 'loan'))
@@ -143,7 +160,7 @@ function GrowSheet({ life, onClose }: { life: Life; onClose: () => void }) {
     </Sheet>
   )
 }
-function BossSheet({ life, id, onClose }: { life: Life; id: Firm['boss']; onClose: () => void }) {
+function BossSheet({ life, act, id, onClose }: { life: Life; act: (a: Move) => unknown; id: Firm['boss']; onClose: () => void }) {
   const f = firmOf(life)!
   const b = FIRMS.bosses.find(x => x.id === id)!
   const s = bossStanding(life, id)
@@ -158,5 +175,24 @@ function BossSheet({ life, id, onClose }: { life: Life; id: Firm['boss']; onClos
     </Sheet>
   )
 }
-/** One line for the rows that lead here. */
-export const firmLine = (life: Life) => { const f = firmOf(life)!; return `${f.name.replace(/^[a-z]/, c => c.toUpperCase())}, ${placesWord(f)}` }
+/** Who runs it, and what your other duties do to it. */
+function spread(life: Life, f: Firm) {
+  const others = life.firms.filter(o => o.job.firm!.boss === 'you').length
+  if (f.boss !== 'you') return `${SEVERAL.words[f.boss]}. It settles around "${runWord(SEVERAL[f.boss]).toLowerCase()}" without you.`
+  return others ? `You also run ${others === 1 ? 'one other' : `${others} others`} yourself, and there are only so many hours. All of them run worse until somebody else runs some.` : 'You run this one yourself, and nothing else you own needs you every day.'
+}
+type Move = Extract<Action, { t: 'grow' | 'firmBoss' | 'firmStaff' | 'firmKeep' | 'firmDraw' | 'firmHabit' | 'bringIn' | 'handOver' }>
+/** A page for a business that is gone still leads somewhere. */
+export function NoFirm({ life, title }: { life: Life; title: string }) {
+  const rest = allFirms(life)
+  return <Page title={title}><p className="note pad">{rest.length ? 'You do not own that one anymore.' : 'You do not own a business right now.'}</p>{rest.length ? <FirmRows life={life} /> : <nav className="menulist"><MenuRow icon={icons.box} title="Start a Business" onClick={() => open('business')} /></nav>}</Page>
+}
+/** Every business you own, one row each: the name, what it made last year, and a flag when it needs you. */
+export const FirmRows = ({ life }: { life: Life }) => <nav className="menulist">{firmRows(life)}</nav>
+export const firmRows = (life: Life, sub = false) => allFirms(life).map(({ job }) => {
+  const f = job.firm!
+  const flag = attention(viewAs(life, f.id))
+  return <MenuRow key={f.id} sub={sub} icon={sub ? undefined : iconOf(LADDERS[f.careerId].icon)} title={f.name.replace(/^[a-z]/, c => c.toUpperCase())} note={f.last ? `${madeWord(f)} last year` : `${placesWord(f)}. Opened this year`} tag={flag ? SEVERAL.flags[flag] : undefined} onClick={() => open('firm', f.id)} />
+})
+/** Last year's profit, as the books have it. */
+export const madeWord = (f: Firm) => { const b = f.books?.at(-1); const n = b ? netOf(b) : f.last!.take; return n < 0 ? `Lost ${money(-n)}` : `${money(n)} profit` }

@@ -7,7 +7,9 @@ import { stream } from '../rng'
 import { isResident } from '../cond'
 import { condNeeds, entryStanding } from '../standing'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
-import { contractLeft, makeOpening, offerCard, openingStanding, payBand, takeJob } from './career'
+import { contractLeft, makeOpening, offerCard, openAnother, openingStanding, payBand, takeJob } from './career'
+import { nameFirm } from './firm'
+import { allFirms } from '../firms'
 import { applyFx } from './events'
 import { isAero } from '../careers/aero'
 
@@ -105,20 +107,25 @@ export function partOffer(life: Life) {
 
 // ---- Straight in ----
 /** Apprenticeships and the military take you the day you qualify, all year round. */
-export function startNow(life: Life, careerId: string): string | null {
+export function startNow(life: Life, careerId: string, keep = false, holding?: string): string | null {
   if (!LADDERS[careerId]?.direct && !careerById(careerId).selfEmployed) return 'You have to apply for that one.'
   if (life.edu.k12) return 'Finish high school first, or leave it.'
   if (careerById(careerId).selfEmployed) {
     if (life.edu.current && life.edu.current.level !== 'associate') return 'Finish school first, or leave it.'
     if (isResident(life)) return 'Residency is a contract. Finish it first.'
   }
-  if (life.career.job?.careerId === careerId) return 'You already do this.'
-  const left = contractLeft(life)
+  const own = careerById(careerId).selfEmployed
+  if (life.career.job?.careerId === careerId && !(own && keep)) return 'You already do this.'
+  const left = own && keep ? 0 : contractLeft(life)
   if (left) return `You signed a four-year contract. ${left} year${left === 1 ? '' : 's'} to go.`
   const def = careerById(careerId)
   const s = entryStanding(life, def, 0)
   if (s.status !== 'ready') return `${missingLine(s)}.`
-  takeJob(life, makeOpening(life, def, 0, stream(life, `start-${careerId}`)))
+  const o = makeOpening(life, def, 0, stream(life, `start-${careerId}`))
+  if (own) o.employer = nameFirm(life, o.employer, cityById(life.city).name)
+  // Owning one already, or keeping your job, means this one opens next to it
+  if (own && (keep || allFirms(life).length)) return openAnother(life, o, holding)
+  takeJob(life, o)
   return null
 }
 

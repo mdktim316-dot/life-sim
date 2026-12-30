@@ -9,6 +9,7 @@ import { federalTax, k401Limit, rothLimit, localTax } from '../../engine/systems
 import { isStudent } from '../../engine/systems/loans'
 import { cardLimit } from '../../engine/systems/wallet'
 import { careerById } from '../../engine/data'
+import { allFirms } from '../../engine/firms'
 import { carsValue, firmValue, homesValue, invested, netWorth, sum, totalDebt } from '../../engine/util'
 import { CollegePlans, Cushion, Helpers, InvestPanel } from '../Budget'
 import { StockList } from './AeroScreen'
@@ -104,7 +105,8 @@ export function InvestScreen({ life, kid }: { life: Life; kid?: string }) {
         <Row label="Roth IRA" note={`${money(m.rothBasis)} you can take back tax free`} value={money(m.roth)} />
         <div className="chips"><button disabled={m.k401 < 1} onClick={() => setMove('k401')}>Take from 401(k)</button><button disabled={m.roth < 1} onClick={() => setMove('roth')}>Take from Roth</button></div>
         {m.firmCapital > 0 && <Row label="Firm capital" note="Comes back when you leave" value={money(m.firmCapital)} />}
-        {!!life.career.job?.firm?.fund && <button className="rowlink" onClick={() => open('firm')}><Row label="Saved in the business" note="It stays there until you take it out" value={money(life.career.job.firm.fund)} /></button>}
+        {allFirms(life).filter(o => o.job.firm!.fund > 0).map(o => <button key={o.job.firm!.id} className="rowlink" onClick={() => open('firm', o.job.firm!.id)}><Row label={`Saved in ${o.job.employer}`} note="It stays there until you take it out" value={money(o.job.firm!.fund)} /></button>)}
+        {!!life.holding?.cash && <button className="rowlink" onClick={() => open('holding')}><Row label={life.holding.name} note="Your parent company" value={money(life.holding.cash)} /></button>}
         {m.benefit > 0 && <Row label="Social Security" note="Every year for life" value={money(m.benefit)} />}
         {m.pension > 0 && <Row label="Pension" note="Every year for life" value={money(m.pension)} />}
       </Section>

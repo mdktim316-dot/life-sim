@@ -7,8 +7,10 @@ import { MenuRow, Page, Row, Section } from '../parts'
 import { Lifestyles, YearAhead } from '../Budget'
 import { ownsBudget } from '../../engine/systems/budget'
 import { icons } from '../icons'
-import { money, plural } from '../format'
+import { money, plural, short } from '../format'
+import { allFirms, firmCount } from '../../engine/firms'
 import { open } from '../store'
+import { firmRows } from './FirmScreen'
 import { economyNote } from './EconomyScreen'
 import { parking } from './GarageScreen'
 import { useWord } from './HouseScreen'
@@ -24,8 +26,13 @@ export function AssetsScreen({ life }: { life: Life }) {
       {ownsBudget(life) && <><Lifestyles life={life} /><YearAhead life={life} /></>}
       <nav className="menulist">
         <MenuRow icon={icons.car} title="Cars" note={life.garage.length ? `${plural(life.garage.length, 'car')}, ${money(carsValue(life))}` : 'None yet'} onClick={() => open('garage')} />
+        {life.garage.slice(0, 4).map(c => <MenuRow key={c.id} sub title={carName(c.modelId)} note={`${Math.round(c.miles / 1000)}k miles`} right={short(c.value)} onClick={() => open('car', c.id)} />)}
         <MenuRow icon={icons.home} title="Homes" note={life.homes.length ? `${plural(life.homes.length, 'home')}, ${money(homesValue(life))}` : RENTING[life.housing].replace(/\.$/, '')} onClick={() => open('homes')} />
-        {life.career.job?.firm && <MenuRow icon={icons.gavel} title="Business" note={`${life.career.job.employer.replace(/^[a-z]/, c => c.toUpperCase())}, ${money(firmValue(life))}`} onClick={() => open('firm')} />}
+        {!life.homes.length && life.age >= 18 && (life.housing === 'alone' || life.housing === 'roommates') && <MenuRow sub title="The place you rent" note={RENTING[life.housing].replace(/\.$/, '')} onClick={() => open('home')} />}
+        {life.homes.slice(0, 5).map(h => <MenuRow key={h.id} sub title={h.name} note={h.issue ? 'Needs a repair' : useWord(h)} right={short(h.value)} onClick={() => open('house', h.id)} />)}
+        {firmCount(life) > 0 && <MenuRow icon={icons.gavel} title={firmCount(life) > 1 ? 'Businesses' : 'Business'} note={`${firmCount(life) > 1 ? plural(firmCount(life), 'business', 'businesses') : allFirms(life)[0].job.employer.replace(/^[a-z]/, c => c.toUpperCase())}, ${money(firmValue(life))}`} onClick={() => (firmCount(life) > 1 ? open('holding') : open('firm'))} />}
+        {firmCount(life) > 1 && firmRows(life, true)}
+        {firmCount(life) > 1 && firmRows(life)}
         <MenuRow icon={icons.bank} title="Bank" note={`${money(m.cash)} in cash${m.card > 0 ? `, ${money(m.card)} on the card` : ''}`} onClick={() => open('bank')} />
         {life.age >= 18 && <MenuRow icon={icons.money} title="Investments" note={invested(life) > 0 ? money(invested(life)) : 'Nothing invested yet'} onClick={() => open('invest')} />}
         {(life.age >= 18 || totalDebt(life) > 0) && <MenuRow icon={icons.loan} title="Loans" note={totalDebt(life) > 0 ? `${money(totalDebt(life))} owed` : 'You owe nothing'} onClick={() => open('loans')} />}

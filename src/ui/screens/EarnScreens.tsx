@@ -1,5 +1,5 @@
-import { kindOf } from '../../engine/firms'
-import { firmLine } from './FirmScreen'
+import { allFirms, kindOf, tieOf, withManager } from '../../engine/firms'
+import { holdName } from '../../engine/systems/firm'
 import { useState } from 'react'
 import type { Hours, Life, Opening } from '../../engine'
 import { BUSINESSES, FIRMS, LADDERS, LOANS, PART_TIME, PATHS, balance, careerById, type PartTime } from '../../engine/data'
@@ -9,7 +9,7 @@ import { gradeTarget } from '../../engine/systems/school'
 import { canDraft, proWord } from '../../engine/systems/pro'
 import { entryStanding } from '../../engine/standing'
 import { brandOf, contractLeft, openingStanding, payBand } from '../../engine/systems/career'
-import { Efforts, MenuRow, Needs, Page, Row, Sheet, Status } from '../parts'
+import { Efforts, MenuRow, Needs, Page, Pick, Row, Sheet, Status } from '../parts'
 import { money, plural } from '../format'
 import { icons, iconOf } from '../icons'
 import { act, open } from '../store'
@@ -111,26 +111,45 @@ const RISK = (n: number) => (n < 0.02 ? 'Rarely close' : n < 0.045 ? 'Some close
 /** Your name on the sign. What it takes, what it costs and what it could turn into. */
 export function BusinessScreen({ life, id }: { life: Life; id?: string }) {
   const [pick, setPick] = useState<string | null>(id ?? null)
-  const job = life.career.job
-  const row = (def: (typeof BUSINESSES)[number]) => { const mine = job?.careerId === def.id; const s = entryStanding(life, def, 0); return <MenuRow key={def.id} dim={!mine && s.status !== 'ready'} icon={iconOf(LADDERS[def.id].icon)} title={def.name} note={mine ? firmLine(life) : s.status === 'ready' ? 'You could open one today' : `${s.needs.filter(n => !n.ok).length} to go`} tag={mine ? 'Yours' : undefined} right={mine ? undefined : money(def.startCost!)} onClick={() => (mine ? open('firm') : setPick(def.id))} /> }
-  const def = pick ? careerById(pick) : null
-  const s = def && entryStanding(life, def, 0)
-  const pay = def && payBand(life, def.id, 0, life.city)
+  const own = allFirms(life)
+  const row = (def: (typeof BUSINESSES)[number]) => { const mine = own.some(o => o.job.careerId === def.id); const s = entryStanding(life, def, 0); return <MenuRow key={def.id} dim={s.status !== 'ready'} icon={iconOf(LADDERS[def.id].icon)} title={def.name} note={s.status === 'ready' ? 'You could open one today' : `${s.needs.filter(n => !n.ok).length} to go`} tag={mine ? 'Yours' : undefined} right={money(def.startCost!)} onClick={() => setPick(def.id)} /> }
   return (
     <Page title="Start a Business">
+      {own.length > 0 && <p className="note pad">{own.length === 1 ? 'You own one already. The next one opens next to it.' : `You own ${own.length}. The next one opens next to them.`}</p>}
       {FIRMS.shelves.map(shelf => <section key={shelf.name} className="fieldgroup"><h2>{shelf.name}</h2><nav className="menulist">{shelf.kinds.map(k => row(careerById(k)))}</nav></section>)}
-      {def && s && pay && (
-        <Sheet title={def.name} onClose={() => setPick(null)} foot={<><button className="ghost" onClick={() => open('ladder', def.id)}>See the ladder</button><button className="go" disabled={s.status !== 'ready' || !!life.edu.k12} onClick={() => { if (act({ t: 'startCareer', careerId: def.id })) setPick(null) }}>{life.edu.k12 ? 'After high school' : s.status === 'ready' ? `Open ${brandOf(life, def)}` : 'Not yet'}</button></>}>
-          <p className="note">{def.blurb}</p>
-          <Row label="To open" note={def.startLoan ? `Plus a ${money(def.startLoan)} loan at ${Math.round(LOANS.practice.rate * 100)}%` : 'Paid up front'} value={money(def.startCost!)} />
-          <Row label="A normal first year" value={`${money(pay[0])} to ${money(pay[2])}`} />
-          <Row label="After that" note={`Another ${kindOf(def.id).place} costs about ${money(kindOf(def.id).cost)}. Few get past a handful`} value="No ceiling" />
-          <Row label="Risk" note="Hard work and good years keep the doors open" value={RISK(def.layoff)} />
-          <h3>{s.status === 'ready' ? 'You are ready' : 'What you are missing'}</h3><Needs s={s.status === 'ready' ? s : { ...s, needs: s.needs.filter(n => !n.ok) }} />
-          {job && <p className="warn soft">You would leave your job at {job.employer}.</p>}
-        </Sheet>
-      )}
+      {pick && <OpenSheet key={pick} life={life} id={pick} onClose={() => setPick(null)} />}
     </Page>
+  )
+}
+/** The day you open one: what it costs, who runs it, and the parent company the second one needs. */
+function OpenSheet({ life, id, onClose }: { life: Life; id: string; onClose: () => void }) {
+  const def = careerById(id)
+  const own = allFirms(life)
+  const job = life.career.job?.firm ? null : life.career.job
+  const bound = contractLeft(life) > 0
+  const first = own.length > 0 && !life.holding
+  const [keep, setKeep] = useState<'job' | 'leave'>(job ? 'job' : 'leave')
+  const [name, setName] = useState(holdName(life))
+  const s = entryStanding(life, def, 0)
+  const pay = payBand(life, def.id, 0, life.city)
+  const ready = s.status === 'ready'
+  const managed = (job && keep === 'job') || (life.career.retired && own.length > 0)
+  const fee = first && !(job && keep === 'leave' && !own.length) ? FIRMS.several.fee : 0
+  const short = ready && life.money.cash < def.startCost! + fee
+  const ties = own.length ? tieOf(life, { id: '', careerId: id }) : null
+  return (
+    <Sheet title={def.name} onClose={onClose} foot={<><button className="ghost" onClick={() => open('ladder', def.id)}>See the ladder</button><button className="go" disabled={!ready || !!life.edu.k12 || short} onClick={() => { if (act({ t: 'startCareer', careerId: def.id, ...(own.length || keep === 'job' ? { keep: true } : {}), ...(first ? { holding: name } : {}) })) onClose() }}>{life.edu.k12 ? 'After high school' : !ready ? 'Not yet' : short ? `${money(def.startCost! + fee)} needed` : `Open ${brandOf(life, def)}`}</button></>}>
+      <p className="note">{def.blurb}</p>
+      {first && ready && <><h3>{FIRMS.several.holding.title}</h3><p className="note">{FIRMS.several.holding.text}</p><label className="field"><span>Its name</span><input value={name} maxLength={32} autoComplete="off" onChange={e => setName(e.target.value)} /></label><Row label="To set it up" note={`Then about ${money(FIRMS.several.yearly)} a year`} value={money(FIRMS.several.fee)} /></>}
+      <Row label="To open" note={def.startLoan ? `Plus a ${money(def.startLoan)} loan at ${Math.round(LOANS.practice.rate * 100)}%` : 'Paid up front'} value={money(def.startCost!)} />
+      {job && !own.length && <Pick label="Your job" value={keep} onPick={setKeep} options={[{ id: 'job', label: 'Keep your job', detail: `A manager runs it while you work at ${job.employer}.` }, { id: 'leave', label: 'Run it yourself', detail: `You leave your job at ${job.employer}.`, ...(bound ? { off: 'You signed a contract' } : {}) }]} />}
+      <Row label="A normal first year" note={managed ? 'After the manager is paid' : undefined} value={managed ? `About ${money(withManager(def.id, pay[1]))}` : `${money(pay[0])} to ${money(pay[2])}`} />
+      <Row label="After that" note={`Another ${kindOf(def.id).place} costs about ${money(kindOf(def.id).cost)}. Few get past a handful`} value="No ceiling" />
+      <Row label="Risk" note="Hard work and good years keep the doors open" value={RISK(def.layoff)} />
+      {ties && <Row label="With what you own" note={ties.from[0]?.line ?? 'Nothing in common with your other businesses.'} value={ties.from.length ? `${Math.round((ties.customers + ties.costs) * 100)}% more profit` : 'No help'} tone={ties.from.length ? 'good' : undefined} />}
+      {own.length > 0 && !managed && <p className="note">You would run it yourself on top of what you have. {FIRMS.several.hours} hours a week, and everything you run gets less of you until you hire managers.</p>}
+      <h3>{ready ? 'You are ready' : 'What you are missing'}</h3><Needs s={ready ? s : { ...s, needs: s.needs.filter(n => !n.ok) }} />
+    </Sheet>
   )
 }
 

@@ -4,7 +4,7 @@ import type { Firm, FirmBid, FirmBook, FirmYear, Life, Person } from '../types'
 import { Rng, stream } from '../rng'
 import { missingLine } from '../req'
 import { big, bump, clamp, fresh, inline, lerp, money, netWorth, news, regret, round, say, tell, uid, win, withArticle } from '../util'
-import { FIRM_LOAN, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, keeping, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, teamOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
+import { FIRM_LOAN, S as SEVERAL, allFirms, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, keeping, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, loanOf, otherDuties, tieOf, withFirm, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, teamOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
 import { addLoan, monthlyPayment } from './loans'
 import { closeFirm, endJob, partsWord, refreshOpenings, settleSale } from './career'
 import { fieldMood } from './economy'
@@ -15,8 +15,8 @@ const K = FIRMS.kin
 const put = (line: string, words: Record<string, string>) => line.replace(/\{(\w+)\}/g, (_, k: string) => words[k]).replace(/^the /, 'The ')
 
 /** The day it opens. pay is what a normal first year would bring you. */
-export function newFirm(def: CareerDef, name: string, pay: number): Firm {
-  const f: Firm = { careerId: def.id, name, places: 1, years: 0, base: pay, first: pay, rep: FIRMS.rep.start, staff: 'right', boss: 'you', keep: 'home', fund: 0, top: 0, most: 1 }
+export function newFirm(def: CareerDef, name: string, pay: number, id = `biz-${def.id}`): Firm {
+  const f: Firm = { id, careerId: def.id, name, places: 1, years: 0, base: pay, first: pay, rep: FIRMS.rep.start, staff: 'right', boss: 'you', keep: 'home', fund: 0, top: 0, most: 1 }
   f.base = f.first = Math.round(pay * (pay / takeOf({ ...f, base: Math.max(pay, 2000) })))
   // The money it opened with is on the shelves and in the equipment
   const [mine, bank] = [def.startCost ?? 0, def.startLoan ?? 0]
@@ -26,9 +26,9 @@ export function newFirm(def: CareerDef, name: string, pay: number): Firm {
   f.open = { cash: 0, loan: 0, built: mine + bank, borrowed: bank, putIn: mine, others: 0, lost: 0, bill: 0 }
   return f
 }
-const loanOn = (life: Life) => life.money.loans.find(l => l.name === FIRM_LOAN)?.balance ?? 0
+const loanOn = (life: Life, f = firmOf(life)) => loanOf(life, f)?.balance ?? 0
 /** This year's movements so far. A business from an older save starts keeping them now. */
-const ledger = (life: Life, f: Firm): FirmYear => (f.open ??= { cash: f.fund, loan: Math.round(loanOn(life)), built: 0, borrowed: 0, putIn: 0, others: 0, lost: 0, bill: 0 })
+const ledger = (life: Life, f: Firm): FirmYear => (f.open ??= { cash: f.fund, loan: Math.round(loanOn(life, f)), built: 0, borrowed: 0, putIn: 0, others: 0, lost: 0, bill: 0 })
 /** Your title and normal pay follow from the business, never the other way round. */
 export function sync(life: Life) {
   const job = life.career.job!
@@ -51,9 +51,13 @@ export function borrow(life: Life, amount: number) {
   const months = BUSINESS.loanYears * 12
   const f = firmOf(life)
   const rate = f ? rateOf(f) : LOANS.practice.rate
-  const loan = life.money.loans.find(l => l.name === FIRM_LOAN)
+  const loan = loanOf(life)
   if (f) ledger(life, f).borrowed += Math.round(amount)
-  if (!loan) return void addLoan(life, 'practice', FIRM_LOAN, amount, rate, months)
+  if (!loan) {
+    const fresh = addLoan(life, 'practice', FIRM_LOAN, amount, rate, months)
+    if (f) fresh.firm = f.id
+    return
+  }
   loan.rate = (loan.balance * loan.rate + amount * rate) / (loan.balance + amount)
   loan.balance += amount
   loan.original += amount
@@ -230,7 +234,7 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   const { profit: _, ...lines } = split
   const row: FirmBook = {
     age: life.age, places: f.places, ...lines, bill: book.bill, wear, lost: book.lost, interest: paid.interest, tax, built: book.built, borrowed: book.borrowed, principal: owed - paid.left, putIn: book.putIn,
-    others: Math.round(made * (1 - mineOf(f))) + book.others, was: book.cash, cash: f.fund, stock: f.stock, gear: f.gear, loan: paid.left,
+    others: Math.round(made * (1 - mineOf(f))) + book.others, was: book.cash, cash: f.fund, stock: f.stock, gear: f.gear, loan: paid.left, ...(book.moved ? { moved: book.moved } : {}),
   }
   f.books = [...(f.books ?? []), row].slice(-6)
   f.open = { cash: f.fund, loan: paid.left, built: 0, borrowed: 0, putIn: 0, others: 0, lost: 0, bill: 0 }
@@ -239,7 +243,7 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
 }
 /** A year of payments on the business loan, before they are made. */
 function loanYear(life: Life) {
-  const l = life.money.loans.find(x => x.name === FIRM_LOAN)
+  const l = loanOf(life)
   if (!l) return { interest: 0, left: 0 }
   let [left, interest] = [l.balance, 0]
   for (let m = 0; m < 12 && left > 0.5; m++) { const i = left * l.rate / 12; interest += i; left = Math.max(0, left + i - l.payment) }
@@ -247,6 +251,11 @@ function loanYear(life: Life) {
 }
 /** Once the year's bills are paid, the books say what the bank says. */
 export function closeBooks(life: Life) {
+  closeOne(life)
+  for (const { job } of [...life.firms]) withFirm(life, job.firm!.id, () => closeOne(life))
+  holdYear(life)
+}
+function closeOne(life: Life) {
   const f = firmOf(life)
   const row = f?.books?.at(-1)
   if (!f || !row || row.age !== life.age) return
@@ -439,6 +448,8 @@ export function takeBid(life: Life, id: string): string | null {
 function callYear(life: Life, rng: Rng) {
   const f = firmOf(life)!
   const C = SALE.calls
+  // One phone call a year is plenty, however many you own
+  if (life.pending.some(p => p.kind === 'firmCall')) return
   if (valueOf(f, life.career.perf) < C.from || life.turn - (f.called ?? -99) < C.gap || f.years < 3) return
   if (!rng.chance(C.odds + FIRMS.brand.stages.indexOf(stageOf(f)) * C.stage)) return
   const from = buyersFor(life, f).filter(b => b.id in L.call)
@@ -460,10 +471,11 @@ function callCard(life: Life, f: Firm, bid: FirmBid) {
       ...(bid.pushed ? [] : [{ id: 'push', label: C.push, detail: C.pushNote }]),
       { id: 'no', label: C.no, detail: C.noNote },
     ],
-    data: { bid: bid.id },
+    data: { bid: bid.id, firm: f.id },
   })
 }
-export function resolveCall(life: Life, option: string, data: Record<string, unknown>) {
+export const resolveCall = (life: Life, option: string, data: Record<string, unknown>) => withFirm(life, data.firm as string | undefined, () => answerCall(life, option, data))
+function answerCall(life: Life, option: string, data: Record<string, unknown>) {
   const f = firmOf(life)
   const bid = f?.bids?.list.find(b => b.id === data.bid)
   if (!f || !bid) return
@@ -513,13 +525,13 @@ export function handOver(life: Life, who: string): string | null {
   if (!f || !p?.kid!.firm || p.kid!.firm.owns) return 'Bring them into the business first.'
   const s = handStanding(life, p)
   if (s.status !== 'ready') return `${missingLine(s)}.`
-  const loan = life.money.loans.find(l => l.name === FIRM_LOAN)
+  const loan = loanOf(life)
   give(p, f, loan?.balance ?? 0)
   life.money.loans = life.money.loans.filter(l => l !== loan)
   const name = firstName(p)
   delete life.career.job!.firm
   endJob(life, `Handed it to ${name}`)
-  if (life.age >= K.retire) {
+  if (life.age >= K.retire && !life.firms.length) {
     life.career.retired = true
     life.career.retiredAge = life.age
   }
@@ -544,7 +556,7 @@ export function kinYear(life: Life, p: Person): boolean {
   if (!mine || !p.work) return false
   if (!mine.owns) {
     // Brothers and sisters keep their jobs for as long as somebody in the family owns it
-    if (firmOf(life)?.name !== mine.at && !kinOwners(life).some(o => o.kid!.firm!.owns!.name === mine.at)) {
+    if (!allFirms(life).some(o => o.job.firm!.name === mine.at) && !kinOwners(life).some(o => o.kid!.firm!.owns!.name === mine.at)) {
       leave(life, p, mine.at)
       return true
     }
@@ -619,4 +631,150 @@ export function firmFx(life: Life, fx: { rep?: number; places?: number; base?: n
   const [was, pays] = [life.career.job!.title, life.career.job!.pay]
   sync(life)
   if ((fx.places ?? 0) > 0) stepUp(life, was, pays)
+}
+
+// ---- More than one ----
+const H = SEVERAL.holding
+/** What they add to each other, worked out again whenever one opens, closes or is sold. */
+export function retie(life: Life) {
+  const all = allFirms(life)
+  for (const { job } of all) {
+    const f = job.firm!
+    const { customers, costs } = tieOf(life, f)
+    const was = f.tie
+    if ((was?.customers ?? 0) === customers && (was?.costs ?? 0) === costs) continue
+    if (customers || costs) f.tie = { customers, costs }
+    else delete f.tie
+    if (life.career.job === job) sync(life)
+    else withFirm(life, f.id, () => sync(life))
+  }
+}
+/** A name nobody in your family of businesses has yet. */
+export function nameFirm(life: Life, brand: string, city: string): string {
+  const taken = new Set([...allFirms(life).map(o => o.job.firm!.name), ...kinOwners(life).map(p => p.kid!.firm!.owns!.name)])
+  const [one, ...rest] = brand.split(' ')
+  return [brand, `${life.first} ${brand}`, `${city} ${brand}`, `${one} and ${one} ${rest.join(' ')}`, ...Array.from({ length: 40 }, (_, i) => `${brand} ${i + 2}`)].find(n => !taken.has(n))!
+}
+export function firmId(life: Life, careerId: string): string {
+  const taken = new Set([...allFirms(life).map(o => o.job.firm!.id), ...life.money.loans.map(l => l.firm)])
+  for (let i = 0; ; i++) if (!taken.has(`biz-${careerId}-${life.turn}-${i}`)) return `biz-${careerId}-${life.turn}-${i}`
+}
+export const holdName = (life: Life) => put(H.name, { last: life.last })
+/** The parent company, set up on the day the second business opens. */
+export function setHolding(life: Life, name: string): string | null {
+  if (life.holding) return null
+  if (life.money.cash < SEVERAL.fee) return `Setting up a parent company costs ${money(SEVERAL.fee)}. You have ${money(life.money.cash)}.`
+  const clean = name.trim().slice(0, 32) || holdName(life)
+  life.money.cash -= SEVERAL.fee
+  life.holding = { name: clean, since: life.age, cash: 0, open: noHold(life, 0), books: [] }
+  life.holding.open.putIn = life.holding.open.fee = SEVERAL.fee
+  tell(life, 3, 'work', put(H.made, { name: clean, fee: money(SEVERAL.fee) }))
+  return null
+}
+const noHold = (life: Life, cash: number) => ({ age: life.age, was: cash, cash, moved: 0, putIn: 0, out: 0, fee: 0 })
+/** The parent company's own year: the yearly filings, and its page in the books. */
+function holdYear(life: Life) {
+  const h = life.holding
+  if (!h) return
+  const fee = SEVERAL.yearly
+  const inside = Math.min(h.cash, fee)
+  h.cash -= inside
+  life.money.cash -= fee - inside
+  h.open.putIn += fee - inside
+  h.open.fee += fee
+  h.books = [...h.books, { ...h.open, age: life.age, cash: h.cash }].slice(-6)
+  h.open = noHold(life, h.cash)
+}
+/** Money between your pocket ('me'), the parent company ('holding') and any of your businesses. Every move lands in both sets of books. */
+export function moveMoney(life: Life, from: string, to: string, amount: number): string | null {
+  const h = life.holding
+  const firm = (id: string) => allFirms(life).find(o => o.job.firm!.id === id)?.job.firm
+  const [a, b] = [firm(from), firm(to)]
+  const ok = (id: string, f?: Firm) => id === 'me' || (id === 'holding' ? !!h : !!f)
+  if (from === to || !ok(from, a) || !ok(to, b)) return 'Pick where it comes from and where it goes.'
+  if (a && b && !h) return 'That takes a parent company.'
+  const have = Math.floor(from === 'me' ? life.money.cash : a ? a.fund : h!.cash)
+  const n = Math.round(amount)
+  if (!(n >= 1)) return 'Pick an amount.'
+  if (n > have) return `There is ${money(Math.max(0, have))} there.`
+  const mine = from === 'me' || to === 'me'
+  if (from === 'me') life.money.cash -= n
+  else if (a) { const y = ledger(life, a); a.fund -= n; if (!mine) y.moved = (y.moved ?? 0) - n }
+  else { h!.cash -= n; if (mine) h!.open.out += n; else h!.open.moved -= n }
+  if (to === 'me') life.money.cash += n
+  else if (b) { const y = ledger(life, b); b.fund += n; if (mine) y.putIn += n; else y.moved = (y.moved ?? 0) + n }
+  else { h!.cash += n; if (mine) h!.open.putIn += n; else h!.open.moved += n }
+  const name = (id: string, f?: Firm) => (id === 'holding' ? h!.name : f?.name ?? '')
+  say(life, 'money', put(from === 'me' ? H.in : to === 'me' ? H.out : H.moved, { amount: money(n), from: name(from, a), to: name(to, b) }))
+  return null
+}
+/** Where a business that is not your job is heading: who runs it, and how thin you are spread. */
+function sideTarget(life: Life, f: Firm) {
+  return (f.boss === 'you' ? SEVERAL.you - SEVERAL.drag * otherDuties(life) : SEVERAL[f.boss]) + (life.stats.smarts - 55) * 0.05
+}
+/** A year at every business that is not your main job. What it pays you comes back as one number. */
+export function sidesYear(life: Life): number {
+  let home = 0
+  for (const { job } of [...life.firms]) {
+    const id = job.firm!.id
+    withFirm(life, id, () => {
+      const c = life.career
+      const rng = stream(life, `side-${id}`)
+      c.perf = clamp(lerp(c.perf, sideTarget(life, job.firm!), 0.5) + rng.normal(0, 2.5), 0, 100)
+      job.years++
+      job.yearsAtLevel++
+      const y = firmYear(life, rng, 0)
+      home += y.salary + y.bonus + y.other
+    })
+  }
+  return home
+}
+/** Leaving for something else. Whatever somebody runs for you stays yours, and the rest has to be sold. */
+export function stepAway(life: Life, why: string): boolean {
+  for (const { job } of [...life.firms]) if (job.firm!.boss === 'you') withFirm(life, job.firm!.id, () => endJob(life, why))
+  const job = life.career.job
+  if (!job?.firm || job.firm.boss === 'you') return false
+  life.firms.unshift({ job, perf: life.career.perf })
+  life.career.job = null
+  say(life, 'work', put(SEVERAL.kept, { firm: job.firm.name, boss: FIRMS.bosses.find(b => b.id === job.firm!.boss)!.name }))
+  return true
+}
+/** Which of them gets most of your week. */
+export function setMain(life: Life, id: string): string | null {
+  const at = life.firms.findIndex(o => o.job.firm!.id === id)
+  if (at < 0) return 'That one already gets most of your week.'
+  if (life.career.job && !life.career.job.firm) return 'You have a job. Leave it first.'
+  if (life.career.retired) return 'You are retired.'
+  const own = life.firms[at]
+  const was = life.career.job
+  life.firms.splice(at, 1, ...(was ? [{ job: was, perf: life.career.perf }] : []))
+  life.career.job = own.job
+  life.career.perf = own.perf
+  say(life, 'work', put(SEVERAL.main, { firm: own.job.firm!.name }))
+  return null
+}
+/** Once a business is gone, the next one takes your week, and a parent company with nothing under it closes. */
+export function settleFirms(life: Life) {
+  if (life.dead) return
+  if (life.firms.length && !life.career.job && !life.career.retired && !life.edu.current) {
+    const at = Math.max(0, life.firms.findIndex(o => o.job.firm!.boss === 'you'))
+    const [own] = life.firms.splice(at, 1)
+    life.career.job = own.job
+    life.career.perf = own.perf
+    refreshOpenings(life)
+  }
+  const h = life.holding
+  if (h && !allFirms(life).length) {
+    life.money.cash += h.cash
+    delete life.holding
+    say(life, 'work', put(H.gone, { name: h.name }))
+  }
+  retie(life)
+}
+/** The one thing about a business you should look at, if there is one. */
+export function attention(life: Life): keyof typeof SEVERAL.flags | null {
+  const f = firmOf(life)
+  if (!f) return null
+  const b = f.books?.at(-1)
+  return f.bids?.turn === life.turn && f.bids.list.length ? 'offer' : f.rep < 34 ? 'word' : life.career.perf < 38 ? 'run' : b && b.interest + b.principal > takeOf(f) * 0.6 ? 'debt' : f.last?.how === 'slow' ? 'slow' : null
 }

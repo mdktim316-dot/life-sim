@@ -1,8 +1,7 @@
 // Can you afford it? One answer for the whole game: every kind of income, what you could really reach, and how many years it lasts.
 import { TAXES, balance } from '../data'
 import type { Life } from '../types'
-import { valueOf } from '../firms'
-import { clamp, homeDebt, homesValue, money, stockValue, sum } from '../util'
+import { clamp, firmValue, homeDebt, homesValue, money, stockValue, sum } from '../util'
 import { budget, type Budget } from './budget'
 import { isFederal } from './loans'
 import { spouseOf } from './people'
@@ -52,7 +51,7 @@ export function afford(life: Life, b: Budget = budget(life), free = b.free): Aff
   const now = open || early ? m.k401 * kept(life, gap, open ? 0 : TAXES.retirement.earlyPenalty) + (open ? m.roth : m.rothBasis) : m.rothBasis
   const all = k401 * kept(life, gap, 0) + m.roth
   const later = open ? 0 : Math.max(0, all - now)
-  const out = { gap, income: sum(b.income.map(l => l[1])), cash, stocks, retire: now, reach: cash + stocks + now, later, home: Math.max(0, homesValue(life) - homeDebt(life)), firm: life.career.job?.firm ? valueOf(life.career.job.firm, life.career.perf) : 0 }
+  const out = { gap, income: sum(b.income.map(l => l[1])), cash, stocks, retire: now, reach: cash + stocks + now, later, home: Math.max(0, homesValue(life) - homeDebt(life)), firm: firmValue(life) }
   if (gap < rules.small) return { ...out, gap: gap < 1 ? 0 : gap, level: 'fine', years: null, age: null }
 
   // Year by year: loans end, Social Security starts, retirement money opens up, and what is invested grows a little

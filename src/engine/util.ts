@@ -1,5 +1,5 @@
 import { AERO, NEWS, cityById } from './data'
-import { valueOf } from './firms'
+import { allFirms, valueOf } from './firms'
 import type { Rng } from './rng'
 import type { Big, Life, LogKind, StatKey } from './types'
 
@@ -71,7 +71,8 @@ export const carsValue = (life: Life) => sum(life.garage.map(c => c.value))
 export const homesValue = (life: Life) => sum(life.homes.map(h => h.value))
 export const homeDebt = (life: Life) => sum(life.money.loans.filter(l => l.kind === 'home').map(l => l.balance))
 /** What your own business would sell for today. */
-export const firmValue = (life: Life) => (life.career.job?.firm ? valueOf(life.career.job.firm, life.career.perf) : 0)
+/** Everything you own of every business, and what the parent company holds. */
+export const firmValue = (life: Life) => allFirms(life).reduce((n, o) => n + valueOf(o.job.firm!, o.perf), life.holding?.cash ?? 0)
 /** Stock you could sell tomorrow. Shares in a company nobody trades are only paper, so they don't count. */
 export const stockValue = (life: Life) => sum((life.career.aero?.stock ?? []).filter(s => AERO.employers.find(e => e.name === s.employer)?.stock?.open).map(s => s.value))
 export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) + firmValue(life) + stockValue(life) - totalDebt(life)

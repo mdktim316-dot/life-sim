@@ -51,6 +51,8 @@ export interface Heir {
   world: World
   /** The family business: already theirs to run, or theirs to keep if they want it */
   firm?: { firm: Firm; loan: number; value: number; how: 'runs' | 'left' | 'offer' }
+  /** Any others that were left to them, and the parent company over all of it */
+  more?: { firm: Firm; loan: number; perf: number }[]; holding?: string
 }
 
 export interface Enrollment {
@@ -96,6 +98,8 @@ export interface Job {
 }
 /** A business and how it is run. firms.json holds the rules. */
 export interface Firm {
+  /** Its own for life. Actions, pages and loans point at it */
+  id: string
   careerId: string; name: string; places: number; years: number
   base: number; first: number // what one place makes its owner in a normal year, now and the day it opened
   rep: number // word of mouth, 0 to 100
@@ -114,15 +118,24 @@ export interface Firm {
   books?: FirmBook[] // the last few years, oldest first
   bids?: { turn: number; list: FirmBid[] }
   called?: number // the turn somebody last called to buy it
+  /** What your other businesses add to this one: extra customers, and costs you share */
+  tie?: { customers: number; costs: number }
 }
+/** A business you own that is not your main job. perf is how well it runs. */
+export interface Owned { job: Job; perf: number }
+/** A year of the parent company. moved is cash in from your businesses less cash sent to them. */
+export interface HoldYear { age: number; was: number; cash: number; moved: number; putIn: number; out: number; fee: number }
+/** The parent company that owns your businesses */
+export interface Holding { name: string; since: number; cash: number; open: HoldYear; books: HoldYear[]; gone?: { name: string; books: FirmBook[] }[] }
 /** Money that moved between the business, the bank and its owners since the last year ended. */
-export interface FirmYear { cash: number; loan: number; built: number; borrowed: number; putIn: number; others: number; lost: number; bill: number }
+export interface FirmYear { cash: number; loan: number; built: number; borrowed: number; putIn: number; others: number; lost: number; bill: number; moved?: number }
 /** One finished year. Every number here is whole dollars, and the three statements all come from it. */
 export interface FirmBook {
   age: number; places: number
   sales: number; goods: number; wages: number; other: number; boss: number; habits: number; bill: number; wear: number; lost: number; interest: number; tax: number
   built: number; borrowed: number; principal: number; putIn: number; others: number
   was: number; cash: number; stock: number; gear: number; loan: number
+  moved?: number // cash in from your other businesses, less cash sent to them
 }
 export interface FirmBid { id: string; price: number; pushed?: boolean; who?: string }
 /** Extra training after residency: which kind, years to go, and what you made before it. */
@@ -135,6 +148,8 @@ export interface Opening {
   pay: number; city: string; stressShift: number; status: 'open' | 'rejected'; specialty?: string | null; via?: 'recruiter'
 }
 export interface Career {
+  /** Only while a page or an action looks at a business you own on the side of a job. Never saved */
+  away?: boolean
   job: Job | null; history: JobRecord[]; exp: Record<string, number>; expYears: number
   hard: Record<string, number> // years spent on Work Harder, by line of work
   /** What you specialize in now, and the years you have put into each one */
@@ -189,7 +204,7 @@ export type LoanKind = 'federal' | 'grad' | 'private' | 'auto' | 'home' | 'perso
 export interface Loan {
   id: string; kind: LoanKind; name: string; original: number; balance: number; rate: number
   months: number; monthsLeft: number; payment: number; interestPaid: number
-  status: 'school' | 'repay'; missed: number; carId?: string; whose?: string; years?: number; bestCase?: number
+  status: 'school' | 'repay'; missed: number; carId?: string; firm?: string; whose?: string; years?: number; bestCase?: number
 }
 export interface Goal { id: string; kind: GoalKind; target: number; byAge: number; status: 'open' | 'met' | 'missed'; metAge?: number; streak?: number; carId?: string; setAge: number }
 export type GoalKind = 'networth' | 'maxroth' | 'cash' | 'debtfree' | 'carcash' | 'home' | 'retire' | 'salary'
@@ -354,6 +369,8 @@ export interface Life {
   housing: Housing; lifestyle: Lifestyle; freeTime: FreeTime
   edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; homes: Home[]; pastHomes: HomeRecord[]; lot: LotState; place: Place | null; nest: Nest | null
   people: Person[]; love: Love; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
+  /** Businesses you own besides the one that is your job */
+  firms: Owned[]; holding?: Holding
   sport: Athlete; tally: Tally; dead: Summary | null; count: number; history: Action[]
   /** The last three cards you answered, for a feedback report */
   picks: { age: number; title: string; choice: string }[]
@@ -390,7 +407,7 @@ export type Action =
   | { t: 'stayOn'; value: boolean }
   | { t: 'hours'; value: Hours }
   | { t: 'partJob'; id: string | null; hours: Hours }
-  | { t: 'startCareer'; careerId: string }
+  | { t: 'startCareer'; careerId: string; keep?: boolean; holding?: string }
   | { t: 'recruiter'; want: 'pay' | 'step' | 'hours' | 'city' }
   | { t: 'sat' }
   | { t: 'do'; id: string }
@@ -423,18 +440,20 @@ export type Action =
   | { t: 'changeMajor'; major: string }
   | { t: 'leaveSchool' }
   | { t: 'applyJob'; openingId: string }
-  | { t: 'quitJob' }
-  | { t: 'grow'; n: number; pay: 'cash' | 'loan' }
-  | { t: 'firmBoss'; value: Firm['boss'] }
-  | { t: 'firmStaff'; value: Firm['staff'] }
-  | { t: 'firmKeep'; value: Firm['keep'] }
-  | { t: 'firmDraw'; amount: number }
-  | { t: 'firmHabit'; id: string; on: boolean }
-  | { t: 'firmBids' }
-  | { t: 'firmPush'; id: string }
-  | { t: 'firmSell'; id: string }
-  | { t: 'bringIn'; who: string }
-  | { t: 'handOver'; who: string }
+  | { t: 'quitJob'; firm?: string }
+  | { t: 'firmMain'; firm: string }
+  | { t: 'firmMove'; from: string; to: string; amount: number }
+  | { t: 'grow'; n: number; pay: 'cash' | 'loan'; firm?: string }
+  | { t: 'firmBoss'; value: Firm['boss']; firm?: string }
+  | { t: 'firmStaff'; value: Firm['staff']; firm?: string }
+  | { t: 'firmKeep'; value: Firm['keep']; firm?: string }
+  | { t: 'firmDraw'; amount: number; firm?: string }
+  | { t: 'firmHabit'; id: string; on: boolean; firm?: string }
+  | { t: 'firmBids'; firm?: string }
+  | { t: 'firmPush'; id: string; firm?: string }
+  | { t: 'firmSell'; id: string; firm?: string }
+  | { t: 'bringIn'; who: string; firm?: string }
+  | { t: 'handOver'; who: string; firm?: string }
   | { t: 'askRaise' }
   | { t: 'askPromotion' }
   | { t: 'moreClasses' }

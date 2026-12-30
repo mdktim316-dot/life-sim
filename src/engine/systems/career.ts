@@ -3,8 +3,8 @@ import {
   BUSINESS, LOANS, INTERVIEWS, INTERNSHIPS, gradProgram, type CareerDef, type LevelDef, FIRMS,
 } from '../data'
 import { placeMood } from './rentals'
-import type { AeroKind, Effort, Job, Life, Opening, PendingOption } from '../types'
-import { band, bandPosition, big, bump, clamp, cityPay, firmValue, fresh, inline, lerp, money, regret, round, say, uid, win, withArticle, tell, news } from '../util'
+import type { Firm, AeroKind, Effort, Job, Life, Opening, PendingOption } from '../types'
+import { band, bandPosition, big, bump, clamp, cityPay, fresh, inline, lerp, money, regret, round, say, uid, win, withArticle, tell, news } from '../util'
 import { stream, type Rng } from '../rng'
 import { collegeDegree, currentGpa, isAero, isResident, meets } from '../cond'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
@@ -22,11 +22,11 @@ import { landOn, leaveTown, moveOut } from './homes'
 import { apprenticeYear, masterCard } from '../careers/trade'
 import { partnerCard } from '../careers/accounting'
 import { attendingCard } from '../careers/medicine'
-import { firmYear, letGo, newFirm, sync } from './firm'
+import { firmId, firmYear, letGo, newFirm, setHolding, stepAway, sync } from './firm'
 import { proYear } from './pro'
 import { anyOpening, coachOpenings, coachRow, coachStanding, coachStep, coachTitle, coachYear, isCoach, joinCoach, leaveCoach } from '../careers/coach'
 import { aeroKind, aeroNeeds, aeroOpenings, aeroPerf, aeroRow, aeroSpot, aeroStanding, aeroTitle, employerOf, ruleRow, stepAfter, chiefCard, joinAero, leaveAero, titleNote } from '../careers/aero'
-import { FIRM_LOAN, firmPay, proceeds } from '../firms'
+import { FIRM_LOAN, S as SEVERAL, firmOf, firmPay, loanOf, otherDuties, proceeds, takeOf, valueOf } from '../firms'
 import { fellowYear, fullTitle, keepTrack, trackCount, trackOf, trackPay, trackSeason } from './tracks'
 
 /** An owner has the same hours to give, in an owner's words. */
@@ -213,10 +213,14 @@ export function refreshOpenings(life: Life) {
   life.career.openings = [...list, ...flight]
 }
 
+const AWAY = ['Moved on', 'Back to school', 'Retired', 'Quit']
 export function endJob(life: Life, why: string, price?: number) {
   const job = life.career.job
   if (!job) return
   const firm = job.firm
+  // Somebody else already runs it, so it stays yours while you do something else
+  if (AWAY.includes(why) && price === undefined && stepAway(life, why)) return
+  if (firm) keepBooks(life, firm)
   if (firm) {
     sellFirm(life, why, price)
     letGo(life, firm.name)
@@ -235,7 +239,7 @@ export function endJob(life: Life, why: string, price?: number) {
       tell(life, 4, 'good', 'You earned the GI Bill: four years of tuition and a housing check if you go to school.')
     }
   }
-  if (life.money.firmCapital > 0) {
+  if (!firm && life.money.firmCapital > 0) {
     life.money.cash += life.money.firmCapital
     say(life, 'money', `The firm returned your ${money(life.money.firmCapital)} of partner capital.`)
     life.money.firmCapital = 0
@@ -249,14 +253,19 @@ export function partsWord(q: ReturnType<typeof proceeds>): string {
 }
 /** The price lands, and the bank gets paid first. */
 export function settleSale(life: Life, q: ReturnType<typeof proceeds>) {
-  const loan = life.money.loans.find(l => l.name === FIRM_LOAN && l.balance > 0)
+  const loan = loanOf(life)
   life.money.cash += q.keep
   if (!loan || !q.debt) return
   loan.balance -= q.debt
   if (loan.balance < 1) life.money.loans = life.money.loans.filter(l => l !== loan)
 }
 /** Leaving your own business means selling it, unless it already closed. */
-function sellFirm(life: Life, why: string, price = firmValue(life)) {
+/** The parent company keeps the old books of whatever leaves it, so past years still add up. */
+function keepBooks(life: Life, f: Firm) {
+  const h = life.holding
+  if (h && f.books?.length) h.gone = [...(h.gone ?? []), { name: f.name, books: structuredClone(f.books) }].slice(-6)
+}
+function sellFirm(life: Life, why: string, price = firmOf(life) ? valueOf(firmOf(life)!, life.career.perf) : 0) {
   const job = life.career.job!
   if (!job.firm || why === 'Closed' || why.startsWith('Handed')) return
   if (price < 1) return void tell(life, 4, 'info', `You closed ${job.employer}. There was not enough there yet for anyone to buy.`)
@@ -268,7 +277,7 @@ function sellFirm(life: Life, why: string, price = firmValue(life)) {
 /** The money ran out. The loan did not. */
 export function closeFirm(life: Life) {
   const job = life.career.job!
-  const loan = life.money.loans.find(l => l.name === FIRM_LOAN && l.balance > 0)
+  const loan = loanOf(life)
   tell(life, 2, 'bad', `You had to close ${job.employer}. ${life.world.phase === 'recession' ? 'Customers stopped spending' : 'Two slow quarters in a row emptied the account'}${loan ? `, and you still owe ${money(loan.balance)} on the loan` : ''}.`)
   news(life, 'closed', { employer: job.employer })
   regret(life, `${job.employer} did not make it`, 35)
@@ -284,7 +293,8 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
   endJob(life, 'Moved on')
   if (life.edu.current && life.edu.current.level !== 'associate') life.edu.current = null
   if (def.startCost) charge(life, def.startCost)
-  if (def.startLoan) addLoan(life, 'practice', FIRM_LOAN, def.startLoan, LOANS.practice.rate, BUSINESS.loanYears * 12)
+  const biz = def.selfEmployed ? firmId(life, def.id) : ''
+  if (def.startLoan) addLoan(life, 'practice', FIRM_LOAN, def.startLoan, LOANS.practice.rate, BUSINESS.loanYears * 12).firm = biz
   const moved = o.city !== life.city
   if (moved) {
     life.city = o.city
@@ -298,7 +308,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
   }
   life.career.job = job
   if (def.selfEmployed) {
-    job.firm = newFirm(def, o.employer, o.pay)
+    job.firm = newFirm(def, o.employer, o.pay, biz)
     sync(life)
   }
   keepTrack(life, o)
@@ -319,6 +329,34 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
   } else if (!quiet) tell(life, 2, 'good', `${def.selfEmployed ? `You went out on your own as ${withArticle(o.title)}` : `You started as ${withArticle(o.title)} at ${o.employer}`} for ${money(o.pay)}${moved ? `, and moved to ${cityById(o.city).name}` : ''}.`)
   if (isAero(o.careerId)) joinAero(life, before, quiet)
   if (isCoach(o.careerId)) joinCoach(life)
+}
+
+/** Opens another business and keeps what you already do. The new one is yours to run unless you have a job, and then a manager runs it. */
+export function openAnother(life: Life, o: Opening, holding?: string): string | null {
+  const c = life.career
+  const working = !!c.job && !c.job.firm
+  if (firmOf(life) || life.firms.length) {
+    const cost = careerById(o.careerId).startCost ?? 0
+    if (!life.holding && life.money.cash < SEVERAL.fee + cost) return `A second business needs a parent company. That is ${money(SEVERAL.fee)} on top of the ${money(cost)} to open.`
+    const no = setHolding(life, holding ?? '')
+    if (no) return no
+  }
+  // Opening it runs the whole first day of a job, and then everything about the job you have goes back the way it was
+  const was = structuredClone(c)
+  const { retired } = c
+  const flags = { ...life.memory.flags }
+  c.job = null
+  takeJob(life, o)
+  const own = { job: c.job! as Job, perf: 54 }
+  for (const k of Object.keys(c)) delete (c as unknown as Record<string, unknown>)[k]
+  Object.assign(c, was)
+  life.memory.flags = flags
+  life.firms.push(own)
+  if (working || retired) {
+    own.job.firm!.boss = 'manager'
+    own.job.pay = takeOf(own.job.firm!)
+  }
+  return null
 }
 
 export function offerCard(life: Life, o: Opening) {
@@ -396,7 +434,8 @@ export function companyCard(life: Life, type: string, offers: Opening[]) {
   })
 }
 
-export interface WorkYear { salary: number; bonus: number; other: number }
+/** side is the part of other that comes from businesses besides your main job. It pays self-employment tax */
+export interface WorkYear { salary: number; bonus: number; other: number; side?: number }
 
 /** One year of work: pay, bonus, review, layoffs, promotion and raise. */
 export function workYear(life: Life): WorkYear {
@@ -767,7 +806,7 @@ export function perfTarget(life: Life, effortId: Effort = life.career.effort): n
   const eff = effortOptions(job.careerId).options.find(o => o.id === effortId)!
   const s = life.stats
   const carless = !life.garage.length && !cityById(life.city).transit && !job.careerId.startsWith('military') ? balance(life).transit.noCarPerf : 0
-  return clamp(eff.perf + (s.smarts - 55) * 0.1 + (s.discipline - 50) * 0.08 - Math.max(0, s.stress - 80) * 0.25 + carless + placeMood(life).perf + aeroPerf(life), 5, 99)
+  return clamp(eff.perf + (s.smarts - 55) * 0.1 + (s.discipline - 50) * 0.08 - Math.max(0, s.stress - 80) * 0.25 + carless + placeMood(life).perf + aeroPerf(life) - (job.firm ? otherDuties(life) * SEVERAL.drag * 0.6 : 0), 5, 99)
 }
 export function askPromotion(life: Life): string | null {
   const step = promotionStanding(life)
