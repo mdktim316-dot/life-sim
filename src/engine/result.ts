@@ -1,6 +1,6 @@
 // What came of a decision: the answer, what it changed and why. Worked out from the life before and after, so nothing extra is saved.
 import text from '../data/results.json'
-import { NEWS, PROS, SPORTS, sportPos, ACTIVITIES, AERO, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
+import { NEWS, PROS, SPORTS, sportPos, ACTIVITIES, AERO, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, findEvent, gradProgram, majorById, trackById, type Track } from './data'
 import type { Action, Big, Life, Person, Place, StatKey } from './types'
 import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from './util'
 import { currentGpa } from './cond'
@@ -304,7 +304,7 @@ const cap = (s: string) => s.replace(/^[a-z]/, c => c.toUpperCase())
 
 /** Which of your stats tipped a story one way or the other. */
 function tipped(a: Life, card: Life['pending'][number], option: string, line: string): string | undefined {
-  const choice = card.eventId ? eventById(card.eventId).choices?.[Number(option)] : undefined
+  const choice = findEvent(card.eventId)?.choices?.[Number(option)]
   if (!choice?.boost || choice.outcomes.length < 2) return undefined
   const best = Object.entries(choice.boost).map(([k, per]) => ({ k: k as StatKey, by: (a.stats[k as StatKey] - 50) * per! })).sort((x, y) => Math.abs(y.by) - Math.abs(x.by))[0]
   const won = line.startsWith(fill(choice.outcomes[0].text, card.ctx ?? {}).slice(0, 40))

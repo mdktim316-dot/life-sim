@@ -1,175 +1,652 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "parent_diagnosis", "title": "A call from home", "tone": "bad", "news": 1, "weight": 1.1, "when": {"age": [27, 62], "hasParent": true},
+    {
+      "id": "parent_diagnosis",
+      "title": "A call from home",
+      "tone": "bad",
+      "news": 1,
+      "weight": 1.1,
+      "when": {"age": [27, 62], "hasParent": true},
       "text": "It is {parent}, and the small talk runs out fast. The scan found something, and the doctors want to start treatment next week. {parent} says you don't need to come, and then says it again.",
       "amounts": {"cost": [1800, 4200]},
       "choices": [
-        {"label": "Be there for the treatments", "detail": "About {cost} in travel and time off", "cost": "cost", "outcomes": [{"text": "You learned the names of the nurses and which vending machine worked. {parent} slept through most of it. You were in the chair the whole time.", "fx": {"cash": "-cost", "rel": {"parents": 18}, "stats": {"stress": 9, "happiness": -2}, "perf": -5}, "follow": {"event": "parent_recovery", "in": [1, 2]}}]},
-        {"label": "Send money and call on Sundays", "cost": "cost", "outcomes": [{"text": "The money covered a home aide and the parking. The Sunday calls got shorter as the weeks went on.", "fx": {"cash": "-cost", "rel": {"parents": 4}, "stats": {"stress": 4}}, "follow": {"event": "parent_recovery", "in": [1, 2]}}]},
-        {"label": "Take them at their word", "outcomes": [{"text": "They said not to come, so you didn't. A cousin sent a photo from the hospital, and you looked at who was standing in it.", "fx": {"rel": {"parents": -14}, "stats": {"happiness": -5}, "regret": "Stayed away when a parent was sick"}}]}
-      ] },
-    {"id": "parent_recovery", "title": "The scan came back", "tone": "mixed", "news": 1, "weight": 0, "scheduled": true, "when": {"hasParent": true},
+        {
+          "label": "Be there for the treatments",
+          "detail": "About {cost} in travel and time off",
+          "cost": "cost",
+          "outcomes": [
+            {
+              "text": "You learned the names of the nurses and which vending machine worked. {parent} slept through most of it. You were in the chair the whole time.",
+              "fx": {"cash": "-cost", "rel": {"parents": 18}, "stats": {"stress": 9, "happiness": -2}, "perf": -5},
+              "follow": {"event": "parent_recovery", "in": [1, 2]}
+            }
+          ]
+        },
+        {
+          "label": "Send money and call on Sundays",
+          "cost": "cost",
+          "outcomes": [
+            {
+              "text": "The money covered a home aide and the parking. The Sunday calls got shorter as the weeks went on.",
+              "fx": {"cash": "-cost", "rel": {"parents": 4}, "stats": {"stress": 4}},
+              "follow": {"event": "parent_recovery", "in": [1, 2]}
+            }
+          ]
+        },
+        {
+          "label": "Take them at their word",
+          "outcomes": [
+            {
+              "text": "They said not to come, so you didn't. A cousin sent a photo from the hospital, and you looked at who was standing in it.",
+              "fx": {"rel": {"parents": -14}, "stats": {"happiness": -5}, "regret": "Stayed away when a parent was sick"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parent_recovery",
+      "title": "The scan came back",
+      "tone": "mixed",
+      "news": 1,
+      "weight": 0,
+      "scheduled": true,
+      "when": {"hasParent": true},
       "text": "",
       "outcomes": [
-        {"p": 0.66, "text": "The scan was clean. {parent} read you the report over the phone, stopped, and read the good line again.", "kind": "good", "fx": {"stats": {"happiness": 8, "stress": -6}}},
-        {"p": 0.34, "text": "The treatment bought time and the doctors were honest about how much. {parent} has started giving things away.", "kind": "bad", "fx": {"stats": {"happiness": -6, "stress": 4}, "rel": {"parents": 5}}}
-      ] },
-    {"id": "friend_loan", "title": "{friend} needs a favor", "tone": "mixed", "weight": 1, "when": {"age": [22, 60], "hasFriend": true, "cash": [3000, null]},
+        {
+          "p": 0.66,
+          "text": "The scan was clean. {parent} read you the report over the phone, stopped, and read the good line again.",
+          "kind": "good",
+          "fx": {"stats": {"happiness": 8, "stress": -6}}
+        },
+        {
+          "p": 0.34,
+          "text": "The treatment bought time and the doctors were honest about how much. {parent} has started giving things away.",
+          "kind": "bad",
+          "fx": {"stats": {"happiness": -6, "stress": 4}, "rel": {"parents": 5}}
+        }
+      ]
+    },
+    {
+      "id": "friend_loan",
+      "title": "{friend} needs a favor",
+      "tone": "mixed",
+      "weight": 1,
+      "when": {"age": [22, 60], "hasFriend": true, "cash": [3000, null]},
       "text": "{friend} asks if you can talk, then talks about everything else for ten minutes. They are behind on rent and need {cost}. They say you'll have it back by summer.",
       "amounts": {"cost": {"cash": 0.3, "min": 800, "max": 6000}},
       "choices": [
-        {"label": "Lend it", "cost": "cost", "outcomes": [{"text": "You sent it before you could talk yourself out of it. {friend} was quiet for a second and then said thank you.", "fx": {"cash": "-cost", "rel": {"friend": 8}}, "follow": {"event": "friend_loan_back", "in": [1, 2]}}]},
-        {"label": "Give half, as a gift", "outcomes": [{"text": "You told {friend} it was a gift so neither of you would have to keep count. It covered the worst of it.", "fx": {"cash": "-cost*0.5", "rel": {"friend": 11}, "stats": {"happiness": 2}}}]},
-        {"label": "Say you can't", "outcomes": [{"p": 0.55, "text": "{friend} said they understood. You believed it.", "fx": {"rel": {"friend": -5}}}, {"p": 0.45, "text": "{friend} said it was fine and got off the phone quickly. It took a while before they called again.", "fx": {"rel": {"friend": -14}, "stats": {"happiness": -2}}}]}
-      ] },
-    {"id": "friend_loan_back", "title": "About that loan", "tone": "mixed", "weight": 0, "scheduled": true, "when": {},
+        {
+          "label": "Lend it",
+          "cost": "cost",
+          "outcomes": [
+            {
+              "text": "You sent it before you could talk yourself out of it. {friend} was quiet for a second and then said thank you.",
+              "fx": {"cash": "-cost", "rel": {"friend": 8}},
+              "follow": {"event": "friend_loan_back", "in": [1, 2]}
+            }
+          ]
+        },
+        {
+          "label": "Give half, as a gift",
+          "outcomes": [
+            {
+              "text": "You told {friend} it was a gift so neither of you would have to keep count. It covered the worst of it.",
+              "fx": {"cash": "-cost*0.5", "rel": {"friend": 11}, "stats": {"happiness": 2}}
+            }
+          ]
+        },
+        {
+          "label": "Say you can't",
+          "outcomes": [
+            {"p": 0.55, "text": "{friend} said they understood. You believed it.", "fx": {"rel": {"friend": -5}}},
+            {
+              "p": 0.45,
+              "text": "{friend} said it was fine and got off the phone quickly. It took a while before they called again.",
+              "fx": {"rel": {"friend": -14}, "stats": {"happiness": -2}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "friend_loan_back",
+      "title": "About that loan",
+      "tone": "mixed",
+      "weight": 0,
+      "scheduled": true,
+      "when": {},
       "text": "",
       "outcomes": [
-        {"p": 0.52, "text": "{friend} paid back all {cost}, with a note that said they had not forgotten.", "kind": "good", "fx": {"cash": "cost", "rel": {"friend": 9}, "stats": {"happiness": 3}}},
-        {"p": 0.22, "text": "{friend} paid back half of the {cost} and has stopped bringing up the rest. So have you.", "fx": {"cash": "cost*0.5", "rel": {"friend": -4}}},
-        {"p": 0.26, "text": "The {cost} never came back. {friend} started missing plans, then stopped making them. You lost the money and the friend in the same year.", "kind": "bad", "fx": {"endFriend": true, "stats": {"happiness": -5}}}
-      ] },
-    {"id": "blood_pressure", "title": "The numbers at your physical", "tone": "mixed", "weight": 1.3, "when": {"age": [34, 70], "stats": {"health": [0, 64]}, "notFlag": ["bp_seen"]},
+        {
+          "p": 0.52,
+          "text": "{friend} paid back all {cost}, with a note that said they had not forgotten.",
+          "kind": "good",
+          "fx": {"cash": "cost", "rel": {"friend": 9}, "stats": {"happiness": 3}}
+        },
+        {
+          "p": 0.22,
+          "text": "{friend} paid back half of the {cost} and has stopped bringing up the rest. So have you.",
+          "fx": {"cash": "cost*0.5", "rel": {"friend": -4}}
+        },
+        {
+          "p": 0.26,
+          "text": "The {cost} never came back. {friend} started missing plans, then stopped making them. You lost the money and the friend in the same year.",
+          "kind": "bad",
+          "fx": {"endFriend": true, "stats": {"happiness": -5}}
+        }
+      ]
+    },
+    {
+      "id": "blood_pressure",
+      "title": "The numbers at your physical",
+      "tone": "mixed",
+      "weight": 1.3,
+      "when": {"age": [34, 70], "stats": {"health": [0, 64]}, "notFlag": ["bp_seen"]},
       "text": "The nurse takes your blood pressure, waits, and takes it again. The doctor pulls the stool over and sits down, which they have never done before. It is high enough to matter and early enough to fix.",
       "choices": [
-        {"label": "Change how you live", "detail": "Hard for a year, better after", "boost": {"discipline": 0.008}, "outcomes": [{"p": 0.65, "text": "You cooked. You walked. You were unpleasant to be around until about March. At the next visit the doctor just nodded and closed the folder.", "fx": {"stats": {"health": 13, "happiness": -2, "discipline": 3}, "flag": ["bp_seen"], "win": "Turned your health around after a warning"}}, {"p": 0.35, "text": "It lasted eleven weeks. Then work got busy, and the running shoes ended up under the bed.", "fx": {"stats": {"health": 3}, "flag": ["bp_seen"]}}]},
-        {"label": "Take the pills", "outcomes": [{"text": "One pill every morning with coffee. The number came down, and you felt exactly the same, which the doctor said was the point.", "fx": {"stats": {"health": 6}, "cash": -300, "flag": ["bp_seen"]}}]},
-        {"label": "Say you'll keep an eye on it", "outcomes": [{"text": "You put the pamphlet in the glove box.", "fx": {"stats": {"health": -3}, "flag": ["bp_seen"]}, "follow": {"event": "heart_event", "in": [3, 9]}}]}
-      ] },
-    {"id": "heart_event", "title": "Chest pain", "tone": "bad", "news": 1, "weight": 0, "scheduled": true, "when": {"stats": {"health": [0, 72]}},
+        {
+          "label": "Change how you live",
+          "detail": "Hard for a year, better after",
+          "boost": {"discipline": 0.008},
+          "outcomes": [
+            {
+              "p": 0.65,
+              "text": "You cooked. You walked. You were unpleasant to be around until about March. At the next visit the doctor just nodded and closed the folder.",
+              "fx": {"stats": {"health": 13, "happiness": -2, "discipline": 3}, "flag": ["bp_seen"], "win": "Turned your health around after a warning"}
+            },
+            {
+              "p": 0.35,
+              "text": "It lasted eleven weeks. Then work got busy, and the running shoes ended up under the bed.",
+              "fx": {"stats": {"health": 3}, "flag": ["bp_seen"]}
+            }
+          ]
+        },
+        {
+          "label": "Take the pills",
+          "outcomes": [
+            {
+              "text": "One pill every morning with coffee. The number came down, and you felt exactly the same, which the doctor said was the point.",
+              "fx": {"stats": {"health": 6}, "cash": -300, "flag": ["bp_seen"]}
+            }
+          ]
+        },
+        {
+          "label": "Say you'll keep an eye on it",
+          "outcomes": [{"text": "You put the pamphlet in the glove box.", "fx": {"stats": {"health": -3}, "flag": ["bp_seen"]}, "follow": {"event": "heart_event", "in": [3, 9]}}]
+        }
+      ]
+    },
+    {
+      "id": "heart_event",
+      "title": "Chest pain",
+      "tone": "bad",
+      "news": 1,
+      "weight": 0,
+      "scheduled": true,
+      "when": {"stats": {"health": [0, 72]}},
       "text": "",
       "amounts": {"bill": [38000, 96000]},
       "outcomes": [
-        {"text": "You thought it was something you ate. A stranger in the parking lot saw your face and called 911. The surgeon said another hour would have been the end of it, and asked if anyone had ever warned you.", "fx": {"medical": "bill", "stats": {"health": -20, "happiness": -8, "stress": 8}, "regret": "Ignored the first warning about your heart"}}
-      ] },
-    {"id": "appendix", "title": "Three in the morning", "tone": "bad", "news": 1, "weight": 0.7, "when": {"age": [18, 55]},
+        {
+          "text": "You thought it was something you ate. A stranger in the parking lot saw your face and called 911. The surgeon said another hour would have been the end of it, and asked if anyone had ever warned you.",
+          "fx": {"medical": "bill", "stats": {"health": -20, "happiness": -8, "stress": 8}, "regret": "Ignored the first warning about your heart"}
+        }
+      ]
+    },
+    {
+      "id": "appendix",
+      "title": "Three in the morning",
+      "tone": "bad",
+      "news": 1,
+      "weight": 0.7,
+      "when": {"age": [18, 55]},
       "text": "",
       "amounts": {"bill": [19000, 41000]},
       "outcomes": [
-        {"text": "The pain woke you at three and had you on the bathroom floor by four. It was your appendix. They had it out before sunrise.", "fx": {"medical": "bill", "stats": {"health": -5, "stress": 5}}}
-      ] },
-    {"id": "back_goes_out", "title": "Your back", "tone": "bad", "weight": 0.9, "when": {"age": [30, 75]},
+        {
+          "text": "The pain woke you at three and had you on the bathroom floor by four. It was your appendix. They had it out before sunrise.",
+          "fx": {"medical": "bill", "stats": {"health": -5, "stress": 5}}
+        }
+      ]
+    },
+    {
+      "id": "back_goes_out",
+      "title": "Your back",
+      "tone": "bad",
+      "weight": 0.9,
+      "when": {"age": [30, 75]},
       "text": "You bend to pick up a laundry basket and something in your lower back lets go. The doctor says surgery is an option, therapy is a better one, and neither is quick.",
       "amounts": {"therapy": [1100, 2400]},
       "choices": [
-        {"label": "Do the full course of therapy", "cost": "therapy", "outcomes": [{"text": "Twice a week for four months, on a mat next to a man recovering from a hip. It worked. You still lift with your legs.", "fx": {"cash": "-therapy", "stats": {"health": 3, "stress": 2}}}]},
-        {"label": "Rest it and push through", "outcomes": [{"p": 0.45, "text": "It took most of the year, but it settled down.", "fx": {"stats": {"health": -3, "happiness": -2}}}, {"p": 0.55, "text": "It never fully went away. You know before the weather does when it is going to rain.", "fx": {"stats": {"health": -8, "happiness": -4}}}]}
-      ] },
-    {"id": "friend_wedding", "title": "Save the date", "tone": "good", "news": 1, "weight": 1.2, "when": {"age": [24, 38], "hasFriend": true},
+        {
+          "label": "Do the full course of therapy",
+          "cost": "therapy",
+          "outcomes": [
+            {
+              "text": "Twice a week for four months, on a mat next to a man recovering from a hip. It worked. You still lift with your legs.",
+              "fx": {"cash": "-therapy", "stats": {"health": 3, "stress": 2}}
+            }
+          ]
+        },
+        {
+          "label": "Rest it and push through",
+          "outcomes": [
+            {"p": 0.45, "text": "It took most of the year, but it settled down.", "fx": {"stats": {"health": -3, "happiness": -2}}},
+            {"p": 0.55, "text": "It never fully went away. You know before the weather does when it is going to rain.", "fx": {"stats": {"health": -8, "happiness": -4}}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "friend_wedding",
+      "title": "Save the date",
+      "tone": "good",
+      "news": 1,
+      "weight": 1.2,
+      "when": {"age": [24, 38], "hasFriend": true},
       "text": "{friend} is getting married, three states away, on a Friday. With the flight, the hotel, the suit and the gift it comes to about {cost}.",
       "amounts": {"cost": [1100, 2300]},
       "choices": [
-        {"label": "Go, and give a toast", "cost": "cost", "outcomes": [{"text": "Your hands shook and the microphone squealed, and you got the laugh you wanted anyway. {friend} hugged you hard enough to hurt.", "fx": {"cash": "-cost", "rel": {"friend": 15}, "stats": {"happiness": 6}}}]},
-        {"label": "Send a gift", "detail": "$200", "outcomes": [{"text": "You sent the good pan off the registry. You watched the first dance on your phone at a red light.", "fx": {"cash": -200, "rel": {"friend": -5}}}]},
-        {"label": "Tell them work won't let you", "outcomes": [{"text": "It was half true. {friend} said no worries, and you noticed there was no exclamation point.", "fx": {"rel": {"friend": -13}, "perf": 2, "regret": "Missed a close friend's wedding for work"}}]}
-      ] },
-    {"id": "volunteer", "title": "Saturday mornings", "tone": "good", "weight": 1, "when": {"age": [23, 70], "notFlag": ["tutor"]},
+        {
+          "label": "Go, and give a toast",
+          "cost": "cost",
+          "outcomes": [
+            {
+              "text": "Your hands shook and the microphone squealed, and you got the laugh you wanted anyway. {friend} hugged you hard enough to hurt.",
+              "fx": {"cash": "-cost", "rel": {"friend": 15}, "stats": {"happiness": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Send a gift",
+          "detail": "$200",
+          "outcomes": [{"text": "You sent the good pan off the registry. You watched the first dance on your phone at a red light.", "fx": {"cash": -200, "rel": {"friend": -5}}}]
+        },
+        {
+          "label": "Tell them work won't let you",
+          "outcomes": [
+            {
+              "text": "It was half true. {friend} said no worries, and you noticed there was no exclamation point.",
+              "fx": {"rel": {"friend": -13}, "perf": 2, "regret": "Missed a close friend's wedding for work"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "volunteer",
+      "title": "Saturday mornings",
+      "tone": "good",
+      "weight": 1,
+      "when": {"age": [23, 70], "notFlag": ["tutor"]},
       "text": "The library is looking for people to help kids with math on Saturday mornings. The woman running it has nine tutors for forty kids. She does not push. She just leaves the clipboard on the table.",
       "choices": [
-        {"label": "Sign up", "outcomes": [{"text": "You got a ten year old named Theo who hated fractions and loved arguing. By spring he was doing them in his head to show off.", "fx": {"impact": 7, "stats": {"happiness": 5, "stress": 1}, "flag": ["tutor"], "newFriend": true}, "follow": {"event": "tutor_letter", "in": [9, 14]}}]},
-        {"label": "Write a check instead", "detail": "$250", "cost": 250, "outcomes": [{"text": "It bought workbooks and snacks. She wrote you a real thank you note, by hand.", "fx": {"cash": -250, "impact": 2, "flag": ["tutor"]}}]},
-        {"label": "You don't have the time", "outcomes": [{"text": "You walked past the clipboard for a few more weeks, and then it was gone.", "fx": {"stats": {"stress": -1}}}]}
-      ] },
-    {"id": "tutor_letter", "title": "A letter from Theo", "tone": "good", "weight": 0, "scheduled": true, "when": {},
+        {
+          "label": "Sign up",
+          "outcomes": [
+            {
+              "text": "You got a ten year old named Theo who hated fractions and loved arguing. By spring he was doing them in his head to show off.",
+              "fx": {"impact": 7, "stats": {"happiness": 5, "stress": 1}, "flag": ["tutor"], "newFriend": true},
+              "follow": {"event": "tutor_letter", "in": [9, 14]}
+            }
+          ]
+        },
+        {
+          "label": "Write a check instead",
+          "detail": "$250",
+          "cost": 250,
+          "outcomes": [{"text": "It bought workbooks and snacks. She wrote you a real thank you note, by hand.", "fx": {"cash": -250, "impact": 2, "flag": ["tutor"]}}]
+        },
+        {
+          "label": "You don't have the time",
+          "outcomes": [{"text": "You walked past the clipboard for a few more weeks, and then it was gone.", "fx": {"stats": {"stress": -1}}}]
+        }
+      ]
+    },
+    {
+      "id": "tutor_letter",
+      "title": "A letter from Theo",
+      "tone": "good",
+      "weight": 0,
+      "scheduled": true,
+      "when": {},
       "text": "",
       "outcomes": [
-        {"text": "A letter came from a name it took you a second to place. Theo, from the library. He finished an engineering degree last month and wanted you to know he still argues about fractions.", "fx": {"stats": {"happiness": 10, "reputation": 4}, "impact": 6, "win": "Taught a kid fractions who grew up to be an engineer"}}
-      ] },
-    {"id": "cannot_sleep", "topic": "stress", "title": "4:12 a.m.", "tone": "bad", "weight": 1.5, "when": {"age": [20, 66], "stats": {"stress": [66, 100]}},
+        {
+          "text": "A letter came from a name it took you a second to place. Theo, from the library. He finished an engineering degree last month and wanted you to know he still argues about fractions.",
+          "fx": {"stats": {"happiness": 10, "reputation": 4}, "impact": 6, "win": "Taught a kid fractions who grew up to be an engineer"}
+        }
+      ]
+    },
+    {
+      "id": "cannot_sleep",
+      "topic": "stress",
+      "title": "4:12 a.m.",
+      "tone": "bad",
+      "weight": 1.5,
+      "when": {"age": [20, 66], "stats": {"stress": [66, 100]}},
       "text": "You are awake again, doing math on the ceiling. It has been weeks. Someone at work asked if you were feeling all right, and you heard yourself say you were just busy.",
       "amounts": {"trip": [1600, 3400], "therapy": [1200, 2600]},
       "choices": [
-        {"label": "See a therapist", "cost": "therapy", "outcomes": [{"text": "The first two sessions felt like nothing. In the third you said something out loud that you had not known you thought. You sleep now, most nights.", "fx": {"cash": "-therapy", "stats": {"stress": -16, "happiness": 6, "health": 2}}}]},
-        {"label": "Take a real vacation", "cost": "trip", "outcomes": [{"p": 0.7, "text": "You turned the phone off at the airport. It took four days to stop reaching for it, and then you had three good ones.", "fx": {"cash": "-trip", "stats": {"stress": -11, "happiness": 5}, "perf": -1}}, {"p": 0.3, "text": "You answered email from a beach chair. You came home with a tan and the same jaw ache.", "fx": {"cash": "-trip", "stats": {"stress": -3}}}]},
-        {"label": "Push through it", "outcomes": [{"p": 0.4, "text": "The busy stretch ended before you did. Barely.", "fx": {"stats": {"stress": 2, "health": -2}, "perf": 3}}, {"p": 0.6, "text": "You pushed through it the way people push through a wall. You were sick for most of November.", "fx": {"stats": {"stress": 7, "health": -7, "happiness": -4}}}]}
-      ] },
-    {"id": "lump", "title": "A small lump", "tone": "bad", "news": 1, "weight": 0.9, "when": {"age": [40, 72]},
+        {
+          "label": "See a therapist",
+          "cost": "therapy",
+          "outcomes": [
+            {
+              "text": "The first two sessions felt like nothing. In the third you said something out loud that you had not known you thought. You sleep now, most nights.",
+              "fx": {"cash": "-therapy", "stats": {"stress": -16, "happiness": 6, "health": 2}}
+            }
+          ]
+        },
+        {
+          "label": "Take a real vacation",
+          "cost": "trip",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "You turned the phone off at the airport. It took four days to stop reaching for it, and then you had three good ones.",
+              "fx": {"cash": "-trip", "stats": {"stress": -11, "happiness": 5}, "perf": -1}
+            },
+            {
+              "p": 0.3,
+              "text": "You answered email from a beach chair. You came home with a tan and the same jaw ache.",
+              "fx": {"cash": "-trip", "stats": {"stress": -3}}
+            }
+          ]
+        },
+        {
+          "label": "Push through it",
+          "outcomes": [
+            {"p": 0.4, "text": "The busy stretch ended before you did. Barely.", "fx": {"stats": {"stress": 2, "health": -2}, "perf": 3}},
+            {
+              "p": 0.6,
+              "text": "You pushed through it the way people push through a wall. You were sick for most of November.",
+              "fx": {"stats": {"stress": 7, "health": -7, "happiness": -4}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lump",
+      "title": "A small lump",
+      "tone": "bad",
+      "news": 1,
+      "weight": 0.9,
+      "when": {"age": [40, 72]},
       "text": "You find it in the shower and tell yourself it was always there. It does not hurt. You check it again the next morning, and the morning after that.",
       "choices": [
-        {"label": "Call the doctor this week", "outcomes": [{"p": 0.72, "text": "It was nothing. The doctor said so kindly, as if you were not the first person that week to cry in the parking lot.", "fx": {"cash": -350, "stats": {"stress": 2, "happiness": 3}}}, {"p": 0.28, "text": "It was cancer, and it was early. Surgery, six weeks of radiation, and then a doctor who smiled with her whole face. Early was the only word that mattered.", "fx": {"medical": 61000, "stats": {"health": -9, "stress": 9, "happiness": -3}, "win": "Caught cancer early by calling the doctor that week"}}]},
-        {"label": "Give it a few months", "outcomes": [{"p": 0.72, "text": "It went away on its own. You never mentioned it to anyone.", "fx": {"stats": {"stress": 5}}}, {"p": 0.28, "text": "It did not go away. By the time someone looked, it had been busy. The treatment was long and took a great deal of you with it.", "fx": {"medical": 148000, "stats": {"health": -27, "stress": 14, "happiness": -12}, "regret": "Waited months to have the lump looked at"}}]}
-      ] },
-    {"id": "third_drink", "topic": "stress", "title": "The third drink", "tone": "bad", "weight": 1, "when": {"age": [23, 60], "stats": {"stress": [60, 100]}, "notFlag": ["drink"]},
+        {
+          "label": "Call the doctor this week",
+          "outcomes": [
+            {
+              "p": 0.72,
+              "text": "It was nothing. The doctor said so kindly, as if you were not the first person that week to cry in the parking lot.",
+              "fx": {"cash": -350, "stats": {"stress": 2, "happiness": 3}}
+            },
+            {
+              "p": 0.28,
+              "text": "It was cancer, and it was early. Surgery, six weeks of radiation, and then a doctor who smiled with her whole face. Early was the only word that mattered.",
+              "fx": {"medical": 61000, "stats": {"health": -9, "stress": 9, "happiness": -3}, "win": "Caught cancer early by calling the doctor that week"}
+            }
+          ]
+        },
+        {
+          "label": "Give it a few months",
+          "outcomes": [
+            {"p": 0.72, "text": "It went away on its own. You never mentioned it to anyone.", "fx": {"stats": {"stress": 5}}},
+            {
+              "p": 0.28,
+              "text": "It did not go away. By the time someone looked, it had been busy. The treatment was long and took a great deal of you with it.",
+              "fx": {"medical": 148000, "stats": {"health": -27, "stress": 14, "happiness": -12}, "regret": "Waited months to have the lump looked at"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "third_drink",
+      "topic": "stress",
+      "title": "The third drink",
+      "tone": "bad",
+      "weight": 1,
+      "when": {"age": [23, 60], "stats": {"stress": [60, 100]}, "notFlag": ["drink"]},
       "text": "It used to be Fridays. Now the recycling bin is loud on a Tuesday, and you have started taking it out after dark.",
       "choices": [
-        {"label": "Stop for a while", "boost": {"discipline": 0.007}, "outcomes": [{"p": 0.6, "text": "The first month was long. By the third you were bored, rested, and a little proud of the empty bin.", "fx": {"stats": {"health": 8, "discipline": 4, "stress": 3, "happiness": 2}, "flag": ["drink"]}}, {"p": 0.4, "text": "You made it to a wedding in week six. You started counting from there again, and then you stopped counting.", "fx": {"stats": {"health": -4, "happiness": -3}, "flag": ["drink"]}}]},
-        {"label": "Ask for help", "outcomes": [{"text": "A church basement, folding chairs, bad coffee. You listened for three weeks before you said your name. It was the hardest thing you did that year and the best.", "fx": {"stats": {"health": 10, "happiness": 5, "stress": -5}, "rel": {"all": 5}, "flag": ["drink"], "newFriend": true, "win": "Asked for help with drinking, and got it"}}]},
-        {"label": "You have it under control", "outcomes": [{"text": "You bought a bigger bin.", "fx": {"stats": {"health": -6, "stress": -2}, "flag": ["drink"]}, "follow": {"event": "drink_later", "in": [3, 6]}}]}
-      ] },
-    {"id": "drink_later", "title": "Not under control", "tone": "bad", "weight": 0, "scheduled": true, "when": {},
+        {
+          "label": "Stop for a while",
+          "boost": {"discipline": 0.007},
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "The first month was long. By the third you were bored, rested, and a little proud of the empty bin.",
+              "fx": {"stats": {"health": 8, "discipline": 4, "stress": 3, "happiness": 2}, "flag": ["drink"]}
+            },
+            {
+              "p": 0.4,
+              "text": "You made it to a wedding in week six. You started counting from there again, and then you stopped counting.",
+              "fx": {"stats": {"health": -4, "happiness": -3}, "flag": ["drink"]}
+            }
+          ]
+        },
+        {
+          "label": "Ask for help",
+          "outcomes": [
+            {
+              "text": "A church basement, folding chairs, bad coffee. You listened for three weeks before you said your name. It was the hardest thing you did that year and the best.",
+              "fx": {
+                "stats": {"health": 10, "happiness": 5, "stress": -5},
+                "rel": {"all": 5},
+                "flag": ["drink"],
+                "newFriend": true,
+                "win": "Asked for help with drinking, and got it"
+              }
+            }
+          ]
+        },
+        {
+          "label": "You have it under control",
+          "outcomes": [{"text": "You bought a bigger bin.", "fx": {"stats": {"health": -6, "stress": -2}, "flag": ["drink"]}, "follow": {"event": "drink_later", "in": [3, 6]}}]
+        }
+      ]
+    },
+    {
+      "id": "drink_later",
+      "title": "Not under control",
+      "tone": "bad",
+      "weight": 0,
+      "scheduled": true,
+      "when": {},
       "text": "",
       "outcomes": [
-        {"text": "You missed a morning, then a week. The people who love you had a conversation about you without you, and then they had it with you. You went away for thirty days. You came back thinner and honest.", "fx": {"cash": -4800, "stats": {"health": -9, "happiness": -6, "stress": 6}, "rel": {"all": -9}, "perf": -14, "regret": "Let the drinking go on for years"}}
-      ] },
-    {"id": "old_friend", "title": "It has been a while", "tone": "mixed", "weight": 1.1, "when": {"age": [29, 75], "hasFriend": true},
-      "text": "{friend} texts out of nowhere. They are driving through this weekend and could stop for dinner. You have a deadline, a sink full of dishes, and no good reason to say no.",
-      "choices": [
-        {"label": "Clear the weekend", "outcomes": [{"text": "Dinner turned into breakfast. You told the one about the lake house twice and laughed harder the second time.", "fx": {"rel": {"friend": 17}, "stats": {"happiness": 6, "stress": -4}, "perf": -1}}]},
-        {"label": "Say next month for sure", "outcomes": [{"p": 0.45, "text": "Next month came and you did get together, for an hour, near the highway.", "fx": {"rel": {"friend": 2}}}, {"p": 0.55, "text": "Next month was busy too. {friend} stopped asking somewhere around the third next month.", "fx": {"rel": {"friend": -16}, "stats": {"happiness": -2}}}]}
-      ] },
-    {"id": "roommate_leaves", "title": "The empty bedroom", "tone": "bad", "weight": 1.1, "when": {"age": [20, 45], "housing": ["roommates"], "inSchool": false},
-      "text": "Your roommate is moving out at the end of the month and mentions it while making a sandwich. The lease has five months left on it.",
-      "amounts": {"gap": [1400, 3200]},
-      "choices": [
-        {"label": "Cover the rent and choose carefully", "cost": "gap", "outcomes": [{"text": "It cost you two months of double rent. The person you picked cooks, pays on the first, and asks before borrowing.", "fx": {"cash": "-gap", "stats": {"happiness": 3}, "newFriend": true}}]},
-        {"label": "Take the first person who answers", "outcomes": [{"p": 0.45, "text": "He turned out to be fine. Quiet, a little strange about the thermostat, always on time with the rent.", "fx": {"stats": {"stress": 1}}}, {"p": 0.55, "text": "He paid once. It took you until spring to get him out, and he took the good knives.", "fx": {"cash": "-gap", "stats": {"stress": 8, "happiness": -4}}}]}
-      ] },
-    {"id": "parents_money", "title": "Your parents won't ask", "tone": "mixed", "weight": 1.3, "when": {"age": [25, 58], "hasParent": true, "wealth": ["low", "modest", "middle"], "income": [55000, null], "cash": [4000, null]},
+        {
+          "text": "You missed a morning, then a week. The people who love you had a conversation about you without you, and then they had it with you. You went away for thirty days. You came back thinner and honest.",
+          "fx": {"cash": -4800, "stats": {"health": -9, "happiness": -6, "stress": 6}, "rel": {"all": -9}, "perf": -14, "regret": "Let the drinking go on for years"}
+        }
+      ]
+    },
+    {
+      "id": "parents_money",
+      "title": "Your parents won't ask",
+      "tone": "mixed",
+      "weight": 1.3,
+      "when": {"age": [25, 58], "hasParent": true, "wealth": ["low", "modest", "middle"], "income": [55000, null], "cash": [4000, null]},
       "text": "You notice the furnace is off and everyone is wearing coats inside. {parent} says it is broken, and that the cold is good for sleeping. A new one is {cost}.",
       "amounts": {"cost": [4600, 8200]},
       "choices": [
-        {"label": "Have one put in", "cost": "cost", "outcomes": [{"text": "The house was warm by Thursday. {parent} was annoyed for a day, and then left you a voicemail that you saved.", "fx": {"cash": "-cost", "rel": {"parents": 14}, "stats": {"happiness": 5}, "impact": 2}}]},
-        {"label": "Offer to split it", "outcomes": [{"text": "That was easier for them to accept. They paid their half in four envelopes.", "fx": {"cash": "-cost*0.5", "rel": {"parents": 7}, "stats": {"happiness": 2}}}]},
-        {"label": "Let them handle it", "outcomes": [{"text": "They got through the winter on space heaters. {parent} mentioned the electric bill once and changed the subject.", "fx": {"rel": {"parents": -8}, "stats": {"happiness": -3}}}]}
-      ] },
-    {"id": "shelter_dog", "title": "The dog in run nine", "tone": "good", "weight": 1, "when": {"age": [22, 66], "inSchool": false, "notFlag": ["dog"]},
+        {
+          "label": "Have one put in",
+          "cost": "cost",
+          "outcomes": [
+            {
+              "text": "The house was warm by Thursday. {parent} was annoyed for a day, and then left you a voicemail that you saved.",
+              "fx": {"cash": "-cost", "rel": {"parents": 14}, "stats": {"happiness": 5}, "impact": 2}
+            }
+          ]
+        },
+        {
+          "label": "Offer to split it",
+          "outcomes": [
+            {
+              "text": "That was easier for them to accept. They paid their half in four envelopes.",
+              "fx": {"cash": "-cost*0.5", "rel": {"parents": 7}, "stats": {"happiness": 2}}
+            }
+          ]
+        },
+        {
+          "label": "Let them handle it",
+          "outcomes": [
+            {
+              "text": "They got through the winter on space heaters. {parent} mentioned the electric bill once and changed the subject.",
+              "fx": {"rel": {"parents": -8}, "stats": {"happiness": -3}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shelter_dog",
+      "title": "The dog in run nine",
+      "tone": "good",
+      "weight": 1,
+      "when": {"age": [22, 66], "inSchool": false, "notFlag": ["dog"]},
       "text": "You only went along to keep a friend company. The dog in run nine did not bark or jump. She walked over, leaned her whole weight against the gate, and sighed.",
       "choices": [
-        {"label": "Take her home", "detail": "About $900 to start, then food and vets", "cost": 900, "outcomes": [{"text": "She threw up in the car and slept on your feet that night. You walk three miles a day now whether you want to or not.", "fx": {"cash": -900, "stats": {"happiness": 9, "health": 4, "stress": -6}, "flag": ["dog"]}, "follow": {"event": "dog_goodbye", "in": [9, 12]}}]},
-        {"label": "You travel too much for a dog", "outcomes": [{"text": "The website said she was adopted two days later. You checked more than once.", "fx": {"stats": {"happiness": -1}}}]}
-      ] },
-    {"id": "dog_goodbye", "title": "A good dog", "tone": "bad", "weight": 0, "scheduled": true, "when": {},
+        {
+          "label": "Take her home",
+          "detail": "About $900 to start, then food and vets",
+          "cost": 900,
+          "outcomes": [
+            {
+              "text": "She threw up in the car and slept on your feet that night. You walk three miles a day now whether you want to or not.",
+              "fx": {"cash": -900, "stats": {"happiness": 9, "health": 4, "stress": -6}, "flag": ["dog"]},
+              "follow": {"event": "dog_goodbye", "in": [9, 12]}
+            }
+          ]
+        },
+        {
+          "label": "You travel too much for a dog",
+          "outcomes": [{"text": "The website said she was adopted two days later. You checked more than once.", "fx": {"stats": {"happiness": -1}}}]
+        }
+      ]
+    },
+    {
+      "id": "dog_goodbye",
+      "title": "A good dog",
+      "tone": "bad",
+      "weight": 0,
+      "scheduled": true,
+      "when": {},
       "text": "",
       "outcomes": [
-        {"text": "She stopped eating on a Sunday. The vet let you sit on the floor with her as long as you wanted. The leash is still on the hook by the door.", "fx": {"cash": -1100, "stats": {"happiness": -7}, "unflag": ["dog"]}}
-      ] },
-    {"id": "no_friends_left", "title": "Nobody to call", "tone": "mixed", "weight": 3, "when": {"age": [24, 80], "hasFriend": false},
-      "text": "Something good happens and you pick up your phone to tell someone. You scroll for a while. Then you put it down on the counter, face down.",
-      "choices": [
-        {"label": "Join something and keep showing up", "detail": "A league, a class, a choir", "outcomes": [{"text": "The first four weeks were awful. In the fifth somebody saved you a seat.", "fx": {"newFriend": true, "stats": {"happiness": 6, "stress": 1}}}]},
-        {"label": "Call someone you lost touch with", "outcomes": [{"p": 0.55, "text": "They picked up on the second ring and said your name like a question. You talked for two hours.", "fx": {"newFriend": true, "stats": {"happiness": 8}}}, {"p": 0.45, "text": "It went to voicemail. You left a message that was a little too cheerful. They never called.", "fx": {"stats": {"happiness": -4}}}]},
-        {"label": "You are fine on your own", "outcomes": [{"text": "You are, mostly.", "fx": {"stats": {"happiness": -3}}}]}
-      ] },
-    {"id": "parent_talk", "title": "The box in the closet", "tone": "good", "weight": 0.9, "when": {"age": [30, 65], "hasParent": true},
+        {
+          "text": "She stopped eating on a Sunday. The vet let you sit on the floor with her as long as you wanted. The leash is still on the hook by the door.",
+          "fx": {"cash": -1100, "stats": {"happiness": -7}, "unflag": ["dog"]}
+        }
+      ]
+    },
+    {
+      "id": "parent_talk",
+      "title": "The box in the closet",
+      "tone": "good",
+      "weight": 0.9,
+      "when": {"age": [30, 65], "hasParent": true},
       "text": "",
       "outcomes": [
-        {"text": "You helped {parent} clean out a closet and it took all day, because every box had a story in it. You learned there was almost a move to Alaska once, for a job, and why it never happened.", "fx": {"rel": {"parents": 9}, "stats": {"happiness": 4}}}
-      ] },
-    {"id": "borrowed_exam", "title": "Last year's exam", "tone": "mixed", "weight": 1.8, "when": {"inSchool": true, "program": ["community", "in_state", "out_state", "private", "ivy"], "notFlag": ["exam"]},
+        {
+          "text": "You helped {parent} clean out a closet and it took all day, because every box had a story in it. You learned there was almost a move to Alaska once, for a job, and why it never happened.",
+          "fx": {"rel": {"parents": 9}, "stats": {"happiness": 4}}
+        }
+      ]
+    },
+    {
+      "id": "borrowed_exam",
+      "title": "Last year's exam",
+      "tone": "mixed",
+      "weight": 1.8,
+      "when": {"inSchool": true, "program": ["community", "in_state", "out_state", "private", "ivy"], "notFlag": ["exam"]},
       "text": "A classmate slides you a folder at the library. It is last year's final, and word is the professor never changes it. The test is on Thursday and you are not ready.",
       "choices": [
-        {"label": "Use it", "outcomes": [{"p": 0.68, "text": "It was nearly the same test. You finished early and pretended to check your work.", "fx": {"gpa": 0.12, "stats": {"happiness": 1, "discipline": -3}, "flag": ["exam"]}}, {"p": 0.32, "text": "The professor had changed two questions, and eleven people gave the old answers. You sat across from the honor board and heard your own voice crack. You kept your place, barely, and failed the course.", "fx": {"gpa": -0.35, "stats": {"reputation": -8, "stress": 10, "happiness": -7}, "network": -12, "flag": ["exam"], "regret": "Got caught cheating in college"}}]},
-        {"label": "Hand it back", "outcomes": [{"text": "You stayed until the library closed three nights in a row. You got a B minus and slept fine.", "fx": {"gpa": -0.03, "stats": {"discipline": 4, "stress": 2}, "flag": ["exam"]}}]}
-      ] },
-    {"id": "professor_lab", "title": "Office hours", "tone": "good", "weight": 1.5, "when": {"inSchool": true, "program": ["in_state", "out_state", "private", "ivy"], "gpa": [3.1, 4]},
+        {
+          "label": "Use it",
+          "outcomes": [
+            {
+              "p": 0.68,
+              "text": "It was nearly the same test. You finished early and pretended to check your work.",
+              "fx": {"gpa": 0.12, "stats": {"happiness": 1, "discipline": -3}, "flag": ["exam"]}
+            },
+            {
+              "p": 0.32,
+              "text": "The professor had changed two questions, and eleven people gave the old answers. You sat across from the honor board and heard your own voice crack. You kept your place, barely, and failed the course.",
+              "fx": {"gpa": -0.35, "stats": {"reputation": -8, "stress": 10, "happiness": -7}, "network": -12, "flag": ["exam"], "regret": "Got caught cheating in college"}
+            }
+          ]
+        },
+        {
+          "label": "Hand it back",
+          "outcomes": [
+            {
+              "text": "You stayed until the library closed three nights in a row. You got a B minus and slept fine.",
+              "fx": {"gpa": -0.03, "stats": {"discipline": 4, "stress": 2}, "flag": ["exam"]}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "professor_lab",
+      "title": "Office hours",
+      "tone": "good",
+      "weight": 1.5,
+      "when": {"inSchool": true, "program": ["in_state", "out_state", "private", "ivy"], "gpa": [3.1, 4]},
       "text": "You go to office hours with one question and stay for an hour. The professor needs a research assistant. It is ten hours a week for a small stipend, and people who have done it tend to get their calls returned.",
       "choices": [
-        {"label": "Take it", "outcomes": [{"text": "Most of it was cleaning spreadsheets. But your name is in the acknowledgments, and the professor writes letters like she is testifying.", "fx": {"cash": 1800, "network": 13, "stats": {"smarts": 2, "stress": 5}}}]},
-        {"label": "Protect your grades", "outcomes": [{"text": "You said no and used the ten hours. Your grades went up and you still wave to each other.", "fx": {"gpa": 0.07}}]}
-      ] },
-    {"id": "homesick", "title": "The phone in the hallway", "tone": "bad", "weight": 1.4, "when": {"inSchool": true, "age": [18, 20], "program": ["in_state", "out_state", "private", "ivy"]},
+        {
+          "label": "Take it",
+          "outcomes": [
+            {
+              "text": "Most of it was cleaning spreadsheets. But your name is in the acknowledgments, and the professor writes letters like she is testifying.",
+              "fx": {"cash": 1800, "network": 13, "stats": {"smarts": 2, "stress": 5}}
+            }
+          ]
+        },
+        {
+          "label": "Protect your grades",
+          "outcomes": [{"text": "You said no and used the ten hours. Your grades went up and you still wave to each other.", "fx": {"gpa": 0.07}}]
+        }
+      ]
+    },
+    {
+      "id": "homesick",
+      "title": "The phone in the hallway",
+      "tone": "bad",
+      "weight": 1.4,
+      "when": {"inSchool": true, "age": [18, 20], "program": ["in_state", "out_state", "private", "ivy"]},
       "text": "Everyone else seems to have found their people already. You eat dinner at five so the dining hall will be empty. On Sunday {parent} asks how it is going.",
       "choices": [
-        {"label": "Tell the truth", "outcomes": [{"text": "There was a pause, and then a long story about somebody else's terrible freshman fall. You felt better. By spring it was mostly true that you were fine.", "fx": {"rel": {"parents": 9}, "stats": {"happiness": 5, "stress": -4}}}]},
-        {"label": "Say it is great, then go knock on a door", "outcomes": [{"text": "The guy across the hall had a deck of cards and the same look on his face. That was the whole start of it.", "fx": {"newFriend": true, "stats": {"happiness": 5}, "network": 3}}]},
+        {
+          "label": "Tell the truth",
+          "outcomes": [
+            {
+              "text": "There was a pause, and then a long story about somebody else's terrible freshman fall. You felt better. By spring it was mostly true that you were fine.",
+              "fx": {"rel": {"parents": 9}, "stats": {"happiness": 5, "stress": -4}}
+            }
+          ]
+        },
+        {
+          "label": "Say it is great, then go knock on a door",
+          "outcomes": [
+            {
+              "text": "The guy across the hall had a deck of cards and the same look on his face. That was the whole start of it.",
+              "fx": {"newFriend": true, "stats": {"happiness": 5}, "network": 3}
+            }
+          ]
+        },
         {"label": "Say it is great", "outcomes": [{"text": "You said it was great. You got good at saying it.", "fx": {"stats": {"happiness": -6}, "gpa": 0.03}}]}
-      ] },
-    {"id": "first_patient", "title": "Room 14", "tone": "bad", "weight": 3, "when": {"program": ["med"]},
-      "text": "You have been checking on the man in room 14 every morning for two weeks. He calls you Doc even though you have told him you are a student. On Friday the bed is made and the name is gone from the door.",
-      "choices": [
-        {"label": "Find his family", "outcomes": [{"text": "His daughter was at the elevators with his coat over her arm. You told her he had talked about her. You did not know if you were allowed to say it. You are glad you did.", "fx": {"stats": {"stress": 4, "discipline": 2}, "impact": 3, "network": 3}}]},
-        {"label": "Finish your rounds", "outcomes": [{"text": "You saw nine more patients before lunch. You sat in your car for a while that night with the engine off.", "fx": {"stats": {"stress": 7, "discipline": 2}, "gpa": 0.04}}]}
-      ] }
+      ]
+    }
   ]
 }

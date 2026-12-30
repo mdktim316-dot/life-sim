@@ -1,82 +1,318 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "eco_ten_percent", "topic": "recession", "title": "Everybody takes ten percent", "tone": "bad", "weight": 2.2, "when": {"economy": ["recession"], "employed": true, "group": ["accounting", "finance", "tech", "engineering", "consulting", "office", "sales", "law", "field"]},
+    {
+      "id": "eco_ten_percent",
+      "topic": "recession",
+      "title": "Everybody takes ten percent",
+      "tone": "bad",
+      "weight": 2.2,
+      "when": {"economy": ["recession"], "employed": true, "group": ["accounting", "finance", "tech", "engineering", "consulting", "office", "sales", "law", "field"]},
       "text": "There is a meeting with no slides. {bossFirst} says it can be three people gone, or everybody takes ten percent for now. There is a jar for the votes. {coworker} is looking at the table.",
       "choices": [
-        {"label": "Vote for the ten percent", "outcomes": [{"p": 0.65, "text": "It passed by two. Nobody was let go, and in the spring you got it back, less a little.", "fx": {"payPct": -0.06, "impact": 5, "newFriend": true, "stats": {"reputation": 2}}}, {"p": 0.35, "text": "It passed, and in June they let three people go anyway.", "fx": {"payPct": -0.1, "stats": {"happiness": -5, "stress": 7}}}]},
-        {"label": "Vote for the three", "outcomes": [{"text": "It was a secret vote. {coworker} was one of the three. You helped carry the plant to the car.", "fx": {"impact": -3, "stats": {"happiness": -6, "stress": 5}}}]},
-        {"label": "Offer to go to four days instead", "outcomes": [{"text": "Two others said the same thing. That covered it. You learned what Fridays look like at eleven in the morning.", "fx": {"payPct": -0.12, "impact": 4, "stats": {"happiness": 5, "stress": -9}}}]}
-      ]},
-    {"id": "eco_you_pick", "topic": "recession", "title": "Two names by Friday", "tone": "bad", "weight": 2, "when": {"economy": ["recession"], "employed": true, "level": [2, null], "group": ["accounting", "finance", "banking", "tech", "engineering", "consulting", "office", "sales", "retail", "food"]},
+        {
+          "label": "Vote for the ten percent",
+          "outcomes": [
+            {
+              "p": 0.65,
+              "text": "It passed by two. Nobody was let go, and in the spring you got it back, less a little.",
+              "fx": {"payPct": -0.06, "impact": 5, "newFriend": true, "stats": {"reputation": 2}}
+            },
+            {"p": 0.35, "text": "It passed, and in June they let three people go anyway.", "fx": {"payPct": -0.1, "stats": {"happiness": -5, "stress": 7}}}
+          ]
+        },
+        {
+          "label": "Vote for the three",
+          "outcomes": [
+            {
+              "text": "It was a secret vote. {coworker} was one of the three. You helped carry the plant to the car.",
+              "fx": {"impact": -3, "stats": {"happiness": -6, "stress": 5}}
+            }
+          ]
+        },
+        {
+          "label": "Offer to go to four days instead",
+          "outcomes": [
+            {
+              "text": "Two others said the same thing. That covered it. You learned what Fridays look like at eleven in the morning.",
+              "fx": {"payPct": -0.12, "impact": 4, "stats": {"happiness": 5, "stress": -9}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eco_you_pick",
+      "topic": "recession",
+      "title": "Two names by Friday",
+      "tone": "bad",
+      "weight": 2,
+      "when": {
+        "economy": ["recession"],
+        "employed": true,
+        "level": [2, null],
+        "group": ["accounting", "finance", "banking", "tech", "engineering", "consulting", "office", "sales", "retail", "food"]
+      },
       "text": "You run the team now, so this one is yours. {bossFirst} needs two names by Friday. There are seven people. One of them closed on a house in May.",
       "choices": [
-        {"label": "Pick by the numbers", "outcomes": [{"text": "You told each of them yourself, sitting down. One of them thanked you for not doing it by email.", "fx": {"perf": 5, "stats": {"happiness": -5, "stress": 9}}}]},
-        {"label": "Put your own raise in, and make it one name", "outcomes": [{"text": "{bossFirst} took it. One is still one. The one with the house never knew how close it was.", "fx": {"payPct": -0.05, "impact": 8, "stats": {"stress": 6}}}]},
-        {"label": "Fight for all seven", "boost": {"smarts": 0.004}, "outcomes": [{"p": 0.5, "text": "You kept all seven until the fall. In the fall there was no more fight in the budget.", "fx": {"perf": -6, "impact": 4, "stats": {"stress": 9}}}, {"p": 0.5, "text": "You found the money in a contract nobody had read in years. Seven people have no idea.", "fx": {"perf": 5, "impact": 10, "stats": {"stress": 8, "reputation": 5}}}]}
-      ]},
-    {"id": "eco_line_outside", "title": "The line outside the bank", "tone": "bad", "weight": 3, "when": {"trend": ["credit"], "age": [20, 85], "cash": [3000, null]},
-      "text": "There is a line outside the bank and it goes around the corner. Nobody is loud. A man in front of you is holding a deposit bag from a bakery. Your balance is on your phone, and so far it is still there.",
-      "choices": [
-        {"label": "Go home. It is insured", "outcomes": [{"text": "It was. The bank had a new name by Monday, and the same tellers.", "fx": {"stats": {"stress": -2, "discipline": 2}}}]},
-        {"label": "Get in line", "outcomes": [{"text": "Three hours. You walked home with an envelope in your sock and then did not know where to put it. You were back in the same line on Thursday to give it back.", "fx": {"stats": {"happiness": -2, "stress": 8}}}]},
-        {"label": "Buy the baker a coffee and talk", "outcomes": [{"text": "His payroll was in there. You sat on a curb and read him the rules off your phone until his shoulders came down.", "fx": {"impact": 3, "newFriend": true}}]}
-      ]},
-    {"id": "eco_barbecue", "title": "Everybody is rich at this barbecue", "tone": "mixed", "weight": 2, "when": {"economy": ["boom"], "hasFriend": true, "age": [23, 60], "cash": [6000, null]}, "amounts": {"stake": [2000, 6000]},
+        {
+          "label": "Pick by the numbers",
+          "outcomes": [
+            {
+              "text": "You told each of them yourself, sitting down. One of them thanked you for not doing it by email.",
+              "fx": {"perf": 5, "stats": {"happiness": -5, "stress": 9}}
+            }
+          ]
+        },
+        {
+          "label": "Put your own raise in, and make it one name",
+          "outcomes": [
+            {
+              "text": "{bossFirst} took it. One is still one. The one with the house never knew how close it was.",
+              "fx": {"payPct": -0.05, "impact": 8, "stats": {"stress": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Fight for all seven",
+          "boost": {"smarts": 0.004},
+          "outcomes": [
+            {
+              "p": 0.5,
+              "text": "You kept all seven until the fall. In the fall there was no more fight in the budget.",
+              "fx": {"perf": -6, "impact": 4, "stats": {"stress": 9}}
+            },
+            {
+              "p": 0.5,
+              "text": "You found the money in a contract nobody had read in years. Seven people have no idea.",
+              "fx": {"perf": 5, "impact": 10, "stats": {"stress": 8, "reputation": 5}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eco_barbecue",
+      "title": "Everybody is rich at this barbecue",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"economy": ["boom"], "hasFriend": true, "age": [23, 60], "cash": [6000, null]},
+      "amounts": {"stake": [2000, 6000]},
       "text": "{friend}'s neighbor bought two condos with no money down. {friend} quit to trade stocks on a phone. The man at the grill asks what you are in, and he does not mean what line of work.",
       "choices": [
-        {"label": "Put some money where {friend} did", "cost": "stake", "outcomes": [{"p": 0.4, "text": "It doubled by the fall. You sold half of it, which is the only part you are proud of.", "fx": {"cash": "stake*0.1", "stats": {"stress": 4}}}, {"p": 0.6, "text": "It doubled, and then it was gone in eleven days. {friend} went back to work in March.", "fx": {"regret": "Bought what everybody at the barbecue was buying", "stats": {"happiness": -5, "stress": 9}}}]},
-        {"label": "Say \"index funds\" and take a second burger", "outcomes": [{"text": "Nobody asked you anything else for an hour. You did fine.", "fx": {"stats": {"happiness": 2, "discipline": 3}}}]},
-        {"label": "Ask {friend} how much is in there", "outcomes": [{"text": "It was all of it. {friend} took a third out that week, to get you to stop asking. In the spring {friend} called and just said, \"Thank you.\"", "fx": {"impact": 3, "rel": {"friend": 11}}}]}
-      ]},
-    {"id": "eco_yes_note", "title": "A note under the door", "tone": "mixed", "weight": 2.4, "when": {"trend": ["homes_hot"], "livesInHome": true, "yard": true}, "amounts": {"over": [20000, 60000]},
+        {
+          "label": "Put some money where {friend} did",
+          "cost": "stake",
+          "outcomes": [
+            {
+              "p": 0.4,
+              "text": "It doubled by the fall. You sold half of it, which is the only part you are proud of.",
+              "fx": {"cash": "stake*0.1", "stats": {"stress": 4}}
+            },
+            {
+              "p": 0.6,
+              "text": "It doubled, and then it was gone in eleven days. {friend} went back to work in March.",
+              "fx": {"regret": "Bought what everybody at the barbecue was buying", "stats": {"happiness": -5, "stress": 9}}
+            }
+          ]
+        },
+        {
+          "label": "Say \"index funds\" and take a second burger",
+          "outcomes": [{"text": "Nobody asked you anything else for an hour. You did fine.", "fx": {"stats": {"happiness": 2, "discipline": 3}}}]
+        },
+        {
+          "label": "Ask {friend} how much is in there",
+          "outcomes": [
+            {
+              "text": "It was all of it. {friend} took a third out that week, to get you to stop asking. In the spring {friend} called and just said, \"Thank you.\"",
+              "fx": {"impact": 3, "rel": {"friend": 11}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eco_yes_note",
+      "title": "A note under the door",
+      "tone": "mixed",
+      "weight": 2.4,
+      "when": {"trend": ["homes_hot"], "livesInHome": true, "yard": true},
+      "amounts": {"over": [20000, 60000]},
       "text": "It is handwritten. A couple with a baby wants to buy your {home}. They walked by. They will pay {over} over what anybody told you it was worth, and there is a photo of the baby.",
       "choices": [
-        {"label": "Say thank you, it is not for sale", "outcomes": [{"text": "They found a place two streets over. The baby waves at your house now.", "fx": {"stats": {"happiness": 3}}}]},
-        {"label": "Rent them the basement for a year", "outcomes": [{"text": "The baby learned to walk down there. They left the place cleaner than they found it, and paid on the first every month.", "fx": {"cash": 9000, "stats": {"happiness": 3, "stress": 4}}}]},
-        {"label": "Use it to argue down your taxes", "outcomes": [{"p": 0.5, "text": "The county man looked at the note and said this proved the opposite. He was right.", "fx": {"cash": -450, "stats": {"stress": 4}}}, {"p": 0.5, "text": "The county man lost the file. You did not remind him.", "fx": {"cash": 700}}]}
-      ]},
-    {"id": "eco_next_door", "title": "The house next door", "tone": "bad", "weight": 3, "when": {"trend": ["homes_bust"], "livesInHome": true},
-      "text": "The bank's sticker is on the door next to yours. The family who lived there had two kids, a trampoline and a very loud dog. The lawn is up to your knee.",
-      "choices": [
-        {"label": "Mow it", "outcomes": [{"text": "You did it every other Saturday until October. The other neighbors started bringing out trash bags. It looked like someone lived there.", "fx": {"impact": 6, "homeValuePct": 0.012, "stats": {"health": 1}}}]},
-        {"label": "Find out where they went", "outcomes": [{"text": "They were four in a motel off the highway. You had a garage and a truckload of their things by Sunday.", "fx": {"impact": 9, "newFriend": true, "stats": {"stress": 4}}}]},
-        {"label": "Stay out of it", "outcomes": [{"text": "By winter it had no copper left in it. A real estate agent told you what that did to yours.", "fx": {"homeValuePct": -0.03, "stats": {"happiness": -3}}}]}
-      ]},
-    {"id": "eco_dad_back_to_work", "topic": "recession", "title": "A name tag", "tone": "bad", "weight": 1.8, "when": {"economy": ["recession"], "parentAge": [60, 78], "age": [25, 60]},
+        {
+          "label": "Say thank you, it is not for sale",
+          "outcomes": [{"text": "They found a place two streets over. The baby waves at your house now.", "fx": {"stats": {"happiness": 3}}}]
+        },
+        {
+          "label": "Rent them the basement for a year",
+          "outcomes": [
+            {
+              "text": "The baby learned to walk down there. They left the place cleaner than they found it, and paid on the first every month.",
+              "fx": {"cash": 9000, "stats": {"happiness": 3, "stress": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Use it to argue down your taxes",
+          "outcomes": [
+            {"p": 0.5, "text": "The county man looked at the note and said this proved the opposite. He was right.", "fx": {"cash": -450, "stats": {"stress": 4}}},
+            {"p": 0.5, "text": "The county man lost the file. You did not remind him.", "fx": {"cash": 700}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eco_dad_back_to_work",
+      "topic": "recession",
+      "title": "A name tag",
+      "tone": "bad",
+      "weight": 1.8,
+      "when": {"economy": ["recession"], "parentAge": [60, 78], "age": [25, 60]},
       "text": "{parent} went back to work. You found out because you were buying paint, and there was {parent}, in an apron, with a name tag. The retirement money had been in the wrong things.",
       "choices": [
-        {"label": "Send money every month", "cost": 6000, "outcomes": [{"text": "{parent} sent the first check back, torn in half. {parent} kept the second.", "fx": {"stats": {"stress": 2}, "rel": {"parents": 9}}}]},
-        {"label": "Sit down with the statements", "outcomes": [{"text": "It was not as bad as {parent} thought, and it was worse than {parent} had said. {parent} works two days a week now, and says it is for the discount.", "fx": {"impact": 2, "rel": {"parents": 8}}}]},
-        {"label": "Buy the paint and say nothing", "outcomes": [{"text": "{parent} mixed it for you. It was the wrong color. You painted the whole room.", "fx": {"stats": {"happiness": -3}, "rel": {"parents": 2}}}]}
-      ]},
-    {"id": "eco_options", "title": "Worth nothing, on paper", "tone": "bad", "weight": 3, "when": {"trend": ["tech_bust"], "group": ["tech"]},
+        {
+          "label": "Send money every month",
+          "cost": 6000,
+          "outcomes": [{"text": "{parent} sent the first check back, torn in half. {parent} kept the second.", "fx": {"stats": {"stress": 2}, "rel": {"parents": 9}}}]
+        },
+        {
+          "label": "Sit down with the statements",
+          "outcomes": [
+            {
+              "text": "It was not as bad as {parent} thought, and it was worse than {parent} had said. {parent} works two days a week now, and says it is for the discount.",
+              "fx": {"impact": 2, "rel": {"parents": 8}}
+            }
+          ]
+        },
+        {
+          "label": "Buy the paint and say nothing",
+          "outcomes": [{"text": "{parent} mixed it for you. It was the wrong color. You painted the whole room.", "fx": {"stats": {"happiness": -3}, "rel": {"parents": 2}}}]
+        }
+      ]
+    },
+    {
+      "id": "eco_options",
+      "title": "Worth nothing, on paper",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"trend": ["tech_bust"], "group": ["tech"]},
       "text": "The options you were granted were worth more than your house in April. {coworker} bought a boat. This morning the number on the page is zero, with two decimal places.",
       "choices": [
-        {"label": "Stay and help fix it", "outcomes": [{"text": "Half the desks were empty. You did three jobs, and they remembered who was still there.", "fx": {"perf": 11, "stats": {"stress": 9, "reputation": 4}}}]},
-        {"label": "Ask for cash instead of the next grant", "outcomes": [{"text": "They said yes, faster than you expected. That told you something too.", "fx": {"payPct": 0.05, "perf": -1}}]},
-        {"label": "Help {coworker} sell the boat", "outcomes": [{"text": "It took all summer. You went out on it once, the last day. It was a very good boat.", "fx": {"newFriend": true, "stats": {"happiness": 4}}}]}
-      ]},
-    {"id": "eco_free_lunch", "title": "The offer with the chef", "tone": "good", "weight": 2.6, "when": {"trend": ["tech_hot"], "group": ["tech"], "level": [0, 3]},
+        {
+          "label": "Stay and help fix it",
+          "outcomes": [
+            {
+              "text": "Half the desks were empty. You did three jobs, and they remembered who was still there.",
+              "fx": {"perf": 11, "stats": {"stress": 9, "reputation": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Ask for cash instead of the next grant",
+          "outcomes": [{"text": "They said yes, faster than you expected. That told you something too.", "fx": {"payPct": 0.05, "perf": -1}}]
+        },
+        {
+          "label": "Help {coworker} sell the boat",
+          "outcomes": [{"text": "It took all summer. You went out on it once, the last day. It was a very good boat.", "fx": {"newFriend": true, "stats": {"happiness": 4}}}]
+        }
+      ]
+    },
+    {
+      "id": "eco_free_lunch",
+      "title": "The offer with the chef",
+      "tone": "good",
+      "weight": 2.6,
+      "when": {"trend": ["tech_hot"], "group": ["tech"], "level": [0, 3]},
       "text": "They have a chef, a slide and a wall you can write on. They have not made any money. The recruiter says a number, and then says it again, with stock.",
       "choices": [
-        {"label": "Use it to ask {bossFirst} for more", "outcomes": [{"p": 0.7, "text": "{bossFirst} had a form ready. They were all getting offers.", "fx": {"payPct": 0.09}}, {"p": 0.3, "text": "{bossFirst} said congratulations. You did not have a plan for congratulations.", "fx": {"perf": -8, "stats": {"stress": 5}}}]},
-        {"label": "Take a day and look at their numbers", "outcomes": [{"text": "You read the filing twice. You told the recruiter no, and told three friends why. Two of them listened.", "fx": {"impact": 3, "stats": {"smarts": 3, "reputation": 3}}}]},
-        {"label": "Go for the tour", "outcomes": [{"text": "You ate very well. You wrote your name on the wall. They were gone in eighteen months, and somebody painted over it.", "fx": {"network": 5, "stats": {"happiness": 4}}}]}
-      ]},
-    {"id": "eco_gas_line", "title": "Eleven miles each way", "tone": "mixed", "weight": 2.6, "when": {"trend": ["fuel"], "car": true, "employed": true}, "amounts": {"gas": [700, 1300]},
+        {
+          "label": "Use it to ask {bossFirst} for more",
+          "outcomes": [
+            {"p": 0.7, "text": "{bossFirst} had a form ready. They were all getting offers.", "fx": {"payPct": 0.09}},
+            {"p": 0.3, "text": "{bossFirst} said congratulations. You did not have a plan for congratulations.", "fx": {"perf": -8, "stats": {"stress": 5}}}
+          ]
+        },
+        {
+          "label": "Take a day and look at their numbers",
+          "outcomes": [
+            {
+              "text": "You read the filing twice. You told the recruiter no, and told three friends why. Two of them listened.",
+              "fx": {"impact": 3, "stats": {"smarts": 3, "reputation": 3}}
+            }
+          ]
+        },
+        {
+          "label": "Go for the tour",
+          "outcomes": [
+            {
+              "text": "You ate very well. You wrote your name on the wall. They were gone in eighteen months, and somebody painted over it.",
+              "fx": {"network": 5, "stats": {"happiness": 4}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eco_gas_line",
+      "title": "Eleven miles each way",
+      "tone": "mixed",
+      "weight": 2.6,
+      "when": {"trend": ["fuel"], "car": true, "employed": true},
+      "amounts": {"gas": [700, 1300]},
       "text": "Filling the {car} costs more than your phone bill now. {coworker} lives two streets from you, drives the same road at the same time, and has never once talked before nine.",
       "choices": [
-        {"label": "Offer to share the ride", "outcomes": [{"text": "Neither of you talked before nine, and it was perfect. After five was another story, and by spring you had heard all of it.", "fx": {"newFriend": true, "cash": 900}}]},
-        {"label": "Buy a used bike", "cost": 340, "outcomes": [{"text": "Your knees hated you until May. In June you passed a line of cars and rang the bell.", "fx": {"cash": 600, "stats": {"health": 6, "looks": 1}}}]},
-        {"label": "Pay it and turn up the radio", "outcomes": [{"text": "It cost you {gas} more by the end of the year. You did get through four audiobooks.", "fx": {"cash": "-gas", "stats": {"smarts": 1}}}]}
-      ]},
-    {"id": "eco_forms_gone", "title": "What used to take you a week", "tone": "mixed", "weight": 3, "when": {"trend": ["paperwork"], "group": ["accounting", "finance", "office"]},
+        {
+          "label": "Offer to share the ride",
+          "outcomes": [
+            {
+              "text": "Neither of you talked before nine, and it was perfect. After five was another story, and by spring you had heard all of it.",
+              "fx": {"newFriend": true, "cash": 900}
+            }
+          ]
+        },
+        {
+          "label": "Buy a used bike",
+          "cost": 340,
+          "outcomes": [{"text": "Your knees hated you until May. In June you passed a line of cars and rang the bell.", "fx": {"cash": 600, "stats": {"health": 6, "looks": 1}}}]
+        },
+        {
+          "label": "Pay it and turn up the radio",
+          "outcomes": [{"text": "It cost you {gas} more by the end of the year. You did get through four audiobooks.", "fx": {"cash": "-gas", "stats": {"smarts": 1}}}]
+        }
+      ]
+    },
+    {
+      "id": "eco_forms_gone",
+      "title": "What used to take you a week",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"trend": ["paperwork"], "group": ["accounting", "finance", "office"]},
       "text": "The new software did your whole week in forty seconds. {bossFirst} ran it twice to be sure. It got one thing wrong, a big one, and you are the only person in the room who saw it.",
       "choices": [
-        {"label": "Point at it", "outcomes": [{"text": "The room went quiet. You run the group that checks it now. There are two of you, and there used to be nine.", "fx": {"perf": 13, "payPct": 0.04, "stats": {"stress": 6}}}]},
-        {"label": "Learn how it works, on your own time", "outcomes": [{"text": "You took a night class with people half your age. You are the one they call when it breaks.", "fx": {"perf": 7, "network": 4, "cash": -900, "stats": {"stress": 5, "smarts": 4}}}]},
-        {"label": "Say nothing and see how long it takes them", "outcomes": [{"text": "Eleven weeks. It cost them more than all of you did. Nobody asked who had known.", "fx": {"perf": -3, "stats": {"happiness": -2, "stress": 6}}}]}
-      ]}
+        {
+          "label": "Point at it",
+          "outcomes": [
+            {
+              "text": "The room went quiet. You run the group that checks it now. There are two of you, and there used to be nine.",
+              "fx": {"perf": 13, "payPct": 0.04, "stats": {"stress": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Learn how it works, on your own time",
+          "outcomes": [
+            {
+              "text": "You took a night class with people half your age. You are the one they call when it breaks.",
+              "fx": {"perf": 7, "network": 4, "cash": -900, "stats": {"stress": 5, "smarts": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Say nothing and see how long it takes them",
+          "outcomes": [{"text": "Eleven weeks. It cost them more than all of you did. Nobody asked who had known.", "fx": {"perf": -3, "stats": {"happiness": -2, "stress": 6}}}]
+        }
+      ]
+    }
   ]
 }

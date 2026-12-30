@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Life } from '../engine'
-import { AERO, EVENTS, eventById } from '../engine/data'
+import { AERO, EVENTS, findEvent } from '../engine/data'
 import { Sheet } from './parts'
 import { DraftCard } from './DraftCard'
 import { TipCard } from './TipCard'
@@ -17,8 +17,8 @@ function Decision({ life }: { life: Life }) {
   const card = life.pending[0]
   const [name, setName] = useState('')
   const tip = choiceTip(useGame().tips)
-  const story = card.eventId ? eventById(card.eventId).story : undefined
-  const words = (card.eventId && eventById(card.eventId).terms || []).map(w => AERO.terms.find(t => t.word === w)!).filter(Boolean)
+  const story = findEvent(card.eventId)?.story
+  const words = (findEvent(card.eventId)?.terms ?? []).map(w => AERO.terms.find(t => t.word === w)!).filter(Boolean)
   // Some paths skip a part, so this counts the ones you have read
   const part = story && Math.max(1, Object.keys(life.memory.seen).filter(id => EVENTS.find(e => e.id === id)?.story?.name === story.name).length)
   return (

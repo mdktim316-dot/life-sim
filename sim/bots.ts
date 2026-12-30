@@ -59,7 +59,9 @@ export const PATHS: PathId[] = ['accounting', 'banking', 'medicine', 'trade', 't
 /** Added later. The report plays fewer of these, savers only. */
 export const MORE = (Object.keys(PLANS) as PathId[]).filter(p => !PATHS.includes(p))
 export const WEALTHS: Wealth[] = ['poor', 'working', 'middle', 'upper', 'rich']
-export interface BotOptions { wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; drive?: Drive; family?: boolean | 'busy'; until?: number; seen?: string[]; onYear?: (life: Life) => void }
+export interface BotOptions {
+  /** Told about every card that stops the bot */
+  see?: (age: number, kind: string, eventId?: string) => void; wealth?: Wealth; stats?: Partial<Setup['stats']>; specialty?: string; city?: string; drive?: Drive; family?: boolean | 'busy'; until?: number; seen?: string[]; onYear?: (life: Life) => void }
 
 export function setupFor(path: PathId, seed: number, o: BotOptions = {}): Setup {
   const rng = new Rng(hash(`bot|${path}|${seed}`))
@@ -91,6 +93,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     let guard = 0
     while (life.pending.length && guard++ < 30) {
       const card = life.pending[0]
+      o.see?.(life.age, card.kind, card.eventId)
       const open = card.options.filter(x => !x.disabled)
       if (!open.length) throw new Error(`No way out of: ${card.title} ${JSON.stringify(card.options)}`)
       let pick = rng.pick(open).id

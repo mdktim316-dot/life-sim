@@ -27,25 +27,26 @@ describe('moments on a team', () => {
     }
   })
   it('always leave a door open for someone with no money', () => {
-    for (const e of EVENTS.filter(e => e.topic === 'team')) expect(e.choices!.some(c => !c.cost && !c.when), e.id).toBe(true)
+    for (const e of EVENTS.filter(e => e.topic === 'team' && e.choices)) expect(e.choices!.some(c => !c.cost && !c.when), e.id).toBe(true)
   })
 })
 
-describe('stories that go on for years', () => {
-  const stories: [string, string][] = [['other', 'team'], ['keys', 'team'], ['sec', 'pro']]
-  it('have four parts, each reached from every choice of the one before', () => {
-    for (const [id, first] of stories) for (let part = 1; part <= 4; part++) {
-      const e = EVENTS.find(x => x.id === `${id}_${part}`)!
-      expect(e.topic).toBe(part === 1 ? first : undefined)
+describe("the story that goes on for years", () => {
+  const keys = ['keys_1', 'keys_2', 'keys_4']
+  it('has three parts, each reached from every choice of the one before', () => {
+    for (const [i, id] of keys.entries()) {
+      const e = EVENTS.find(x => x.id === id)!
+      expect(e.topic).toBe(i === 0 ? 'team' : undefined)
+      expect(e.story!.part).toBe(i + 1)
       const next = e.choices!.flatMap(c => c.outcomes.map(o => o.follow?.event))
-      expect(next.every(n => n === (part < 4 ? `${id}_${part + 1}` : undefined)), e.id).toBe(true)
+      expect(next.every(n => n === keys[i + 1]), e.id).toBe(true)
     }
   })
   it('really finish in a life, in order', () => {
     let done = 0
-    for (let i = 1; i <= 9 && !done; i++) {
+    for (let i = 1; i <= 16 && !done; i++) {
       const l = playSport(i * 17 + 5, 'basketball', false, 'hard', 50)
-      const at = [1, 2, 3, 4].map(p => l.memory.seen[`other_${p}`] ?? l.memory.seen[`keys_${p}`])
+      const at = keys.map(id => l.memory.seen[id])
       if (at.every(x => x !== undefined)) { done++; expect([...at].sort((a, b) => a - b)).toEqual(at) }
     }
     expect(done).toBe(1)

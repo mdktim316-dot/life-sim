@@ -1,2847 +1,669 @@
 {
- "source": "tuning",
- "events": [
-  {
-   "id": "break_in",
-   "title": "The door was already open",
-   "tone": "bad",
-   "weight": 5,
-   "news": 4,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "safety": [
-     0,
-     46
-    ]
-   },
-   "text": "Your door is open an inch and the frame is split. The laptop is gone, and the jar of coins, and for some reason the good towels.",
-   "choices": [
+  "source": "tuning",
+  "events": [
     {
-     "label": "Call the police and list everything",
-     "outcomes": [
-      {
-       "text": "An officer wrote it down and said he was sorry about the towels. You slept with a chair against the door for a month.",
-       "fx": {
-        "cash": [
-         -1600,
-         -700
-        ],
-        "stats": {
-         "stress": 5,
-         "discipline": 1
+      "id": "mugged",
+      "title": "Two men and a question",
+      "tone": "bad",
+      "weight": 4,
+      "news": 1,
+      "when": {"housing": ["alone", "roommates"], "safety": [0, 42]},
+      "text": "Half a block from your door in {hood}, one of them asks for the time. The other one is already behind you.",
+      "choices": [
+        {
+          "label": "Hand over the wallet and the phone",
+          "outcomes": [
+            {
+              "text": "It took eleven seconds. You were home by nine, shaking, with nothing broken.",
+              "fx": {"cash": [-900, -300], "stats": {"happiness": -4, "stress": 7}}
+            }
+          ]
+        },
+        {
+          "label": "Run",
+          "boost": {"health": 0.005},
+          "outcomes": [
+            {"p": 0.6, "text": "You were faster than you have been since school. You laughed about it a week later, and not before.", "fx": {"stats": {"stress": 5}}},
+            {
+              "p": 0.4,
+              "text": "You did not see the curb. Six stitches and a wrist in a brace.",
+              "fx": {"medical": [2400, 5200], "stats": {"stress": 8, "health": -4}, "rel": {"all": 0}}
+            }
+          ]
+        },
+        {
+          "label": "Shout as loud as you can",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "Three windows went up and a woman yelled that she was calling. They left. You know her name now.",
+              "fx": {"newFriend": true, "stats": {"stress": 4}}
+            },
+            {"p": 0.3, "text": "Nobody came. They took the bag and broke the phone on purpose.", "fx": {"cash": [-1300, -700], "stats": {"happiness": -4, "stress": 9}}}
+          ]
         }
-       }
-      }
-     ]
+      ],
+      "cause": {"text": "you live on a rough block in {hood}"},
+      "lives": 0.6
     },
     {
-     "label": "Put in a real lock and a door bar",
-     "outcomes": [
-      {
-       "text": "It took a Saturday and a borrowed drill. The door closes like a vault now, and so do you, a little.",
-       "fx": {
-        "cash": [
-         -1900,
-         -1000
-        ],
-        "stats": {
-         "stress": 2,
-         "discipline": 2
+      "id": "car_window",
+      "title": "Glass on the passenger seat",
+      "tone": "bad",
+      "weight": 4,
+      "when": {"housing": ["alone", "roommates", "homeless"], "safety": [0, 48], "car": true},
+      "text": "The window of the {car} is in pieces on the passenger seat. They took a phone charger and left a coffee cup.",
+      "choices": [
+        {
+          "label": "Fix the glass and pay for a garage",
+          "outcomes": [{"text": "The spot costs more than your first car did, and you sleep.", "fx": {"cash": [-2600, -1700], "carCondition": 1, "stats": {"stress": -1}}}]
+        },
+        {
+          "label": "Fix the glass and leave the car empty",
+          "outcomes": [
+            {
+              "text": "You leave the glove box hanging open so anyone can see there is nothing. It has worked so far.",
+              "fx": {"cash": [-520, -280], "carCondition": -1, "stats": {"stress": 3}}
+            }
+          ]
+        },
+        {
+          "label": "Tape plastic over it for now",
+          "outcomes": [{"text": "It flapped on the highway for two months. Rain found the seat.", "fx": {"carCondition": -7, "stats": {"stress": 5, "reputation": -1}}}]
         }
-       }
-      }
-     ]
+      ],
+      "cause": {"text": "you park on the street in {hood}"}
     },
     {
-     "label": "Ask the landlord to fix the frame",
-     "when": {
-      "landlordCare": [
-       60,
-       null
+      "id": "traffic_late",
+      "title": "The 7:52 that did not come",
+      "tone": "bad",
+      "weight": 5,
+      "when": {"commute": [46, null], "employed": true},
+      "text": "You have been late four times this month. {boss} has started writing the time on a sticky note when you walk in.",
+      "choices": [
+        {
+          "label": "Get up an hour earlier",
+          "outcomes": [{"text": "You see every sunrise now. The sticky notes stopped.", "fx": {"perf": 4, "stats": {"happiness": -3, "stress": 6, "discipline": 2}}}]
+        },
+        {
+          "label": "Ask to start and finish later",
+          "boost": {"reputation": 0.006},
+          "outcomes": [
+            {"p": 0.65, "text": "{boss} looked at the numbers, not the clock, and said fine.", "fx": {"stats": {"happiness": 3, "stress": -6}}},
+            {"p": 0.35, "text": "{boss} said the start time is the start time.", "fx": {"perf": -4, "stats": {"stress": 4}}}
+          ]
+        },
+        {
+          "label": "Say it is the traffic",
+          "outcomes": [{"text": "It was the traffic. That turned out not to matter.", "fx": {"perf": -7, "stats": {"stress": 3, "reputation": -2}}}]
+        }
+      ],
+      "cause": {"text": "you live an hour from work"}
+    },
+    {
+      "id": "commute_dinner",
+      "title": "A plate in the microwave",
+      "tone": "bad",
+      "weight": 8,
+      "news": 1,
+      "when": {"partner": ["spouse", "fiance", "partner"], "together": true, "habit": {"long_commute": [2, null]}},
+      "text": "{partner} has eaten without you eleven nights running. Your plate is in the microwave with a paper towel over it, folded neatly, which is somehow worse.",
+      "choices": [
+        {
+          "label": "Move closer to work, whatever it costs",
+          "outcomes": [
+            {
+              "text": "You signed for somewhere twenty minutes away. The first week you cooked together and burned it.",
+              "fx": {"cash": [-4200, -2400], "stats": {"happiness": 4, "stress": -7}, "rel": {"partner": 11}}
+            }
+          ]
+        },
+        {
+          "label": "Work from home two days a week",
+          "when": {"employed": true},
+          "boost": {"reputation": 0.006},
+          "outcomes": [
+            {"p": 0.6, "text": "{boss} agreed to try it. Tuesdays and Thursdays have dinners in them now.", "fx": {"stats": {"stress": -5}, "rel": {"partner": 8}}},
+            {"p": 0.4, "text": "{boss} said no, and {partner} said of course {boss} did.", "fx": {"stats": {"stress": 4}, "rel": {"partner": -5}}}
+          ]
+        },
+        {
+          "label": "Say it will not be forever",
+          "outcomes": [{"text": "\"You said that last year,\" {partner} said, and took a book to bed.", "fx": {"stats": {"stress": 3}, "rel": {"partner": -10}}}]
+        }
+      ],
+      "cause": {"text": "you took a job an hour from home at {then}", "flag": "h_long_commute"}
+    },
+    {
+      "id": "wall_mold",
+      "title": "The corner behind the bed",
+      "tone": "bad",
+      "weight": 6,
+      "when": {"housing": ["alone", "roommates"], "placeCondition": [0, 50]},
+      "text": "You move the bed to look for a sock and the wall behind it is black and soft to the touch. You have had a cough since spring.",
+      "choices": [
+        {
+          "label": "Photograph it and write to the city",
+          "outcomes": [
+            {
+              "text": "An inspector came with a flashlight and a form. The landlord had it torn out within the week and has not looked at you since.",
+              "fx": {"placeCondition": 14, "stats": {"stress": 4, "health": 3, "discipline": 1}}
+            }
+          ]
+        },
+        {
+          "label": "Bleach it yourself",
+          "outcomes": [{"text": "It came back in five weeks, in the same shape.", "fx": {"cash": -60, "stats": {"stress": 3, "health": -4}}}]
+        },
+        {
+          "label": "Tell the landlord",
+          "outcomes": [
+            {"p": 0.55, "text": "He sent his nephew with a can of paint.", "fx": {"stats": {"stress": 4, "health": -4}}},
+            {"p": 0.45, "text": "A crew came Thursday and took the wall down to the studs.", "fx": {"placeCondition": 16, "stats": {"health": 2}}}
+          ]
+        }
+      ],
+      "cause": {"text": "you rent a place nobody looks after"}
+    },
+    {
+      "id": "damp_lungs",
+      "title": "The cough has a name now",
+      "tone": "bad",
+      "weight": 9,
+      "news": 1,
+      "when": {"habit": {"damp": [3, null]}},
+      "text": "The doctor asks where you live before asking anything else. Then she says the word asthma, and asks about the walls.",
+      "choices": [
+        {
+          "label": "Move out this month",
+          "outcomes": [{"text": "The first night somewhere dry, you slept nine hours without waking up.", "fx": {"cash": [-3200, -1800], "stats": {"stress": -3, "health": 5}}}]
+        },
+        {
+          "label": "Buy the inhaler and an air filter",
+          "outcomes": [{"text": "It hums all night. You can climb stairs again if you stop once.", "fx": {"medical": [600, 1500], "stats": {"health": -3}}}]
+        },
+        {
+          "label": "Take the landlord to small claims",
+          "boost": {"discipline": 0.008},
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "You brought photographs with dates on them. The judge read the inhaler receipts out loud and gave you the rent back for a year.",
+              "fx": {"cash": {"income": 0.1, "min": 2500, "max": 9000}, "win": "Beat your landlord in small claims court", "stats": {"health": -1}}
+            },
+            {
+              "p": 0.4,
+              "text": "You had no photographs from before. He had a lease with your signature on it.",
+              "fx": {"cash": -300, "stats": {"stress": 6, "health": -3}}
+            }
+          ]
+        }
+      ],
+      "cause": {"text": "you have slept next to a wet wall since {then}", "flag": "h_damp"}
+    },
+    {
+      "id": "rent_up",
+      "topic": "rent",
+      "title": "A letter under the door",
+      "tone": "bad",
+      "weight": 5,
+      "when": {"housing": ["alone", "roommates"]},
+      "text": "The rent is going up. It is one page, unsigned, and it thanks you for being part of the {hood} community.",
+      "choices": [
+        {
+          "label": "Bring a list of what is broken and negotiate",
+          "boost": {"discipline": 0.006, "reputation": 0.004},
+          "outcomes": [
+            {"p": 0.6, "text": "You had it in writing, with dates. He cut the raise to almost nothing.", "fx": {"rentPct": 0.02, "stats": {"discipline": 1}}},
+            {"p": 0.4, "text": "He read the list, nodded, and raised it anyway.", "fx": {"rentPct": 0.09, "stats": {"stress": 3}}}
+          ]
+        },
+        {
+          "label": "Pay it",
+          "outcomes": [{"text": "It is not worth the move. You repeat that on the first of every month.", "fx": {"rentPct": 0.09, "stats": {"stress": 2}}}]
+        },
+        {
+          "label": "Offer to sign for two years at the old price",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "Landlords hate an empty month more than they like a raise. He signed on the hood of his truck.",
+              "fx": {"rentPct": 0.0, "stats": {"stress": -4}}
+            },
+            {"p": 0.3, "text": "He had somebody else ready to pay it.", "fx": {"rentPct": 0.09, "stats": {"stress": 3}}}
+          ]
+        }
+      ],
+      "lives": 0.7
+    },
+    {
+      "id": "building_sold",
+      "topic": "rent",
+      "title": "Under new ownership",
+      "tone": "bad",
+      "weight": 3.4,
+      "news": 1,
+      "when": {"housing": ["alone", "roommates"]},
+      "amounts": {"bonus": [1800, 5200]},
+      "text": "A man in a good coat is photographing the lobby. The letter comes on Friday: the building is sold, and leases will not be renewed.",
+      "choices": [
+        {
+          "label": "Take the money to leave early",
+          "outcomes": [{"text": "They paid you to be gone by the first. You counted it twice in the empty kitchen.", "fx": {"cash": "bonus", "out": true}}]
+        },
+        {
+          "label": "Stay to the last day and look around",
+          "outcomes": [{"text": "You packed slowly and read the listings with care.", "fx": {"out": true, "stats": {"stress": 4, "discipline": 1}}}]
+        },
+        {
+          "label": "Organize the tenants and get a lawyer",
+          "boost": {"reputation": 0.007},
+          "outcomes": [
+            {
+              "p": 0.5,
+              "text": "It took five months and a very patient lawyer. Everyone stayed, at last year's rent.",
+              "fx": {"rentPct": -0.03, "newFriend": true, "stats": {"stress": 5, "reputation": 4}}
+            },
+            {"p": 0.5, "text": "It bought the building three months, and then it was over.", "fx": {"out": true, "cash": -400, "stats": {"stress": 6}}}
+          ]
+        }
       ]
-     },
-     "outcomes": [
-      {
-       "text": "It was fixed in a day, with a steel plate and an apology.",
-       "fx": {
-        "cash": [
-         -1300,
-         -600
-        ],
-        "stats": {
-         "stress": 2
-        }
-       }
-      }
-     ]
     },
     {
-     "label": "Start looking for somewhere else",
-     "outcomes": [
-      {
-       "text": "You began reading listings at lunch. You started checking the block on foot at eleven at night, which is the only review that counts.",
-       "fx": {
-        "cash": [
-         -1600,
-         -700
-        ],
-        "stats": {
-         "stress": 6,
-         "discipline": 2
+      "id": "neighbor_soup",
+      "title": "A pot with a towel around it",
+      "tone": "good",
+      "weight": 5,
+      "when": {"housing": ["alone", "roommates"]},
+      "text": "",
+      "outcomes": [
+        {
+          "text": "You had the flu for a week, and {neighbor} from next door left a pot of soup with a towel around it.",
+          "fx": {"stats": {"happiness": 4}, "neighbor": "next"}
         }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you live on a rough block in {hood}"
-   },
-   "lives": 0.7
-  },
-  {
-   "id": "mugged",
-   "title": "Two men and a question",
-   "tone": "bad",
-   "weight": 4,
-   "news": 1,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "safety": [
-     0,
-     42
-    ]
-   },
-   "text": "Half a block from your door in {hood}, one of them asks for the time. The other one is already behind you.",
-   "choices": [
-    {
-     "label": "Hand over the wallet and the phone",
-     "outcomes": [
-      {
-       "text": "It took eleven seconds. You were home by nine, shaking, with nothing broken.",
-       "fx": {
-        "cash": [
-         -900,
-         -300
-        ],
-        "stats": {
-         "happiness": -4,
-         "stress": 7
-        }
-       }
-      }
-     ]
+      ]
     },
     {
-     "label": "Run",
-     "boost": {
-      "health": 0.005
-     },
-     "outcomes": [
-      {
-       "p": 0.6,
-       "text": "You were faster than you have been since school. You laughed about it a week later, and not before.",
-       "fx": {
-        "stats": {
-         "stress": 5
-        }
-       }
-      },
-      {
-       "p": 0.4,
-       "text": "You did not see the curb. Six stitches and a wrist in a brace.",
-       "fx": {
-        "medical": [
-         2400,
-         5200
-        ],
-        "stats": {
-         "stress": 8,
-         "health": -4
+      "id": "roommate_table",
+      "title": "Four chairs, one lasagna",
+      "tone": "good",
+      "weight": 4.4,
+      "when": {"housing": ["roommates"], "mates": [1, null]},
+      "text": "",
+      "outcomes": [{"text": "Everyone in the house eats together on Sundays now. Nobody planned it.", "fx": {"stats": {"happiness": 4, "stress": -3}}}]
+    },
+    {
+      "id": "first_dibs_2",
+      "title": "Your landlord wants out",
+      "tone": "good",
+      "weight": 1.2,
+      "news": 4,
+      "when": {"housing": ["alone", "roommates"], "age": [24, 50]},
+      "amounts": {"stake": [18000, 34000]},
+      "text": "Your landlord is moving in with his daughter, and he would rather not sell to a stranger. He has written a number on a piece of paper: a share of the building for {stake}. He has not told anyone else.",
+      "choices": [
+        {
+          "label": "Buy in with what you have",
+          "cost": "stake",
+          "outcomes": [
+            {
+              "text": "You own a slice of the place where you once unclogged the sink with him. It pays you every month.",
+              "fx": {"toBrokerage": "stake*1.5", "win": "Bought into the building you used to rent in", "stats": {"discipline": 1}}
+            }
+          ]
         },
-        "rel": {
-         "all": 0
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Shout as loud as you can",
-     "outcomes": [
-      {
-       "p": 0.7,
-       "text": "Three windows went up and a woman yelled that she was calling. They left. You know her name now.",
-       "fx": {
-        "newFriend": true,
-        "stats": {
-         "stress": 4
-        }
-       }
-      },
-      {
-       "p": 0.3,
-       "text": "Nobody came. They took the bag and broke the phone on purpose.",
-       "fx": {
-        "cash": [
-         -1300,
-         -700
-        ],
-        "stats": {
-         "happiness": -4,
-         "stress": 9
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you live on a rough block in {hood}"
-   },
-   "lives": 0.6
-  },
-  {
-   "id": "car_window",
-   "title": "Glass on the passenger seat",
-   "tone": "bad",
-   "weight": 4,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates",
-     "homeless"
-    ],
-    "safety": [
-     0,
-     48
-    ],
-    "car": true
-   },
-   "text": "The window of the {car} is in pieces on the passenger seat. They took a phone charger and left a coffee cup.",
-   "choices": [
-    {
-     "label": "Fix the glass and pay for a garage",
-     "outcomes": [
-      {
-       "text": "The spot costs more than your first car did, and you sleep.",
-       "fx": {
-        "cash": [
-         -2600,
-         -1700
-        ],
-        "carCondition": 1,
-        "stats": {
-         "stress": -1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Fix the glass and leave the car empty",
-     "outcomes": [
-      {
-       "text": "You leave the glove box hanging open so anyone can see there is nothing. It has worked so far.",
-       "fx": {
-        "cash": [
-         -520,
-         -280
-        ],
-        "carCondition": -1,
-        "stats": {
-         "stress": 3
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Tape plastic over it for now",
-     "outcomes": [
-      {
-       "text": "It flapped on the highway for two months. Rain found the seat.",
-       "fx": {
-        "carCondition": -7,
-        "stats": {
-         "stress": 5,
-         "reputation": -1
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you park on the street in {hood}"
-   }
-  },
-  {
-   "id": "traffic_late",
-   "title": "The 7:52 that did not come",
-   "tone": "bad",
-   "weight": 5,
-   "when": {
-    "commute": [
-     46,
-     null
-    ],
-    "employed": true
-   },
-   "text": "You have been late four times this month. {boss} has started writing the time on a sticky note when you walk in.",
-   "choices": [
-    {
-     "label": "Get up an hour earlier",
-     "outcomes": [
-      {
-       "text": "You see every sunrise now. The sticky notes stopped.",
-       "fx": {
-        "perf": 4,
-        "stats": {
-         "happiness": -3,
-         "stress": 6,
-         "discipline": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Ask to start and finish later",
-     "boost": {
-      "reputation": 0.006
-     },
-     "outcomes": [
-      {
-       "p": 0.65,
-       "text": "{boss} looked at the numbers, not the clock, and said fine.",
-       "fx": {
-        "stats": {
-         "happiness": 3,
-         "stress": -6
-        }
-       }
-      },
-      {
-       "p": 0.35,
-       "text": "{boss} said the start time is the start time.",
-       "fx": {
-        "perf": -4,
-        "stats": {
-         "stress": 4
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Say it is the traffic",
-     "outcomes": [
-      {
-       "text": "It was the traffic. That turned out not to matter.",
-       "fx": {
-        "perf": -7,
-        "stats": {
-         "stress": 3,
-         "reputation": -2
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you live an hour from work"
-   }
-  },
-  {
-   "id": "commute_dinner",
-   "title": "A plate in the microwave",
-   "tone": "bad",
-   "weight": 8,
-   "news": 1,
-   "when": {
-    "partner": [
-     "spouse",
-     "fiance",
-     "partner"
-    ],
-    "together": true,
-    "habit": {
-     "long_commute": [
-      2,
-      null
-     ]
-    }
-   },
-   "text": "{partner} has eaten without you eleven nights running. Your plate is in the microwave with a paper towel over it, folded neatly, which is somehow worse.",
-   "choices": [
-    {
-     "label": "Move closer to work, whatever it costs",
-     "outcomes": [
-      {
-       "text": "You signed for somewhere twenty minutes away. The first week you cooked together and burned it.",
-       "fx": {
-        "cash": [
-         -4200,
-         -2400
-        ],
-        "stats": {
-         "happiness": 4,
-         "stress": -7
+        {
+          "label": "Send him to a friend who can buy it",
+          "when": {"hasFriend": true},
+          "outcomes": [{"text": "{friend} closed in thirty days and has bought you dinner on the date ever since.", "fx": {"network": 6, "rel": {"friend": 14}}}]
         },
-        "rel": {
-         "partner": 11
+        {
+          "label": "Tell him you cannot, and help him pack",
+          "outcomes": [{"text": "He gave you the church shoes. They are your size. He cried a little and so did you.", "fx": {"impact": 6, "stats": {"happiness": 4}}}]
         }
-       }
-      }
-     ]
+      ],
+      "lives": 0.3
     },
     {
-     "label": "Work from home two days a week",
-     "when": {
-      "employed": true
-     },
-     "boost": {
-      "reputation": 0.006
-     },
-     "outcomes": [
-      {
-       "p": 0.6,
-       "text": "{boss} agreed to try it. Tuesdays and Thursdays have dinners in them now.",
-       "fx": {
-        "stats": {
-         "stress": -5
+      "id": "block_changed",
+      "title": "They planted trees",
+      "tone": "good",
+      "weight": 8,
+      "when": {"habit": {"rough_block": [4, null]}},
+      "text": "",
+      "outcomes": [{"text": "There is a bakery where the check cashing place was, and a row of thin new trees.", "fx": {"placeSafety": 18}}]
+    },
+    {
+      "id": "stairwell_help",
+      "title": "The woman on the second floor",
+      "tone": "mixed",
+      "weight": 4,
+      "news": 1,
+      "when": {"housing": ["alone", "roommates"], "habit": {"same_place": [2, null]}},
+      "text": "You hear it from the stairs: a crash, and then nothing. {upstairs} on the second floor lives alone and does not answer.",
+      "choices": [
+        {
+          "label": "Get the super and go in",
+          "outcomes": [
+            {
+              "text": "She was on the kitchen floor with a broken hip. The doctor said another two hours. Her son is a partner at a firm downtown and he does not forget things.",
+              "fx": {"neighbor": "upstairs", "impact": 20, "win": "Found your neighbor in time"},
+              "follow": {"event": "neighbor_son", "in": [1, 3]}
+            }
+          ]
         },
-        "rel": {
-         "partner": 8
-        }
-       }
-      },
-      {
-       "p": 0.4,
-       "text": "{boss} said no, and {partner} said of course {boss} did.",
-       "fx": {
-        "stats": {
-         "stress": 4
+        {
+          "label": "Call 911 and wait at the door",
+          "outcomes": [
+            {
+              "text": "They broke the lock and brought her out. She waved at you from the stretcher.",
+              "fx": {"impact": 14, "neighbor": "upstairs", "stats": {"happiness": 3}}
+            }
+          ]
         },
-        "rel": {
-         "partner": -5
+        {
+          "label": "Assume it was a pan",
+          "outcomes": [
+            {
+              "text": "The ambulance came the next morning, for somebody else's call. She never moved back in.",
+              "fx": {"regret": "Heard your neighbor fall and kept walking", "stats": {"happiness": -7, "stress": 5}}
+            }
+          ]
         }
-       }
-      }
-     ]
+      ],
+      "cause": {"text": "you have lived there long enough to know the sounds", "flag": "h_same_place"},
+      "lives": 0.5
     },
     {
-     "label": "Say it will not be forever",
-     "outcomes": [
-      {
-       "text": "\"You said that last year,\" {partner} said, and took a book to bed.",
-       "fx": {
-        "stats": {
-         "stress": 3
+      "id": "neighbor_son",
+      "title": "A man at your door in a gray suit",
+      "tone": "good",
+      "weight": 0,
+      "scheduled": true,
+      "news": 2,
+      "when": {"age": [18, 66]},
+      "text": "\"You are the one who found my mother,\" he says. He runs a firm downtown. He has asked around about you, politely, and he has a card in his hand.",
+      "choices": [
+        {"label": "Ask if he knows anyone hiring", "outcomes": [{"text": "He made one call from your hallway.", "fx": {"offer": true, "network": 12}}]},
+        {
+          "label": "Ask him for advice about money",
+          "outcomes": [
+            {
+              "text": "He sat at your kitchen table for two hours and charged you nothing. You have a plan now, and a will.",
+              "fx": {"cash": [1500, 4000], "stats": {"stress": -6, "smarts": 2, "discipline": 2}}
+            }
+          ]
         },
-        "rel": {
-         "partner": -10
+        {
+          "label": "Say anyone would have done it",
+          "outcomes": [{"text": "\"No,\" he said. \"They would not.\" He sends flowers on the date, to you, every year.", "fx": {"stats": {"happiness": 6, "reputation": 4}}}]
         }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you took a job an hour from home at {then}",
-    "flag": "h_long_commute"
-   }
-  },
-  {
-   "id": "commute_audio",
-   "title": "Sixty-one audiobooks",
-   "tone": "good",
-   "weight": 5,
-   "when": {
-    "habit": {
-     "long_commute": [
-      3,
-      null
-     ]
-    }
-   },
-   "text": "You counted. Since you moved out here you have listened to sixty-one books on the way to work. Somebody at lunch asks what you think about something and you find that you know.",
-   "choices": [
-    {
-     "label": "Keep going, but harder books",
-     "outcomes": [
-      {
-       "text": "You did a year of history and one of statistics. People have started bringing you questions.",
-       "fx": {
-        "stats": {
-         "smarts": 5,
-         "reputation": 2
-        }
-       }
-      }
-     ]
+      ],
+      "cause": {"text": "you went in when {upstairs} fell, at {then}"}
     },
     {
-     "label": "Switch to learning a language",
-     "outcomes": [
-      {
-       "text": "You can order, argue and apologize in it now. You used all three with a client.",
-       "fx": {
-        "network": 5,
-        "stats": {
-         "smarts": 4
-        }
-       }
-      }
-     ]
+      "id": "loud_street",
+      "title": "Fourth floor, facing the bars",
+      "tone": "mixed",
+      "weight": 3.4,
+      "when": {"housing": ["alone", "roommates"], "commute": [1, 20], "age": [19, 40]},
+      "text": "",
+      "outcomes": [{"text": "Your street gets loud at two in the morning. You bought thick curtains and learned to sleep.", "fx": {"stats": {"stress": -2}, "cash": -420}}]
     },
     {
-     "label": "Turn it off and call people instead",
-     "when": {
-      "hasParent": true
-     },
-     "outcomes": [
-      {
-       "text": "Your {parentRole} picks up on the first ring every Wednesday.",
-       "fx": {
-        "rel": {
-         "parents": 9,
-         "friend": 6
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you have driven an hour each way since {then}",
-    "flag": "h_long_commute"
-   }
-  },
-  {
-   "id": "wall_mold",
-   "title": "The corner behind the bed",
-   "tone": "bad",
-   "weight": 6,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "placeCondition": [
-     0,
-     50
-    ]
-   },
-   "text": "You move the bed to look for a sock and the wall behind it is black and soft to the touch. You have had a cough since spring.",
-   "choices": [
-    {
-     "label": "Photograph it and write to the city",
-     "outcomes": [
-      {
-       "text": "An inspector came with a flashlight and a form. The landlord had it torn out within the week and has not looked at you since.",
-       "fx": {
-        "placeCondition": 14,
-        "stats": {
-         "stress": 4,
-         "health": 3,
-         "discipline": 1
-        }
-       }
-      }
-     ]
+      "id": "walk_to_work",
+      "title": "Nine minutes on foot",
+      "tone": "good",
+      "weight": 5,
+      "when": {"habit": {"short_commute": [3, null]}},
+      "text": "",
+      "outcomes": [{"text": "You live close enough to walk to work, and you noticed you had lost ten pounds.", "fx": {"stats": {"health": 4, "stress": -4}}}]
     },
     {
-     "label": "Bleach it yourself",
-     "outcomes": [
-      {
-       "text": "It came back in five weeks, in the same shape.",
-       "fx": {
-        "cash": -60,
-        "stats": {
-         "stress": 3,
-         "health": -4
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Tell the landlord",
-     "outcomes": [
-      {
-       "p": 0.55,
-       "text": "He sent his nephew with a can of paint.",
-       "fx": {
-        "stats": {
-         "stress": 4,
-         "health": -4
-        }
-       }
-      },
-      {
-       "p": 0.45,
-       "text": "A crew came Thursday and took the wall down to the studs.",
-       "fx": {
-        "placeCondition": 16,
-        "stats": {
-         "health": 2
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you rent a place nobody looks after"
-   }
-  },
-  {
-   "id": "damp_lungs",
-   "title": "The cough has a name now",
-   "tone": "bad",
-   "weight": 9,
-   "news": 1,
-   "when": {
-    "habit": {
-     "damp": [
-      3,
-      null
-     ]
-    }
-   },
-   "text": "The doctor asks where you live before asking anything else. Then she says the word asthma, and asks about the walls.",
-   "choices": [
-    {
-     "label": "Move out this month",
-     "outcomes": [
-      {
-       "text": "The first night somewhere dry, you slept nine hours without waking up.",
-       "fx": {
-        "cash": [
-         -3200,
-         -1800
-        ],
-        "stats": {
-         "stress": -3,
-         "health": 5
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Buy the inhaler and an air filter",
-     "outcomes": [
-      {
-       "text": "It hums all night. You can climb stairs again if you stop once.",
-       "fx": {
-        "medical": [
-         600,
-         1500
-        ],
-        "stats": {
-         "health": -3
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Take the landlord to small claims",
-     "boost": {
-      "discipline": 0.008
-     },
-     "outcomes": [
-      {
-       "p": 0.6,
-       "text": "You brought photographs with dates on them. The judge read the inhaler receipts out loud and gave you the rent back for a year.",
-       "fx": {
-        "cash": {
-         "income": 0.1,
-         "min": 2500,
-         "max": 9000
+      "id": "fire_exit",
+      "title": "Smoke at 3 a.m.",
+      "tone": "bad",
+      "weight": 3,
+      "news": 1,
+      "when": {"housing": ["alone", "roommates"], "placeCondition": [0, 40]},
+      "text": "There is smoke under the door. The hall alarm is not ringing, because nobody ever replaced it.",
+      "choices": [
+        {
+          "label": "Bang on every door on the way down",
+          "outcomes": [
+            {
+              "text": "Fourteen people stood on the sidewalk in coats and bare feet, counting each other. All fourteen.",
+              "fx": {"impact": 30, "cash": [-3400, -1800], "newFriend": true, "win": "Got your whole floor out of a fire", "stats": {"stress": 8}}
+            }
+          ]
         },
-        "win": "Beat your landlord in small claims court",
-        "stats": {
-         "health": -1
-        }
-       }
-      },
-      {
-       "p": 0.4,
-       "text": "You had no photographs from before. He had a lease with your signature on it.",
-       "fx": {
-        "cash": -300,
-        "stats": {
-         "stress": 6,
-         "health": -3
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you have slept next to a wet wall since {then}",
-    "flag": "h_damp"
-   }
-  },
-  {
-   "id": "no_heat",
-   "title": "Forty-nine degrees inside",
-   "tone": "bad",
-   "weight": 5,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "landlordCare": [
-     0,
-     38
-    ]
-   },
-   "text": "The heat has been out for six days. You can see your breath in the kitchen. The landlord's voicemail is full.",
-   "choices": [
-    {
-     "label": "Knock on every door and call as a group",
-     "outcomes": [
-      {
-       "text": "Nine tenants, one phone, on speaker. It was fixed by dinner. You eat with four of them now.",
-       "fx": {
-        "newFriend": true,
-        "placeCondition": 4,
-        "stats": {
-         "stress": -2,
-         "reputation": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Buy space heaters and take it off the rent",
-     "boost": {
-      "smarts": 0.006
-     },
-     "outcomes": [
-      {
-       "p": 0.65,
-       "text": "He sent a letter. You sent the receipts and the city code. He stopped sending letters.",
-       "fx": {
-        "cash": -140,
-        "stats": {
-         "discipline": 2
-        }
-       }
-      },
-      {
-       "p": 0.35,
-       "text": "The heaters blew the fuse, and the late fee arrived before the electrician did.",
-       "fx": {
-        "cash": -520,
-        "stats": {
-         "stress": 5
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Wear a coat and wait",
-     "outcomes": [
-      {
-       "text": "It came back on the ninth day. You were sick on the tenth.",
-       "fx": {
-        "stats": {
-         "stress": 5,
-         "health": -3
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "rent_up", "topic": "rent",
-   "title": "A letter under the door",
-   "tone": "bad",
-   "weight": 5,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ]
-   },
-   "text": "The rent is going up. It is one page, unsigned, and it thanks you for being part of the {hood} community.",
-   "choices": [
-    {
-     "label": "Bring a list of what is broken and negotiate",
-     "boost": {
-      "discipline": 0.006,
-      "reputation": 0.004
-     },
-     "outcomes": [
-      {
-       "p": 0.6,
-       "text": "You had it in writing, with dates. He cut the raise to almost nothing.",
-       "fx": {
-        "rentPct": 0.02,
-        "stats": {
-         "discipline": 1
-        }
-       }
-      },
-      {
-       "p": 0.4,
-       "text": "He read the list, nodded, and raised it anyway.",
-       "fx": {
-        "rentPct": 0.09,
-        "stats": {
-         "stress": 3
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Pay it",
-     "outcomes": [
-      {
-       "text": "It is not worth the move. You repeat that on the first of every month.",
-       "fx": {
-        "rentPct": 0.09,
-        "stats": {
-         "stress": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Offer to sign for two years at the old price",
-     "outcomes": [
-      {
-       "p": 0.7,
-       "text": "Landlords hate an empty month more than they like a raise. He signed on the hood of his truck.",
-       "fx": {
-        "rentPct": 0.0,
-        "stats": {
-         "stress": -4
-        }
-       }
-      },
-      {
-       "p": 0.3,
-       "text": "He had somebody else ready to pay it.",
-       "fx": {
-        "rentPct": 0.09,
-        "stats": {
-         "stress": 3
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "lives": 0.7
-  },
-  {
-   "id": "building_sold", "topic": "rent",
-   "title": "Under new ownership",
-   "tone": "bad",
-   "weight": 3.4,
-   "news": 1,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ]
-   },
-   "amounts": {
-    "bonus": [
-     1800,
-     5200
-    ]
-   },
-   "text": "A man in a good coat is photographing the lobby. The letter comes on Friday: the building is sold, and leases will not be renewed.",
-   "choices": [
-    {
-     "label": "Take the money to leave early",
-     "outcomes": [
-      {
-       "text": "They paid you to be gone by the first. You counted it twice in the empty kitchen.",
-       "fx": {
-        "cash": "bonus",
-        "out": true
-       }
-      }
-     ]
-    },
-    {
-     "label": "Stay to the last day and look around",
-     "outcomes": [
-      {
-       "text": "You packed slowly and read the listings with care.",
-       "fx": {
-        "out": true,
-        "stats": {
-         "stress": 4,
-         "discipline": 1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Organize the tenants and get a lawyer",
-     "boost": {
-      "reputation": 0.007
-     },
-     "outcomes": [
-      {
-       "p": 0.5,
-       "text": "It took five months and a very patient lawyer. Everyone stayed, at last year's rent.",
-       "fx": {
-        "rentPct": -0.03,
-        "newFriend": true,
-        "stats": {
-         "stress": 5,
-         "reputation": 4
-        }
-       }
-      },
-      {
-       "p": 0.5,
-       "text": "It bought the building three months, and then it was over.",
-       "fx": {
-        "out": true,
-        "cash": -400,
-        "stats": {
-         "stress": 6
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "neighbor_soup",
-   "title": "A pot with a towel around it",
-   "tone": "good",
-   "weight": 5,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ]
-   },
-   "text": "You have had the flu for three days. There is a knock, and {neighbor} from across the hall is holding a pot with a dish towel wrapped around it. You have only ever said hello.",
-   "choices": [
-    {
-     "label": "Ask {neighbor} in",
-     "outcomes": [
-      {
-       "text": "{neighbor} stayed an hour, sat in the chair by the window, and told you about every tenant since the building opened.",
-       "fx": {
-        "neighbor": "next",
-        "stats": {
-         "happiness": 4,
-         "health": 1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Say thank you and return the pot clean",
-     "outcomes": [
-      {
-       "text": "You put cookies in it. It has gone back and forth across the hall ever since.",
-       "fx": {
-        "neighbor": "next",
-        "stats": {
-         "happiness": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Leave it on the mat",
-     "outcomes": [
-      {
-       "text": "It was gone in the morning. {neighbor} nods now, and keeps walking.",
-       "fx": {
-        "stats": {
-         "happiness": -1,
-         "health": -1,
-         "reputation": -1
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "neighbor_noise",
-   "title": "Bass through the wall",
-   "tone": "bad",
-   "weight": 4,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "employed": true
-   },
-   "text": "It starts at eleven. You can name the song by the way the picture frames move. You have a big day tomorrow.",
-   "choices": [
-    {
-     "label": "Knock, in your socks, and be nice about it",
-     "outcomes": [
-      {
-       "p": 0.7,
-       "text": "{neighbor} was mortified, turned it off, and gave you a number to text. You use it for other things now.",
-       "fx": {
-        "neighbor": "next",
-        "stats": {
-         "happiness": 2
-        }
-       }
-      },
-      {
-       "p": 0.3,
-       "text": "The door opened four inches. It got louder after that.",
-       "fx": {
-        "perf": -2,
-        "stats": {
-         "stress": 5
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Call the landlord",
-     "outcomes": [
-      {
-       "p": 0.6,
-       "text": "It stopped. So did the good mornings.",
-       "fx": {
-        "stats": {
-         "stress": 1,
-         "reputation": -1
-        }
-       }
-      },
-      {
-       "p": 0.4,
-       "text": "He said people live in buildings.",
-       "fx": {
-        "perf": -2,
-        "stats": {
-         "stress": 5
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Buy earplugs and a fan",
-     "outcomes": [
-      {
-       "text": "You slept through the noise, and on Thursday, through the alarm.",
-       "fx": {
-        "cash": -55,
-        "perf": -3,
-        "stats": {
-         "stress": 2
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "roommate_rent",
-   "title": "Half of nothing",
-   "tone": "bad",
-   "weight": 5,
-   "when": {
-    "housing": [
-     "roommates"
-    ]
-   },
-   "text": "Your roommate is short again. \"Just this month,\" they say, for the third month, in new shoes.",
-   "choices": [
-    {
-     "label": "Cover it and write it down",
-     "outcomes": [
-      {
-       "p": 0.45,
-       "text": "They paid back every dollar in the fall, with a bottle of wine that cost nine of them.",
-       "fx": {
-        "stats": {
-         "discipline": 1
+        {
+          "label": "Grab the documents and get out",
+          "outcomes": [{"text": "You have your passport, your birth certificate and one shoe.", "fx": {"cash": [-2600, -1200], "stats": {"stress": 7, "health": -1}}}]
         },
-        "rel": {
-         "friend": 2
+        {
+          "label": "Go back for the photographs",
+          "outcomes": [{"text": "You got them. You also got two nights in the hospital.", "fx": {"medical": [6000, 14000], "stats": {"happiness": 2, "stress": 7, "health": -8}}}]
         }
-       }
-      },
-      {
-       "p": 0.55,
-       "text": "They moved out on a Sunday while you were at work. The notebook has a number in it that nobody will ever pay.",
-       "fx": {
-        "cash": [
-         -1500,
-         -700
-        ],
-        "stats": {
-         "stress": 5
-        }
-       }
-      }
-     ]
+      ],
+      "cause": {"text": "you rent in a building nobody looks after"},
+      "lives": 0.5
     },
     {
-     "label": "Say no, and tell the landlord together",
-     "outcomes": [
-      {
-       "text": "It was a horrible ten minutes and then a payment plan. The shoes went back.",
-       "fx": {
-        "stats": {
-         "stress": 3,
-         "discipline": 2,
-         "reputation": 1
-        }
-       }
-      }
-     ]
+      "id": "good_area_run",
+      "title": "People say hello here",
+      "tone": "good",
+      "weight": 3.6,
+      "when": {"safety": [80, null], "age": [20, 75], "housing": ["alone", "roommates", "own"]},
+      "text": "",
+      "outcomes": [{"text": "You run in the evenings now, because here you can. The same woman waves from the same porch.", "fx": {"stats": {"happiness": 3, "health": 4}}}]
     },
     {
-     "label": "Find a new roommate",
-     "outcomes": [
-      {
-       "text": "Eleven people came to look. The twelfth labels leftovers and pays on the first.",
-       "fx": {
-        "cash": -120,
-        "newFriend": true,
-        "stats": {
-         "stress": -3
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "roommate_table",
-   "title": "Four chairs, one lasagna",
-   "tone": "good",
-   "weight": 4.4,
-   "when": {
-    "housing": [
-     "roommates"
-    ],
-    "mates": [
-     1,
-     null
-    ]
-   },
-   "text": "It started because somebody made too much food. Now everyone in the house eats together on Sundays, and nobody planned it.",
-   "choices": [
-    {
-     "label": "Take a turn cooking",
-     "outcomes": [
-      {
-       "text": "You made the one thing you can make, and there was none left.",
-       "fx": {
-        "newFriend": true,
-        "stats": {
-         "happiness": 5,
-         "stress": -4
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Bring somebody from work",
-     "outcomes": [
-      {
-       "text": "Two of your worlds met over garlic bread. One of them got a job out of it.",
-       "fx": {
-        "network": 7,
-        "stats": {
-         "happiness": 3
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Take a plate to your room",
-     "outcomes": [
-      {
-       "text": "They stopped setting a place after a while.",
-       "fx": {
-        "stats": {
-         "happiness": -3,
-         "stress": 2
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "good_landlord",
-   "title": "He came himself",
-   "tone": "good",
-   "weight": 5,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "landlordCare": [
-     70,
-     null
-    ]
-   },
-   "text": "The sink backed up at nine on a Sunday night. Your landlord came himself, in church shoes, and fixed it. He says he is seventy-one and tired and that you are the only tenant who ever says thank you.",
-   "choices": [
-    {
-     "label": "Offer to look after the building for him",
-     "outcomes": [
-      {
-       "text": "You shovel, change bulbs and collect the mail. He knocked a fifth off the rent and calls you \"kid.\"",
-       "fx": {
-        "rentPct": -0.2,
-        "stats": {
-         "stress": 1,
-         "discipline": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Ask what he plans to do with the place",
-     "outcomes": [
-      {
-       "text": "\"Nobody has asked me that,\" he said. He told you he would rather sell to someone who lives there. He wrote it down, with a number under it.",
-       "fx": {
-        "flag": [
-         "first_dibs"
-        ],
-        "network": 4
-       }
-      }
-     ]
-    },
-    {
-     "label": "Bring him a coffee and keep it simple",
-     "outcomes": [
-      {
-       "text": "You have never waited two days for anything since.",
-       "fx": {
-        "placeCondition": 6,
-        "stats": {
-         "happiness": 3
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "first_dibs_2",
-   "title": "The number he wrote down",
-   "tone": "good",
-   "weight": 10,
-   "news": 4,
-   "when": {
-    "flag": [
-     "first_dibs"
-    ],
-    "last": {
-     "first_dibs": [
-      2,
-      null
-     ]
-    },
-    "age": [
-     22,
-     72
-    ]
-   },
-   "amounts": {
-    "stake": [
-     18000,
-     34000
-    ]
-   },
-   "text": "Your old landlord is moving in with his daughter. He kept the piece of paper. The offer still stands, he says, and he has not told anyone else.",
-   "choices": [
-    {
-     "label": "Buy in with what you have",
-     "cost": "stake",
-     "outcomes": [
-      {
-       "text": "You own a slice of the place where you once unclogged the sink with him. It pays you every month.",
-       "fx": {
-        "toBrokerage": "stake*1.5",
-        "win": "Bought into the building you used to rent in",
-        "stats": {
-         "discipline": 1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Send him to a friend who can buy it",
-     "when": {
-      "hasFriend": true
-     },
-     "outcomes": [
-      {
-       "text": "{friend} closed in thirty days and has bought you dinner on the date ever since.",
-       "fx": {
-        "network": 6,
-        "rel": {
-         "friend": 14
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Tell him you cannot, and help him pack",
-     "outcomes": [
-      {
-       "text": "He gave you the church shoes. They are your size. He cried a little and so did you.",
-       "fx": {
-        "impact": 6,
-        "stats": {
-         "happiness": 4
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you asked your landlord about his plans at {then}",
-    "flag": "first_dibs"
-   }
-  },
-  {
-   "id": "block_changed",
-   "title": "They planted trees",
-   "tone": "good",
-   "weight": 8,
-   "when": {
-    "habit": {
-     "rough_block": [
-      4,
-      null
-     ]
-    }
-   },
-   "text": "There is a bakery where the check cashing place was, and a row of thin new trees with numbered tags. You remember when nobody would deliver here.",
-   "choices": [
-    {
-     "label": "Ask for a long lease before everyone else does",
-     "outcomes": [
-      {
-       "text": "You locked in the old rent for five years. The people upstairs pay twice that.",
-       "fx": {
-        "rentPct": -0.05,
-        "placeSafety": 22,
-        "stats": {
-         "discipline": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Join the block association",
-     "outcomes": [
-      {
-       "text": "You know every name on the street, and which lights are out, and who to call.",
-       "fx": {
-        "placeSafety": 26,
-        "newFriend": true,
-        "stats": {
-         "reputation": 4
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Enjoy the bakery",
-     "outcomes": [
-      {
-       "text": "The bread is very good. The rent letter came in the same month.",
-       "fx": {
-        "placeSafety": 18,
-        "rentPct": 0.14,
-        "stats": {
-         "happiness": 3
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you stuck with a rough block since {then}",
-    "flag": "h_rough_block"
-   }
-  },
-  {
-   "id": "stairwell_help",
-   "title": "The woman on the second floor",
-   "tone": "mixed",
-   "weight": 4,
-   "news": 1,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "habit": {
-     "same_place": [
-      2,
-      null
-     ]
-    }
-   },
-   "text": "You hear it from the stairs: a crash, and then nothing. {upstairs} on the second floor lives alone and does not answer.",
-   "choices": [
-    {
-     "label": "Get the super and go in",
-     "outcomes": [
-      {
-       "text": "She was on the kitchen floor with a broken hip. The doctor said another two hours. Her son is a partner at a firm downtown and he does not forget things.",
-       "fx": {
-        "neighbor": "upstairs",
-        "impact": 20,
-        "win": "Found your neighbor in time"
-       },
-       "follow": {
-        "event": "neighbor_son",
-        "in": [
-         1,
-         3
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "label": "Call 911 and wait at the door",
-     "outcomes": [
-      {
-       "text": "They broke the lock and brought her out. She waved at you from the stretcher.",
-       "fx": {
-        "impact": 14,
-        "neighbor": "upstairs",
-        "stats": {
-         "happiness": 3
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Assume it was a pan",
-     "outcomes": [
-      {
-       "text": "The ambulance came the next morning, for somebody else's call. She never moved back in.",
-       "fx": {
-        "regret": "Heard your neighbor fall and kept walking",
-        "stats": {
-         "happiness": -7,
-         "stress": 5
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you have lived there long enough to know the sounds",
-    "flag": "h_same_place"
-   },
-   "lives": 0.5
-  },
-  {
-   "id": "neighbor_son",
-   "title": "A man at your door in a gray suit",
-   "tone": "good",
-   "weight": 0,
-   "scheduled": true,
-   "news": 2,
-   "when": {
-    "age": [
-     18,
-     66
-    ]
-   },
-   "text": "\"You are the one who found my mother,\" he says. He runs a firm downtown. He has asked around about you, politely, and he has a card in his hand.",
-   "choices": [
-    {
-     "label": "Ask if he knows anyone hiring",
-     "outcomes": [
-      {
-       "text": "He made one call from your hallway.",
-       "fx": {
-        "offer": true,
-        "network": 12
-       }
-      }
-     ]
-    },
-    {
-     "label": "Ask him for advice about money",
-     "outcomes": [
-      {
-       "text": "He sat at your kitchen table for two hours and charged you nothing. You have a plan now, and a will.",
-       "fx": {
-        "cash": [
-         1500,
-         4000
-        ],
-        "stats": {
-         "stress": -6,
-         "smarts": 2,
-         "discipline": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Say anyone would have done it",
-     "outcomes": [
-      {
-       "text": "\"No,\" he said. \"They would not.\" He sends flowers on the date, to you, every year.",
-       "fx": {
-        "stats": {
-         "happiness": 6,
-         "reputation": 4
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you went in when {upstairs} fell, at {then}"
-   }
-  },
-  {
-   "id": "package_thief",
-   "title": "The empty box",
-   "tone": "bad",
-   "weight": 3.6,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "safety": [
-     0,
-     60
-    ]
-   },
-   "text": "The box is on your step, slit open, empty. It is the third one. There is a camera across the street that belongs to somebody you have never spoken to.",
-   "choices": [
-    {
-     "label": "Ask to see the camera",
-     "outcomes": [
-      {
-       "text": "It was the man from 4C, in his slippers. He gave all of it back. {neighbor} with the camera makes good coffee.",
-       "fx": {
-        "neighbor": "next",
-        "cash": [
-         120,
-         320
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "label": "Have things sent to work",
-     "outcomes": [
-      {
-       "text": "Problem solved. {boss} has now seen how many shoes you buy.",
-       "fx": {
-        "network": 1,
-        "stats": {
-         "stress": -1,
-         "reputation": -1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Leave a box of kitty litter as a gift",
-     "outcomes": [
-      {
-       "text": "It was taken by noon. There have been no thefts since.",
-       "fx": {
-        "stats": {
-         "happiness": 4,
-         "stress": -3,
-         "discipline": 1
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "loud_street",
-   "title": "Fourth floor, facing the bars",
-   "tone": "mixed",
-   "weight": 3.4,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "commute": [
-     1,
-     20
-    ],
-    "age": [
-     19,
-     40
-    ]
-   },
-   "text": "You wanted to live where things happen. It turns out they happen at two in the morning, under your window, in song.",
-   "choices": [
-    {
-     "label": "Go down and join them",
-     "outcomes": [
-      {
-       "text": "You know the bartender, the owner and half the block. Monday was not your best day.",
-       "fx": {
-        "newFriend": true,
-        "perf": -4,
-        "stats": {
-         "happiness": 6
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Pay for thick curtains and better windows",
-     "outcomes": [
-      {
-       "text": "It is quiet as a library at midnight, and you can still walk to work in nine minutes.",
-       "fx": {
-        "cash": [
-         -700,
-         -350
-        ],
-        "stats": {
-         "stress": -5,
-         "health": 1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Move your bed into the kitchen",
-     "outcomes": [
-      {
-       "text": "It is the quietest room. Dates find it interesting.",
-       "fx": {
-        "stats": {
-         "happiness": 1,
-         "stress": -2,
-         "looks": -1
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "walk_to_work",
-   "title": "Nine minutes on foot",
-   "tone": "good",
-   "weight": 5,
-   "when": {
-    "habit": {
-     "short_commute": [
-      3,
-      null
-     ]
-    }
-   },
-   "text": "You live close enough to work to walk. Without ever deciding to, you have done it every day for years, and the doctor asks what you have been doing.",
-   "choices": [
-    {
-     "label": "Sell the car you barely use",
-     "when": {
-      "car": true
-     },
-     "outcomes": [
-      {
-       "text": "The parking spot went to a neighbor. You do not miss either.",
-       "fx": {
-        "cash": [
-         1500,
-         4200
-        ],
-        "stats": {
-         "stress": -2,
-         "health": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Start walking with somebody from work",
-     "outcomes": [
-      {
-       "text": "Most of what matters gets decided before you reach the door.",
-       "fx": {
-        "perf": 5,
-        "network": 6,
-        "stats": {
-         "health": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Keep it for yourself",
-     "outcomes": [
-      {
-       "text": "It is the only half hour nobody else owns.",
-       "fx": {
-        "stats": {
-         "happiness": 3,
-         "stress": -7,
-         "health": 4
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you have lived near work since {then}",
-    "flag": "h_short_commute"
-   }
-  },
-  {
-   "id": "elevator_out",
-   "title": "Six flights with groceries",
-   "tone": "bad",
-   "weight": 3.6,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "placeCondition": [
-     0,
-     58
-    ]
-   },
-   "text": "The elevator has been out for a month. The sign says \"soon.\" Somebody has written a date under it, and somebody else has crossed it out.",
-   "choices": [
-    {
-     "label": "Carry the groceries for the older tenants",
-     "outcomes": [
-      {
-       "text": "Mr. Abbott on six tells everyone you are his grandchild. Your legs have never looked better.",
-       "fx": {
-        "impact": 8,
-        "stats": {
-         "health": 2,
-         "reputation": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Withhold the rent until it runs",
-     "outcomes": [
-      {
-       "p": 0.6,
-       "text": "It ran by Tuesday.",
-       "fx": {
-        "placeCondition": 6,
-        "stats": {
-         "stress": -1
-        }
-       }
-      },
-      {
-       "p": 0.4,
-       "text": "He filed on you before he called a repairman.",
-       "fx": {
-        "credit": -15,
-        "cash": -250,
-        "stats": {
-         "stress": 6
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Just climb",
-     "outcomes": [
-      {
-       "text": "You count them. There are ninety-six.",
-       "fx": {
-        "stats": {
-         "stress": 4,
-         "health": 1
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "fire_exit",
-   "title": "Smoke at 3 a.m.",
-   "tone": "bad",
-   "weight": 3,
-   "news": 1,
-   "when": {
-    "housing": [
-     "alone",
-     "roommates"
-    ],
-    "placeCondition": [
-     0,
-     40
-    ]
-   },
-   "text": "There is smoke under the door. The hall alarm is not ringing, because nobody ever replaced it.",
-   "choices": [
-    {
-     "label": "Bang on every door on the way down",
-     "outcomes": [
-      {
-       "text": "Fourteen people stood on the sidewalk in coats and bare feet, counting each other. All fourteen.",
-       "fx": {
-        "impact": 30,
-        "cash": [
-         -3400,
-         -1800
-        ],
-        "newFriend": true,
-        "win": "Got your whole floor out of a fire",
-        "stats": {
-         "stress": 8
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Grab the documents and get out",
-     "outcomes": [
-      {
-       "text": "You have your passport, your birth certificate and one shoe.",
-       "fx": {
-        "cash": [
-         -2600,
-         -1200
-        ],
-        "stats": {
-         "stress": 7,
-         "health": -1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Go back for the photographs",
-     "outcomes": [
-      {
-       "text": "You got them. You also got two nights in the hospital.",
-       "fx": {
-        "medical": [
-         6000,
-         14000
-        ],
-        "stats": {
-         "happiness": 2,
-         "stress": 7,
-         "health": -8
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you rent in a building nobody looks after"
-   },
-   "lives": 0.5
-  },
-  {
-   "id": "good_area_run",
-   "title": "People say hello here",
-   "tone": "good",
-   "weight": 3.6,
-   "when": {
-    "safety": [
-     80,
-     null
-    ],
-    "age": [
-     20,
-     75
-    ],
-    "housing": [
-     "alone",
-     "roommates",
-     "own"
-    ]
-   },
-   "text": "You have started running in the evenings, because here you can. The same woman waves from the same porch every night, and tonight she holds up a glass of lemonade.",
-   "choices": [
-    {
-     "label": "Stop and talk",
-     "outcomes": [
-      {
-       "text": "She has lived here forty years and knows who is selling, who is hiring and who is lonely.",
-       "fx": {
-        "newFriend": true,
-        "network": 5
-       }
-      }
-     ]
-    },
-    {
-     "label": "Wave and keep your pace",
-     "outcomes": [
-      {
-       "text": "You ran a full race in the fall. She held up a sign.",
-       "fx": {
-        "stats": {
-         "happiness": 3,
-         "health": 4,
-         "discipline": 1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Bring your {parentRole} by to meet her",
-     "when": {
-      "hasParent": true
-     },
-     "outcomes": [
-      {
-       "text": "They have lunch without you now.",
-       "fx": {
-        "stats": {
-         "happiness": 3
+      "id": "h_shower",
+      "topic": "homeless",
+      "title": "A gym with a cheap plan",
+      "tone": "mixed",
+      "weight": 9,
+      "when": {"housing": ["homeless"]},
+      "text": "A gym near the shelter costs almost nothing a month. It opens at five. You are not thinking about the weights.",
+      "choices": [
+        {
+          "label": "Join, and shower before work",
+          "when": {"employed": true},
+          "outcomes": [{"text": "Nobody at work knows. That is worth more than the membership.", "fx": {"perf": 7, "cash": -180, "stats": {"happiness": 4, "health": 2}}}]
         },
-        "rel": {
-         "parents": 7
+        {
+          "label": "Join, and use the whole place",
+          "outcomes": [{"text": "An hour on the mats, an hour of hot water. You feel like someone with an address.", "fx": {"cash": -180, "stats": {"stress": -8, "health": 5}}}]
+        },
+        {
+          "label": "Save the money",
+          "outcomes": [{"text": "The library sink works, if you are quick.", "fx": {"cash": 60, "stats": {"happiness": -4, "reputation": -2}}}]
         }
-       }
-      }
-     ]
+      ]
+    },
+    {
+      "id": "h_voucher",
+      "topic": "homeless",
+      "title": "A folding table and a clipboard",
+      "tone": "good",
+      "weight": 26,
+      "news": 1,
+      "when": {"housing": ["homeless"], "notFlag": ["voucher"]},
+      "text": "A woman at a folding table asks when you last had your own key. She has a program: first month and deposit, paid, for people who finish the paperwork. It is thirty-one pages.",
+      "choices": [
+        {
+          "label": "Fill out all thirty-one pages",
+          "outcomes": [
+            {
+              "text": "She checked it twice and shook your hand. The program pays to move you in, wherever you choose.",
+              "fx": {"flag": ["voucher"], "stats": {"happiness": 10, "stress": -8, "discipline": 2}}
+            }
+          ]
+        },
+        {
+          "label": "Ask her to help you with it",
+          "outcomes": [
+            {
+              "text": "She stayed until the lights went off. The program pays to move you in, wherever you choose.",
+              "fx": {"flag": ["voucher"], "newFriend": true, "stats": {"happiness": 9, "stress": -6}, "rel": {"friend": 0}}
+            }
+          ]
+        },
+        {
+          "label": "Say you will come back tomorrow",
+          "outcomes": [
+            {
+              "text": "The table was gone in the morning. A different one comes on Thursdays, they say.",
+              "fx": {"stats": {"happiness": -5, "stress": 4}},
+              "follow": {"event": "h_voucher_back", "in": [1, 1]}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h_interview",
+      "topic": "homeless",
+      "title": "No address on the form",
+      "tone": "mixed",
+      "weight": 16,
+      "when": {"housing": ["homeless"], "employed": false, "age": [18, 64]},
+      "text": "The application has a line for your address. You have been looking at it for a while. The interview is at ten.",
+      "choices": [
+        {
+          "label": "Use the shelter's address",
+          "outcomes": [
+            {"p": 0.6, "text": "The manager lived there once. She did not say so until you had the job.", "fx": {"offer": true, "stats": {"happiness": 6}}},
+            {"p": 0.4, "text": "They read it twice and said they would call.", "fx": {"stats": {"happiness": -6, "stress": 4}}}
+          ]
+        },
+        {
+          "label": "Use a friend's",
+          "when": {"hasFriend": true},
+          "outcomes": [{"text": "{friend} forwards your mail and never mentions it.", "fx": {"offer": true, "rel": {"friend": 2}}}]
+        },
+        {
+          "label": "Leave it blank",
+          "outcomes": [{"text": "\"You forgot a line,\" she said, and you said you would bring it tomorrow.", "fx": {"network": 2, "stats": {"happiness": -5, "stress": 4}}}]
+        }
+      ]
+    },
+    {
+      "id": "h_tow",
+      "topic": "homeless",
+      "title": "The space is empty",
+      "tone": "bad",
+      "weight": 7,
+      "when": {"housing": ["homeless"], "car": true},
+      "text": "You were gone twenty minutes. The space where the {car} was is empty, and so is the place you were going to sleep.",
+      "choices": [
+        {
+          "label": "Walk to the lot and pay",
+          "outcomes": [{"text": "Everything you own was still in the back seat, buckled in.", "fx": {"cash": [-460, -280], "stats": {"stress": 6}}}]
+        },
+        {
+          "label": "Ask the lot to wave the fee",
+          "outcomes": [
+            {"p": 0.5, "text": "He looked at the blankets in the back and pushed the button for the gate.", "fx": {"stats": {"happiness": 6}}},
+            {"p": 0.5, "text": "He said everybody has a story.", "fx": {"cash": [-520, -320], "stats": {"stress": 8}}}
+          ]
+        },
+        {
+          "label": "Leave it and take what you can carry",
+          "outcomes": [
+            {
+              "text": "You carried what mattered. The rest was sold at auction.",
+              "fx": {"cash": [200, 600], "carCondition": -20, "stats": {"happiness": -6, "stress": 7}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "h_hospital",
+      "topic": "homeless",
+      "title": "The cut on your hand",
+      "tone": "bad",
+      "weight": 7,
+      "news": 1,
+      "when": {"housing": ["homeless"]},
+      "text": "It was a small cut. That was nine days ago. There is a red line up your arm, and the clinic says you should have come sooner.",
+      "choices": [
+        {
+          "label": "Let them admit you",
+          "outcomes": [{"text": "Three days of clean sheets and a drip. You did not want to leave, and they knew it.", "fx": {"medical": [3000, 8000], "stats": {"health": 5}}}]
+        },
+        {
+          "label": "Take the pills and go",
+          "outcomes": [
+            {
+              "text": "You set an alarm every six hours and took them behind the bus station. The line faded.",
+              "fx": {"stats": {"stress": 4, "health": -3, "discipline": 1}}
+            }
+          ]
+        },
+        {"label": "Say it is fine", "outcomes": [{"text": "It was not fine. You lost the feeling in two fingers.", "fx": {"stats": {"stress": 6, "health": -10}}}]}
+      ]
+    },
+    {
+      "id": "h_family_sees",
+      "topic": "homeless",
+      "title": "Your {parentRole} is across the street",
+      "tone": "bad",
+      "weight": 10,
+      "news": 1,
+      "when": {"housing": ["homeless"], "hasParent": true},
+      "text": "You are in line for dinner when you see your {parentRole} on the other side of the road, with shopping bags, looking right at you.",
+      "choices": [
+        {
+          "label": "Cross the street",
+          "outcomes": [{"text": "Nobody said anything. The bags went on the ground.", "fx": {"stats": {"happiness": 9, "stress": -5}, "rel": {"parents": 22}}}]
+        },
+        {
+          "label": "Turn your back",
+          "outcomes": [
+            {
+              "text": "When you looked again the corner was empty. Your phone rang nine times that night.",
+              "fx": {"stats": {"happiness": -9, "stress": 5}, "rel": {"parents": -4}}
+            }
+          ]
+        },
+        {
+          "label": "Text: I am okay, I promise",
+          "outcomes": [{"text": "\"You are not,\" came the answer. \"Come Sunday.\"", "fx": {"stats": {"happiness": 3}, "rel": {"parents": 14}}}]
+        }
+      ]
+    },
+    {
+      "id": "nest_saved",
+      "title": "What living at home bought you",
+      "tone": "good",
+      "weight": 5,
+      "when": {"housing": ["parents"], "age": [20, 32], "employed": true, "cash": [7000, null], "hasParent": true},
+      "amounts": {"seed": [3000, 6000]},
+      "text": "You add it up. The rent you have not been paying is a real number now, sitting in an account with your name on it.",
+      "choices": [
+        {
+          "label": "Give your parents something back",
+          "outcomes": [
+            {
+              "text": "They argued about it for ten minutes and then fixed the roof with it.",
+              "fx": {"cash": [-2500, -1500], "stats": {"happiness": 4}, "rel": {"parents": 14}}
+            }
+          ]
+        },
+        {
+          "label": "Put it to work",
+          "cost": "seed",
+          "outcomes": [{"text": "You bought an index fund in your childhood bedroom, under a poster.", "fx": {"toBrokerage": "seed", "stats": {"discipline": 2}}}]
+        },
+        {
+          "label": "Keep going one more year",
+          "outcomes": [{"text": "Your {parentRole} asked how long, exactly, and wrote it on the calendar.", "fx": {"cash": [600, 1200], "rel": {"parents": -3}}}]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "h_shower", "topic": "homeless",
-   "title": "A gym with a cheap plan",
-   "tone": "mixed",
-   "weight": 9,
-   "when": {
-    "housing": [
-     "homeless"
-    ]
-   },
-   "text": "A gym near the shelter costs almost nothing a month. It opens at five. You are not thinking about the weights.",
-   "choices": [
-    {
-     "label": "Join, and shower before work",
-     "when": {
-      "employed": true
-     },
-     "outcomes": [
-      {
-       "text": "Nobody at work knows. That is worth more than the membership.",
-       "fx": {
-        "perf": 7,
-        "cash": -180,
-        "stats": {
-         "happiness": 4,
-         "health": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Join, and use the whole place",
-     "outcomes": [
-      {
-       "text": "An hour on the mats, an hour of hot water. You feel like someone with an address.",
-       "fx": {
-        "cash": -180,
-        "stats": {
-         "stress": -8,
-         "health": 5
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Save the money",
-     "outcomes": [
-      {
-       "text": "The library sink works, if you are quick.",
-       "fx": {
-        "cash": 60,
-        "stats": {
-         "happiness": -4,
-         "reputation": -2
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "h_voucher", "topic": "homeless",
-   "title": "A folding table and a clipboard",
-   "tone": "good",
-   "weight": 26,
-   "news": 1,
-   "when": {
-    "housing": [
-     "homeless"
-    ],
-    "notFlag": [
-     "voucher"
-    ]
-   },
-   "text": "A woman at a folding table asks when you last had your own key. She has a program: first month and deposit, paid, for people who finish the paperwork. It is thirty-one pages.",
-   "choices": [
-    {
-     "label": "Fill out all thirty-one pages",
-     "outcomes": [
-      {
-       "text": "She checked it twice and shook your hand. The program pays to move you in, wherever you choose.",
-       "fx": {
-        "flag": [
-         "voucher"
-        ],
-        "stats": {
-         "happiness": 10,
-         "stress": -8,
-         "discipline": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Ask her to help you with it",
-     "outcomes": [
-      {
-       "text": "She stayed until the lights went off. The program pays to move you in, wherever you choose.",
-       "fx": {
-        "flag": [
-         "voucher"
-        ],
-        "newFriend": true,
-        "stats": {
-         "happiness": 9,
-         "stress": -6
-        },
-        "rel": {
-         "friend": 0
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Say you will come back tomorrow",
-     "outcomes": [
-      {
-       "text": "The table was gone in the morning. A different one comes on Thursdays, they say.",
-       "fx": {
-        "stats": {
-         "happiness": -5,
-         "stress": 4
-        }
-       },
-       "follow": { "event": "h_voucher_back", "in": [1, 1] }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "h_interview", "topic": "homeless",
-   "title": "No address on the form",
-   "tone": "mixed",
-   "weight": 16,
-   "when": {
-    "housing": [
-     "homeless"
-    ],
-    "employed": false,
-    "age": [
-     18,
-     64
-    ]
-   },
-   "text": "The application has a line for your address. You have been looking at it for a while. The interview is at ten.",
-   "choices": [
-    {
-     "label": "Use the shelter's address",
-     "outcomes": [
-      {
-       "p": 0.6,
-       "text": "The manager lived there once. She did not say so until you had the job.",
-       "fx": {
-        "offer": true,
-        "stats": {
-         "happiness": 6
-        }
-       }
-      },
-      {
-       "p": 0.4,
-       "text": "They read it twice and said they would call.",
-       "fx": {
-        "stats": {
-         "happiness": -6,
-         "stress": 4
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Use a friend's",
-     "when": {
-      "hasFriend": true
-     },
-     "outcomes": [
-      {
-       "text": "{friend} forwards your mail and never mentions it.",
-       "fx": {
-        "offer": true,
-        "rel": {
-         "friend": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Leave it blank",
-     "outcomes": [
-      {
-       "text": "\"You forgot a line,\" she said, and you said you would bring it tomorrow.",
-       "fx": {
-        "network": 2,
-        "stats": {
-         "happiness": -5,
-         "stress": 4
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "h_tow", "topic": "homeless",
-   "title": "The space is empty",
-   "tone": "bad",
-   "weight": 7,
-   "when": {
-    "housing": [
-     "homeless"
-    ],
-    "car": true
-   },
-   "text": "You were gone twenty minutes. The space where the {car} was is empty, and so is the place you were going to sleep.",
-   "choices": [
-    {
-     "label": "Walk to the lot and pay",
-     "outcomes": [
-      {
-       "text": "Everything you own was still in the back seat, buckled in.",
-       "fx": {
-        "cash": [
-         -460,
-         -280
-        ],
-        "stats": {
-         "stress": 6
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Ask the lot to wave the fee",
-     "outcomes": [
-      {
-       "p": 0.5,
-       "text": "He looked at the blankets in the back and pushed the button for the gate.",
-       "fx": {
-        "stats": {
-         "happiness": 6
-        }
-       }
-      },
-      {
-       "p": 0.5,
-       "text": "He said everybody has a story.",
-       "fx": {
-        "cash": [
-         -520,
-         -320
-        ],
-        "stats": {
-         "stress": 8
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Leave it and take what you can carry",
-     "outcomes": [
-      {
-       "text": "You carried what mattered. The rest was sold at auction.",
-       "fx": {
-        "cash": [
-         200,
-         600
-        ],
-        "carCondition": -20,
-        "stats": {
-         "happiness": -6,
-         "stress": 7
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "h_kindness", "topic": "homeless",
-   "title": "A bag with your name on it",
-   "tone": "good",
-   "weight": 11,
-   "when": {
-    "housing": [
-     "homeless"
-    ],
-    "employed": true
-   },
-   "text": "Someone at {employer} has worked it out. There is a bag on your chair with a coat in it, your size, and a gift card, and no note.",
-   "choices": [
-    {
-     "label": "Find out who it was and thank them",
-     "outcomes": [
-      {
-       "text": "{coworker} cried before you did. There is a spare room, until spring.",
-       "fx": {
-        "cash": [
-         250,
-         500
-        ],
-        "network": 4,
-        "stats": {
-         "happiness": 9,
-         "stress": -6
-        },
-        "rel": {
-         "all": 1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Tell your manager the truth",
-     "outcomes": [
-      {
-       "text": "{boss} closed the door, and then found you an advance and different hours.",
-       "fx": {
-        "perf": 5,
-        "cash": [
-         900,
-         1800
-        ],
-        "stats": {
-         "stress": -8
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Say nothing and wear the coat",
-     "outcomes": [
-      {
-       "text": "It is a good coat. Whoever it was sees you in it every day.",
-       "fx": {
-        "stats": {
-         "happiness": 5,
-         "health": 2
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "h_hospital", "topic": "homeless",
-   "title": "The cut on your hand",
-   "tone": "bad",
-   "weight": 7,
-   "news": 1,
-   "when": {
-    "housing": [
-     "homeless"
-    ]
-   },
-   "text": "It was a small cut. That was nine days ago. There is a red line up your arm, and the clinic says you should have come sooner.",
-   "choices": [
-    {
-     "label": "Let them admit you",
-     "outcomes": [
-      {
-       "text": "Three days of clean sheets and a drip. You did not want to leave, and they knew it.",
-       "fx": {
-        "medical": [
-         3000,
-         8000
-        ],
-        "stats": {
-         "health": 5
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Take the pills and go",
-     "outcomes": [
-      {
-       "text": "You set an alarm every six hours and took them behind the bus station. The line faded.",
-       "fx": {
-        "stats": {
-         "stress": 4,
-         "health": -3,
-         "discipline": 1
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Say it is fine",
-     "outcomes": [
-      {
-       "text": "It was not fine. You lost the feeling in two fingers.",
-       "fx": {
-        "stats": {
-         "stress": 6,
-         "health": -10
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "h_family_sees", "topic": "homeless",
-   "title": "Your {parentRole} is across the street",
-   "tone": "bad",
-   "weight": 10,
-   "news": 1,
-   "when": {
-    "housing": [
-     "homeless"
-    ],
-    "hasParent": true
-   },
-   "text": "You are in line for dinner when you see your {parentRole} on the other side of the road, with shopping bags, looking right at you.",
-   "choices": [
-    {
-     "label": "Cross the street",
-     "outcomes": [
-      {
-       "text": "Nobody said anything. The bags went on the ground.",
-       "fx": {
-        "stats": {
-         "happiness": 9,
-         "stress": -5
-        },
-        "rel": {
-         "parents": 22
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Turn your back",
-     "outcomes": [
-      {
-       "text": "When you looked again the corner was empty. Your phone rang nine times that night.",
-       "fx": {
-        "stats": {
-         "happiness": -9,
-         "stress": 5
-        },
-        "rel": {
-         "parents": -4
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Text: I am okay, I promise",
-     "outcomes": [
-      {
-       "text": "\"You are not,\" came the answer. \"Come Sunday.\"",
-       "fx": {
-        "stats": {
-         "happiness": 3
-        },
-        "rel": {
-         "parents": 14
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "couch_rules",
-   "title": "A list on the refrigerator",
-   "tone": "mixed",
-   "weight": 14,
-   "when": {
-    "housing": [
-     "couch"
-    ],
-    "hasFriend": true
-   },
-   "text": "{friend} has put up a list. It says \"house stuff\" at the top and it is, politely, about you.",
-   "choices": [
-    {
-     "label": "Do everything on it and two things that are not",
-     "outcomes": [
-      {
-       "text": "You fixed the shower door. The list came down.",
-       "fx": {
-        "stats": {
-         "discipline": 2
-        },
-        "rel": {
-         "friend": 12
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Pay for the groceries this month",
-     "outcomes": [
-      {
-       "text": "{friend} said you did not have to, and let you.",
-       "fx": {
-        "cash": [
-         -420,
-         -240
-        ],
-        "rel": {
-         "friend": 9
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Ask if you are in the way",
-     "outcomes": [
-      {
-       "text": "\"A little,\" said {friend}, and you both laughed, and it was still true.",
-       "fx": {
-        "stats": {
-         "stress": 3
-        },
-        "rel": {
-         "friend": 3
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "nest_adult",
-   "title": "A curfew at your age",
-   "tone": "mixed",
-   "weight": 6,
-   "when": {
-    "housing": [
-     "parents"
-    ],
-    "age": [
-     19,
-     34
-    ],
-    "hasParent": true
-   },
-   "text": "You come in at one in the morning and the kitchen light is on. Your {parentRole} is in a robe with a cup of tea, not waiting up, just sitting there.",
-   "choices": [
-    {
-     "label": "Sit down and have some tea",
-     "outcomes": [
-      {
-       "text": "You talked until three, about when they were your age. It is the best conversation you have ever had in that kitchen.",
-       "fx": {
-        "stats": {
-         "happiness": 4
-        },
-        "rel": {
-         "parents": 9
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Say you are not sixteen",
-     "outcomes": [
-      {
-       "text": "\"Then stop living like it,\" said your {parentRole}, and rinsed the cup.",
-       "fx": {
-        "stats": {
-         "stress": 4
-        },
-        "rel": {
-         "parents": -7
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Text next time, and say so",
-     "outcomes": [
-      {
-       "text": "You text now. It is a small thing and it costs you nothing.",
-       "fx": {
-        "stats": {
-         "discipline": 1
-        },
-        "rel": {
-         "parents": 6
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "cause": {
-    "text": "you still live at home"
-   },
-   "lives": 0.5
-  },
-  {
-   "id": "nest_gutters",
-   "title": "The ladder is already out",
-   "tone": "mixed",
-   "weight": 7,
-   "when": {
-    "housing": [
-     "parents"
-    ],
-    "age": [
-     18,
-     34
-    ],
-    "hasParent": true
-   },
-   "text": "Your {parentRole} is halfway up the ladder with a bucket. The gutters have needed doing since fall, and you have been home every weekend.",
-   "choices": [
-    {
-     "label": "Take the bucket and do the whole house",
-     "outcomes": [
-      {
-       "text": "It took all of Saturday. Your {parentRole} told three people about it.",
-       "fx": {
-        "flag": [
-         "helped_home"
-        ],
-        "stats": {
-         "health": 1,
-         "discipline": 2
-        },
-        "rel": {
-         "parents": 8
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Hold the ladder",
-     "outcomes": [
-      {
-       "text": "You heard about the roof, the taxes and the neighbor's fence.",
-       "fx": {
-        "flag": [
-         "helped_home"
-        ],
-        "stats": {
-         "smarts": 1
-        },
-        "rel": {
-         "parents": 4
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Say you have plans",
-     "outcomes": [
-      {
-       "text": "You did have plans. The bucket made a sound when it hit the driveway.",
-       "fx": {
-        "stats": {
-         "happiness": -1
-        },
-        "rel": {
-         "parents": -7
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "lives": 0.5
-  },
-  {
-   "id": "nest_saved",
-   "title": "What living at home bought you",
-   "tone": "good",
-   "weight": 5,
-   "when": {
-    "housing": [
-     "parents"
-    ],
-    "age": [
-     20,
-     32
-    ],
-    "employed": true,
-    "cash": [
-     7000,
-     null
-    ],
-    "hasParent": true
-   },
-   "amounts": {
-    "seed": [
-     3000,
-     6000
-    ]
-   },
-   "text": "You add it up. The rent you have not been paying is a real number now, sitting in an account with your name on it.",
-   "choices": [
-    {
-     "label": "Give your parents something back",
-     "outcomes": [
-      {
-       "text": "They argued about it for ten minutes and then fixed the roof with it.",
-       "fx": {
-        "cash": [
-         -2500,
-         -1500
-        ],
-        "stats": {
-         "happiness": 4
-        },
-        "rel": {
-         "parents": 14
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Put it to work",
-     "cost": "seed",
-     "outcomes": [
-      {
-       "text": "You bought an index fund in your childhood bedroom, under a poster.",
-       "fx": {
-        "toBrokerage": "seed",
-        "stats": {
-         "discipline": 2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Keep going one more year",
-     "outcomes": [
-      {
-       "text": "Your {parentRole} asked how long, exactly, and wrote it on the calendar.",
-       "fx": {
-        "cash": [
-         600,
-         1200
-        ],
-        "rel": {
-         "parents": -3
-        }
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "nest_date",
-   "title": "Bringing someone home",
-   "tone": "mixed",
-   "weight": 5,
-   "when": {
-    "housing": [
-     "parents"
-    ],
-    "age": [
-     21,
-     36
-    ],
-    "partner": [
-     "none"
-    ],
-    "hasParent": true
-   },
-   "text": "It is going well, and now you have to say it. \"I live with my parents.\" You say it in the car, looking at the road.",
-   "choices": [
-    {
-     "label": "Say it plainly and say why",
-     "outcomes": [
-      {
-       "text": "\"Saving for what?\" they asked, and you had an answer. Your {parentRole} made breakfast for three.",
-       "fx": {
-        "stats": {
-         "happiness": 5,
-         "reputation": 1
-        },
-        "rel": {
-         "parents": 3
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Say you have roommates",
-     "outcomes": [
-      {
-       "text": "Your roommates came to the door in matching slippers.",
-       "fx": {
-        "stats": {
-         "happiness": -4,
-         "reputation": -2
-        },
-        "rel": {
-         "parents": -2
-        }
-       }
-      }
-     ]
-    },
-    {
-     "label": "Decide it is time to move out",
-     "outcomes": [
-      {
-       "text": "You were reading listings before you got home.",
-       "fx": {
-        "stats": {
-         "stress": 2,
-         "discipline": 3
-        }
-       }
-      }
-     ]
-    }
-   ],
-   "lives": 0.5
-  }
- ]
+  ]
 }

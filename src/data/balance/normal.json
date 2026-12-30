@@ -135,7 +135,7 @@
     "rest": 9
   },
   "credit": { "source": "tuning", "start": 660, "pull": 0.3, "recoverScale": 1, "missHit": 70, "newLoanHit": 9, "bankruptcy": 470, "bankruptcyYears": 7 },
-  "events": { "source": "tuning", "count": [0.36, 0.47, 0.17], "toddler": [0.6, 0.4, 0], "childhood": [0.24, 0.54, 0.22], "homeWeight": 1.7, "badWeight": 1, "goodWeight": 1, "maxPerYear": 2, "stories": 5, "gap": { "stress": 3, "idle": 1, "homeless": 1, "residency": 1, "season": 2, "retired": 2, "broke": 2, "other": 3 }, "cause": 2.2, "track": 7 },
+  "events": { "source": "tuning", "pace": [[0, 0.1], [5, 0.55], [13, 0.9], [30, 0.32], [50, 0.27]], "again": 0.2, "noHome": 0.8, "lines": [[0, 0.25], [13, 0.22]], "homeWeight": 1.7, "badWeight": 1, "goodWeight": 1, "maxPerYear": 2, "stories": 5, "gap": { "stress": 3, "idle": 1, "homeless": 1, "residency": 1, "season": 2, "retired": 2, "broke": 2, "other": 3 }, "cause": 2.2, "track": 7 },
   "death": {
     "source": "https://www.ssa.gov/oact/STATS/table4c6.html",
     "check": "Ages 18, 25, 35, 45, 55, 65, 75, 80 and 100+ are filled in between confirmed rows.",

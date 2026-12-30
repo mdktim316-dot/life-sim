@@ -1,108 +1,421 @@
 {
   "source": "tuning",
   "events": [
-    { "id": "firm_second_door", "title": "The first one was better", "tone": "mixed", "weight": 3, "when": { "places": [2, 4] },
+    {
+      "id": "firm_second_door",
+      "title": "The first one was better",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"places": [2, 4]},
       "text": "You sat in the new {place} for a whole Tuesday. Two people told {coworker} the first one was better. They were not wrong yet.",
       "choices": [
-        { "label": "Move {coworker} over from the first one", "outcomes": [{ "text": "The first one wobbled for a month. The new one found its feet, and people stopped comparing.", "fx": { "firm": { "rep": 5 }, "stats": { "stress": 3 } } }] },
-        { "label": "Work the floor there yourself all summer", "outcomes": [{ "text": "You learned forty names. You missed most of July.", "fx": { "firm": { "rep": 8 }, "stats": { "stress": 8, "health": -2 }, "rel": { "partner": -4, "kids": -3 } } }] },
-        { "label": "Give it six months", "outcomes": [{ "p": 0.5, "text": "It took five. {coworker} framed the first good week.", "fx": { "firm": { "rep": 3 } } }, { "p": 0.5, "text": "Six months came and went. It is fine now. It cost you some people who will not be back.", "fx": { "firm": { "rep": -7 } } }] }
-      ] },
-    { "id": "firm_poached", "title": "They offered double", "tone": "mixed", "weight": 2.4, "when": { "places": [3, null] },
+        {
+          "label": "Move {coworker} over from the first one",
+          "outcomes": [{"text": "The first one wobbled for a month. The new one found its feet, and people stopped comparing.", "fx": {"firm": {"rep": 5}, "stats": {"stress": 3}}}]
+        },
+        {
+          "label": "Work the floor there yourself all summer",
+          "outcomes": [
+            {
+              "text": "You learned forty names. You missed most of July.",
+              "fx": {"firm": {"rep": 8}, "stats": {"stress": 8, "health": -2}, "rel": {"partner": -4, "kids": -3}}
+            }
+          ]
+        },
+        {
+          "label": "Give it six months",
+          "outcomes": [
+            {"p": 0.5, "text": "It took five. {coworker} framed the first good week.", "fx": {"firm": {"rep": 3}}},
+            {"p": 0.5, "text": "Six months came and went. It is fine now. It cost you some people who will not be back.", "fx": {"firm": {"rep": -7}}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "firm_poached",
+      "title": "They offered double",
+      "tone": "mixed",
+      "weight": 2.4,
+      "when": {"places": [3, null]},
       "text": "{coworker} runs your best {place}. {client} offered double. {coworker} came to you before answering, and looked sorry about it.",
       "choices": [
-        { "label": "Match it", "outcomes": [{ "text": "You matched it. Word got around, and three other people asked for a meeting.", "fx": { "firm": { "base": -0.03, "rep": 5 } } }] },
-        { "label": "Offer a small piece of the profits instead", "outcomes": [{ "text": "{coworker} read it twice and signed it on the hood of a car. The numbers from that one have only gone up since.", "fx": { "firm": { "base": -0.015, "rep": 7 }, "impact": 5 } }] },
-        { "label": "Shake hands and wish {coworker} well", "outcomes": [{ "text": "You threw a party. It took you eight months and two wrong people to fill the job.", "fx": { "firm": { "rep": -8 }, "stats": { "stress": 5 } } }] }
-      ] },
-    { "id": "firm_investor", "title": "A fifth of it", "tone": "mixed", "weight": 2, "when": { "places": [3, null] }, "amounts": { "check": { "income": 0.7, "min": 60000, "max": 20000000 } },
+        {
+          "label": "Match it",
+          "outcomes": [{"text": "You matched it. Word got around, and three other people asked for a meeting.", "fx": {"firm": {"base": -0.03, "rep": 5}}}]
+        },
+        {
+          "label": "Offer a small piece of the profits instead",
+          "outcomes": [
+            {
+              "text": "{coworker} read it twice and signed it on the hood of a car. The numbers from that one have only gone up since.",
+              "fx": {"firm": {"base": -0.015, "rep": 7}, "impact": 5}
+            }
+          ]
+        },
+        {
+          "label": "Shake hands and wish {coworker} well",
+          "outcomes": [{"text": "You threw a party. It took you eight months and two wrong people to fill the job.", "fx": {"firm": {"rep": -8}, "stats": {"stress": 5}}}]
+        }
+      ]
+    },
+    {
+      "id": "firm_investor",
+      "title": "A fifth of it",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"places": [3, null]},
+      "amounts": {"check": {"income": 0.7, "min": 60000, "max": 20000000}},
       "text": "An investor flew in, ate at the place next door and slid a page across the table. {check} into {firm} today, for a fifth of what it makes from now on.",
       "choices": [
-        { "label": "Take the money and grow", "outcomes": [{ "text": "The money landed on a Thursday. By Friday you had drawn circles on a map.", "fx": { "firm": { "base": -0.2, "fund": "check" }, "stats": { "stress": 4 } } }] },
-        { "label": "Say no, and pay for the coffee", "outcomes": [{ "text": "You kept all of it. The investor sends a card every year, in case.", "fx": { "network": 3, "stats": { "discipline": 1 } } }] },
-        { "label": "Ask what they would change", "outcomes": [{ "text": "You got two hours of free advice and used about half of it. It was a good half.", "fx": { "firm": { "base": 0.03 }, "network": 5 } }] }
-      ] },
-    { "id": "firm_retiring_rival", "title": "He would rather it was you", "tone": "good", "weight": 2, "when": { "places": [2, null] }, "amounts": { "price": { "income": 0.35, "min": 25000, "max": 900000 } },
+        {
+          "label": "Take the money and grow",
+          "outcomes": [
+            {
+              "text": "The money landed on a Thursday. By Friday you had drawn circles on a map.",
+              "fx": {"firm": {"base": -0.2, "fund": "check"}, "stats": {"stress": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Say no, and pay for the coffee",
+          "outcomes": [{"text": "You kept all of it. The investor sends a card every year, in case.", "fx": {"network": 3, "stats": {"discipline": 1}}}]
+        },
+        {
+          "label": "Ask what they would change",
+          "outcomes": [{"text": "You got two hours of free advice and used about half of it. It was a good half.", "fx": {"firm": {"base": 0.03}, "network": 5}}]
+        }
+      ]
+    },
+    {
+      "id": "firm_retiring_rival",
+      "title": "He would rather it was you",
+      "tone": "good",
+      "weight": 2,
+      "when": {"places": [2, null]},
+      "amounts": {"price": {"income": 0.35, "min": 25000, "max": 900000}},
       "text": "{man} has run the other one in town for thirty-one years and wants to stop. A chain offered more. He would take {price} from you, if you keep his people.",
       "choices": [
-        { "label": "Buy it and keep everybody", "cost": "price", "outcomes": [{ "text": "You changed the sign and nothing else. {man} still comes by on Fridays and stands where he always stood.", "fx": { "firm": { "places": 1, "rep": 5 }, "impact": 4, "win": "Took over {man}'s business and kept his people" } }] },
-        { "label": "Tell him to take the bigger offer", "outcomes": [{ "text": "He took it, and thanked you for saying so. The chain let his people go by spring. Two of them work for you now.", "fx": { "firm": { "rep": 3 }, "stats": { "reputation": 3 } } }] }
-      ] },
-    { "id": "firm_drawer", "title": "The drawer is short", "tone": "bad", "weight": 2, "when": { "places": [1, null], "career": ["coffee_shop", "restaurant", "food_truck", "gym", "auto_shop", "used_lot"] },
-      "text": "Forty dollars, every other Friday, since March. You checked it four times because you did not want it to be {coworker}. It is {coworker}.",
-      "choices": [
-        { "label": "Sit down and ask what is going on", "outcomes": [{ "p": 0.65, "text": "It was a power bill. You worked out an advance, and the drawer has been right to the penny since.", "fx": { "cash": -900, "firm": { "rep": 3 }, "stats": { "happiness": 3, "stress": 3 } } }, { "p": 0.35, "text": "{coworker} said there was nothing going on. The next Friday it was sixty.", "fx": { "stats": { "stress": 7, "happiness": -4 }, "firm": { "rep": -3 } } }] },
-        { "label": "Let {coworker} go, quietly", "outcomes": [{ "text": "You told everybody it was a scheduling thing. Nobody believed you, and nobody asked.", "fx": { "firm": { "rep": -3 }, "stats": { "happiness": -4, "stress": 4 } } }] },
-        { "label": "Start counting it yourself every night", "outcomes": [{ "text": "It stopped. So did your evenings.", "fx": { "stats": { "stress": 6 }, "rel": { "partner": -2 } } }] }
-      ] },
-    { "id": "firm_lease", "title": "The lease is up", "tone": "bad", "weight": 2.2, "when": { "places": [2, null], "career": ["coffee_shop", "gym", "auto_shop", "restaurant", "used_lot", "cpa_firm", "law_practice", "dental_practice", "vet_practice", "brokerage"] },
+        {
+          "label": "Buy it and keep everybody",
+          "cost": "price",
+          "outcomes": [
+            {
+              "text": "You changed the sign and nothing else. {man} still comes by on Fridays and stands where he always stood.",
+              "fx": {"firm": {"places": 1, "rep": 5}, "impact": 4, "win": "Took over {man}'s business and kept his people"}
+            }
+          ]
+        },
+        {
+          "label": "Tell him to take the bigger offer",
+          "outcomes": [
+            {
+              "text": "He took it, and thanked you for saying so. The chain let his people go by spring. Two of them work for you now.",
+              "fx": {"firm": {"rep": 3}, "stats": {"reputation": 3}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "firm_lease",
+      "title": "The lease is up",
+      "tone": "bad",
+      "weight": 2.2,
+      "when": {
+        "places": [2, null],
+        "career": ["coffee_shop", "gym", "auto_shop", "restaurant", "used_lot", "cpa_firm", "law_practice", "dental_practice", "vet_practice", "brokerage"]
+      },
       "text": "The landlord at your second {place} wants a third more, for five years, by the end of the month. There is a bank that would take the corner tomorrow.",
       "choices": [
-        { "label": "Sign it", "outcomes": [{ "text": "You signed it standing up. The corner is worth it on most days.", "fx": { "firm": { "base": -0.03 }, "stats": { "stress": 3 } } }] },
-        { "label": "Move across the street", "outcomes": [{ "p": 0.6, "text": "Your regulars helped carry the chairs. Somebody took a picture, and you still have it up.", "fx": { "firm": { "rep": 5 }, "stats": { "stress": 5, "happiness": 4 } } }, { "p": 0.4, "text": "It is forty steps away. You would be amazed how many people will not walk forty steps.", "fx": { "firm": { "rep": -7 }, "stats": { "stress": 5 } } }] },
-        { "label": "Close that one and keep the people", "outcomes": [{ "text": "You found everybody a spot somewhere else in {firm}. The corner is a bank now.", "fx": { "firm": { "places": -1, "rep": 4 }, "stats": { "happiness": -3 } } }] }
-      ] },
-    { "id": "firm_payroll", "title": "Friday is payroll", "tone": "bad", "weight": 2.2, "when": { "places": [1, 6], "jobYears": [1, null] }, "amounts": { "short": { "income": 0.06, "min": 2500, "max": 60000 } },
+        {
+          "label": "Sign it",
+          "outcomes": [{"text": "You signed it standing up. The corner is worth it on most days.", "fx": {"firm": {"base": -0.03}, "stats": {"stress": 3}}}]
+        },
+        {
+          "label": "Move across the street",
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "Your regulars helped carry the chairs. Somebody took a picture, and you still have it up.",
+              "fx": {"firm": {"rep": 5}, "stats": {"stress": 5, "happiness": 4}}
+            },
+            {
+              "p": 0.4,
+              "text": "It is forty steps away. You would be amazed how many people will not walk forty steps.",
+              "fx": {"firm": {"rep": -7}, "stats": {"stress": 5}}
+            }
+          ]
+        },
+        {
+          "label": "Close that one and keep the people",
+          "outcomes": [
+            {
+              "text": "You found everybody a spot somewhere else in {firm}. The corner is a bank now.",
+              "fx": {"firm": {"places": -1, "rep": 4}, "stats": {"happiness": -3}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "firm_payroll",
+      "title": "Friday is payroll",
+      "tone": "bad",
+      "weight": 2.2,
+      "when": {"places": [1, 6], "jobYears": [1, null]},
+      "amounts": {"short": {"income": 0.06, "min": 2500, "max": 60000}},
       "text": "It is Wednesday. A customer who owes you says the check is in the mail. The account is {short} short of what Friday takes.",
       "choices": [
-        { "label": "Cover it out of your own pocket", "cost": "short", "outcomes": [{ "text": "Everybody got paid, and nobody knew. The check came the next Tuesday, all of it.", "fx": { "cash": 0, "stats": { "stress": 5, "discipline": 2 }, "firm": { "rep": 3 }, "perf": 3 } }] },
-        { "label": "Tell everyone the truth and ask for a week", "outcomes": [{ "p": 0.55, "text": "{coworker} said, \"Pay the ones with kids first.\" It was the quietest meeting you ever ran.", "fx": { "stats": { "stress": 6, "reputation": 2 }, "firm": { "rep": 1 } } }, { "p": 0.45, "text": "They were kind about it. Two of them had other jobs by the end of the month.", "fx": { "stats": { "stress": 8 }, "firm": { "rep": -7 } } }] },
-        { "label": "Drive to the customer's office and wait", "outcomes": [{ "text": "You sat in the lobby for three hours. They wrote you a check so you would leave.", "fx": { "stats": { "stress": 4 }, "perf": 4 } }] }
-      ] },
-    { "id": "firm_first_customer", "title": "Number one", "tone": "good", "weight": 1.8, "when": { "places": [1, null], "jobYears": [5, null] },
-      "text": "The first person who ever paid you came in to say she is moving away, to be near her daughter. She still had the receipt.",
-      "choices": [
-        { "label": "Frame it", "outcomes": [{ "text": "It hangs behind the counter, a little crooked. You have never fixed it.", "fx": { "stats": { "happiness": 7 }, "impact": 3 } }] },
-        { "label": "Give her money back, all these years later", "outcomes": [{ "text": "She laughed until she had to sit down. She mailed it back with a card, and you kept both.", "fx": { "stats": { "happiness": 8 }, "firm": { "rep": 2 }, "impact": 3 } }] }
-      ] },
-    { "id": "firm_chain", "title": "Across the street", "tone": "bad", "weight": 2.4, "when": { "places": [1, 12], "career": ["coffee_shop", "gym", "auto_shop", "restaurant", "cleaning", "landscaping", "vet_practice", "dental_practice"] },
+        {
+          "label": "Cover it out of your own pocket",
+          "cost": "short",
+          "outcomes": [
+            {
+              "text": "Everybody got paid, and nobody knew. The check came the next Tuesday, all of it.",
+              "fx": {"cash": 0, "stats": {"stress": 5, "discipline": 2}, "firm": {"rep": 3}, "perf": 3}
+            }
+          ]
+        },
+        {
+          "label": "Tell everyone the truth and ask for a week",
+          "outcomes": [
+            {
+              "p": 0.55,
+              "text": "{coworker} said, \"Pay the ones with kids first.\" It was the quietest meeting you ever ran.",
+              "fx": {"stats": {"stress": 6, "reputation": 2}, "firm": {"rep": 1}}
+            },
+            {"p": 0.45, "text": "They were kind about it. Two of them had other jobs by the end of the month.", "fx": {"stats": {"stress": 8}, "firm": {"rep": -7}}}
+          ]
+        },
+        {
+          "label": "Drive to the customer's office and wait",
+          "outcomes": [{"text": "You sat in the lobby for three hours. They wrote you a check so you would leave.", "fx": {"stats": {"stress": 4}, "perf": 4}}]
+        }
+      ]
+    },
+    {
+      "id": "firm_first_customer",
+      "title": "Number one",
+      "tone": "good",
+      "weight": 1.8,
+      "when": {"places": [1, null], "jobYears": [5, null]},
+      "text": "",
+      "outcomes": [{"text": "Your first customer ever moved away. She still had the receipt, and it hangs behind the counter now.", "fx": {"stats": {"happiness": 5}, "impact": 2}}]
+    },
+    {
+      "id": "firm_chain",
+      "title": "Across the street",
+      "tone": "bad",
+      "weight": 2.4,
+      "when": {"places": [1, 12], "career": ["coffee_shop", "gym", "auto_shop", "restaurant", "cleaning", "landscaping", "vet_practice", "dental_practice"]},
       "text": "A national chain put up a sign across the street from your busiest {place}. It opens in the fall. It is a very big sign.",
       "choices": [
-        { "label": "Cut your prices before they open", "outcomes": [{ "text": "You kept the crowd and gave up some of the money. They cut theirs in October.", "fx": { "firm": { "base": -0.05, "rep": 5 } } }] },
-        { "label": "Do the one thing they can not do", "outcomes": [{ "p": 0.6, "text": "You learned every customer's name, and used them. The chain has a very clean parking lot with nobody in it.", "fx": { "firm": { "rep": 10 }, "stats": { "stress": 5, "reputation": 4 } } }, { "p": 0.4, "text": "It worked on the people who already loved you. The rest went to look at the new one and stayed.", "fx": { "firm": { "rep": -5 }, "stats": { "stress": 5 } } }] },
-        { "label": "Keep your head down", "outcomes": [{ "text": "It was a thin winter. By spring about half of them had come back.", "fx": { "firm": { "rep": -6 } } }] }
-      ] },
-    { "id": "firm_insurance", "title": "Everybody or nobody", "tone": "mixed", "weight": 2, "when": { "places": [4, null] },
+        {
+          "label": "Cut your prices before they open",
+          "outcomes": [{"text": "You kept the crowd and gave up some of the money. They cut theirs in October.", "fx": {"firm": {"base": -0.05, "rep": 5}}}]
+        },
+        {
+          "label": "Do the one thing they can not do",
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "You learned every customer's name, and used them. The chain has a very clean parking lot with nobody in it.",
+              "fx": {"firm": {"rep": 10}, "stats": {"stress": 5, "reputation": 4}}
+            },
+            {
+              "p": 0.4,
+              "text": "It worked on the people who already loved you. The rest went to look at the new one and stayed.",
+              "fx": {"firm": {"rep": -5}, "stats": {"stress": 5}}
+            }
+          ]
+        },
+        {"label": "Keep your head down", "outcomes": [{"text": "It was a thin winter. By spring about half of them had come back.", "fx": {"firm": {"rep": -6}}}]}
+      ]
+    },
+    {
+      "id": "firm_insurance",
+      "title": "Everybody or nobody",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"places": [4, null]},
       "text": "{firm} is {staff} now. {coworker} asked, in front of all of them, whether this is the year they get health insurance.",
       "choices": [
-        { "label": "Yes, starting in January", "outcomes": [{ "text": "Nobody clapped. One person went outside for a minute. Hardly anybody has quit since.", "fx": { "firm": { "base": -0.05, "rep": 11 }, "impact": 16, "stats": { "happiness": 6, "reputation": 4 } } }] },
-        { "label": "Pay half of it", "outcomes": [{ "text": "Most people signed up. It was a fair deal, and it felt like one.", "fx": { "firm": { "base": -0.025, "rep": 6 }, "impact": 7 } }] },
-        { "label": "Say you can not do it yet", "outcomes": [{ "text": "You said yet. {coworker} wrote the date down.", "fx": { "firm": { "rep": -6 }, "stats": { "happiness": -3 } } }] }
-      ] },
-    { "id": "firm_eleven_hours", "title": "Eleven hours", "tone": "bad", "weight": 2.4, "when": { "career": ["startup", "online_store"], "places": [1, null] },
+        {
+          "label": "Yes, starting in January",
+          "outcomes": [
+            {
+              "text": "Nobody clapped. One person went outside for a minute. Hardly anybody has quit since.",
+              "fx": {"firm": {"base": -0.05, "rep": 11}, "impact": 16, "stats": {"happiness": 6, "reputation": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Pay half of it",
+          "outcomes": [{"text": "Most people signed up. It was a fair deal, and it felt like one.", "fx": {"firm": {"base": -0.025, "rep": 6}, "impact": 7}}]
+        },
+        {
+          "label": "Say you can not do it yet",
+          "outcomes": [{"text": "You said yet. {coworker} wrote the date down.", "fx": {"firm": {"rep": -6}, "stats": {"happiness": -3}}}]
+        }
+      ]
+    },
+    {
+      "id": "firm_eleven_hours",
+      "title": "Eleven hours",
+      "tone": "bad",
+      "weight": 2.4,
+      "when": {"career": ["startup", "online_store"], "places": [1, null]},
       "text": "The site went down at 2 in the morning on the busiest weekend of the year. It is 1 in the afternoon. {coworker} thinks it is fixed. You have been told that twice.",
       "choices": [
-        { "label": "Email every customer what happened, plainly", "outcomes": [{ "text": "You wrote it like a person. Four hundred of them wrote back, and most were nice about it.", "fx": { "firm": { "rep": 6 }, "stats": { "stress": 6, "reputation": 3 } } }] },
-        { "label": "Give everybody a month free", "outcomes": [{ "text": "It cost a painful amount. Almost nobody left.", "fx": { "cash": { "income": -0.08, "min": -90000, "max": -2000 }, "firm": { "rep": 8 }, "stats": { "stress": 5 } } }] },
-        { "label": "Fix it and hope nobody noticed", "outcomes": [{ "text": "They noticed. There was a chart.", "fx": { "firm": { "rep": -9 }, "stats": { "stress": 5, "reputation": -3 } } }] }
-      ] },
-    { "id": "firm_comeback_car", "title": "Nine days", "tone": "mixed", "weight": 3, "when": { "career": ["used_lot", "car_dealership"] }, "amounts": { "fix": [2600, 4400] },
+        {
+          "label": "Email every customer what happened, plainly",
+          "outcomes": [
+            {
+              "text": "You wrote it like a person. Four hundred of them wrote back, and most were nice about it.",
+              "fx": {"firm": {"rep": 6}, "stats": {"stress": 6, "reputation": 3}}
+            }
+          ]
+        },
+        {
+          "label": "Give everybody a month free",
+          "outcomes": [
+            {
+              "text": "It cost a painful amount. Almost nobody left.",
+              "fx": {"cash": {"income": -0.08, "min": -90000, "max": -2000}, "firm": {"rep": 8}, "stats": {"stress": 5}}
+            }
+          ]
+        },
+        {
+          "label": "Fix it and hope nobody noticed",
+          "outcomes": [{"text": "They noticed. There was a chart.", "fx": {"firm": {"rep": -9}, "stats": {"stress": 5, "reputation": -3}}}]
+        }
+      ]
+    },
+    {
+      "id": "firm_comeback_car",
+      "title": "Nine days",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["used_lot", "car_dealership"]},
+      "amounts": {"fix": [2600, 4400]},
       "text": "You sold a teacher a clean sedan nine days ago. It came back on a tow truck. The paper she signed says as is, in bold, right over her name.",
       "choices": [
-        { "label": "Fix it for free", "cost": "fix", "outcomes": [{ "text": "It took a transmission and {fix}. She has sent you eleven customers, and she keeps count.", "fx": { "firm": { "rep": 10 }, "impact": 4, "stats": { "reputation": 4 } } }] },
-        { "label": "Split it with her", "outcomes": [{ "text": "She thought about it and shook your hand. It was fair. It was not a story she told anybody.", "fx": { "cash": -1700, "firm": { "rep": 3 } } }] },
-        { "label": "Point at the paper", "outcomes": [{ "text": "The paper was right. She stood in your lot for a while, on the phone with somebody.", "fx": { "firm": { "rep": -9 }, "stats": { "happiness": -5, "reputation": -4 } } }] }
-      ] },
-    { "id": "firm_showroom", "title": "Glass on three sides", "tone": "mixed", "weight": 3, "when": { "career": ["car_dealership"] }, "amounts": { "build": { "income": 0.3, "min": 60000, "max": 900000 } },
+        {
+          "label": "Fix it for free",
+          "cost": "fix",
+          "outcomes": [
+            {
+              "text": "It took a transmission and {fix}. She has sent you eleven customers, and she keeps count.",
+              "fx": {"firm": {"rep": 10}, "impact": 4, "stats": {"reputation": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Split it with her",
+          "outcomes": [{"text": "She thought about it and shook your hand. It was fair. It was not a story she told anybody.", "fx": {"cash": -1700, "firm": {"rep": 3}}}]
+        },
+        {
+          "label": "Point at the paper",
+          "outcomes": [
+            {
+              "text": "The paper was right. She stood in your lot for a while, on the phone with somebody.",
+              "fx": {"firm": {"rep": -9}, "stats": {"happiness": -5, "reputation": -4}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "firm_showroom",
+      "title": "Glass on three sides",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["car_dealership"]},
+      "amounts": {"build": {"income": 0.3, "min": 60000, "max": 900000}},
       "text": "The factory sent drawings. They want glass on three sides, a coffee bar and new tile by next year. Your share is {build}. The dealers who say no get the slow colors.",
       "choices": [
-        { "label": "Build it", "cost": "build", "outcomes": [{ "text": "You sold thirty cars the week it opened. The coffee is not good, and everybody has some.", "fx": { "firm": { "base": 0.07, "rep": 7 } } }] },
-        { "label": "Paint, tile and a good argument", "outcomes": [{ "p": 0.5, "text": "They let it go for a year. You got most of what the glass would have done.", "fx": { "cash": -18000, "firm": { "base": 0.02, "rep": 2 } } }, { "p": 0.5, "text": "They noticed there was no glass. You got six beige sedans in one truck.", "fx": { "cash": -18000, "firm": { "rep": -5 } } }] },
-        { "label": "Tell them no", "outcomes": [{ "text": "You saved the money. The good colors go to the dealer across the county now.", "fx": { "firm": { "base": -0.03 }, "stats": { "stress": 2 } } }] }
-      ] },
-    { "id": "firm_kin_sign", "title": "The sign", "tone": "mixed", "weight": 4, "when": { "kin": true },
+        {
+          "label": "Build it",
+          "cost": "build",
+          "outcomes": [{"text": "You sold thirty cars the week it opened. The coffee is not good, and everybody has some.", "fx": {"firm": {"base": 0.07, "rep": 7}}}]
+        },
+        {
+          "label": "Paint, tile and a good argument",
+          "outcomes": [
+            {"p": 0.5, "text": "They let it go for a year. You got most of what the glass would have done.", "fx": {"cash": -18000, "firm": {"base": 0.02, "rep": 2}}},
+            {"p": 0.5, "text": "They noticed there was no glass. You got six beige sedans in one truck.", "fx": {"cash": -18000, "firm": {"rep": -5}}}
+          ]
+        },
+        {
+          "label": "Tell them no",
+          "outcomes": [{"text": "You saved the money. The good colors go to the dealer across the county now.", "fx": {"firm": {"base": -0.03}, "stats": {"stress": 2}}}]
+        }
+      ]
+    },
+    {
+      "id": "firm_kin_sign",
+      "title": "The sign",
+      "tone": "mixed",
+      "weight": 4,
+      "when": {"kin": true},
       "text": "{kid} wants to change the sign, the hours and about half of what you do. There were slides. Some of it was good. The sign is the one you painted yourself.",
       "choices": [
-        { "label": "Give {kid} one {place} to try it on", "outcomes": [{ "text": "Half of it flopped, and {kid} said so first. The other half is how all of {firm} works now.", "fx": { "firm": { "rep": 6 }, "rel": { "kid": 6 } } }] },
-        { "label": "Let {kid} change everything", "outcomes": [{ "p": 0.55, "text": "You did not like the new sign for a year. Then a stranger complimented it, and you said thank you.", "fx": { "firm": { "rep": 9, "base": 0.03 }, "rel": { "kid": 9 } } }, { "p": 0.45, "text": "The regulars got lost in their own place. You and {kid} changed most of it back, together, at night.", "fx": { "firm": { "rep": -8 }, "rel": { "kid": 3 }, "stats": { "stress": 5 } } }] },
-        { "label": "Say it works the way it is", "outcomes": [{ "text": "{kid} closed the laptop and went back to work. It was a quiet week for both of you.", "fx": { "rel": { "kid": -9 } } }] }
-      ] },
-    { "id": "firm_kin_boss", "title": "The boss's kid", "tone": "mixed", "weight": 3.4, "when": { "kin": true },
+        {
+          "label": "Give {kid} one {place} to try it on",
+          "outcomes": [{"text": "Half of it flopped, and {kid} said so first. The other half is how all of {firm} works now.", "fx": {"firm": {"rep": 6}, "rel": {"kid": 6}}}]
+        },
+        {
+          "label": "Let {kid} change everything",
+          "outcomes": [
+            {
+              "p": 0.55,
+              "text": "You did not like the new sign for a year. Then a stranger complimented it, and you said thank you.",
+              "fx": {"firm": {"rep": 9, "base": 0.03}, "rel": {"kid": 9}}
+            },
+            {
+              "p": 0.45,
+              "text": "The regulars got lost in their own place. You and {kid} changed most of it back, together, at night.",
+              "fx": {"firm": {"rep": -8}, "rel": {"kid": 3}, "stats": {"stress": 5}}
+            }
+          ]
+        },
+        {
+          "label": "Say it works the way it is",
+          "outcomes": [{"text": "{kid} closed the laptop and went back to work. It was a quiet week for both of you.", "fx": {"rel": {"kid": -9}}}]
+        }
+      ]
+    },
+    {
+      "id": "firm_kin_boss",
+      "title": "The boss's kid",
+      "tone": "mixed",
+      "weight": 3.4,
+      "when": {"kin": true},
       "text": "You came around the corner and everybody stopped talking. {coworker} has been there nine years. {kid} got the better shift.",
       "choices": [
-        { "label": "Put {kid} on the worst shift for a year", "outcomes": [{ "text": "{kid} never brought it up at dinner. By the end of it, people were saving {kid} a seat.", "fx": { "firm": { "rep": 5 }, "rel": { "kid": 2 }, "stats": { "reputation": 3 }, "kid": { "discipline": 4 } } }] },
-        { "label": "Ask {coworker} to train {kid}", "outcomes": [{ "text": "It started stiff. Now they finish each other's sentences, mostly about you.", "fx": { "firm": { "rep": 4 }, "rel": { "kid": 4 }, "kid": { "discipline": 2 } } }] },
-        { "label": "Say it is your business and your call", "outcomes": [{ "text": "It is. {coworker} gave notice on the first of the month.", "fx": { "firm": { "rep": -8 }, "stats": { "stress": 4 }, "rel": { "kid": 2 } } }] }
-      ] }
+        {
+          "label": "Put {kid} on the worst shift for a year",
+          "outcomes": [
+            {
+              "text": "{kid} never brought it up at dinner. By the end of it, people were saving {kid} a seat.",
+              "fx": {"firm": {"rep": 5}, "rel": {"kid": 2}, "stats": {"reputation": 3}, "kid": {"discipline": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Ask {coworker} to train {kid}",
+          "outcomes": [
+            {
+              "text": "It started stiff. Now they finish each other's sentences, mostly about you.",
+              "fx": {"firm": {"rep": 4}, "rel": {"kid": 4}, "kid": {"discipline": 2}}
+            }
+          ]
+        },
+        {
+          "label": "Say it is your business and your call",
+          "outcomes": [{"text": "It is. {coworker} gave notice on the first of the month.", "fx": {"firm": {"rep": -8}, "stats": {"stress": 4}, "rel": {"kid": 2}}}]
+        }
+      ]
+    }
   ]
 }

@@ -152,7 +152,7 @@ describe('specialties', () => {
     for (const t of TRACKS) expect(EVENTS.filter(e => e.when.track?.includes(t.id)).length, t.id).toBeGreaterThanOrEqual(2)
   })
   it('can play every specialty event through every choice', () => {
-    for (const e of EVENTS.filter(x => x.when.track)) for (const [i] of e.choices!.entries()) for (const tid of e.when.track!.slice(0, 2)) {
+    for (const e of EVENTS.filter(x => x.when.track)) for (const [i] of (e.choices ?? []).entries()) for (const tid of e.when.track!.slice(0, 2)) {
       const life = able(trackById(tid))
       life.career.track = tid
       life.career.job!.years = 9

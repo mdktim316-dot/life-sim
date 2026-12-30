@@ -1,268 +1,1110 @@
 {
   "source": "tuning",
   "events": [
-    {"id": "ride_home", "title": "Four miles from home", "tone": "bad", "weight": 1.6, "when": {"age": [15, 17]},
+    {
+      "id": "ride_home",
+      "title": "Four miles from home",
+      "tone": "bad",
+      "weight": 1.6,
+      "when": {"age": [15, 17]},
       "text": "The party is winding down and your ride has been drinking. He says he is fine. He drops the keys, laughs, and picks them up. It is four miles, and it is after midnight.",
       "choices": [
-        {"label": "Call home", "outcomes": [{"p": 0.75, "text": "They picked you up in pajamas and did not say one word until morning. In the morning they said thank you for calling.", "fx": {"stats": {"stress": 1}, "rel": {"parents": 9}}}, {"p": 0.25, "text": "They picked you up and they were furious, about the party, about the hour, about all of it. You were grounded for a month and in one piece.", "fx": {"stats": {"stress": 4}, "rel": {"parents": -3}, "trouble": 1}}]},
-        {"label": "Walk", "outcomes": [{"text": "It took an hour and a half, and it rained for some of it. Your ride made it home that night. You found out later that he usually did.", "fx": {"stats": {"health": -1, "discipline": 3}}}]},
-        {"label": "Get in", "outcomes": [{"p": 0.72, "text": "He ran one light and told a long story. You held the handle above the door the whole way. You never told anyone.", "fx": {"stats": {"stress": 6}}}, {"p": 0.28, "text": "He did not see the curve. You woke up to somebody cutting your seat belt. You were in the hospital for nine days and learned to walk without a limp by summer.", "fx": {"stats": {"health": -20, "looks": -3, "stress": 10}, "rel": {"parents": -4}, "gpa": -0.15, "regret": "Got in a car with a driver who had been drinking"}}]}
-      ] },
-    {"id": "group_chat", "title": "Forty-one people have seen it", "tone": "bad", "weight": 1.5, "when": {"age": [13, 17], "hasFriend": true},
+        {
+          "label": "Call home",
+          "outcomes": [
+            {
+              "p": 0.75,
+              "text": "They picked you up in pajamas and did not say one word until morning. In the morning they said thank you for calling.",
+              "fx": {"stats": {"stress": 1}, "rel": {"parents": 9}}
+            },
+            {
+              "p": 0.25,
+              "text": "They picked you up and they were furious, about the party, about the hour, about all of it. You were grounded for a month and in one piece.",
+              "fx": {"stats": {"stress": 4}, "rel": {"parents": -3}, "trouble": 1}
+            }
+          ]
+        },
+        {
+          "label": "Walk",
+          "outcomes": [
+            {
+              "text": "It took an hour and a half, and it rained for some of it. Your ride made it home that night. You found out later that he usually did.",
+              "fx": {"stats": {"health": -1, "discipline": 3}}
+            }
+          ]
+        },
+        {
+          "label": "Get in",
+          "outcomes": [
+            {
+              "p": 0.72,
+              "text": "He ran one light and told a long story. You held the handle above the door the whole way. You never told anyone.",
+              "fx": {"stats": {"stress": 6}}
+            },
+            {
+              "p": 0.28,
+              "text": "He did not see the curve. You woke up to somebody cutting your seat belt. You were in the hospital for nine days and learned to walk without a limp by summer.",
+              "fx": {"stats": {"health": -20, "looks": -3, "stress": 10}, "rel": {"parents": -4}, "gpa": -0.15, "regret": "Got in a car with a driver who had been drinking"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "group_chat",
+      "title": "Forty-one people have seen it",
+      "tone": "bad",
+      "weight": 1.5,
+      "when": {"age": [13, 17], "hasFriend": true},
       "text": "Somebody started a chat about {friend}. There are screenshots, and most of it is not true, and forty-one people have seen it. {friend} has not. {friend} is saving you a seat right now.",
       "choices": [
-        {"label": "Post that it is a lie", "outcomes": [{"text": "It went quiet, and then it was about you for a week. {friend} found out what you had done from somebody else.", "fx": {"stats": {"happiness": 1, "reputation": 2, "stress": 5}, "rel": {"friend": 17}}}]},
-        {"label": "Show {friend}", "outcomes": [{"text": "{friend} read all of it standing up. Then they asked who was in there, and you had to say that you were.", "fx": {"stats": {"happiness": -3, "stress": 4}, "rel": {"friend": 6}}}]},
-        {"label": "Say nothing and mute it", "outcomes": [{"text": "{friend} heard about it by lunch, including who had seen it and said nothing.", "fx": {"stats": {"happiness": -4}, "rel": {"friend": -17}, "regret": "Said nothing while a friend was being lied about"}}]}
-      ] },
-    {"id": "friend_car_sleep", "title": "Blankets in the back seat", "tone": "bad", "weight": 1.2, "when": {"age": [14, 17], "hasFriend": true},
+        {
+          "label": "Post that it is a lie",
+          "outcomes": [
+            {
+              "text": "It went quiet, and then it was about you for a week. {friend} found out what you had done from somebody else.",
+              "fx": {"stats": {"happiness": 1, "reputation": 2, "stress": 5}, "rel": {"friend": 17}}
+            }
+          ]
+        },
+        {
+          "label": "Show {friend}",
+          "outcomes": [
+            {
+              "text": "{friend} read all of it standing up. Then they asked who was in there, and you had to say that you were.",
+              "fx": {"stats": {"happiness": -3, "stress": 4}, "rel": {"friend": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Say nothing and mute it",
+          "outcomes": [
+            {
+              "text": "{friend} heard about it by lunch, including who had seen it and said nothing.",
+              "fx": {"stats": {"happiness": -4}, "rel": {"friend": -17}, "regret": "Said nothing while a friend was being lied about"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "friend_car_sleep",
+      "title": "Blankets in the back seat",
+      "tone": "bad",
+      "weight": 1.2,
+      "when": {"age": [14, 17], "hasFriend": true},
       "text": "{friend} has been showering at school. Today you saw a pillow in their car, and a toothbrush in the cup holder. They ask you not to make it a thing.",
       "choices": [
-        {"label": "Ask your family if they can stay", "outcomes": [{"p": 0.7, "text": "It was the couch and then it was the couch with a lamp. {friend} was there until graduation. Your families still trade holiday cards.", "fx": {"stats": {"happiness": 4, "stress": 2}, "rel": {"friend": 22, "parents": 3}}}, {"p": 0.3, "text": "Your family could not do it, and said so kindly. But the counselor could, once somebody asked, and {friend} had a bed by Friday.", "fx": {"stats": {"happiness": 2}, "rel": {"friend": 12}}}]},
-        {"label": "Bring extra lunch and say nothing", "outcomes": [{"text": "You packed two of everything until March. Neither of you ever mentioned it. It was the best way either of you could think of.", "fx": {"cash": -60, "stats": {"stress": 2}, "rel": {"friend": 13}}}]},
-        {"label": "Leave it alone", "outcomes": [{"text": "{friend} stopped coming in February. Nobody at school had a phone number that worked.", "fx": {"stats": {"happiness": -7}, "endFriend": true, "regret": "Knew a friend had nowhere to sleep and did nothing"}}]}
-      ] },
-    {"id": "hall_fight", "title": "By the lockers", "tone": "mixed", "weight": 1.1, "when": {"age": [13, 16]},
+        {
+          "label": "Ask your family if they can stay",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "It was the couch and then it was the couch with a lamp. {friend} was there until graduation. Your families still trade holiday cards.",
+              "fx": {"stats": {"happiness": 4, "stress": 2}, "rel": {"friend": 22, "parents": 3}}
+            },
+            {
+              "p": 0.3,
+              "text": "Your family could not do it, and said so kindly. But the counselor could, once somebody asked, and {friend} had a bed by Friday.",
+              "fx": {"stats": {"happiness": 2}, "rel": {"friend": 12}}
+            }
+          ]
+        },
+        {
+          "label": "Bring extra lunch and say nothing",
+          "outcomes": [
+            {
+              "text": "You packed two of everything until March. Neither of you ever mentioned it. It was the best way either of you could think of.",
+              "fx": {"cash": -60, "stats": {"stress": 2}, "rel": {"friend": 13}}
+            }
+          ]
+        },
+        {
+          "label": "Leave it alone",
+          "outcomes": [
+            {
+              "text": "{friend} stopped coming in February. Nobody at school had a phone number that worked.",
+              "fx": {"stats": {"happiness": -7}, "endFriend": true, "regret": "Knew a friend had nowhere to sleep and did nothing"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hall_fight",
+      "title": "By the lockers",
+      "tone": "mixed",
+      "weight": 1.1,
+      "when": {"age": [13, 16]},
       "text": "He knocks your books down for the third time this week. This time there is a circle, and phones, and he is waiting to see what you do.",
       "choices": [
-        {"label": "Pick up your books", "outcomes": [{"p": 0.6, "text": "It felt like it took an hour. Somebody in the circle bent down and helped, and then somebody else did.", "fx": {"stats": {"happiness": -1, "discipline": 4}, "newFriend": true}}, {"p": 0.4, "text": "He said something as you walked away and people laughed. It was forgotten in a week by everyone but you.", "fx": {"stats": {"happiness": -4, "discipline": 3, "stress": 3}}}]},
-        {"label": "Swing", "outcomes": [{"text": "You both got five days at home. Nobody knocked your books down again. The zeroes from those five days stayed.", "fx": {"stats": {"health": -2, "happiness": 1, "reputation": -2}, "rel": {"parents": -6}, "trouble": 1, "gpa": -0.12}}]}
-      ] },
-    {"id": "friend_essay", "title": "Eleven pages, already written", "tone": "mixed", "weight": 1.2, "when": {"age": [14, 17], "inSchool": true},
+        {
+          "label": "Pick up your books",
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "It felt like it took an hour. Somebody in the circle bent down and helped, and then somebody else did.",
+              "fx": {"stats": {"happiness": -1, "discipline": 4}, "newFriend": true}
+            },
+            {
+              "p": 0.4,
+              "text": "He said something as you walked away and people laughed. It was forgotten in a week by everyone but you.",
+              "fx": {"stats": {"happiness": -4, "discipline": 3, "stress": 3}}
+            }
+          ]
+        },
+        {
+          "label": "Swing",
+          "outcomes": [
+            {
+              "text": "You both got five days at home. Nobody knocked your books down again. The zeroes from those five days stayed.",
+              "fx": {"stats": {"health": -2, "happiness": 1, "reputation": -2}, "rel": {"parents": -6}, "trouble": 1, "gpa": -0.12}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "friend_essay",
+      "title": "Eleven pages, already written",
+      "tone": "mixed",
+      "weight": 1.2,
+      "when": {"age": [14, 17], "inSchool": true},
       "text": "The paper is due at eight. It is ten at night and you have a title. {friend} sends you a finished one from two years ago, different teacher, with the name taken off.",
       "choices": [
-        {"label": "Change the title and turn it in", "outcomes": [{"p": 0.5, "text": "You got an A minus on someone else's idea. You could not answer the one question the teacher asked about it, but she let it go.", "fx": {"stats": {"discipline": -4, "stress": 2}, "gpa": 0.06}}, {"p": 0.5, "text": "It was in the system. You sat between your parents in an office with a flag in the corner, and the zero counted twice.", "fx": {"stats": {"reputation": -4, "stress": 7}, "rel": {"parents": -9}, "gpa": -0.3, "trouble": 1, "regret": "Turned in a paper you did not write"}}]},
-        {"label": "Write a bad one yourself", "outcomes": [{"text": "It was four pages and it had a real thought in it, on page three. The teacher underlined it.", "fx": {"stats": {"smarts": 1, "discipline": 3, "stress": 3}, "gpa": -0.02}}]}
-      ] },
-    {"id": "wrong_kid", "title": "It wasn't you", "tone": "bad", "weight": 0.9, "when": {"age": [12, 17], "inSchool": true},
+        {
+          "label": "Change the title and turn it in",
+          "outcomes": [
+            {
+              "p": 0.5,
+              "text": "You got an A minus on someone else's idea. You could not answer the one question the teacher asked about it, but she let it go.",
+              "fx": {"stats": {"discipline": -4, "stress": 2}, "gpa": 0.06}
+            },
+            {
+              "p": 0.5,
+              "text": "It was in the system. You sat between your parents in an office with a flag in the corner, and the zero counted twice.",
+              "fx": {"stats": {"reputation": -4, "stress": 7}, "rel": {"parents": -9}, "gpa": -0.3, "trouble": 1, "regret": "Turned in a paper you did not write"}
+            }
+          ]
+        },
+        {
+          "label": "Write a bad one yourself",
+          "outcomes": [
+            {
+              "text": "It was four pages and it had a real thought in it, on page three. The teacher underlined it.",
+              "fx": {"stats": {"smarts": 1, "discipline": 3, "stress": 3}, "gpa": -0.02}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong_kid",
+      "title": "It wasn't you",
+      "tone": "bad",
+      "weight": 0.9,
+      "when": {"age": [12, 17], "inSchool": true},
       "text": "Money is missing from the class fund, and you were the last one seen in the room. You didn't take it. The vice principal has already decided how this conversation goes.",
       "choices": [
-        {"label": "Stay calm and go over the times", "boost": {"smarts": 0.004}, "outcomes": [{"p": 0.65, "text": "You walked her through it minute by minute. She checked the door log. She apologized to you in the hallway, where people could hear.", "fx": {"stats": {"discipline": 2, "reputation": 5, "stress": 2}}}, {"p": 0.35, "text": "She wrote down everything you said and suspended you anyway. They found the envelope in a drawer in May.", "fx": {"stats": {"happiness": -5, "stress": 7}, "rel": {"parents": 2}, "gpa": -0.08}}]},
-        {"label": "Ask her to call your parents", "outcomes": [{"text": "Your {parentRole} came in work clothes, sat down, and spoke so quietly that everyone had to lean in. It was over in ten minutes.", "fx": {"stats": {"stress": 2}, "rel": {"parents": 9}}}]},
-        {"label": "Yell", "outcomes": [{"text": "You were right, and you were loud, and only one of those went in your file.", "fx": {"stats": {"reputation": -3, "stress": 5}, "rel": {"parents": -3}, "trouble": 1}}]}
-      ] },
-    {"id": "senior_prank", "title": "The keys to the gym", "tone": "mixed", "weight": 1, "when": {"age": [17, 17], "inSchool": true, "hasFriend": true},
+        {
+          "label": "Stay calm and go over the times",
+          "boost": {"smarts": 0.004},
+          "outcomes": [
+            {
+              "p": 0.65,
+              "text": "You walked her through it minute by minute. She checked the door log. She apologized to you in the hallway, where people could hear.",
+              "fx": {"stats": {"discipline": 2, "reputation": 5, "stress": 2}}
+            },
+            {
+              "p": 0.35,
+              "text": "She wrote down everything you said and suspended you anyway. They found the envelope in a drawer in May.",
+              "fx": {"stats": {"happiness": -5, "stress": 7}, "rel": {"parents": 2}, "gpa": -0.08}
+            }
+          ]
+        },
+        {
+          "label": "Ask her to call your parents",
+          "outcomes": [
+            {
+              "text": "Your {parentRole} came in work clothes, sat down, and spoke so quietly that everyone had to lean in. It was over in ten minutes.",
+              "fx": {"stats": {"stress": 2}, "rel": {"parents": 9}}
+            }
+          ]
+        },
+        {
+          "label": "Yell",
+          "outcomes": [
+            {
+              "text": "You were right, and you were loud, and only one of those went in your file.",
+              "fx": {"stats": {"reputation": -3, "stress": 5}, "rel": {"parents": -3}, "trouble": 1}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "senior_prank",
+      "title": "The keys to the gym",
+      "tone": "mixed",
+      "weight": 1,
+      "when": {"age": [17, 17], "inSchool": true, "hasFriend": true},
       "text": "{friend} has the keys to the gym, four hundred paper cups and a plan. It is harmless, mostly. Graduation is in three weeks.",
       "choices": [
-        {"label": "Bring more cups", "outcomes": [{"p": 0.7, "text": "It took until four in the morning. The principal laughed, took a picture, and made you clean it up.", "fx": {"stats": {"happiness": 6, "stress": -3}, "rel": {"friend": 10}}}, {"p": 0.3, "text": "Somebody backed into the scoreboard. You paid for part of it and got your diploma in an office instead of on a stage.", "fx": {"cash": -240, "rel": {"parents": -6, "friend": 6}, "trouble": 1}}]},
-        {"label": "Go home", "outcomes": [{"text": "You saw it in the morning with everybody else. It was better than you had expected.", "fx": {"stats": {"discipline": 2}, "rel": {"friend": -4}}}]}
-      ] },
-    {"id": "counselor_door", "title": "Tuesdays after school", "tone": "good", "weight": 2, "when": {"age": [15, 17], "inSchool": true, "wealth": ["poor", "working"], "gpa": [2.6, 4]},
+        {
+          "label": "Bring more cups",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "It took until four in the morning. The principal laughed, took a picture, and made you clean it up.",
+              "fx": {"stats": {"happiness": 6, "stress": -3}, "rel": {"friend": 10}}
+            },
+            {
+              "p": 0.3,
+              "text": "Somebody backed into the scoreboard. You paid for part of it and got your diploma in an office instead of on a stage.",
+              "fx": {"cash": -240, "rel": {"parents": -6, "friend": 6}, "trouble": 1}
+            }
+          ]
+        },
+        {
+          "label": "Go home",
+          "outcomes": [{"text": "You saw it in the morning with everybody else. It was better than you had expected.", "fx": {"stats": {"discipline": 2}, "rel": {"friend": -4}}}]
+        }
+      ]
+    },
+    {
+      "id": "counselor_door",
+      "title": "Tuesdays after school",
+      "tone": "good",
+      "weight": 2,
+      "when": {"age": [15, 17], "inSchool": true, "wealth": ["poor", "working"], "gpa": [2.6, 4]},
       "text": "The counselor has four hundred students and has asked to see you. She says there are schools that would pay for all of it, and nobody at home would know that, because nobody told them either. She stays late on Tuesdays.",
       "choices": [
-        {"label": "Come on Tuesdays", "outcomes": [{"text": "She taught you what an application fee waiver was, and how to write about your life without apologizing for it. She remembered your deadlines better than you did.", "fx": {"stats": {"discipline": 3, "stress": 2}, "gpa": 0.1, "network": 10}}]},
-        {"label": "Say you work Tuesdays", "outcomes": [{"text": "She wrote her cell number on the back of a card. You worked, and you kept the card.", "fx": {"cash": 700, "stats": {"stress": 1}, "network": 3}}]}
-      ] },
-    {"id": "fund_low", "title": "The college account", "tone": "bad", "weight": 1.7, "when": {"age": [15, 17], "wealth": ["middle", "upper"], "hasParent": true, "notFlag": ["fund_low"]},
+        {
+          "label": "Come on Tuesdays",
+          "outcomes": [
+            {
+              "text": "She taught you what an application fee waiver was, and how to write about your life without apologizing for it. She remembered your deadlines better than you did.",
+              "fx": {"stats": {"discipline": 3, "stress": 2}, "gpa": 0.1, "network": 10}
+            }
+          ]
+        },
+        {
+          "label": "Say you work Tuesdays",
+          "outcomes": [{"text": "She wrote her cell number on the back of a card. You worked, and you kept the card.", "fx": {"cash": 700, "stats": {"stress": 1}, "network": 3}}]
+        }
+      ]
+    },
+    {
+      "id": "fund_low",
+      "title": "The college account",
+      "tone": "bad",
+      "weight": 1.7,
+      "when": {"age": [15, 17], "wealth": ["middle", "upper"], "hasParent": true, "notFlag": ["fund_low"]},
       "text": "Your parents turn the laptop around so you can see. There was a surgery, and then a roof, and a bad year in between. The college account has about half of what they promised you.",
       "choices": [
-        {"label": "Say you will find a way", "outcomes": [{"text": "Your {parentRole} started to say something and stopped. You opened a spreadsheet that night with a column for scholarships.", "fx": {"stats": {"discipline": 4, "stress": 4}, "rel": {"parents": 9}, "flag": ["fund_low"]}}]},
-        {"label": "Ask why they didn't tell you sooner", "outcomes": [{"text": "They had meant to, every month, for a year and a half. Nobody in the room was wrong, and nobody felt better.", "fx": {"stats": {"happiness": -4, "stress": 6}, "rel": {"parents": -8}, "flag": ["fund_low"]}}]}
-      ] },
-    {"id": "b_plus", "title": "The B plus", "tone": "mixed", "weight": 1.6, "when": {"age": [14, 17], "wealth": ["upper", "rich"], "hasParent": true, "inSchool": true, "gpa": [2.5, 3.9]},
+        {
+          "label": "Say you will find a way",
+          "outcomes": [
+            {
+              "text": "Your {parentRole} started to say something and stopped. You opened a spreadsheet that night with a column for scholarships.",
+              "fx": {"stats": {"discipline": 4, "stress": 4}, "rel": {"parents": 9}, "flag": ["fund_low"]}
+            }
+          ]
+        },
+        {
+          "label": "Ask why they didn't tell you sooner",
+          "outcomes": [
+            {
+              "text": "They had meant to, every month, for a year and a half. Nobody in the room was wrong, and nobody felt better.",
+              "fx": {"stats": {"happiness": -4, "stress": 6}, "rel": {"parents": -8}, "flag": ["fund_low"]}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "b_plus",
+      "title": "The B plus",
+      "tone": "mixed",
+      "weight": 1.6,
+      "when": {"age": [14, 17], "wealth": ["upper", "rich"], "hasParent": true, "inSchool": true, "gpa": [2.5, 3.9]},
       "text": "It is one B plus. It is on the kitchen island when you come down, with a tutor's card next to it. The tutor's students go to schools that have songs about them.",
       "choices": [
-        {"label": "Take the tutor", "outcomes": [{"text": "She was excellent and slightly frightening. It was not a B plus the next time. You did not go anywhere on a Sunday until June.", "fx": {"stats": {"happiness": -3, "stress": 7}, "rel": {"parents": 3}, "gpa": 0.12}}]},
-        {"label": "Say a B plus is a good grade", "outcomes": [{"p": 0.5, "text": "There was a silence, and then your {parentRole} admitted to never having gotten one in that class. You ate breakfast.", "fx": {"stats": {"happiness": 3, "stress": -4}, "rel": {"parents": 6}}}, {"p": 0.5, "text": "They said that nobody was angry. They said it in the voice they use for contractors.", "fx": {"stats": {"happiness": -3, "stress": 4}, "rel": {"parents": -8}}}]}
-      ] },
-    {"id": "two_am", "title": "2:10 a.m., again", "tone": "mixed", "weight": 1.6, "when": {"age": [14, 17], "stats": {"stress": [36, 100]}, "inSchool": true},
+        {
+          "label": "Take the tutor",
+          "outcomes": [
+            {
+              "text": "She was excellent and slightly frightening. It was not a B plus the next time. You did not go anywhere on a Sunday until June.",
+              "fx": {"stats": {"happiness": -3, "stress": 7}, "rel": {"parents": 3}, "gpa": 0.12}
+            }
+          ]
+        },
+        {
+          "label": "Say a B plus is a good grade",
+          "outcomes": [
+            {
+              "p": 0.5,
+              "text": "There was a silence, and then your {parentRole} admitted to never having gotten one in that class. You ate breakfast.",
+              "fx": {"stats": {"happiness": 3, "stress": -4}, "rel": {"parents": 6}}
+            },
+            {
+              "p": 0.5,
+              "text": "They said that nobody was angry. They said it in the voice they use for contractors.",
+              "fx": {"stats": {"happiness": -3, "stress": 4}, "rel": {"parents": -8}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two_am",
+      "title": "2:10 a.m., again",
+      "tone": "mixed",
+      "weight": 1.6,
+      "when": {"age": [14, 17], "stats": {"stress": [36, 100]}, "inSchool": true},
       "text": "There is a test, a practice, a shift and a group project, and it is 2:10 in the morning. You have read the same paragraph four times. Something has to give, and so far it has been you.",
       "choices": [
-        {"label": "Drop something and sleep", "outcomes": [{"text": "You told one person no and the sky stayed up. You slept nine hours and understood the paragraph.", "fx": {"stats": {"health": 4, "happiness": 3, "stress": -10}, "gpa": -0.03}}]},
-        {"label": "Make coffee", "outcomes": [{"text": "The grades held. You fell asleep at a red light in April, with your foot on the brake, and woke up to a horn.", "fx": {"stats": {"health": -6, "discipline": 1, "stress": 6}, "gpa": 0.07}}]},
-        {"label": "Tell a parent how bad it is", "outcomes": [{"text": "You meant to say it lightly and it came out the other way. They sat on the edge of your bed until you were asleep, which had not happened in years.", "fx": {"stats": {"happiness": 3, "stress": -7}, "rel": {"parents": 9}}}]}
-      ] },
-    {"id": "summer_campus", "title": "Six weeks on a campus", "tone": "good", "weight": 1.6, "when": {"age": [14, 16], "wealth": ["middle", "upper", "rich"], "inSchool": true},
+        {
+          "label": "Drop something and sleep",
+          "outcomes": [
+            {
+              "text": "You told one person no and the sky stayed up. You slept nine hours and understood the paragraph.",
+              "fx": {"stats": {"health": 4, "happiness": 3, "stress": -10}, "gpa": -0.03}
+            }
+          ]
+        },
+        {
+          "label": "Make coffee",
+          "outcomes": [
+            {
+              "text": "The grades held. You fell asleep at a red light in April, with your foot on the brake, and woke up to a horn.",
+              "fx": {"stats": {"health": -6, "discipline": 1, "stress": 6}, "gpa": 0.07}
+            }
+          ]
+        },
+        {
+          "label": "Tell a parent how bad it is",
+          "outcomes": [
+            {
+              "text": "You meant to say it lightly and it came out the other way. They sat on the edge of your bed until you were asleep, which had not happened in years.",
+              "fx": {"stats": {"happiness": 3, "stress": -7}, "rel": {"parents": 9}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summer_campus",
+      "title": "Six weeks on a campus",
+      "tone": "good",
+      "weight": 1.6,
+      "when": {"age": [14, 16], "wealth": ["middle", "upper", "rich"], "inSchool": true},
       "text": "There is a summer program at a university with old trees. You would live in a dorm and take a real class. It is the same six weeks the pool is hiring lifeguards.",
       "choices": [
-        {"label": "Go to the program", "outcomes": [{"text": "You sat in a lecture hall and understood most of it. A professor told you to write to her when you applied, and gave you the address she actually checks.", "fx": {"stats": {"smarts": 4, "discipline": 1}, "network": 10, "newFriend": true}}]},
-        {"label": "Take the lifeguard job", "outcomes": [{"text": "You pulled one kid out of the water in July. The whole pool went quiet and then loud again. You made real money and got very tan.", "fx": {"cash": 2400, "stats": {"health": 3, "looks": 1, "discipline": 4, "reputation": 2}}}]}
-      ] },
-    {"id": "class_trip", "title": "Nine hundred dollars", "tone": "mixed", "weight": 1.4, "when": {"age": [13, 16], "wealth": ["poor", "working", "middle"], "inSchool": true},
+        {
+          "label": "Go to the program",
+          "outcomes": [
+            {
+              "text": "You sat in a lecture hall and understood most of it. A professor told you to write to her when you applied, and gave you the address she actually checks.",
+              "fx": {"stats": {"smarts": 4, "discipline": 1}, "network": 10, "newFriend": true}
+            }
+          ]
+        },
+        {
+          "label": "Take the lifeguard job",
+          "outcomes": [
+            {
+              "text": "You pulled one kid out of the water in July. The whole pool went quiet and then loud again. You made real money and got very tan.",
+              "fx": {"cash": 2400, "stats": {"health": 3, "looks": 1, "discipline": 4, "reputation": 2}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class_trip",
+      "title": "Nine hundred dollars",
+      "tone": "mixed",
+      "weight": 1.4,
+      "when": {"age": [13, 16], "wealth": ["poor", "working", "middle"], "inSchool": true},
       "text": "The class is going to Washington for four days. It is nine hundred dollars, due in installments, and the form has a small box at the bottom that says ask us about assistance.",
       "choices": [
-        {"label": "Sell candy until you can go", "outcomes": [{"text": "You sold candy bars out of a gym bag for five months. You stood in front of the big stone chair at night with your feet hurting, and you had paid for it yourself.", "fx": {"stats": {"happiness": 6, "smarts": 1, "discipline": 5}, "rel": {"friend": 5}}}]},
-        {"label": "Check the box", "outcomes": [{"text": "A woman in the office stamped it and slid it back without looking up, which was a kindness. You shared a room with three people you had never talked to.", "fx": {"stats": {"happiness": 5, "smarts": 1, "stress": 1}, "newFriend": true}}]},
-        {"label": "Say you don't want to go", "outcomes": [{"text": "You had four days of study hall with nine other kids. All of you said you had not wanted to go.", "fx": {"stats": {"happiness": -5, "stress": 2}, "gpa": 0.03}}]}
-      ] },
-    {"id": "speech_draft", "title": "Three minutes at the podium", "tone": "good", "weight": 2.4, "when": {"age": [17, 17], "gpa": [3.6, 4], "inSchool": true},
+        {
+          "label": "Sell candy until you can go",
+          "outcomes": [
+            {
+              "text": "You sold candy bars out of a gym bag for five months. You stood in front of the big stone chair at night with your feet hurting, and you had paid for it yourself.",
+              "fx": {"stats": {"happiness": 6, "smarts": 2, "discipline": 10}, "rel": {"friend": 10}}
+            }
+          ]
+        },
+        {
+          "label": "Check the box",
+          "outcomes": [
+            {
+              "text": "A woman in the office stamped it and slid it back without looking up, which was a kindness. You shared a room with three people you had never talked to.",
+              "fx": {"stats": {"happiness": 5, "smarts": 2, "stress": 1}, "newFriend": true}
+            }
+          ]
+        },
+        {
+          "label": "Say you don't want to go",
+          "outcomes": [
+            {
+              "text": "You had four days of study hall with nine other kids. All of you said you had not wanted to go.",
+              "fx": {"stats": {"happiness": -5, "stress": 2}, "gpa": 0.06}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speech_draft",
+      "title": "Three minutes at the podium",
+      "tone": "good",
+      "weight": 2.4,
+      "when": {"age": [17, 17], "gpa": [3.6, 4], "inSchool": true},
       "text": "They want you to speak at graduation. You have three minutes and an approved outline. The approved outline has the word journey in it four times.",
       "choices": [
-        {"label": "Say what you actually think", "boost": {"smarts": 0.004}, "outcomes": [{"p": 0.7, "text": "You talked about the bus driver, and the substitute who stayed, and the kid who was not there. People stood up. A woman on the school board asked for your number.", "fx": {"stats": {"happiness": 5, "reputation": 7}, "network": 8, "win": "Gave the speech people remembered at graduation"}}, {"p": 0.3, "text": "You lost your place in the middle and stood there for nine seconds. Then you said that part from memory, and it was better.", "fx": {"stats": {"reputation": 3, "stress": 3}, "network": 3}}]},
-        {"label": "Read the outline", "outcomes": [{"text": "It was three minutes. Your parents cried anyway.", "fx": {"stats": {"reputation": 1}, "rel": {"parents": 4}}}]}
-      ] },
-    {"id": "shadow_doctor", "title": "The volunteer badge", "tone": "good", "weight": 1.4, "when": {"age": [15, 17], "stats": {"smarts": [50, 100]}, "inSchool": true},
-      "text": "The hospital gives you a blue badge and a cart of magazines. On your third Saturday a doctor in the hallway asks if you want to see something, and holds a door open.",
-      "choices": [
-        {"label": "Go through the door", "outcomes": [{"text": "You stood against a wall for four hours and did not sit down once. She answered every question on the walk to her car. She said to call when you applied to college.", "fx": {"stats": {"smarts": 2, "discipline": 3, "stress": 1}, "network": 9}}]},
-        {"label": "Stay with the cart", "outcomes": [{"text": "Room 212 wanted to talk about bass fishing. You came back every Saturday until he went home. He left you his good reel.", "fx": {"stats": {"happiness": 4, "reputation": 2}, "impact": 4}}]}
-      ] },
-    {"id": "dry_cleaner_books", "title": "The ledger at the dry cleaner", "tone": "good", "weight": 1.3, "when": {"age": [14, 17], "stats": {"smarts": [48, 100]}},
+        {
+          "label": "Say what you actually think",
+          "boost": {"smarts": 0.004},
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "You talked about the bus driver, and the substitute who stayed, and the kid who was not there. People stood up. A woman on the school board asked for your number.",
+              "fx": {"stats": {"happiness": 5, "reputation": 7}, "network": 8, "win": "Gave the speech people remembered at graduation"}
+            },
+            {
+              "p": 0.3,
+              "text": "You lost your place in the middle and stood there for nine seconds. Then you said that part from memory, and it was better.",
+              "fx": {"stats": {"reputation": 3, "stress": 3}, "network": 3}
+            }
+          ]
+        },
+        {
+          "label": "Read the outline",
+          "outcomes": [{"text": "It was three minutes. Your parents cried anyway.", "fx": {"stats": {"reputation": 1}, "rel": {"parents": 4}}}]
+        }
+      ]
+    },
+    {
+      "id": "dry_cleaner_books",
+      "title": "The ledger at the dry cleaner",
+      "tone": "good",
+      "weight": 1.3,
+      "when": {"age": [14, 17], "stats": {"smarts": [48, 100]}},
       "text": "Mrs. Kim at the dry cleaner has a shoebox of receipts and a green ledger that stopped in March. She has heard you are good at math. She pays in cash and pressed shirts.",
       "choices": [
-        {"label": "Sit down with the shoebox", "outcomes": [{"text": "It took eleven Sundays. You found out that she had been paying the same water bill twice since the summer. She cried, and then she introduced you to her accountant.", "fx": {"cash": 640, "stats": {"smarts": 2, "discipline": 3}, "network": 8, "win": "Fixed a neighbor's books as a teenager"}}]},
+        {
+          "label": "Sit down with the shoebox",
+          "outcomes": [
+            {
+              "text": "It took eleven Sundays. You found out that she had been paying the same water bill twice since the summer. She cried, and then she introduced you to her accountant.",
+              "fx": {"cash": 640, "stats": {"smarts": 2, "discipline": 3}, "network": 8, "win": "Fixed a neighbor's books as a teenager"}
+            }
+          ]
+        },
         {"label": "Say you have too much homework", "outcomes": [{"text": "She said good, homework first. She gave you a shirt anyway.", "fx": {"gpa": 0.05}}]}
-      ] },
-    {"id": "extra_shifts", "title": "Can you close tonight?", "tone": "mixed", "weight": 2, "when": {"age": [14, 17], "hours": ["few", "lots"], "inSchool": true},
+      ]
+    },
+    {
+      "id": "extra_shifts",
+      "title": "Can you close tonight?",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"age": [14, 17], "hours": ["few", "lots"], "inSchool": true},
       "text": "Your manager needs someone to close four nights a week. It is real money. You have a chemistry test on Thursday and another one behind it.",
       "choices": [
-        {"label": "Take the shifts", "outcomes": [{"text": "You did your homework on the counter between customers, and your shoes smelled like the fryer. The number in your account was the biggest you had ever seen.", "fx": {"cash": 1700, "stats": {"discipline": 2, "stress": 6}, "gpa": -0.12}}]},
-        {"label": "Say weekends only", "outcomes": [{"text": "He sighed and wrote it down. The next month he made you the one who trains people.", "fx": {"cash": 250, "stats": {"discipline": 2, "reputation": 2}, "gpa": 0.04}}]}
-      ] },
-    {"id": "till_short", "title": "Forty dollars short", "tone": "bad", "weight": 1.2, "when": {"age": [14, 17], "hours": ["few", "lots"]},
-      "text": "The drawer is forty dollars short and it has your name on it. You counted it twice. The assistant manager was the last one in there, and he is being very friendly.",
-      "choices": [
-        {"label": "Ask to see the camera", "outcomes": [{"p": 0.7, "text": "Nobody said anything about it again, and the assistant manager did not work there by Friday.", "fx": {"stats": {"discipline": 2, "reputation": 4, "stress": 2}}}, {"p": 0.3, "text": "The camera had been broken since spring, which everybody except you knew. They took it out of your check.", "fx": {"cash": -40, "stats": {"happiness": -3, "stress": 4}}}]},
-        {"label": "Put in your own forty", "outcomes": [{"text": "It was easier. It was short again the next week.", "fx": {"cash": -80, "stats": {"happiness": -3, "stress": 4}}}]}
-      ] },
-    {"id": "rent_from_you", "title": "They hate asking", "tone": "bad", "weight": 2, "when": {"age": [14, 17], "wealth": ["poor", "working"], "cash": [300, null], "hasParent": true},
+        {
+          "label": "Take the shifts",
+          "outcomes": [
+            {
+              "text": "You did your homework on the counter between customers, and your shoes smelled like the fryer. The number in your account was the biggest you had ever seen.",
+              "fx": {"cash": 1700, "stats": {"discipline": 2, "stress": 6}, "gpa": -0.12}
+            }
+          ]
+        },
+        {
+          "label": "Say weekends only",
+          "outcomes": [
+            {
+              "text": "He sighed and wrote it down. The next month he made you the one who trains people.",
+              "fx": {"cash": 250, "stats": {"discipline": 2, "reputation": 2}, "gpa": 0.04}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rent_from_you",
+      "title": "They hate asking",
+      "tone": "bad",
+      "weight": 2,
+      "when": {"age": [14, 17], "wealth": ["poor", "working"], "cash": [300, null], "hasParent": true},
       "text": "Your {parentRole} knocks on your open door. The car needed a part, and the rent is due Friday. You both know how much you have saved, and what it is for. Nobody in this house likes asking.",
       "amounts": {"help": {"cash": 0.6, "min": 200, "max": 1800}},
       "choices": [
-        {"label": "Give them what they need", "detail": "{help} from your savings", "cost": "help", "outcomes": [{"text": "You moved {help} on your phone while they stood there. They held on to the door frame. They said it was a loan and wrote it on the calendar.", "fx": {"cash": "-help", "stats": {"stress": 3}, "rel": {"parents": 14}}, "follow": {"event": "rent_paid_back", "in": [1, 3]}}]},
-        {"label": "Give half", "outcomes": [{"text": "Half got them to Monday, and Monday got them to payday. Nobody was proud of it and nobody moved out.", "fx": {"cash": "-help*0.5", "stats": {"stress": 2}, "rel": {"parents": 7}}}]},
-        {"label": "Say the money is for college", "outcomes": [{"text": "They said of course, right away. The late fee was on the counter for a week, face up.", "fx": {"stats": {"happiness": -3, "stress": 5}, "rel": {"parents": -8}}}]}
-      ] },
-    {"id": "rent_paid_back", "title": "The calendar", "tone": "mixed", "weight": 0, "scheduled": true, "when": {"age": [15, 21]},
+        {
+          "label": "Give them what they need",
+          "detail": "{help} from your savings",
+          "cost": "help",
+          "outcomes": [
+            {
+              "text": "You moved {help} on your phone while they stood there. They held on to the door frame. They said it was a loan and wrote it on the calendar.",
+              "fx": {"cash": "-help", "stats": {"stress": 3}, "rel": {"parents": 14}},
+              "follow": {"event": "rent_paid_back", "in": [1, 3]}
+            }
+          ]
+        },
+        {
+          "label": "Give half",
+          "outcomes": [
+            {
+              "text": "Half got them to Monday, and Monday got them to payday. Nobody was proud of it and nobody moved out.",
+              "fx": {"cash": "-help*0.5", "stats": {"stress": 2}, "rel": {"parents": 7}}
+            }
+          ]
+        },
+        {
+          "label": "Say the money is for college",
+          "outcomes": [
+            {
+              "text": "They said of course, right away. The late fee was on the counter for a week, face up.",
+              "fx": {"stats": {"happiness": -3, "stress": 5}, "rel": {"parents": -8}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rent_paid_back",
+      "title": "The calendar",
+      "tone": "mixed",
+      "weight": 0,
+      "scheduled": true,
+      "when": {"age": [15, 21]},
       "text": "",
       "outcomes": [
-        {"p": 0.6, "text": "Your {parentRole} paid you back the whole {help}, in four parts, and crossed each one off the calendar. The last one had a cupcake with it.", "kind": "good", "fx": {"cash": "help", "stats": {"happiness": 3}, "rel": {"parents": 7}}},
-        {"p": 0.4, "text": "The {help} never came back, and your {parentRole} never stopped bringing it up. You said it was rent. You had lived there too.", "fx": {"stats": {"discipline": 2}, "rel": {"parents": 4}}}
-      ] },
-    {"id": "savings_bond", "title": "The bonds in the Bible", "tone": "good", "weight": 1.2, "when": {"age": [14, 17], "wealth": ["working", "middle"]},
-      "text": "Your great-aunt has been buying a savings bond every birthday since you were born and never told anyone. She hands them over in a plastic bag. They are yours to do something with.",
-      "amounts": {"bonds": [900, 2400]},
-      "choices": [
-        {"label": "Put it all away for later", "outcomes": [{"text": "She nodded like it was a test and you had passed it. It is in an account with your name on it.", "fx": {"cash": "bonds", "stats": {"discipline": 3}}}]},
-        {"label": "Take her out to dinner first", "outcomes": [{"text": "She ordered the lobster and told you about a man named Walter. The rest is in the bank.", "fx": {"cash": "bonds*0.85", "stats": {"happiness": 5}, "rel": {"all": 2}}}]}
-      ] },
-    {"id": "shop_class", "title": "You have good hands", "tone": "good", "weight": 1.5, "when": {"age": [14, 17], "wealth": ["poor", "working", "middle"], "inSchool": true, "notFlag": ["wrench"]},
+        {
+          "p": 0.6,
+          "text": "Your {parentRole} paid you back the whole {help}, in four parts, and crossed each one off the calendar. The last one had a cupcake with it.",
+          "kind": "good",
+          "fx": {"cash": "help", "stats": {"happiness": 3}, "rel": {"parents": 7}}
+        },
+        {
+          "p": 0.4,
+          "text": "The {help} never came back, and your {parentRole} never stopped bringing it up. You said it was rent. You had lived there too.",
+          "fx": {"stats": {"discipline": 2}, "rel": {"parents": 4}}
+        }
+      ]
+    },
+    {
+      "id": "shop_class",
+      "title": "You have good hands",
+      "tone": "good",
+      "weight": 1.5,
+      "when": {"age": [14, 17], "wealth": ["poor", "working", "middle"], "inSchool": true, "notFlag": ["wrench"]},
       "text": "The shop teacher turns your joint over, looks for the gap, and does not find one. He has a second-year class. It is the same period as the honors elective.",
       "choices": [
-        {"label": "Take the shop class", "outcomes": [{"text": "You rebuilt a small engine and then a large one. He knows everybody in town who hires, and he told them about you.", "fx": {"stats": {"happiness": 3, "discipline": 4}, "flag": ["wrench"], "network": 6, "win": "Rebuilt an engine in shop class"}}]},
-        {"label": "Take the honors elective", "outcomes": [{"text": "You read nine novels and argued about all of them. The shop teacher kept your joint on his desk.", "fx": {"stats": {"smarts": 3}, "gpa": 0.07}}]}
-      ] },
-    {"id": "family_lunch", "title": "Lunch on the fortieth floor", "tone": "good", "weight": 1.9, "when": {"age": [15, 17], "wealth": ["rich"]},
+        {
+          "label": "Take the shop class",
+          "outcomes": [
+            {
+              "text": "You rebuilt a small engine and then a large one. He knows everybody in town who hires, and he told them about you.",
+              "fx": {"stats": {"happiness": 3, "discipline": 4}, "flag": ["wrench"], "network": 6, "win": "Rebuilt an engine in shop class"}
+            }
+          ]
+        },
+        {
+          "label": "Take the honors elective",
+          "outcomes": [{"text": "You read nine novels and argued about all of them. The shop teacher kept your joint on his desk.", "fx": {"stats": {"smarts": 3}, "gpa": 0.07}}]
+        }
+      ]
+    },
+    {
+      "id": "family_lunch",
+      "title": "Lunch on the fortieth floor",
+      "tone": "good",
+      "weight": 1.9,
+      "when": {"age": [15, 17], "wealth": ["rich"]},
       "text": "Your grandfather's office has a view of other people's offices. There are four men at lunch, and each of them asks what you are interested in. There is a desk here for the summer, if you want one.",
       "choices": [
-        {"label": "Take the desk", "outcomes": [{"text": "You made copies, sat in on meetings, and learned that nobody at the table knew everything. Two of the four men still send you articles.", "fx": {"cash": 4200, "stats": {"smarts": 1, "discipline": 2}, "network": 16}}]},
-        {"label": "Say you would rather wait tables", "outcomes": [{"text": "There was a pause. Your grandfather laughed first. You carried plates all summer for people like him, and learned what they are like when they are not being asked for anything.", "fx": {"cash": 2100, "stats": {"happiness": 3, "discipline": 5}, "rel": {"parents": -3}}}]}
-      ] },
-    {"id": "trust_papers", "title": "The room with the good pens", "tone": "mixed", "weight": 2, "when": {"age": [16, 17], "wealth": ["rich"]},
+        {
+          "label": "Take the desk",
+          "outcomes": [
+            {
+              "text": "You made copies, sat in on meetings, and learned that nobody at the table knew everything. Two of the four men still send you articles.",
+              "fx": {"cash": 4200, "stats": {"smarts": 1, "discipline": 2}, "network": 16}
+            }
+          ]
+        },
+        {
+          "label": "Say you would rather wait tables",
+          "outcomes": [
+            {
+              "text": "There was a pause. Your grandfather laughed first. You carried plates all summer for people like him, and learned what they are like when they are not being asked for anything.",
+              "fx": {"cash": 2100, "stats": {"happiness": 3, "discipline": 5}, "rel": {"parents": -3}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trust_papers",
+      "title": "The room with the good pens",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"age": [16, 17], "wealth": ["rich"]},
       "text": "The lawyer has flagged the pages with small yellow tabs. There is a trust, and it opens when you are twenty-five, and there are rules about it that somebody wrote before you were born.",
       "choices": [
-        {"label": "Read every page, then sign", "outcomes": [{"text": "It took two hours, and the lawyer stopped checking his watch after the first one. You asked for one change and they made it.", "fx": {"stats": {"smarts": 2, "discipline": 3, "reputation": 2}}, "follow": {"event": "trust_opens", "in": [8, 9]}}]},
-        {"label": "Ask them to give part of it away", "outcomes": [{"text": "The room went still. In the end a third of it went to a clinic across town, with nobody's name on the wall. Your {parentRole} looked at you differently after that.", "fx": {"stats": {"happiness": 4}, "rel": {"parents": 5}, "impact": 14}, "follow": {"event": "trust_opens_small", "in": [8, 9]}}]}
-      ] },
-    {"id": "trust_opens", "title": "Twenty-five", "tone": "good", "news": 4, "weight": 0, "scheduled": true, "when": {},
+        {
+          "label": "Read every page, then sign",
+          "outcomes": [
+            {
+              "text": "It took two hours, and the lawyer stopped checking his watch after the first one. You asked for one change and they made it.",
+              "fx": {"stats": {"smarts": 2, "discipline": 3, "reputation": 2}},
+              "follow": {"event": "trust_opens", "in": [8, 9]}
+            }
+          ]
+        },
+        {
+          "label": "Ask them to give part of it away",
+          "outcomes": [
+            {
+              "text": "The room went still. In the end a third of it went to a clinic across town, with nobody's name on the wall. Your {parentRole} looked at you differently after that.",
+              "fx": {"stats": {"happiness": 4}, "rel": {"parents": 5}, "impact": 14},
+              "follow": {"event": "trust_opens_small", "in": [8, 9]}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trust_opens",
+      "title": "Twenty-five",
+      "tone": "good",
+      "news": 4,
+      "weight": 0,
+      "scheduled": true,
+      "when": {},
       "text": "",
       "outcomes": [
-        {"text": "The trust opened on a Tuesday. A number appeared in your account that you had known about for years and still had to sit down for. It was $180,000, and one page of advice.", "fx": {"cash": 180000, "stats": {"happiness": 3, "stress": 2}}}
-      ] },
-    {"id": "trust_opens_small", "title": "Twenty-five", "tone": "good", "news": 4, "weight": 0, "scheduled": true, "when": {},
+        {
+          "text": "The trust opened on a Tuesday. A number appeared in your account that you had known about for years and still had to sit down for. It was $180,000, and one page of advice.",
+          "fx": {"cash": 180000, "stats": {"happiness": 3, "stress": 2}}
+        }
+      ]
+    },
+    {
+      "id": "trust_opens_small",
+      "title": "Twenty-five",
+      "tone": "good",
+      "news": 4,
+      "weight": 0,
+      "scheduled": true,
+      "when": {},
       "text": "",
       "outcomes": [
-        {"text": "The trust opened on a Tuesday, two thirds of what it might have been. It was $120,000. The same week the clinic sent a letter with a photo of its new waiting room.", "fx": {"cash": 120000, "stats": {"happiness": 5}, "impact": 4}}
-      ] },
-    {"id": "empty_house", "title": "The house is empty until Sunday", "tone": "mixed", "weight": 1.6, "when": {"age": [15, 17], "wealth": ["upper", "rich"], "hasFriend": true},
+        {
+          "text": "The trust opened on a Tuesday, two thirds of what it might have been. It was $120,000. The same week the clinic sent a letter with a photo of its new waiting room.",
+          "fx": {"cash": 120000, "stats": {"happiness": 5}, "impact": 4}
+        }
+      ]
+    },
+    {
+      "id": "empty_house",
+      "title": "The house is empty until Sunday",
+      "tone": "mixed",
+      "weight": 1.6,
+      "when": {"age": [15, 17], "wealth": ["upper", "rich"], "hasFriend": true},
       "text": "Your parents are away until Sunday. You told six people. It is nine o'clock, and there are cars parked down both sides of the road.",
       "choices": [
-        {"label": "Let everybody in", "outcomes": [{"p": 0.5, "text": "It was the night people talked about for a year. You were up until noon with a mop and a list, and nobody ever found out about the lamp.", "fx": {"stats": {"happiness": 6, "reputation": 3}, "rel": {"friend": 9}, "newFriend": true}}, {"p": 0.5, "text": "Somebody drove across the lawn and somebody else called the police. Your parents came home a day early. They did not yell, and it was worse.", "fx": {"cash": -300, "stats": {"stress": 7}, "rel": {"parents": -14}, "trouble": 1}}]},
-        {"label": "Six people, and lock the door", "outcomes": [{"text": "You watched a bad movie and ate everything in the freezer. The other cars found somewhere else to be.", "fx": {"stats": {"happiness": 4}, "rel": {"friend": 8, "parents": 2}}}]}
-      ] },
-    {"id": "custody_weekend", "title": "His weekend, your game", "tone": "mixed", "weight": 1.8, "when": {"age": [12, 17], "flag": ["split"], "parents": [2, 2]},
+        {
+          "label": "Let everybody in",
+          "outcomes": [
+            {
+              "p": 0.5,
+              "text": "It was the night people talked about for a year. You were up until noon with a mop and a list, and nobody ever found out about the lamp.",
+              "fx": {"stats": {"happiness": 6, "reputation": 3}, "rel": {"friend": 9}, "newFriend": true}
+            },
+            {
+              "p": 0.5,
+              "text": "Somebody drove across the lawn and somebody else called the police. Your parents came home a day early. They did not yell, and it was worse.",
+              "fx": {"cash": -300, "stats": {"stress": 7}, "rel": {"parents": -14}, "trouble": 1}
+            }
+          ]
+        },
+        {
+          "label": "Six people, and lock the door",
+          "outcomes": [
+            {
+              "text": "You watched a bad movie and ate everything in the freezer. The other cars found somewhere else to be.",
+              "fx": {"stats": {"happiness": 4}, "rel": {"friend": 8, "parents": 2}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "custody_weekend",
+      "title": "His weekend, your game",
+      "tone": "mixed",
+      "weight": 1.8,
+      "when": {"age": [12, 17], "flag": ["split"], "parents": [2, 2]},
       "text": "It is one parent's weekend and the other parent's birthday, and you have a game in the middle of it. Both of them have said it is up to you.",
       "choices": [
-        {"label": "Tell them to work it out together", "outcomes": [{"text": "It took nine texts and one phone call. They sat four seats apart and both of them saw you play.", "fx": {"stats": {"happiness": 5, "stress": -3}, "rel": {"parents": 7}}}]},
-        {"label": "Pick one and apologize to the other", "outcomes": [{"text": "Whoever you did not pick said they understood. You are tired of people understanding.", "fx": {"stats": {"happiness": -4, "stress": 6}, "rel": {"parents": -3}}}]}
-      ] },
-    {"id": "sibling_secret", "title": "Don't tell them", "tone": "mixed", "weight": 1.3, "when": {"age": [12, 17], "hasSibling": true, "hasParent": true},
+        {
+          "label": "Tell them to work it out together",
+          "outcomes": [
+            {
+              "text": "It took nine texts and one phone call. They sat four seats apart and both of them saw you play.",
+              "fx": {"stats": {"happiness": 5, "stress": -3}, "rel": {"parents": 10}}
+            }
+          ]
+        },
+        {
+          "label": "Pick one and apologize to the other",
+          "outcomes": [
+            {
+              "text": "Whoever you did not pick said they understood. You are tired of people understanding.",
+              "fx": {"stats": {"happiness": -4, "stress": 6}, "rel": {"parents": -4}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sibling_secret",
+      "title": "Don't tell them",
+      "tone": "mixed",
+      "weight": 1.3,
+      "when": {"age": [12, 17], "hasSibling": true, "hasParent": true},
       "text": "{sibling} closes your door and sits on the floor. They are failing two classes, and they have been signing the notices themselves. They want you to promise.",
       "choices": [
-        {"label": "Promise, and help them catch up", "outcomes": [{"p": 0.65, "text": "You did fractions at eleven at night for three months. They passed both classes by a point. Nobody else in the house ever knew.", "fx": {"stats": {"smarts": 1, "stress": 4}, "rel": {"sibling": 17}}}, {"p": 0.35, "text": "You tried. The report card came anyway, and so did the question of what you had known and when.", "fx": {"stats": {"stress": 5}, "rel": {"sibling": 11, "parents": -7}}}]},
-        {"label": "Tell your parents", "outcomes": [{"text": "{sibling} did not talk to you for two months. They passed in June, and in July they threw a towel at your head, which meant it was over.", "fx": {"stats": {"stress": 2}, "rel": {"sibling": -9, "parents": 7}}}]}
-      ] },
-    {"id": "good_suit", "title": "Somebody should say something", "tone": "bad", "weight": 1.1, "when": {"age": [12, 17]},
-      "text": "Your grandfather's funeral is on Saturday. The minister never met him. Your family keeps looking around the kitchen for somebody who can stand up and talk.",
-      "choices": [
-        {"label": "Say you will do it", "outcomes": [{"text": "You talked about the way he salted a tomato. Your voice went once, in the middle. People you did not know held your hand afterward and told you more.", "fx": {"stats": {"discipline": 2, "reputation": 4, "stress": 3}, "rel": {"all": 6}}}]},
-        {"label": "Sit beside your {parentRole}", "outcomes": [{"text": "You had never seen your {parentRole} cry like that. You carried the coats. Then you held a hand, and did not let go of it in the car.", "fx": {"stats": {"happiness": -3}, "rel": {"parents": 11}}}]},
-        {"label": "Say you have a test", "outcomes": [{"text": "You did have a test. You got an eighty-eight.", "fx": {"stats": {"happiness": -4}, "rel": {"parents": -10}, "gpa": 0.03, "regret": "Missed your grandfather's funeral for a test"}}]}
-      ] },
-    {"id": "braces", "title": "Two years of metal", "tone": "mixed", "weight": 1.2, "when": {"age": [11, 14], "wealth": ["middle", "upper", "rich"]},
-      "text": "The orthodontist says two years. You will need the rubber bands every night, and a retainer after that for as long as you like your teeth.",
-      "choices": [
-        {"label": "Wear all of it", "outcomes": [{"text": "You talked with a lisp for a week and flinched at popcorn for two years. Then they came off, and you kept running your tongue over the front ones.", "fx": {"stats": {"happiness": 1, "looks": 8, "discipline": 2}}}]},
-        {"label": "Lose the rubber bands", "outcomes": [{"text": "The bands were in the bottom of your bag, all of them. Your teeth got about half of the way there.", "fx": {"stats": {"looks": 3}, "rel": {"parents": -3}}}]}
-      ] },
-    {"id": "dental_clinic", "title": "The dental school", "tone": "mixed", "weight": 1.2, "when": {"age": [12, 16], "wealth": ["poor", "working"]},
+        {
+          "label": "Promise, and help them catch up",
+          "outcomes": [
+            {
+              "p": 0.65,
+              "text": "You did fractions at eleven at night for three months. They passed both classes by a point. Nobody else in the house ever knew.",
+              "fx": {"stats": {"smarts": 1, "stress": 4}, "rel": {"sibling": 17}}
+            },
+            {
+              "p": 0.35,
+              "text": "You tried. The report card came anyway, and so did the question of what you had known and when.",
+              "fx": {"stats": {"stress": 5}, "rel": {"sibling": 11, "parents": -7}}
+            }
+          ]
+        },
+        {
+          "label": "Tell your parents",
+          "outcomes": [
+            {
+              "text": "{sibling} did not talk to you for two months. They passed in June, and in July they threw a towel at your head, which meant it was over.",
+              "fx": {"stats": {"stress": 2}, "rel": {"sibling": -9, "parents": 7}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dental_clinic",
+      "title": "The dental school",
+      "tone": "mixed",
+      "weight": 1.2,
+      "when": {"age": [12, 16], "wealth": ["poor", "working"]},
       "text": "Your front tooth has been crossing over the other one since fourth grade. The dental school across town takes patients for almost nothing. The person doing it would be a student.",
       "choices": [
-        {"label": "Let the student try", "outcomes": [{"p": 0.8, "text": "She was twenty-five and checked everything twice. It took three times as long as it should have. She took a picture of your teeth at the end and looked prouder than you did.", "fx": {"cash": -90, "stats": {"health": 1, "happiness": 4, "looks": 6}}}, {"p": 0.2, "text": "It took fourteen months, and one of them hurt. They came out straighter, not straight.", "fx": {"cash": -90, "stats": {"looks": 2, "stress": 3}}}]},
-        {"label": "Smile with your mouth closed", "outcomes": [{"text": "You are in eleven school pictures with your lips together. People say you look serious.", "fx": {"stats": {"happiness": -3, "looks": -2, "discipline": 1}}}]}
-      ] },
-    {"id": "play_hurt", "title": "Fourth quarter", "tone": "mixed", "weight": 1.1, "when": {"age": [15, 17], "team": ["football", "basketball"], "role": ["starter", "captain", "star"]},
+        {
+          "label": "Let the student try",
+          "outcomes": [
+            {
+              "p": 0.8,
+              "text": "She was twenty-five and checked everything twice. It took three times as long as it should have. She took a picture of your teeth at the end and looked prouder than you did.",
+              "fx": {"cash": -90, "stats": {"health": 2, "happiness": 4, "looks": 10}}
+            },
+            {
+              "p": 0.2,
+              "text": "It took fourteen months, and one of them hurt. They came out straighter, not straight.",
+              "fx": {"cash": -90, "stats": {"looks": 3, "stress": 3}}
+            }
+          ]
+        },
+        {
+          "label": "Smile with your mouth closed",
+          "outcomes": [
+            {
+              "text": "You are in eleven school pictures with your lips together. People say you look serious.",
+              "fx": {"stats": {"happiness": -3, "looks": -3, "discipline": 2}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "play_hurt",
+      "title": "Fourth quarter",
+      "tone": "mixed",
+      "weight": 1.1,
+      "when": {"age": [15, 17], "team": ["football", "basketball"], "role": ["starter", "captain", "star"]},
       "text": "You heard something in your knee at the half, and it has been getting tighter. The coach asks if you can go. There is a man in the stands with a clipboard and a college hat.",
       "choices": [
-        {"label": "Say you can go", "boost": {"health": 0.004}, "outcomes": [{"p": 0.45, "text": "You played eleven minutes on it and scored. The man with the clipboard wrote something down. It was only a sprain.", "fx": {"stats": {"health": -2, "happiness": 5, "reputation": 6}, "network": 6}}, {"p": 0.55, "text": "It went on a cut that you had made a thousand times. There was surgery, and a brace, and a year. You can still feel stairs.", "fx": {"stats": {"health": -13, "happiness": -7, "stress": 5}, "regret": "Played on a knee you knew was hurt"}}]},
-        {"label": "Tell him the truth", "outcomes": [{"text": "It was a partial tear. The doctor said ten more minutes would have been the whole thing. You watched the end on the bench with ice on it.", "fx": {"stats": {"health": 2, "happiness": -1, "discipline": 4, "reputation": 1}}}]}
-      ] },
-    {"id": "robot_dies", "title": "The robot will not turn left", "tone": "mixed", "weight": 2, "when": {"age": [12, 17], "club": ["robotics"], "inSchool": true},
+        {
+          "label": "Say you can go",
+          "boost": {"health": 0.004},
+          "outcomes": [
+            {
+              "p": 0.45,
+              "text": "You played eleven minutes on it and scored. The man with the clipboard wrote something down. It was only a sprain.",
+              "fx": {"stats": {"health": -2, "happiness": 5, "reputation": 6}, "network": 6}
+            },
+            {
+              "p": 0.55,
+              "text": "It went on a cut that you had made a thousand times. There was surgery, and a brace, and a year. You can still feel stairs.",
+              "fx": {"stats": {"health": -13, "happiness": -7, "stress": 5}, "regret": "Played on a knee you knew was hurt"}
+            }
+          ]
+        },
+        {
+          "label": "Tell him the truth",
+          "outcomes": [
+            {
+              "text": "It was a partial tear. The doctor said ten more minutes would have been the whole thing. You watched the end on the bench with ice on it.",
+              "fx": {"stats": {"health": 2, "happiness": -1, "discipline": 4, "reputation": 1}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "robot_dies",
+      "title": "The robot will not turn left",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"age": [12, 17], "club": ["robotics"], "inSchool": true},
       "text": "It is forty minutes before the regional round, and the robot will not turn left. There are five of you around a folding table. Everyone is looking at the code, and you are looking at the wiring.",
       "choices": [
-        {"label": "Say it is the wiring", "boost": {"smarts": 0.005}, "outcomes": [{"p": 0.65, "text": "It was one loose pin. You finished second, and a woman from an engineering school asked who had found it.", "fx": {"stats": {"happiness": 6, "smarts": 3, "reputation": 4}, "network": 8, "win": "Found the fault that saved the robotics final"}}, {"p": 0.35, "text": "It was not the wiring. You lost eleven minutes and the round, and nobody was mean about it, which was its own thing.", "fx": {"stats": {"happiness": -3, "smarts": 2, "stress": 5}}}]},
-        {"label": "Build it to only turn right", "outcomes": [{"text": "It went around the course in a spiral and finished sixth. The judges gave you an award they had made up on the spot.", "fx": {"stats": {"happiness": 5, "smarts": 2}, "rel": {"friend": 5}}}]}
-      ] },
-    {"id": "understudy", "title": "The lead has lost her voice", "tone": "mixed", "weight": 2, "when": {"age": [12, 17], "club": ["drama"], "inSchool": true},
+        {
+          "label": "Say it is the wiring",
+          "boost": {"smarts": 0.005},
+          "outcomes": [
+            {
+              "p": 0.65,
+              "text": "It was one loose pin. You finished second, and a woman from an engineering school asked who had found it.",
+              "fx": {"stats": {"happiness": 6, "smarts": 3, "reputation": 4}, "network": 8, "win": "Found the fault that saved the robotics final"}
+            },
+            {
+              "p": 0.35,
+              "text": "It was not the wiring. You lost eleven minutes and the round, and nobody was mean about it, which was its own thing.",
+              "fx": {"stats": {"happiness": -3, "smarts": 2, "stress": 5}}
+            }
+          ]
+        },
+        {
+          "label": "Build it to only turn right",
+          "outcomes": [
+            {
+              "text": "It went around the course in a spiral and finished sixth. The judges gave you an award they had made up on the spot.",
+              "fx": {"stats": {"happiness": 5, "smarts": 2}, "rel": {"friend": 5}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "understudy",
+      "title": "The lead has lost her voice",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"age": [12, 17], "club": ["drama"], "inSchool": true},
       "text": "It is six o'clock and the lead can't speak above a whisper. The director walks down the row of you with a script in her hand, and she slows down.",
       "choices": [
-        {"label": "Say you know every line", "boost": {"smarts": 0.003}, "outcomes": [{"p": 0.7, "text": "You did know every line, and you found out you knew what they meant. You heard four hundred people stop moving.", "fx": {"stats": {"happiness": 8, "looks": 1, "reputation": 6}, "network": 3, "win": "Stepped into the lead with an hour to go"}}, {"p": 0.3, "text": "You knew every line but one. Someone fed it to you from the dark, and only the first three rows could tell.", "fx": {"stats": {"happiness": 3, "reputation": 2, "stress": 5}}}]},
-        {"label": "Look at the floor", "outcomes": [{"text": "She walked past. The girl next to you said yes. You ran the lights, and you ran them perfectly.", "fx": {"stats": {"happiness": -3, "discipline": 1}}}]}
-      ] },
-    {"id": "debate_final", "title": "The other side", "tone": "mixed", "weight": 2, "when": {"age": [12, 17], "club": ["debate"], "inSchool": true},
+        {
+          "label": "Say you know every line",
+          "boost": {"smarts": 0.003},
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "You did know every line, and you found out you knew what they meant. You heard four hundred people stop moving.",
+              "fx": {"stats": {"happiness": 8, "looks": 1, "reputation": 6}, "network": 3, "win": "Stepped into the lead with an hour to go"}
+            },
+            {
+              "p": 0.3,
+              "text": "You knew every line but one. Someone fed it to you from the dark, and only the first three rows could tell.",
+              "fx": {"stats": {"happiness": 3, "reputation": 2, "stress": 5}}
+            }
+          ]
+        },
+        {
+          "label": "Look at the floor",
+          "outcomes": [
+            {
+              "text": "She walked past. The girl next to you said yes. You ran the lights, and you ran them perfectly.",
+              "fx": {"stats": {"happiness": -3, "discipline": 1}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "debate_final",
+      "title": "The other side",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"age": [12, 17], "club": ["debate"], "inSchool": true},
       "text": "You win the coin toss for the state semifinal and draw the side you believe is wrong. You have nine minutes to prepare. Your partner is already writing.",
       "choices": [
-        {"label": "Argue it as well as it can be argued", "boost": {"smarts": 0.005}, "outcomes": [{"p": 0.6, "text": "You won, and it bothered you for days. The judge was an attorney. She told you to come see her about a summer job when you were old enough.", "fx": {"stats": {"smarts": 4, "reputation": 5, "stress": 2}, "network": 8}}, {"p": 0.4, "text": "You lost on points, two to one. The one asked where you were going to college.", "fx": {"stats": {"smarts": 3, "reputation": 1}, "network": 4}}]},
-        {"label": "Ask to trade sides", "outcomes": [{"text": "You can't, and asking cost you two of the nine minutes. You lost to a pair of twins from a prep school.", "fx": {"stats": {"happiness": -3, "smarts": 1, "stress": 4}}}]}
-      ] },
-    {"id": "solo", "title": "Eight measures alone", "tone": "mixed", "weight": 2, "when": {"age": [12, 17], "club": ["band"], "inSchool": true},
+        {
+          "label": "Argue it as well as it can be argued",
+          "boost": {"smarts": 0.005},
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "You won, and it bothered you for days. The judge was an attorney. She told you to come see her about a summer job when you were old enough.",
+              "fx": {"stats": {"smarts": 4, "reputation": 5, "stress": 2}, "network": 8}
+            },
+            {
+              "p": 0.4,
+              "text": "You lost on points, two to one. The one asked where you were going to college.",
+              "fx": {"stats": {"smarts": 3, "reputation": 1}, "network": 4}
+            }
+          ]
+        },
+        {
+          "label": "Ask to trade sides",
+          "outcomes": [
+            {
+              "text": "You can't, and asking cost you two of the nine minutes. You lost to a pair of twins from a prep school.",
+              "fx": {"stats": {"happiness": -3, "smarts": 1, "stress": 4}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solo",
+      "title": "Eight measures alone",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"age": [12, 17], "club": ["band"], "inSchool": true},
       "text": "The director hands out the parts, and there are eight measures in yours with nobody else in them. It is the spring concert. It is recorded.",
       "choices": [
-        {"label": "Practice it every night", "outcomes": [{"text": "You played it in the dark in your room until your family could hum it. On the night you did not think about it at all. There was a breath after the last note before anyone clapped.", "fx": {"stats": {"happiness": 7, "smarts": 1, "discipline": 4, "reputation": 3}}}]},
-        {"label": "Ask her to give it to someone else", "outcomes": [{"text": "She gave it to a freshman. He was fine. You mouthed the whole thing.", "fx": {"stats": {"happiness": -4, "stress": -3}}}]}
-      ] },
-    {"id": "council_vote", "title": "The parking lot vote", "tone": "mixed", "weight": 2, "when": {"age": [14, 17], "club": ["council"], "inSchool": true},
+        {
+          "label": "Practice it every night",
+          "outcomes": [
+            {
+              "text": "You played it in the dark in your room until your family could hum it. On the night you did not think about it at all. There was a breath after the last note before anyone clapped.",
+              "fx": {"stats": {"happiness": 7, "smarts": 2, "discipline": 10, "reputation": 7}}
+            }
+          ]
+        },
+        {
+          "label": "Ask her to give it to someone else",
+          "outcomes": [{"text": "She gave it to a freshman. He was fine. You mouthed the whole thing.", "fx": {"stats": {"happiness": -4, "stress": -3}}}]
+        }
+      ]
+    },
+    {
+      "id": "council_vote",
+      "title": "The parking lot vote",
+      "tone": "mixed",
+      "weight": 2,
+      "when": {"age": [14, 17], "club": ["council"], "inSchool": true},
       "text": "The school wants to close the student lot to seniors who owe lunch money. You have the deciding vote on the student side. The principal has bought everybody pizza.",
       "choices": [
-        {"label": "Vote no and say why", "outcomes": [{"text": "You said it was a tax on being broke, and it ended up in the local paper. The rule went away. The lunch lady gave you extra for the rest of the year.", "fx": {"stats": {"reputation": 8, "stress": 3}, "impact": 5, "network": 4}}]},
-        {"label": "Vote yes", "outcomes": [{"text": "It passed. A senior you knew from the bus started walking from the church lot, a half mile each way, in the dark.", "fx": {"stats": {"happiness": -3, "reputation": -3}, "network": 5}}]}
-      ] },
-    {"id": "food_line", "title": "A name on the list", "tone": "mixed", "weight": 2, "when": {"age": [12, 17], "club": ["volunteer"]},
-      "text": "You are checking names at the food bank on Saturday morning. The next name on the list is somebody from your history class. They have seen you too.",
-      "choices": [
-        {"label": "Hand over your clipboard and carry a box", "outcomes": [{"text": "You carried it to the car and talked about the history test. On Monday they sat next to you. Neither of you ever said a word about it.", "fx": {"stats": {"happiness": 3, "reputation": 2}, "newFriend": true, "impact": 5}}]},
-        {"label": "Look at the list, not at them", "outcomes": [{"text": "You found the name, made the check mark, and said next. They changed seats in history.", "fx": {"stats": {"happiness": -4, "stress": 2}}}]}
-      ] },
-    {"id": "five_in_car", "title": "Five people, four seat belts", "tone": "bad", "weight": 2.4, "when": {"age": [16, 18], "car": true, "hasFriend": true},
+        {
+          "label": "Vote no and say why",
+          "outcomes": [
+            {
+              "text": "You said it was a tax on being broke, and it ended up in the local paper. The rule went away. The lunch lady gave you extra for the rest of the year.",
+              "fx": {"stats": {"reputation": 8, "stress": 3}, "impact": 5, "network": 4}
+            }
+          ]
+        },
+        {
+          "label": "Vote yes",
+          "outcomes": [
+            {
+              "text": "It passed. A senior you knew from the bus started walking from the church lot, a half mile each way, in the dark.",
+              "fx": {"stats": {"happiness": -3, "reputation": -3}, "network": 5}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "five_in_car",
+      "title": "Five people, four seat belts",
+      "tone": "bad",
+      "weight": 2.4,
+      "when": {"age": [16, 18], "car": true, "hasFriend": true},
       "text": "There are five people in your {car} and four seat belts. {friend} says take the hill road, and somebody in the back starts counting down.",
       "choices": [
-        {"label": "Pull over until everybody sits down", "outcomes": [{"text": "They groaned, and somebody got out and walked. {friend} rode in front with the window down and did not say anything for a while.", "fx": {"stats": {"discipline": 3, "stress": 1}, "rel": {"friend": -4}}}]},
-        {"label": "Take the hill road", "outcomes": [{"p": 0.68, "text": "All four tires left the ground. You have never heard five people scream like that and then laugh like that.", "fx": {"stats": {"happiness": 6, "discipline": -2}, "rel": {"friend": 9}, "carCondition": -4}}, {"p": 0.32, "text": "All four tires left the ground and two of them came down in the ditch. Everybody walked away. Everybody's parents were there within the hour.", "fx": {"stats": {"stress": 8}, "rel": {"parents": -12, "friend": -5}, "accident": true, "trouble": 1, "regret": "Crashed with four friends in the car"}}]}
-      ] },
-    {"id": "teen_breakdown", "title": "Steam", "tone": "mixed", "news": 1, "weight": 2, "when": {"age": [16, 19], "car": true, "carCondition": [0, 74]},
+        {
+          "label": "Pull over until everybody sits down",
+          "outcomes": [
+            {
+              "text": "They groaned, and somebody got out and walked. {friend} rode in front with the window down and did not say anything for a while.",
+              "fx": {"stats": {"discipline": 3, "stress": 1}, "rel": {"friend": -4}}
+            }
+          ]
+        },
+        {
+          "label": "Take the hill road",
+          "outcomes": [
+            {
+              "p": 0.68,
+              "text": "All four tires left the ground. You have never heard five people scream like that and then laugh like that.",
+              "fx": {"stats": {"happiness": 6, "discipline": -2}, "rel": {"friend": 9}, "carCondition": -4}
+            },
+            {
+              "p": 0.32,
+              "text": "All four tires left the ground and two of them came down in the ditch. Everybody walked away. Everybody's parents were there within the hour.",
+              "fx": {"stats": {"stress": 8}, "rel": {"parents": -12, "friend": -5}, "accident": true, "trouble": 1, "regret": "Crashed with four friends in the car"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teen_breakdown",
+      "title": "Steam",
+      "tone": "mixed",
+      "news": 1,
+      "weight": 2,
+      "when": {"age": [16, 19], "car": true, "carCondition": [0, 74]},
       "text": "There is steam coming out of your {car} at a red light, and the needle is where the needle should not be. You have a phone, a gallon of water in the trunk, and about four minutes before the light has changed three times.",
       "amounts": {"cost": [180, 460]},
       "choices": [
-        {"label": "Shut it off and call somebody who knows cars", "outcomes": [{"text": "A neighbor walked you through it on the phone. It was a hose, eleven dollars. You put it on yourself with your knuckles bleeding.", "fx": {"cash": -11, "stats": {"discipline": 2}, "carCondition": 4, "flag": ["wrench"], "carNote": "Replaced a hose in a parking lot, by hand"}}]},
-        {"label": "Have it towed", "outcomes": [{"text": "It was a hose. The bill said hose and then a much larger number under it.", "fx": {"cash": "-cost", "carCondition": 4, "carNote": "Towed home with a bad hose, {cost}"}}]},
-        {"label": "Keep driving, it is only a mile", "outcomes": [{"text": "It made the mile. It has not been right since.", "fx": {"stats": {"stress": 4}, "carCondition": -16, "carNote": "Driven a mile while it was overheating"}}]}
-      ] },
-    {"id": "first_ticket", "title": "Your license, please", "tone": "mixed", "weight": 1.7, "when": {"age": [16, 18], "car": true},
-      "text": "The officer is not much older than your cousin. You were doing fifty-one in a thirty-five. Your hands are at ten and two now, which is a little late.",
-      "amounts": {"fine": [160, 290]},
-      "choices": [
-        {"label": "Say you were speeding and you are sorry", "outcomes": [{"p": 0.4, "text": "She looked at your license for a long time and gave you a warning. She said her brother was your age once.", "fx": {"stats": {"discipline": 3, "stress": 1}}}, {"p": 0.6, "text": "She said she appreciated it, and wrote the ticket. Your insurance company appreciated it too.", "fx": {"cash": "-fine", "stats": {"discipline": 2}, "rel": {"parents": -3}}}]},
-        {"label": "Say you didn't see the sign", "outcomes": [{"text": "She pointed at it. It was behind you, and it was large, and it had a flashing light on it.", "fx": {"cash": "-fine", "stats": {"stress": 3}, "rel": {"parents": -5}, "trouble": 1}}]}
-      ] }
+        {
+          "label": "Shut it off and call somebody who knows cars",
+          "outcomes": [
+            {
+              "text": "A neighbor walked you through it on the phone. It was a hose, eleven dollars. You put it on yourself with your knuckles bleeding.",
+              "fx": {"cash": -11, "stats": {"discipline": 2}, "carCondition": 4, "flag": ["wrench"], "carNote": "Replaced a hose in a parking lot, by hand"}
+            }
+          ]
+        },
+        {
+          "label": "Have it towed",
+          "outcomes": [
+            {
+              "text": "It was a hose. The bill said hose and then a much larger number under it.",
+              "fx": {"cash": "-cost", "carCondition": 4, "carNote": "Towed home with a bad hose, {cost}"}
+            }
+          ]
+        },
+        {
+          "label": "Keep driving, it is only a mile",
+          "outcomes": [
+            {
+              "text": "It made the mile. It has not been right since.",
+              "fx": {"stats": {"stress": 4}, "carCondition": -16, "carNote": "Driven a mile while it was overheating"}
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

@@ -313,6 +313,9 @@ export const renovationById = index(HOMES.renovations)
 export const specialtyById = index(SPECIALTIES)
 export const trackById = index(TRACKS)
 export const eventById = index(EVENTS)
+const eventIds = new Set(EVENTS.map(e => e.id))
+/** The same, for ids out of a save. An event may have been cut since it was written. */
+export const findEvent = (id: string | undefined) => (id !== undefined && eventIds.has(id) ? eventById(id) : undefined)
 export const gradProgram = (id: string) => GRAD_PROGRAMS.find(p => p.id === id)
 export const programName = (id: string) => gradProgram(id)?.name ?? schoolType(id).name
 

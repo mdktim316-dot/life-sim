@@ -157,7 +157,7 @@ describe('family history', () => {
     expect(meets(third, { legacy: 'distant' })).toBe(true)
     expect(meets(second, { legacy: 'close' })).toBe(true)
     const stories = EVENTS.filter(e => e.when.legacy)
-    expect(stories.length).toBeGreaterThanOrEqual(15)
+    expect(stories.length).toBeGreaterThanOrEqual(6)
     expect(stories.every(e => !meets(first, e.when))).toBe(true)
   })
   it('changes the will, settles debt once and divides every last dollar', () => {

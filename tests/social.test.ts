@@ -87,7 +87,7 @@ describe('the social side of school', () => {
     expect(list.length).toBeGreaterThanOrEqual(40)
     for (const e of list) {
       expect(!!e.when.stage || !!e.when.campus, e.id).toBe(true)
-      expect(e.choices!.some(c => c.cost === undefined && !c.when), e.id).toBe(true)
+      if (e.choices) expect(e.choices.some(c => c.cost === undefined && !c.when), e.id).toBe(true)
       if (e.when.stage) expect(JSON.stringify(e), e.id).not.toMatch(/\b(kiss|girlfriend|boyfriend|crush|beer|drunk)\b/i)
     }
   })

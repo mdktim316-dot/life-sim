@@ -1,4 +1,4 @@
-import { AERO, EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, PROS, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById } from '../data'
+import { AERO, EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, PROS, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById, findEvent } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
 import { big, bump, clamp, fresh, inline, isMinor, lerp, money, regret, round, say, tell, uid, win, news } from '../util'
@@ -362,8 +362,10 @@ function fire(life: Life, event: GameEvent, carried: Ctx = {}) {
 }
 
 export function resolveEvent(life: Life, eventId: string, option: string, ctx: Ctx) {
-  const event = eventById(eventId)
-  const choice = event.choices![Number(option)]
+  const event = findEvent(eventId)
+  const choice = event?.choices?.[Number(option)]
+  // An old save can hold a card that has been cut or turned into a log line since
+  if (!event || !choice) return
   const rng = new Rng(hash(`${life.seed}|${life.turn}|resolve|${event.id}|${option}`))
   const outcome = pickOutcome(life, choice.outcomes, choice.boost, rng)
   const price = choice.cost === undefined ? 0 : Number(ctx[`cost${option}`] ?? Math.abs(amountOf(life, choice.cost, rng, ctx)))
@@ -468,35 +470,36 @@ function aeroMoment(life: Life, before: Map<string, number>): boolean {
 /** Drawn on their own, so the rest of life never has to compete with them */
 const APART = new Set([MOMENT, TEAM, PRO, FLIGHT])
 
-/** Old choices come back first, then up to two new events that fit your life. */
+/** What a list of [from this age, share] says for an age. */
+const atAge = (steps: number[][], age: number) => steps.reduce((v, [from, share]) => (age >= from ? share : v), 0)
+
+/**
+ * Old choices come back first. Then maybe one new decision: often from 13 to 30, less from 30, rarely from 50.
+ * Small things are drawn apart, as a line in the log that never stops the year.
+ */
 export function eventsYear(life: Life) {
   const due = life.memory.scheduled.filter(s => s.turn <= life.turn)
   life.memory.scheduled = life.memory.scheduled.filter(s => s.turn > life.turn)
-  let shown = 0
   for (const item of due) {
-    const event = eventById(item.event)
+    const event = findEvent(item.event)
+    if (!event) continue
     if (COSTS_JOB.has(event.id) && isResident(life)) { life.memory.scheduled.push({ ...item, turn: life.turn + 1 }); continue }
     const around = stillAround(life, event, item.ctx)
     if (!around && event.gone) fire(life, eventById(event.gone), item.ctx)
     if (!around || !meets(life, event.when)) continue
     fire(life, event, item.ctx)
-    shown++
   }
   const cfg = balance(life).events
   const rng = stream(life, 'events')
-  const roll = rng.next()
-  const odds = life.age < 5 ? cfg.toddler : isMinor(life) ? cfg.childhood : cfg.count
-  let count = roll < odds[0] ? 0 : roll < odds[0] + odds[1] ? 1 : 2
-  count = Math.max(0, Math.min(count, cfg.maxPerYear - shown - life.pending.length))
   const stories = storiesFor(life)
   const before = new Map((life.setup.eventsSeen ?? []).map((id, i, all) => [id, (i + 1) / all.length]))
   // The same kind of trouble waits a while before it comes back in a new form
   const busy = new Set(EVENTS.filter(e => e.topic && life.turn - (life.memory.seen[e.id] ?? -99) < ((cfg.gap as Record<string, number>)[e.topic] ?? cfg.gap.other)).map(e => e.topic!))
   if (life.memory.flags.burned === life.turn) burnedOut(life, before, rng)
-  if (count + shown + life.pending.length < cfg.maxPerYear + 1 && (teamMoment(life, before) || schoolMoment(life, before) || proMoment(life, before) || aeroMoment(life, before))) count = Math.min(count, cfg.maxPerYear - 1)
-  for (let i = 0; i < count; i++) {
+  const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.story || e.when.trend || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (e.when.track ? cfg.track : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1) * unread(before, e.id) * (e.cause && !e.story ? cfg.cause : 1)
+  const draw = (cards: boolean) => {
     const open = EVENTS.filter(e => {
-      if (e.scheduled || APART.has(e.topic ?? '') || (e.story && !stories.includes(e.id))) return false
+      if (e.scheduled || !!e.choices !== cards || APART.has(e.topic ?? '') || (e.story && !stories.includes(e.id))) return false
       // Not every life gets the same bad luck, or the same good luck
       if (!inThisLife(life, e)) return false
       // Grown-up events never reach a kid unless they say so
@@ -504,8 +507,13 @@ export function eventsYear(life: Life) {
       if (life.memory.seen[e.id] !== undefined || (e.topic && busy.has(e.topic)) || !fits(life, e)) return false
       return meets(life, e.when)
     })
-    if (!open.length) return
-    const weight = (e: GameEvent) => e.weight * (e.tone === 'bad' ? cfg.badWeight : e.tone === 'good' ? cfg.goodWeight : 1) * (e.when.group || e.story || e.when.trend || e.when.partner || e.when.kids || e.when.kidAge || e.when.career || e.when.program || e.when.club ? 2.2 : 1) * (e.when.track ? cfg.track : 1) * (isMinor(life) && e.when.wealth ? cfg.homeWeight : 1) * unread(before, e.id) * (e.cause && !e.story ? cfg.cause : 1)
-    fire(life, rng.weighted(open, weight))
+    if (open.length) fire(life, rng.weighted(open, weight))
+  }
+  if (rng.chance(atAge(cfg.lines, life.age))) draw(false)
+  // Without a home there is always something to decide
+  const pace = Math.max(atAge(cfg.pace, life.age), life.housing === 'homeless' ? cfg.noHome : 0)
+  for (let i = 0; i < cfg.maxPerYear && life.pending.length < cfg.maxPerYear; i++) {
+    if (!rng.chance(pace * (life.pending.length ? cfg.again : 1))) break
+    if (i > 0 || !(teamMoment(life, before) || schoolMoment(life, before) || proMoment(life, before) || aeroMoment(life, before))) draw(true)
   }
 }

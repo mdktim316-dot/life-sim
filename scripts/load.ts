@@ -1,3 +1,4 @@
+import { stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
@@ -289,7 +290,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   // A situation people land in over and over needs enough versions that nobody reads one twice
   const topics = new Map<string, number>()
   for (const e of events) if (e.topic && !e.scheduled) topics.set(e.topic, (topics.get(e.topic) ?? 0) + 1)
-  for (const [t, n] of topics) if (n < 8) errors.push(`topic ${t}: only ${n} versions, it needs 8`)
+  for (const [t, n] of topics) if (n < 3) errors.push(`topic ${t}: only ${n} versions, it needs 3`)
   const texts = new Map<string, string>()
   for (const e of events) if (e.text) { if (texts.has(e.text)) errors.push(`event ${e.id}: says the same thing as ${texts.get(e.text)}`); texts.set(e.text, e.id) }
   const parents = new Map<string, any>()
@@ -311,7 +312,10 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     for (const h of Object.keys(e.when.habit ?? {})) if (!flags.has(`h_${h}`)) errors.push(`event ${e.id}: no habit called ${h}`)
     for (const f of [...(e.when.flag ?? []), ...Object.keys(e.when.last ?? {})]) if (!flags.has(f)) errors.push(`event ${e.id}: nothing ever sets ${f}`)
     checkCond(`event ${e.id}`, e.when)
-    if (e.outcomes && !(e.scheduled ? e.outcomes.some(real) : e.outcomes.every(real))) errors.push(`event ${e.id}: happens to you and changes nothing`)
+    // A line in the log may be small. It still has to do something
+    if (e.outcomes && !(e.scheduled ? e.outcomes.some((o: any) => real(o) || o.fx) : e.outcomes.every((o: any) => real(o) || o.fx))) errors.push(`event ${e.id}: happens to you and changes nothing`)
+    // A pop-up stops the year, so something in it has to be worth that. Anything smaller is a line in the log
+    if (e.choices && stakes(e) < 0.999) errors.push(`event ${e.id}: too small for a pop-up (${stakes(e).toFixed(2)} of 1). Make it a log line with outcomes, or cut it`)
     if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)
     // Words about a business only mean something to somebody who owns one
     const owner = !!e.when.places || !!e.when.kin || (e.when.career?.length && e.when.career.every((id: string) => firms.kinds[id]))

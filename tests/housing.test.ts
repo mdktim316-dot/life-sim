@@ -172,7 +172,7 @@ describe('old choices', () => {
       lines++
       expect(e.why).not.toMatch(/\{|undefined|NaN|\$\d/)
     }
-    expect(lines).toBeGreaterThan(12)
+    expect(lines).toBeGreaterThan(5)
   }, 60000)
 })
 

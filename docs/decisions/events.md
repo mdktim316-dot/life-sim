@@ -3,13 +3,17 @@
 ## Events
 
 - **Every event moves something real:** money, career, family, friends, health, school, looks, reputation, a car or a home, or sets up something later. The data check fails if one does not. What changed is listed in a few words, like "Health -4, Parents +3".
-- Two a year at most. A quiet year gets one line. Random events can slow you down and never end a path on their own.
+- **A pop-up is a real decision or big news.** It has to change money, career, family, health, home or a long story. `scripts/stakes.ts` scores every one, and the data check fails below 1 (about $2,000, or a real step in a job, a relationship or a body). Mood alone almost never counts. Anything smaller is an event with `outcomes` and no `choices`: a line in the log that never stops the year.
+- **The pace falls with age** (`events.pace` in `normal.json`, the chance of a new decision each year): about one a year from 13 to 29, under one every two years from 30 to 49, and about one every three years from 50. Parts of a story and burnout come on top. Log lines are drawn apart (`events.lines`). `npx tsx sim/pace.ts` measures it.
+- School, team, pro and aerospace moments share that one pace. They get the year first, then the rest of life.
+- Long stories start before 45, except the one about a parent's memory. Every part has to have real stakes by itself.
+- Random events can slow you down and never end a path on their own.
 - **An event can start once in a life.** Only the planned next part of something may come back to it.
-- `topic` groups the same kind of trouble. Each has at least 8 versions, and rests a few years after one shows up (`events.gap` in `normal.json`).
+- `topic` groups the same kind of trouble. Each has at least 3 versions, and rests a few years after one shows up (`events.gap` in `normal.json`).
 - The phone keeps the last 1,200 events you saw. One from your last life is about 30 times less likely, one from long ago less than half as likely.
 - Lines for things you do every year come from lists. A life uses all of them before it says one twice.
-- **23 long stories** across money, work, family, friends, cars, housing, sports and aerospace, over 5 to 20 years, with 3 to 13 endings. A life gets up to 5, new ones first. The card says which story and which part. If the person it is about dies or you split up, it stops or skips to its last part.
-- About 100 stories are only for growing up, around 20 in one childhood. Each kind of family and each club has its own.
+- **16 long stories** across money, work, family, friends, cars, housing, sports and aerospace, over 5 to 20 years, with 3 or more endings. A life gets up to 5, new ones first. The card says which story and which part. If the person it is about dies or you split up, it stops or skips to its last part.
+- About 80 stories are only for growing up, around 8 in one childhood. Each kind of family and each club has its own.
 - Wrongdoing only happens at `{fictional}`, `{client}`, `{fictionalHospital}`, `{startup}` or `{supplier}`. Pressure to do something wrong comes from a made-up client.
 - `npm run repeats` plays 100 lives and writes `sim/REPEATS.md`.
 
@@ -36,6 +40,7 @@
 ## How to change it
 
 - **Event:** a file in `src/data/events`. Conditions are in `src/engine/cond.ts`, effects in `applyFx` in `systems/events.ts`. Every choice needs an outcome, and one must always be open to someone with no money. A `cost` is taken by itself. Give the outcome its own `cash` only when the total is something else: it is then the whole amount, and `0` means the money never left.
+- **Cutting an event:** old saves may still hold it. Look ids from a save up with `findEvent`, never `eventById`. Remove every `follow` that led to it.
 - **Story:** `story` on each part. Part 1 has a weight, the rest are `scheduled` and reached by `follow`. `gone` says which part to skip to if the person has died.
 - **Old choice:** a row in `habits.json`, stored as `h_<id>`. Only write a `cause` that is true for every choice that leads there.
 - **Repeated line:** a list in `phrases.json`, or `done` in `activities.json` and `love.json`, through `fresh` in `util.ts`. Then `npm run repeats`.
