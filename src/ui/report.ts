@@ -3,6 +3,7 @@ import type { Life } from '../engine'
 import { fullTitle } from '../engine/systems/tracks'
 import { cityById } from '../engine/data'
 import { firstPerson } from '../engine/voice'
+import type { Crash } from './broken'
 
 /** "iPhone, iOS 26.1, Safari", from the long line every browser says about itself. */
 export function deviceName(agent: string, touch = false): string {
@@ -24,16 +25,19 @@ const jobOf = (life: Life) => {
 }
 const flat = (s: string) => firstPerson(s).replace(/\s+/g, ' ').trim()
 export interface Where { version: string; device: string; screen: string; installed: boolean }
+/** After a crash the life itself can be what is broken, so each part stands on its own. */
+const part = (f: () => string[], name: string): string[] => { try { return f() } catch { return [`${name}: could not be read`] } }
 /** The whole report as plain text, the way it is shown before anything is shared. */
-export function report(note: string, life: Life | null, w: Where): string {
+export function report(note: string, life: Life | null, w: Where, crash?: Crash): string {
   const said = note.trim()
   return [
-    'Odometer feedback', '', said || '(no note)', '',
+    `Odometer ${crash ? 'crash' : 'feedback'}`, '', said || '(no note)', '',
+    ...(crash ? [`Page: ${crash.page}`, `Last action: ${crash.action}`, `Error: ${crash.error}`, ''] : []),
     `Version: ${w.version}`, `Device: ${w.device}, ${w.screen}${w.installed ? ', on the home screen' : ''}`,
     ...(life ? [
-      `Age: ${life.dead ? `${life.age}, this life is over` : life.age}`, `Job: ${jobOf(life)}, ${cityById(life.city).name}`, '',
-      'Last things that happened:', ...life.log.slice(-10).map(e => `${e.age}: ${e.title ? `${flat(e.title).replace(/\.$/, '')}. ` : ''}${flat(e.text)}`), '',
-      'Last choices:', ...(life.picks.length ? life.picks.map(p => `${p.age}: ${flat(p.title).replace(/\.$/, '')}. I picked "${flat(p.choice)}"`) : ['None yet']),
+      ...part(() => [`Age: ${life.dead ? `${life.age}, this life is over` : life.age}`], 'Age'), ...part(() => [`Job: ${jobOf(life)}, ${cityById(life.city).name}`], 'Job'), '',
+      'Last things that happened:', ...part(() => life.log.slice(-10).map(e => `${e.age}: ${e.title ? `${flat(e.title).replace(/\.$/, '')}. ` : ''}${flat(e.text)}`), 'Log'), '',
+      'Last choices:', ...part(() => (life.picks.length ? life.picks.map(p => `${p.age}: ${flat(p.title).replace(/\.$/, '')}. I picked "${flat(p.choice)}"`) : ['None yet']), 'Choices'),
     ] : ['No life open']),
   ].join('\n')
 }

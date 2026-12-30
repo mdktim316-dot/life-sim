@@ -8,10 +8,12 @@ import '@fontsource/barlow-condensed/latin-700.css'
 import './ui/styles.css'
 import { App } from './ui/App'
 import { watchScreen } from './ui/screen'
-import { boot } from './ui/store'
+import { Guard, LastCard } from './ui/Crash'
+import { boot, watchBreaks } from './ui/store'
 import { watchUpdates } from './ui/update'
 
 watchScreen()
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(<Guard instead={<LastCard />}><App /></Guard>)
+watchBreaks()
 boot()
 watchUpdates()

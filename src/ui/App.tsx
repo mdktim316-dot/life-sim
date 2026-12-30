@@ -45,19 +45,21 @@ import { EducationScreen } from './screens/EducationScreen'
 import { BusinessScreen, GigsScreen, MilitaryScreen, PartTimeScreen, RecruiterScreen, SpecialScreen } from './screens/EarnScreens'
 import { Outcome, Pop, useRoll } from './Pop'
 import { Again } from './Family'
+import { CrashCard, Guard } from './Crash'
 import type { PastLife } from '../save/format'
 import { newsOf } from '../engine/result'
 import { useScreen } from './screen'
 import { TipCard } from './TipCard'
 import { refresh, useUpdate } from './update'
 import { pointsAt } from './tips'
-import { act, back, begin, go, hush, newSeed, open, starPast, tipNow, told, useGame, viewPast, type Page, type PageId } from './store'
+import { act, back, begin, broke, go, hush, newSeed, open, starPast, tipNow, told, useGame, viewPast, type Page, type PageId } from './store'
 
 export function App() {
   const g = useGame()
   return (
     <div className="app" onPointerDownCapture={g.toast ? hush : undefined}>
-      <UpdateBar busy={g.route === 'play' && (g.telling || !!g.result || !!g.pop || g.news !== null || g.due.length > 0 || !!g.life?.pending.length)} />
+      <UpdateBar busy={!g.crash && g.route === 'play' && (g.telling || !!g.result || !!g.pop || g.news !== null || g.due.length > 0 || !!g.life?.pending.length)} />
+      {g.crash ? <CrashCard crash={g.crash} /> : <Guard onBreak={broke}>
       {g.route === 'title' && <Title />}
       {g.route === 'setup' && <SetupScreen />}
       {g.route === 'about' && <AboutScreen />}
@@ -67,6 +69,7 @@ export function App() {
       {g.route === 'art' && <ArtScreen />}
       {g.route === 'play' && g.life && <Play />}
       {g.route === 'past' && g.viewing && <Finished p={g.past.find(p => p.id === g.viewing!.id) ?? g.viewing} past={g.past} />}
+      </Guard>}
       {g.toast && <div className="toast" role="status">{g.toast}</div>}
     </div>
   )

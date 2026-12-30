@@ -37,11 +37,13 @@ const Scene = () => (
   </svg>
 )
 
+/** This page is the way out when a life is broken, so nothing about that life can take it down. */
+const safely = <T,>(f: () => T, or: T): T => { try { return f() } catch { return or } }
 export function Title() {
   const { life, past, tips } = useGame()
   const [ask, setAsk] = useState(false)
   const [dare, setDare] = useState(false)
-  const plates = useMemo(() => platesFrom(past).size, [past])
+  const plates = useMemo(() => safely(() => platesFrom(past).size, 0), [past])
   const playing = life && !life.dead
   const best = Math.max(0, ...past.map(p => p.score))
   return (
@@ -51,7 +53,7 @@ export function Title() {
         <h1>Odometer</h1>
         <p>Careers, money and cars, one year at a time.</p>
         <div className="menu">
-          {playing && <button className="go" onClick={() => go('play')}>Continue as {life.first}, {life.age}<small>{where(life)}, {money(netWorth(life))}</small></button>}
+          {playing && <button className="go" onClick={() => go('play')}>Continue as {life.first}, {life.age}<small>{safely(() => `${where(life)}, ${money(netWorth(life))}`, 'Saved')}</small></button>}
           <button className={playing ? 'ghost' : 'go'} onClick={() => (playing ? setAsk(true) : go('setup'))}>New life{!playing && <small>Start at birth. Everything else is up to you</small>}</button>
           <button className="ghost" onClick={() => setDare(true)}>This week's challenge<small>{weekly().name}. {weekly().text}</small></button>
         </div>

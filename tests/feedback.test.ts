@@ -1,8 +1,9 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { newLife, perform, type Life } from '../src/engine'
-import { unpack } from '../src/save/format'
-import { deviceName, report } from '../src/ui/feedback'
+import { pack, packAll, toPast, unpack, unpackAll } from '../src/save/format'
+import { sayAction, sayError, sayPage } from '../src/ui/broken'
+import { deviceName, report } from '../src/ui/report'
 import { playLife } from '../sim/bots'
 import { babySetup } from './helpers'
 
@@ -67,7 +68,52 @@ describe('a feedback report', () => {
     expect(deviceName(mac, true)).toBe('iPad, Safari')
   })
   it('never sends anything by itself', () => {
-    const code = ['feedback.ts', 'Feedback.tsx'].map(f => readFileSync(new URL(`../src/ui/${f}`, import.meta.url), 'utf8')).join('\n')
+    const code = ['report.ts', 'broken.ts', 'Feedback.tsx', 'Crash.tsx'].map(f => readFileSync(new URL(`../src/ui/${f}`, import.meta.url), 'utf8')).join('\n')
     expect(code).not.toMatch(/fetch\(|XMLHttp|sendBeacon|mailto:|https?:/)
+  })
+})
+
+describe('a crash report', () => {
+  const crash = { page: sayPage('play', [{ id: 'work' }, { id: 'ladder', arg: 'astronaut' }], null), action: sayAction({ t: 'choose', option: 'see' }), error: sayError(new TypeError('x is undefined')), again: false }
+  it('names the page, the last action and the error, with no note needed', () => {
+    const text = report('', newLife(babySetup(), 3), where, crash)
+    expect(text).toContain('Page: main screen > work > ladder astronaut')
+    expect(text).toContain('Last action: choose (option see)')
+    expect(text).toMatch(/Error: TypeError: x is undefined\nAt: feedback\.test\.ts:\d+:\d+/)
+    expect(text).toContain('Last choices:')
+  })
+  it('still writes a report when the life is what broke', () => {
+    const l = newLife(babySetup(), 3) as any
+    l.log = null; l.career = null; l.picks = null
+    const text = report('help', l, where, crash)
+    expect(text).toContain('help')
+    expect(text).toContain('Job: could not be read')
+    expect(text).toContain('Log: could not be read')
+    expect(text).toContain('Error: TypeError')
+  })
+  it('leaves the address of the site out', () => {
+    const e = new Error('no')
+    e.stack = 'Error: no\n    at a (https://somewhere.example/life-sim/assets/index-B9.js:3:286511)\nb@https://somewhere.example/life-sim/assets/index-B9.js:1:2'
+    expect(sayError(e)).toBe('Error: no\nAt: index-B9.js:3:286511, index-B9.js:1:2')
+    expect(sayError('odd')).toBe('odd')
+  })
+})
+
+describe('every save in one file', () => {
+  const life = newLife(babySetup(), 5)
+  const over = toPast(playLife('teaching', 'saver', 3))
+  it('comes back whole, and a file with one life still opens', () => {
+    const all = unpackAll(packAll(life, [over]))
+    expect(all.life).toEqual(life)
+    expect(all.past).toEqual([over])
+    expect(unpackAll(packAll(null, [over])).life).toBeNull()
+    expect(unpackAll(pack(life))).toEqual({ life, past: [] })
+    // An older game reads the life in progress from the same file
+    expect(unpack(packAll(life, [over]))).toEqual(life)
+  })
+  it('skips a finished life that is missing parts, and refuses a file with nothing in it', () => {
+    expect(unpackAll(packAll(life, [over, { id: 'x' } as any])).past).toHaveLength(1)
+    expect(() => unpackAll(packAll(null, []))).toThrow('not a saved life')
+    expect(() => unpackAll('{}')).toThrow('not a saved life')
   })
 })

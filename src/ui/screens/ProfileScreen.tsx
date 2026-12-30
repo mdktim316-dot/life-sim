@@ -8,7 +8,7 @@ import { PLATES } from '../../engine/plates'
 import { ChallengeCard, platesFrom } from '../Plates'
 import { FamilyLine, Will } from '../Family'
 import { AthleticMeter } from './TeamScreen'
-import { abandon, go, importLife, open, toast, useGame, visit } from '../store'
+import { abandon, allSaves, go, importLife, open, toast, useGame, visit } from '../store'
 
 const MAIN: [keyof Stats, string, string][] = [['happiness', 'Happiness', 'People, money worries, work and small joys'], ['health', 'Health', 'Food, sleep, stress and luck'], ['smarts', 'Smarts', 'School, study and curiosity'], ['looks', 'Looks', 'Genes, sleep and the gym']]
 const MORE: [keyof Stats, string, string][] = [['discipline', 'Discipline', 'Studying, saving and showing up'], ['reputation', 'Reputation', 'What people say when you leave the room'], ['stress', 'Stress', 'Lower is better. Years above 70 wear you down']]
@@ -43,8 +43,12 @@ export function ProfileScreen({ life }: { life: Life }) {
   )
 }
 export function exportLife(life: Life) {
-  const name = `${life.first}-${life.last}-age-${life.age}.json`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-')
-  const file = new File([pack(life)], name, { type: 'application/json' })
+  hand(`${life.first}-${life.last}-age-${life.age}.json`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-'), pack(life))
+}
+/** Every life on this device, in one file that Import can read. */
+export const exportSaves = () => hand('odometer-saves.json', allSaves())
+function hand(name: string, text: string) {
+  const file = new File([text], name, { type: 'application/json' })
   // Phones get the share sheet, so the file can go to Files, mail or anywhere else
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') download(file) })

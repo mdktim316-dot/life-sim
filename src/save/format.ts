@@ -211,7 +211,10 @@ export function upgrade(life: any): Life {
 
 export const pack = (life: Life): string => JSON.stringify({ app: 'life-sim', version: SAVE_VERSION, life } satisfies SaveFile)
 
-export function unpack(text: string): Life {
+/** Everything on a device in one file. An older game opens it too, and reads the life in progress. */
+export const packAll = (life: Life | null, past: PastLife[]): string => JSON.stringify({ app: 'life-sim', version: SAVE_VERSION, life, past })
+
+function parse(text: string): any {
   let file: any
   try {
     file = JSON.parse(text)
@@ -219,7 +222,14 @@ export function unpack(text: string): Life {
     throw new Error('This file is not a saved life.')
   }
   if (file?.app !== 'life-sim') throw new Error('This file is not a saved life.')
-  return upgrade(file.life)
+  return file
+}
+export const unpack = (text: string): Life => upgrade(parse(text).life)
+/** Reads a single life or a whole device. A finished life that is missing parts is left out, so it can't break the record book. */
+export function unpackAll(text: string): { life: Life | null; past: PastLife[] } {
+  const file = parse(text)
+  const past = readPast((Array.isArray(file.past) ? file.past : []).filter((p: any) => typeof p?.id === 'string' && p.summary && Array.isArray(p.snapshots) && Array.isArray(p.life?.log)))
+  return { life: file.life || !past.length ? upgrade(file.life) : null, past }
 }
 
 export function toPast(life: Life): PastLife {

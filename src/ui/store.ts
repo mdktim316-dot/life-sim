@@ -7,7 +7,8 @@ import { findListing } from '../engine/systems/dealers'
 import { findHome } from '../engine/systems/homes'
 import { clearCurrent, deletePast as dropPast, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
 import { TIPS, choiceTip, loadTips, pointsAt, saveTips, tipFor, type Tips } from './tips'
-import { readPast, toPast, unpack, type PastLife } from '../save/format'
+import { packAll, readPast, toPast, unpackAll, type PastLife } from '../save/format'
+import { cardOf, sayAction, sayError, sayPage, type Crash } from './broken'
 import { keepPlates } from './Plates'
 import { ALL, type Filter, type SortKey } from './records'
 
@@ -32,9 +33,11 @@ interface State { route: Route; behind: Route[]; stack: Page[]; life: Life | nul
   telling: boolean
   /** Counts up whenever the log should move to its newest line */
   beat: number
+  /** Something broke, and the card about it is showing */
+  crash: Crash | null
 }
 
-let state: State = { route: 'loading', behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, tips: { on: false, seen: [], last: null }, lives: { by: 'score', up: false, only: ALL }, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
+let state: State = { route: 'loading', crash: null, behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, tips: { on: false, seen: [], last: null }, lives: { by: 'score', up: false, only: ALL }, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -98,9 +101,36 @@ export function tipNow() {
 /** The next tap clears the message, so it never sits on top of a button you want. */
 export const hush = () => set({ toast: null })
 
+// ---- When something breaks ----
+/** The action being worked out right now. If the engine breaks in the middle of one, this is it */
+let trying: Action | null = null
+/** Back to my life was tapped, and nothing has worked since */
+let tried = false
+export function broke(e: unknown) {
+  if (state.crash) return
+  const { route, stack, life, result, news, pop } = state
+  const card = route !== 'play' ? null : result ? 'result card' : news !== null ? 'news card' : pop ? 'pop-up' : stack.length ? null : cardOf(life)
+  const crash = { page: sayPage(route, stack, card), action: sayAction(trying ?? life?.history?.at(-1)), error: sayError(e), again: tried && (route === 'title' || route === 'play' && !stack.length) }
+  trying = null
+  set({ crash })
+}
+/** A tap or a timer that breaks leaves the page up and does nothing, which is just as stuck. Only our own code counts, not a browser extension. */
+export const watchBreaks = () => addEventListener('error', e => { if (e.error && e.filename.startsWith(location.origin)) broke(e.error) })
+const calm = () => ({ crash: null, behind: [], stack: [], viewing: null, toast: null, result: null, pop: null, news: null, due: [], telling: false, from: state.life?.log?.length ?? 0 })
+export const toMain = () => { tried = true; set({ ...calm(), route: 'play' }) }
+export const toTitle = () => set({ ...calm(), route: 'title' })
+/** Everything on this device in one file: the life in progress and every finished one. */
+export const allSaves = () => packAll(state.life, state.past)
+
 const settled = () => !state.result && !state.life?.pending.length && !state.telling
 /** Everything the player does goes through here. A decision answers with a pop-up, a setting with one line at the bottom. */
 export function act(action: Action): boolean {
+  trying = action
+  const ok = take(action)
+  trying = null
+  return ok
+}
+function take(action: Action): boolean {
   const was = state.life
   if (!was) return false
   // A tip you walked past was still read. A choice you made is one you know how to make
@@ -120,6 +150,7 @@ export function act(action: Action): boolean {
   const aged = action.t === 'age' && !life.dead
   const result = resultOf(was, life, action)
   set({ life, result, from, pop: null, news: null, due: aged ? worthStopping(life, was.log.length) : [], telling: aged, ...(aged || life.dead ? { stack: [] } : {}), ...(aged ? { beat: state.beat + 1 } : {}) })
+  tried = false
   const line = result ? null : settingLine(life, action)
   if (line) toast(line)
   queue(() => saveCurrent(life))
@@ -196,6 +227,7 @@ export const visit = (route: Side) => set({ route, behind: [...state.behind, sta
 export const leave = () => set({ route: state.behind.at(-1) ?? 'title', behind: state.behind.slice(0, -1) })
 /** Open a page on top of whatever is showing. */
 export function open(id: PageId, arg?: string) {
+  tried = false
   const tip = tipNow()
   if (tip && pointsAt(tip.id) === id) gotTip(tip.id)
   set({ stack: [...state.stack, { id, arg }] })
@@ -226,10 +258,18 @@ export function abandon() {
 }
 export function importLife(text: string) {
   try {
-    const life = unpack(text)
+    const file = unpackAll(text)
+    const life = file.life
+    const more = file.past.filter(p => !state.past.some(x => x.id === p.id))
+    if (more.length) {
+      set({ past: [...state.past, ...more] })
+      for (const p of more) queue(() => savePast(p))
+    }
+    const extra = more.length === 1 ? '1 past life' : `${more.length} past lives`
+    if (!life) return toast(more.length ? `Added ${extra}.` : 'Those lives are already here.')
     set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], from: life.log.length, telling: false, beat: state.beat + 1 })
     queue(() => saveCurrent(life))
-    toast(`Loaded ${life.first} ${life.last}, ${life.age}.`)
+    toast(`Loaded ${life.first} ${life.last}, ${life.age}${more.length ? `, and ${extra}` : ''}.`)
   } catch (e) {
     toast(e instanceof Error ? e.message : 'That file could not be read.')
   }

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { Life } from '../engine'
 import { Details, Sheet } from './parts'
-import { deviceName, report } from './feedback'
+import type { Crash } from './broken'
+import { deviceName, report } from './report'
 import { VERSION } from './update'
 import { toast } from './store'
 
@@ -12,10 +13,10 @@ const here = () => ({
   installed: matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true,
 })
 /** A note and what the game knows about the moment. The player sees all of it and picks who gets it. */
-export function Feedback({ life, onClose }: { life: Life | null; onClose: () => void }) {
+export function Feedback({ life, crash, onClose }: { life: Life | null; crash?: Crash; onClose: () => void }) {
   const [note, setNote] = useState(draft)
   const [stuck, setStuck] = useState(false)
-  const text = report(note, life, here())
+  const text = report(note, life, here(), crash)
   const canShare = typeof navigator.share === 'function'
   const done = (said: string) => { draft = ''; toast(said); onClose() }
   const copy = async () => {
@@ -24,7 +25,7 @@ export function Feedback({ life, onClose }: { life: Life | null; onClose: () => 
   const share = async () => {
     try { await navigator.share({ text }); done('Thanks. That helps.') } catch (e) { if ((e as Error).name !== 'AbortError') await copy() }
   }
-  const empty = !note.trim()
+  const empty = !note.trim() && !crash
   return (
     <Sheet title="Send feedback" onClose={onClose} foot={(
       <>
@@ -32,8 +33,8 @@ export function Feedback({ life, onClose }: { life: Life | null; onClose: () => 
         <button className={canShare ? 'ghost' : 'go'} disabled={empty} onClick={copy}>Copy</button>
       </>
     )}>
-      <label className="field"><span>What happened, or what should be different?</span>
-        <textarea rows={4} maxLength={2000} value={note} placeholder="The second promotion card looked wrong" onChange={e => { setNote(e.target.value); draft = e.target.value }} />
+      <label className="field"><span>{crash ? 'What were you doing? You can leave this empty.' : 'What happened, or what should be different?'}</span>
+        <textarea rows={4} maxLength={2000} value={note} placeholder={crash ? 'I tapped My Job and it broke' : 'The second promotion card looked wrong'} onChange={e => { setNote(e.target.value); draft = e.target.value }} />
       </label>
       <p className="note">{canShare ? 'Share opens your phone’s own menu, so you pick who gets it. ' : 'Copy it, then paste it wherever you talk to whoever gave you the game. '}Nothing is sent by itself.</p>
       {stuck ? <><p className="warn soft">This browser would not let the game copy. Press and hold the words below to copy them.</p><pre className="report">{text}</pre></> : <Details label="Everything it will say"><pre className="report">{text}</pre></Details>}
