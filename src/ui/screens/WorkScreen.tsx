@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Life } from '../../engine'
-import { CPA, EXAMS, LICENSES, MALPRACTICE, careerById, majorById, programName, specialtyById } from '../../engine/data'
+import { CPA, EXAMS, LADDERS, LICENSES, MALPRACTICE, careerById, majorById, programName, specialtyById } from '../../engine/data'
 import { effortOf, effortOptions, payBand, payTop, perfTarget, reviewWord } from '../../engine/systems/career'
 import { promotionStanding, raiseStanding } from '../../engine/standing'
 import { canSitCpa, choicePassed, cpaDone, cpaStanding, cpaStatus, examsComplete } from '../../engine/careers/accounting'
@@ -44,7 +44,7 @@ export function WorkScreen({ life }: { life: Life }) {
         {up && <MenuRow icon={icons.ladder} title="Ask for a promotion" note={<>To {up.title}. <Status s={up.standing} word={askedUp ? 'You asked this year' : up.standing.status !== 'ready' ? undefined : up.seat && up.seat.odds < 1 ? `${Math.round(up.seat.odds * 100)}% this year` : 'It is yours'} /></>} onClick={() => (up.standing.status === 'ready' && !up.seat ? act({ t: 'askPromotion' }) : setAsk('promotion'))} />}
         {job && !setPay && raise && <MenuRow icon={icons.loan} title="Ask for a raise" note={<Status s={raise} word={life.memory.flags.asked_raise === life.turn ? 'You asked this year' : raise.status === 'ready' ? 'Ask and get one' : undefined} />} onClick={() => (raise.status === 'ready' ? act({ t: 'askRaise' }) : setAsk('raise'))} />}
         {job && familyFor(life) && <MenuRow icon={icons.tag} title={familyFor(life)!.word.replace(/^[a-z]/, c => c.toUpperCase())} note={trackNote(life)} onClick={() => open('track')} />}
-        {job && <MenuRow icon={icons.tower} title="Where this can go" note="The whole ladder, pay and what each step asks for" onClick={() => open('ladder', job.careerId)} />}
+        {job && LADDERS[job.careerId] && <MenuRow icon={icons.tower} title="Where this can go" note="The whole ladder, pay and what each step asks for" onClick={() => open('ladder', job.careerId)} />}
       </nav>
       {onPath(life, 'accounting') && canSitCpa(life) && !cpaDone(life) && <CpaPanel life={life} />}
       {!career.retired && !student && EXAMS.filter(e => canSit(life, e)).map(e => <Section key={e.id} title={e.name.replace(/^[a-z]/, c => c.toUpperCase())} aside={<Status s={examStanding(life, e)} />}>

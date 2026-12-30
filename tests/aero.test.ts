@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { AERO, CITIES, EVENTS, MAJORS, NAMES, PICKABLE, TRACKS, careerById } from '../src/engine/data'
 import { newLife, perform, type Life } from '../src/engine'
 import { aeroMoves, aeroNeeds, aeroRow, aeroTitle, clearCard, clearIssues, clearStanding, employerOf, gateOdds, joinAero, ladderEnd, promoNeeds, titleNote, topStep } from '../src/engine/careers/aero'
+import { branches, fieldOf, ladder } from '../src/engine/ladder'
 import { payBand } from '../src/engine/systems/career'
 import { promotionStanding } from '../src/engine/standing'
 import { colleges, internStanding } from '../src/engine/systems/school'
@@ -214,6 +215,16 @@ describe('money in rocket stock', () => {
     const worth = s.value
     expect(perform(l, { t: 'aero', id: `sell:${s.employer}` })).toBeNull()
     expect(l.money.cash - cash).toBeCloseTo(worth * 0.78, -1)
+  })
+})
+
+describe('an astronaut', () => {
+  it('can look up where the job goes', () => {
+    const l = engineer('NASA', 3)
+    l.career.job = { ...l.career.job!, careerId: 'astronaut', level: 0, title: 'Astronaut candidate', employer: 'NASA Johnson Space Center', pool: 'aero_gov' }
+    expect(ladder(l, 'astronaut').map(r => [r.title, r.state])).toEqual([['Astronaut candidate', 'here'], ['Astronaut', 'next'], ['Senior astronaut', 'ahead']])
+    expect(fieldOf('astronaut').name).toBe('Aerospace')
+    expect(branches(l, 'astronaut')).toEqual([])
   })
 })
 

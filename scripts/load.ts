@@ -264,7 +264,8 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   const ways = files['paths.json']
   const fields = ids(ways.fields)
   const programs = new Set([...files['schools.json'].types, ...files['schools.json'].graduate].map((x: any) => x.id))
-  for (const c of careers) if (!ways.ladders[c.id]) errors.push(`paths.json: no ladder for ${c.id}`)
+  // A pro has a page of their own in place of a ladder
+  for (const c of [...careers, ...files['jobs.json'].special.filter((x: any) => !x.id.startsWith('pro_'))]) if (!ways.ladders[c.id]) errors.push(`paths.json: no ladder for ${c.id}`)
   for (const [id, l] of Object.entries(ways.ladders) as [string, any][]) {
     if (!careerIds.has(id)) errors.push(`paths.json: ladder for unknown career ${id}`)
     if (!fields.has(l.field)) errors.push(`paths.json ${id}: unknown field ${l.field}`)

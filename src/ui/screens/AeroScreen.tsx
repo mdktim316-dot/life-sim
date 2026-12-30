@@ -18,6 +18,7 @@ export function AeroScreen({ life }: { life: Life }) {
   const a = life.career.aero
   const job = life.career.job
   if (!a) return <Page title="Aerospace"><p className="note pad">You have not worked in aerospace yet.</p></Page>
+  const astro = life.career.job?.careerId === 'astronaut'
   const p = a.program
   const kind = aeroKind(life)
   const moves = aeroMoves(life)
@@ -40,8 +41,8 @@ export function AeroScreen({ life }: { life: Life }) {
         </div>
       ) : (
         <div className="hero small">
-          <small>{a.flights ? plural(a.flights, 'first flight') : 'Between programs'}</small>
-          <strong>{job ? 'No program right now' : 'Not in aerospace now'}</strong>
+          <small>{astro ? (a.missions ? `Flown ${a.missions === 1 ? 'once' : `${a.missions} times`}` : 'Waiting for a flight') : a.flights ? plural(a.flights, 'first flight') : 'Between programs'}</small>
+          <strong>{astro ? 'The astronaut office' : job ? 'No program right now' : 'Not in aerospace now'}</strong>
           <div className="meter wide"><span>Your judgment</span><Bar value={a.judge} tone="own" /><b>{judgeWord(a.judge)}</b></div>
         </div>
       )}
@@ -60,7 +61,7 @@ export function AeroScreen({ life }: { life: Life }) {
           <nav className="menulist flat">{stock.map(s => <MenuRow key={s.employer} dim={!stockOpen(s)} title={s.employer} right={short(s.value)} note={stockOpen(s) ? 'You can sell it this year' : AERO.kinds[employerOf(s.employer).kind].madeup ? 'Worth this on paper. It pays only if somebody buys the company or it goes public' : 'Private. A window to sell opens every few years'} onClick={() => stockOpen(s) && setSell(s.employer)} />)}</nav>
         </Section>
       )}
-      {job && kind && job.careerId !== 'astronaut' && <Steps life={life} note={end} />}
+      {job && kind && !astro && <Steps life={life} note={end} />}
       <Words />
       {move && <MoveSheet m={move} onClose={() => setPick(null)} />}
       {selling && <Sure strip="green" title={`Sell your ${selling.employer} stock?`} yes="Sell it" text={`It is worth ${money(selling.value)}. After ${Math.round(AERO.moves.sell.tax * 100)}% for taxes you keep about ${money(selling.value * (1 - AERO.moves.sell.tax))}.`} onYes={() => act({ t: 'aero', id: `sell:${selling.employer}` })} onClose={() => setSell(null)} />}

@@ -79,6 +79,7 @@
     "aerospace_mgmt": {"field": "aerospace", "icon": "rocket", "before": [{"title": "Aerospace engineer", "years": 6, "here": {"career": ["aerospace"]}, "done": {"exp": {"aerospace": 6}}}], "branches": [{"from": 2, "to": "aerospace", "level": 3, "why": "Go back to the problems"}, {"from": 2, "to": "space_startup", "level": 0, "why": "Your own name on the hangar"}]},
     "professor": {"field": "education", "icon": "rocket", "before": [{"title": "PhD student", "years": 5, "here": {"program": ["aero_phd"]}, "done": {"degree": ["aero_phd"]}}]},
     "space_startup": {"field": "business", "icon": "rocket"},
+    "astronaut": {"field": "aerospace", "icon": "rocket"},
     "aero_consulting": {"field": "business", "icon": "rocket"},
     "startup": {"field": "business", "icon": "code"},
     "cpa_firm": {"field": "business", "icon": "calc"},
