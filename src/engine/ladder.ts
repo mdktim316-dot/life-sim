@@ -1,5 +1,5 @@
 // A career from the first step to the last, with where you stand on every rung. The screen only draws what this returns.
-import { APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, type CareerDef } from './data'
+import { APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, majorById, type CareerDef } from './data'
 import type { Life } from './types'
 import { collegeDegree, meets } from './cond'
 import { bestLevel, condNeeds, entryStanding, promotionStanding } from './standing'
@@ -24,8 +24,19 @@ export interface Rung {
 export interface Branch { from: string; to: string; field: string; careerId: string; why: string; standing: Standing }
 
 const span = (lo: number, hi?: number) => (lo >= 90 ? 'As long as you like' : `${lo} to ${hi ?? lo + 2} years`)
-/** Every career you can look up. The catch-all one only shows once you have a degree for it to follow. */
-export const browsable = (life: Life): CareerDef[] => CAREERS.filter(c => c.id !== 'field' || !!collegeDegree(life) || !!life.edu.current?.major)
+/** Every career you can look up. The catch-all one only shows for a major that has no career of its own. */
+export const browsable = (life: Life): CareerDef[] => CAREERS.filter(c => c.id !== 'field' || ownField(life))
+const studied = (life: Life) => collegeDegree(life)?.major ?? life.edu.current?.major ?? undefined
+/** Majors with a career of their own never see the catch-all one. It keeps anybody who already works in it. */
+const ownField = (life: Life) => life.career.job?.careerId === 'field' || !!careerById('field').entries[0].when.major!.includes(studied(life) ?? '')
+/** What goes on the job board. Somebody whose degree leads to a career is not shown desk jobs, unless that has been their work. */
+export const suited = (life: Life): CareerDef[] => {
+  const major = collegeDegree(life)?.major
+  const trained = !!major && !careerById('field').entries[0].when.major!.includes(major)
+  return browsable(life).filter(c => c.id !== 'office' || !trained || !!life.career.exp.office)
+}
+/** What a career is called for you. The catch-all one goes by what you studied. */
+export const careerName = (life: Life, id: string) => (id === 'field' && studied(life) && majorById(studied(life)!).work) || careerById(id).name
 export const fieldOf = (careerId: string) => FIELDS.find(f => f.id === LADDERS[careerId].field)!
 
 export function ladder(life: Life, careerId: string): Rung[] {

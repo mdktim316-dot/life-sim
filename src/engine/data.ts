@@ -31,6 +31,7 @@ import careerEvents from '../data/events/careers.json'
 import moneyEvents from '../data/events/money.json'
 import carEvents from '../data/events/cars.json'
 import everydayEvents from '../data/events/everyday.json'
+import engineeringEvents from '../data/events/engineering.json'
 import childhoodEvents from '../data/events/childhood.json'
 import collegesFile from '../data/colleges.json'
 import teenEvents from '../data/events/teen.json'
@@ -91,7 +92,7 @@ export interface CareerDef {
   entries: { level: number; when: Cond }[]; levels: LevelDef[]
 }
 export interface EffortOption { id: Effort; label: string; detail: string; perf: number; hours: number; stress: number; happy: number; rel: number; pay: number; health: number }
-export interface Major { id: string; name: string; early: number; mid: number; hard: number; field: string; jobs: string[] }
+export interface Major { id: string; name: string; early: number; mid: number; hard: number; field: string; jobs: string[]; /** What the catch-all career is called for this major */ work?: string }
 export interface Specialty { id: string; name: string; title: string; pay: number; years: number; bar: number; research: number; stress: number }
 export interface CarModel {
   id: string; level: number; name: string; short?: string; body: string; isNew: boolean; price: number; miles: number; age: number; feel: string; react: string
@@ -264,7 +265,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [aeroEvents, proEvents, teamEvents, lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [engineeringEvents, aeroEvents, proEvents, teamEvents, lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
 export const HEIRS = heirsFile
@@ -292,7 +293,9 @@ export interface AeroEmployer {
 export interface AeroKindDef { check?: string; name: string; short: string; blurb: string; hours: number; stress: number; layoff: number; clear: number | null; clearPay: number; pace: number[]; gpa: number | null; hands?: boolean; madeup?: boolean; pay: number[][]; lead: number[][] }
 export const AERO = aeroFile as unknown as Omit<typeof aeroFile, 'employers' | 'kinds' | 'what'> & { employers: AeroEmployer[]; kinds: Record<AeroKind, AeroKindDef>; what: Record<string, Partial<Record<AeroBuild, string[]>>> }
 export const cityById = index(CITIES)
-export const careerById = index([...CAREERS, ...SPECIAL])
+const career = index([...CAREERS, ...SPECIAL])
+/** Engineering used to be one career. A finished life can still say so */
+export const careerById = (id: string): CareerDef => career(id === 'engineering' ? 'mechanical_engineer' : id)
 export const majorById = index(MAJORS)
 const oldCar = index(CARS)
 /** Any car by id: one from the catalog, or one of the seven from older saves. */

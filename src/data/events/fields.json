@@ -804,7 +804,7 @@
       "title": "The wrong bolts",
       "tone": "bad",
       "weight": 1.6,
-      "when": {"career": ["engineering"]},
+      "when": {"career": ["civil_engineer"]},
       "text": "The bridge opens Saturday. The governor's office has a ribbon. You are looking at a box of bolts from {fictional}, and the grade stamped on them is not the grade on your drawing.",
       "choices": [
         {
@@ -847,7 +847,7 @@
       "title": "The old drawing",
       "tone": "good",
       "weight": 1.3,
-      "when": {"career": ["engineering", "electrician"]},
+      "when": {"career": ["mechanical_engineer", "electrician"]},
       "text": "The plant can't figure out why line three shakes. You find the first drawing for it in a flat file, done by hand. In the corner, somebody wrote, \"Will shake if moved. Do not move.\" They moved it.",
       "choices": [
         {

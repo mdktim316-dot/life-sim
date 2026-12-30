@@ -473,12 +473,30 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[chef].levels[sous] | Pay for this step is our estimate. | tuning |
 | careers[chef].levels[head] | Built around the $60,990 median for chefs and head cooks. | [link](https://www.bls.gov/ooh/food-preparation-and-serving/chefs-and-head-cooks.htm) |
 | careers[chef].levels[executive] | Pay for this step is our estimate. | tuning |
-| careers[engineering].levels[junior] | Entry pay is set near the New York Fed figures for new engineering graduates. | tuning |
-| careers[engineering].levels[project] | Built around the $97,310 median for the whole field. | [link](https://www.bls.gov/ooh/architecture-and-engineering/) |
-| careers[engineering].levels[senior] | Pay for this step is our estimate. | tuning |
-| careers[engineering].levels[manager] | Pay for this step is our estimate. | tuning |
-| careers[engineering].levels[director] | Pay for this step is our estimate. | tuning |
-| careers[engineering].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[mechanical_engineer].levels[junior] | Entry pay is set near the New York Fed figure for new graduates in this major. | tuning |
+| careers[mechanical_engineer].levels[project] | Built around the $104,110 median for May 2025. | [link](https://www.bls.gov/ooh/architecture-and-engineering/mechanical-engineers.htm) |
+| careers[mechanical_engineer].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[mechanical_engineer].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[mechanical_engineer].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[mechanical_engineer].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[civil_engineer].levels[junior] | Entry pay is set near the New York Fed figure for new graduates in this major. | tuning |
+| careers[civil_engineer].levels[project] | Built around the $100,840 median for May 2025. | [link](https://www.bls.gov/ooh/architecture-and-engineering/civil-engineers.htm) |
+| careers[civil_engineer].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[civil_engineer].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[civil_engineer].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[civil_engineer].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[electrical_engineer].levels[junior] | Entry pay is set near the New York Fed figure for new graduates in this major. | tuning |
+| careers[electrical_engineer].levels[project] | Built around the $125,040 median for electrical and electronics engineers, May 2025. | [link](https://www.bls.gov/ooh/architecture-and-engineering/) |
+| careers[electrical_engineer].levels[senior] | Pay for this step is our estimate. | tuning |
+| careers[electrical_engineer].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[electrical_engineer].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[electrical_engineer].levels[chief] | Pay for this step is our estimate. | tuning |
+| careers[hardware_engineer].levels[junior] | Entry pay is set near the New York Fed figure for new graduates in this major. | tuning |
+| careers[hardware_engineer].levels[project] | Set a little under the BLS median of $161,740, which covers every level. | tuning |
+| careers[hardware_engineer].levels[senior] | Set above the $161,740 median for computer hardware engineers, May 2025. | [link](https://www.bls.gov/ooh/architecture-and-engineering/) |
+| careers[hardware_engineer].levels[manager] | Pay for this step is our estimate. | tuning |
+| careers[hardware_engineer].levels[director] | Pay for this step is our estimate. | tuning |
+| careers[hardware_engineer].levels[chief] | Pay for this step is our estimate. | tuning |
 | careers[consulting].levels[analyst] | Pay for this step is our estimate. | tuning |
 | careers[consulting].levels[consultant] | Pay for this step is our estimate. | tuning |
 | careers[consulting].levels[manager] | Pay for this step is our estimate. | tuning |
@@ -832,6 +850,9 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | tracks[aerospace] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[energy_eng] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[water] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[controls_eng] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[chip_design] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[board_design] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[car_design] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[patrol_k9] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[swat] | The pay difference, stress and hours are our own estimates. | tuning |

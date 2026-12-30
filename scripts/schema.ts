@@ -202,7 +202,7 @@ export const homesFile = z.looseObject({
     house: z.boolean().optional(), land: z.boolean().optional(), every: z.boolean().optional(), below: z.number().optional(), ...cited,
   })).min(6),
 })
-export const majorsFile = z.looseObject({ majors: z.array(z.strictObject({ id: z.string(), name: z.string(), early: pay, mid: pay, hard: share, field: z.string(), jobs: z.array(z.string()).length(4), ...cited })).min(10) })
+export const majorsFile = z.looseObject({ majors: z.array(z.strictObject({ id: z.string(), name: z.string(), early: pay, mid: pay, hard: share, field: z.string(), work: z.string().optional(), jobs: z.array(z.string()).length(4), ...cited })).min(10) })
 const place = { index: pay, cost: pay, pay, rent: pay, home: pay, propertyTax: share }
 export const citiesFile = z.looseObject({
   levels: z.record(z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), z.strictObject({ name: z.string(), ...place, insurance: pay, ...cited })),

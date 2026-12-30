@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { suited } from '../src/engine/ladder'
 import { describe, expect, it } from 'vitest'
 import { newLife, step, type Life } from '../src/engine'
 import { CAREERS, EDUCATION, FIELDS, LADDERS, PART_TIME, PATHS, careerById } from '../src/engine/data'
@@ -35,7 +36,7 @@ describe('the job list', () => {
   it('includes every kind of job you qualify for', () => {
     const life = grad()
     refreshOpenings(life)
-    for (const def of CAREERS.filter(d => d.entries.some(e => openingStanding(life, { careerId: d.id, level: e.level }).status === 'ready'))) expect(life.career.openings.some(o => o.careerId === def.id)).toBe(true)
+    for (const def of suited(life).filter(d => d.entries.some(e => openingStanding(life, { careerId: d.id, level: e.level }).status === 'ready'))) expect(life.career.openings.some(o => o.careerId === def.id)).toBe(true)
   })
   it('keeps students from walking out of class into an office', () => {
     const life = until(16)

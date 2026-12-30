@@ -1,0 +1,931 @@
+{
+  "source": "tuning",
+  "events": [
+    {
+      "id": "mech_seal",
+      "title": "The seal that lasts eleven months",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["mechanical_engineer"]},
+      "text": "Your pump has a five-year warranty, and the shaft seal is giving out at eleven months. The good seal costs $9 more. You ship 40,000 of these a year, and {bossFirst} is already asking about cost.",
+      "choices": [
+        {
+          "label": "Put in the $9 seal",
+          "outcomes": [
+            {
+              "text": "It cost $360,000 a year and {bossFirst} made you present that number yourself. The returns stopped by summer.",
+              "fx": {"perf": 8, "stats": {"stress": 5, "reputation": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Find out why the old one wears",
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "The shaft was two thousandths out of round. You fixed one drawing and kept the cheap seal.",
+              "fx": {"perf": 14, "win": "Fixed a pump by reading the wear on a seal", "stats": {"smarts": 3}}
+            },
+            {"p": 0.4, "text": "Three months of testing, and the answer was the seal. You could have bought it in April.", "fx": {"perf": -5, "stats": {"stress": 6}}}
+          ]
+        },
+        {
+          "label": "Leave it. Most customers will never notice",
+          "outcomes": [
+            {
+              "text": "They noticed. The returns filled a warehouse, and your initials were on the drawing.",
+              "fx": {"perf": -11, "regret": "Shipped a pump you knew would leak", "stats": {"reputation": -6}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mech_guard",
+      "title": "Somebody took the guard off",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["mechanical_engineer"]},
+      "text": "You are at a customer's plant, looking at your own press. The safety guard is lying on the floor. The operator says it slows him down by six parts an hour, and his supervisor told him to leave it off.",
+      "choices": [
+        {
+          "label": "Shut the machine down yourself",
+          "outcomes": [
+            {
+              "text": "The supervisor yelled at you in front of forty people. Then he looked at the operator's hands, and stopped.",
+              "fx": {"impact": 12, "stats": {"stress": 8, "reputation": 5}}
+            }
+          ]
+        },
+        {
+          "label": "Redesign it so it is faster with the guard on",
+          "outcomes": [
+            {
+              "text": "It opens with a knee now. They run eight more parts an hour, and nobody takes it off.",
+              "fx": {"impact": 14, "perf": 10, "win": "Designed a guard nobody wants to remove", "stats": {"stress": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Write it in the trip report",
+          "outcomes": [
+            {
+              "text": "The report was read in June. The hand was in May.",
+              "fx": {"impact": -10, "regret": "Wrote a report when you should have pulled the plug", "stats": {"happiness": -9, "stress": 14}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mech_supplier_steel",
+      "title": "The steel is not what the paper says",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["mechanical_engineer"]},
+      "text": "Parts from {fictional} are cracking at the bend. The certificate says one grade of steel. You cut a piece and sent it to a lab, and the lab says it is a cheaper one. Two hundred machines already have it.",
+      "choices": [
+        {
+          "label": "Call every customer",
+          "outcomes": [
+            {
+              "text": "It took nine days and two hundred phone calls. Eleven had cracked already. Nobody was under one.",
+              "fx": {"impact": 15, "perf": 6, "win": "Called back 200 machines before one failed", "stats": {"stress": 12, "reputation": 9}}
+            }
+          ]
+        },
+        {
+          "label": "Fix it going forward and watch the rest",
+          "outcomes": [
+            {"p": 0.65, "text": "You replaced them as they came in for service. You slept badly until the last one.", "fx": {"perf": 3, "stats": {"stress": 10}}},
+            {
+              "p": 0.35,
+              "text": "One let go in a warehouse at night. Nobody was there. The meeting about it had lawyers in it.",
+              "fx": {"perf": -12, "stats": {"stress": 14, "reputation": -9}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mech_heat",
+      "title": "It works until August",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["mechanical_engineer"]},
+      "text": "The unit passed every test in the lab. Now it is August in Phoenix, and nineteen of them have shut down on hot roofs. A hospital has two. They need an answer today.",
+      "choices": [
+        {
+          "label": "Fly out and stand on the roof",
+          "outcomes": [
+            {
+              "text": "It was 151 degrees up there. The fan was pulling in its own hot air off the wall. A $30 sheet of metal fixed it.",
+              "fx": {"perf": 13, "network": 8, "win": "Fixed nineteen units with a $30 piece of metal", "stats": {"health": -2}}
+            }
+          ]
+        },
+        {
+          "label": "Send a software change that slows it down",
+          "outcomes": [
+            {
+              "text": "They stayed on, and the hospital was warm but not hot. You had to explain the word \"derate\" to a very angry man.",
+              "fx": {"perf": 5, "stats": {"stress": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Ship them bigger units for free",
+          "outcomes": [{"text": "It worked, and it cost more than the project had made. {bossFirst} kept the invoice.", "fx": {"perf": -8, "stats": {"reputation": 5}}}]
+        }
+      ]
+    },
+    {
+      "id": "mech_takeover",
+      "title": "They want to make it in one piece",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["mechanical_engineer"]},
+      "text": "A young engineer on your team says your forty-part assembly could be one casting. You designed the forty parts. The tooling costs $700,000, and the vote is yours.",
+      "choices": [
+        {
+          "label": "Give them the money",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "Forty parts became one. It is lighter and it never rattles. You put their name on the patent first.",
+              "fx": {"perf": 13, "impact": 8, "network": 6, "stats": {"happiness": 5}}
+            },
+            {
+              "p": 0.3,
+              "text": "The casting came out with holes in it, twice. You took that one yourself in the review.",
+              "fx": {"perf": -7, "stats": {"stress": 8, "reputation": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Ask for a cheap trial first",
+          "outcomes": [{"text": "A small mold for $20,000 showed where it would crack. The real one worked the first time.", "fx": {"perf": 9, "stats": {"smarts": 2}}}]
+        },
+        {
+          "label": "Say the forty parts are proven",
+          "outcomes": [
+            {
+              "text": "They took the idea to another company. You bought one of those last year, to see. It is one piece.",
+              "fx": {"perf": -6, "network": -8, "regret": "Turned down the better design because the old one was yours"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "civ_soil",
+      "title": "What is under the school",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["civil_engineer"]},
+      "text": "The drill came up with peat at eighteen feet, right where the gym goes. Nobody knew. Piles will add $1.4 million, and the school board has already sold the bonds.",
+      "choices": [
+        {
+          "label": "Tell the board it needs piles",
+          "outcomes": [
+            {
+              "text": "They cut the auditorium to pay for it. A mother told you what she thought of you in a parking lot. The gym has not moved.",
+              "fx": {"impact": 13, "perf": 6, "stats": {"stress": 8}}
+            }
+          ]
+        },
+        {
+          "label": "Turn the building so the gym misses it",
+          "outcomes": [
+            {
+              "text": "You redrew the whole site in nine days. The gym sits on sand now, and the peat is a soccer field.",
+              "fx": {"perf": 14, "impact": 9, "win": "Moved a school forty feet and saved $1.4 million", "stats": {"stress": 11}}
+            }
+          ]
+        },
+        {
+          "label": "Pour a thicker slab and hope",
+          "outcomes": [
+            {
+              "text": "The first crack was the width of a hair. By the third year a marble would roll across half court.",
+              "fx": {"impact": -12, "regret": "Put a gym floor on peat", "stats": {"stress": 12, "reputation": -12}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "civ_culvert",
+      "title": "The pipe under the road",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["civil_engineer"]},
+      "text": "A pipe under a county road was sized in 1962. You ran the new rain numbers, and it is half as big as it should be. The county has money for one: your pipe, or the bridge that is on the news.",
+      "choices": [
+        {
+          "label": "Fight for the pipe",
+          "outcomes": [
+            {
+              "text": "It took four meetings. In the storm two years later the road held, and a bus drove over it that nobody ever wrote about.",
+              "fx": {"impact": 15, "win": "Got a pipe replaced before the storm came", "stats": {"stress": 7, "reputation": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Do the bridge, and post a warning on the road",
+          "outcomes": [
+            {
+              "text": "The bridge got a ribbon. The road washed out in the spring, at night, behind your sign. Nobody drove into it.",
+              "fx": {"impact": 5, "perf": 6, "stats": {"stress": 9}}
+            }
+          ]
+        },
+        {
+          "label": "Give them the numbers and let them choose",
+          "outcomes": [{"text": "They chose the bridge. You keep the letter you sent in a drawer.", "fx": {"perf": 3, "impact": -8, "stats": {"stress": 6}}}]
+        }
+      ]
+    },
+    {
+      "id": "civ_stamp",
+      "title": "Just stamp it",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["civil_engineer"]},
+      "text": "{client} did the drawings without an engineer. They will pay you $8,000 to put your seal on them by five o'clock. You have found two things wrong already, and you are on page three.",
+      "choices": [
+        {
+          "label": "Hand them back",
+          "outcomes": [
+            {
+              "text": "They found somebody else to stamp them. You sent a letter to the state board. It was not a popular letter.",
+              "fx": {"impact": 9, "network": -4, "stats": {"reputation": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Offer to check it properly, for longer",
+          "outcomes": [{"text": "It took three weeks and you moved two columns. They grumbled and paid.", "fx": {"cash": 9500, "impact": 6, "stats": {"stress": 5}}}]
+        },
+        {
+          "label": "Stamp it",
+          "outcomes": [
+            {
+              "text": "Nothing fell down that year. The board pulled your file in the next one, and you had no notes to show them.",
+              "fx": {"cash": 8000, "perf": -14, "regret": "Sealed drawings you had not checked", "stats": {"stress": 14, "reputation": -16}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "civ_crane",
+      "title": "The crane is on your slab",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["civil_engineer"]},
+      "text": "You drive by the site at lunch. The contractor has parked a crane on a deck you designed for people and chairs. There are nine workers under it. The superintendent says it is only for an hour.",
+      "choices": [
+        {
+          "label": "Get everybody out from under it, now",
+          "outcomes": [
+            {
+              "text": "The superintendent called {boss} before you had finished shouting. The deck had already dropped half an inch.",
+              "fx": {"impact": 16, "win": "Cleared nine people out from under a crane", "stats": {"stress": 11, "reputation": 7}}
+            }
+          ]
+        },
+        {
+          "label": "Run the numbers on the hood of the car",
+          "outcomes": [
+            {
+              "p": 0.75,
+              "text": "It was over by a third. It took you eleven minutes to know that, and the crane was still there. Then you yelled.",
+              "fx": {"impact": 11, "stats": {"stress": 12}}
+            },
+            {
+              "p": 0.25,
+              "text": "It worked, barely, because the beams came in heavier than you asked for. You made them move it anyway.",
+              "fx": {"impact": 6, "stats": {"stress": 7}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "civ_homes",
+      "title": "Eleven houses in the way",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["civil_engineer"]},
+      "text": "The road the state wants goes through eleven houses. You found another line that misses them. It is $6 million more, and it goes through a wetland. Somebody will hate you either way.",
+      "choices": [
+        {
+          "label": "Save the houses",
+          "outcomes": [
+            {
+              "text": "A woman brought a pie to the hearing. The people who love the wetland brought a lawsuit. It opened four years late.",
+              "fx": {"impact": 11, "stats": {"happiness": 3, "stress": 9}}
+            }
+          ]
+        },
+        {
+          "label": "Take the straight line",
+          "outcomes": [
+            {
+              "text": "You met every one of the eleven yourself. Nine said yes. The last man left his porch light on for you.",
+              "fx": {"perf": 9, "stats": {"happiness": -7, "stress": 8}}
+            }
+          ]
+        },
+        {
+          "label": "Say the road is not needed at all",
+          "outcomes": [
+            {
+              "p": 0.4,
+              "text": "You showed them a bus lane and two traffic lights. It was the shortest report you ever wrote. They built it.",
+              "fx": {"impact": 16, "perf": 8, "win": "Talked the state out of a highway"}
+            },
+            {"p": 0.6, "text": "They thanked you, and gave the job to somebody who would draw a road.", "fx": {"perf": -9, "impact": 4}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ele_relay",
+      "title": "The lights went out in four counties",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["electrical_engineer"]},
+      "text": "A tree touched a line, and a protection setting should have dropped one block. It dropped four counties for six hours. The setting is yours. Nobody else has found it yet.",
+      "choices": [
+        {
+          "label": "Say so before they find it",
+          "outcomes": [
+            {
+              "text": "You put your own sheet on the screen in front of thirty people. By night the setting was fixed in every station, and they kept you.",
+              "fx": {"perf": -3, "impact": 11, "win": "Owned up to a blackout and fixed it everywhere", "stats": {"stress": 10, "reputation": 9}}
+            }
+          ]
+        },
+        {
+          "label": "Fix it quietly tonight",
+          "outcomes": [
+            {
+              "text": "The log records who changes what, and when. They asked you about 11:42 p.m.",
+              "fx": {"perf": -14, "regret": "Tried to fix a blackout without telling anyone", "stats": {"stress": 13, "reputation": -11}}
+            }
+          ]
+        },
+        {
+          "label": "Tell {bossFirst} alone",
+          "outcomes": [{"text": "{bossFirst} went in with you. It was a bad hour and not a bad year.", "fx": {"perf": -3, "network": 8, "stats": {"stress": 6}}}]
+        }
+      ]
+    },
+    {
+      "id": "ele_arc",
+      "title": "He wants to work on it hot",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["electrical_engineer"]},
+      "text": "The panel feeds a hospital wing. Turning it off means moving fourteen patients. The electrician says he can swap the breaker with it live. Your own study says it could throw enough heat to kill him.",
+      "choices": [
+        {
+          "label": "Move the patients",
+          "outcomes": [
+            {
+              "text": "It took five hours and a lot of angry nurses. He did the swap in ten minutes with it dead cold.",
+              "fx": {"impact": 14, "stats": {"stress": 8, "reputation": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Bring in a generator truck",
+          "outcomes": [{"text": "It cost $12,000 and nobody had to move. {bossFirst} asked why every job isn't done that way.", "fx": {"perf": 9, "impact": 9}}]
+        },
+        {
+          "label": "Let him, in the heavy suit",
+          "outcomes": [
+            {
+              "p": 0.8,
+              "text": "He did it in four minutes. You did not breathe for any of them, and you never allowed it again.",
+              "fx": {"impact": -5, "stats": {"stress": 15}}
+            },
+            {
+              "p": 0.2,
+              "text": "The suit saved his life. It did not save his hands.",
+              "fx": {"impact": -16, "perf": -9, "regret": "Let a man work on a live panel", "stats": {"happiness": -14, "stress": 18}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ele_harmonic",
+      "title": "The hum",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["electrical_engineer"]},
+      "text": "A new plant opened, and the houses near it have lights that flicker and refrigerators that die. The plant says it is not them. You put a meter on the pole, and it is them.",
+      "choices": [
+        {
+          "label": "Show the plant what a filter costs",
+          "outcomes": [
+            {
+              "text": "$90,000, against eleven hundred refrigerators. They bought the filter. The street went quiet.",
+              "fx": {"perf": 9, "impact": 11, "win": "Stopped a factory from killing refrigerators"}
+            }
+          ]
+        },
+        {
+          "label": "Take it to the utility board",
+          "outcomes": [
+            {
+              "text": "You read your numbers into a microphone. The plant paid, and it does not return your calls.",
+              "fx": {"impact": 12, "network": -5, "stats": {"reputation": 5}}
+            }
+          ]
+        },
+        {
+          "label": "Tell the houses to buy surge strips",
+          "outcomes": [{"text": "Some did. One lady mailed you the bill for her freezer.", "fx": {"impact": -8, "stats": {"happiness": -5}}}]
+        }
+      ]
+    },
+    {
+      "id": "ele_battery",
+      "title": "The battery got warm",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["electrical_engineer"]},
+      "text": "One battery out of three thousand in the test room went over the line at 3 a.m. and then came back down. The product ships in nineteen days. You could call it a bad sensor. You don't think it was.",
+      "choices": [
+        {
+          "label": "Stop the shipment",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "You found a burr on one tab, the size of a grain of salt. It was in every fifth pack. Nobody ever heard about it, which was the point.",
+              "fx": {"impact": 16, "perf": 8, "win": "Found the grain of salt before it shipped", "stats": {"stress": 10}}
+            },
+            {"p": 0.3, "text": "It was the sensor. Nineteen days became sixty, and you were the reason.", "fx": {"perf": -7, "stats": {"stress": 9, "reputation": 3}}}
+          ]
+        },
+        {
+          "label": "Pull a hundred more and test them hard",
+          "outcomes": [{"text": "The sixty-first one smoked. You carried the video upstairs yourself.", "fx": {"perf": 10, "impact": 11, "stats": {"stress": 9}}}]
+        },
+        {
+          "label": "Write \"sensor\" in the box",
+          "outcomes": [
+            {
+              "text": "There were four fires. Nobody was hurt. The first question they asked was about 3 a.m.",
+              "fx": {"perf": -16, "impact": -12, "regret": "Wrote \"sensor\" in the box", "stats": {"stress": 16, "reputation": -12}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ele_grid_queue",
+      "title": "Nine years to plug in",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["electrical_engineer"]},
+      "text": "A solar farm for 60,000 homes is built and waiting. The line it needs is full for nine more years. You think you can get more out of the old line by measuring the wind on it. Nobody here has done that.",
+      "choices": [
+        {
+          "label": "Put your name on the pilot",
+          "outcomes": [
+            {
+              "p": 0.65,
+              "text": "A cold wind lets a wire carry a third more. The farm came on in fourteen months.",
+              "fx": {"impact": 16, "perf": 13, "win": "Plugged in a solar farm nine years early", "stats": {"stress": 7}}
+            },
+            {
+              "p": 0.35,
+              "text": "The gauges froze in January and gave you nonsense. They let you try again, with a smaller audience.",
+              "fx": {"perf": -6, "stats": {"stress": 7, "smarts": 4}}
+            }
+          ]
+        },
+        {
+          "label": "Tell them to wait their turn",
+          "outcomes": [
+            {
+              "text": "They are still waiting. You drive past it on the way to your sister's: row after row, facing the sun.",
+              "fx": {"perf": 2, "impact": -8, "stats": {"happiness": -4}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ele_motor",
+      "title": "The elevator that would not stop level",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["electrical_engineer"]},
+      "text": "In one building your elevators stop three inches high. A man with a walker fell on it. The building wants them all turned off, and people live on the 31st floor.",
+      "choices": [
+        {
+          "label": "Turn them off and stay until it is fixed",
+          "outcomes": [
+            {
+              "text": "You slept in the machine room for two nights. It was one wrong number in the brake timing. The man with the walker rode up with you.",
+              "fx": {"impact": 13, "perf": 9, "win": "Fixed eleven elevators in two nights", "stats": {"health": -3}}
+            }
+          ]
+        },
+        {
+          "label": "Keep half running with somebody at the doors",
+          "outcomes": [
+            {
+              "text": "Nobody fell and nobody was stuck. It took a week, and it cost $14,000 in people standing at doors.",
+              "fx": {"perf": 6, "impact": 8, "stats": {"stress": 6}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hw_respin",
+      "title": "The chip came back dead",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["hardware_engineer"]},
+      "text": "Three months at the factory, and the first chips are back. They do nothing. Every new try is another three months and $11 million. The launch is in seven months, and it is your block.",
+      "choices": [
+        {
+          "label": "Find it under the microscope",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "You found it on the sixth night: one wire with a gap you could not have seen on any screen. You fixed it with a beam, on that one chip, and proved it.",
+              "fx": {"perf": 14, "win": "Found one broken wire in nine billion", "stats": {"stress": 13}}
+            },
+            {
+              "p": 0.3,
+              "text": "You found a wire. It was not the wire. They sent it out again anyway, and it took until spring.",
+              "fx": {"perf": -7, "stats": {"stress": 14}}
+            }
+          ]
+        },
+        {
+          "label": "Ask every team to look with you",
+          "outcomes": [
+            {
+              "text": "Somebody from the clock team saw it in an hour. It was on the seam between your block and theirs.",
+              "fx": {"perf": 7, "network": 9, "stats": {"stress": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Say it was the factory",
+          "outcomes": [
+            {
+              "text": "The factory sent back a photo with an arrow on it. The arrow pointed at your drawing.",
+              "fx": {"perf": -13, "network": -6, "stats": {"reputation": -9}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hw_errata",
+      "title": "One wrong answer in nine billion",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["hardware_engineer"]},
+      "text": "A graduate student sent you an email. Your chip gets one kind of division wrong, about once in nine billion tries. It has been in stores for four months. Hospitals use it.",
+      "choices": [
+        {
+          "label": "Tell the customers this week",
+          "outcomes": [
+            {
+              "text": "There was a hard month. Then a big customer moved their whole order to you, because you had called them first.",
+              "fx": {"perf": 6, "impact": 12, "stats": {"stress": 9, "reputation": 10}}
+            }
+          ]
+        },
+        {
+          "label": "Fix it in software and say so later",
+          "outcomes": [
+            {
+              "text": "The fix made it 2 percent slower, and somebody noticed the 2 percent. \"Later\" came early.",
+              "fx": {"perf": -7, "stats": {"stress": 8, "reputation": -8}}
+            }
+          ]
+        },
+        {
+          "label": "Hire the student",
+          "outcomes": [
+            {
+              "text": "They found four more before lunch on the first day. All five are in a public list now, with your name at the bottom.",
+              "fx": {"perf": 9, "network": 9, "impact": 7, "win": "Hired the student who found the bug"}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hw_drop",
+      "title": "It breaks at the corner",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"career": ["hardware_engineer"]},
+      "text": "The new tablet lives through a drop from four feet, unless it lands on one corner. It is for schools. A thicker frame adds two weeks and eleven cents. The case is already in the ads.",
+      "choices": [
+        {
+          "label": "Add the eleven cents",
+          "outcomes": [
+            {
+              "text": "The ads are off by the width of a credit card, and nobody has ever mentioned it. The return rate is the lowest they have had.",
+              "fx": {"perf": 11, "impact": 8}
+            }
+          ]
+        },
+        {
+          "label": "Move the battery so it lands flat",
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "You shifted the weight by nine grams. Now it turns over as it falls. You spent a week dropping them and grinning.",
+              "fx": {"perf": 14, "win": "Taught a tablet how to fall", "stats": {"happiness": 6}}
+            },
+            {
+              "p": 0.4,
+              "text": "It turned over and landed on the camera instead. You added the eleven cents after all, late.",
+              "fx": {"perf": -6, "stats": {"stress": 7}}
+            }
+          ]
+        },
+        {
+          "label": "Ship it and sell a rubber case",
+          "outcomes": [{"text": "Schools bought the case. They also wrote down who had made them buy it.", "fx": {"perf": -7, "stats": {"reputation": -6}}}]
+        }
+      ]
+    },
+    {
+      "id": "hw_export",
+      "title": "The order is too good",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["hardware_engineer"]},
+      "text": "A reseller you have never heard of wants 4,000 of your fastest chips, today, at any price. The address is a mail drop. {client} is the name on the form. The quarter closes on Friday.",
+      "choices": [
+        {
+          "label": "Send it to the export office",
+          "outcomes": [
+            {
+              "text": "The chips were on their way to somewhere they are not allowed to go. A person with no business card thanked you.",
+              "fx": {"impact": 11, "perf": 4, "stats": {"reputation": 8}}
+            }
+          ]
+        },
+        {
+          "label": "Ask them for a video call first",
+          "outcomes": [{"text": "They never called back. The next company they tried did not ask.", "fx": {"perf": 5, "impact": 5, "stats": {"stress": 3}}}]
+        },
+        {
+          "label": "Let sales handle it",
+          "outcomes": [
+            {
+              "text": "Sales handled it. Two years later you spent a day in a room with a pitcher of water, saying you had only seen one email.",
+              "fx": {"perf": -8, "regret": "Let an order through that you knew was wrong", "stats": {"stress": 15, "reputation": -10}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hw_factory_quake",
+      "title": "The factory lost power for one second",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"career": ["hardware_engineer"]},
+      "text": "One second of no power, at one factory, on the other side of the world. Every wafer in the line is scrap, and your chip was on it. The car company you sell to will stop its own line in nine days.",
+      "choices": [
+        {
+          "label": "Redesign it for another factory",
+          "outcomes": [
+            {
+              "text": "Nobody does that in nine days. It took you twenty-six, and the car company still talks about it.",
+              "fx": {"perf": 13, "win": "Moved a chip to a new factory in 26 days", "stats": {"stress": 14, "health": -4}}
+            }
+          ]
+        },
+        {
+          "label": "Find an older chip that fits the same hole",
+          "outcomes": [{"text": "It was slower and it ran hot, and it kept 3,000 people at work for a month.", "fx": {"perf": 9, "impact": 10, "stats": {"smarts": 2}}}]
+        },
+        {
+          "label": "Tell them nine days is not possible",
+          "outcomes": [{"text": "It was true. They stopped the line, and they buy from two companies now.", "fx": {"perf": -7, "stats": {"stress": 5}}}]
+        }
+      ]
+    },
+    {
+      "id": "hw_rival",
+      "title": "They want you across the street",
+      "tone": "good",
+      "weight": 3,
+      "when": {"career": ["hardware_engineer"]},
+      "text": "The company across the street makes the chip that beat yours. They want you, and they want you to bring what you know. {boss} heard before you got home.",
+      "choices": [
+        {
+          "label": "Take the call, and say what you will not bring",
+          "outcomes": [{"text": "They made the offer anyway. Somebody there had been hoping you would say that.", "fx": {"poach": 0.24, "stats": {"stress": 5}}}]
+        },
+        {
+          "label": "Tell {boss} the number",
+          "outcomes": [{"text": "{boss} did not match it. {boss} came close, and gave you the next chip to lead.", "fx": {"payPct": 0.09, "perf": 7}}]
+        },
+        {
+          "label": "Stay, and beat them",
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "Your next chip came out in the spring. They bought forty of them, to take apart.",
+              "fx": {"perf": 13, "stats": {"happiness": 6, "reputation": 6}}
+            },
+            {"p": 0.4, "text": "They got there first again, by five weeks. You sent flowers.", "fx": {"perf": 3, "network": 5, "stats": {"stress": 7}}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ctl_logic",
+      "title": "The robot thinks the door is closed",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"track": ["controls_eng"]},
+      "text": "A robot arm at {client} started up with a person inside the fence. The door switch had been taped down so the line would run faster. It was your code that trusted the switch.",
+      "choices": [
+        {
+          "label": "Make it check three things, not one",
+          "outcomes": [
+            {
+              "text": "Now it wants a switch, a camera and a key in somebody's pocket. It cannot be fooled with tape. They use your code in nine plants.",
+              "fx": {"impact": 14, "perf": 9, "win": "Wrote a safety check nobody can tape over", "stats": {"stress": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Tell them to fire whoever taped it",
+          "outcomes": [{"text": "They did. The tape was back in a month, on a different door.", "fx": {"impact": -8, "stats": {"happiness": -6}}}]
+        }
+      ]
+    },
+    {
+      "id": "ctl_hacker",
+      "title": "The water plant has a password",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"track": ["controls_eng"]},
+      "text": "You are updating the controls at a small town's water plant. The password is \"password,\" and the screen that sets the chlorine can be reached from the internet. The town has one operator and no money.",
+      "choices": [
+        {
+          "label": "Fix it on your own time",
+          "outcomes": [
+            {
+              "text": "It took three weekends. The operator's wife fed you. Somebody tried the old door in March, from very far away, and it was locked.",
+              "fx": {"impact": 16, "win": "Locked the door on a town's water", "stats": {"happiness": 5, "stress": 6}}
+            }
+          ]
+        },
+        {
+          "label": "Pull the plug on the internet side",
+          "outcomes": [{"text": "The operator drives out at night to turn a valve now. He says he sleeps better, when he sleeps.", "fx": {"impact": 10, "network": 2}}]
+        },
+        {"label": "Put it in the quote", "outcomes": [{"text": "The quote was $31,000. It is on somebody's desk.", "fx": {"impact": -5, "stats": {"stress": 6}}}]}
+      ]
+    },
+    {
+      "id": "chip_ai",
+      "title": "The machine drew it better",
+      "tone": "mixed",
+      "weight": 3,
+      "when": {"track": ["chip_design"]},
+      "text": "A program laid out your block over the weekend. It is 9 percent smaller than the one you spent five months on. Nobody can say why it put things where it did. The deadline is Thursday.",
+      "choices": [
+        {
+          "label": "Use it, and check every wire yourself",
+          "outcomes": [
+            {
+              "text": "You did not sleep until Thursday. It was right in all but two places. The two places would have killed it.",
+              "fx": {"perf": 14, "win": "Caught the two mistakes in a perfect layout", "stats": {"stress": 11, "smarts": 3}}
+            }
+          ]
+        },
+        {
+          "label": "Use yours",
+          "outcomes": [{"text": "Yours worked the first time. It was also 9 percent bigger, on forty million chips.", "fx": {"perf": -6, "stats": {"discipline": 3}}}]
+        },
+        {
+          "label": "Send the machine's as it is",
+          "outcomes": [
+            {"p": 0.55, "text": "It worked. You got the credit, and you still don't know why.", "fx": {"perf": 8, "stats": {"stress": 6}}},
+            {
+              "p": 0.45,
+              "text": "It worked in the lab and died in the heat. Nobody could explain it, and that included you.",
+              "fx": {"perf": -13, "stats": {"reputation": -7}}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chip_backdoor",
+      "title": "A block nobody asked for",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"track": ["chip_design"]},
+      "text": "You bought a small piece of design from {fictional}, the way everybody does. There is a corner of it that is wired to everything and is not in the manual. It is 400 gates. The chip goes in power stations.",
+      "choices": [
+        {
+          "label": "Cut it out and tell security",
+          "outcomes": [
+            {
+              "text": "They took your laptop for a week, politely. The corner had been listening for a word.",
+              "fx": {"impact": 17, "win": "Found something hiding in a chip", "stats": {"stress": 10, "reputation": 8}}
+            }
+          ]
+        },
+        {
+          "label": "Ask {fictional} what it is",
+          "outcomes": [
+            {
+              "text": "\"Test logic,\" they said, and sent a new version the same day without it. You kept the old one.",
+              "fx": {"impact": 6, "perf": 4, "stats": {"stress": 7}}
+            }
+          ]
+        },
+        {
+          "label": "It is probably test logic",
+          "outcomes": [{"text": "It probably was. You think about it whenever the lights flicker.", "fx": {"impact": -8, "stats": {"stress": 11}}}]
+        }
+      ]
+    },
+    {
+      "id": "board_noise",
+      "title": "It works unless somebody is on the phone",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"track": ["board_design"]},
+      "text": "The heart monitor you designed reads perfectly, unless there is a cell phone within a foot of it. Then it sees a heartbeat that is not there. Every nurse has a phone.",
+      "choices": [
+        {
+          "label": "Start the board over with a shield",
+          "outcomes": [
+            {
+              "text": "Six weeks late, and quiet as a stone. You tested it with your own phone taped to the case.",
+              "fx": {"impact": 14, "perf": 7, "win": "Made a heart monitor that ignores phones", "stats": {"stress": 7}}
+            }
+          ]
+        },
+        {
+          "label": "Put a warning on the front",
+          "outcomes": [{"text": "Nobody reads the front. They sent it back to you with a sticky note that said \"seriously?\"", "fx": {"perf": -9, "stats": {"reputation": -5}}}]
+        },
+        {
+          "label": "Filter it out in software",
+          "outcomes": [
+            {
+              "p": 0.5,
+              "text": "It hid the phone. It also hid one kind of real heartbeat, and a doctor caught that before you did.",
+              "fx": {"perf": -10, "stats": {"stress": 12}}
+            },
+            {"p": 0.5, "text": "It took a clever month. It knows a phone from a heart now.", "fx": {"perf": 11, "stats": {"smarts": 4}}}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "board_cheap_part",
+      "title": "A two-cent part from the wrong bag",
+      "tone": "bad",
+      "weight": 3,
+      "when": {"track": ["board_design"]},
+      "text": "One board in forty comes back dead. You pull off a capacitor the size of a poppy seed, and the marking is wrong. {fictional} sold you fakes. You have 18,000 boards in boxes, sold and ready to go.",
+      "choices": [
+        {
+          "label": "Hold all of them",
+          "outcomes": [{"text": "You had 18,000 boards reworked by hand for $70,000. Not one came back.", "fx": {"perf": 8, "stats": {"stress": 9, "reputation": 6}}}]
+        },
+        {
+          "label": "Test them and ship the good ones",
+          "outcomes": [
+            {
+              "p": 0.65,
+              "text": "You built a tester out of an old printer. It found 412. The other 17,588 went out on Friday.",
+              "fx": {"perf": 14, "win": "Saved 17,588 boards with an old printer", "stats": {"smarts": 3}}
+            },
+            {"p": 0.35, "text": "The fakes passed when they were new and died in the winter. So did your weekends.", "fx": {"perf": -9, "stats": {"stress": 12}}}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -613,7 +613,7 @@
       "group": "field",
       "name": "Work in your field",
       "effort": "general",
-      "blurb": "A professional job that uses your degree. Pay follows your major.",
+      "blurb": "A job that uses your degree, with real titles and pay for your major.",
       "pools": [
         { "pool": "big_corporate", "weight": 3, "shift": 0.08, "stress": 2 },
         { "pool": "mid_corporate", "weight": 4, "shift": 0, "stress": 0 }
@@ -626,7 +626,7 @@
       "payFromMajor": true,
       "source": "tuning",
       "entries": [
-        { "level": 0, "when": { "edu": ["bachelor", "master"], "major": ["economics", "finance", "accounting", "information_systems", "marketing", "communications", "biology", "criminal_justice", "english", "psychology", "fine_arts", "education"] } },
+        { "level": 0, "when": { "edu": ["bachelor", "master"], "major": ["marketing", "communications", "biology", "criminal_justice", "english", "psychology", "fine_arts"] } },
         {
           "level": 1,
           "when": { "exp": { "field": 4 }, "major": ["economics", "finance", "accounting", "information_systems", "marketing", "communications", "biology", "criminal_justice", "english", "psychology", "fine_arts", "education"] }
@@ -1252,33 +1252,71 @@
       ]
     },
     {
-      "id": "engineering",
-      "group": "engineering",
-      "name": "Engineering",
-      "effort": "general",
-      "blurb": "Bridges, engines, water, power. If it has to hold, an engineer signed for it.",
-      "pools": [
-        { "pool": "engineering", "weight": 1, "shift": 0, "stress": 0 }
-      ],
-      "cityAdjust": 1,
-      "layoff": 0.022,
-      "match": { "rate": 0.5, "upTo": 0.06 },
-      "impact": 1.2,
-      "joy": 3,
-      "source": "tuning",
+      "id": "mechanical_engineer", "group": "engineering", "name": "Mechanical engineering", "effort": "general", "blurb": "Engines, pumps, elevators, robots. If it moves, somebody worked out what happens when it stops.", "pools": [{"pool": "eng_mechanical", "weight": 1, "shift": 0, "stress": 0}], "cityAdjust": 1, "layoff": 0.022, "match": {"rate": 0.5, "upTo": 0.06}, "impact": 1.2, "joy": 3, "source": "tuning",
       "entries": [
-        { "level": 0, "when": { "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "electrical_engineering", "computer_engineering", "aerospace_engineering"] } },
-        { "level": 1, "when": { "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "electrical_engineering", "computer_engineering", "aerospace_engineering"], "exp": { "engineering": 2 } } },
-        { "level": 2, "when": { "license": ["pe"], "exp": { "engineering": 5 } } },
-        { "level": 3, "when": { "license": ["pe"], "exp": { "engineering": 9 }, "perf": [70, null], "hard": { "engineering": 4 } } }
+        {"level": 0, "when": {"edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "aerospace_engineering"]}},
+        {"level": 1, "when": {"edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "aerospace_engineering"], "exp": {"engineering": 2}}},
+        {"level": 2, "when": {"edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "aerospace_engineering"], "exp": {"engineering": 5}, "perf": [58, null]}},
+        {"level": 3, "when": {"edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "aerospace_engineering"], "exp": {"engineering": 9}, "perf": [70, null], "hard": {"engineering": 4}}}
       ],
       "levels": [
-        { "id": "junior", "title": "Junior engineer", "pay": [70000, 80000, 94000], "minYears": 2, "stress": 46, "source": "tuning", "check": "Entry pay is set near the New York Fed figures for new engineering graduates.", "ready": 46 },
-        { "id": "project", "title": "Project engineer", "pay": [86000, 99000, 118000], "minYears": 3, "stress": 48, "source": "https://www.bls.gov/ooh/architecture-and-engineering/", "check": "Built around the $97,310 median for the whole field.", "ready": 55 },
-        { "id": "senior", "title": "Senior engineer", "pay": [112000, 130000, 152000], "minYears": 4, "stress": 51, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 67, "needs": { "license": ["pe"] } },
-        { "id": "manager", "title": "Principal engineer", "pay": [145000, 166000, 192000], "minYears": 4, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": { "hard": { "engineering": 4 } } },
-        { "id": "director", "title": "Director of engineering", "pay": [180000, 212000, 255000], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": { "hard": { "engineering": 6 } } },
-        { "id": "chief", "title": "Chief engineer", "pay": [225000, 275000, 350000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": { "hard": { "engineering": 9 } }, "seat": "One person signs for everything.", "passed": "Another engineer was named chief." }
+        {"id": "junior", "title": "Design engineer", "pay": [69000, 80000, 94000], "minYears": 2, "stress": 46, "source": "tuning", "check": "Entry pay is set near the New York Fed figure for new graduates in this major.", "ready": 46},
+        {"id": "project", "title": "Mechanical engineer", "pay": [89000, 104000, 122000], "minYears": 3, "stress": 48, "source": "https://www.bls.gov/ooh/architecture-and-engineering/mechanical-engineers.htm", "check": "Built around the $104,110 median for May 2025.", "ready": 55},
+        {"id": "senior", "title": "Senior mechanical engineer", "pay": [113000, 130000, 151000], "minYears": 4, "stress": 51, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 67},
+        {"id": "manager", "title": "Principal mechanical engineer", "pay": [144000, 165000, 191000], "minYears": 4, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": {"hard": {"engineering": 4}}},
+        {"id": "director", "title": "Director of mechanical engineering", "pay": [180000, 212000, 255000], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": {"hard": {"engineering": 6}}},
+        {"id": "chief", "title": "Vice president of engineering", "pay": [228000, 280000, 360000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": {"hard": {"engineering": 9}}, "seat": "There is one of these in the company.", "passed": "They hired a vice president from outside."}
+      ]
+    },
+    {
+      "id": "civil_engineer", "group": "engineering", "name": "Civil engineering", "effort": "general", "blurb": "Bridges, water, roads, foundations. A stranger will stand on it in forty years and never think about you.", "pools": [{"pool": "eng_civil", "weight": 1, "shift": 0, "stress": 0}], "cityAdjust": 1, "layoff": 0.018, "match": {"rate": 0.5, "upTo": 0.06}, "impact": 1.5, "joy": 3, "source": "tuning",
+      "entries": [
+        {"level": 0, "when": {"edu": ["bachelor", "master", "professional"], "major": ["civil_engineering"]}},
+        {"level": 1, "when": {"edu": ["bachelor", "master", "professional"], "major": ["civil_engineering"], "exp": {"engineering": 2}}},
+        {"level": 2, "when": {"edu": ["bachelor", "master", "professional"], "major": ["civil_engineering"], "exp": {"engineering": 5}, "license": ["pe"]}},
+        {"level": 3, "when": {"edu": ["bachelor", "master", "professional"], "major": ["civil_engineering"], "exp": {"engineering": 9}, "perf": [70, null], "hard": {"engineering": 4}, "license": ["pe"]}}
+      ],
+      "levels": [
+        {"id": "junior", "title": "Engineer in training", "pay": [65000, 75000, 87000], "minYears": 2, "stress": 45, "source": "tuning", "check": "Entry pay is set near the New York Fed figure for new graduates in this major.", "ready": 46},
+        {"id": "project", "title": "Project engineer", "pay": [86000, 100000, 117000], "minYears": 3, "stress": 48, "source": "https://www.bls.gov/ooh/architecture-and-engineering/civil-engineers.htm", "check": "Built around the $100,840 median for May 2025.", "ready": 55},
+        {"id": "senior", "title": "Senior civil engineer", "pay": [109000, 126000, 147000], "minYears": 4, "stress": 51, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 67, "needs": {"license": ["pe"]}},
+        {"id": "manager", "title": "Principal engineer", "pay": [139000, 159000, 185000], "minYears": 4, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": {"hard": {"engineering": 4}}},
+        {"id": "director", "title": "Director of infrastructure", "pay": [172000, 203000, 244000], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": {"hard": {"engineering": 6}}},
+        {"id": "chief", "title": "Chief engineer", "pay": [215000, 262000, 335000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": {"hard": {"engineering": 9}}, "seat": "One person signs for everything.", "passed": "Another engineer was named chief."}
+      ]
+    },
+    {
+      "id": "electrical_engineer", "group": "engineering", "name": "Electrical engineering", "effort": "general", "blurb": "Power, motors, controls, signals. You cannot see any of it, and it can stop a city.", "pools": [{"pool": "eng_electrical", "weight": 1, "shift": 0, "stress": 0}], "cityAdjust": 1, "layoff": 0.022, "match": {"rate": 0.5, "upTo": 0.06}, "impact": 1.2, "joy": 3, "source": "tuning",
+      "entries": [
+        {"level": 0, "when": {"edu": ["bachelor", "master", "professional"], "major": ["electrical_engineering", "computer_engineering"]}},
+        {"level": 1, "when": {"edu": ["bachelor", "master", "professional"], "major": ["electrical_engineering", "computer_engineering"], "exp": {"engineering": 2}}},
+        {"level": 2, "when": {"edu": ["bachelor", "master", "professional"], "major": ["electrical_engineering", "computer_engineering"], "exp": {"engineering": 5}, "perf": [58, null]}},
+        {"level": 3, "when": {"edu": ["bachelor", "master", "professional"], "major": ["electrical_engineering", "computer_engineering"], "exp": {"engineering": 9}, "perf": [70, null], "hard": {"engineering": 4}}}
+      ],
+      "levels": [
+        {"id": "junior", "title": "Associate electrical engineer", "pay": [71000, 82000, 96000], "minYears": 2, "stress": 46, "source": "tuning", "check": "Entry pay is set near the New York Fed figure for new graduates in this major.", "ready": 46},
+        {"id": "project", "title": "Electrical engineer", "pay": [106000, 125000, 146000], "minYears": 3, "stress": 49, "source": "https://www.bls.gov/ooh/architecture-and-engineering/", "check": "Built around the $125,040 median for electrical and electronics engineers, May 2025.", "ready": 55},
+        {"id": "senior", "title": "Senior electrical engineer", "pay": [131000, 150000, 174000], "minYears": 4, "stress": 52, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 67},
+        {"id": "manager", "title": "Principal electrical engineer", "pay": [160000, 184000, 213000], "minYears": 4, "stress": 55, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": {"hard": {"engineering": 4}}},
+        {"id": "director", "title": "Director of electrical engineering", "pay": [194000, 228000, 273000], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": {"hard": {"engineering": 6}}},
+        {"id": "chief", "title": "Chief electrical engineer", "pay": [240000, 292000, 370000], "minYears": 99, "stress": 62, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": {"hard": {"engineering": 9}}, "seat": "One person signs for the whole system.", "passed": "Another engineer was named chief."}
+      ]
+    },
+    {
+      "id": "hardware_engineer", "group": "engineering", "name": "Computer hardware engineering", "effort": "general", "blurb": "Chips, boards and the machines they go in. A mistake costs three months, because that is how long the factory takes.", "pools": [{"pool": "eng_hardware", "weight": 1, "shift": 0, "stress": 0}], "cityAdjust": 1, "layoff": 0.032, "match": {"rate": 0.5, "upTo": 0.06}, "impact": 0.7, "joy": 3, "source": "tuning",
+      "entries": [
+        {"level": 0, "when": {"edu": ["bachelor", "master", "professional"], "major": ["computer_engineering", "electrical_engineering"]}},
+        {"level": 1, "when": {"edu": ["bachelor", "master", "professional"], "major": ["computer_engineering", "electrical_engineering"], "exp": {"engineering": 2}}},
+        {"level": 2, "when": {"edu": ["bachelor", "master", "professional"], "major": ["computer_engineering", "electrical_engineering"], "exp": {"engineering": 5}, "perf": [58, null]}},
+        {"level": 3, "when": {"edu": ["bachelor", "master", "professional"], "major": ["computer_engineering", "electrical_engineering"], "exp": {"engineering": 9}, "perf": [70, null], "hard": {"engineering": 4}}}
+      ],
+      "levels": [
+        {"id": "junior", "title": "Associate hardware engineer", "pay": [78000, 90000, 106000], "minYears": 2, "stress": 49, "source": "tuning", "check": "Entry pay is set near the New York Fed figure for new graduates in this major.", "ready": 48},
+        {"id": "project", "title": "Hardware engineer", "pay": [124000, 146000, 170000], "minYears": 3, "stress": 51, "source": "tuning", "check": "Set a little under the BLS median of $161,740, which covers every level.", "ready": 56, "bonus": [0.02, 0.15]},
+        {"id": "senior", "title": "Senior hardware engineer", "pay": [158000, 184000, 214000], "minYears": 4, "stress": 54, "source": "https://www.bls.gov/ooh/architecture-and-engineering/", "check": "Set above the $161,740 median for computer hardware engineers, May 2025.", "ready": 67, "bonus": [0.05, 0.22]},
+        {"id": "manager", "title": "Staff hardware engineer", "pay": [196000, 228000, 268000], "minYears": 4, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 74, "needs": {"hard": {"engineering": 4}}, "bonus": [0.08, 0.3]},
+        {"id": "director", "title": "Principal hardware engineer", "pay": [238000, 284000, 340000], "minYears": 4, "stress": 59, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": {"hard": {"engineering": 6}}, "bonus": [0.1, 0.4]},
+        {"id": "chief", "title": "Distinguished hardware engineer", "pay": [300000, 370000, 470000], "minYears": 99, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": {"hard": {"engineering": 9}}, "bonus": [0.12, 0.5], "seat": "A company names one or two of these a year.", "passed": "They named somebody else this year."}
       ]
     },
     {
@@ -2165,7 +2203,7 @@
       { "id": "naplex", "license": "pharmacist", "name": "the pharmacist exam", "word": "Pharmacist", "after": ["pharmacy"], "need": 70, "close": 6, "base": 53, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 620, "tip": "Study Harder in pharmacy school raises it." },
       { "id": "navle", "license": "veterinarian", "name": "the veterinary boards", "word": "Veterinarian", "after": ["vet"], "need": 70, "close": 6, "base": 54, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 800, "tip": "Study Harder in vet school raises it." },
       { "id": "checkride", "license": "commercial_pilot", "name": "your commercial checkride", "word": "Commercial pilot", "after": ["flight"], "need": 70, "close": 6, "base": 57, "smarts": 0.2, "gpa": 8, "perf": 0, "retake": 9, "fee": 900, "tip": "More hours in the air make it easier." },
-      { "id": "pe", "license": "pe", "name": "the Professional Engineer exam", "word": "Professional Engineer", "need": 70, "close": 6, "base": 46, "smarts": 0.2, "gpa": 0, "perf": 0.17, "retake": 8, "fee": 400, "when": { "exp": { "engineering": 3 }, "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "electrical_engineering", "computer_engineering", "aerospace_engineering"] }, "tip": "Work Harder and every earlier try raise it." },
+      { "id": "pe", "license": "pe", "name": "the Professional Engineer exam", "word": "Professional Engineer", "need": 70, "close": 6, "base": 46, "smarts": 0.2, "gpa": 0, "perf": 0.17, "retake": 8, "fee": 400, "when": {"exp": {"engineering": 3}, "edu": ["bachelor", "master", "professional"], "major": ["civil_engineering"]}, "tip": "Work Harder and every earlier try raise it." },
       { "id": "cfe", "license": "cfe", "name": "the fraud examiner exam", "word": "Certified Fraud Examiner", "when": { "track": ["forensic"], "trackYears": { "forensic": 2 } }, "need": 70, "close": 6, "base": 44, "smarts": 0.22, "gpa": 0, "perf": 0.22, "retake": 8, "fee": 480, "tip": "Good years at work and every earlier try raise it." },
       { "id": "cisa", "license": "cisa", "name": "the CISA exam", "word": "Certified IT auditor", "when": { "track": ["it_audit"], "trackYears": { "it_audit": 3 } }, "need": 70, "close": 6, "base": 42, "smarts": 0.25, "gpa": 0, "perf": 0.2, "retake": 8, "fee": 780, "tip": "Good years at work and every earlier try raise it." }
     ]

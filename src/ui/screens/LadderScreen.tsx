@@ -1,6 +1,6 @@
 import type { Life } from '../../engine'
 import { FIELDS, LADDERS, SPECIALTIES, TRACKS, careerById } from '../../engine/data'
-import { branches, browsable, fieldOf, ladder, type Rung } from '../../engine/ladder'
+import { branches, browsable, careerName, fieldOf, ladder, type Rung } from '../../engine/ladder'
 import { onPath } from '../../engine/paths'
 import { canSitCpa } from '../../engine/careers/accounting'
 import { CpaPanel } from './WorkScreen'
@@ -29,7 +29,7 @@ export function LaddersScreen({ life }: { life: Life }) {
                 const here = life.career.job?.careerId === def.id
                 const rungs = ladder(life, def.id)
                 const top = rungs[rungs.length - 1]
-                return <MenuRow key={def.id} icon={iconOf(LADDERS[def.id].icon)} title={def.name} note={`Up to ${top.title.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())}, ${top.open ? 'with no ceiling' : short(top.pay![1])}`} tag={here ? 'You' : undefined} onClick={() => open('ladder', def.id)} />
+                return <MenuRow key={def.id} icon={iconOf(LADDERS[def.id].icon)} title={careerName(life, def.id)} note={`Up to ${top.title.replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase())}, ${top.open ? 'with no ceiling' : short(top.pay![1])}`} tag={here ? 'You' : undefined} onClick={() => open('ladder', def.id)} />
               })}
             </nav>
           </section>
@@ -54,7 +54,7 @@ export function LadderScreen({ life, id }: { life: Life; id: string }) {
   const tracks = TRACKS.filter(t => t.careers.includes(id))
   const outside = rungs.filter(r => r.outside.length && r.level! > 0)
   return (
-    <Page title={def.name} aside={fieldOf(id).name} foot={shop ? <button className="go wide" onClick={() => open('business', id)}>What it takes to open one</button> : direct && best.standing.status === 'ready' && !life.edu.k12 && life.age >= 17 ? <button className="go wide" onClick={() => act({ t: 'startCareer', careerId: id })}>{id === 'electrician' ? 'Start as an apprentice' : 'Sign up'}</button> : !here && openings.length > 0 && best.standing.status !== 'no' ? <button className="go wide" onClick={() => open('jobs')}>See this year's openings</button> : undefined}>
+    <Page title={careerName(life, id)} aside={fieldOf(id).name} foot={shop ? <button className="go wide" onClick={() => open('business', id)}>What it takes to open one</button> : direct && best.standing.status === 'ready' && !life.edu.k12 && life.age >= 17 ? <button className="go wide" onClick={() => act({ t: 'startCareer', careerId: id })}>{id === 'electrician' ? 'Start as an apprentice' : 'Sign up'}</button> : !here && openings.length > 0 && best.standing.status !== 'no' ? <button className="go wide" onClick={() => open('jobs')}>See this year's openings</button> : undefined}>
       <p className="note pad">{def.blurb}</p>
       <ol className="rungs">
         {rungs.map(r => (

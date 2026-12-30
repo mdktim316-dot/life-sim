@@ -1,4 +1,5 @@
 // Ways to earn besides the openings list: a recruiter's call, a part-time job, and careers you can walk straight into.
+import { suited } from '../ladder'
 import { CAREERS, LADDERS, PART_TIME, PATHS, PICKABLE, balance, careerById, cityById, type PartTime } from '../data'
 import type { Hours, Life, Opening } from '../types'
 import { band, bump, money, round, say, uid, withArticle } from '../util'
@@ -135,7 +136,7 @@ export function callRecruiter(life: Life, want: Want): string | null {
   const rng = stream(life, 'recruiter')
   const job = life.career.job
   const out: Opening[] = []
-  const ready = CAREERS.filter(d => !d.selfEmployed && !d.contract).flatMap(d => [...new Set(d.entries.map(e => e.level))].filter(l => entryStanding(life, d, l).status === 'ready').map(level => ({ def: d, level })))
+  const ready = suited(life).filter(d => !d.selfEmployed && !d.contract).flatMap(d => [...new Set(d.entries.map(e => e.level))].filter(l => entryStanding(life, d, l).status === 'ready').map(level => ({ def: d, level })))
   // What you do now, or the last thing you did
   const line = job?.careerId ?? life.career.history.at(-1)?.careerId ?? 'retail'
   const now = job?.pay ?? life.career.history.at(-1)?.lastPay ?? 0

@@ -1,5 +1,5 @@
 import {
-  AERO, PHRASES, STATE_SCHOOLS, CAREERS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
+  AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
   BUSINESS, LOANS, gradProgram, type CareerDef, type LevelDef,
 } from '../data'
 import { placeMood } from './rentals'
@@ -8,7 +8,7 @@ import { band, bandPosition, big, bump, clamp, cityPay, firmValue, fresh, inline
 import { stream, type Rng } from '../rng'
 import { collegeDegree, currentGpa, isAero, isResident, meets } from '../cond'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
-import { stageOf } from '../ladder'
+import { stageOf, suited } from '../ladder'
 import { bestLevel, entryStanding, heldLevel, promotionStanding, raiseStanding } from '../standing'
 import { costQuote, gradSchools, offersOpen, schoolBlock, schoolStanding, colleges } from './school'
 import { schoolFits } from '../paths'
@@ -144,7 +144,8 @@ export function refreshOpenings(life: Life) {
   const out: Opening[] = []
   const extra: Opening[] = []
   // Businesses have their own screen. Nobody posts an opening for one
-  for (const def of CAREERS) {
+  const browse = suited(life)
+  for (const def of browse) {
     if (def.selfEmployed) continue
     if (isAero(def.id)) {
       out.push(...aeroOpenings(life, def, rng))
@@ -177,7 +178,7 @@ export function refreshOpenings(life: Life) {
   for (const o of extra.filter(worth)) if (list.length < want - 5) list.push(o)
   // The rest of the market, closest to reach first, and never five from the same field
   const seen = new Set(list.map(o => `${o.careerId}:${o.level}`))
-  const rest = CAREERS.filter(d => !d.selfEmployed && !(d.payFromMajor && !collegeDegree(life))).flatMap(def => [...new Set(def.entries.map(e => e.level))].filter(level => !seen.has(`${def.id}:${level}`) && !(job?.careerId === def.id && level <= job.level)).map(level => ({ def, level, miss: entryStanding(life, def, level).needs.filter(n => !n.ok).length }))).filter(x => x.miss > 0)
+  const rest = browse.filter(d => !d.selfEmployed).flatMap(def => [...new Set(def.entries.map(e => e.level))].filter(level => !seen.has(`${def.id}:${level}`) && !(job?.careerId === def.id && level <= job.level)).map(level => ({ def, level, miss: entryStanding(life, def, level).needs.filter(n => !n.ok).length }))).filter(x => x.miss > 0)
   const count: Record<string, number> = {}
   const add = (id: string) => { count[LADDERS[id].field] = (count[LADDERS[id].field] ?? 0) + 1 }
   for (const o of list) add(o.careerId)

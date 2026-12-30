@@ -61,16 +61,32 @@ Every career except [aerospace](aerospace.md), [your own business](business.md) 
 
 - Law is four: big law, a regular firm, prosecutor, company lawyer. Tech is three: software, management, IT. Nursing has its own nurse practitioner ladder. Hedge funds and corporate security give deals, forensic work, police and military somewhere real to go next.
 - **You choose the school, then the game shows it.** Law, business, dental, pharmacy, veterinary, nursing, flight and culinary school are one line each in Education until you say you want it. Each has three schools: your state's public one (cheapest), a private one and a famous one.
-- **License exams** (the bar, nursing, the boards) are sat the day you graduate. Grades, smarts and earlier tries set the score, and the score you need is on screen the whole time. Miss it and you retake it every year. Engineers sit for the PE after three years of work, except in aerospace.
+- **License exams** (the bar, nursing, the boards) are sat the day you graduate. Grades, smarts and earlier tries set the score, and the score you need is on screen the whole time. Miss it and you retake it every year. Civil engineers sit for the PE after three years of work and need it for the senior job. No other engineer needs one.
 - Nursing, flight and culinary school do not need college. Two-year nurses top out as charge nurse, and manager jobs ask for a bachelor's.
 - Pilots change employers as they move up: flight school, regional, major. Airlines retire them at 65, which is the real rule.
 - Police and firefighters have age limits, a health bar and need a clean record. The pension follows years of service.
 - Military is a four-year contract with housing in the barracks, school money afterward and a pension after 20 years.
-- Majors without a career of their own use "Work in your field", with real pay by major.
+- Majors without a career of their own share one ladder with real titles and pay by major. It goes by what they studied (`work` in `majors.json`): Marketing, Laboratory science, Social services and so on. The words "work in your field" are never shown. Majors that lead somewhere (all engineering, accounting, finance, economics, education, information systems, nursing, computer science) never see it.
+- **A trained person is not shown office jobs** on the board or by a recruiter, unless they have worked in an office (`suited` in `ladder.ts`).
+
+## Engineering
+
+- One Engineering group holds mechanical, civil, electrical, computer hardware and [aerospace](aerospace.md). Each has its own six rungs, titles, employers and specialties.
+
+  | Kind | Second rung pays about | Top | Who gets in |
+  |---|---|---|---|
+  | Mechanical | $104,000 | Vice president of engineering | Mechanical or aerospace |
+  | Civil | $100,000 | Chief engineer | Civil |
+  | Electrical | $125,000 | Chief electrical engineer | Electrical or computer |
+  | Computer hardware | $146,000 | Distinguished hardware engineer | Computer or electrical |
+
+- Pay is built around the BLS medians for May 2025. Years in one kind count in the others you have the degree for.
+- At least six work problems each, in `events/engineering.json` and `events/fields.json`, plus two for each specialty.
+- Old saves had one engineering career. `careerById` still reads it, and a save moves to the kind that fits the specialty or the major.
 
 ## Specialties
 
-- 112 of them in `src/data/tracks.json`, each with its own pay, hours, stress, needs and exits, and at least two decisions of its own.
+- 115 of them in `src/data/tracks.json`, each with its own pay, hours, stress, needs and exits, and at least two decisions of its own.
 - The game asks what you want to be known for once you have the years, twice at most. The Specialty page is always there.
 - The first two years in one are free to change. After that a move costs performance and time toward the next promotion, and after five years a level. A close neighbor costs less, and going back to something you know is quick.
 - One that pays more starts at 40% of the difference and gets there over two years.

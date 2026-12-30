@@ -42,3 +42,23 @@ describe('saves', () => {
     expect(life.dead).not.toBeNull()
   })
 })
+
+describe('engineers from before every kind had a ladder', () => {
+  const old = JSON.parse(readFileSync('tests/fixtures/save-v25.json', 'utf8')).life
+  it('keep their level, pay and employer in the kind they studied', () => {
+    for (const [major, track, id] of [['civil_engineering', null, 'civil_engineer'], ['electrical_engineering', null, 'electrical_engineer'], ['computer_engineering', null, 'hardware_engineer'], ['aerospace_engineering', 'water', 'civil_engineer'], ['mechanical_engineering', 'car_design', 'mechanical_engineer']] as const) {
+      const life = structuredClone(old)
+      life.pending = []
+      life.edu.degrees = [{ level: 'bachelor', schoolName: 'Purdue University', schoolType: 'out_state', major, gpa: 3.4, age: 22 }]
+      Object.assign(life.career.job, { careerId: 'engineering', level: 2, title: 'Senior engineer', employer: 'Jacobs', pay: 131000 })
+      life.career.track = track
+      life.career.exp = { engineering: 9 }
+      life.memory.flags.held_engineering = 2
+      const now = upgrade(life)
+      expect(now.career.job).toMatchObject({ careerId: id, level: 2, employer: 'Jacobs', pay: 131000 })
+      expect(now.memory.flags[`held_${id}`]).toBe(2)
+      expect(JSON.stringify(now)).not.toContain('"careerId":"engineering"')
+      expect(step(now, { t: 'age' }).error).toBeUndefined()
+    }
+  })
+})

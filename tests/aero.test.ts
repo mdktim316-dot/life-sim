@@ -223,7 +223,7 @@ describe('an astronaut', () => {
     const l = engineer('NASA', 3)
     l.career.job = { ...l.career.job!, careerId: 'astronaut', level: 0, title: 'Astronaut candidate', employer: 'NASA Johnson Space Center', pool: 'aero_gov' }
     expect(ladder(l, 'astronaut').map(r => [r.title, r.state])).toEqual([['Astronaut candidate', 'here'], ['Astronaut', 'next'], ['Senior astronaut', 'ahead']])
-    expect(fieldOf('astronaut').name).toBe('Aerospace')
+    expect(fieldOf('astronaut').name).toBe('Engineering')
     expect(branches(l, 'astronaut')).toEqual([])
   })
   it('can call a recruiter, who never offers a second astronaut office', () => {

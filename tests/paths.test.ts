@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { newLife, step, type Life } from '../src/engine'
-import { BUSINESSES, CAREERS, EDUCATION, EXAMS, GRAD_PROGRAMS, LADDERS, careerById, gradProgram } from '../src/engine/data'
+import { BUSINESSES, CAREERS, EDUCATION, EVENTS, EXAMS, GRAD_PROGRAMS, LADDERS, MAJORS, TRACKS, careerById, gradProgram } from '../src/engine/data'
 import { canSit, examAhead, examScore, examStanding } from '../src/engine/careers/license'
 import { aim, onPath, schoolFits } from '../src/engine/paths'
 import { entryStanding, promotionStanding } from '../src/engine/standing'
-import { ladder } from '../src/engine/ladder'
+import { browsable, careerName, ladder } from '../src/engine/ladder'
+import { refreshOpenings } from '../src/engine/systems/career'
 import { colleges, gradSchools, schoolChoices, schoolStanding, testAhead } from '../src/engine/systems/school'
 import { firmValue, netWorth } from '../src/engine/util'
 import { playLife, type PathId } from '../sim/bots'
@@ -29,7 +30,7 @@ const rich = (careerId: string, over: Partial<Life['career']> = {}) => {
 
 describe('the new careers', () => {
   it('covers every career on the list, each with a full ladder and a visible way in', () => {
-    const want = ['big_law', 'law_firm', 'public_law', 'software', 'nursing', 'dentist', 'pharmacist', 'pilot', 'police', 'firefighter', 'military', 'sales', 'real_estate', 'chef', 'engineering', 'veterinarian', 'consulting']
+    const want = ['big_law', 'law_firm', 'public_law', 'software', 'nursing', 'dentist', 'pharmacist', 'pilot', 'police', 'firefighter', 'military', 'sales', 'real_estate', 'chef', 'mechanical_engineer', 'civil_engineer', 'electrical_engineer', 'hardware_engineer', 'veterinarian', 'consulting']
     for (const id of want) {
       const def = careerById(id)
       expect(def.levels.length, id).toBeGreaterThanOrEqual(4)
@@ -253,5 +254,44 @@ describe('getting there', () => {
     expect(life.edu.path).toBeNull()
     expect(life.edu.tests).toEqual({})
     expect(life.career.tries).toEqual({})
+  })
+})
+
+describe('every kind of engineer', () => {
+  const KINDS: [string, string][] = [['mechanical_engineering', 'mechanical_engineer'], ['civil_engineering', 'civil_engineer'], ['electrical_engineering', 'electrical_engineer'], ['computer_engineering', 'hardware_engineer'], ['aerospace_engineering', 'aerospace']]
+  it('has a ladder of their own in the Engineering group, with their own titles', () => {
+    for (const [major, id] of KINDS) {
+      const def = careerById(id)
+      expect(LADDERS[id].field, id).toBe('engineering')
+      expect(def.entries.some(e => e.level === 0 && e.when.major?.includes(major)), id).toBe(true)
+    }
+    const titles = KINDS.slice(0, 4).map(([, id]) => careerById(id).levels.map(l => l.title).join())
+    expect(new Set(titles).size).toBe(4)
+  })
+  it('has at least six problems from their own work', () => {
+    for (const [, id] of KINDS.slice(0, 4)) {
+      const tracks = TRACKS.filter(t => t.careers.includes(id)).map(t => t.id)
+      expect(EVENTS.filter(e => e.when.career?.includes(id) || e.when.track?.some(t => tracks.includes(t))).length, id).toBeGreaterThanOrEqual(6)
+      expect(EVENTS.filter(e => e.when.career?.includes(id)).length, id).toBeGreaterThanOrEqual(6)
+    }
+  })
+  it('never sees office work or a job called your field', () => {
+    const own = MAJORS.filter(m => !m.work)
+    expect(own.length).toBeGreaterThanOrEqual(11)
+    for (const m of own) for (let seed = 1; seed <= 6; seed++) {
+      const life = worker({ seed })
+      life.career.job = null
+      life.career.exp = {}
+      life.edu.degrees[0].major = m.id
+      refreshOpenings(life)
+      expect(life.career.openings.map(o => o.careerId).filter(id => ['office', 'field'].includes(id)), m.id).toEqual([])
+      expect(browsable(life).some(c => c.id === 'field'), m.id).toBe(false)
+    }
+    // Everybody else gets a real name for the work, never "your field"
+    for (const m of MAJORS.filter(m => !own.includes(m))) {
+      const life = worker()
+      life.edu.degrees[0].major = m.id
+      expect(careerName(life, 'field')).toBe(m.work)
+    }
   })
 })

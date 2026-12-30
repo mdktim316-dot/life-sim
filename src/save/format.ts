@@ -177,6 +177,24 @@ export const migrations: Record<number, (life: any) => any> = {
   },
   // Version 25: a child's college fund is a 529 plan and can fill itself every year. Nobody had set that up yet
   24: life => life,
+  // Version 26: engineering is a career for each kind of engineer. You stay where you were, in the one you went to school for
+  25: life => {
+    const major = [life.edu.current, ...life.edu.degrees].map((d: any) => d?.major).find((m: any) => typeof m === 'string' && m.endsWith('_engineering'))
+    const { track } = life.career
+    const mine = ['structures', 'water'].includes(track) || (!track && major === 'civil_engineering') ? 'civil_engineer'
+      : ['machines', 'car_design', 'aerospace'].includes(track) ? 'mechanical_engineer'
+      : major === 'electrical_engineering' ? 'electrical_engineer' : major === 'computer_engineering' && !track ? 'hardware_engineer' : 'mechanical_engineer'
+    const walk = (x: any, to: string) => {
+      if (!x || typeof x !== 'object') return
+      if (x.careerId === 'engineering') x.careerId = to
+      for (const k of Object.keys(x)) walk(x[k], to)
+    }
+    walk(life.people, 'mechanical_engineer')
+    walk(life, mine)
+    const flags = life.memory.flags
+    if ('held_engineering' in flags) { flags[`held_${mine}`] = flags.held_engineering; delete flags.held_engineering }
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

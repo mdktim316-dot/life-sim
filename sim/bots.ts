@@ -41,14 +41,14 @@ const PLANS = {
   sales: { want: ['sales'], major: 'marketing' },
   property: { want: ['real_estate'] },
   chef: { want: ['chef'], school: 'culinary' },
-  engineer: { want: ['engineering'], major: 'mechanical_engineering', study: 'hard' },
+  engineer: { want: ['mechanical_engineer'], major: 'mechanical_engineering', study: 'hard' },
   mba: { want: ['consulting', 'corporate_finance', 'investment_banking'], major: 'finance', study: 'hard', school: 'mba' },
   restaurant: { want: ['restaurant', 'chef'], shop: 'restaurant' },
   cleaning: { want: ['cleaning', 'office', 'retail'], shop: 'cleaning' },
   carlot: { want: ['used_lot', 'sales', 'retail'], major: 'marketing', shop: 'used_lot' },
   startup: { want: ['startup', 'software', 'tech_management'], major: 'computer_science', study: 'hard', shop: 'startup' },
-  aerospace: { want: ['aerospace', 'aerospace_mgmt', 'engineering'], major: 'aerospace_engineering', study: 'hard' },
-  rocketeer: { want: ['space_startup', 'aerospace', 'aerospace_mgmt', 'engineering'], major: 'aerospace_engineering', study: 'hard', shop: 'space_startup' },
+  aerospace: { want: ['aerospace', 'aerospace_mgmt', 'mechanical_engineer'], major: 'aerospace_engineering', study: 'hard' },
+  rocketeer: { want: ['space_startup', 'aerospace', 'aerospace_mgmt', 'mechanical_engineer'], major: 'aerospace_engineering', study: 'hard', shop: 'space_startup' },
 } satisfies Record<string, Plan>
 export type PathId = keyof typeof PLANS
 const plan = (path: PathId): Plan => PLANS[path]
