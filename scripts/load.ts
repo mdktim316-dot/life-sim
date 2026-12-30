@@ -1,7 +1,7 @@
-import { stakes } from './stakes'
+import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, meetFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -129,6 +129,23 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('taxes.json', taxesFile, files['taxes.json'])
   shape('family.json', familyFile, files['family.json'])
   shape('love.json', loveFile, files['love.json'])
+  shape('meet.json', meetFile, files['meet.json'])
+  {
+    const m = files['meet.json'], traits = new Set(files['love.json'].traits.map((t: any) => t.id)), places = new Set(m.places.map((p: any) => p.id)), used = new Set<string>()
+    for (const t of traits) if (!m.lines[t as string]) errors.push(`meet.json: no lines for ${t}`)
+    for (const s of m.scenes) {
+      if (used.has(s.id)) errors.push(`meet.json: ${s.id} is there twice`)
+      used.add(s.id)
+      if (!places.has(m.put[s.place] ?? s.place)) errors.push(`meet.json ${s.id}: unknown place ${s.place}`)
+      for (const t of [...s.who, ...s.choices.flatMap((c: any) => c.likes ?? [])]) if (!traits.has(t)) errors.push(`meet.json ${s.id}: unknown personality ${t}`)
+      if (!s.choices.some((c: any) => c.as === 'ask')) errors.push(`meet.json ${s.id}: nobody can ask`)
+      for (const c of s.choices) if ((c.as === 'ask') !== !!(c.likes && c.no)) errors.push(`meet.json ${s.id}: "${c.label}" needs likes and no when it asks, and neither when it does not`)
+      const words = JSON.stringify(s)
+      if (/\{friend\}/.test(words) && !s.when.hasFriend) errors.push(`meet.json ${s.id}: names a friend without hasFriend`)
+      if (/\{employer\}/.test(words) && !s.when.employed) errors.push(`meet.json ${s.id}: names an employer without employed`)
+      for (const [, w] of words.matchAll(/\{(\w+)\}/g)) if (!/^(name|first|friend|employer|city|they|them|their)$/i.test(w)) errors.push(`meet.json ${s.id}: unknown word {${w}}`)
+    }
+  }
   shape('phrases.json', phrasesFile, files['phrases.json'])
   shape('economy.json', economyFile, files['economy.json'])
   const trends = new Set<string>(files['economy.json'].trends.map((t: any) => t.id))
@@ -327,6 +344,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     // A line in the log may be small. It still has to do something
     if (e.outcomes && !(e.scheduled ? e.outcomes.some((o: any) => real(o) || o.fx) : e.outcomes.every((o: any) => real(o) || o.fx))) errors.push(`event ${e.id}: happens to you and changes nothing`)
     // A pop-up stops the year, so something in it has to be worth that. Anything smaller is a line in the log
+    if (e.choices && apart(e) < 4) errors.push(`event ${e.id}: two choices end up the same (${apart(e).toFixed(1)} apart, needs 4)`)
     if (e.choices && stakes(e) < 0.999) errors.push(`event ${e.id}: too small for a pop-up (${stakes(e).toFixed(2)} of 1). Make it a log line with outcomes, or cut it`)
     if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)
     // Words about a business only mean something to somebody who owns one

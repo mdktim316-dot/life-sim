@@ -238,9 +238,10 @@ describe('the money', () => {
       l.money.cash = 6_000_000
       l.money.brokerage = 0
       perform(l, { t: 'hangUp' })
-      open(l)
+      // No new job to live on: only what was saved
+      l.pending = []
       if (cut) expect(perform(l, { t: 'cutBack' })).toBeNull()
-      for (let i = 0; i < 5; i++) { open(l); perform(l, { t: 'age' }) }
+      for (let i = 0; i < 5; i++) { l.pending = []; perform(l, { t: 'age' }) }
       return 'pro_broke' in l.memory.flags
     }
     expect(end(false)).toBe(true)

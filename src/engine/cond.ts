@@ -81,6 +81,7 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.exp && !Object.entries(c.exp).every(([group, years]) => (career.exp[group] ?? 0) >= years)) return false
   for (const [group, n] of Object.entries(c.hard ?? {})) if (hardYears(life, group) < n) return false
   if (c.expYears !== undefined && career.expYears < c.expYears) return false
+  if (!has(c.city, life.city)) return false
   if (c.expYearsMax !== undefined && career.expYears > c.expYearsMax) return false
   if (c.license && !c.license.every(l => career.licenses.includes(l))) return false
   if (c.notLicense && c.notLicense.some(l => career.licenses.includes(l))) return false

@@ -60,7 +60,7 @@
             {
               "p": 0.5,
               "text": "Eleven blocks in good shoes. You did the whole thing out of breath, and they bought it.",
-              "fx": {"perf": 9, "cash": [-1400, -700], "stats": {"health": -1, "reputation": 3}}
+              "fx": {"perf": 12, "cash": [-1400, -700], "stats": {"health": -1, "reputation": 3}}
             },
             {"p": 0.5, "text": "You got there as they were putting their coats on.", "fx": {"perf": -9, "cash": [-1400, -700], "stats": {"stress": 6}}}
           ]
@@ -79,7 +79,7 @@
         },
         {
           "label": "Call {boss} and ask for a rescue",
-          "outcomes": [{"text": "{boss} did the meeting. {boss} got the account.", "fx": {"perf": -4, "cash": [-1400, -700], "stats": {"stress": 3}}}]
+          "outcomes": [{"text": "{boss} did the meeting, and got the account, and brought you to every one after it.", "fx": {"perf": -5, "network": 10, "cash": [-1400, -700], "stats": {"stress": -5}}}]
         }
       ],
       "cause": {"text": "you stopped servicing the {car} at {then}", "flag": "h_skip_car"}

@@ -4,7 +4,7 @@
   --ground: #0e1f1a; --panel: #162c25; --raised: #1f3a31; --line: #2c4c41;
   --ink: #f3f1e7; --soft: #a9bdb3; --road: #ffd34d; --own: #5fc99a; --owe: #ff8a73; --night: #091511;
   --good: #7fdcae; --bad: #ff9d89;
-  /* --road is yellow for words and lines, --sun is yellow to fill something in. They only differ on a light card */
+  /* --road is yellow for words and lines, --sun is yellow to fill something in. A pop-up has its own pair */
   --sun: #ffd34d; --wash: 255 255 255; --picked: #274a3f; --press: #2a4d41; --flip: #14211c; --on-own: #0d241b;
   --miss: #5a2f27; --on-miss: #ffd9d0; --care: #40391d; --on-care: #ffecb3; --alarm: #4a2620;
   --body: 'Barlow', system-ui, sans-serif; --sign: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
@@ -136,8 +136,6 @@ main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -
 .log ul { display: grid; gap: 8px; }
 .log li p { color: #e6e9de; line-height: 1.38; } .log section:not(.now) li p { color: #c0cbc3; } .log li b { font-weight: 600; color: var(--ink); }
 .log li.good p, .log section:not(.now) li.good p { color: var(--good); } .log li.bad p, .log section:not(.now) li.bad p { color: var(--bad); } .log section:not(.now) li { opacity: .82; } .log li.good b, .log li.bad b { color: inherit; }
-.log .opens button { display: block; width: 100%; min-height: 0; padding: 0; text-align: left; position: relative; } .log .opens button::after { content: ''; position: absolute; inset: -9px 0; }
-.log .opens button[aria-expanded=false] p::after { content: ' More'; color: var(--soft); font-size: 14px; }
 .chose { display: block; color: var(--soft); font-size: 14.5px; margin-top: 3px; } .sheet .chose { color: var(--road); font-size: 16px; margin: 0 0 8px; }
 .effects { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; } .effects i { font-style: normal; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .sheet .effects { gap: 7px; margin-top: 14px; } .sheet .effects i { padding: 5px 10px; border-radius: 7px; background: var(--raised); font-size: 15px; font-weight: 600; color: var(--good); } .sheet .effects i.bad { color: var(--bad); }
@@ -451,7 +449,7 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .box path { fill: #a97a48; } .box .lid { fill: #c39259; } .box .things { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; } .box .grip { stroke: #7a5630; stroke-width: 6; stroke-linecap: round; }
 .house path { fill: var(--ink); } .house .door { fill: var(--panel); } .letter rect { fill: var(--ink); } .letter path { stroke: var(--panel); stroke-width: 4; stroke-linecap: round; fill: none; }
 .coins ellipse { fill: #d9a521; stroke: var(--panel); stroke-width: 3; } .coins .top { fill: var(--sun); }
-.outcome .story { padding-bottom: 8px; } .outcome .chose { color: var(--road); font-size: 16px; margin: 0; padding-bottom: 8px; }
+.outcome .story { padding-bottom: 8px; } .story.met { padding-top: 0; color: var(--soft); } .outcome .chose { color: var(--road); font-size: 16px; margin: 0; padding-bottom: 8px; }
 .outcome .why { padding-top: 12px; color: var(--soft); line-height: 1.45; }
 .moved { display: grid; margin-top: 6px; border-top: 1px solid var(--line); } .moved div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .moved dt { color: var(--soft); font-size: 15px; } .moved dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .moved dd small { display: inline; font-size: 14.5px; } .moved dd small::after { content: ' to'; } .moved dd b { font: 700 21px/1 var(--sign); }
@@ -567,33 +565,33 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .mouse .options button:hover, .mouse .ghost:hover:not(:disabled), .mouse .nudge:hover, .mouse .menulist.flat .menurow:hover { background: var(--press); }
 .mouse .go:hover:not(:disabled), .mouse .deck .age:hover { filter: brightness(1.06); } .mouse .icon:hover, .mouse .deck nav button:not(.age):hover, .mouse .deck nav button:not(.age):hover svg { color: var(--ink); }
 
-/* Every pop-up is the same light card, with the game dimmed behind it. The strip on top says what kind: gold a win, red bad news, blue a choice, green money */
+/* Every pop-up is the same navy card, with the green game dimmed behind it. The strip on top says what kind: gold a win, soft red bad news, blue a choice, soft green money */
 .veil {
-  color-scheme: light;
-  --panel: #fbf6ea; --ground: #fbf6ea; --raised: #f0e8d6; --line: #d8ccb2; --night: #e8dec8;
-  --ink: #161d19; --soft: #4d5249; --road: #7d5400; --sun: #f2b41d; --good: #0b6640; --bad: #ab2a1c; --own: #15794b; --owe: #c23a29;
-  --wash: 22 29 25; --picked: #fff0c4; --press: #e6dabf; --flip: #fffdf6; --on-own: #fff;
-  --miss: #f5d0c9; --on-miss: #7c1a10; --care: #ffedb8; --on-care: #523b00; --alarm: #f9dcd6;
-  background: rgb(5 13 10 / .74); color: var(--ink); font-size: 17px; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px);
+  --panel: #13233f; --ground: #13233f; --raised: #1e3258; --line: #38507d; --night: #0b172c;
+  --ink: #ffffff; --soft: #c2cee3; --road: #f7cf6b; --sun: #f5c451; --good: #8fe3b4; --bad: #ffa99c; --own: #6fd3a0; --owe: #ff9c8d;
+  --wash: 255 255 255; --picked: #2b4273; --press: #2b4273; --flip: #13233f; --on-own: #0b2417;
+  --miss: #6b2f33; --on-miss: #ffe0da; --care: #4a3f1c; --on-care: #ffe9ad; --alarm: #5a2a30;
+  background: rgb(3 8 18 / .78); color: var(--ink); font-size: 17px; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px);
 }
-.veil.gold { --strip: #efae12; --tone: #7d5400; } .veil.red { --strip: #cf3f2d; --tone: #ab2a1c; } .veil.blue { --strip: #2c6fbd; --tone: #1f5698; } .veil.green { --strip: #1d935c; --tone: #0b6640; }
-.veil .sheet, .veil .outcome { padding-bottom: 0; border-radius: 18px; border-top: 9px solid var(--strip); box-shadow: 0 18px 50px rgb(0 0 0 / .5); }
+.veil.gold { --strip: #f5c451; --tone: #f7cf6b; } .veil.red { --strip: #f0877a; --tone: #ffa99c; } .veil.blue { --strip: #7fa8ea; --tone: #a9c6f5; } .veil.green { --strip: #6fd3a0; --tone: #8fe3b4; }
+.veil .sheet, .veil .outcome { padding-bottom: 0; border-radius: 18px; border: 1px solid #35507f; border-top: 6px solid var(--strip); box-shadow: 0 0 0 1px rgb(0 0 0 / .4), 0 22px 60px rgb(0 0 0 / .65); }
+.veil.gold .outcome { border-color: #8a7434; border-top-color: var(--strip); }
 .veil .outcome, .veil .ghost { color: var(--ink); } .veil .sheet { max-height: 100%; } .veil .sheet h2 { font-size: 28px; font-weight: 700; } .veil .outcome h2 { font-size: 30px; }
 .veil :is(p, .note, .because, .why, .warn, li, dt, .row, .toggle, .meter, .field, .needs b) { font-size: 17px; } .veil .story { font-size: 18px; line-height: 1.45; }
 .veil :is(small, .effects i, .chips button) { font-size: 15.5px; } .veil .note { color: var(--soft); }
 .veil .compare table { font-size: 15.5px; } .veil .compare thead th, .veil .compare tbody th small { font-size: 14px; }
-.veil .scroll { --shade: rgb(60 45 10 / .22); }
-.veil .go { min-height: 54px; background: #18211c; color: #fffdf6; font-size: 18.5px; } .veil .go.danger { background: #b32c1d; }
-.veil .ghost { min-height: 54px; background: transparent; border: 2px solid #8f866f; font-size: 18px; }
-.veil .options button { min-height: 60px; background: #fffefa; border: 1.5px solid #b5a988; border-left: 6px solid var(--strip); } .veil .options button:active { background: var(--press); } .veil .options b { font-size: 18px; }
-.veil .chips button, .veil .stepper button, .veil .choose { border: 1.5px solid #c9bd9f; } .veil .chips button[aria-pressed=true] { border-color: var(--ink); }
-.veil .field input, .veil .field select, .veil .withgo input { background: #fffefa; border: 1.5px solid #a99d7f; color: var(--ink); }
-.veil input[type=range]::-webkit-slider-thumb { background: #18211c; border: 0; } .veil input[type=range]::-moz-range-thumb { background: #18211c; border: 0; } .veil .toggle i::after { background: #fffefa; }
-.veil .popart:is(.car, .home) { background: #17352c; border-color: var(--strip); }
+.veil .scroll { --shade: rgb(2 6 16 / .6); }
+.veil .go { min-height: 54px; background: linear-gradient(#f9d374, #efb93d); color: #1a1405; font-size: 18.5px; } .veil .go.danger { background: #f0877a; color: #2a0a06; }
+.veil .ghost { min-height: 54px; background: transparent; border: 2px solid #7f97c4; font-size: 18px; }
+.veil .options button { min-height: 60px; background: var(--raised); border: 1.5px solid #6a84b8; border-left: 6px solid var(--strip); } .veil .options button:active { background: var(--press); } .veil .options b { font-size: 18px; }
+.veil .chips button, .veil .stepper button, .veil .choose { border: 1.5px solid #6a84b8; } .veil .chips button[aria-pressed=true] { background: var(--sun); color: #1a1405; border-color: var(--sun); }
+.veil .field input, .veil .field select, .veil .withgo input { background: var(--night); border: 1.5px solid #7f97c4; color: var(--ink); }
+.veil input[type=range]::-webkit-slider-thumb { background: var(--sun); border: 0; } .veil input[type=range]::-moz-range-thumb { background: var(--sun); border: 0; }
+.veil .popart:is(.car, .home) { background: #0c1a33; border-color: var(--strip); }
 .veil .moved dd { white-space: normal; overflow-wrap: anywhere; }
 .veil .moved dd small { display: block; color: var(--soft); margin-top: 3px; }
 .veil .moved dd small::after { content: none; }
-.veil .pointer.inside { background: #e3edf8; border: 1.5px solid #9dbbdc; }
+.veil .pointer.inside { background: #22406f; color: #fff; border: 1.5px solid #7fa8ea; } .veil .pointer.inside button { color: #d5e2f8; }
 .moved.proceeds { background: var(--night); padding: 0 12px; border: none; border-radius: 10px; }
 .moved.proceeds div:last-child { border: none; }
 .moved.proceeds dt { color: var(--ink); }
@@ -647,7 +645,7 @@ button.wide { width: 100%; margin-top: 10px; }
 .side .hero .stages { grid-column: 1 / -1; }
 /* A note from a tester, and everything that goes with it */
 .field textarea { width: 100%; min-height: 104px; padding: 11px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--night); color: var(--ink); font: inherit; font-size: 17px; line-height: 1.4; resize: vertical; }
-.veil .field textarea { background: #fffefa; border: 1.5px solid #a99d7f; }
+.veil .field textarea { background: var(--night); border: 1.5px solid #7f97c4; }
 .report { margin: 8px 0 0; font: inherit; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); user-select: text; -webkit-user-select: text; }
 /* When something breaks: one column of buttons, two when the phone is on its side */
 .ways { display: grid; gap: 10px; width: 100%; } .side .ways { grid-template-columns: 1fr 1fr; } .side .ways > .go:first-child:nth-last-child(odd) { grid-column: 1 / -1; }

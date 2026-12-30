@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { newLife, step, type Life } from '../src/engine'
-import { firstPerson, headline } from '../src/engine/voice'
+import { firstPerson } from '../src/engine/voice'
 import { babySetup, nextAction, worker } from './helpers'
 
 describe('the yearly recap', () => {
@@ -65,10 +65,6 @@ describe('the voice of the log', () => {
       ['"You are late," he said, and you were.', '"You are late," he said, and I was.'],
     ]
     for (const [you, me] of cases) expect(firstPerson(you)).toBe(me)
-  })
-  it('keeps one line and saves the rest for a tap', () => {
-    expect(headline('You started high school at St. Vincent High. Colleges look at every grade from here on, and nobody warns you about that part until it is too late.')).toEqual(['You started high school at St. Vincent High.', 'Colleges look at every grade from here on, and nobody warns you about that part until it is too late.'])
-    expect(headline('You got a 4% raise. Your salary went from $75,750 to $78,780.')[1]).toBe('')
   })
   it('never leaves a stray you in a whole life', () => {
     let life = newLife(babySetup(), 44)

@@ -97,12 +97,12 @@
       "when": {"group": ["trade"], "level": [1, null], "jobYears": [2, null]},
       "text": "Red light. The truck next to yours has another company's name on it. The window comes down. \"You're the one who did the school,\" he says. \"What are they paying you?\"",
       "choices": [
-        {"label": "Tell him", "outcomes": [{"text": "He whistled. \"That's all?\" The light turned green, and he pulled over.", "fx": {"poach": 0.17}}]},
+        {"label": "Tell him", "outcomes": [{"text": "He whistled. \"That's all?\" The light turned green, and he pulled over.", "fx": {"poach": 0.13, "network": 6}}]},
         {
           "label": "Tell him a bigger number",
           "outcomes": [
-            {"p": 0.55, "text": "\"I can do that,\" he said.", "fx": {"poach": 0.25}},
-            {"p": 0.45, "text": "He laughed all the way through the intersection.", "fx": {"stats": {"happiness": 2, "reputation": -1}}}
+            {"p": 0.55, "text": "\"I can do that,\" he said.", "fx": {"poach": 0.28}},
+            {"p": 0.45, "text": "He laughed all the way through the intersection. By Friday everyone in the trade knew your number, your boss too.", "fx": {"perf": -5, "stats": {"reputation": -4}}}
           ]
         },
         {

@@ -256,7 +256,7 @@
           "detail": "$300",
           "outcomes": [{"text": "He thanked you exactly as warmly as he would have for more.", "fx": {"cash": -300, "impact": 2, "stats": {"happiness": 1}}}]
         },
-        {"label": "Not this year", "outcomes": [{"text": "You took a flyer and put it on the refrigerator.", "fx": {}}]}
+        {"label": "Offer him your Saturdays instead", "outcomes": [{"text": "He looked happier about that than about the money. You run the loading door now, and you know half the block by name.", "fx": {"impact": 7, "network": 4, "stats": {"happiness": 4, "stress": 3, "reputation": 3}}}]}
       ]
     },
     {

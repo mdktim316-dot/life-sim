@@ -1,6 +1,6 @@
 // Bots that play whole lives from birth with a fixed plan, so balance can be measured instead of guessed.
 import { newLife, perform, type Action, type Life, type Opening, type Setup, type Wealth } from '../src/engine'
-import { careerById, CPA, PICKABLE, SPECIALTIES, gradProgram } from '../src/engine/data'
+import { MEET, careerById, CPA, PICKABLE, SPECIALTIES, gradProgram } from '../src/engine/data'
 import { hash, Rng } from '../src/engine/rng'
 import { clamp, invested, netWorth, parentsOf } from '../src/engine/util'
 import { backStanding, mustLeave } from '../src/engine/systems/nest'
@@ -119,7 +119,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       } else if (card.kind === 'rank') {
         const good = SPECIALTIES.filter(s => specialtyStanding(life, s.id).odds > 0.6).sort((a, b) => b.pay - a.pay)[0]
         pick = open.some(x => x.id === 'research') ? (o.specialty ? 'research' : 'soap:family') : (o.specialty ?? good?.id ?? 'family')
-      } else if (card.kind === 'meet') pick = o.family ? 'ask' : 'pass'
+      } else if (card.kind === 'meet') pick = (open.find(x => MEET.scenes.find(s => s.id === card.data!.scene)?.choices[Number(x.id)]?.as === (o.family ? 'ask' : 'pass')) ?? open[open.length - 1]).id
       else if (card.kind === 'commit') pick = open.find(x => x.id === 'yes' || x.id === 'marry')!.id
       else if (card.kind === 'warn') pick = open[0].id
       else if (card.kind === 'nest') pick = (open.find(x => /^(us|rent:|pay|leave)/.test(x.id)) ?? open.find(x => x.id.startsWith('couch:')) ?? open[0]).id

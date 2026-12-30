@@ -13,7 +13,7 @@ import { kindOf, openStanding, safePace } from '../../engine/firms'
 import { promotionStanding } from '../../engine/standing'
 import { mustLeave } from '../../engine/systems/nest'
 import { moveInCost, rentals } from '../../engine/systems/rentals'
-import { firstPerson, headline } from '../../engine/voice'
+import { firstPerson } from '../../engine/voice'
 import { still } from '../Pop'
 import { challengeLine } from '../Plates'
 import { useScreen } from '../screen'
@@ -60,21 +60,14 @@ function Recap({ life, age, quiet, on }: { life: Life; age: number; quiet: boole
   const size = Math.abs(change)
   return <li className={`recap ${on ?? ''}`}>{quiet && 'A quiet year. '}{now.income > 0 && <>I earned {short(now.income)}. </>}My net worth went <b className={change < 0 ? 'bad' : 'good'}>{change < 0 ? 'down' : 'up'} {size < 1e5 ? money(size) : short(size)}</b>{now.phase === 'recession' ? ' in a recession' : ''}.</li>
 }
-/** One line in your own words. If there is more to the story, a tap opens it. */
+/** One line in your own words, all of it. */
 function Entry({ e, on = '' }: { e: LogEntry; on?: string }) {
-  const [all, setAll] = useState(false)
-  const [line, rest] = headline(firstPerson(e.text), e.title ? 88 : 104)
-  const more = !!(rest || e.pick || (e.fx && e.title))
-  const why = e.why && <small className="because">Because {firstPerson(e.why).replace(/\.$/, '')}</small>
-  const body = <>{e.title && <b>{firstPerson(e.title).replace(/\.$/, '')}. </b>}{line}</>
-  if (!more) return <li className={`${e.kind} ${on}`}><p>{body}</p>{why}</li>
   return (
-    <li className={`${e.kind} opens ${on}`}>
-      <button aria-expanded={all} onClick={() => setAll(!all)}><p>{body}{all && rest ? ` ${rest}` : ''}</p>
-        {why}
-        {all && e.pick && <span className="chose">My choice: {firstPerson(e.pick)}</span>}
-        {all && e.fx && <span className="effects">{e.fx.map(f => <i key={f}>{f}</i>)}</span>}
-      </button>
+    <li className={`${e.kind} ${on}`}>
+      <p>{e.title && <b>{firstPerson(e.title).replace(/\.$/, '')}. </b>}{firstPerson(e.text)}</p>
+      {e.why && <small className="because">Because {firstPerson(e.why).replace(/\.$/, '')}</small>}
+      {e.pick && <span className="chose">My choice: {firstPerson(e.pick)}</span>}
+      {e.fx && e.fx.length > 0 && <span className="effects">{e.fx.map(f => <i key={f}>{f}</i>)}</span>}
     </li>
   )
 }

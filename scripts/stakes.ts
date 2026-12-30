@@ -35,3 +35,31 @@ export function stakes(e: Any): number {
   const amounts = e.amounts ?? {}
   return Math.max(...(e.choices ?? [e]).map((c: Any) => Math.max(c.cost === undefined ? 0 : dollars(c.cost, kid, amounts), ...c.outcomes.map((o: Any) => outcome(o, kid, amounts)))))
 }
+
+/** Everything a choice does, on average, as numbers you can compare. */
+function effect(c: Any): Map<string, number> {
+  const all = new Map<string, number>()
+  const walk = (key: string, v: Any, share: number) => {
+    if (v && typeof v === 'object' && !Array.isArray(v)) { for (const [k, x] of Object.entries(v)) walk(`${key}.${k}`, x, share); return }
+    const n = typeof v === 'number' ? v : Array.isArray(v) && typeof v[0] === 'number' ? (v[0] + v[v.length - 1]) / 2 : null
+    const size = n === null ? 5 : /cash|loan|medical/.test(key) ? n / 2000 : /gpa|Pct|poach/.test(key) ? n * 20 : /skill/.test(key) ? n * 3 : n
+    const at = n === null ? `${key}:${JSON.stringify(v)}` : key
+    all.set(at, (all.get(at) ?? 0) + size * share)
+  }
+  for (const o of c.outcomes) {
+    const share = o.p ?? 1 / c.outcomes.length
+    walk('', o.fx ?? {}, share)
+    if (o.follow) walk('follow', JSON.stringify(o.follow), share)
+  }
+  if (c.cost !== undefined) all.set('cost', 5)
+  return all
+}
+/** The two choices in a card that are most alike, and how far apart they are. Under 3 it does not matter which one you tap. */
+export function apart(e: Any): number {
+  const all = e.choices.map(effect) as Map<string, number>[]
+  let least = Infinity
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    least = Math.min(least, [...new Set([...all[i].keys(), ...all[j].keys()])].reduce((a, k) => a + Math.abs((all[i].get(k) ?? 0) - (all[j].get(k) ?? 0)), 0))
+  }
+  return least
+}

@@ -13,6 +13,7 @@ import homesFile from '../data/homes.json'
 import people from '../data/people.json'
 import family from '../data/family.json'
 import loveFile from '../data/love.json'
+import meetFile from '../data/meet.json'
 import economyFile from '../data/economy.json'
 import clubsFile from '../data/clubs.json'
 import socialFile from '../data/social.json'
@@ -181,6 +182,9 @@ type LoveFile = Omit<typeof loveFile, 'traits' | 'work' | 'rings' | 'weddings' |
   wedding: { parents: Record<Wealth, [number, number]>; close: number; gift: number }; habits: Record<Habit, { name: string; line: string; spend: number; save: number; react: number }>
 }
 export const LOVE = loveFile as unknown as LoveFile
+export interface MeetChoice { label: string; as: 'ask' | 'friend' | 'pass'; likes?: string[]; text: string; no?: string }
+export interface MeetScene { id: string; place: string; alone?: true; when: Cond; who: string[]; title: string; text: string; choices: MeetChoice[] }
+export const MEET = meetFile as unknown as Omit<typeof meetFile, 'scenes' | 'put' | 'lines'> & { scenes: MeetScene[]; put: Record<string, string>; lines: Record<string, string[]> }
 export interface FieldMood { hire: number; raise: number; layoff: number }
 export interface Trend {
   id: string; name: string; weight: number; phases: Phase[]; years: [number, number]; homes?: number; stock?: number; rate?: number; fuel?: number; phase?: Phase

@@ -138,7 +138,7 @@ export function peopleYear(life: Life) {
     const first = rng.pick(PEOPLE.first[p].filter(n => n !== life.first && !life.people.some(x => x.name.startsWith(`${n} `))))
     meetPerson(life, 'sibling', p, `${first} ${life.last}`, 0, rng.int(52, 70))
     tell(life, 1, 'people', `Your parents brought home a baby ${p === 'she' ? 'girl' : 'boy'}, ${first}. The house got louder and you got a job: helping.`)
-    big(life, { kind: 'birth', head: first, sub: `Your new ${p === 'she' ? 'sister' : 'brother'}` })
+    if (life.age > balance(life).events.kid.until) big(life, { kind: 'birth', head: first, sub: `Your new ${p === 'she' ? 'sister' : 'brother'}` })
   }
   const friends = life.people.filter(p => p.role === 'friend' && p.alive)
   const lost = friends.find(p => p.rel < 8)

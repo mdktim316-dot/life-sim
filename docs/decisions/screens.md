@@ -14,7 +14,7 @@ BitLife is the model for the speed of the menus only. The look, writing and icon
 - Name, age, job and city on the left, cash and net worth on the right. The name opens Profile and the cash opens Assets.
 - The log runs oldest to newest. Ageing up tells the year one line at a time, biggest news first (1 life changes, 2 work, 3 pay, 4 big money, 5 the rest). A tap shows the rest at once. Decisions wait until it has been told. What you do yourself goes after, in order.
 - The engine writes "you" and `voice.ts` turns the log into "I", so old saves read the same. Words in quotes are left alone. Cards and buttons say "you".
-- One line per thing. More opens the rest. Up to two reminders sit at the end of the log, and it always ends above the Age button.
+- One entry per thing, always shown in full: the story, your choice and what it changed. Nothing hides behind a tap. Up to two reminders sit at the end of the log, and it always ends above the Age button.
 - Cash, net worth and the four bars roll to their new numbers once you are back on the main screen. Reduced motion gets everything at once.
 - The four bars stack, and go two by two on very short phones. Discipline, Reputation and Stress live on the profile.
 - Activities holds Shopping, Mind and Body, Fun, Home and city, and Give back. Each thing can be done once a year for hours or cash.
@@ -24,7 +24,7 @@ BitLife is the model for the speed of the menus only. The look, writing and icon
 
 ## Cards
 
-- **Every pop-up is one light card.** Off-white, near-black text, the game dimmed behind. Gold strip for a win, red for bad news, blue for a choice, green for money. Bad news is always red. A promotion, degree, car, home, wedding or birth is gold. Titles 28 px or more, body 17, small notes 15. The stamp says it in words too.
+- **Every pop-up is one navy card.** White text, gold for wins and main buttons, soft red for bad news, soft green for money, blue for a choice, with the green game dimmed behind. `tests/popups.test.ts` checks the contrast and that the card stays blue. Bad news is always red. A promotion, degree, car, home, wedding or birth is gold. Titles 28 px or more, body 17, small notes 15. The stamp says it in words too.
 - **A decision** answers with a card: what happened, what changed, what was missing if it was a no, and why. Done goes back to the log. A no also has Keep looking. Being short on cash grays the button, since there is nothing to ask. **A setting** that carries over shows one line at the bottom and never kicks you out.
 - **News** you did not choose stops the year with a card that waits for a tap, about one every three and a half years. Tapping ahead never skips one. A card ignores taps for its first half second, because the Age button sits under it. No card closes by itself.
 - Nothing about a result is saved. It is worked out from the life before and after (`src/engine/result.ts`).

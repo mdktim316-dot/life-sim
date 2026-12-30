@@ -78,7 +78,7 @@
         },
         {
           "label": "Say no, and pay for the coffee",
-          "outcomes": [{"text": "You kept all of it. The investor sends a card every year, in case.", "fx": {"network": 3, "stats": {"discipline": 1}}}]
+          "outcomes": [{"text": "You kept all of it. Your people heard you had said no, and worked like it.", "fx": {"network": 3, "firm": {"rep": 5}, "stats": {"discipline": 2}}}]
         },
         {
           "label": "Ask what they would change",

@@ -25,7 +25,7 @@ function Decision({ life }: { life: Life }) {
     <Sheet key={card.id} title={card.title}>
       {story && <p className="chapter">{story.name}, part {part}</p>}
       {card.why && <p className="because">Because {card.why.replace(/\.$/, '')}.</p>}
-      <p className="story">{card.text}</p>
+      {card.text.split('\n').map((t, i) => <p key={i} className={i ? 'story met' : 'story'}>{t}</p>)}
       {words.length > 0 && <dl className="glossary oncard">{words.map(t => <div key={t.word}><dt>{t.word.replace(/^[a-z]/, c => c.toUpperCase())}</dt><dd>{t.plain}</dd></div>)}</dl>}
       {tip && <TipCard tip={tip} inside />}
       <div className="options">

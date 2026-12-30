@@ -454,6 +454,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'firmBids': { const n = firmOf(b)?.bids?.list.length ?? 0; return say('firmBids', { n: n === 1 ? 'One offer came in' : `${n} offers came in` }) }
     case 'firmPush': return say('firmPush', { line: b.log.at(-1)!.text })
     case 'firmKeep': { const f = firmOf(b)!; return say(f.keep === 'home' ? 'firmHome' : 'firmKeep', { label: keeping(f).label, share: `${Math.round(keeping(f).share * 100)}%`, amount: money(Math.round(takeOf(f) * keeping(f).share / 1000) * 1000) }) }
+    case 'dating': return say(action.on ? 'datingOn' : 'datingOff')
     case 'study': return say('study', { label: { slack: 'Slacking off', coast: 'Coasting', hard: 'Studying hard' }[action.value], gpa: gpa() })
     case 'tutor': return say(action.value ? 'tutorOn' : 'tutorOff', { gpa: gpa() })
     case 'partJob': case 'hours': return b.career.part ? say('partHours', { hours: String(balance(b).school.jobHours[b.edu.hours]), pay: money(partPay(b)) }) : say('partNone')

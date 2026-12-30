@@ -214,7 +214,7 @@
             {
               "p": 0.6,
               "text": "\"I had a coffee this morning, and it had me.\" They laughed. Two of them had been interviewing people since eight.",
-              "fx": {"offer": true, "stats": {"happiness": 4}}
+              "fx": {"offer": true, "network": 6, "stats": {"happiness": 4, "reputation": 3}}
             },
             {"p": 0.4, "text": "Nobody laughed. You explained your work history to a very quiet room.", "fx": {"stats": {"happiness": -4}}}
           ]
@@ -854,7 +854,7 @@
             {"p": 0.35, "text": "The neighbor downstairs noticed the piano. You did not own a piano.", "fx": {"cash": -450, "stats": {"stress": 7, "reputation": -2}}}
           ]
         },
-        {"label": "Leave it empty", "outcomes": [{"text": "The plants died in order of size.", "fx": {"stats": {"happiness": -1, "stress": -1}}}]}
+        {"label": "Leave it empty", "outcomes": [{"text": "The super noticed the quiet, let himself in and fixed the radiator and the window. The plants died in order of size.", "fx": {"placeCondition": 12, "stats": {"happiness": -1, "stress": -3}}}]}
       ],
       "topic": "rent"
     },
@@ -1037,11 +1037,11 @@
           ]
         },
         {
-          "label": "Ask her to write while you talk",
+          "label": "Ask about the job board behind her instead",
           "outcomes": [
             {
-              "text": "It is easier to say than to write. She had good handwriting. The program pays to move you in, wherever you choose.",
-              "fx": {"flag": ["voucher"], "stats": {"happiness": 9, "stress": -7}}
+              "text": "She made one call while you stood there. You had an interview, a clean shirt from a box under the table, and still nowhere to sleep.",
+              "fx": {"offer": true, "stats": {"happiness": 5, "stress": 4, "discipline": 3}}
             }
           ]
         }

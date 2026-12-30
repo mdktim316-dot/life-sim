@@ -325,6 +325,8 @@
     "firmHabitOff": "{label} is off. That is {cost} a year back.",
     "firmBids": "You asked around. {n}.",
     "firmPush": "{line}",
+    "datingOn": "You are open to meeting someone.",
+    "datingOff": "Dating is off. Nobody will be put in your way until you turn it back on.",
     "firmHome": "All of it comes home with you now.",
     "study": "{label}. Your grades are heading for about {gpa}.",
     "tutorOn": "You have a tutor now. Your grades are heading for about {gpa}.",

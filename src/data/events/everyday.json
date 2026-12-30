@@ -244,7 +244,8 @@
             {"p": 0.45, "text": "She said you were welcome to any of them. You signed.", "fx": {"cash": "-hike", "stats": {"stress": 3}}}
           ]
         },
-        {"label": "Sign it", "outcomes": [{"text": "It was easier than moving. That is what the number is based on.", "fx": {"cash": "-hike"}}]}
+        {"label": "Sign it", "outcomes": [{"text": "It was easier than moving. That is what the number is based on.", "fx": {"cash": "-hike"}}]},
+        {"label": "Give notice and start packing", "outcomes": [{"text": "You turned in the keys and got your deposit back, less forty dollars for a nail hole.", "fx": {"out": true, "cash": 600, "stats": {"stress": 6, "discipline": 2}}}]}
       ]
     },
     {
@@ -289,7 +290,7 @@
             {"p": 0.38, "text": "The job was two levels below yours with a better title. You wished each other well.", "fx": {}}
           ]
         },
-        {"label": "Delete it", "outcomes": [{"text": "You like it here, or you are used to it here. You did not spend long on which.", "fx": {"perf": 1}}]}
+        {"label": "Delete it", "outcomes": [{"text": "You like it here, or you are used to it here. You put your head down, and it showed.", "fx": {"perf": 5, "stats": {"stress": -4}}}]}
       ]
     }
   ]

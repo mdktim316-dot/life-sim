@@ -56,18 +56,3 @@ function plain(text: string): string {
 }
 /** "You got a raise." becomes "I got a raise." */
 export const firstPerson = (text: string) => text.split(/("[^"]*"|“[^”]*”)/).map((part, i) => (i % 2 ? part : plain(part))).join('')
-
-const LONG = 104
-/** The line you read, and whatever is left for a tap. Whole sentences only. */
-export function headline(text: string, room = LONG): [string, string] {
-  const parts = text.match(/(?:[^.!?]|[.!?](?!["”]?(?:\s|$)))+[.!?]*["”]?\s*/g)?.reduce<string[]>((out, s) => {
-    // "St. Vincent", "Dr. Cole" and "$3.5 M." are not the end of a sentence
-    if (out.length && /\b(St|Dr|Mr|Mrs|Ms|Jr|Sr|vs|No|Inc|Co|Ave)\.\s*$/.test(out[out.length - 1])) out[out.length - 1] += s
-    else out.push(s)
-    return out
-  }, []) ?? [text]
-  let line = parts[0]
-  let i = 1
-  while (i < parts.length && line.length + parts[i].length <= room) line += parts[i++]
-  return [line.trim(), parts.slice(i).join('').trim()]
-}

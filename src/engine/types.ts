@@ -270,6 +270,8 @@ export interface Love {
   asked: { turn: number; ids: string[] }; matched: number; weddings: number
   adopt: { kind: 'foster' | 'private'; turn: number } | null
   alimony: { yearly: number; until: number } | null // plus is you paying
+  /** Not looking: nobody turns up until you say so. out is how many times you went looking, in which year */
+  off?: true; out?: { turn: number; n: number }
 }
 export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number; homes: number; homeGrowth: number
   /** A longer story running on top of the usual ups and downs: a housing boom, a tech bust, high rates. rest is how long since the last one */
@@ -383,6 +385,8 @@ export type Action =
   | { t: 'internTarget'; value: string }
   | { t: 'askOut'; who: string }
   | { t: 'matchmaker' }
+  | { t: 'goOut'; place: string }
+  | { t: 'dating'; on: boolean }
   | { t: 'moveIn' }
   | { t: 'propose'; ring: string }
   | { t: 'prenup' }
@@ -471,7 +475,7 @@ export interface Cond {
   expYears?: number; expYearsMax?: number; license?: string[]; notLicense?: string[]; cash?: Range; perf?: Range; group?: string[]; career?: string[]
   level?: Range; jobYears?: Range; employed?: boolean; retired?: boolean; inSchool?: boolean; program?: string[]; resident?: boolean; attending?: boolean
   housing?: string[]; lifestyle?: string[]; freeTime?: string[]; flag?: string[]; notFlag?: string[]; economy?: string[]
-  netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
+  netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; city?: string[]; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
   /** Who you are with: any of partner, fiance, spouse, or none. kids is how many you have, kidAge that one of them is in this range */
   partner?: string[]; partnerRel?: Range; together?: boolean; kids?: Range; kidAge?: Range; hasEx?: boolean
   hasParent?: boolean; legacy?: 'any' | 'close' | 'distant' | 'spoiled' | 'home'; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; trend?: string[]; parentAge?: Range; grandkids?: boolean; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; yard?: boolean; idle?: boolean; homeCondition?: Range
@@ -525,7 +529,7 @@ export interface Fx {
 export interface Outcome { proceeds?: Record<string, number>; p?: number; text: string; fx?: Fx; follow?: { event: string; in: [number, number] }; kind?: LogKind }
 export interface EventChoice { id?: string; label: string; detail?: string; when?: Cond; cost?: Amount; boost?: Partial<Record<StatKey, number>>; outcomes: Outcome[] }
 export interface GameEvent {
-  id: string; title: string; text: string; when: Cond; weight: number; tone: 'good' | 'bad' | 'mixed'; news?: 1 | 2 | 4; scheduled?: boolean
+  id: string; title: string; text: string; when: Cond; weight: number; tone: 'good' | 'bad' | 'mixed'; news?: 1 | 2 | 4; scheduled?: boolean; /** Big enough to stop the years before 11 for */ shapes?: true
   /** A situation people land in more than once, like stress. Each topic has at least eight events, and each one happens once in a life */
   topic?: string
   choices?: EventChoice[]; outcomes?: Outcome[]; amounts?: Record<string, Amount>

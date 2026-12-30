@@ -1,5 +1,6 @@
 // Dating, engagement, weddings, marriage and divorce. Romance is adults only and stays off the page.
-import { LOVE, PEOPLE, PHRASES } from '../data'
+import { LOVE, MEET, PEOPLE, PHRASES, cityById, type MeetScene } from '../data'
+import { meets } from '../cond'
 import { hash, Rng, stream } from '../rng'
 import type { Life, Person } from '../types'
 import { big, bump, cityCost, clamp, fresh, money, netWorth, parentsOf, regret, round, say, tell, uid, win, news } from '../util'
@@ -12,12 +13,12 @@ const lines = (life: Life, rng: Rng, key: keyof typeof LOVE.lines, name: string)
 
 // ---- Meeting people ----
 /** Someone you could run into this year. The same year always has the same people in it. */
-function stranger(life: Life, key: string, pick = false): Person {
+function stranger(life: Life, key: string, pick = false, who?: string[]): Person {
   const rng = new Rng(hash(`${life.seed}|${life.turn}|date|${key}`))
   const pronoun: 'she' | 'he' = life.pronoun === 'she' ? 'he' : life.pronoun === 'he' ? 'she' : rng.pick(['she', 'he'] as const)
   const gap = 3 + Math.max(0, life.age - 24) * 0.22
   const age = Math.round(clamp(life.age + rng.range(-gap, gap * 0.9), Math.max(18, life.age * 0.62), 92))
-  const trait = rng.pick(LOVE.traits)
+  const trait = rng.pick(who ? LOVE.traits.filter(t => who.includes(t.id)) : LOVE.traits)
   // You mostly meet people whose lives look something like yours
   const pay = life.career.job?.pay ?? 0
   const circle = Math.max(TIERS.indexOf(life.wealth) - 1, pay > 200000 ? 4 : pay > 110000 ? 3 : pay > 60000 ? 2 : pay > 0 ? 1 : 0, life.edu.current?.level === 'professional' ? 3 : 0)
@@ -68,9 +69,9 @@ export function askOut(life: Life, id: string): string | null {
   startSeeing(life, p, rng)
   return null
 }
-export function startSeeing(life: Life, p: Person, rng: Rng) {
-  life.people.push({ ...p, id: uid(life, 'per'), role: 'partner', rel: rng.int(54, 66), since: life.age })
-  tell(life, 1, 'good', `${lines(life, rng, 'firstDate', firstName(p))} We are seeing each other now.`)
+export function startSeeing(life: Life, p: Person, rng: Rng, how = lines(life, rng, 'firstDate', firstName(p)), rel = rng.int(54, 66)) {
+  life.people.push({ ...p, id: uid(life, 'per'), role: 'partner', rel, since: life.age })
+  tell(life, 1, 'good', `${how} We are seeing each other now.`)
   news(life, 'dating', { name: firstName(p) })
   bump(life, 'happiness', 5)
 }
@@ -84,6 +85,71 @@ export function matchmaker(life: Life): string | null {
   life.love.matched = life.turn
   say(life, 'people', `You paid a matchmaker ${money(cost)} and answered ninety questions honestly. Three introductions came back.`)
   return null
+}
+
+// ---- Somebody new, in a place that makes sense ----
+const sceneKey = (id: string) => `meet_${id}`
+export const scenePlace = (s: MeetScene) => MEET.put[s.place] ?? s.place
+/** Every way you could meet somebody right now, and have not yet. */
+export const scenesOpen = (life: Life, place?: string) => {
+  const alone = life.people.some(p => p.role === 'ex' || (p.role === 'spouse' && !p.alive))
+  return MEET.scenes.filter(s => (!place || scenePlace(s) === place) && life.memory.seen[sceneKey(s.id)] === undefined && (!s.alone || alone) && meets(life, s.when))
+}
+export const looksLeft = (life: Life) => MEET.looks - (life.love.out?.turn === life.turn ? life.love.out.n : 0)
+const sceneWords = (life: Life, who: Person, text: string) => {
+  const [they, them_, their] = who.pronoun === 'she' ? ['she', 'her', 'her'] : who.pronoun === 'he' ? ['he', 'him', 'his'] : ['they', 'them', 'their']
+  const friend = life.people.filter(p => p.alive && p.role === 'friend').sort((a, b) => b.rel - a.rel)[0]
+  const words: Record<string, string> = { name: who.name, first: firstName(who), friend: friend ? firstName(friend) : 'a friend', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name, they, them: them_, their }
+  return text.replace(/\{(\w+)\}/g, (_, k: string) => { const w = words[k.toLowerCase()]; return k === k.toUpperCase() ? w.toUpperCase() : k[0] === k[0].toUpperCase() ? w[0].toUpperCase() + w.slice(1) : w })
+}
+/** One of fifty scenes, with somebody in it who fits. Scenes from recent lives wait their turn. */
+function meetCard(life: Life, rng: Rng, place?: string): boolean {
+  const open = scenesOpen(life, place)
+  if (!open.length) return false
+  const before = new Set(life.setup.eventsSeen ?? [])
+  const fresh_ = open.filter(s => !before.has(sceneKey(s.id)))
+  // What is true about you comes first: your school, your work, your kids. Anybody can be in line at the DMV
+  const list = fresh_.length ? fresh_ : open
+  const scene = rng.weighted(list, s => (s.place === 'city' ? 1 : 2.2))
+  life.memory.seen[sceneKey(scene.id)] = life.turn
+  const who = stranger(life, `scene-${scene.id}`, false, scene.who)
+  const job = who.work ? `${firstName(who)} is ${who.age} and works as ${article(doing(who))}.` : `${firstName(who)} is ${who.age}.`
+  life.pending.push({
+    id: uid(life, 'p'), kind: 'meet', title: sceneWords(life, who, scene.title), text: `${sceneWords(life, who, scene.text)}\n${job} ${sceneWords(life, who, rng.pick([traitOf(who).line, ...MEET.lines[who.trait]]))}`,
+    options: scene.choices.map((c, i) => ({ id: String(i), label: sceneWords(life, who, c.label) })), data: { who: who as unknown as Record<string, unknown>, scene: scene.id },
+  })
+  return true
+}
+export function goOut(life: Life, place: string): string | null {
+  if (life.age < LOVE.dating.minAge) return 'That can wait until you are 18.'
+  if (mateOf(life)) return 'You are already seeing someone.'
+  if (looksLeft(life) <= 0) return 'That is enough new people for one year.'
+  if (!meetCard(life, stream(life, `out-${place}-${looksLeft(life)}`), place)) return 'You have met everyone there is to meet that way for now.'
+  life.love.out = { turn: life.turn, n: MEET.looks - looksLeft(life) + 1 }
+  delete life.love.off
+  return null
+}
+export function setDating(life: Life, on: boolean): string | null {
+  if (on) delete life.love.off
+  else life.love.off = true
+  return null
+}
+/** What you did, and whether it worked. The right thing to say depends on who you are saying it to. */
+function resolveMeet(life: Life, who: Person, scene: MeetScene, choice: number, rng: Rng) {
+  const c = scene.choices[choice]
+  const [a, s] = [MEET.ask, MEET.start]
+  if (c.as === 'pass') { say(life, 'choice', sceneWords(life, who, c.text)); return }
+  if (c.as === 'friend') {
+    meetPerson(life, 'friend', who.pronoun, who.name, who.age, rng.int(s.friend[0], s.friend[1]), { trait: who.trait, ...(who.work !== undefined ? { work: who.work } : {}) })
+    say(life, 'people', `${sceneWords(life, who, c.text)} ${firstName(who)} is a friend now.`)
+    bump(life, 'happiness', 2)
+    return
+  }
+  const fits = c.likes!.includes(who.trait)
+  const look = appeal(life, who)
+  const short = Math.max(0, look.need - look.have)
+  if (rng.chance(clamp(a.base + (fits ? a.fit : 0) + (short ? -short * a.short : a.match), a.low, a.high))) startSeeing(life, who, rng, sceneWords(life, who, c.text), rng.int(s.range[0], s.range[1]) + (fits ? s.fit : 0))
+  else say(life, 'choice', sceneWords(life, who, c.no!))
 }
 
 // ---- Getting serious ----
@@ -333,21 +399,20 @@ export function loveYear(life: Life) {
   if (life.age < LOVE.dating.minAge) return
   const rng = stream(life, 'love')
   if (!p) {
-    // Sometimes somebody just turns up
-    const odds = LOVE.dating.meetOdds[life.age < 36 ? 0 : life.age < 51 ? 1 : 2]
-    if (life.age < 19 || life.age > 78 || life.pending.length || !rng.chance(odds)) return
-    const who = stranger(life, 'met')
-    who.own!.bar = Math.min(who.own!.bar, life.stats[traitOf(who).likes])
-    const job = who.work ? ` ${firstName(who)} is ${who.age} and works as ${article(doing(who))}.` : ` ${firstName(who)} is ${who.age}.`
-    life.pending.push({
-      id: uid(life, 'p'), kind: 'meet', title: 'Someone new', text: `${rng.pick(LOVE.scenes).replaceAll('{name}', who.name)}${job} ${traitOf(who).line}`,
-      options: [{ id: 'ask', label: `Ask ${firstName(who)} to dinner` }, { id: 'pass', label: `Say it was nice to meet ${them(who)[1]}` }], data: { who: who as unknown as Record<string, unknown> },
-    })
+    // Once or twice in a life somebody just turns up. After that, or if you said not now, you go and find them
+    const { auto } = MEET
+    const flags = life.memory.flags
+    if (love.off || life.age > auto.last || life.pending.length || (flags.met_n ?? 0) >= auto.most || life.turn - (flags.met_at ?? -99) < auto.gap) return
+    const odds = auto.odds.reduce((v, [from, share]) => (life.age >= from ? share : v), 0)
+    if (!rng.chance(odds) || !meetCard(life, rng)) return
+    flags.met_n = (flags.met_n ?? 0) + 1
+    flags.met_at = life.turn
     return
   }
   const name = firstName(p)
   const flags = life.memory.flags
   const s = LOVE.stages
+  const talk = (key: keyof typeof LOVE.cards) => fresh(life, rng, LOVE.cards[key]).replaceAll('{name}', name).replaceAll('{years}', String(yearsWith(life, p)))
   if (p.role !== 'spouse' && p.rel < 22) {
     breakUp(life, true)
     return
@@ -355,7 +420,7 @@ export function loveYear(life: Life) {
   if (p.role === 'spouse' && p.rel < s.leave) {
     const kids = littleOnes(life).some(k => k.kid?.other === p.id)
     life.pending.push({
-      id: uid(life, 'p'), kind: 'split', title: `${name} wants a divorce`, text: `${name} said it at the kitchen table with the papers already filled out. "I have been lonely in this house for years."`,
+      id: uid(life, 'p'), kind: 'split', title: `${name} wants a divorce`, text: talk('split'),
       options: LOVE.divorce.ways.map(w => ({ id: w.id, label: w.name, detail: `${w.detail}. Lawyers ${money(w.cost)}` })), data: { kids },
     })
     return
@@ -364,7 +429,7 @@ export function loveYear(life: Life) {
   if (p.role === 'spouse' && p.rel < s.warn && gap('love_warn', 4)) {
     flags.love_warn = life.turn
     life.pending.push({
-      id: uid(life, 'p'), kind: 'warn', title: `${name} is worried about you two`, text: `"We are roommates with a mortgage," ${name} said. "I want to see somebody about it. Together."`,
+      id: uid(life, 'p'), kind: 'warn', title: `${name} is worried about you two`, text: talk('warn'),
       options: [{ id: 'go', label: 'Go to counseling', detail: money(2400), ...(life.money.cash < 2400 ? { disabled: 'You need $2,400' } : {}) }, { id: 'promise', label: 'Clear your Friday nights for them' }, { id: 'fine', label: 'Say you are both just tired' }],
     })
     return
@@ -373,11 +438,11 @@ export function loveYear(life: Life) {
     flags.love_commit = life.turn
     // Sometimes the question goes the other way
     if (p.rel >= 74 && rng.chance(0.55)) life.pending.push({
-      id: uid(life, 'p'), kind: 'commit', title: `${name} has a question`, text: `${name} had been strange all week. Then there was a ring, a speech with note cards, and a long pause.`,
+      id: uid(life, 'p'), kind: 'commit', title: `${name} has a question`, text: talk('asked'),
       options: [{ id: 'yes', label: 'Say yes' }, { id: 'later', label: 'Say not yet' }],
     })
     else life.pending.push({
-      id: uid(life, 'p'), kind: 'commit', title: 'Where is this going?', text: `${name} asked it in the car, looking straight ahead. You have been together ${yearsWith(life, p)} years.`,
+      id: uid(life, 'p'), kind: 'commit', title: `${name} wants to know where this is going`, text: talk('where'),
       options: [{ id: 'marry', label: `Propose to ${name}`, detail: 'No ring, right there in the car' }, ...(love.together || ['campus', 'barracks', 'couch', 'homeless'].includes(life.housing) ? [] : [{ id: 'move', label: 'Ask to move in together' }]), { id: 'later', label: 'Say you need more time' }, { id: 'end', label: 'Be honest that it is not going there' }],
     })
     return
@@ -385,7 +450,7 @@ export function loveYear(life: Life) {
   if (love.together && p.own?.kids === 'yes' && love.hopes === 'no' && !kidsOf(life).length && fertile(life, p) && p.age >= 27 && gap('love_kids', 4) && !life.pending.length) {
     flags.love_kids = life.turn
     life.pending.push({
-      id: uid(life, 'p'), kind: 'kids', title: `${name} wants to talk about kids`, text: `${name} had been holding a friend's baby all afternoon, and brought it up before you were out of the driveway.`,
+      id: uid(life, 'p'), kind: 'kids', title: `${name} wants to talk about kids`, text: talk('kids'),
       options: [{ id: 'yes', label: 'Say you want that too' }, { id: 'open', label: 'Say you would not mind if it happened' }, { id: 'wait', label: 'Say not yet' }, { id: 'no', label: 'Say you do not want kids' }],
     })
     return
@@ -398,7 +463,9 @@ export function resolveLove(life: Life, kind: string, option: string, data: Reco
   const rng = stream(life, `love-${kind}`)
   if (kind === 'meet') {
     const who = data.who as Person
-    if (option === 'ask') startSeeing(life, who, rng)
+    const scene = MEET.scenes.find(x => x.id === data.scene)
+    if (scene) resolveMeet(life, who, scene, Number(option), rng)
+    else if (option === 'ask') startSeeing(life, who, rng)
     else say(life, 'choice', `You told ${firstName(who)} it was nice to meet ${them(who)[1]}, and meant it.`)
     return
   }

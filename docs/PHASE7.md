@@ -88,3 +88,7 @@ Update the topic files and docs/NEXT.md. Leave a short summary: what's live, wha
 - **Market size** per kind is ours. Without it, a business doubled every few years until it was worth trillions.
 - **Business tax** of 25% is paid on what stays inside, so taking it out later is free. Older saves keep what they had saved and also take it out free.
 - **Older saves** get a name based on their years and word of mouth, and their pay moves to the new numbers right away.
+- **Childhood:** two cards, and a third half the time, at 4 to 6, 7 to 8 and 9 to 10. The 14 events that can fill them are the ones that change a home, a school or a friendship. A new brother or sister is a line, not a card.
+- **Dating:** two scenes at most turn up by themselves in a life, and you can go looking twice a year. Turning dating off also stops events for single people.
+- **Quality pass:** all 840 cards were compared by what their choices do. Fourteen had choices that ended about the same and were rewritten. The check now runs every time. The big talks with a partner (counseling, kids, where this is going, divorce) have three versions each.
+- **Log lines** are always shown in full, with your choice and what it changed.

@@ -17,7 +17,7 @@ const aeroKind = z.enum(['defense', 'commercial', 'space', 'gov', 'startup'])
 const aeroStage = z.enum(['concept', 'design', 'detail', 'build', 'flight', 'service'])
 const aeroBuild = z.enum(['aircraft', 'engine', 'rocket', 'craft'])
 export const cond = z.strictObject({
-  degree: strings, clean: z.boolean(), age: range, edu: strings, major: strings, gpa: range, network: range, internship: strings, exp: z.record(z.string(), z.number()), hard: z.record(z.string(), z.number()), expYears: z.number(), expYearsMax: z.number(),
+  degree: strings, clean: z.boolean(), city: strings, age: range, edu: strings, major: strings, gpa: range, network: range, internship: strings, exp: z.record(z.string(), z.number()), hard: z.record(z.string(), z.number()), expYears: z.number(), expYearsMax: z.number(),
   license: strings, notLicense: strings, cash: range, perf: range, group: strings, career: strings, level: range, jobYears: range, employed: z.boolean(), retired: z.boolean(), inSchool: z.boolean(),
   program: strings, resident: z.boolean(), attending: z.boolean(), housing: strings, lifestyle: strings, freeTime: strings, flag: strings, notFlag: strings, economy: z.array(z.enum(['boom', 'normal', 'recession'])),
   netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
@@ -51,7 +51,7 @@ const outcomes = z.array(z.strictObject({ proceeds: z.record(z.string(), share).
 export const eventFile = z.strictObject({
   source: src,
   events: z.array(z.strictObject({
-    id: z.string().regex(/^[a-z0-9_]+$/), title: z.string().max(48), text: z.string(), when: cond, weight: z.number().min(0), tone: z.enum(['good', 'bad', 'mixed']), news: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(), scheduled: z.boolean().optional(), topic: z.string().optional(),
+    id: z.string().regex(/^[a-z0-9_]+$/), title: z.string().max(48), text: z.string(), when: cond, weight: z.number().min(0), tone: z.enum(['good', 'bad', 'mixed']), news: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(), scheduled: z.boolean().optional(), shapes: z.literal(true).optional(), topic: z.string().optional(),
     amounts: z.record(z.string(), amount).optional(), outcomes: outcomes.optional(), story: z.strictObject({ name: z.string(), part: z.number().int().min(1) }).optional(), cars: strings.optional(), gone: z.string().optional(), lives: share.optional(), terms: strings.optional(), cause: z.strictObject({ flag: z.string().optional(), text: z.string().min(8).max(90) }).optional(),
     choices: z.array(z.strictObject({ label: z.string().max(64), detail: z.string().max(64).optional(), when: cond.optional(), cost: amount.optional(), boost: byStat(z.number()).optional(), outcomes })).min(2).max(4).optional(),
   }).refine(e => !!e.choices !== !!e.outcomes, 'an event has choices or outcomes, not both')),
@@ -364,6 +364,18 @@ export const economyFile = z.strictObject({
 })
 /** Lines that come back every few years */
 export const phrasesFile = z.strictObject({ source: src, ...Object.fromEntries(['raise', 'raiseNo', 'recession', 'recessionKid', 'recessionUpper', 'recovery', 'burnedOut', 'kidsNo', 'cutBack', 'missedPayments'].map(k => [k, z.array(z.string().min(12)).min(3)])) })
+/** How people meet: fifty scenes, each used once in a life */
+export const meetFile = z.strictObject({
+  source: src, note: z.string(), auto: z.strictObject({ most: z.number().int().max(3), gap: z.number().int(), odds: z.array(z.tuple([z.number(), share])), last: z.number() }), looks: z.number().int().max(3),
+  ask: z.strictObject({ base: share, fit: share, match: share, short: share, low: share, high: share }),
+  start: z.strictObject({ range: z.tuple([z.number(), z.number()]), fit: z.number(), friend: z.tuple([z.number(), z.number()]) }),
+  put: z.record(z.string(), z.string()), places: z.array(z.strictObject({ id: z.string(), name: z.string().max(28), note: z.string().max(60), icon: z.string() })),
+  lines: z.record(z.string(), strings.min(3)),
+  scenes: z.array(z.strictObject({
+    id: z.string(), place: z.string(), alone: z.literal(true).optional(), when: cond, who: strings.min(2), title: z.string().max(34), text: z.string().includes('{name}').max(330),
+    choices: z.array(z.strictObject({ label: z.string().max(76), as: z.enum(['ask', 'friend', 'pass']), likes: strings.min(1).optional(), text: z.string().max(260), no: z.string().max(260).optional() })).length(3),
+  })).min(40),
+})
 export const loveFile = z.strictObject({
   source: src, note: z.string(),
   retire: z.strictObject({ note: z.string(), ask: z.number(), from: z.number(), to: z.number(), drive: z.number(), last: z.number(), lead: z.number().int().max(5), more: z.array(z.number().int()).min(1), agree: z.number(), early: z.number(), late: z.number(), yours: z.number(), drift: z.number().int(),
@@ -373,8 +385,9 @@ export const loveFile = z.strictObject({
   likes: z.record(z.string(), z.string()), wants: z.strictObject({ yes: z.string(), open: z.string(), no: z.string() }),
   inLaw: z.strictObject({ rel: z.tuple([z.number(), z.number()]), apart: z.number().int() }),
   habits: z.record(z.enum(['saver', 'even', 'spender']), z.strictObject({ name: z.string(), line: z.string(), spend: pay, save: share, react: z.number() })),
-  work: z.array(z.strictObject({ tier, careers: jobOdds })).length(5), scenes: z.array(z.string().includes('{name}')).min(6),
-  dating: z.strictObject({ ...cited, minAge: z.number().min(18), around: z.number().int(), matchmaker: pay, date: pay, meetOdds: z.tuple([share, share, share]), close: pay }),
+  work: z.array(z.strictObject({ tier, careers: jobOdds })).length(5),
+  cards: z.record(z.enum(['split', 'warn', 'asked', 'where', 'kids']), strings.min(3)),
+  dating: z.strictObject({ ...cited, minAge: z.number().min(18), around: z.number().int(), matchmaker: pay, date: pay, close: pay }),
   stages: z.strictObject({ ...cited, moveIn: pay, propose: pay, maybe: pay, minYears: pay, warn: pay, leave: pay }),
   rings: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), cost: z.number().min(0), joy: z.number(), family: z.boolean().optional(), ...cited })).min(3).refine(l => l.some(r => !r.cost), 'one ring has to be free'),
   weddings: z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), cost: pay, guests: z.number().int(), joy: z.number(), rel: z.number(), local: z.boolean(), ...cited })).min(4),

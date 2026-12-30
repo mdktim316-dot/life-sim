@@ -35,7 +35,7 @@ import { clubStanding, setCrowd } from './systems/social'
 import { drill, quitTeam, sign, tryOut, yearsOfBall } from './systems/sport'
 import { active, askTrade, enterDraft, hangUp, playing, resolveAfter, resolveMarket, setAgent, setFocus, type DraftNight } from './systems/pro'
 import { cutBack, setHelper, setLifestyle, stopKin } from './systems/purse'
-import { askOut, askPrenup, breakUp, divorce, matchmaker, moveInWith, propose, resolveLove, setHopes, wed } from './systems/love'
+import { askOut, askPrenup, breakUp, divorce, goOut, matchmaker, moveInWith, propose, resolveLove, setDating, setHopes, wed } from './systems/love'
 import { resolveFirm, resolveKeepsake } from './heir'
 import { adopt, clinic, fundKid, raiseKid, resolveBaby, resolveCollege } from './systems/kids'
 import { firstName, mateOf, spouseOf, spousePay } from './systems/people'
@@ -168,6 +168,8 @@ function run(life: Life, action: Action): string | null {
       return doWith(life, action.id, action.who)
     case 'askOut': return askOut(life, action.who)
     case 'matchmaker': return matchmaker(life)
+    case 'goOut': return goOut(life, action.place)
+    case 'dating': return setDating(life, action.on)
     case 'moveIn': return moveInWith(life)
     case 'propose': return propose(life, action.ring)
     case 'prenup': return askPrenup(life)

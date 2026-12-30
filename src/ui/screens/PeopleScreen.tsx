@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import type { Kid, Life, Person } from '../../engine'
-import { LOVE, careerById } from '../../engine/data'
+import { LOVE, MEET, careerById } from '../../engine/data'
 import { activityBlock, activityCost, doneThisYear, peopleActions } from '../../engine/systems/activities'
-import { appeal, around, readiness, ringsFor, splitFor, wasAsked, weddingPrice, yearsMarried, yearsWith } from '../../engine/systems/love'
+import { appeal, around, looksLeft, readiness, ringsFor, scenesOpen, splitFor, wasAsked, weddingPrice, yearsMarried, yearsWith } from '../../engine/systems/love'
 import { adoptView, babyOdds, canSave, clinicView, gradeOf, kidRoom, planView, reportCard } from '../../engine/systems/kids'
 import { custodyShare, doing, firstName, inLawOf, kidsBill, kidsOf, littleOnes, mateOf, mateView, roleName, traitOf } from '../../engine/systems/people'
 import { firmOf, placesWord } from '../../engine/firms'
 import { knowsWorth, worthOf } from '../../engine/systems/worth'
 import { cityCost } from '../../engine/util'
-import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Sure } from '../parts'
+import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Sure, Toggle } from '../parts'
 import { icons } from '../icons'
 import { money } from '../format'
 import { act, back, open } from '../store'
@@ -47,7 +47,7 @@ export function PeopleScreen({ life }: { life: Life }) {
       {mate && <Section title={mate.role === 'spouse' ? 'Married' : mate.role === 'fiance' ? 'Engaged' : 'Together'} aside={mate.role === 'spouse' ? years(yearsMarried(life, mate)) : years(yearsWith(life, mate))}>{list([mate])}</Section>}
       {life.age >= 18 && (
         <nav className="menulist">
-          {!mate && <MenuRow icon={icons.ring} title="Dating" note={`${around(life).filter(p => !wasAsked(life, p.id)).length} people you could ask out`} onClick={() => open('dating')} />}
+          {!mate && <MenuRow icon={icons.ring} title="Dating" note={life.love.off ? 'Off. Turn it on when you want to' : 'Look for someone, or say not now'} onClick={() => open('dating')} />}
           {mate?.role === 'fiance' && <MenuRow icon={icons.ring} title="Plan the wedding" note={`City hall to ${money(weddingPrice(life, 'grand').cost)}. Prenup too, if you want one`} onClick={() => open('wedding')} />}
           {(life.age >= 21 || (mate && life.love.together)) && life.age < 63 && <MenuRow icon={icons.stroller} title={kids.length ? 'Have another child' : 'Have a child'} note={life.love.adopt ? 'You are on an adoption list' : life.love.hopes === 'yes' ? 'You are trying' : life.love.hopes === 'open' ? 'If it happens, it happens' : 'Try, visit a clinic or adopt'} onClick={() => open('children')} />}
         </nav>
@@ -188,10 +188,18 @@ function DivorceSheet({ life, p, onClose }: { life: Life; p: Person; onClose: ()
 export function DatingScreen({ life }: { life: Life }) {
   const mate = mateOf(life)
   const people = around(life)
+  const left = looksLeft(life)
+  const places = MEET.places.filter(p => scenesOpen(life, p.id).length > 0)
   return (
     <Page title="Dating">
       {mate ? <Section title="You are seeing someone"><div className="list people"><PersonRow p={mate} /></div></Section> : <>
-        <Section title="Around this year">
+        <Section title="Right now"><Toggle label="Open to meeting someone" note={life.love.off ? 'Off. Nobody will be put in your way' : 'Now and then somebody turns up on their own'} on={!life.love.off} onSet={on => act({ t: 'dating', on })} /></Section>
+        {!life.love.off && <>
+        <Section title="Go and meet someone" aside={left > 0 ? `${left} left this year` : 'Next year'}>
+          <nav className="menulist flat">{places.map(p => <MenuRow key={p.id} icon={icons[p.icon as keyof typeof icons]} title={p.name} note={p.note} dim={left <= 0} onClick={() => act({ t: 'goOut', place: p.id })} />)}</nav>
+          {!places.length && <p className="note">You have met everyone there is to meet that way for now. A new school, job or city brings new people.</p>}
+        </Section>
+        <Section title="People you know of">
           <div className="dates">
             {people.map(p => {
               const a = appeal(life, p)
@@ -208,7 +216,7 @@ export function DatingScreen({ life }: { life: Life }) {
           </div>
         </Section>
         {life.age >= 21 && life.love.matched !== life.turn && <nav className="menulist"><MenuRow icon={icons.people} title="Hire a matchmaker" note="Three introductions who are easier to win over" right={money(LOVE.dating.matchmaker)} dim={life.money.cash < LOVE.dating.matchmaker} onClick={() => act({ t: 'matchmaker' })} /></nav>}
-        <p className="note pad">New people come around every year. Now and then someone just turns up.</p>
+        </>}
       </>}
     </Page>
   )

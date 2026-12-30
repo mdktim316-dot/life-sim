@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { newLife, perform, type Life } from '../src/engine'
-import { ECONOMY, EVENTS, balance, eventById } from '../src/engine/data'
+import { ECONOMY, EVENTS, balance, eventById, findEvent } from '../src/engine/data'
 import { economyYear, fieldMood, fuelPrice, trendOf } from '../src/engine/systems/economy'
 import { refreshOpenings } from '../src/engine/systems/career'
 import { mortgageRate } from '../src/engine/systems/homes'
@@ -130,7 +130,7 @@ describe('the long stories', () => {
         while (life.pending.length) perform(life, { t: 'choose', option: life.pending[0].options.find(o => !o.disabled)!.id })
         perform(life, { t: 'age' })
       }
-      return Object.keys(life.memory.seen).filter(id => eventById(id).story?.part === 1)
+      return Object.keys(life.memory.seen).filter(id => findEvent(id)?.story?.part === 1)
     }
     for (let seed = 1; seed <= 8; seed++) {
       const mine = told(seed, [])

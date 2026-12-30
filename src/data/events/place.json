@@ -221,7 +221,7 @@
         },
         {
           "label": "Pay it",
-          "outcomes": [{"text": "It is not worth the move. You repeat that on the first of every month.", "fx": {"rentPct": 0.09, "stats": {"stress": 2}}}]
+          "outcomes": [{"text": "He was so surprised he had the hall light fixed the same week, and the radiator the week after.", "fx": {"rentPct": 0.09, "placeCondition": 12, "stats": {"stress": 1}}}]
         },
         {
           "label": "Offer to sign for two years at the old price",

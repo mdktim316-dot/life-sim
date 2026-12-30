@@ -491,18 +491,20 @@ const atAge = (steps: number[][], age: number) => steps.reduce((v, [from, share]
  * Small things are drawn apart, as a line in the log that never stops the year.
  */
 export function eventsYear(life: Life) {
+  const cfg = balance(life).events
   const due = life.memory.scheduled.filter(s => s.turn <= life.turn)
   life.memory.scheduled = life.memory.scheduled.filter(s => s.turn > life.turn)
   for (const item of due) {
     const event = findEvent(item.event)
     if (!event) continue
     if (COSTS_JOB.has(event.id) && isResident(life)) { life.memory.scheduled.push({ ...item, turn: life.turn + 1 }); continue }
+    // A card that comes back while you are little waits until you are old enough to answer it
+    if (life.age <= cfg.kid.until && event.choices) { life.memory.scheduled.push({ ...item, turn: life.turn + cfg.kid.until + 1 - life.age }); continue }
     const around = stillAround(life, event, item.ctx)
     if (!around && event.gone) fire(life, eventById(event.gone), item.ctx)
     if (!around || !meets(life, event.when)) continue
     fire(life, event, item.ctx)
   }
-  const cfg = balance(life).events
   const rng = stream(life, 'events')
   const stories = storiesFor(life)
   const before = new Map((life.setup.eventsSeen ?? []).map((id, i, all) => [id, (i + 1) / all.length]))
@@ -517,12 +519,23 @@ export function eventsYear(life: Life) {
       if (!inThisLife(life, e)) return false
       // Grown-up events never reach a kid unless they say so
       if (life.age < 18 && !(e.when.age && e.when.age[0] < 18)) return false
+      if (cards && life.age <= cfg.kid.until && !e.shapes) return false
+      // Not looking for anybody means nobody is put in front of you
+      if (life.love.off && e.when.partner?.includes('none')) return false
       if (life.memory.seen[e.id] !== undefined || (e.topic && busy.has(e.topic)) || !fits(life, e)) return false
       return meets(life, e.when)
     })
     if (open.length) fire(life, rng.weighted(open, weight))
   }
   if (rng.chance(atAge(cfg.lines, life.age))) draw(false)
+  // Being little goes by fast: two or three cards in all, and only the kind that shape a life
+  if (life.age <= cfg.kid.until) {
+    const plan = new Rng(hash(`${life.seed}|little`))
+    const ages = cfg.kid.cards.map(([from, to]) => plan.int(from, to)).filter((_, i) => i < 2 || plan.chance(cfg.kid.third))
+    const had = Object.keys(life.memory.seen).filter(id => findEvent(id)?.choices).length
+    if (ages.filter(a => a <= life.age).length > had && !life.pending.length) draw(true)
+    return
+  }
   // Without a home there is always something to decide
   const pace = Math.max(atAge(cfg.pace, life.age), life.housing === 'homeless' ? cfg.noHome : 0)
   for (let i = 0; i < cfg.maxPerYear && life.pending.length < cfg.maxPerYear; i++) {

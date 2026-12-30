@@ -10,6 +10,8 @@
 ## Dating and marriage
 
 - A player meets the opposite gender. Kids marry the opposite gender too, because any of them can be the next life. Marriages already in a save stay as they are. A sibling or friend can still marry anyone.
+- **Meeting someone** is one of 50 scenes in `meet.json`, each tied to a school, a job, a friend, a city or a time of life, with somebody whose personality fits it and three choices. Asking works more often when the way you ask suits who they are, and when you already are what they look for. Some choices make a friend instead. No scene comes back in a life, and ones from your recent lives wait.
+- **At most two of those turn up by themselves in a life**, five years apart. After that you look: People, Dating, then through friends, around campus, around work, something you do, or out in the city. Two looks a year. A switch on the same page turns dating off, and events for single people stop too.
 - Dating starts at 18 and only offers adults. Three or four people are around each year, the same ones however often you look. Each says what they look for and how much of it. Meet the number and they say yes. Short by 12 or less is a coin toss, with the odds on the button. A matchmaker ($7,500) brings three who are easier to win over. Some years somebody just turns up.
 - **Getting serious** runs on closeness, and the number is always shown: 56 to move in, 66 for a sure yes. Rings and weddings run from free to very expensive, and close parents help pay by how wealthy they are.
 - **Marriage** joins both accounts, debts included. You file taxes together and one health plan covers everyone. Living together before a wedding splits the rent.
@@ -42,6 +44,6 @@
 
 ## How to change it
 
-- Personalities, dating, weddings, divorce and kids are in `love.json`. Things to do with someone are `people` in `activities.json`, with `roles` and, for kids, `kidAge`. Log lines about two people say "we" where they mean both.
+- Personalities, dating, weddings, divorce and kids are in `love.json`, with three ways to bring up each big talk in `cards`. Scenes are in `meet.json`: `place` is where you find it, `when` who can get it, `who` the personalities that fit, and an `ask` needs `likes` and a `no`. Things to do with someone are `people` in `activities.json`, with `roles` and, for kids, `kidAge`. Log lines about two people say "we" where they mean both.
 - Spouse retirement is `retire` in `love.json` and `systems/retireTalk.ts`. The ages sit in `memory.flags`, so the save did not change shape.
 - Playing on is `heirs.json` and `src/engine/heir.ts`. Everything the next life needs travels in `setup.from`, so the same setup and seed give the same life. A new career works by itself if its rules name the license it needs. Add its major to `majors` if a kid could hold it.

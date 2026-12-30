@@ -374,7 +374,7 @@
             {
               "p": 0.5,
               "text": "You told {friend} what you would want to hear. They were angry, and then they rewrote their resume with you at your kitchen table.",
-              "fx": {"rel": {"friend": 4}}
+              "fx": {"rel": {"friend": 9}, "network": 4, "stats": {"reputation": 3}}
             },
             {"p": 0.5, "text": "{friend} said they were glad to know what you really thought.", "fx": {"rel": {"friend": -19}, "stats": {"happiness": -3}}}
           ]

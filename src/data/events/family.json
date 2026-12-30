@@ -542,7 +542,7 @@
           "outcomes": [
             {
               "text": "It was an ear. It was the most expensive ear in the county, and you would do it again tonight.",
-              "fx": {"medical": 3900, "stats": {"stress": 4}, "rel": {"kid": 5}}
+              "fx": {"medical": 3900, "stats": {"stress": 2, "happiness": 2}, "rel": {"kid": 9}}
             }
           ]
         },

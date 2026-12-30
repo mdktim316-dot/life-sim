@@ -3760,7 +3760,7 @@
         },
         {
           "label": "Take the baby for three hours so she can sleep",
-          "outcomes": [{"text": "She slept like a stone. Then she told you the rest of it.", "fx": {"impact": 12, "stats": {"happiness": 4, "reputation": 2}}}]
+          "outcomes": [{"text": "She slept like a stone, and told you the rest of it at six. The whole floor heard what you did.", "fx": {"impact": 11, "perf": 7, "stats": {"stress": 6, "reputation": 6}}}]
         },
         {
           "label": "Give her the pamphlet",

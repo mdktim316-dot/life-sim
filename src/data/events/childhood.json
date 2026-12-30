@@ -11,7 +11,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "Your parents came home from the hospital walking slowly and talking in whispers. They sat you on the couch, put a pillow under your arm and let you hold the baby for eleven seconds.",
+          "text": "They put a pillow under your arm and let you hold the baby for eleven seconds.",
           "fx": {"stats": {"happiness": 2}, "rel": {"parents": -3}, "baby": true}
         }
       ]
@@ -27,13 +27,13 @@
       "outcomes": [
         {
           "p": 0.6,
-          "text": "You could not get to the end of a sentence without stopping. The clinic gave you an inhaler and a spacer shaped like a small balloon, and it helped.",
+          "text": "You could not get to the end of a sentence without stopping. The clinic gave you an inhaler, and it helped.",
           "fx": {"stats": {"health": -4, "stress": 2}},
           "follow": {"event": "outgrew_it", "in": [6, 10]}
         },
         {
           "p": 0.4,
-          "text": "You woke up at two in the morning and could not breathe in. You spent three nights in the hospital with a mask on. After that somebody always checked on you before they went to bed.",
+          "text": "You woke up at two and could not breathe in. You spent three nights in the hospital with a mask on.",
           "fx": {"stats": {"health": -8, "stress": 4}, "rel": {"parents": 4}},
           "follow": {"event": "outgrew_it", "in": [6, 10]}
         }
@@ -50,7 +50,7 @@
       "outcomes": [
         {
           "p": 0.6,
-          "text": "The doctor listened to your back for a long time and said your lungs sounded like anybody else's. You kept the inhaler in a drawer for another year, just in case.",
+          "text": "The doctor said your lungs sounded like anybody else's. You kept the inhaler another year, just in case.",
           "kind": "good",
           "fx": {"stats": {"health": 9, "happiness": 4}}
         },
@@ -70,7 +70,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "Somebody read to you every single night, even when they were tired enough to skip pages. You always knew which pages. By the spring you were reading some of them back.",
+          "text": "Somebody read to you every single night. By the spring you were reading some of the pages back.",
           "fx": {"stats": {"smarts": 4}, "rel": {"parents": 4}}
         }
       ]
@@ -84,7 +84,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "You were slow to talk, and everyone had a theory. Twice a week a woman named Joan came with a bag of toys and would not hand one over until you asked for it. It worked.",
+          "text": "Twice a week a woman named Joan came with a bag of toys and made you ask for each one. It worked.",
           "fx": {"stats": {"smarts": 3}, "rel": {"parents": 3}}
         }
       ]
@@ -98,7 +98,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "You caught everything that went around, and one of your parents missed eleven days of work to sit with you. The doctor said you were building a good immune system. Your parents said it was expensive.",
+          "text": "You caught everything that went around, and one of your parents missed eleven days of work.",
           "fx": {"stats": {"health": 2, "stress": 1}, "rel": {"parents": 4}}
         }
       ]
@@ -113,7 +113,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "The gate was open for as long as it takes to answer a door. You broke your collarbone and got a scar through your eyebrow. Your parents still tell it differently from each other.",
+          "text": "The gate was open for one minute. You broke your collarbone and got a scar through your eyebrow.",
           "fx": {"stats": {"health": -4, "looks": -1}, "rel": {"parents": 3}}
         }
       ]
@@ -127,7 +127,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "Child care cost more than rent, so your grandmother took you. You learned to count with dry beans and to stay quiet during her show.",
+          "text": "Child care cost more than rent, so your grandmother took you. You learned to count with dry beans.",
           "fx": {"stats": {"happiness": 3, "smarts": 2}, "rel": {"all": 3}, "flag": ["grandma"]},
           "follow": {"event": "grandma_gone", "in": [6, 13]}
         }
@@ -144,18 +144,18 @@
       "outcomes": [
         {
           "p": 0.6,
-          "text": "Your {parentRole} was home when you got there, still in work clothes. For four months somebody walked you to school every morning. Then a new job started, and nobody did.",
+          "text": "Your {parentRole} got laid off and walked you to school for four months. Then a new job started.",
           "fx": {"stats": {"stress": 2}, "rel": {"parents": 5}}
         },
         {
           "p": 0.4,
-          "text": "Your {parentRole} was home when you got there, and was home the next day too. The new job took most of a year and paid less. You moved your bed into a smaller room.",
+          "text": "Your {parentRole} got laid off. The new job took most of a year and paid less, and you moved somewhere smaller.",
           "fx": {"stats": {"happiness": -4, "stress": 5}, "family": -1}
         }
       ]
     },
     {
-      "id": "laid_off",
+      "id": "laid_off", "shapes": true,
       "title": "They are talking in the garage",
       "tone": "bad",
       "news": 4,
@@ -241,19 +241,19 @@
       "outcomes": [
         {
           "p": 0.45,
-          "text": "Your {parentRole} got the supervisor job. There were dress shoes by the door now, and a second car, and nobody did math out loud at the grocery store.",
+          "text": "Your {parentRole} got the supervisor job. Nobody did math out loud at the grocery store anymore.",
           "fx": {"stats": {"happiness": 4}, "rel": {"parents": 2}, "family": 1}
         },
         {
           "p": 0.55,
-          "text": "Your {parentRole} got the supervisor job. It paid a little more and took a lot more. Most nights there was one plate in the microwave, under foil.",
+          "text": "Your {parentRole} got the supervisor job. Most nights there was one plate in the microwave, under foil.",
           "kind": "info",
           "fx": {"cash": 60, "stats": {"happiness": -1}, "rel": {"parents": -5}}
         }
       ]
     },
     {
-      "id": "eviction",
+      "id": "eviction", "shapes": true,
       "title": "The notice on the door",
       "tone": "bad",
       "news": 4,
@@ -328,13 +328,13 @@
       "text": "",
       "outcomes": [
         {
-          "text": "A church van took fourteen kids to the lake for two days. You learned to float on your back. It was the only trip you took that year, and you came home with a friend.",
+          "text": "A church van took fourteen kids to the lake for two days. You learned to float, and came home with a friend.",
           "fx": {"stats": {"health": 2, "happiness": 6}, "newFriend": true}
         }
       ]
     },
     {
-      "id": "aunt_couch",
+      "id": "aunt_couch", "shapes": true,
       "title": "Nine people, one bathroom",
       "tone": "mixed",
       "weight": 1.4,
@@ -370,13 +370,13 @@
       "text": "",
       "outcomes": [
         {
-          "text": "Vacation was a campground two counties over, and it rained for all three days. Your family played cards by lantern until everyone was cheating. You ask for that trip more than any other.",
+          "text": "It rained for all three days of vacation. Your family played cards by lantern until everyone was cheating.",
           "fx": {"stats": {"happiness": 5}, "rel": {"all": 6}}
         }
       ]
     },
     {
-      "id": "strike",
+      "id": "strike", "shapes": true,
       "title": "The line outside the plant",
       "tone": "mixed",
       "weight": 1.5,
@@ -426,13 +426,13 @@
       "outcomes": [
         {
           "p": 0.3,
-          "text": "They voted yes by eleven. The new contract had a real raise in it, and the first thing your parents bought was a used minivan with working heat.",
+          "text": "They voted yes by eleven. The new contract had a real raise in it.",
           "kind": "good",
           "fx": {"stats": {"happiness": 5}, "rel": {"parents": 3}, "family": 1}
         },
         {
           "p": 0.4,
-          "text": "They voted yes, and the raise about covered what the strike had cost. Everyone went back on a Monday and did not talk about it much.",
+          "text": "They voted yes, and the raise about covered what the strike had cost.",
           "fx": {"stats": {"happiness": 1, "stress": -3}}
         },
         {
@@ -480,7 +480,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "You spent a week at the beach in a rental with one bathroom and sand in every bed. Your parents laughed more than they did at home. You learned to body surf and got knocked flat learning it.",
+          "text": "You had a week at the beach and sand in every bed. Your parents laughed more than they did at home.",
           "fx": {"stats": {"health": 2, "happiness": 4}, "rel": {"all": 5}}
         }
       ]
@@ -494,7 +494,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "You flew to Europe for ten days and complained about the walking. Somewhere in the third museum you stopped complaining. You came home with a notebook full of drawings and opinions about bread.",
+          "text": "You complained about the walking until the third museum, and came home with a notebook full of drawings.",
           "fx": {"stats": {"happiness": 3, "smarts": 4}, "rel": {"parents": 2}}
         }
       ]
@@ -508,7 +508,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "You spent August on a boat with people whose names were on buildings. A man who runs a bank taught you backgammon and told you to call him when you were older. He meant it. Your parents were mostly on the phone.",
+          "text": "A man who runs a bank taught you backgammon and told you to call him when you were older. He meant it.",
           "fx": {"stats": {"smarts": 1}, "rel": {"parents": -4}, "network": 9}
         }
       ]
@@ -567,7 +567,7 @@
       ]
     },
     {
-      "id": "letters_move",
+      "id": "letters_move", "shapes": true,
       "title": "The letters move",
       "tone": "mixed",
       "weight": 2,
@@ -605,13 +605,13 @@
       "text": "",
       "outcomes": [
         {
-          "text": "A substitute asked you to read one line and then asked you to stay after. You were tested that week. You had been working twice as hard as everybody else for years, and nobody had told you.",
+          "text": "A substitute had you tested for dyslexia. You had been working twice as hard as everybody else for years.",
           "fx": {"stats": {"happiness": 5, "smarts": 5, "stress": -3}}
         }
       ]
     },
     {
-      "id": "advanced_class",
+      "id": "advanced_class", "shapes": true,
       "title": "The other reading group",
       "tone": "good",
       "weight": 1.6,
@@ -681,7 +681,7 @@
       ]
     },
     {
-      "id": "bus_back_row",
+      "id": "bus_back_row", "shapes": true,
       "title": "The back of the bus",
       "tone": "bad",
       "weight": 1.5,
@@ -722,7 +722,7 @@
       ]
     },
     {
-      "id": "eats_alone",
+      "id": "eats_alone", "shapes": true,
       "title": "The end of the table",
       "tone": "mixed",
       "weight": 1.6,
@@ -766,7 +766,7 @@
       ]
     },
     {
-      "id": "friend_moving",
+      "id": "friend_moving", "shapes": true,
       "title": "A truck in the driveway",
       "tone": "bad",
       "weight": 1.2,
@@ -802,7 +802,7 @@
       "text": "",
       "outcomes": [
         {
-          "text": "The district redrew the map, and the new line runs down the middle of your street. The kids across from you kept the old school. You did not.",
+          "text": "The new school line runs down the middle of your street. The kids across from you kept the old one. You did not.",
           "fx": {"stats": {"stress": 4}, "newSchool": true, "newFriend": true, "gpa": -0.05}
         }
       ]
@@ -817,7 +817,7 @@
       "outcomes": [{"text": "Somebody built a ramp out of two bricks and a door. You went over it and kept all your teeth.", "fx": {"stats": {"happiness": 5}}}]
     },
     {
-      "id": "dog_wanted",
+      "id": "dog_wanted", "shapes": true,
       "title": "You will walk it every day",
       "tone": "good",
       "weight": 1.4,
@@ -897,7 +897,7 @@
       ]
     },
     {
-      "id": "travel_team",
+      "id": "travel_team", "shapes": true,
       "title": "The coach has a card",
       "tone": "mixed",
       "weight": 1.4,
@@ -940,7 +940,7 @@
       "outcomes": [{"text": "You spent the summer at the library, which had air conditioning and no closing bell until eight.", "fx": {"stats": {"smarts": 5}}}]
     },
     {
-      "id": "grandma_moves",
+      "id": "grandma_moves", "shapes": true,
       "title": "Your room, for now",
       "tone": "mixed",
       "weight": 1.2,
@@ -981,13 +981,13 @@
       "amounts": {"left": [400, 2600]},
       "outcomes": [
         {
-          "text": "Your grandmother died in the spring. There was an envelope with your name on it in her sewing box. It held {left} in old bills, and a note that said not to spend it on anything sensible.",
+          "text": "Your grandmother died in the spring. She left you {left} in an envelope, and a note not to spend it on anything sensible.",
           "fx": {"cash": "left", "stats": {"happiness": -6, "stress": 3}, "rel": {"parents": 4}}
         }
       ]
     },
     {
-      "id": "two_houses",
+      "id": "two_houses", "shapes": true,
       "title": "Two houses",
       "tone": "bad",
       "news": 1,
@@ -1053,7 +1053,7 @@
       ]
     },
     {
-      "id": "hospital_badge_kid",
+      "id": "hospital_badge_kid", "shapes": true,
       "title": "The fourth floor",
       "tone": "bad",
       "weight": 0.9,

@@ -4,6 +4,8 @@
 
 - **Every event moves something real:** money, career, family, friends, health, school, looks, reputation, a car or a home, or sets up something later. The data check fails if one does not. What changed is listed in a few words, like "Health -4, Parents +3".
 - **A pop-up is a real decision or big news.** It has to change money, career, family, health, home or a long story. `scripts/stakes.ts` scores every one, and the data check fails below 1 (about $2,000, or a real step in a job, a relationship or a body). Mood alone almost never counts. Anything smaller is an event with `outcomes` and no `choices`: a line in the log that never stops the year.
+- **Two choices in a card can never end up the same.** The data check compares what each one does on average (`apart` in `scripts/stakes.ts`) and fails under 4.
+- **Before 11 there are two or three cards in all,** at set ages, and only events marked `shapes`. Everything else from those years is a short line. A planned card that comes due waits until 11.
 - **The pace falls with age** (`events.pace` in `normal.json`, the chance of a new decision each year): about one a year from 13 to 29, under one every two years from 30 to 49, and about one every three years from 50. Parts of a story and burnout come on top. Log lines are drawn apart (`events.lines`). `npx tsx sim/pace.ts` measures it.
 - School, team, pro and aerospace moments share that one pace. They get the year first, then the rest of life.
 - Long stories start before 45, except the one about a parent's memory. Every part has to have real stakes by itself.

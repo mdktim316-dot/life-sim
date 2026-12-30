@@ -5144,12 +5144,12 @@
           ]
         },
         {
-          "label": "Watch it alone first",
-          "detail": "Just once",
+          "label": "Send it to the newspaper",
+          "detail": "Josefina says the clinic needs a second airplane",
           "outcomes": [
             {
-              "text": "You watched it once alone, and then eleven more times. Then you sent it to everybody.",
-              "fx": {"stats": {"happiness": 13, "reputation": 5}, "impact": 15, "aero": {"judge": 5}, "win": "The little airplane delivered its first box"}
+              "text": "They ran it on a Sunday. By Wednesday strangers had paid for three more airplanes, and your boss had found out what the closet was for.",
+              "fx": {"stats": {"happiness": 8, "reputation": 12, "stress": 5}, "impact": 24, "network": 8, "perf": -3, "aero": {"judge": 2}, "win": "The little airplane delivered its first box"}
             }
           ]
         }
@@ -5173,7 +5173,7 @@
           "outcomes": [
             {
               "text": "It was a crack. The shop manager said, \"One,\" and put it behind his back like a kid. You asked to see the other two hundred. He said to put it in an email.",
-              "fx": {"aero": {"judge": 5}, "stats": {"stress": 5}},
+              "fx": {"aero": {"judge": 5}, "stats": {"stress": 7, "reputation": 3}},
               "follow": {"event": "aero_crack_2", "in": [1, 1]}
             }
           ]
