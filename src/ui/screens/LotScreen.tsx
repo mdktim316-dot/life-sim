@@ -12,6 +12,7 @@ import { icons } from '../icons'
 import { MateNote } from './PeopleScreen'
 import { money, pct, plural, short } from '../format'
 import { act, back, open } from '../store'
+import { CAR_WAYS, carsThatFit, sortBy, whySame, type CarSort } from '../sorts'
 
 export const shape = (n: number) => (n >= 97 ? 'Like new' : n >= 82 ? 'Excellent' : n >= 65 ? 'Good' : n >= 45 ? 'Worn' : n >= 28 ? 'Rough' : 'Barely running')
 const miles = (n: number) => (n < 1000 ? `${n} miles` : `${Math.round(n / 1000)}k miles`)
@@ -31,32 +32,28 @@ export function DealersScreen({ life }: { life: Life }) {
   )
 }
 
-type Sort = 'lot' | 'low' | 'high' | 'miles' | 'new' | 'deal' | 'power'
-const SORTS: Record<Sort, string> = { lot: 'As parked', low: 'Lowest price', high: 'Highest price', deal: 'Best deal', miles: 'Fewest miles', new: 'Newest', power: 'Most power' }
-const by: Record<Sort, (a: Listing, b: Listing) => number> = {
-  lot: () => 0, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, miles: (a, b) => a.miles - b.miles, new: (a, b) => b.year - a.year || a.miles - b.miles,
-  deal: (a, b) => dealWord(b).off / b.price - dealWord(a).off / a.price, power: (a, b) => carModel(b.modelId).hp - carModel(a.modelId).hp,
-}
 const CAPS = [5000, 10000, 15000, 20000, 30000, 50000, 75000, 100000, 150000, 250000, 500000, 1000000]
 // Kept while you walk the lots, so opening a car and going back does not lose your place
-const kept: { sort: Sort; cap: Partial<Record<DealerId, string>> } = { sort: 'lot', cap: {} }
+const kept: { sort: CarSort; before?: CarSort; cap: Partial<Record<DealerId, string>> } = { sort: 'lot', cap: {} }
 
 export function LotScreen({ life, id }: { life: Life; id?: string }) {
   const dealer = dealerById((id ?? 'private') as DealerId)
-  const [sort, setSort] = useState<Sort>(kept.sort)
+  const [sort, setSort] = useState<CarSort>(kept.sort)
   const [cap, setCap] = useState(kept.cap[dealer.id] ?? 'any')
   const all = listings(life, dealer.id)
   const prices = all.map(l => l.price)
   const caps = CAPS.filter(c => c > Math.min(...prices) && c < Math.max(...prices))
-  const most = cap === 'any' ? Infinity : cap === 'cash' ? life.money.cash / (1 + LOANS.autoRules.salesTax) : Number(cap)
-  const cars = all.filter(l => l.price <= most).sort(by[sort])
+  const fits = carsThatFit(life, all, cap)
+  const cars = sortBy(fits, CAR_WAYS[sort])
+  const same = whySame(fits, CAR_WAYS[sort], kept.before && CAR_WAYS[kept.before])
   return (
-    <Page title={dealerName(dealer.id)} aside={`${money(life.money.cash)} cash`}>
+    <Page title={dealerName(dealer.id)} top={`${sort}${cap}`} aside={`${money(life.money.cash)} cash`}>
       <p className="lotline">{dealer.tagline}</p>
       <div className="two filters">
-        <label className="field">Sort<select value={sort} onChange={e => { kept.sort = e.target.value as Sort; setSort(kept.sort) }}>{Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="field">Sort<select value={sort} onChange={e => { kept.before = sort; kept.sort = e.target.value as CarSort; setSort(kept.sort) }}>{Object.entries(CAR_WAYS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
         <label className="field">Price<select value={cap} onChange={e => { kept.cap[dealer.id] = e.target.value; setCap(e.target.value) }}><option value="any">Any price</option><option value="cash">What I can pay cash for</option>{caps.map(c => <option key={c} value={c}>Under {short(c)}</option>)}</select></label>
       </div>
+      {same && <p className="note pad" role="status">{same}</p>}
       <div className={`stock ${dealer.id}`}>
         {cars.map(l => <ListingRow key={l.id} l={l} story={dealer.id === 'autohaus'} />)}
       </div>

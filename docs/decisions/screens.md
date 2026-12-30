@@ -35,6 +35,12 @@ BitLife is the model for the speed of the menus only. The look, writing and icon
 - The game measures what is really on screen and ends there. It follows toolbars, the keyboard and a turn of the phone. If a browser gives two numbers, the smaller wins.
 - A phone on its side has the log on the left and buttons on the right. A window at least 900 by 520 has two panes, with Assets on the right when nothing is open. Esc goes back one step.
 
+## Sorting and filters
+
+- Every sort and filter lives in `src/ui/sorts.ts`, away from the pages, and `tests/sorts.test.ts` proves each one changes the list. Best lives has its own in `records.ts`.
+- A new choice goes back to the top of the list, and the choice is kept when you leave the page. When two choices really give the same order, one short line says why (`whySame`).
+- **Internships** sort by best fit (in sections), best chance or best pay (one list, with a tag for the major). Best chance goes by the real odds, then by how far past the bar you are, since many are a sure thing at once.
+
 ## Best lives
 
 - Seven records, then a card for every finished life. Sort by anything, tap again to flip it, and filter by career field (the one with the most years), family and stars. Coming back lands on the same card. Happiest is the average over the whole life. Biggest business is the best year of sales, for businesses kept since Phase 4A. A number a life never kept shows a dash and sorts last. We never fill one in.

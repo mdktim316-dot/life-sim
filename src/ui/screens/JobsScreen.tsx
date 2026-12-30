@@ -8,6 +8,7 @@ import { Details, MenuRow, Needs, Page, Row, Sheet, Status } from '../parts'
 import { money, pct, plural, short } from '../format'
 import { iconOf } from '../icons'
 import { act, open } from '../store'
+import { jobsThatFit } from '../sorts'
 
 const strain = (n: number) => (n < 46 ? 'Calm' : n < 56 ? 'Normal' : n < 64 ? 'Demanding' : n < 72 ? 'Heavy' : 'Brutal')
 const PAY = [0, 50000, 75000, 100000, 150000, 250000]
@@ -48,12 +49,12 @@ export function JobsScreen({ life }: { life: Life }) {
   const all = life.career.openings.map(o => ({ o, s: openingStanding(life, o) })).sort((a, b) => order[a.s.status] - order[b.s.status] || b.o.pay - a.o.pay)
   const fields = FIELDS.filter(x => all.some(({ o }) => LADDERS[o.careerId].field === x.id))
   const field = fields.some(x => x.id === f.field) ? f.field : ''
-  const list = all.filter(({ o, s }) => (!f.ok || s.status !== 'no') && (!field || LADDERS[o.careerId].field === field) && o.pay >= f.pay)
+  const list = jobsThatFit(all, { ...f, field })
   // Every aerospace company is hiring at once, so they share one row and have a page of their own
   const boards = (o: Opening) => (isAero(o.careerId) && o.via !== 'recruiter' ? o.careerId : '')
   const flight = ['aerospace', 'aerospace_mgmt'].filter(id => list.filter(({ o }) => boards(o) === id).length > 1)
   return (
-    <Page title="Jobs" aside={life.age >= 18 && all.length ? `${plural(left, 'application')} left` : undefined}>
+    <Page title="Jobs" top={`${f.ok}${field}${f.pay}`} aside={life.age >= 18 && all.length ? `${plural(left, 'application')} left` : undefined}>
       {!all.length ? <p className="note pad">{life.age < 16 ? 'Openings show up when you turn 16. Until then, look up any career under Career Ladders.' : life.career.retired ? 'You are retired. Nobody is calling, and that is the point.' : 'Nothing is open right now. Age up for a new list.'}</p> : (
         <div className="jobfilters">
           <button aria-pressed={f.ok} onClick={() => set({ ok: !f.ok })}>I qualify</button>

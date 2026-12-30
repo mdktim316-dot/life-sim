@@ -40,9 +40,10 @@ function Level({ life, f, title, n, pay, hours, people }: { life: Life; f: Firm;
     </div>
   )
 }
+const kept: { view: 'level' | 'place' } = { view: 'level' }
 /** Everybody in the business, from you down to the first job. */
 export function CrewScreen({ life: whole, id }: { life: Life; id?: string }) {
-  const [view, setView] = useState<'level' | 'place'>('level')
+  const [view, setView] = useState<'level' | 'place'>(kept.view)
   const [shown, setShown] = useState(12)
   const life = useMemo(() => pickFirm(whole, id), [whole, id])
   const f = life && firmOf(life)
@@ -54,9 +55,9 @@ export function CrewScreen({ life: whole, id }: { life: Life; id?: string }) {
   const kin = f.crew?.filter(m => m.kin).length ?? 0
   const ready = f.places <= 40 ? bench(life, f, top).length : null
   return (
-    <Page title="My people">
+    <Page title="My people" top={view}>
       <div className="hero small"><small>{f.name}</small><strong>{teamOf(f).toLocaleString('en-US')} people</strong><span className="muted">{placesWord(f)}{ready !== null && top > 0 ? `. ${ready} could step up to ${rungTitle(f, top).toLowerCase()}` : ''}</span></div>
-      <Pick label="View" value={view} onPick={v => setView(v as 'level')} options={[{ id: 'level', label: 'By level' }, { id: 'place', label: `By ${kind.place}` }]} />
+      <Pick label="View" value={view} onPick={v => { kept.view = v as 'level'; setView(kept.view) }} options={[{ id: 'level', label: 'By level' }, { id: 'place', label: `By ${kind.place}` }]} />
       {view === 'level' ? <div className="chart-org">
         <div className="level me"><button onClick={() => open('firm', f.id)}><span><b>You</b><small>{f.boss === 'you' ? 'You run the day to day' : 'You own it, and others run the day to day'}{mineOf(f) < 1 ? `. ${Math.round(mineOf(f) * 100)}% is yours` : ''}</small></span>{icons.next}</button></div>
         {!!f.owners?.length && <div className="level"><div className="flat"><span><b>Partners</b><small>{f.owners.map(o => `${o.name}, ${Math.round(o.share * 100)}%`).join('. ')}</small></span></div></div>}

@@ -246,10 +246,12 @@ function PayingSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   )
 }
 
+const kept = { table: false }
 /** Every school you could go to next: what it asks for, what it costs, where you stand. */
 export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
   const [pick, setPick] = useState<string | null>(null)
-  const [table, setTable] = useState(false)
+  const [table, show] = useState(kept.table)
+  const setTable = (on: boolean) => { kept.table = on; show(on) }
   const { edu } = life
   const offers = offersOpen(life)
   const info = EDUCATION.find(k => k.id === kind)
@@ -265,7 +267,7 @@ export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
   const testName = test ? testInfo(test).name : list.some(x => x.grad && x.school.mcat) ? 'MCAT' : 'Test'
   const groups: [string, typeof list][] = [['College', list.filter(x => !x.grad && !x.school.far)], ['Known for aerospace, wherever you live', list.filter(x => x.school.far)], [info && gradProgram(info.programs[0])?.after === 'diploma' ? 'Schools' : 'After college', list.filter(x => x.grad)]]
   return (
-    <Page title={info?.name ?? 'Schools'}>
+    <Page title={info?.name ?? 'Schools'} top={String(table)}>
       <div className="chips"><button aria-pressed={!table} onClick={() => setTable(false)}>List</button><button aria-pressed={table} onClick={() => setTable(true)}>Side by side</button></div>
       <p className="note">Meet every requirement and you are in. {edu.k12 && life.age < 17 ? 'Applications open senior year.' : 'Just under is a close call, and you can always improve and try again next year.'}</p>
       {extra.map(o => <Row key={o.id} label={o.schoolName} value="Accepted" tone="good" />)}

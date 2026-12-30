@@ -713,3 +713,4 @@ button.more { width: 100%; min-height: 48px; font-weight: 600; color: var(--road
 .nowafter .takehome th { font-weight: 700; }
 .cv .step { display: flex; justify-content: space-between; gap: 12px; }
 .cv .step > span:last-child:not(:first-child) { font-variant-numeric: tabular-nums; }
+.list .fittag { display: inline-block; width: auto; font-style: normal; font-weight: 500; margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: var(--raised); color: var(--soft); white-space: nowrap; }

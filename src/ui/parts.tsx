@@ -96,11 +96,11 @@ export function Sure({ title, text, yes, strip, onYes, onClose }: { title: strin
 }
 
 /** A full-screen page. The X always goes straight back to the main screen. On a laptop, the one that is always open has none. */
-export function Page({ title, aside, children, foot }: { title: string; aside?: ReactNode; children: ReactNode; foot?: ReactNode }) {
+export function Page({ title, aside, children, foot, top = '' }: { title: string; /** Goes back up when this changes, for a new sort or filter */ top?: string; aside?: ReactNode; children: ReactNode; foot?: ReactNode }) {
   const box = useRef<HTMLElement>(null)
   const { stack } = useGame()
   const deep = stack.length > 1
-  useEffect(() => { box.current?.scrollTo(0, 0) }, [title])
+  useEffect(() => { box.current?.scrollTo(0, 0) }, [title, top])
   return (
     <>
       <header className={deep ? 'top' : 'top flush'}>{deep && <button className="icon" aria-label="Back" onClick={back}>{icons.back}</button>}<h1>{title}</h1>{aside && <span className="aside">{aside}</span>}{stack.length > 0 && <button className="icon" aria-label="Close" onClick={close}>{icons.close}</button>}</header>

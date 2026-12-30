@@ -13,6 +13,7 @@ import { icons } from '../icons'
 import { MateNote } from './PeopleScreen'
 import { money, pct, plural, short } from '../format'
 import { act, back, open, sawHomes } from '../store'
+import { HOME_WAYS, homesThatFit, sortBy, whySame, type HomeSort } from '../sorts'
 
 export const homeShape = (n: number) => (n >= 92 ? 'Move-in perfect' : n >= 78 ? 'Very good' : n >= 62 ? 'Good' : n >= 45 ? 'Dated' : n >= 28 ? 'Needs work' : 'Falling apart')
 export const beds = (n: number) => (n === 0 ? 'Studio' : plural(n, 'bed'))
@@ -33,34 +34,33 @@ export function AgentsScreen({ life }: { life: Life }) {
   )
 }
 
-type Sort = 'agent' | 'low' | 'high' | 'deal' | 'size' | 'garage' | 'new'
-const SORTS: Record<Sort, string> = { agent: 'Agent\'s pick', low: 'Lowest price', high: 'Highest price', deal: 'Best deal', size: 'Biggest', garage: 'Most garage', new: 'Newest' }
-const by: Record<Sort, (a: HomeListing, b: HomeListing) => number> = {
-  agent: () => 0, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, deal: (a, b) => homeDeal(b).off / b.price - homeDeal(a).off / a.price, size: (a, b) => b.size - a.size, garage: (a, b) => b.garage - a.garage || a.price - b.price, new: (a, b) => a.age - b.age,
-}
 const CAPS = [50000, 100000, 150000, 200000, 300000, 400000, 600000, 800000, 1000000, 1500000, 2500000, 5000000, 10000000, 20000000]
-const kept: { sort: Sort; cap: Partial<Record<AgentId, string>> } = { sort: 'agent', cap: {} }
+const kept: { sort: HomeSort; before?: HomeSort; cap: Partial<Record<AgentId, string>>; area: string } = { sort: 'agent', cap: {}, area: 'any' }
 
 export function AgentScreen({ life, id }: { life: Life; id?: string }) {
   const agent = agentById((id ?? 'starter') as AgentId)
-  const [sort, setSort] = useState<Sort>(kept.sort)
+  const [sort, setSort] = useState<HomeSort>(kept.sort)
   const [cap, setCap] = useState(kept.cap[agent.id] ?? 'any')
-  const [area, setArea] = useState('any')
+  const [near, setArea] = useState(kept.area)
   const all = homeListings(life, agent.id)
   useEffect(() => sawHomes(all.map(lookKey)), [agent.id, life.turn])
   const prices = all.map(l => l.price)
   const caps = CAPS.filter(c => c > Math.min(...prices) && c < Math.max(...prices))
-  const can = (l: HomeListing) => homeQuote(life, l, 'loan', Math.max(l.price * 0.2, 0), 30, 'live').approved || homeQuote(life, l, 'loan', l.price * 0.04, 30, 'live').approved || homeQuote(life, l, 'cash', 0, 0, 'live').approved
   const areas = [...new Set(all.map(l => l.hood))].sort()
-  const homes = all.filter(l => (area === 'any' || l.hood === area) && (cap === 'any' ? true : cap === 'can' ? can(l) : l.price <= Number(cap))).sort(by[sort])
+  // A neighborhood you picked with one agent may have nothing with another
+  const area = areas.includes(near) ? near : 'any'
+  const fits = homesThatFit(life, all, cap, area)
+  const homes = sortBy(fits, HOME_WAYS[sort])
+  const same = whySame(fits, HOME_WAYS[sort], kept.before && HOME_WAYS[kept.before])
   return (
-    <Page title={agentName(agent.id)} aside={`${money(life.money.cash)} cash`}>
+    <Page title={agentName(agent.id)} top={`${sort}${cap}${area}`} aside={`${money(life.money.cash)} cash`}>
       <p className="lotline">{agent.tagline}</p>
       <div className="two filters three">
-        <label className="field">Sort<select value={sort} onChange={e => { kept.sort = e.target.value as Sort; setSort(kept.sort) }}>{Object.entries(SORTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label className="field">Sort<select value={sort} onChange={e => { kept.before = sort; kept.sort = e.target.value as HomeSort; setSort(kept.sort) }}>{Object.entries(HOME_WAYS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
         <label className="field">Price<select value={cap} onChange={e => { kept.cap[agent.id] = e.target.value; setCap(e.target.value) }}><option value="any">Any price</option><option value="can">What I could buy today</option>{caps.map(c => <option key={c} value={c}>Under {short(c)}</option>)}</select></label>
-        <label className="field">Neighborhood<select value={area} onChange={e => setArea(e.target.value)}><option value="any">Anywhere</option>{areas.map(a => <option key={a} value={a}>{a}</option>)}</select></label>
+        <label className="field">Neighborhood<select value={area} onChange={e => { kept.area = e.target.value; setArea(kept.area) }}><option value="any">Anywhere</option>{areas.map(a => <option key={a} value={a}>{a}</option>)}</select></label>
       </div>
+      {same && <p className="note pad" role="status">{same}</p>}
       <div className="stock homes">{homes.map(l => {
         const deal = homeDeal(l)
         return (

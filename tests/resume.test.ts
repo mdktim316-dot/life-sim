@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { SAVE_VERSION, newLife, perform, step, type Life } from '../src/engine'
 import { MAJORS, RESUME } from '../src/engine/data'
 import { resume } from '../src/engine/resume'
-import { internBoard, internPick, sortSpots, spotStanding } from '../src/engine/systems/intern'
+import { internBoard, internPick, spotStanding } from '../src/engine/systems/intern'
+import { internWays, sortBy } from '../src/ui/sorts'
 import { makeOpening, takeJob, refreshOpenings } from '../src/engine/systems/career'
 import { setPart } from '../src/engine/systems/hiring'
 import { careerById } from '../src/engine/data'
@@ -40,9 +41,9 @@ describe('the internship board', () => {
   it('sorts by chance or by pay', () => {
     const life = student('finance')
     const all = Object.values(internBoard(life)).flat()
-    const pay = sortSpots(life, all, 'pay').map(s => s.pay)
+    const pay = sortBy(all, internWays(life).pay).map(s => s.pay)
     expect(pay).toEqual([...pay].sort((a, b) => b - a))
-    const status = sortSpots(life, all, 'fit').map(s => ['ready', 'close', 'no'].indexOf(spotStanding(life, s.t).status))
+    const status = sortBy(all, internWays(life).chance).map(s => ['ready', 'close', 'no'].indexOf(spotStanding(life, s.t).status))
     expect(status).toEqual([...status].sort((a, b) => a - b))
   })
   it('gives you the one you picked when you meet what it asks', () => {

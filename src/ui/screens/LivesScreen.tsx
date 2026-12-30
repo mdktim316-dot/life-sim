@@ -1,5 +1,5 @@
 // The record book: all-time records on top, then every life you have finished.
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { GROUPS } from '../../engine/data'
 import { Stand } from '../Front'
 import { platesOf } from '../Plates'
@@ -64,6 +64,14 @@ export function LivesScreen() {
     if (spot) page()?.scrollTo(0, spot)
     spot = 0
   }, [])
+  // A new sort or filter starts from its first card, wherever you had scrolled to
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) { first.current = false; return }
+    const bar = box.current?.parentElement?.querySelector<HTMLElement>('.sortbar')
+    const main = page()
+    if (bar && main && main.scrollTop > bar.offsetTop) main.scrollTo(0, bar.offsetTop)
+  }, [by, up, only])
   if (!past.length) return <Stand title="Best lives"><p className="story pad">Every life you finish is kept here, with the records it holds. Your first one starts the book.</p></Stand>
   const filtered = !!(only.group || only.family || only.fav)
   return (

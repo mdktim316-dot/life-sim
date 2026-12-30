@@ -55,23 +55,34 @@ export function internBoard(life: Life): Record<Fit, InternSpot[]> {
   }
   return out
 }
+/** The GPA and the network one asks of you. */
+function asks(life: Life, t: InternKind): [number, number] {
+  const elite = life.edu.current ? schoolType(life.edu.current.programId)?.tuning.elite ?? 0 : 0
+  return [t.gpa, Math.max(0, Math.round(t.network - (parentFor(life, t) ? HAPPEN.help.network : 0) - (t.kind === 'banking' ? elite * 24 : 0)))]
+}
+const parentFor = (life: Life, t: InternKind) => t.helps.slice(0, 2).map(id => parentIn(life, id)).find(Boolean)
 /** What one asks for. A famous school opens the banks a little wider. */
 export function spotStanding(life: Life, t: InternKind, gpa = currentGpa(life)): Standing {
-  const elite = life.edu.current ? schoolType(life.edu.current.programId)?.tuning.elite ?? 0 : 0
-  const kin = t.helps.slice(0, 2).map(id => parentIn(life, id)).find(Boolean)
-  const network = Math.max(0, Math.round(t.network - (kin ? HAPPEN.help.network : 0) - (t.kind === 'banking' ? elite * 24 : 0)))
+  const kin = parentFor(life, t)
+  const [, network] = asks(life, t)
   return judge([atLeast('GPA', t.gpa, gpa, t.kind === 'banking' ? 0.1 : flight(t) ? 0.12 : 0.3, gpaText, 'Study Harder.'),
     atLeast('Network', network, life.edu.network, t.kind === 'banking' || flight(t) ? 8 : 12, whole, flight(t) ? 'A rocket team, Design/Build/Fly or a lab gets you there.' : 'A career club or debate gets you there fast. Better-known schools help too.'), ...(kin ? [knows(kin)] : [])])
 }
+/** The real odds, and how far past what they ask you are, so two sure things still have an order. Below zero is how far short. */
+export function chanceAt(life: Life, t: InternKind): { odds: number; room: number } {
+  const s = spotStanding(life, t)
+  const [gpa, net] = asks(life, t)
+  return { odds: s.odds, room: Math.min(currentGpa(life) - gpa, (life.edu.network - net) / 25) }
+}
 const rank = { ready: 0, close: 1, no: 2 }
-/** Best chance first, or best pay first. */
-export const sortSpots = (life: Life, list: InternSpot[], by: 'fit' | 'pay') => [...list].sort((a, b) => (by === 'pay' ? b.pay - a.pay : rank[spotStanding(life, a.t).status] - rank[spotStanding(life, b.t).status] || b.pay - a.pay))
+/** The likeliest first, then the best paid. */
+const likely = (life: Life, list: InternSpot[]) => [...list].sort((a, b) => rank[spotStanding(life, a.t).status] - rank[spotStanding(life, b.t).status] || b.pay - a.pay)
 /** The one you are aiming for. If you never picked, it is the best one that would take you. */
 export function internPick(life: Life): InternSpot | null {
   const mine = spotOf(life, life.edu.internTarget)
   if (mine && !(life.edu.interned ?? []).some(x => x.id === mine.t.id && x.company === mine.company)) return mine
   const board = internBoard(life)
-  const all = [...sortSpots(life, board.best, 'fit'), ...sortSpots(life, board.near, 'fit'), ...sortSpots(life, board.open, 'fit')]
+  const all = [...likely(life, board.best), ...likely(life, board.near), ...likely(life, board.open)]
   const kind = mine?.t.kind ?? life.edu.internTarget
   const same = all.filter(s => s.t.kind === kind)
   // Out of school for a year or two of the same thing: the most likely one
