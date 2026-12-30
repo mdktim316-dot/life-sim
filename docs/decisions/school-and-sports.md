@@ -31,6 +31,7 @@
 - **Effort is the big part.** Coasting to practicing harder is 36 points, each extra 3.5, and all of talent is worth 20. Talent comes from the seed and is never stored. Athletic is 40% talent, 25% health and 35% training, then age.
 - GPA to play: 1.5 in middle school, 2.0 in high school and junior college, 1.8 rising to 2.0 in college.
 - Roles go bench, rotation, starter, captain, star. Captain also needs 50 discipline.
+- **Seasons** are all kept and all shown, one card each, grouped by pro, college, high school and middle school. A stat line written as numbers is split into cells, anything else stays a sentence.
 - **Injuries** are the only bad luck, about 1 in 6 football seasons and 1 in 8 in basketball. Serious ones wait until 16, and none ends a career in school.
 - **Stars** are what your skill projects to once grown, plus role and camp. They move once a year and the log says why. Offers open at 16. A powerhouse pays in full at four stars, a power conference at three, a mid-major at two. If your stars fall far enough, the calls stop.
 - Five college tiers, 99 real schools. How strong each is is our own read. Coaches are made up.

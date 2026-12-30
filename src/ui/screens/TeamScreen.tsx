@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Life } from '../../engine'
 import { SPORTS, sportPos } from '../../engine/data'
-import type { SportId, TeamWork } from '../../engine/types'
+import type { Season, SportId, TeamWork } from '../../engine/types'
 import { campusYear } from '../../engine/cond'
 import { gradeTarget } from '../../engine/systems/school'
 import { freeHours } from '../../engine/systems/time'
@@ -138,13 +138,35 @@ function Roster({ life }: { life: Life }) {
     </Page>
   )
 }
+const LEVELS: [Season['at'][], string][] = [[['pro'], 'Pro seasons'], [['college', 'juco'], 'College seasons'], [['high'], 'High school seasons'], [['middle'], 'Middle school seasons']]
+/** "3,028 passing yards, 25 touchdowns and 12 interceptions" as numbers with words under them. Anything else stays a sentence. */
+const statsOf = (line: string) => {
+  const parts = line.split(/, (?=[\d.])| and (?=[\d.])/).map(p => /^([\d.,]+%?) (.+)$/.exec(p.trim()))
+  return parts.length > 1 && parts.every(Boolean) ? parts.map(p => [p![1], p![2]]) : null
+}
+/** Every season ever played, newest first, one card each. Nothing is left out or cut short. */
 export function Seasons({ life }: { life: Life }) {
   const list = [...life.sport.seasons].reverse()
-  if (!list.length) return null
+  return LEVELS.map(([at, title]) => {
+    const own = list.filter(s => at.includes(s.at))
+    if (!own.length) return null
+    return (
+      <Section title={title} key={title} aside={String(own.length)}>
+        <div className="seasons">{own.map((s, i) => <SeasonCard key={i} s={s} />)}</div>
+      </Section>
+    )
+  })
+}
+function SeasonCard({ s }: { s: Season }) {
+  const stats = statsOf(s.line)
+  const spot = SPORTS.sports[s.sport]?.positions.find(p => p.id === s.pos)?.name.toLowerCase()
+  const won = [...(s.title ? ['Champions'] : []), ...s.awards]
   return (
-    <Section title="Seasons">
-      {list.slice(0, 8).map((s, i) => <Row key={i} label={`${s.team}, age ${s.age}`} note={[s.line || 'Did not play', ...s.awards, ...(s.title ? ['Champions'] : [])].join('. ')} value={<>{s.record}<br /><small>{roleName(s.role)}</small></>} />)}
-    </Section>
+    <article className="season">
+      <header><div><b>{s.team}</b><small>Age {s.age}. {roleName(s.role)}{spot ? `, ${spot}` : ''}</small></div>{s.record && <strong>{s.record}<small>Record</small></strong>}</header>
+      {stats ? <dl>{stats.map(([n, what]) => <div key={what}><dt>{what}</dt><dd>{n}</dd></div>)}</dl> : <p>{s.line || 'Did not play'}</p>}
+      {won.length > 0 && <ul>{won.map(a => <li key={a}>{a}</li>)}</ul>}
+    </article>
   )
 }
 
