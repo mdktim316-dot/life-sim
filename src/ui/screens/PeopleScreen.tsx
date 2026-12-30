@@ -1,7 +1,8 @@
+import { lockById, lockOn } from '../../engine/locks'
 import { useState } from 'react'
 import type { Kid, Life, Person } from '../../engine'
 import { LOVE, MEET, careerById, majorById } from '../../engine/data'
-import { activityBlock, activityCost, doneThisYear, peopleActions } from '../../engine/systems/activities'
+import { activityBlock, activityCost, doneThisYear, lockedWith, peopleActions } from '../../engine/systems/activities'
 import { appeal, around, looksLeft, readiness, ringsFor, scenesOpen, splitFor, wasAsked, weddingPrice, yearsMarried, yearsWith } from '../../engine/systems/love'
 import { adoptView, babyOdds, canSave, clinicView, gradeOf, kidRoom, planView, reportCard } from '../../engine/systems/kids'
 import { custodyShare, doing, firstName, inLawOf, kidsBill, kidsOf, littleOnes, mateOf, mateView, roleName, traitOf } from '../../engine/systems/people'
@@ -9,7 +10,7 @@ import { k12Of } from '../../engine/systems/past'
 import { allFirms, placesWord } from '../../engine/firms'
 import { knowsWorth, worthOf } from '../../engine/systems/worth'
 import { cityCost } from '../../engine/util'
-import { Bar, MenuRow, Page, Pick, Row, Section, Sheet, Sure, Toggle } from '../parts'
+import { Bar, Locked, LockRow, MenuRow, Page, Pick, Row, Section, Sheet, Sure, Toggle } from '../parts'
 import { icons } from '../icons'
 import { money } from '../format'
 import { act, back, open } from '../store'
@@ -48,13 +49,12 @@ export function PeopleScreen({ life }: { life: Life }) {
   return (
     <Page title="People">
       {mate && <Section title={mate.role === 'spouse' ? 'Married' : mate.role === 'fiance' ? 'Engaged' : 'Together'} aside={mate.role === 'spouse' ? years(yearsMarried(life, mate)) : years(yearsWith(life, mate))}>{list([mate])}</Section>}
-      {life.age >= 18 && (
-        <nav className="menulist">
-          {!mate && <MenuRow icon={icons.ring} title="Dating" note={life.love.off ? 'Off. Turn it on when you want to' : 'Look for someone, or say not now'} onClick={() => open('dating')} />}
-          {mate?.role === 'fiance' && <MenuRow icon={icons.ring} title="Plan the wedding" note={`City hall to ${money(weddingPrice(life, 'grand').cost)}. Prenup too, if you want one`} onClick={() => open('wedding')} />}
-          {(life.age >= 21 || (mate && life.love.together)) && life.age < 63 && <MenuRow icon={icons.stroller} title={kids.length ? 'Have another child' : 'Have a child'} note={life.love.adopt ? 'You are on an adoption list' : life.love.hopes === 'yes' ? 'You are trying' : life.love.hopes === 'open' ? 'If it happens, it happens' : 'Try, visit a clinic or adopt'} onClick={() => open('children')} />}
-        </nav>
-      )}
+      <nav className="menulist">
+        {lockOn(life, 'dating') ? <Locked life={life} id="dating" icon={icons.ring} /> : !mate && <MenuRow icon={icons.ring} title="Dating" note={life.love.off ? 'Off. Turn it on when you want to' : 'Look for someone, or say not now'} onClick={() => open('dating')} />}
+        {mate?.role !== 'spouse' && <Locked life={life} id="wedding" icon={icons.ring} />}
+        {mate?.role === 'fiance' && <MenuRow icon={icons.ring} title="Plan the wedding" note={`City hall to ${money(weddingPrice(life, 'grand').cost)}. Prenup too, if you want one`} onClick={() => open('wedding')} />}
+        {lockOn(life, 'children') ? <Locked life={life} id="children" icon={icons.stroller} /> : life.age < 63 && <MenuRow icon={icons.stroller} title={kids.length ? 'Have another child' : 'Have a child'} note={life.love.adopt ? 'You are on an adoption list' : life.love.hopes === 'yes' ? 'You are trying' : life.love.hopes === 'open' ? 'If it happens, it happens' : 'Try, visit a clinic or adopt'} onClick={() => open('children')} />}
+      </nav>
       {kids.length > 0 && <Section title="Kids">{list(kids)}</Section>}
       {branch.length > 0 && <Section title={branch.every(p => p.role === 'grandchild') ? 'Grandkids' : branch.every(p => p.role === 'childlaw') ? 'In-laws' : 'Grandkids and in-laws'}>
         <div className="list people">{branch.map(p => <PersonRow key={p.id} p={p} of={life.people.find(x => x.id === p.of)} />)}</div>
@@ -62,7 +62,7 @@ export function PeopleScreen({ life }: { life: Life }) {
       <Section title="Family">{family.length ? list(family) : <p className="note">Nobody left at home.</p>}</Section>
       <Section title="Friends">{friends.length ? list(friends) : <p className="note">{life.age < 5 ? 'You have not met anyone yet.' : 'Nobody close right now. Clubs, work and coaching all bring people in.'}</p>}</Section>
       {chainNow(life).length > 0 && <Section title={`Above you at ${life.career.job!.employer}`}><Chain life={life} /></Section>}
-      {life.contacts.length > 0 && <nav className="menulist"><MenuRow icon={icons.badge} title="People from work" note={workNote(life)} onClick={() => open('contacts')} /></nav>}
+      <nav className="menulist">{life.contacts.length > 0 ? <MenuRow icon={icons.badge} title="People from work" note={workNote(life)} onClick={() => open('contacts')} /> : <Locked life={life} id="coworkers" icon={icons.badge} />}</nav>
       {past.length > 0 && <Section title="Your past">{list(past)}</Section>}
       {gone.length > 0 && <Section title="In memory"><p className="note">{gone.map(p => `${p.name} (${roleName(p).toLowerCase()})`).join(', ')}</p></Section>}
     </Page>
@@ -83,6 +83,7 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
   const parents = kid?.other ? life.people.find(x => x.id === kid.other) : undefined
   const known = p.age >= 5
   const worth = knowsWorth(p) ? worthOf(p) : null
+  const family = lockById('familyfirm')
   const law = p.role === 'child' ? inLawOf(life, p) : undefined
   return (
     <Page title={p.name}>
@@ -108,6 +109,7 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
         <Row label="Owes" value={money(worth.debt)} tone={worth.debt > 0 ? 'bad' : undefined} />
       </Section>}
 
+      {kid && !kid.firm?.owns && !kid.retiredAt && (p.age < 18 || !allFirms(life).length) && <nav className="menulist flat"><LockRow icon={icons.box} title={family.title!} what={family.what} need={family.need!} /></nav>}
       {kid && p.age >= 18 && !kid.firm?.owns && !kid.retiredAt && allFirms(life).length > 0 && <nav className="menulist flat">{allFirms(life).filter(o => !kid.firm || kid.firm.at === o.job.firm!.name).map(o => <MenuRow key={o.job.firm!.id} icon={icons.box} title="The family business" note={kid.firm ? `${name} works at ${o.job.firm!.name}` : `Bring ${name} into ${o.job.firm!.name}`} onClick={() => open('firm', o.job.firm!.id)} />)}</nav>}
 
       <Section title="This year">
@@ -118,6 +120,7 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
             const block = activityBlock(life, a, p.id)
             return <button key={a.id} disabled={done} className={block ? 'dim' : undefined} onClick={() => act({ t: 'with', id: a.id, who: p.id }) && a.id === 'drift' && back()}><b>{a.name}</b><small>{done ? 'Done this year' : `${a.detail.replaceAll('{name}', name)}${cost ? `. ${money(cost)}` : ''}${a.hours ? `. ${a.hours} hours a week` : ''}`}{!done && block ? `. ${block}` : ''}</small></button>
           })}
+          {lockedWith(life, p).map(({ a, need }) => <button key={a.id} className="shut" disabled><b>{a.name} {icons.lock}</b><small>{a.detail.replaceAll('{name}', name)}. <em>{need}</em></small></button>)}
         </div>
       </Section>
 
@@ -236,13 +239,14 @@ export function DatingScreen({ life }: { life: Life }) {
   const people = around(life)
   const left = looksLeft(life)
   const places = MEET.places.filter(p => scenesOpen(life, p.id).length > 0)
+  const quiet = MEET.places.filter(p => !places.includes(p))
   return (
     <Page title="Dating">
       {mate ? <Section title="You are seeing someone"><div className="list people"><PersonRow p={mate} /></div></Section> : <>
         <Section title="Right now"><Toggle label="Open to meeting someone" note={life.love.off ? 'Off. Nobody will be put in your way' : 'Now and then somebody turns up on their own'} on={!life.love.off} onSet={on => act({ t: 'dating', on })} /></Section>
         {!life.love.off && <>
         <Section title="Go and meet someone" aside={left > 0 ? `${left} left this year` : 'Next year'}>
-          <nav className="menulist flat">{places.map(p => <MenuRow key={p.id} icon={icons[p.icon as keyof typeof icons]} title={p.name} note={p.note} dim={left <= 0} onClick={() => act({ t: 'goOut', place: p.id })} />)}</nav>
+          <nav className="menulist flat">{places.map(p => <MenuRow key={p.id} icon={icons[p.icon as keyof typeof icons]} title={p.name} note={p.note} dim={left <= 0} onClick={() => act({ t: 'goOut', place: p.id })} />)}{quiet.map(p => <LockRow key={p.id} icon={icons[p.icon as keyof typeof icons]} title={p.name} what={p.note} need="Nobody new goes there right now. A new age, school, job or city changes that." />)}</nav>
           {!places.length && <p className="note">You have met everyone there is to meet that way for now. A new school, job or city brings new people.</p>}
         </Section>
         <Section title="People you know of">
@@ -261,7 +265,7 @@ export function DatingScreen({ life }: { life: Life }) {
             })}
           </div>
         </Section>
-        {life.age >= 21 && life.love.matched !== life.turn && <nav className="menulist"><MenuRow icon={icons.people} title="Hire a matchmaker" note="Three introductions who are easier to win over" right={money(LOVE.dating.matchmaker)} dim={life.money.cash < LOVE.dating.matchmaker} onClick={() => act({ t: 'matchmaker' })} /></nav>}
+        <nav className="menulist"><Locked life={life} id="matchmaker" icon={icons.people} />{!lockOn(life, 'matchmaker') && <MenuRow icon={icons.people} title="Hire a matchmaker" note="Three introductions who are easier to win over" right={money(LOVE.dating.matchmaker)} dim={life.money.cash < LOVE.dating.matchmaker} onClick={() => act({ t: 'matchmaker' })} />}</nav>
         </>}
       </>}
     </Page>

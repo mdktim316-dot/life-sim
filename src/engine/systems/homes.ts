@@ -428,6 +428,8 @@ export const renovationsFor = (home: Home) => HOMES.renovations.filter(r => {
   const type = homeType(home.typeId)
   return (!r.house || type.grow) && (!r.land || type.barn) && (!r.below || home.condition < r.below)
 }) as Renovation[]
+/** Work this home could take, once it is worn out enough to need it. */
+export const renovationsLater = (home: Home) => (HOMES.renovations as Renovation[]).filter(r => !!r.below && !renovationsFor(home).includes(r) && renovationsFor({ ...home, condition: 0 }).includes(r))
 export function renovate(life: Life, id: string, work: string): string | null {
   const home = life.homes.find(h => h.id === id)
   const r = renovationById(work)

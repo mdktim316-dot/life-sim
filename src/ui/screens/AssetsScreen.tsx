@@ -1,9 +1,11 @@
+import { planKids } from '../../engine/systems/kids'
+import { lockOn } from '../../engine/locks'
 import type { Life } from '../../engine'
 import { carName, cityById } from '../../engine/data'
 import { carsValue, firmValue, homesValue, invested, netWorth, totalDebt } from '../../engine/util'
 import { CarArt } from '../CarArt'
 import { HomePic } from '../HomeArt'
-import { MenuRow, Page, Row, Section } from '../parts'
+import { Locked, MenuRow, Page, Row, Section } from '../parts'
 import { Lifestyles, YearAhead } from '../Budget'
 import { ownsBudget } from '../../engine/systems/budget'
 import { icons } from '../icons'
@@ -32,14 +34,17 @@ export function AssetsScreen({ life }: { life: Life }) {
         {!life.homes.length && life.age >= 18 && (life.housing === 'alone' || life.housing === 'roommates') && <MenuRow sub title="The place you rent" note={RENTING[life.housing].replace(/\.$/, '')} onClick={() => open('home')} />}
         {life.homes.slice(0, 5).map(h => <MenuRow key={h.id} sub title={h.name} note={h.issue ? 'Needs a repair' : useWord(h)} right={short(h.value)} onClick={() => open('house', h.id)} />)}
         {firmCount(life) > 0 && <MenuRow icon={icons.gavel} title={firmCount(life) > 1 ? 'Businesses' : 'Business'} note={`${firmCount(life) > 1 ? plural(firmCount(life), 'business', 'businesses') : allFirms(life)[0].job.employer.replace(/^[a-z]/, c => c.toUpperCase())}, ${money(firmValue(life))}`} onClick={() => (firmCount(life) > 1 ? open('holding') : open('firm'))} />}
+        {!firmCount(life) && <Locked life={life} id="business" icon={icons.gavel} />}
         {firmCount(life) > 1 && firmRows(life, true)}
         {firmCount(life) > 1 && firmRows(life)}
         <MenuRow icon={icons.bank} title="Bank" note={`${money(m.cash)} in cash${m.card > 0 ? `, ${money(m.card)} on the card` : ''}`} onClick={() => open('bank')} />
-        {life.age >= 18 && <MenuRow icon={icons.money} title="Investments" note={invested(life) > 0 ? money(invested(life)) : 'Nothing invested yet'} onClick={() => open('invest')} />}
-        {(life.age >= 18 || totalDebt(life) > 0) && <MenuRow icon={icons.loan} title="Loans" note={totalDebt(life) > 0 ? `${money(totalDebt(life))} owed` : 'You owe nothing'} onClick={() => open('loans')} />}
-        {life.age >= 9 && <MenuRow icon={icons.chart} title="Net worth" note={money(netWorth(life))} onClick={() => open('networth')} />}
-        {life.age >= 12 && <MenuRow icon={icons.trend} title="Economy" note={economyNote(life)} onClick={() => open('economy')} />}
-        {life.age >= 16 && <MenuRow icon={icons.goal} title="Goals" note={goals ? `${plural(goals, 'goal')} set` : 'Pick a number and an age'} onClick={() => open('goals')} />}
+        {!ownsBudget(life) && <Locked life={life} id="budget" icon={icons.scales} />}
+        {!lockOn(life, 'invest') ? <MenuRow icon={icons.money} title="Investments" note={invested(life) > 0 ? money(invested(life)) : 'Nothing invested yet'} onClick={() => open('invest')} /> : <Locked life={life} id="invest" icon={icons.money} />}
+        {!lockOn(life, 'college529') ? <MenuRow icon={icons.school} title="529 college plans" note={`${money(planKids(life).reduce((a, p) => a + p.kid!.fund, 0))} for ${plural(planKids(life).length, 'child', 'children')}`} onClick={() => open('invest', planKids(life)[0].id)} /> : <Locked life={life} id="college529" icon={icons.school} />}
+        {!lockOn(life, 'loans') || totalDebt(life) > 0 ? <MenuRow icon={icons.loan} title="Loans" note={totalDebt(life) > 0 ? `${money(totalDebt(life))} owed` : 'You owe nothing'} onClick={() => open('loans')} /> : <Locked life={life} id="loans" icon={icons.loan} />}
+        <MenuRow icon={icons.chart} title="Net worth" note={money(netWorth(life))} onClick={() => open('networth')} />
+        <MenuRow icon={icons.trend} title="Economy" note={economyNote(life)} onClick={() => open('economy')} />
+        {!lockOn(life, 'goals') ? <MenuRow icon={icons.goal} title="Goals" note={goals ? `${plural(goals, 'goal')} set` : 'Pick a number and an age'} onClick={() => open('goals')} /> : <Locked life={life} id="goals" icon={icons.goal} />}
       </nav>
       {!!m.trust && <Section title="Waiting for you"><Row label="In a trust" note={`Left by your ${life.setup.from?.role ?? 'family'}. Yours when you turn 18`} value={money(m.trust)} /></Section>}
     </Page>
@@ -71,7 +76,7 @@ export function GarageScreen({ life }: { life: Life }) {
       })}</div>}
       <p className="note pad">{life.garage.length ? `${parking(life)}. Tap a car to maintain, upgrade, sell or give it away.` : life.age < 16 ? 'You ride in the back seat for now.' : 'No car. You get around on buses, rides and favors.'}</p>
       <FamilyCars life={life} />
-      {life.age >= 16 && <nav className="menulist flat"><MenuRow icon={icons.shopping} title="Browse cars" note="Every dealer in town" onClick={() => open('dealers')} /></nav>}
+      <nav className="menulist flat">{!lockOn(life, 'browsecars') ? <MenuRow icon={icons.shopping} title="Browse cars" note="Every dealer in town" onClick={() => open('dealers')} /> : <Locked life={life} id="browsecars" icon={icons.shopping} />}</nav>
       {old.length > 0 && <Section title="Cars you used to have">{[...old].reverse().map((c, i) => <Row key={i} label={carName(c.modelId)} note={`${c.from === c.to ? `Age ${c.from}` : `Age ${c.from} to ${c.to}`}. ${c.why}`} value={c.sold ? money(c.sold) : 'Nothing back'} />)}</Section>}
     </Page>
   )
@@ -83,8 +88,8 @@ export function HomesScreen({ life }: { life: Life }) {
       {life.homes.length > 0 && <div className="lot">{life.homes.map(h => <button key={h.id} onClick={() => open('house', h.id)}><HomePic h={h} /><span><b>{h.name}</b><small>{h.issue ? 'Needs a repair' : useWord(h)}{h.city !== life.city ? `, ${cityById(h.city).name}` : ''}</small></span><strong>{money(h.value)}</strong></button>)}</div>}
       <p className="note pad">{life.homes.length ? 'Tap a home to renovate, refinance, rent out, sell or give it away.' : RENTING[life.housing]}</p>
       <FamilyHome life={life} />
-      {life.age >= 16 && <nav className="menulist flat"><MenuRow icon={icons.shopping} title="Browse homes" note={`Every agent in ${cityById(life.city).name}`} onClick={() => open('agents')} /></nav>}
-      {life.age >= 18 && <nav className="menulist flat"><MenuRow icon={icons.tower} title="Where you live" note="Rent, move out or change cities" onClick={() => open('home')} /></nav>}
+      <nav className="menulist flat">{!lockOn(life, 'browsehomes') ? <MenuRow icon={icons.shopping} title="Browse homes" note={`Every agent in ${cityById(life.city).name}`} onClick={() => open('agents')} /> : <Locked life={life} id="browsehomes" icon={icons.shopping} />}</nav>
+      <nav className="menulist flat">{!lockOn(life, 'home') ? <MenuRow icon={icons.tower} title="Where you live" note="Rent, move out or change cities" onClick={() => open('home')} /> : <Locked life={life} id="home" icon={icons.tower} />}</nav>
       {life.pastHomes.length > 0 && <Section title="Homes you used to have">{[...life.pastHomes].reverse().map((h, i) => <Row key={i} label={h.name} note={`${h.from === h.to ? `Age ${h.from}` : `Age ${h.from} to ${h.to}`}. ${h.why}`} value={h.sold ? money(h.sold) : 'Nothing back'} />)}</Section>}
     </Page>
   )

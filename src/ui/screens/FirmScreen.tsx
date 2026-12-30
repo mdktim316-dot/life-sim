@@ -10,7 +10,7 @@ import { exposed } from '../../engine/forms'
 import { formName, S as SEVERAL, awayFrom, allFirms, loanOf, pickFirm, tieOf, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, viewAs, valueOf, type FirmPay, salesOf } from '../../engine/firms'
 import { doing, firstName, kidsOf } from '../../engine/systems/people'
 import { inline } from '../../engine/util'
-import { AmountSheet, Bar, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Toggle } from '../parts'
+import { AmountSheet, Bar, Locked, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Toggle } from '../parts'
 import { money, plural, short } from '../format'
 import { iconOf, icons } from '../icons'
 import { act as send, open } from '../store'
@@ -76,6 +76,7 @@ export function FirmScreen({ life: whole, id }: { life: Life; id?: string }) {
         <MenuRow icon={icons.scales} title={formName(f)} note={exposed(life, f) ? 'Trouble here can reach your savings' : 'Business type, taxes and insurance'} onClick={() => open('bizform', f.id)} />
         <MenuRow icon={icons.people} title="Partners" note={f.owners?.length ? f.owners.map(o => `${o.name}, ${pc(o.share)}`).join('. ') : mineOf(f) < 1 ? 'Investors own part of it' : 'You own all of it'} onClick={() => open('partners', f.id)} />
         {whole.holding && <MenuRow icon={icons.bank} title={whole.holding.name} note="Everything you own together, and money between them" onClick={() => open('holding')} />}
+        <Locked life={life} id="holding" icon={icons.bank} />
       </nav>
 
       <Section title="Grow">
@@ -119,7 +120,7 @@ export function FirmScreen({ life: whole, id }: { life: Life; id?: string }) {
       </Section>
 
       <button className="ghost gapup" onClick={() => setSheet('put')}>Put your own money in</button>
-      {f.fund > 0 && <button className="ghost gapup" onClick={() => setSheet('draw')}>Take money out</button>}
+      <button className="ghost gapup" disabled={f.fund <= 0} onClick={() => setSheet('draw')}>{f.fund > 0 ? 'Take money out' : 'Take money out, once it has some saved'}</button>
 
       <Section title="Family">
         {kids.length > 0 && <div className="list people">{kids.map(p => {

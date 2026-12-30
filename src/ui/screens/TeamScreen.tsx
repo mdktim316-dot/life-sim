@@ -6,7 +6,7 @@ import { campusYear } from '../../engine/cond'
 import { gradeTarget } from '../../engine/systems/school'
 import { freeHours } from '../../engine/systems/time'
 import { LEAGUE, aidName, athletic, athleticWord, canSign, ceiling, depth, draftAge, extraCost, gradeStanding, grown, hurtOdds, leagueOf, nextRole, offers, pickFor, pickWords, rankOf, roleName, schoolQuality, schoolTeam, skillNext, skillOf, sportsFor, starsOf, stockOf, styleOf, talentOf, teamHours, tierOf, triedThisYear, tryStanding, yearsOfBall, type Offer } from '../../engine/systems/sport'
-import { Bar, Details, Efforts, MenuRow, Needs, Page, Row, Section, Sheet, Sure, Toggle, needText } from '../parts'
+import { Bar, Details, Efforts, Locked, MenuRow, Needs, needText, Page, Row, Section, Sheet, Sure, Toggle } from '../parts'
 import { icons } from '../icons'
 import { money, plural, signed } from '../format'
 import { act, open } from '../store'
@@ -48,6 +48,7 @@ function Tryouts({ life }: { life: Life }) {
       {sports.length > 1 && <div className="chips two">{sports.map(s => <button key={s} aria-pressed={s === sport} onClick={() => { setSport(s); setPos(null) }}>{SPORTS.sports[s].name}</button>)}</div>}
       <Section title="Where you stand"><AthleticMeter life={life} /><div className="meter stat"><span>Skill<small>{SPORTS.sports[sport].name}. Practice builds it</small></span><Bar value={skillOf(life, sport)} tone="own" /><b>{Math.round(skillOf(life, sport))}</b></div></Section>
       {life.age >= 10 && <button className="ghost wide" disabled={trained} onClick={() => act({ t: 'drill', sport })}>{trained ? 'You trained this year' : `Train on your own, skill ${signed(SPORTS.fit.drillSkill)}`}</button>}
+      <nav className="menulist flat"><Locked life={life} id="drill" icon={icons.ball} /></nav>
       {level && !out && (
         <Section title="Positions" aside={done ? 'Next year' : 'One tryout a year'}>
           <div className="list pick1 tap">

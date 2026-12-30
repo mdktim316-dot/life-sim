@@ -1,6 +1,6 @@
 // Things you choose to do from the Activities tab, once a year each.
 import { ACTIVITIES, LOVE, type Activity, type PersonActivity } from '../data'
-import type { Life, Person, StatKey } from '../types'
+import type { Cond, Life, Person, StatKey } from '../types'
 import { clamp, fresh, money, say } from '../util'
 import { meets } from '../cond'
 import { stream } from '../rng'
@@ -18,6 +18,39 @@ export const timeLeft = (life: Life) => Math.max(0, freeHours(life) - activityHo
 export const activitiesFor = (life: Life, menu: Activity['menu']) => ACTIVITIES.list.filter(a => a.menu === menu && meets(life, a.when))
 export const gigs = (life: Life) => ACTIVITIES.list.filter(a => a.menu === 'gig' && (!a.when.major || meets(life, { major: a.when.major })) && life.age >= a.when.age![0] && (a.when.age![1] === null || life.age <= a.when.age![1])).map(a => ({ gig: a, standing: judge(condNeeds(life, a.when).filter(n => n.label !== 'Age')) }))
 export const peopleActions = (life: Life, p: Person) => ACTIVITIES.people.filter(a => life.age >= a.minAge && (!a.roles || a.roles.includes(p.role)) && (a.below === undefined || p.rel < a.below) && (!a.kidAge || !['child', 'grandchild'].includes(p.role) || (p.age >= a.kidAge[0] && p.age <= a.kidAge[1])) && (a.id !== 'argue' || p.age >= 8) && (a.id !== 'ask' || ['mother', 'father'].includes(p.role) || (life.age >= 18 && !!p.work)))
+/** What a life is missing for something on a list, in a few words. Null when age has already closed it. */
+function waitFor(life: Life, when: Activity['when']): string | null {
+  const c = when as Cond
+  if (c.age && c.age[1] !== null && life.age > c.age[1]) return null
+  const out: string[] = []
+  if (c.age && life.age < c.age[0]) out.push(`From age ${c.age[0]}`)
+  if (c.stage && !c.stage.includes(life.edu.k12?.stage as never)) { if (!life.edu.k12) return null; out.push(c.stage.includes('middle') ? 'From middle school' : 'In high school') }
+  if (c.campus && !meets(life, { campus: c.campus })) out.push('In college')
+  if (c.roomie && !meets(life, { roomie: c.roomie })) out.push('With a roommate')
+  if (c.hasParent && !meets(life, { hasParent: c.hasParent })) return null
+  if (c.housing && !meets(life, { housing: c.housing })) out.push('While you live with your family')
+  for (const n of condNeeds(life, { ...c, age: undefined }).filter(n => !n.ok)) out.push(n.need === 'Yes' ? `Needs a ${n.label.toLowerCase()}` : `Needs ${n.label === 'GPA' ? 'a GPA of' : n.label.toLowerCase()} ${n.need}`)
+  return out.join('. ') || 'Not right now'
+}
+/** The rest of a list: things you can't do yet, and what each one waits for. */
+export const lockedActivities = (life: Life, menu: Activity['menu']): { a: Activity; need: string }[] => {
+  const open = new Set(menu === 'gig' ? gigs(life).map(g => g.gig.id) : activitiesFor(life, menu).map(a => a.id))
+  return ACTIVITIES.list.filter(a => a.menu === menu && !open.has(a.id)).flatMap(a => { const need = waitFor(life, a.when); return need ? [{ a, need }] : [] }).sort((x, y) => (x.a.when.age?.[0] ?? 0) - (y.a.when.age?.[0] ?? 0))
+}
+/** The same for one person. */
+export const lockedWith = (life: Life, p: Person): { a: PersonActivity; need: string }[] => {
+  const open = new Set(peopleActions(life, p).map(a => a.id))
+  const name = p.name.split(' ')[0]
+  return ACTIVITIES.people.filter(a => !open.has(a.id) && (!a.roles || a.roles.includes(p.role))).flatMap(a => {
+    const young = ['child', 'grandchild'].includes(p.role) && a.kidAge
+    if (young && p.age > young[1]) return []
+    const from = Math.max(young ? young[0] : 0, a.id === 'argue' ? 8 : 0)
+    const kin = a.id !== 'ask' || ['mother', 'father'].includes(p.role)
+    const own = kin ? a.minAge : Math.max(18, a.minAge)
+    const need = [life.age < own ? `From age ${own}` : '', p.age < from ? `When ${name} is ${from}` : '', !kin && !p.work ? `When ${name} has a job` : '', a.below !== undefined && p.rel >= a.below ? `Only when closeness is under ${a.below}` : ''].filter(Boolean).join('. ')
+    return need ? [{ a, need }] : []
+  })
+}
 /** Kids don't pay for shared gifts and outings out of thin air, so prices scale with age. */
 export const activityCost = (life: Life, a: Pick<Activity, 'cost'>) => (life.age < 18 && a.cost < 1000 ? Math.round((a.cost * 0.25) / 5) * 5 : a.cost)
 

@@ -68,6 +68,7 @@ import firmsFile from '../data/firms.json'
 import staffFile from '../data/staff.json'
 import contactsFile from '../data/contacts.json'
 import chainsFile from '../data/chains.json'
+import locksFile from '../data/locks.json'
 import partnersFile from '../data/partners.json'
 import worldFile from '../data/world.json'
 import equityFile from '../data/equity.json'
@@ -239,6 +240,8 @@ export const CONTACTS = contactsFile
 export interface ChainRung { c?: string; l: number; of: number; from?: number; t?: string | Record<string, string>; /** Why this seat is not a step on the ladder */ why?: string; pay?: number; rare?: boolean; over?: boolean }
 /** How far most careers go. The seats past it are for one person at a time, so nobody around you is counted on to reach them. */
 export const plainTop = (def: CareerDef) => def.levels.findLastIndex(l => !l.summit)
+export interface Lock { id: string; title?: string; what?: string; need?: string; age?: number }
+export const LOCKS = locksFile.list as Lock[]
 export const CHAINS = chainsFile as unknown as Omit<typeof chainsFile, 'careers'> & { careers: Record<string, { leads: number; usual?: Record<string, number>; rungs: ChainRung[] }> }
 export const PARTNERS = partnersFile
 export interface HelpRow { id: string; label: string; careers: string[]; save?: number; most?: number; rate?: number; open?: number; rep?: number; line: string; you: string }

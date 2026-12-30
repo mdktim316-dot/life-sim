@@ -2,7 +2,7 @@ import { emptyClaims } from './claims'
 import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, staffFile, contactsFile, chainsFile, partnersFile, equityFile, worldFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, happenFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, staffFile, contactsFile, chainsFile, locksFile, partnersFile, equityFile, worldFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, happenFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -83,6 +83,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('forms.json', formsFile, files['forms.json'])
   shape('contacts.json', contactsFile, files['contacts.json'])
   shape('chains.json', chainsFile, files['chains.json'])
+  shape('locks.json', locksFile, files['locks.json'])
   for (const d of [...files['jobs.json'].careers, ...files['jobs.json'].special]) {
     const chain = files['chains.json'].careers[d.id]
     if (d.selfEmployed) continue

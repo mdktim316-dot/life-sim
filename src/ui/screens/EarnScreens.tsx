@@ -1,3 +1,4 @@
+import { fundStanding } from '../../engine/equity'
 import { advisedOn, partnerPut, partnerStanding, type FormPick } from '../../engine/forms'
 import { CpaWall, FormCards, PartnerPick, TaxPick } from './FormScreen'
 import { allFirms, firmFrom, formOf, kindOf, tieOf, withManager } from '../../engine/firms'
@@ -5,13 +6,13 @@ import { holdName } from '../../engine/systems/firm'
 import { useState } from 'react'
 import type { Hours, Life, Opening } from '../../engine'
 import { BUSINESSES, FIRMS, FORMS, LADDERS, LOANS, PART_TIME, PATHS, balance, careerById, type PartTime } from '../../engine/data'
-import { activityBlock, activityCost, doneThisYear, gigs, timeLeft } from '../../engine/systems/activities'
+import { activityBlock, activityCost, doneThisYear, gigs, lockedActivities, timeLeft } from '../../engine/systems/activities'
 import { hourly, partPay, partStanding, recruiterStanding } from '../../engine/systems/hiring'
 import { gradeTarget } from '../../engine/systems/school'
 import { canDraft, proWord } from '../../engine/systems/pro'
 import { entryStanding } from '../../engine/standing'
 import { brandOf, contractLeft, openingStanding, payBand } from '../../engine/systems/career'
-import { Efforts, MenuRow, Needs, Page, Pick, Row, Sheet, Status } from '../parts'
+import { Efforts, LockRow, MenuRow, Needs, Page, Pick, Row, Sheet, Status } from '../parts'
 import { money, plural } from '../format'
 import { icons, iconOf } from '../icons'
 import { act, open } from '../store'
@@ -59,6 +60,7 @@ export function GigsScreen({ life }: { life: Life }) {
           const [lo, hi] = g.fx.cash as [number, number]
           return <MenuRow key={g.id} dim={!!no || done} icon={icons.gig} title={g.name} note={done ? 'Done for this year' : no ?? `${g.detail}. ${plural(g.hours, 'hour')} a week${activityCost(life, g) ? `, costs ${money(activityCost(life, g))}` : ''}`} right={`${money(lo)}+`.replace('+', hi > lo ? '+' : '')} onClick={() => act({ t: 'do', id: g.id })} />
         })}
+        {lockedActivities(life, 'gig').map(({ a, need }) => <LockRow key={a.id} icon={icons.gig} title={a.name} what={a.detail + '.'} need={`${need}.`} />)}
       </nav>
       {!list.length && <p className="note pad">You are {life.age}. Your first business is a lemonade stand, and that starts at 6.</p>}
     </Page>
@@ -114,11 +116,13 @@ const RISK = (n: number) => (n < 0.02 ? 'Rarely close' : n < 0.045 ? 'Some close
 export function BusinessScreen({ life, id }: { life: Life; id?: string }) {
   const [pick, setPick] = useState<string | null>(id ?? null)
   const own = allFirms(life)
+  const fund = fundStanding(life)
   const row = (def: (typeof BUSINESSES)[number]) => { const mine = own.some(o => o.job.careerId === def.id); const s = entryStanding(life, def, 0); return <MenuRow key={def.id} dim={s.status !== 'ready'} icon={iconOf(LADDERS[def.id].icon)} title={def.name} note={s.status === 'ready' ? 'You could open one today' : `${s.needs.filter(n => !n.ok).length} to go`} tag={mine ? 'Yours' : undefined} right={money(def.startCost!)} onClick={() => setPick(def.id)} /> }
   return (
     <Page title="Start a Business">
       {own.length > 0 && <p className="note pad">{own.length === 1 ? 'You own one already. The next one opens next to it.' : `You own ${own.length}. The next one opens next to them.`}</p>}
       {FIRMS.shelves.map(shelf => <section key={shelf.name} className="fieldgroup"><h2>{shelf.name}</h2><nav className="menulist">{shelf.kinds.map(k => row(careerById(k)))}</nav></section>)}
+      <section className="fieldgroup"><h2>With other people's money</h2><nav className="menulist"><MenuRow dim={!life.fund?.own && fund.status !== 'ready'} icon={icons.bank} title="Private equity firm" note={life.fund?.own ? 'You run one already' : <>Buy companies, make them worth more and sell them. <Status s={fund} /></>} onClick={() => open('fund')} /></nav></section>
       {pick && <OpenSheet key={pick} life={life} id={pick} onClose={() => setPick(null)} />}
     </Page>
   )

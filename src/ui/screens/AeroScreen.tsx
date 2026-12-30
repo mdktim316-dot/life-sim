@@ -1,3 +1,4 @@
+import { aeroLocked } from '../../engine/locks'
 import { useState, type ReactNode } from 'react'
 import type { Life, Opening } from '../../engine'
 import type { AeroKind } from '../../engine/types'
@@ -5,7 +6,7 @@ import { AERO, careerById, cityById, type AeroEmployer } from '../../engine/data
 import { openingStanding } from '../../engine/systems/career'
 import { JobSheet } from './JobsScreen'
 import { CLEAR_WORDS, JUDGE_TIP, aeroKind, aeroMoves, aeroRow, buildOf, clearStanding, employerOf, gateName, gateOdds, ladderEnd, paceOf, stageOf, stepsOf, stockOpen, type Move } from '../../engine/careers/aero'
-import { Bar, Details, MenuRow, Needs, Page, Row, Section, Sheet, Status, Sure } from '../parts'
+import { Bar, Details, LockRow, MenuRow, Needs, Page, Row, Section, Sheet, Status, Sure } from '../parts'
 import { icons } from '../icons'
 import { money, plural, short } from '../format'
 import { act, open } from '../store'
@@ -24,6 +25,7 @@ export function AeroScreen({ life }: { life: Life }) {
   const p = a.program
   const kind = aeroKind(life)
   const moves = aeroMoves(life)
+  const shut = aeroLocked(life)
   const move = moves.find(m => m.id === pick)
   const stock = a.stock.filter(s => s.value > 0)
   const clear = kind === 'defense' || a.clear.state !== 'none'
@@ -49,7 +51,7 @@ export function AeroScreen({ life }: { life: Life }) {
       )}
       {p && p.stage < 5 && <Row label={`Next: ${gateName(p)}`} note={p.stage === 3 ? `${upper(buildOf(p).testPlain)}. A healthy program and good judgment make it go well` : 'A healthy program and good judgment make it go well'} value={<>{Math.round(gateOdds(life) * 100)}% ready<small>{(n => (n <= 1 ? 'This year' : `In ${n} years`))(paceOf(life, p.stage) - p.years)}</small></>} />}
       <p className="note">Engineering judgment is how often your calls turn out right. {JUDGE_TIP}</p>
-      {moves.length > 0 && <Section title="What you can do"><nav className="menulist flat">{moves.map(row)}</nav></Section>}
+      {moves.length + shut.length > 0 && <Section title="What you can do"><nav className="menulist flat">{moves.map(row)}{shut.map(x => <LockRow key={x.id} title={x.name} what={x.detail} need={x.need} />)}</nav></Section>}
       {a.school && <Row label={a.school.id === 'tps' ? AERO.moves.tps.name : AERO.moves.night.name} note="It finishes by itself if you stay in the field" value={`${plural(a.school.left, 'year')} to go`} />}
       {clear && (
         <Section title="Security clearance" aside={CLEAR_WORDS[a.clear.state]}>

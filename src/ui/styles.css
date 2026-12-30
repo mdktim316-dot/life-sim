@@ -35,7 +35,8 @@ main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -
 .menurow strong { font: 600 19px/1.1 var(--sign); font-variant-numeric: tabular-nums; flex: none; }
 .menurow small .status { font-size: 13px; }
 .menurow.dim > i { color: var(--soft); background: var(--panel); } .menurow.dim b, .menurow.dim strong { color: var(--soft); font-weight: 500; } .menurow.dim > em { background: var(--raised); color: var(--soft); }
-.menurow.dim > svg { width: 16px; }
+.menurow.dim > svg { width: 20px; color: var(--ink); }
+.list button.shut, .options button.shut { opacity: 1; color: var(--soft); } .shut b svg { width: 20px; vertical-align: -4px; color: var(--ink); } .list .shut small em, .options .shut small em { display: block; margin: 0; font-style: normal; color: var(--ink); }
 .menurow small .status { display: block; }
 .jobfilters { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; margin: 0 var(--out); padding: 10px 16px; position: sticky; top: 0; z-index: 1; background: var(--ground); border-bottom: 1px solid var(--line); }
 .jobfilters button { min-height: 44px; padding: 0 14px; border-radius: 9px; background: var(--raised); font-weight: 600; font-size: 15px; } .jobfilters button[aria-pressed=true] { background: var(--sun); color: var(--on-sun); }

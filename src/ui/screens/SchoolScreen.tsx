@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Hours, Life, Study } from '../../engine'
 import { EDUCATION, LICENSES, MAJORS, SCHOOLS, SPECIALTIES, SPORTS, sportPos, balance, clubById, gradProgram, majorById, programName } from '../../engine/data'
-import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsOpen, costQuote, gedStanding, gradeTarget, internStanding, mcatEstimate, offersOpen, satEstimate, schoolBlock, schoolChoices, schoolsFor, testAhead, testEstimate, testInfo, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
+import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsClosed, clubsOpen, costQuote, gedStanding, gradeTarget, internStanding, mcatEstimate, offersOpen, satEstimate, schoolBlock, schoolChoices, schoolsFor, testAhead, testEstimate, testInfo, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
 import { internPick } from '../../engine/systems/intern'
 import { gradeName, letter } from '../../engine/systems/child'
 import { freeHours, type Plan } from '../../engine/systems/time'
@@ -12,7 +12,7 @@ import { canPlay, roleName, sportsFor, triedThisYear } from '../../engine/system
 import { timeLeft } from '../../engine/systems/activities'
 import { examAhead, examScore, examStanding } from '../../engine/careers/license'
 import { aim, onPath } from '../../engine/paths'
-import { Bar, Compare, Details, Efforts, MenuRow, Needs, Page, Row, Section, Sheet, Status, Sure, Toggle, needText } from '../parts'
+import { Bar, Compare, Details, Efforts, Locked, LockItem, MenuRow, Needs, needText, Page, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { icons } from '../icons'
 import { nextStep, partOf, type Step } from '../school'
 import { eduName, money, plural, short, signed } from '../format'
@@ -65,21 +65,21 @@ export function SchoolScreen({ life }: { life: Life }) {
       {canChooseStudy(life) && <div className="partof"><small>I'm part of</small>{partOf(life).map(x => <span key={x}>{x}</span>)}</div>}
       {step && <button className="nextstep" onClick={() => go(step)}><small>Next step</small><b>{step.title}</b><span>{step.note}</span>{icons.next}</button>}
       {canChooseStudy(life) && <EffortSection life={life} />}
-      {(scene || clubs.length > 0 || choices.length > 0 || offers.length > 0 || now) && (
-        <nav className="menulist flat hub">
-          {scene && <MenuRow icon={icons.people} title={campus ? 'Campus life' : 'Popularity'} note={`${popWord(edu.pop)}. ${crowdOf(life)?.name ?? ''}`} onClick={() => open('social')} />}
-          {canPlay(life) && <MenuRow icon={icons.ball} title={life.sport.team ? SPORTS.sports[life.sport.team.sport].name : 'Teams'} note={life.sport.team ? `${roleName(life.sport.team.role)}, ${sportPos(life.sport.team.sport, life.sport.team.pos).name.toLowerCase()}` : triedThisYear(life) ? 'Tryouts are over for this year' : sportsFor(life).length > 1 ? 'Football and basketball tryouts' : 'Basketball tryouts'} onClick={() => open('team')} />}
-          {clubs.length > 0 && <MenuRow icon={icons.star} title="Clubs" note={edu.club ? clubById(edu.club).name : 'None yet. They make applications stronger'} onClick={() => setPanel('clubs')} />}
-          {mate && <MenuRow icon={icons.home} title={`Roommate: ${mate.name.split(' ')[0]}`} note={mate.rel >= 70 ? 'You two get along' : mate.rel >= 45 ? 'It is fine most days' : 'It is tense in there'} onClick={() => open('person', mate.id)} />}
-          {k?.stage === 'high' && life.age >= 15 && <MenuRow icon={icons.book} title="SAT" note={edu.sat ? `Best score ${edu.sat}` : `Heading for about ${satEstimate(life)}`} tag={canTakeSat(life) ? undefined : 'Open now'} onClick={() => setPanel('sat')} />}
-          {now?.level === 'bachelor' && <MenuRow icon={icons.cap} title={major ? `Major: ${major.name}` : 'Choose a major'} note={major ? `Pays about ${short(major.early)} early on, then ${short(major.mid)}` : 'It decides which jobs open first'} onClick={() => setPanel('major')} />}
-          {s && <MenuRow icon={icons.career} title="Internships" note={pick ? <>{pick.t.title}, {pick.company}. <Status s={s} word={s.status === 'ready' ? 'On track for this summer' : undefined} /></> : 'See what is on the board'} onClick={() => open('interns')} />}
-          {offers.length > 0
-            ? <MenuRow icon={icons.school} title="Pick a school" note={`${plural(offers.length, 'school')} said yes`} onClick={() => open('colleges')} />
-            : choices.length > 0 && (!k || k.stage === 'high') && <MenuRow icon={icons.school} title={k ? 'After high school' : now ? 'What comes next' : 'Look at schools'} note={`${choices.filter(c => c.standing.status === 'ready').length} of ${choices.length} would take you today`} onClick={() => open('education')} tag={life.age === 17 && k ? 'Open now' : undefined} />}
-          {now && <MenuRow icon={icons.money} title="Paying for it" note={`${money(Math.max(0, now.yearlyCost - now.familyShare))} a year on you`} onClick={() => setPanel('paying')} />}
-        </nav>
-      )}
+      <nav className="menulist flat hub">
+        {scene && <MenuRow icon={icons.people} title={campus ? 'Campus life' : 'Popularity'} note={`${popWord(edu.pop)}. ${crowdOf(life)?.name ?? ''}`} onClick={() => open('social')} />}
+        {canPlay(life) && <MenuRow icon={icons.ball} title={life.sport.team ? SPORTS.sports[life.sport.team.sport].name : 'Teams'} note={life.sport.team ? `${roleName(life.sport.team.role)}, ${sportPos(life.sport.team.sport, life.sport.team.pos).name.toLowerCase()}` : triedThisYear(life) ? 'Tryouts are over for this year' : sportsFor(life).length > 1 ? 'Football and basketball tryouts' : 'Basketball tryouts'} onClick={() => open('team')} />}
+        {clubs.length > 0 && <MenuRow icon={icons.star} title="Clubs" note={edu.club ? clubById(edu.club).name : 'None yet. They make applications stronger'} onClick={() => setPanel('clubs')} />}
+        {mate && <MenuRow icon={icons.home} title={`Roommate: ${mate.name.split(' ')[0]}`} note={mate.rel >= 70 ? 'You two get along' : mate.rel >= 45 ? 'It is fine most days' : 'It is tense in there'} onClick={() => open('person', mate.id)} />}
+        {k?.stage === 'high' && life.age >= 15 && <MenuRow icon={icons.book} title="SAT" note={edu.sat ? `Best score ${edu.sat}` : `Heading for about ${satEstimate(life)}`} tag={canTakeSat(life) ? undefined : 'Open now'} onClick={() => setPanel('sat')} />}
+        {now?.level === 'bachelor' && <MenuRow icon={icons.cap} title={major ? `Major: ${major.name}` : 'Choose a major'} note={major ? `Pays about ${short(major.early)} early on, then ${short(major.mid)}` : 'It decides which jobs open first'} onClick={() => setPanel('major')} />}
+        {s && <MenuRow icon={icons.career} title="Internships" note={pick ? <>{pick.t.title}, {pick.company}. <Status s={s} word={s.status === 'ready' ? 'On track for this summer' : undefined} /></> : 'See what is on the board'} onClick={() => open('interns')} />}
+        {offers.length > 0
+          ? <MenuRow icon={icons.school} title="Pick a school" note={`${plural(offers.length, 'school')} said yes`} onClick={() => open('colleges')} />
+          : choices.length > 0 && (!k || k.stage === 'high') && <MenuRow icon={icons.school} title={k ? 'After high school' : now ? 'What comes next' : 'Look at schools'} note={`${choices.filter(c => c.standing.status === 'ready').length} of ${choices.length} would take you today`} onClick={() => open('education')} tag={life.age === 17 && k ? 'Open now' : undefined} />}
+        {now && <MenuRow icon={icons.money} title="Paying for it" note={`${money(Math.max(0, now.yearlyCost - now.familyShare))} a year on you`} onClick={() => setPanel('paying')} />}
+        {(k || life.age < 5) && ([['study', 'book'], ['popularity', 'people'], ['teams', 'ball'], ['clubs', 'star'], ['sat', 'book'], ['schools', 'school']] as const).map(([id, icon]) => <Locked key={id} life={life} id={id} icon={icons[icon]} />)}
+        {!edu.degrees.some(d => d.level === 'bachelor') && ([['major', 'cap'], ['interns', 'career']] as const).map(([id, icon]) => <Locked key={id} life={life} id={id} icon={icons[icon]} />)}
+      </nav>
       {onPath(life, 'medicine') && now?.programId !== 'med' && !edu.degrees.some(d => d.schoolType === 'med') && <MedPath life={life} />}
       {aim(life) && now?.programId !== edu.path && <PathSection life={life} />}
       {now?.programId === 'med' && <MatchSection life={life} />}
@@ -136,6 +136,7 @@ function ClubSheet({ life, onClose }: { life: Life; onClose: () => void }) {
             </button>
           )
         })}
+        {clubsClosed(life).map(({ c, need }) => <LockItem key={c.id} name={c.name} detail={c.detail} need={need} />)}
       </div>
     </Sheet>
   )

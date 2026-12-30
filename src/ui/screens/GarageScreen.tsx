@@ -4,7 +4,7 @@ import { UPGRADES, carModel, carName, colorName } from '../../engine/data'
 import { paintShown } from '../../engine/photos'
 import { fuelCost, garageSpots, inStorage, insuranceCost, salePrice, upgradeBlock, upgradeCost, upkeepCost } from '../../engine/systems/cars'
 import { CarArt } from '../CarArt'
-import { Bar, Page, Pick, Row, Section, Sheet, Sure } from '../parts'
+import { Bar, LockItem, Page, Pick, Row, Section, Sheet, Sure } from '../parts'
 import { money, pct, plural } from '../format'
 import { act, back } from '../store'
 import { shape } from './LotScreen'
@@ -56,7 +56,7 @@ function Owned({ life, car }: { life: Life; car: Car }) {
         <div className="list">{UPGRADES.filter(u => !u.below || car.condition < u.below).map(u => {
           const block = upgradeBlock(life, car, u)
           return <button key={u.id} disabled={!!block} className={block?.startsWith('Done') ? 'done' : ''} onClick={() => act({ t: 'upgradeCar', carId: car.id, upgrade: u.id })}><span>{u.name}<small>{u.detail}</small></span><b>{block?.startsWith('Done') ? block : money(upgradeCost(car, u))}</b></button>
-        })}</div>
+        })}{UPGRADES.filter(u => u.below && car.condition >= u.below).map(u => <LockItem key={u.id} name={u.name} detail={u.detail} need={`Once its condition drops under ${u.below}`} />)}</div>
       </Section>
       <Section title="Let it go">
         <div className="pair">

@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { icons } from './icons'
 import { money } from './format'
 import type { Standing } from '../engine/req'
+import type { Life } from '../engine'
+import { lockById, lockOn } from '../engine/locks'
 import { back, close, useGame } from './store'
 
 export function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
@@ -113,6 +115,22 @@ export function Page({ title, aside, children, foot, top = '' }: { title: string
 export const MenuRow = ({ icon, title, note, onClick, tag, right, dim, sub }: { /** One of the things the row above it counts */ sub?: boolean; icon?: ReactNode; title: ReactNode; note?: ReactNode; onClick: () => void; tag?: string; right?: ReactNode; dim?: boolean }) => (
   <button className={`menurow${dim ? ' dim' : ''}${sub ? ' sub' : ''}`} onClick={onClick}>{icon && <i>{icon}</i>}<span><b>{title}</b>{note && <small>{note}</small>}</span>{tag && <em>{tag}</em>}{right && <strong>{right}</strong>}{dim ? icons.lock : icons.next}</button>
 )
+/** Something you can see but not use yet. It is gray with a lock, and a tap says how to open it. */
+export function LockRow({ icon, title, what, need }: { icon?: ReactNode; title: string; what?: string; need: string }) {
+  const [on, setOn] = useState(false)
+  return <>
+    <MenuRow dim icon={icon} title={title} note={`To unlock: ${need.split('. ')[0].replace(/\.$/, '').replace(/^(?!CPA|SAT)[A-Z]/, c => c.toLowerCase())}`} onClick={() => setOn(true)} />
+    {on && <Sheet title={title} onClose={() => setOn(false)} foot={<button className="ghost" onClick={() => setOn(false)}>Got it</button>}>{what && <p className="note">{what}</p>}<h3>How to unlock it</h3><p>{need}</p></Sheet>}
+  </>
+}
+/** One of the things in locks.json. Draws nothing once it is open. */
+export function Locked({ life, id, icon }: { life: Life; id: string; icon?: ReactNode }) {
+  const need = lockOn(life, id)
+  const l = lockById(id)
+  return need ? <LockRow icon={icon} title={l.title!} what={l.what} need={need} /> : null
+}
+/** The same in a list of things to do. */
+export const LockItem = ({ name, detail, need }: { name: string; detail?: string; need: string }) => <button className="shut" disabled><span>{name}<small>{detail && `${detail.replace(/\.$/, '')}. `}<em>{need}</em></small></span><b>{icons.lock}</b></button>
 export const statusWord = (s: Standing) => (s.status === 'ready' ? 'You qualify' : s.status === 'close' ? `Close call, ${Math.round(s.odds * 100)}%` : `${s.needs.filter(n => !n.ok).length} to go`)
 export const Status = ({ s, word }: { s: Standing; word?: string }) => <em className={`status ${s.status}`}>{word ?? statusWord(s)}</em>
 /** The same in one line, for a list where the whole checklist will not fit */

@@ -57,6 +57,18 @@ export const clubsOpen = (life: Life) => {
   // Greek life is for undergrads
   return CLUBS.filter(c => c.where.includes(where) && (c.id !== 'greek' || campusYear(life) > 0) && (!c.needs?.major || c.needs.major.includes(life.edu.current?.major ?? '')))
 }
+/** Clubs somewhere ahead of you, or for another major. */
+export const clubsClosed = (life: Life) => {
+  const open = new Set(clubsOpen(life).map(c => c.id))
+  const step = ['middle', 'high', 'college'].indexOf(currentPlace(life))
+  return CLUBS.filter(c => !open.has(c.id)).flatMap(c => {
+    const at = c.where.map(w => ['middle', 'high', 'college'].indexOf(w)).filter(i => i >= step).sort((a, b) => a - b)[0]
+    if (at === undefined || step < 0) return []
+    const major = c.needs?.major
+    const need = at > step ? ['', 'From high school', 'In college'][at] : major ? `For ${major.slice(0, 3).map(m => majorById(m).name.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1')} majors` : 'At a four-year college'
+    return [{ c, need }]
+  })
+}
 export const clubCost = (life: Life, id: string) => Math.round(clubById(id).cost * (life.edu.k12 ? 1 - Math.max(family(life).covers, family(life).covers < 0.5 ? 1 : 0) : 1))
 
 /** The year's effort outside of grades: clubs, tutoring and hours. Shared by kids and college students. */

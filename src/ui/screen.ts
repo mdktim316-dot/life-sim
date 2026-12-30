@@ -71,4 +71,4 @@ export function watchScreen() {
   for (const e of ['focusin', 'focusout', 'visibilitychange']) document.addEventListener(e, soon)
   read()
 }
-export const useScreen = () => useSyncExternalStore(f => (listeners.add(f), () => listeners.delete(f)), () => now)
+export const useScreen = () => useSyncExternalStore(f => (listeners.add(f), () => listeners.delete(f)), () => now, () => now)

@@ -19,7 +19,7 @@ BitLife is the model for the speed of the menus only. The look, writing and icon
 - The four bars stack, and go two by two on very short phones. Discipline, Reputation and Stress live on the profile.
 - Activities holds Shopping, Mind and Body, Fun, Home and city, and Give back. Each thing can be done once a year for hours or cash.
 - Every page has an X straight back to the main screen, and a back arrow once you are deeper.
-- Hide what does not apply: anything you are too young for, and anything that belongs to another path. The Career menu grays instead.
+- **Nothing hides until you qualify.** What you can't use yet is gray with a lock, and says how to unlock it. A tap explains what it is. Only things that can't open again (cartoons at 40) go away.
 - **Pace:** by our own estimate a middle life takes about 23 minutes and a year with no decision about 4 seconds.
 
 ## Cards
@@ -74,6 +74,7 @@ BitLife is the model for the speed of the menus only. The look, writing and icon
 ## How to change it
 
 - **Screen:** one thumb, 320 to 430 px wide, tap targets 44 px or more. `src/ui/screen.ts` sets `--seen` and puts `wide`, `side` and `mouse` on the page, so never size anything with `vh` or `100%` of the page. Anything that slides up is a `Sheet` with its main button in `foot`. Check at 390 by 664, 844 by 330 and 1366 by 650.
+- **Something that opens later:** a row in `locks.json` with what it is and what opens it, a rule in `OPEN` in `engine/locks.ts` if age is not enough, and `<Locked id>` next to the real row. `LockRow` and `LockItem` take their own words. Never `{ready && <MenuRow>}` alone. `tests/locks.test.ts` draws the pages for a baby and checks every row is there.
 - **Pop-up:** through `Sheet`, `Outcome` or `Pop`, which use `Veil`. Pass `strip`. On the card `--road` is a dark gold for words and `--sun` is the yellow to fill with, so never write a color by hand there.
 - **Action:** a `yes` and a `no` in `results.json` and a case in `verdict` in `result.ts`, or a line in `settings` if it only carries over. Also a line in the log and a move in `tests/mash.ts`.
 - **News:** write the line with `tell`, call `news(life, id, words)`, and give the id a stamp, title and drawing in `news.json`. Good milestones use `big`. Keep it to things a person would call somebody about.

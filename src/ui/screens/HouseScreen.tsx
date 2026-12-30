@@ -3,9 +3,9 @@ import { hoodOf, schoolWord } from '../../engine/systems/hoods'
 import { ownedSpot, safetyWord } from '../../engine/systems/rentals'
 import type { Home, HomeUse, Life } from '../../engine'
 import { HOMES, HOODS, cityById, homeType } from '../../engine/data'
-import { costsOf, gainOf, homeIssue, loanOf, refiQuote, renovationBlock, renovationCost, renovationsFor, saleOf, yearlyRent } from '../../engine/systems/homes'
+import { costsOf, gainOf, homeIssue, loanOf, refiQuote, renovationBlock, renovationCost, renovationsLater, renovationsFor, saleOf, yearlyRent } from '../../engine/systems/homes'
 import { HomePic } from '../HomeArt'
-import { Bar, Page, Pick, Row, Section, Sheet, Slide, Sure } from '../parts'
+import { Bar, LockItem, Page, Pick, Row, Section, Sheet, Slide, Sure } from '../parts'
 import { AgeChart } from '../NetWorthChart'
 import { money, pct, plural, short } from '../format'
 import { act, back } from '../store'
@@ -85,7 +85,7 @@ function Owned({ life, home }: { life: Life; home: Home }) {
           const block = renovationBlock(life, home, r)
           const done = block?.startsWith('Done')
           return <button key={r.id} disabled={!!block} className={done ? 'done' : ''} onClick={() => act({ t: 'renovate', homeId: home.id, work: r.id })}><span>{r.name}<small>{r.detail}{r.back ? ` Adds about ${pct(r.back)} of its cost to the price.` : ''}</small></span><b>{done || block?.startsWith('No space') ? block : money(renovationCost(home, r))}</b></button>
-        })}</div>
+        })}{renovationsLater(home).map(r => <LockItem key={r.id} name={r.name} detail={r.detail} need={`Once its condition drops under ${r.below}`} />)}</div>
       </Section>
       <Section title="The money in it">
         <button className="ghost" onClick={() => setAsking('refi')}>{loan ? 'Refinance or take cash out' : 'Borrow against it'}<small>{loan ? `You pay ${pct(loan.rate, 2)} now` : 'It is paid off, so a bank would lend on it'}</small></button>

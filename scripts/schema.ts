@@ -159,6 +159,10 @@ export const staffFile = z.strictObject({
   years: z.strictObject({ note: z.string(), odds: share, offer: share, star: n, bid: z.tuple([n, n]), beat: n, share, leave: n, passed: n, drift: share, sour: n, wait: share }),
   lines: z.record(z.string(), z.union([z.string(), strings])), cards: z.record(z.string(), z.record(z.string(), z.union([z.string(), strings, z.record(z.string(), z.string())]))),
 })
+/** Things that show up gray until you can use them. */
+export const locksFile = z.strictObject({
+  ...cited, note: z.string(), list: z.array(z.strictObject({ id: z.string(), title: z.string().optional(), what: z.string().optional(), need: z.string().optional(), age: n.int().optional() }).refine(l => !!l.need || l.age !== undefined, 'a lock has to say what opens it')),
+})
 /** Who is above you at work, for every career. */
 export const chainsFile = z.strictObject({
   ...cited, note: z.string(), most: n.int(), least: n.int(), rare: share,

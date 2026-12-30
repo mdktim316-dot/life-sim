@@ -2,7 +2,7 @@
 
 Phase 8 is done: the look, more than one business, business types, people from work, your staff, partners, private equity and one connected world. `docs/PHASE8.md` holds the request and the defaults.
 
-Phase 8.1 is done and live: the people above you at work, parents' careers and events that change the people they name, sorts and filters that work, and homes that grow. `docs/PHASE81.md` holds the request and the before and after numbers. After it: the jobs above you are jobs you can get. Managing partner, chief executive, superintendent, general and the like are steps on 39 ladders.
+Phase 8.1 is done and live: the people above you at work, parents' careers and events that change the people they name, sorts and filters that work, and homes that grow. `docs/PHASE81.md` holds the request and the before and after numbers. After it: the jobs above you are jobs you can get. Managing partner, chief executive, superintendent, general and the like are steps on 39 ladders. After that: nothing hides until you qualify. It shows gray with a lock and says how to open it (`locks.json`).
 
 ## Live
 

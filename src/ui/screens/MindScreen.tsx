@@ -1,8 +1,8 @@
 import type { FreeTime, Life } from '../../engine'
 import type { Activity } from '../../engine/data'
-import { activitiesFor, activityBlock, activityCost, doneThisYear, timeLeft } from '../../engine/systems/activities'
+import { lockedActivities, activitiesFor, activityBlock, activityCost, doneThisYear, timeLeft } from '../../engine/systems/activities'
 import { timeRoom } from '../../engine/systems/time'
-import { Page, Pick, Section } from '../parts'
+import { Locked, LockItem, Page, Pick, Section } from '../parts'
 import { money } from '../format'
 import { act } from '../store'
 
@@ -25,6 +25,7 @@ export function ActivityList({ life, menu }: { life: Life; menu: Activity['menu'
           </button>
         )
       })}
+      {lockedActivities(life, menu).map(({ a, need }) => <LockItem key={a.id} name={a.name} detail={a.detail} need={need} />)}
     </div>
   )
 }
@@ -38,6 +39,7 @@ export function MindScreen({ life }: { life: Life }) {
   return (
     <Page title="Mind and Body" aside={`${timeLeft(life)} free hours a week`}>
       {life.age >= 13 && <Section title="Most of your free time goes to"><Pick label="Free time" value={life.freeTime} onPick={value => act({ t: 'freeTime', value })} options={FREE} />{timeRoom(life) < 1 && <p className="note">Your hours leave room for about {Math.round(timeRoom(life) * 100)}% of it.</p>}</Section>}
+      <nav className="menulist flat"><Locked life={life} id="freetime" /></nav>
       <Section title="This year" aside="Once a year each"><ActivityList life={life} menu="mind" /></Section>
     </Page>
   )

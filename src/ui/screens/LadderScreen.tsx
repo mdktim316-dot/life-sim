@@ -9,7 +9,7 @@ import { OtherLadders } from './AeroScreen'
 import { employerOf, isAero } from '../../engine/careers/aero'
 import { bestLevel } from '../../engine/standing'
 import { inline } from '../../engine/util'
-import { Details, MenuRow, Needs, Page, Row, Section, Status, statusWord } from '../parts'
+import { Details, Locked, MenuRow, Needs, Page, Row, Section, Status, statusWord } from '../parts'
 import { short } from '../format'
 import { icons, iconOf } from '../icons'
 import { trackWords } from '../../engine/systems/tracks'
@@ -78,6 +78,7 @@ export function LadderScreen({ life, id: arg }: { life: Life; id: string }) {
       </ol>}
       {above.length > 0 && rungs.length > 0 && <Details label="Above this ladder">{above.map(x => <div key={x.title} className="wayin"><b>{x.title}</b><small>{x.why}</small></div>)}</Details>}
       {LADDERS[id].field === 'accounting' && !onPath(life, 'accounting') && canSitCpa(life) && <CpaPanel life={life} />}
+      {LADDERS[id].field === 'accounting' && <nav className="menulist flat"><Locked life={life} id="cpa" icon={icons.book} /></nav>}
       {isAero(id) && (at ? <Details label="Look at another company"><OtherLadders path={id} now={at} /></Details> : <OtherLadders path={id} />)}
       {!here && best.standing.status !== 'ready' && <Section title="To get your foot in the door" aside={<Status s={best.standing} />}><Needs s={best.standing} /></Section>}
       {id === 'medicine' && <Section title="Specialties">{SPECIALTIES.map(s => <Row key={s.id} label={s.name} note={`${s.years} years of residency`} value={short(s.pay)} />)}</Section>}

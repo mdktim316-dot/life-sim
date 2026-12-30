@@ -1,3 +1,4 @@
+import { icons } from '../icons'
 import { useState } from 'react'
 import { partTime } from '../../engine/systems/hiring'
 import type { Goal, Life, Loan, YearSheet } from '../../engine'
@@ -14,7 +15,7 @@ import { carsValue, firmValue, homesValue, invested, netWorth, sum, totalDebt } 
 import { CollegePlans, Cushion, Helpers, InvestPanel } from '../Budget'
 import { StockList } from './AeroScreen'
 import { freeCash } from '../../engine/systems/budget'
-import { AmountSheet, Bar, Details, Page, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
+import { AmountSheet, Bar, Details, Locked, Page, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
 import { NetWorthChart } from '../NetWorthChart'
 import { money, pct, plural, short } from '../format'
 import { act, open } from '../store'
@@ -59,7 +60,7 @@ export function BankScreen({ life }: { life: Life }) {
       <Section title="Free cash left" aside="Every year"><Row label="What your pay leaves after everything" note="See the full list at the top of Assets" value={money(freeCash(life))} tone={freeCash(life) < 0 ? 'bad' : 'good'} /><Cushion life={life} cash={m.cash} /></Section>
       <Section title="Credit card" aside={`${pct(LOANS.card.rate, 1)} interest`}>
         <Row label="You owe" note={`${money(cardLimit(life))} limit`} value={money(m.card)} tone={m.card > 0 ? 'bad' : undefined} />
-        <div className="chips">{m.card > 0 && <button disabled={m.cash < 1} onClick={() => setMove('card')}>Pay it down</button>}<button disabled={m.cash < 1} onClick={() => open('invest')}>Invest some cash</button></div>
+        <div className="chips"><button disabled={m.cash < 1 || m.card < 1} onClick={() => setMove('card')}>{m.card < 1 ? 'Nothing to pay down' : 'Pay it down'}</button><button disabled={m.cash < 1} onClick={() => open('invest')}>Invest some cash</button></div>
       </Section>
       <Section title="Credit score">
         <div className="meter wide"><span>{Math.round(life.credit)}</span><Bar value={life.credit - 300} max={550} tone="own" /><b>{life.credit >= 760 ? 'Excellent' : life.credit >= 700 ? 'Good' : life.credit >= 640 ? 'Fair' : 'Poor'}</b></div>
@@ -84,6 +85,7 @@ export function InvestScreen({ life, kid }: { life: Life; kid?: string }) {
       <div className="hero"><small>Invested</small><strong>{money(invested(life))}</strong>{m.sheet && <span className={m.sheet.growth < 0 ? 'bad' : 'good'}>{m.sheet.growth < 0 ? 'Lost' : 'Gained'} {money(Math.abs(m.sheet.growth))} in the market last year</span>}</div>
       <InvestPanel life={life} />
       <CollegePlans life={life} at={kid} />
+      <nav className="menulist flat"><Locked life={life} id="college529" icon={icons.school} /></nav>
       <Helpers life={life} />
       <Section title="Retirement saving" aside="Every year">
         <Slide label="401(k)" value={m.save.k401} max={0.4} step={0.01} show={n => pct(n)} onSet={value => act({ t: 'save', key: 'k401', value })}
@@ -137,6 +139,7 @@ export function LoansScreen({ life }: { life: Life }) {
               <button disabled={m.cash < 1} onClick={() => setMove({ loan: l })}>Pay extra</button>
               {l.kind === 'home' && life.homes.some(h => h.loanId === l.id) && <button onClick={() => open('house', life.homes.find(h => h.loanId === l.id)!.id)}>See the home</button>}
               {better !== null && better < l.rate - 0.0025 && <button onClick={() => act({ t: 'refinance', loanId: l.id })}>Refinance at {pct(better, 2)}</button>}
+              {better !== null && better >= l.rate - 0.0025 && <button disabled>No better rate to refinance at today</button>}
             </div>
           </Section>
         )
@@ -150,6 +153,7 @@ export function LoansScreen({ life }: { life: Life }) {
         ]} />
       </Section>}
       {unsecured > 5000 && unsecured > pay * 0.4 && <div className="exits"><button className="link danger" onClick={() => setMove('bankrupt')}>File for bankruptcy</button></div>}
+      <nav className="menulist flat"><Locked life={life} id="bankruptcy" icon={icons.gavel} /></nav>
       {move === 'card' && <AmountSheet title="Pay your credit card" verb="Pay" max={Math.min(m.card, m.cash)} onDone={amount => act({ t: 'payCard', amount })} onClose={() => setMove(null)} />}
       {move === 'bankrupt' && <Sure title="File for bankruptcy?" yes="File" text={`It clears ${money(unsecured)} of card, personal and medical debt. Student loans, car loans and the mortgage where you live stay. Most of your cash, investments and any other homes go to the people you owe, your credit is wrecked for about seven years, and some employers will ask.`} onYes={() => act({ t: 'bankruptcy' })} onClose={() => setMove(null)} />}
       {move && typeof move === 'object' && <AmountSheet title={`Pay extra on your ${move.loan.name.toLowerCase()}`} verb="Pay" max={Math.min(m.cash, move.loan.balance)} note={n => `Saves about ${money(n * move.loan.rate)} in interest in the next year alone. Leaves ${money(m.cash - n)} in the bank.`} onDone={amount => act({ t: 'prepay', loanId: move.loan.id, amount })} onClose={() => setMove(null)} />}

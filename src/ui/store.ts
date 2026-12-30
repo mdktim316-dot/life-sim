@@ -49,7 +49,7 @@ const set = (patch: Partial<State>) => {
 }
 /** What is showing right now, without watching it. */
 export const peek = () => state
-export const useGame = () => useSyncExternalStore(f => (listeners.add(f), () => listeners.delete(f)), () => state)
+export const useGame = () => useSyncExternalStore(f => (listeners.add(f), () => listeners.delete(f)), () => state, () => state)
 
 // Saves run one after another so a slow one never lands on top of a newer one
 let saving: Promise<unknown> = Promise.resolve()
