@@ -1,3 +1,5 @@
+import { degreeName } from '../engine/cond'
+import type { Life } from '../engine/types'
 export { money, inline, withArticle } from '../engine/util'
 /** Short money for tight spots: $1.24M, $86k, $950. */
 export function short(n: number): string {
@@ -10,6 +12,8 @@ export function short(n: number): string {
 }
 export const pct = (n: number, digits = 0) => `${(n * 100).toFixed(digits)}%`
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-export const EDU = { none: 'No diploma', ged: 'GED', hs: 'High school diploma', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Medical degree' }
+export const EDU = { none: 'No diploma', ged: 'GED', hs: 'High school diploma', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Doctorate or professional degree' }
+/** Your highest finished degree by name, or your level of school. */
+export const eduName = (life: Life) => degreeName(life) ?? EDU[life.edu.level]
 export const GENDER = { she: 'Female', he: 'Male' }
 export const signed = (n: number) => (n > 0 ? `+${n}` : String(n))

@@ -13,7 +13,7 @@ import { familyFor, fullTitle, trackOf, trackStanding, trackYears, tracksFor } f
 import { placesWord } from '../../engine/firms'
 import { trackById } from '../../engine/data'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
-import { EDU, money, plural, signed } from '../format'
+import { eduName, money, plural, signed } from '../format'
 import { icons } from '../icons'
 import { internName } from '../school'
 import { AeroRow } from './AeroScreen'
@@ -54,7 +54,7 @@ export function WorkScreen({ life }: { life: Life }) {
         <Needs s={examStanding(life, e)} />
       </Section>)}
       <Details label="Your record">
-        <Row label="Education" value={edu.k12 ? 'In school' : EDU[edu.level]} />
+        <Row label="Education" value={edu.k12 ? 'In school' : eduName(life)} />
         {edu.degrees.map((d, i) => <Row key={i} label={d.schoolName} note={`${d.major ? majorById(d.major).name : programName(d.schoolType)}, ${d.gpa.toFixed(2)} GPA`} value={`Age ${d.age}`} />)}
         {career.licenses.map(l => <Row key={l} label="License" value={LICENSES[l]} />)}
         {edu.internships.map(i => <Row key={i} label="Internship" value={internName(i)} />)}

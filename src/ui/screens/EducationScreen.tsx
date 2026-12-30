@@ -5,7 +5,7 @@ import { costQuote, offersOpen, schoolBlock, schoolsFor, yearsLeft } from '../..
 import { entryStanding } from '../../engine/standing'
 import type { Standing } from '../../engine/req'
 import { MenuRow, Needs, Page, Row, Sheet, Status } from '../parts'
-import { EDU, short } from '../format'
+import { eduName, short } from '../format'
 import { iconOf } from '../icons'
 import { aim, onPath } from '../../engine/paths'
 import { act, open } from '../store'
@@ -38,7 +38,7 @@ export function EducationScreen({ life }: { life: Life }) {
   const aimed = aim(life)
   const here = (k: EducationKind) => !!life.edu.current && k.programs.includes(life.edu.current.programId)
   return (
-    <Page title="Education" aside={life.edu.k12 ? undefined : EDU[life.edu.level]}>
+    <Page title="Education" aside={life.edu.k12 ? undefined : eduName(life)}>
       <nav className="menulist">
         {EDUCATION.map(k => {
           const l = lookAt(life, k)

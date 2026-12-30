@@ -109,6 +109,8 @@ export interface GradProgram {
   id: string; name: string; short: string; years: number; level: string; tuition: number; budget: number; needs: { gpa: number; mcat?: number; test?: number }; majors: string[] | null; loan: string
   /** How it reads in a sentence: "a law degree", "a lawyer" */
   words: string; goal?: string; career?: string
+  /** The finished degree, as it reads on a page: "Law degree" */
+  degree?: string
   after?: 'diploma' | 'bachelor'; test?: TestId; when?: Cond; major?: string; credits?: boolean; spread?: { gpa: number[]; test: number[]; cost: number[] }
   /** What a funded program pays you a year */
   stipend?: number

@@ -1,8 +1,8 @@
 import { kinIn } from './firms'
-import { AERO, HEIRS, careerById, carModel, homeType } from './data'
+import { AERO, HEIRS, careerById, carModel, gradProgram, homeType, majorById } from './data'
 import { commute, where } from './systems/rentals'
 import type { Cond, Life, Range, StatKey } from './types'
-import { invested, netWorth } from './util'
+import { inline, invested, netWorth } from './util'
 import { athletic, starsOf } from './systems/sport'
 import { gateSoon } from './careers/aero'
 
@@ -10,6 +10,13 @@ const inRange = (n: number, range?: Range) => !range || (n >= range[0] && (range
 const has = (list: string[] | undefined, value: string) => !list || list.includes(value)
 
 export const latestDegree = (life: Life) => life.edu.degrees[life.edu.degrees.length - 1] ?? null
+/** Your highest finished degree and where it is from: "Law degree, Harvard". Null when no degree matches your level. */
+export const degreeName = (life: Life): string | null => {
+  const d = [...life.edu.degrees].reverse().find(x => x.level === life.edu.level)
+  if (!d) return null
+  const what = gradProgram(d.schoolType)?.degree ?? (d.level === 'associate' ? 'Associate degree' : d.level === 'bachelor' ? `Bachelor's ${d.major ? `in ${inline(majorById(d.major).name)}` : 'degree'}` : null)
+  return what && `${what}, ${d.schoolName}`
+}
 export const collegeDegree = (life: Life) => life.edu.degrees.find(d => d.level === 'bachelor') ?? null
 export const currentGpa = (life: Life) => {
   const now = life.edu.current

@@ -3,14 +3,14 @@ import { GROUPS, LICENSES, PROMOTION, careerById, cityById, clubById, gradProgra
 import type { Cond, Life, StatKey } from './types'
 import { clamp, inline, money } from './util'
 import { coachStanding, coachStep, coachTitle, isCoach } from './careers/coach'
-import { collegeDegree, collegeSeasons, isAero, currentGpa, hardYears, latestDegree } from './cond'
+import { collegeDegree, degreeName, collegeSeasons, isAero, currentGpa, hardYears, latestDegree } from './cond'
 import { exitsInto } from './systems/tracks'
 import { jobTitle } from './systems/career'
 import { athletic } from './systems/sport'
 import { JUDGE_TIP, promoNeeds, topStep, employerOf } from './careers/aero'
 import { atLeast, gpaText, judge, must, whole, type Need, type Standing } from './req'
 
-const EDU: Record<string, string> = { none: 'No diploma', ged: 'GED', hs: 'High school', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Professional degree' }
+const EDU: Record<string, string> = { none: 'No diploma', ged: 'GED', hs: 'High school', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Doctorate or professional degree' }
 const INTERN: Record<string, string> = { banking: 'Banking internship', accounting: 'Accounting internship', finance: 'Finance internship', teaching: 'Student teaching', field: 'Internship', aerospace: 'Aerospace internship' }
 const STAT: Record<StatKey, string> = { health: 'Health', happiness: 'Happiness', smarts: 'Smarts', looks: 'Looks', discipline: 'Discipline', reputation: 'Reputation', stress: 'Stress' }
 const years = (n: number) => `${n} year${n === 1 ? '' : 's'}`
@@ -27,7 +27,7 @@ export function condNeeds(life: Life, c: Cond): Need[] {
   if (c.age) out.push(life.age < c.age[0] ? must('Age', false, String(life.age), undefined, `${c.age[0]} or older`) : c.age[1] !== null && life.age > c.age[1] ? must('Age', false, String(life.age), undefined, `${c.age[1]} or younger`) : must('Age', true, String(life.age), undefined, c.age[1] === null ? `${c.age[0]} or older` : `${c.age[0]} to ${c.age[1]}`))
   if (c.edu) {
     const degree = c.edu.includes('ged') ? 'Diploma or GED' : c.edu.includes('associate') ? 'Two-year degree or higher' : 'Four-year degree'
-    out.push(must('Education', c.edu.includes(edu.level), edu.k12 ? 'Still in high school' : EDU[edu.level], degree === 'Diploma or GED' ? 'The GED counts.' : 'Any accredited school works.', degree))
+    out.push(must('Education', c.edu.includes(edu.level), edu.k12 ? 'Still in high school' : degreeName(life) ?? EDU[edu.level], degree === 'Diploma or GED' ? 'The GED counts.' : 'Any accredited school works.', degree))
   }
   if (c.major) {
     const major = edu.current?.major ?? collegeDegree(life)?.major ?? latestDegree(life)?.major ?? null

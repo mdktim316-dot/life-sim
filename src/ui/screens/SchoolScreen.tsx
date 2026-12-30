@@ -14,7 +14,7 @@ import { aim, onPath } from '../../engine/paths'
 import { Bar, Compare, Details, Efforts, MenuRow, Needs, Page, Row, Section, Sheet, Status, Sure, Toggle, needText } from '../parts'
 import { icons } from '../icons'
 import { internName, internsFor, nextStep, partOf, type Step } from '../school'
-import { EDU, inline, money, plural, short, signed } from '../format'
+import { eduName, inline, money, plural, short, signed } from '../format'
 import { act, open } from '../store'
 
 const anLetter = (gpa: number) => `${/^[AF]/.test(letter(gpa)) ? 'an' : 'a'} ${letter(gpa)}`
@@ -52,7 +52,7 @@ export function SchoolScreen({ life }: { life: Life }) {
           <span className="muted">Year {now.year}. {now.credits} of {now.needed} credits.{now.probation ? ' On probation.' : ''}</span>
         </div>
       )}
-      {!k && !now && <div className="hero small"><small>Education</small><strong>{EDU[edu.level]}</strong><span className="muted">{edu.degrees.length ? edu.degrees.map(d => d.schoolName).join(', ') : 'You can go back at any age.'}</span></div>}
+      {!k && !now && <div className="hero small"><small>Education</small><strong>{eduName(life)}</strong><span className="muted">{edu.degrees.length ? edu.degrees.map(d => d.schoolName).join(', ') : 'You can go back at any age.'}</span></div>}
       {canChooseStudy(life) && (
         <div className={scene ? 'facts three' : 'facts two'}>
           <div><b>{currentGpa(life) ? currentGpa(life).toFixed(2) : 'New'}</b><small>GPA</small></div>

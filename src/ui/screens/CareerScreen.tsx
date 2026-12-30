@@ -11,7 +11,7 @@ import { openingStanding, reviewWord } from '../../engine/systems/career'
 import { active, canDraft, playing, proWord } from '../../engine/systems/pro'
 import { MenuRow, Page } from '../parts'
 import { icons } from '../icons'
-import { EDU } from '../format'
+import { eduName } from '../format'
 import { open } from '../store'
 import { firmLine } from './FirmScreen'
 
@@ -40,7 +40,7 @@ export function CareerScreen({ life }: { life: Life }) {
         {firm && <MenuRow icon={icons.box} title="My Business" note={firmLine(life)} onClick={() => open('firm')} />}
         {!student && age < 16 && <MenuRow dim icon={icons.book} title="My School" note="Kindergarten starts at 5" onClick={() => open('school')} />}
         {road && age >= 16 && <MenuRow icon={icons.book} title={road} note="What you need to get in" tag="Your path" onClick={() => open('school')} />}
-        <MenuRow icon={icons.cap} title="Education" note={student || age < 5 ? 'College, grad school, trades and the rest' : EDU[edu.level]} tag={offersOpen(life).length ? 'Accepted' : age === 17 && k ? 'Apply' : undefined} onClick={() => open('education')} />
+        <MenuRow icon={icons.cap} title="Education" note={student || age < 5 ? 'College, grad school, trades and the rest' : eduName(life)} tag={offersOpen(life).length ? 'Accepted' : age === 17 && k ? 'Apply' : undefined} onClick={() => open('education')} />
         <MenuRow dim={age < 16 || ball} icon={icons.tag} title="Jobs" note={ball ? later : age < 16 ? 'Openings show up at 16' : career.retired ? 'You are retired' : `${career.openings.length} openings, ${ready === 0 ? 'none you qualify for yet' : `${ready} you qualify for`}`} tag={!job && !student && age >= 18 && !career.retired ? 'Apply' : undefined} onClick={() => open('jobs')} />
         <MenuRow dim={age < 14 || ball} icon={icons.clock} title="Part-Time Jobs" note={ball ? later : part ? `${part.title}, $${hourly(life, part).toFixed(2)} an hour` : age < 14 ? 'From 14' : 'A few hours a week, by the hour'} onClick={() => open('parttime')} />
         <MenuRow dim={!gigs(life).length} icon={icons.gig} title="Gigs" note={age < 6 ? 'From 6' : 'Quick money, no boss'} onClick={() => open('gigs')} />
