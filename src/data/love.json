@@ -114,7 +114,7 @@
     "check": "USDA's figure in 2025 dollars is $18,761 a year. Housing and child care are counted separately in the game, so they are taken out here.",
     "base": 10600,
     "teen": 1.18,
-    "style": {"frugal": 0.72, "normal": 1, "comfortable": 1.35, "lavish": 2.3},
+    "style": {"frugal": 0.72, "normal": 1, "comfortable": 1.35, "lavish": 2.3, "star": 3.2},
     "most": 6
   },
   "care": {

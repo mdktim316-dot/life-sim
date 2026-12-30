@@ -10,7 +10,8 @@ import { isStudent } from '../../engine/systems/loans'
 import { cardLimit } from '../../engine/systems/wallet'
 import { careerById } from '../../engine/data'
 import { carsValue, firmValue, homesValue, invested, netWorth, sum, totalDebt } from '../../engine/util'
-import { Cushion, InvestPanel } from '../Budget'
+import { Cushion, Helpers, InvestPanel } from '../Budget'
+import { StockList } from './AeroScreen'
 import { freeCash } from '../../engine/systems/budget'
 import { AmountSheet, Bar, Details, Page, Pick, Row, Section, Sheet, Slide, Sure, Toggle } from '../parts'
 import { NetWorthChart } from '../NetWorthChart'
@@ -81,6 +82,7 @@ export function InvestScreen({ life }: { life: Life }) {
     <Page title="Investments">
       <div className="hero"><small>Invested</small><strong>{money(invested(life))}</strong>{m.sheet && <span className={m.sheet.growth < 0 ? 'bad' : 'good'}>{m.sheet.growth < 0 ? 'Lost' : 'Gained'} {money(Math.abs(m.sheet.growth))} in the market last year</span>}</div>
       <InvestPanel life={life} />
+      <Helpers life={life} />
       <Section title="Retirement saving" aside="Every year">
         <Slide label="401(k)" value={m.save.k401} max={0.4} step={0.01} show={n => pct(n)} onSet={value => act({ t: 'save', key: 'k401', value })}
           note={pay ? `${money(k401Now)} a year before tax.${terms.rate ? missing ? ` You are giving up ${money((terms.upTo - m.save.k401) * pay * terms.rate)} a year of free match. Go to ${pct(terms.upTo)}.` : ' You get all of the employer match.' : ' No match at this job.'}` : 'Starts when you have a paycheck.'} />
@@ -101,9 +103,11 @@ export function InvestScreen({ life }: { life: Life }) {
         <Row label="Roth IRA" note={`${money(m.rothBasis)} you can take back tax free`} value={money(m.roth)} />
         <div className="chips"><button disabled={m.k401 < 1} onClick={() => setMove('k401')}>Take from 401(k)</button><button disabled={m.roth < 1} onClick={() => setMove('roth')}>Take from Roth</button></div>
         {m.firmCapital > 0 && <Row label="Firm capital" note="Comes back when you leave" value={money(m.firmCapital)} />}
+        {!!life.career.job?.firm?.fund && <button className="rowlink" onClick={() => open('firm')}><Row label="Saved in the business" note="It stays there until you take it out" value={money(life.career.job.firm.fund)} /></button>}
         {m.benefit > 0 && <Row label="Social Security" note="Every year for life" value={money(m.benefit)} />}
         {m.pension > 0 && <Row label="Pension" note="Every year for life" value={money(m.pension)} />}
       </Section>
+      <StockList life={life} />
       {move === 'sell' && <AmountSheet title="Sell investments" verb="Sell" max={m.brokerage} note={n => `About ${money(n * Math.max(0, 1 - m.basis / m.brokerage) * TAXES.capitalGains.rate)} goes to tax on the gains.`} onDone={n => act({ t: 'invest', amount: -n })} onClose={() => setMove(null)} />}
       {move === 'k401' && <AmountSheet title="Take from your 401(k)" verb="Withdraw" max={m.k401} note={n => { const t = federalTax(pay + n) - federalTax(pay) + stateTax(pay + n, stateOf(life.city)) - stateTax(pay, stateOf(life.city)); const p = life.age < TAXES.retirement.penaltyFreeAge ? n * TAXES.retirement.earlyPenalty : 0; return `You keep about ${money(n - t - p)}. ${money(t)} goes to tax${p ? ` and ${money(p)} is penalty` : ''}.` }} onDone={amount => act({ t: 'withdraw401k', amount })} onClose={() => setMove(null)} />}
       {move === 'roth' && <AmountSheet title="Take from your Roth" verb="Withdraw" max={m.roth} note={n => (life.age >= TAXES.retirement.penaltyFreeAge || n <= m.rothBasis ? 'No tax and no penalty.' : `${money(n - m.rothBasis)} of that is growth, and you would owe tax and a penalty on it.`)} onDone={amount => act({ t: 'withdrawRoth', amount })} onClose={() => setMove(null)} />}

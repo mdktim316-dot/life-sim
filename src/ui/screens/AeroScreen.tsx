@@ -5,7 +5,7 @@ import { CLEAR_WORDS, JUDGE_TIP, aeroKind, aeroMoves, aeroRow, aeroTitle, buildO
 import { Bar, Details, MenuRow, Needs, Page, Row, Section, Sheet, Status, Sure } from '../parts'
 import { icons } from '../icons'
 import { money, plural, short } from '../format'
-import { act } from '../store'
+import { act, open } from '../store'
 
 const upper = (s: string) => s.replace(/^[a-z]/, c => c.toUpperCase())
 const healthWord = (n: number) => (n >= 75 ? 'Strong' : n >= 55 ? 'On track' : n >= 38 ? 'Behind' : 'In trouble')
@@ -14,7 +14,6 @@ const judgeWord = (n: number) => (n >= 85 ? 'People bring you theirs' : n >= 68 
 /** The program you are on, how good your calls are, the clearance, the stock and every move the job allows. */
 export function AeroScreen({ life }: { life: Life }) {
   const [pick, setPick] = useState<string | null>(null)
-  const [sell, setSell] = useState<string | null>(null)
   const a = life.career.aero
   const job = life.career.job
   if (!a) return <Page title="Aerospace"><p className="note pad">You have not worked in aerospace yet.</p></Page>
@@ -24,7 +23,6 @@ export function AeroScreen({ life }: { life: Life }) {
   const moves = aeroMoves(life)
   const move = moves.find(m => m.id === pick)
   const stock = a.stock.filter(s => s.value > 0)
-  const selling = stock.find(s => s.employer === sell)
   const clear = kind === 'defense' || a.clear.state !== 'none'
   const end = ladderEnd(life)
   const row = (m: Move) => <MenuRow key={m.id} dim={m.standing.status !== 'ready'} title={m.name} note={<>{m.detail}{m.standing.status !== 'ready' && <> <Status s={m.standing} /></>}</>} onClick={() => setPick(m.id)} />
@@ -56,16 +54,24 @@ export function AeroScreen({ life }: { life: Life }) {
           <Needs s={clearStanding(life)} />
         </Section>
       )}
-      {stock.length > 0 && (
-        <Section title="Company stock">
-          <nav className="menulist flat">{stock.map(s => <MenuRow key={s.employer} dim={!stockOpen(s)} title={s.employer} right={short(s.value)} note={stockOpen(s) ? 'You can sell it this year' : AERO.kinds[employerOf(s.employer).kind].madeup ? 'Worth this on paper. It pays only if somebody buys the company or it goes public' : 'Private. A window to sell opens every few years'} onClick={() => stockOpen(s) && setSell(s.employer)} />)}</nav>
-        </Section>
-      )}
+      {stock.length > 0 && <nav className="menulist flat"><MenuRow icon={icons.money} title="Company stock" note={`${money(stock.reduce((n, x) => n + x.value, 0))}${stock.some(stockOpen) ? ', and some of it can be sold this year' : ' on paper'}. It is with your investments`} onClick={() => open('invest')} /></nav>}
       {job && kind && !astro && <Steps life={life} note={end} />}
       <Words />
       {move && <MoveSheet m={move} onClose={() => setPick(null)} />}
-      {selling && <Sure strip="green" title={`Sell your ${selling.employer} stock?`} yes="Sell it" text={`It is worth ${money(selling.value)}. After ${Math.round(AERO.moves.sell.tax * 100)}% for taxes you keep about ${money(selling.value * (1 - AERO.moves.sell.tax))}.`} onYes={() => act({ t: 'aero', id: `sell:${selling.employer}` })} onClose={() => setSell(null)} />}
     </Page>
+  )
+}
+/** Stock from every aerospace job, on the investing page with everything else you own. */
+export function StockList({ life }: { life: Life }) {
+  const [sell, setSell] = useState<string | null>(null)
+  const stock = (life.career.aero?.stock ?? []).filter(s => s.value > 0)
+  const selling = stock.find(s => s.employer === sell)
+  if (!stock.length) return null
+  return (
+    <Section title="Company stock">
+      <nav className="menulist flat">{stock.map(s => <MenuRow key={s.employer} dim={!stockOpen(s)} title={s.employer} right={short(s.value)} note={stockOpen(s) ? 'You can sell it this year' : AERO.kinds[employerOf(s.employer).kind].madeup ? 'Worth this on paper. It pays only if somebody buys the company or it goes public' : 'Private. A window to sell opens every few years'} onClick={() => stockOpen(s) && setSell(s.employer)} />)}</nav>
+      {selling && <Sure strip="green" title={`Sell your ${selling.employer} stock?`} yes="Sell it" text={`It is worth ${money(selling.value)}. After ${Math.round(AERO.moves.sell.tax * 100)}% for taxes you keep about ${money(selling.value * (1 - AERO.moves.sell.tax))}.`} onYes={() => act({ t: 'aero', id: `sell:${selling.employer}` })} onClose={() => setSell(null)} />}
+    </Section>
   )
 }
 const GO: Record<string, string> = { lead: 'Move to management', bench: 'Go back', clear: 'Fill in the form', night: 'Sign up', tps: 'Apply', astronaut: 'Send it in' }

@@ -48,10 +48,10 @@ export function playSport(seed: number, sport: SportId, she: boolean, kind: Play
     if (active(life)) {
       act({ t: 'teamWork', value: kind === 'casual' ? 'practice' : 'hard' })
       if (!life.sport.pro!.focus.length) for (const id of kind === 'max' ? ['skills', 'film'] : kind === 'hard' ? ['skills', 'body'] : ['rest']) act({ t: 'proFocus', id, on: true })
-      if (purse === 'careful') { act({ t: 'spend', value: 'saver' }); act({ t: 'adviser', id: 'planner' }) }
-      if (purse === 'loose') { act({ t: 'spend', value: 'star' }); act({ t: 'adviser', id: 'friend' }) }
+      if (purse === 'careful') { act({ t: 'lifestyle', value: 'frugal' }); act({ t: 'adviser', id: 'planner' }) }
+      if (purse === 'loose') { act({ t: 'lifestyle', value: 'star' }); act({ t: 'adviser', id: 'friend' }) }
     }
-    if (life.sport.pro?.at === 'done' && purse === 'careful' && life.sport.pro.habit > 60000) act({ t: 'cutBack' })
+    if (life.sport.pro?.at === 'done' && purse === 'careful' && life.money.habit > 60000) act({ t: 'cutBack' })
     void playing
     watch?.(life)
     act({ t: 'age' })

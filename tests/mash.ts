@@ -36,8 +36,8 @@ function flight(life: Life, rng: Rng): Action[] {
 function star(rng: Rng): Action[] {
   const v = rng.chance(0.5)
   return [
-    { t: 'proFocus', id: rng.pick(PROS.focus.list).id, on: v }, { t: 'playHurt', value: v }, { t: 'winter', value: v }, { t: 'agent', id: rng.pick(['self', 'small', 'big']) }, { t: 'spend', value: rng.pick(['saver', 'steady', 'star']) },
-    { t: 'adviser', id: rng.pick(['none', 'planner', 'friend']) }, { t: 'teamWork', value: rng.pick(['coast', 'practice', 'hard']) }, rng.pick([{ t: 'askTrade' }, { t: 'cutBack' }, { t: 'stopKin' }, { t: 'enterDraft' }] as Action[]), ...(rng.chance(0.03) ? [{ t: 'hangUp' as const }] : []),
+    { t: 'proFocus', id: rng.pick(PROS.focus.list).id, on: v }, { t: 'playHurt', value: v }, { t: 'winter', value: v }, { t: 'agent', id: rng.pick(['self', 'small', 'big']) },
+    { t: 'adviser', id: rng.pick(['none', 'planner', 'seller', 'friend']) }, { t: 'teamWork', value: rng.pick(['coast', 'practice', 'hard']) }, rng.pick([{ t: 'askTrade' }, { t: 'cutBack' }, { t: 'stopKin' }, { t: 'enterDraft' }] as Action[]), ...(rng.chance(0.03) ? [{ t: 'hangUp' as const }] : []),
   ]
 }
 /** Every kind of thing a player can tap this year, sensible or not. The first list is most of it, the second is people, paths and errands. */
@@ -46,7 +46,7 @@ export function moves(life: Life, rng: Rng, all = true): Action[] {
   const lot = listings(life, rng.pick(DEALERS).id)
   const street = homeListings(life, rng.pick(AGENTS).id)
   const wild: Action[] = [
-    { t: 'effort', value: rng.pick(['low', 'mid', 'high']) }, { t: 'lifestyle', value: rng.pick(['frugal', 'normal', 'comfortable', 'lavish']) }, { t: 'housing', value: rng.pick(['parents', 'roommates', 'alone']) },
+    { t: 'effort', value: rng.pick(['low', 'mid', 'high']) }, { t: 'lifestyle', value: rng.pick(['frugal', 'normal', 'comfortable', 'lavish', 'star']) }, { t: 'housing', value: rng.pick(['parents', 'roommates', 'alone']) },
     { t: 'freeTime', value: rng.pick(['people', 'fitness', 'learning', 'rest']) }, { t: 'move', city: rng.pick(['denver', 'toledo', 'new_york']) }, { t: 'save', key: rng.pick(['k401', 'roth', 'brokerage']), value: rng.next() }, { t: 'mix', value: rng.pick(['growth', 'balanced', 'cautious']) },
     { t: 'invest', amount: rng.range(-50000, 50000) }, { t: 'withdraw401k', amount: rng.range(0, 30000) }, { t: 'withdrawRoth', amount: rng.range(0, 30000) }, { t: 'premed', value: true }, { t: 'studyMcat', value: true }, { t: 'cpaPlan', sections: ['FAR', 'REG', 'TCP'], study: rng.pick(['light', 'steady', 'all_in']) },
     { t: 'applyCollege', id: rng.pick([...colleges(life), ...gradSchools(life)]).id }, { t: 'enroll', id: rng.pick(colleges(life)).id }, { t: 'study', value: rng.pick(['hard', 'coast', 'slack']) }, { t: 'tutor', value: rng.chance(0.5) }, { t: 'club', value: rng.pick(['robotics', 'career', 'research', 'greek', 'council', null]) }, { t: 'crowd', value: rng.pick(CROWDS).id }, ...ball(life, rng), { t: 'hours', value: rng.pick(['none', 'few', 'lots']) }, { t: 'sat' }, { t: 'askRaise' }, { t: 'askPromotion' }, { t: 'track', id: rng.pick([...tracksFor(life).map(t => t.id), null]) }, { t: 'line', careerId: rng.pick(['public_tax', 'public_audit', 'public_advisory']) }, { t: 'moreClasses' }, { t: 'ged' }, { t: 'leaveSchool' }, { t: 'quitJob' }, { t: 'bankruptcy' }, { t: 'retire' }, { t: 'extraCover', value: rng.chance(0.5) }, { t: 'insured', value: rng.chance(0.5) },

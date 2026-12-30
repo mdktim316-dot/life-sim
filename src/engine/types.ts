@@ -5,7 +5,7 @@ export type Stats = Record<StatKey, number>
 export type Wealth = 'poor' | 'working' | 'middle' | 'upper' | 'rich'
 /** Everyone new is one of the first two. `they` only lives on in saves from before version 13. */
 export type Pronoun = 'she' | 'he' | 'they'
-export type Lifestyle = 'frugal' | 'normal' | 'comfortable' | 'lavish'
+export type Lifestyle = 'frugal' | 'normal' | 'comfortable' | 'lavish' | 'star'
 export type Housing = 'parents' | 'campus' | 'roommates' | 'alone' | 'barracks' | 'own' | 'couch' | 'homeless'
 export type Study = 'slack' | 'coast' | 'hard'
 export type Hours = 'none' | 'few' | 'lots'
@@ -170,6 +170,10 @@ export interface Money {
   studentPlan: 'auto' | 'standard' | 'income'; insured: boolean
   goals: Goal[]; sheet: YearSheet | null; bankruptAge: number | null; benefit: number; pension: number
   trust?: number // left to you before you were 18, and out of reach until then
+  /** What the good life costs a year on top of ordinary living, and what you give family a year. Both go on after the pay stops */
+  habit: number; kin: number
+  /** Who looks after the money and what they cost you last year. held is what the friend says you have with them, lent the turn it started */
+  who: 'none' | 'planner' | 'seller' | 'friend'; held: number; lent: number | null; fee: number
 }
 export interface Car {
   id: string; modelId: string; color: string; boughtAge: number; paid: number; value: number; miles: number
@@ -275,7 +279,6 @@ export interface Team {
 export type League = 'nfl' | 'nba' | 'wnba'
 /** A contract. pays is every year of it, n is the one you are in, safe is what they owe you even if they let you go. */
 export interface Deal { kind: 'rookie' | 'min' | 'market' | 'farm' | 'twoWay' | 'abroad'; pays: number[]; n: number; safe: number }
-export type Spend = 'saver' | 'steady' | 'star'
 /** A pro career, from draft night to whatever you do with the money. pros.json holds the rules. */
 export interface Pro {
   league: League; sport: SportId; pos: string
@@ -284,8 +287,6 @@ export interface Pro {
   since: number; pick: number | null; seasons: number; here: number; idle: number
   agent: 'big' | 'small' | 'self'; focus: string[]; tough: boolean; winter: boolean; asked: boolean
   chem: number; wear: number; fans: number
-  /** How you live, what that costs a year now, what you give family a year, and who looks after the money */
-  spend: Spend; habit: number; kin: number; who: 'none' | 'planner' | 'friend'; /** What the friend says you have with them, and the turn it started */ held: number; lent: number | null
   earned: number; ads: number; points: number; rings: number; mvps: number; stars: number; hall: 'open' | 'in' | 'out'; left: number | null
 }
 export interface Season { age: number; at: Team['at'] | 'pro'; team: string; sport: SportId; pos: string; role: TeamRole; line: string; record: string; awards: string[]; title?: true }
@@ -319,8 +320,7 @@ export type Action =
   | { t: 'playHurt'; value: boolean }
   | { t: 'winter'; value: boolean }
   | { t: 'agent'; id: Pro['agent'] }
-  | { t: 'spend'; value: Spend }
-  | { t: 'adviser'; id: Pro['who'] }
+  | { t: 'adviser'; id: Money['who'] }
   | { t: 'cutBack' }
   | { t: 'stopKin' }
   | { t: 'askTrade' }
@@ -450,7 +450,7 @@ export interface Cond {
   /** Seasons on a pro roster, seasons of college ball, and how many people know your name */
   pro?: Range; ball?: Range; fans?: Range
   /** A pro career: where it is now, and everything a pro has to live with. after is years since the last game */
-  play?: { at?: Pro['at'][]; league?: League[]; role?: TeamRole[]; pos?: string[]; season?: Range; after?: Range; wear?: Range; habit?: Range; kin?: Range; earned?: Range; who?: Pro['who'][]; spend?: Spend[]; left?: Range }
+  play?: { at?: Pro['at'][]; league?: League[]; role?: TeamRole[]; pos?: string[]; season?: Range; after?: Range; wear?: Range; habit?: Range; kin?: Range; earned?: Range; who?: Money['who'][]; left?: Range }
   /** Your own business: how many places it has, and whether a grown child works in it */
   places?: Range; kin?: boolean
   /** Years on a student rocket, airplane or wind tunnel */
@@ -470,7 +470,7 @@ export interface Fx {
   /** How well known you are at school, how well your professors know you, and a club that takes you in */
   pop?: number; prof?: number; club?: string; /** On a team: skill, training and what scouts think */ skill?: number; fit?: number; scout?: number
   /** Playing for a living: kin is a share of this year's pay you give family every year (-1 ends it), habit moves what the good life costs, held is a share pulled out of the friend's fund */
-  pro?: { kin?: number; habit?: number; fans?: number; chem?: number; wear?: number; who?: Pro['who']; held?: number; points?: number }
+  pro?: { kin?: number; habit?: number; fans?: number; chem?: number; wear?: number; who?: Money['who']; held?: number; points?: number }
   /** The car or the person a storyline has been about becomes yours */
   car?: { condition: number; note: string }; found?: boolean
   /** The place you rent: what it costs, what shape it is in, how safe the block is. out means you have to leave it, neighbor turns the one next door into a friend */

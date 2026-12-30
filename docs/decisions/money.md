@@ -17,7 +17,10 @@
 
 ## Living
 
-- Four levels: frugal, normal, comfortable, lavish. Each is a base amount plus a share of income, so lifestyle grows with pay. Rent is separate, it is the place you picked.
+- **One lifestyle setting, at the top of Assets, for every career.** Frugal, normal, comfortable, lavish and star. Each is a base amount plus a share of income up to $400,000. Rent is separate, it is the place you picked.
+- **Star** opens at $400,000 a year or a net worth of $4 million, in any job. Once picked it stays open, even after the money is gone.
+- **Income past $400,000 turns into habits** ("the good life"), at the same share for each level and 33% for star. They climb 70% of the way in a year, fall 18% a year at most, and go on after the pay stops. Cutting back takes 75% off once a year. Family help sits next to it and goes on until you say stop.
+- **Going broke** is the good life still running with nothing in cash or investments after a year that came up short. It can happen to anyone. In the sim about half of the reckless athletes with the friend's fund go broke and none of the careful ones do.
 - Lifestyle costs something in school too. Room and board covers a normal life, frugal gives some back and anything above normal is yours to pay.
 - Moving to another city costs $3,500.
 
@@ -35,6 +38,11 @@
 - **Assets, Economy** shows what is going on, which fields are hiring or cutting, this year's numbers and two charts for your whole life. The log gets one line when a trend starts and one when it ends, higher up if it is about your field.
 - An investment year makes the news at +14% or better, or -7% or worse, once you have $3,000 invested. Home prices make it at +7.5% or -5.5%.
 
+## Who looks after it
+
+- One investing page, under Assets, for every career. Anybody with $100,000 in cash and investments can hire one of three: a fee-only planner (1% a year, invests spare cash, cuts impulse buys), a wealth manager on commission (no bill, a 5.5% sales charge and 1.8% a year inside the funds), or a family friend whose fund is gone in three to seven years. The page shows what the first two cost last year.
+- Company stock from aerospace jobs and money saved in a business show there too. The career pages link to it.
+
 ## Showing it
 
 - Payout cards show what came in or went out next to the old and new balance, signed, so color is never the only sign. Gigs show earnings and expenses separately.
@@ -46,5 +54,6 @@
 ## How to change it
 
 - All money is in 2027 dollars and the game never shows a calendar year.
+- Lifestyle past $400,000, advisers and going broke are in `purse.json` and `systems/purse.ts`, kept on `life.money`. Never put a money setting on a career's own page. `npx tsx sim/pros.ts 24 60` shows who goes broke.
 - Taxes are in `taxes.json`, loans in `loans.json`, living costs in `balance/normal.json`, trends in `economy.json`. `groups` says which fields a trend moves. Events can ask for one with `trend`.
 - Every pay change goes through `payLine` in `actions.ts`, so they all get the same line in the log.

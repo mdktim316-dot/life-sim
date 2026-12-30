@@ -1,0 +1,79 @@
+{
+  "source": "tuning",
+  "note": "What a lot of money does, for anybody who has it. Pay up to plain only moves ordinary living costs. Above that a share of it turns into habits: the share is pct for the level in balance/normal.json, or star.share for the top one. Habits go up fast (up), come down slow (drop a year), and outlast the pay.",
+  "plain": 400000,
+  "up": 0.7,
+  "drop": 0.18,
+  "cut": 0.75,
+  "cutHappy": -5,
+  "no": -12,
+  "star": {
+    "source": "https://www.nber.org/papers/w21085",
+    "check": "A study of players drafted from 1996 to 2003 found 15.7% had filed for bankruptcy 12 years after they stopped, no matter how much they had made. The shares here are ours.",
+    "note": "income or net opens it. floor is the least it costs a year on top of ordinary living, worth the share of cash and investments it burns when nothing is coming in.",
+    "income": 400000,
+    "net": 4000000,
+    "share": 0.33,
+    "worth": 0.05,
+    "floor": 150000
+  },
+  "helpers": {
+    "source": "tuning",
+    "check": "Fees are typical ones: about 1% a year for a fee-only planner, a sales charge of up to 5.75% and a fund cost near 1.8% for funds sold on commission. Not confirmed against a source yet.",
+    "note": "take is the share of half of this year's pay they move, idle the share of cash sitting around, load what comes off the top of every dollar moved, fee a year of what they look after, leak what is left of impulse buys with somebody watching.",
+    "min": 100000,
+    "cushion": 40000,
+    "list": [
+      {
+        "id": "none",
+        "name": "Nobody",
+        "detail": "You do it yourself"
+      },
+      {
+        "id": "planner",
+        "name": "A fee-only planner",
+        "detail": "Licensed, and paid by you alone. A bill for 1% a year. Moves spare cash into index funds and cuts impulse buys",
+        "take": 0.5,
+        "idle": 0.2,
+        "fee": 0.01,
+        "leak": 0.6
+      },
+      {
+        "id": "seller",
+        "name": "A wealth manager on commission",
+        "detail": "Nice office, no bill. The funds pay for all of it",
+        "take": 0.5,
+        "idle": 0.2,
+        "load": 0.055,
+        "fee": 0.018
+      },
+      {
+        "id": "friend",
+        "name": "A friend of the family",
+        "detail": "No license you can look up. Says he can get you 14% a year",
+        "take": 0.3,
+        "idle": 0.05,
+        "shows": 0.14,
+        "years": [
+          3,
+          7
+        ]
+      }
+    ]
+  },
+  "lines": {
+    "fund": "The fund your family friend ran turned out to be nothing. {money} of yours was in it.",
+    "friend": [
+      "Your family friend says you are up 14%. The statement says {money}.",
+      "The new statement says {money}. It came as a photo of a screen.",
+      "You asked your family friend for the paperwork. He sent {money} on a page with no letterhead.",
+      "On paper your family friend has you at {money}. He picked up lunch."
+    ],
+    "broke": "The money ran out. The big house, the cars and the boat went back. What is left of the good life costs {money} a year.",
+    "brokeAgain": [
+      "The money ran out again. What is left of the good life costs {money} a year.",
+      "You sold the last of the big things. It still costs {money} a year.",
+      "Another account hit zero. The good life is down to {money} a year."
+    ]
+  }
+}

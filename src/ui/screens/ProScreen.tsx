@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { Life } from '../../engine'
 import { PROS, SPORTS, sportPos } from '../../engine/data'
-import type { Pro, Spend, TeamWork } from '../../engine/types'
+import type { Pro, TeamWork } from '../../engine/types'
 import { LEAGUE, athletic, pickWords, roleAt, roleName, skillOf, yearsOfBall } from '../../engine/systems/sport'
-import { active, agentOf, canDraft, draftStanding, feeOf, habitGoal, payNow, primeOf, proCeiling, projection, proHurt, proNext, proSkill, proStep, roadStanding, rulesOf, runway, wearOf, worth, yearsLeftOn } from '../../engine/systems/pro'
+import { active, agentOf, canDraft, draftStanding, feeOf, payNow, primeOf, proCeiling, projection, proHurt, proNext, proSkill, proStep, roadStanding, rulesOf, wearOf, worth, yearsLeftOn } from '../../engine/systems/pro'
 import { judge } from '../../engine/req'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sure, Toggle } from '../parts'
 import { icons } from '../icons'
@@ -60,7 +60,7 @@ function Playing({ life, pro }: { life: Life; pro: Pro }) {
         {pro.at === 'team' && <p className="note">Teams cut players under {rules.bar}. Meet a bar and the spot is yours.</p>}
       </Section>
       <Contract life={life} pro={pro} />
-      <nav className="menulist flat"><MenuRow icon={icons.bank} title="Your money" note={`${money(pro.habit + pro.kin)} a year on the good life and family`} onClick={() => open('promoney')} /></nav>
+      <MoneyLink life={life} />
       <Section title="Your body">
         <div className="meter stat"><span>Wear<small>Every {PROS.prime.wear} points of it ages you a year</small></span><Bar value={pro.wear} tone="owe" /><b>{Math.round(pro.wear)}</b></div>
         {pro.at === 'team' && <div className="meter stat"><span>Chemistry<small>With this team. It helps you win</small></span><Bar value={pro.chem} tone="own" /><b>{Math.round(pro.chem)}</b></div>}
@@ -90,6 +90,7 @@ function Contract({ life, pro }: { life: Life; pro: Pro }) {
         <Row label="This season" note={feeOf(pro) ? `Before taxes and ${money(payNow(pro) * feeOf(pro))} to your agent` : 'Before taxes'} value={money(payNow(pro))} />
         <Row label={left > 1 ? `${left} years left` : 'Last year of the deal'} note={left > 1 ? 'With this one' : 'Free agency comes after it'} value={money(sumOf(deal.pays.slice(deal.n)))} />
         {pro.at === 'team' && <Row label="Yours if they cut you" value={money(deal.safe)} />}
+        {pro.ads > 0 && <Row label="Endorsements" note="Last year. Fans bring them" value={money(pro.ads)} />}
       </> : <p className="note">Teams call after the season. A roster spot takes a skill of {rulesOf(pro.league).bar}.</p>}
       {pro.at === 'team' && <Row label="What you would sign for today" note="A year, on the open market" value={money(proSkill(life) >= rulesOf(pro.league).bar ? worth(life) : 0)} />}
       <Pick label="Agent" value={pro.agent} onPick={id => act({ t: 'agent', id })} options={PROS.agents.map(a => ({ id: a.id as Pro['agent'], label: a.id === 'big' ? 'Big agency' : a.id === 'small' ? 'Small agent' : 'Nobody' }))} />
@@ -120,64 +121,18 @@ function Retired({ life, pro }: { life: Life; pro: Pro }) {
         <strong>{pro.seasons ? plural(pro.seasons, 'season') : 'Never on a roster'}</strong>
         <span className="muted">{pro.left !== null ? `You stopped at ${pro.left}.` : ''} {pro.earned ? `You made ${money(pro.earned)} playing.` : ''}</span>
       </div>
-      <nav className="menulist flat"><MenuRow icon={icons.bank} title="Your money" note={pro.habit + pro.kin > 0 ? `The good life still costs ${money(pro.habit + pro.kin)} a year` : 'No old habits left to pay for'} onClick={() => open('promoney')} /></nav>
+      <MoneyLink life={life} />
       <Record life={life} pro={pro} />
       <Seasons life={life} />
     </Page>
   )
 }
 
-/** Where the money goes, which is what decides how this ends. */
-export function ProMoneyScreen({ life }: { life: Life }) {
-  const [cut, setCut] = useState(false)
-  const pro = life.sport.pro
-  if (!pro) return <RoadScreen life={life} />
-  const on = active(life)
-  const cost = pro.habit + pro.kin
-  const years = runway(life)
-  const thin = years < 3 && cost > 20000
-  const pay = payNow(pro)
-  return (
-    <Page title="Your money" aside={on ? undefined : 'After playing'}>
-      <div className="hero small">
-        <small>The good life costs</small>
-        <strong>{money(cost)} a year</strong>
-        <span className="muted">{cost < 1000 ? 'Nothing past ordinary bills.' : on ? `It is on top of ordinary bills, and it does not stop when the pay does.` : `The pay stopped. This falls ${Math.round(PROS.spend.drop * 100)}% a year unless you cut it.`}</span>
-      </div>
-      <p className={thin ? 'warn' : 'note'}>{years > 40 ? 'If the pay stopped today, your savings would outlast you.' : `If the pay stopped today, your savings would cover ${years < 1 ? 'less than a year' : `about ${plural(Math.round(years), 'year')}`} of this.`}</p>
-      {on && (
-        <Section title="How you live" aside="Heading for, a year">
-          <Efforts label="How you live" value={pro.spend} onPick={(value: Spend) => act({ t: 'spend', value })} options={PROS.spend.list.map(s => ({ id: s.id as Spend, label: s.name, big: short(habitGoal(life, s.id as Spend)), under: s.detail }))} />
-        </Section>
-      )}
-      {on && pay > 0 && (
-        <Section title="This year">
-          <Row label="Salary" value={money(pay)} />
-          {pro.ads > 0 && <Row label="Endorsements" note="Last year. Fans bring them" value={money(pro.ads)} />}
-          {feeOf(pro) > 0 && <Row label="Agent" value={`-${money(pay * feeOf(pro))}`} />}
-        </Section>
-      )}
-      <Section title="Who looks after it">
-        <div className="list pick1">
-          {PROS.money.list.map(m => {
-            const gone = m.id === 'friend' && 'fund_gone' in life.memory.flags
-            return <button key={m.id} aria-pressed={pro.who === m.id} disabled={gone} onClick={() => act({ t: 'adviser', id: m.id as Pro['who'] })}><span>{m.name}<small>{gone ? 'His number is disconnected' : m.detail}</small></span>{m.id === 'friend' && pro.held > 0 && <b>{money(pro.held)}<small>on paper</small></b>}</button>
-          })}
-        </div>
-      </Section>
-      {pro.kin > 0 && (
-        <Section title="Family you help">
-          <Row label="Every year" note="You said yes, and it never stopped" value={money(pro.kin)} />
-          <button className="ghost wide" onClick={() => act({ t: 'stopKin' })}>Tell them it has to stop</button>
-        </Section>
-      )}
-      {pro.habit >= 5000 && <button className="ghost wide" disabled={life.memory.flags.cut_star === life.turn} onClick={() => setCut(true)}>{life.memory.flags.cut_star === life.turn ? 'You cut back this year' : `Cut back, to about ${money(pro.habit * (1 - PROS.spend.cut))} a year`}</button>}
-      <p className="note">Almost one in six pro football players in one study filed for bankruptcy within twelve years of stopping. What they had made did not change the odds.</p>
-      {cut && <Sure title="Cut back?" yes="Cut back" text={`The second house and most of the cars go. It takes ${-PROS.spend.cutHappy} off your happiness and most of the cost with it.`} onYes={() => act({ t: 'cutBack' })} onClose={() => setCut(false)} />}
-    </Page>
-  )
+/** What you do with it is on the same page as everybody else's. */
+function MoneyLink({ life }: { life: Life }) {
+  const cost = life.money.habit + life.money.kin
+  return <nav className="menulist flat"><MenuRow icon={icons.bank} title="Your money" note={cost > 0 ? `The good life and family cost ${money(cost)} a year. How you live and who invests it are under Assets` : 'How you live and who invests it are under Assets'} onClick={() => open('assets')} /></nav>
 }
-const short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : `$${Math.round(n / 1000)}K`)
 
 /** The whole road, from a middle school tryout to a roster spot, with what is left to do. */
 export function RoadScreen({ life }: { life: Life }) {

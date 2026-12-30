@@ -7,8 +7,9 @@ import { settle } from './systems/people'
 import { snapshot } from './advance'
 import { pickUp } from './heir'
 import { newAthlete } from './systems/sport'
+import { noPurse } from './systems/purse'
 
-export const SAVE_VERSION = 23
+export const SAVE_VERSION = 24
 
 export const noLove = (): Love => ({ hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
@@ -55,7 +56,7 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
     },
     money: {
       cash: 0, brokerage: 0, basis: 0, k401: 0, roth: 0, rothBasis: 0, firmCapital: 0, card: 0, loans: [], mix: 'growth', save: { k401: 0.06, roth: 0, brokerage: 0 },
-      studentPlan: 'auto', insured: true, goals: [], sheet: null, bankruptAge: null, benefit: 0, pension: 0,
+      studentPlan: 'auto', insured: true, goals: [], sheet: null, bankruptAge: null, benefit: 0, pension: 0, ...noPurse(),
     },
     garage: [], pastCars: [], homes: [], pastHomes: [], lot: { turn: 0, inspected: [], haggled: {}, gone: [] }, place: null, nest: null, people: [], love: noLove(), world: { phase: 'normal', phaseYears: 1, stock: 0.07, bond: 0.02, prevStock: 0.07, recessions: 0, homes: 1, homeGrowth: 0, trend: null, rest: 0, past: [] },
     memory: { flags: {}, seen: {}, scheduled: [] }, pending: [], log: [], snapshots: [], sport: newAthlete(),

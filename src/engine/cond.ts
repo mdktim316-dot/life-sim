@@ -154,8 +154,8 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.play) {
     const p = c.play
     if (!pro || (p.at ? !p.at.includes(pro.at) : p.after ? pro.at !== 'done' : pro.at === 'done')) return false
-    if ((p.league && !p.league.includes(pro.league)) || (p.role && !(pro.at === 'team' && p.role.includes(pro.role))) || (p.pos && !p.pos.includes(pro.pos)) || (p.who && !p.who.includes(pro.who)) || (p.spend && !p.spend.includes(pro.spend))) return false
-    if (!inRange(pro.seasons, p.season) || !inRange(pro.wear, p.wear) || !inRange(pro.habit, p.habit) || !inRange(pro.kin, p.kin) || !inRange(pro.earned, p.earned)) return false
+    if ((p.league && !p.league.includes(pro.league)) || (p.role && !(pro.at === 'team' && p.role.includes(pro.role))) || (p.pos && !p.pos.includes(pro.pos)) || (p.who && !p.who.includes(life.money.who))) return false
+    if (!inRange(pro.seasons, p.season) || !inRange(pro.wear, p.wear) || !inRange(life.money.habit, p.habit) || !inRange(life.money.kin, p.kin) || !inRange(pro.earned, p.earned)) return false
     if (p.left && !(pro.deal && inRange(pro.deal.pays.length - pro.deal.n, p.left))) return false
     if (p.after && !inRange(life.age - (pro.left ?? life.age), p.after)) return false
   }

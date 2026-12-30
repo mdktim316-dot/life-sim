@@ -161,6 +161,20 @@ export const migrations: Record<number, (life: any) => any> = {
     life.picks = life.log.filter((e: any) => e.title && e.pick).slice(-3).map((e: any) => ({ age: e.age, title: e.title, choice: e.pick }))
     return life
   },
+  // Version 24: one way to live and one place for money, whatever the career. A pro's own settings move over, and a big income already has habits
+  23: life => {
+    const { pro } = life.sport
+    const s = life.money.sheet
+    const gross = s ? s.salary + s.bonus + s.other + (s.spouse ?? 0) : 0
+    const habit = Math.round(Math.max(0, gross - 400000) * ({ frugal: 0.04, normal: 0.11, comfortable: 0.16, lavish: 0.26 }[life.lifestyle as string] ?? 0.11))
+    Object.assign(life.money, { habit, kin: 0, who: 'none', held: 0, lent: null, fee: 0 })
+    if (!pro) return life
+    const { spend, habit: old, kin, who, held, lent, ...rest } = pro
+    Object.assign(life.money, { habit: old, kin, who, held, lent })
+    if (spend === 'star' && pro.at !== 'done') life.lifestyle = 'star'
+    life.sport.pro = rest
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

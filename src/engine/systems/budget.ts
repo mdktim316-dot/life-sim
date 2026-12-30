@@ -9,6 +9,7 @@ import { effortOf } from './career'
 import { partPay } from './hiring'
 import { homesCost, rentIncome } from './homes'
 import { flows, rentCost, spread } from './money'
+import { habitGoal } from './purse'
 
 export type Line = [label: string, amount: number]
 export interface Budget {
@@ -63,7 +64,7 @@ export function budget(life: Life): Budget {
   const parts: Budget['parts'] = [
     { name: 'Taxes', lines: [['Federal income tax', f.fedTax], ['Social Security and Medicare', f.payroll], ['State tax', f.stTax], ['Taken out of your check', now ? side * 0.1 : 0]] },
     { name: 'Housing', lines: [['Rent', rent], ['Mortgage', mortgage], ['Property tax, insurance, upkeep', homes]] },
-    { name: 'Living costs', lines: [[now ? 'On top of room and board' : 'Food, fun and everything else', f.living], ['Health insurance', f.health], ['Impulse buys', slips]] },
+    { name: 'Living costs', lines: [[now ? 'On top of room and board' : 'Food, fun and everything else', f.living - f.habit - m.kin], ['The good life', f.habit], ['Family you help', m.kin], ['Health insurance', f.health], ['Impulse buys', slips]] },
     { name: 'Cars', lines: [['Insurance', car.insurance * mine], ['Gas', car.fuel * mine], ['Upkeep', car.upkeep * mine], ['Storage', car.storage * mine], ['Buses and rides', car.rides * mine]] },
     { name: 'Kids and support', lines: [['Home, food and activities', f.kids.home], ['Child care', f.kids.care], ['Their school', f.kids.school], ['Child support', f.kids.support], ['Alimony', f.kids.alimony]] },
     { name: 'School', lines: [['Your share of the cost', share], ['From savings or loans', -gap]] },
@@ -80,11 +81,11 @@ export function budget(life: Life): Budget {
 }
 export const freeCash = (life: Life) => budget(life).free
 
-/** Rent, food and fun for a year at each lifestyle. */
+/** Rent, food and fun for a year at each lifestyle, once the good life has caught up with it. */
 export const lifestyleCost = (life: Life, value: Life['lifestyle']) => {
   const b = { ...life, lifestyle: value }
   const f = flows(b, { salary: life.career.job?.pay ?? 0, bonus: 0, other: 0 }, !!life.edu.current, 0)
-  return Math.round(f.living + (life.edu.current ? 0 : rentCost(b)))
+  return Math.round(f.living - f.habit - life.money.kin + habitGoal(b, f.gross) + (life.edu.current ? 0 : rentCost(b)))
 }
 
 export type CushionWord = 'none' | 'thin' | 'fine'

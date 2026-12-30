@@ -36,7 +36,7 @@
         { "label": "Pay for classes in it first", "cost": "wage*0.4", "outcomes": [{ "text": "{sibling} took it as an insult for a month, and then took the classes. The new cards have a phone number that works.", "fx": { "rel": { "sibling": 8 }, "network": 4 } }] },
         { "label": "Ask for the cards back", "outcomes": [{ "text": "You got most of them. They still turn up at gas stations.", "fx": { "rel": { "sibling": -11 }, "stats": { "discipline": 2 } } }] }
       ] },
-    { "id": "pro_fourteen_percent", "title": "Fourteen percent", "topic": "pro", "tone": "mixed", "weight": 2.8, "when": { "notFlag": ["fund_gone"], "play": { "at": ["team", "farm", "abroad"], "season": [0, 8], "who": ["none", "planner"] } },
+    { "id": "pro_fourteen_percent", "title": "Fourteen percent", "topic": "pro", "tone": "mixed", "weight": 2.8, "when": { "notFlag": ["fund_gone"], "play": { "at": ["team", "farm", "abroad"], "season": [0, 8], "who": ["none", "planner", "seller"] } },
       "text": "{man} knows your family from church. He runs money at {client} and says it makes 14% every year, good years and bad. He has never brought up a fee.",
       "choices": [
         { "label": "Ask for his license number", "outcomes": [{ "text": "He said it was in the car. He was gone before the coffee came.", "fx": { "stats": { "discipline": 3, "smarts": 1 }, "rel": { "parents": -2 } } }] },
@@ -57,7 +57,7 @@
         { "label": "Say no, and promise to eat there", "outcomes": [{ "text": "You ate there every Tuesday until it closed. {teammate} never held it against you.", "fx": { "pro": { "chem": 3 }, "stats": { "discipline": 2 } } }] },
         { "label": "Ask to see who else is in", "outcomes": [{ "text": "Nobody else was in. You found that out in one phone call, and so did {teammate}.", "fx": { "stats": { "smarts": 1, "stress": 2 }, "network": 3 } }] }
       ] },
-    { "id": "pro_cut_it_in_half", "title": "Cut it in half", "topic": "pro", "tone": "good", "weight": 3, "when": { "play": { "at": ["team"], "season": [0, 3], "spend": ["steady", "star"] } },
+    { "id": "pro_cut_it_in_half", "title": "Cut it in half", "topic": "pro", "tone": "good", "weight": 3, "when": { "play": { "at": ["team"], "season": [0, 3] }, "lifestyle": ["normal", "comfortable", "lavish", "star"] },
       "text": "{teammate} has played eleven years and drives a truck. \"Take what you made. Cut it in half. Cut that in half. That is what you live on,\" {teammate} says, and goes back to the ice tub.",
       "choices": [
         { "label": "Ask for the name of whoever does the books", "outcomes": [{ "text": "You got a number and an appointment. You sold the second car on the way.", "fx": { "pro": { "habit": -0.35, "who": "planner" }, "stats": { "discipline": 4 } } }] },

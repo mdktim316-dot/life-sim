@@ -1,7 +1,7 @@
 // Playing for a living: draft night, contracts, seasons, the money, and the day it ends. pros.json holds the numbers.
-import { NAMES, PROS, SPORTS, careerById, sportPos, type Focus } from '../data'
+import { PROS, SPORTS, careerById, sportPos, type Focus } from '../data'
 import type { Deal, Fx, League, Life, Pro, TeamRole, TeamWork, PendingOption } from '../types'
-import { big, bump, clamp, fresh, lerp, money, news, regret, round, say, sum, tell, uid, win } from '../util'
+import { big, bump, clamp, fresh, lerp, money, news, round, say, sum, tell, uid, win } from '../util'
 import { hash, Rng, stream } from '../rng'
 import { atLeast, judge, must, whole, type Need, type Standing } from '../req'
 import { endJob, makeOpening, takeJob, type WorkYear } from './career'
@@ -9,6 +9,7 @@ import { LEAGUE, draftAge, grown, leagueOf, leaveTeam, pickFor, roleAt, roleFor,
 import { enroll, finishSchool } from './school'
 import { federalTax, stateOf, stateTax } from './taxes'
 import { entryStanding } from '../standing'
+import { purseFx } from './purse'
 
 const P = PROS
 export const rulesOf = (league: League) => P.leagues[league]
@@ -24,7 +25,6 @@ const curve = (list: number[][], x: number) => {
 }
 const put = (line: string, words: Record<string, string>) => line.replace(/\{(\w+)\}/g, (_, k: string) => words[k] ?? '')
 export const placeOf = (pro: Pro) => (pro.at === 'abroad' ? pro.team : `the ${pro.team}`)
-export const spendOf = (id: Pro['spend']) => P.spend.list.find(s => s.id === id)!
 export const agentOf = (id: Pro['agent']) => P.agents.find(a => a.id === id)!
 export const focusOf = (ids: string[]): Focus[] => P.focus.list.filter(f => ids.includes(f.id))
 
@@ -80,7 +80,7 @@ export function enterDraft(life: Life): string | null {
   life.sport.pro = {
     league, sport: from.sport, pos: from.pos, at: 'free', team: '', role: 'bench', deal: null, since: life.age, pick, seasons: 0, here: 0, idle: 0,
     agent: 'small', focus: [], tough: false, winter: false, asked: false, chem: P.chem.rest, wear: 0, fans: Math.round(from.role === 'star' ? 22 : from.role === 'captain' ? 14 : 8),
-    spend: 'steady', habit: 0, kin: 0, who: 'none', held: 0, lent: null, earned: 0, ads: 0, points: 0, rings: 0, mvps: 0, stars: 0, hall: 'open', left: null,
+    earned: 0, ads: 0, points: 0, rings: 0, mvps: 0, stars: 0, hall: 'open', left: null,
   }
   life.sport.extras = []
   tell(life, 2, 'choice', left ? `You left ${name} with ${life.edu.credits} credits and entered the ${LEAGUE[league]} draft.` : `You entered the ${LEAGUE[league]} draft.`)
@@ -406,8 +406,7 @@ export function proYear(life: Life): WorkYear {
   const fee = pay * feeOf(pro)
   if (pro.deal) pro.deal.safe = Math.max(0, pro.deal.safe - pay)
   pro.earned += pay + pro.ads + winter
-  habits(life, pay + pro.ads + winter)
-  bump(life, 'happiness', spendOf(pro.spend).happy + SPORTS.roles[roleAt(pro.role)].happy * play * 0.7)
+  bump(life, 'happiness', SPORTS.roles[roleAt(pro.role)].happy * play * 0.7)
   bump(life, 'reputation', { bench: 0.3, rotation: 0.6, starter: 1, captain: 1.6, star: 2.2 }[pro.role] * (life.stats.reputation > 80 ? 0.4 : 1))
   if (first && pay > 3e6) tell(life, 4, 'money', `Your first check had a comma you had never seen on one: ${money(pay)} for the year, before taxes.`)
   if (pro.ads > 250000) tell(life, 4, 'money', `Companies paid you ${money(pro.ads)} to wear, eat and drive things.`)
@@ -501,130 +500,12 @@ function owed(life: Life, amount: number) {
   say(life, 'money', `They still owed you ${money(amount)} of guaranteed money. After taxes that was ${money(net)}.`)
 }
 
-// ---- The money ----
-/** What the good life is heading for at one of these, with what you make now. */
-export const habitGoal = (life: Life, spend = life.sport.pro!.spend, came = payNow(life.sport.pro!) + life.sport.pro!.ads) => came * 0.55 * spendOf(spend).share
-/** The good life goes up fast and comes down slow. */
-function habits(life: Life, came: number) {
-  const pro = life.sport.pro!
-  const goal = habitGoal(life, pro.spend, came)
-  pro.habit = round(goal > pro.habit ? pro.habit + (goal - pro.habit) * P.spend.up : Math.max(goal, pro.habit * (1 - P.spend.drop)), 100)
-}
-/** What the good life and the people you help cost this year, on top of ordinary bills. */
-export const starCost = (life: Life) => (life.sport.pro ? life.sport.pro.habit + life.sport.pro.kin : 0)
-/** After the bills: the planner invests, the friend takes a share, and one of those ends badly. */
-export function moneyMan(life: Life, came: number) {
-  const pro = life.sport.pro
-  if (!pro) return
-  const m = life.money
-  const helper = P.money.list.find(x => x.id === pro.who)!
-  const spare = Math.max(0, m.cash - 40000)
-  if (pro.who === 'planner') {
-    const moved = Math.min(spare, came * 0.5 * helper.invest!)
-    m.cash -= moved
-    m.brokerage += moved
-    m.basis += moved
-    m.cash = Math.max(0, m.cash - (m.brokerage + m.cash) * helper.fee!)
-  }
-  if (pro.who === 'friend') {
-    const moved = Math.min(spare, came * 0.5 * helper.take!)
-    m.cash -= moved
-    pro.held = round((pro.held + moved) * (1 + helper.shows!))
-    pro.lent ??= life.turn
-    const last = new Rng(hash(`fund|${life.seed}|${pro.lent}`)).int(helper.years![0], helper.years![1])
-    if (life.turn - pro.lent >= last && pro.held > 0) {
-      const { held } = pro
-      pro.held = 0
-      pro.lent = null
-      pro.who = 'none'
-      life.memory.flags.fund_gone = life.turn
-      const firm = new Rng(hash(`fundname|${life.seed}`)).pick(NAMES.fictional)
-      tell(life, 1, 'bad', `${put(P.lines.fund, { money: money(held) })} It ran through an account at ${firm}, and the account was empty.`)
-      news(life, 'fundGone', { amount: money(held) })
-      regret(life, `Lost ${money(held)} to a fund with no license behind it`, 80)
-      bump(life, 'happiness', -14)
-      bump(life, 'stress', 14)
-    } else if (moved > 1000) say(life, 'money', put(fresh(life, stream(life, 'fund'), P.lines.friend), { money: money(pro.held) }))
-  }
-  brokeCheck(life)
-}
-/** Nothing left and the good life still running: this is what going broke looks like. */
-function brokeCheck(life: Life) {
-  const pro = life.sport.pro!
-  const m = life.money
-  if (pro.habit < 15000 || m.cash + m.brokerage > pro.habit * 0.1) return
-  pro.habit = round(pro.habit * 0.3, 100)
-  pro.spend = 'saver'
-  pro.kin = round(pro.kin * 0.3, 100)
-  if ('pro_broke' in life.memory.flags) return tell(life, 3, 'bad', put(fresh(life, stream(life, 'broke'), P.lines.brokeAgain), { money: money(pro.habit) }))
-  tell(life, 1, 'bad', put(P.lines.broke, { money: money(pro.habit) }))
-  life.memory.flags.pro_broke = life.turn
-  news(life, 'proBroke')
-  regret(life, `Went broke after earning ${money(pro.earned)} playing ${SPORTS.sports[pro.sport].word}`, 90)
-  bump(life, 'happiness', -16)
-  bump(life, 'stress', 16)
-  bump(life, 'reputation', -4)
-}
-export function setSpend(life: Life, value: Pro['spend']): string | null {
-  if (!life.sport.pro) return 'That is for pro athletes.'
-  life.sport.pro.spend = value
-  return null
-}
-export function setHelper(life: Life, id: Pro['who']): string | null {
-  const pro = life.sport.pro
-  if (!pro) return 'That is for pro athletes.'
-  if (pro.who === id) return null
-  if (id === 'friend' && 'fund_gone' in life.memory.flags) return 'His number is disconnected.'
-  if (pro.who === 'friend' && pro.held > 0) {
-    // Asking for it back early gets most of it, and costs you the friend
-    const back = round(pro.held * 0.7)
-    life.money.cash += back
-    say(life, 'money', `You asked for your money back. ${money(back)} of the ${money(pro.held)} on the statement showed up, four months late.`)
-    pro.held = 0
-    pro.lent = null
-  }
-  pro.who = id
-  return null
-}
-/** Sell the extra house and the boat. It hurts once. */
-export function cutBack(life: Life): string | null {
-  const pro = life.sport.pro
-  if (!pro || pro.habit < 5000) return 'There is nothing big left to cut.'
-  if (life.memory.flags.cut_star === life.turn) return 'You already cut back this year.'
-  life.memory.flags.cut_star = life.turn
-  const was = pro.habit
-  pro.habit = round(was * (1 - P.spend.cut), 100)
-  pro.spend = 'saver'
-  bump(life, 'happiness', P.spend.cutHappy)
-  bump(life, 'discipline', 2)
-  say(life, 'good', `You sold the second house and most of the cars. The good life costs ${money(pro.habit)} a year now, down from ${money(was)}.`)
-  return null
-}
-export function stopKin(life: Life): string | null {
-  const pro = life.sport.pro
-  if (!pro || pro.kin < 1) return 'You are not supporting anybody right now.'
-  say(life, 'choice', `You told the family the ${money(pro.kin)} a year was ending. It got quiet.`)
-  pro.kin = 0
-  for (const p of life.people) if (p.alive && ['mother', 'father', 'sibling'].includes(p.role)) p.rel = clamp(p.rel + P.family.no, 0, 100)
-  bump(life, 'happiness', -3)
-  return null
-}
-
-/** What an event does to a pro's life. kin is a share of this year's pay, every year from here. */
+/** What an event does to a pro's life, and to the money. */
 export function proFx(life: Life, fx: NonNullable<Fx['pro']>) {
   const pro = life.sport.pro!
-  if (fx.kin) pro.kin = fx.kin < 0 ? round(pro.kin * Math.max(0, 1 + fx.kin), 100) : round(pro.kin + Math.max(payNow(pro), pro.kin) * fx.kin, 100)
-  if (fx.habit) pro.habit = Math.max(0, round(pro.habit * (1 + fx.habit), 100))
+  purseFx(life, fx)
   for (const key of ['fans', 'chem', 'wear'] as const) if (fx[key]) pro[key] = clamp(pro[key] + fx[key]!, 0, 100)
   if (fx.points) pro.points += fx.points
-  if (fx.held && pro.held > 0) {
-    life.money.cash += pro.held * fx.held
-    pro.held = round(pro.held * (1 - fx.held))
-  }
-  if (fx.who) {
-    pro.who = fx.who
-    if (fx.who !== 'friend') Object.assign(pro, { held: 0, lent: null })
-  }
 }
 
 // ---- Settings ----
@@ -679,7 +560,6 @@ function best(life: Life, careerId: string) {
   return [...new Set(def.entries.map(e => e.level))].sort((a, b) => b - a).find(l => entryStanding(life, def, l).status === 'ready')
 }
 function afterCard(life: Life) {
-  const pro = life.sport.pro!
   const degree = life.edu.degrees.some(d => ['bachelor', 'master', 'professional'].includes(d.level))
   const last = [...life.sport.seasons].reverse().find(s => s.at === 'college')
   const jobs = NEXT.flatMap(([careerId, id]) => {
@@ -689,7 +569,7 @@ function afterCard(life: Life) {
     return [{ id, label: { coach: 'Coach', tv: 'Call games on TV and radio', office: 'Work in a front office' }[id], detail: `${lv.title}, about ${money(lv.pay[1])} a year` }]
   })
   life.pending.push({
-    id: uid(life, 'p'), kind: 'afterball', title: 'What now?', text: `You are ${life.age}, and practice starts without you tomorrow.${pro.habit + pro.kin > 20000 ? ` The good life still costs ${money(pro.habit + pro.kin)} a year.` : ''}`,
+    id: uid(life, 'p'), kind: 'afterball', title: 'What now?', text: `You are ${life.age}, and practice starts without you tomorrow.${life.money.habit + life.money.kin > 20000 ? ` The good life still costs ${money(life.money.habit + life.money.kin)} a year.` : ''}`,
     options: [...jobs, ...(!degree && last && life.edu.credits > 0 && !life.edu.current ? [{ id: 'degree', label: 'Finish your degree', detail: `${life.edu.credits} credits done at ${last.team}` }] : []), { id: 'business', label: 'Open something of your own', detail: 'Look at what it costs under Start a Business' }, { id: 'home', label: 'Go home for a while', detail: 'No alarm, no schedule' }],
   })
 }
@@ -723,14 +603,11 @@ export function afterYear(life: Life) {
     // A year in the gym with nobody paying for it
     life.sport.skill[pro.sport] = proNext(life, { age: life.age })
     pro.wear = clamp(pro.wear - 4, 0, 100)
-    habits(life, 0)
     say(life, 'info', fresh(life, stream(life, 'nobody'), P.lines.nobody))
     marketCard(life, proSkill(life) >= rulesOf(pro.league).bar ? 'Teams are calling again.' : `A roster spot takes a skill of ${rulesOf(pro.league).bar}, and yours is ${Math.round(proSkill(life))}.`)
     return
   }
   if (pro.at !== 'done') return
-  habits(life, 0)
-  if (pro.habit < 2500) pro.habit = 0
   pro.fans = pro.fans * P.fans.fade
   const rules = rulesOf(pro.league)
   if (pro.hall !== 'open' || pro.left === null || life.age - pro.left < rules.wait) return
@@ -783,9 +660,4 @@ export function roadStanding(life: Life): { league: League; standing: Standing; 
       atLeast('Skill for a roster spot', rulesOf(league).bar, skillOf(life, sport), 3, whole, 'Practice Harder every year is what gets you there.'),
     ]),
   }
-}
-/** Years your cash and investments would cover the good life if the pay stopped today. */
-export function runway(life: Life): number {
-  const cost = starCost(life) + 60000
-  return (life.money.cash + life.money.brokerage) / cost
 }

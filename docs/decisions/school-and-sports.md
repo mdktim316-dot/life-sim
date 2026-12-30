@@ -49,8 +49,7 @@
 - **Contracts** use the real rookie scale, minimums, agent fees and maximums, with sources in `pros.json`. Football guarantees part and can cut you. Basketball guarantees all of it. What you are worth on the open market is our own curve.
 - Each year you set how hard you train, pick two things for the offseason and say if you play hurt. You can ask for a trade once per deal, and trades also just happen. First-round picks who start in the NFL get the fifth-year option.
 - Pros keep the city they live in, and taxes follow home.
-- **How you live turns pay into habits, and habits stay when the pay stops.** They fall 18% a year, or 75% at once if you cut back. Family help goes on until you say stop. The page says how many years the savings would last.
-- A planner you pay, nobody, or a friend's fund that is gone within seven years. Every crook works for a made-up company. In the test, careful players never go broke and about half of the reckless ones with that fund do.
+- How a pro lives, family help and who looks after the money are the same settings everybody has, under Assets ([money](money.md)). The player page keeps contracts, endorsements and agents, and links there.
 - The Hall of Fame takes 60 points, voted five years after the NFL and three after basketball. After playing: a degree, coaching, broadcasting, a front office or a business. A pro can't hold another job or go to school until they stop.
 - `sim/SPORTS.md` has who gets offers, drafted, famous and broke. It stops following the money five years after the last game, since a second career can make somebody rich again.
 
@@ -59,4 +58,4 @@
 - **School moment:** `events/school.json` with `topic` `school` and a `stage` or `campus` year. Crowds, popularity, professors and roommates are in `social.json`, clubs in `clubs.json`, things to do are `menu: "school"` rows in `activities.json`.
 - **Sports:** up to college is `sports.json` and `systems/sport.ts`. Change a bar, never the scale. A college is a row in `colleges.list` (1 is a powerhouse, 5 is Division II, 0 is no team). Events can ask for `team`, `role`, `teamAt`, `stars` or `tier`, move `skill`, `fit` or `scout`, and use `{coach}`, `{team}`, `{sport}`, `{position}` and `{teammate}`. Check with `npx tsx sim/sports.ts 40`.
 - **Team moment:** `events/teams.json` with `topic` `team`. How often is `moments.odds` in `sports.json`. Check with `npx tsx sim/athletes.ts`.
-- **Pros:** `pros.json`, `systems/pro.ts`, `ProScreen.tsx`, `DraftCard.tsx`. The state is `life.sport.pro` with a real job next to it. Never set `job.pay` for a pro, change the deal. Events have `topic` `pro` and `when.play`, and can use `{league}`, `{rookie}`, `{kinPay}` and `{habitCost}`. Check with `npx tsx sim/pros.ts 24 60 football` (also `men`, `women`).
+- **Pros:** `pros.json`, `systems/pro.ts`, `ProScreen.tsx`, `DraftCard.tsx`. The state is `life.sport.pro` with a real job next to it. Never set `job.pay` for a pro, change the deal. Events have `topic` `pro` and `when.play`, and can use `{league}`, `{rookie}`, `{kinPay}` and `{habitCost}` (both kept on `life.money`). Check with `npx tsx sim/pros.ts 24 60 football` (also `men`, `women`).

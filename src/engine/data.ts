@@ -18,6 +18,7 @@ import clubsFile from '../data/clubs.json'
 import socialFile from '../data/social.json'
 import sportsFile from '../data/sports.json'
 import prosFile from '../data/pros.json'
+import purseFile from '../data/purse.json'
 import rentalsFile from '../data/rentals.json'
 import habitsFile from '../data/habits.json'
 import tracksFile from '../data/tracks.json'
@@ -56,7 +57,7 @@ import aeroFile from '../data/aero.json'
 import heirsFile from '../data/heirs.json'
 import firmsFile from '../data/firms.json'
 import phrasesFile from '../data/phrases.json'
-import type { AeroBuild, AeroKind, Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, League, Life, Phase, SportId, StatKey, TeamRole, TeamWork, Wealth, Pronoun } from './types'
+import type { Money, AeroBuild, AeroKind, Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, League, Life, Phase, SportId, StatKey, TeamRole, TeamWork, Wealth, Pronoun } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
 export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean; /** You only move there for a job */ jobOnly?: boolean }
@@ -149,6 +150,8 @@ export interface LeagueRules {
   winter?: { name: string; detail: string; starter: number; other: number; wear: number; stress: number }
 }
 export interface Focus { id: string; name: string; detail: string; skill?: number; wear?: number; hurt?: number; chem?: number; stress?: number; happy?: number; fans?: number }
+/** The good life and who looks after the money, for any career. See the notes in purse.json. */
+export const PURSE = purseFile as unknown as Omit<typeof purseFile, 'helpers'> & { helpers: { min: number; cushion: number; list: { id: Money['who']; name: string; detail: string; take?: number; idle?: number; fee?: number; load?: number; leak?: number; shows?: number; years?: number[] }[] } }
 /** Pro football and basketball. See the notes in pros.json. */
 export const PROS = prosFile as unknown as Omit<typeof prosFile, 'leagues' | 'focus' | 'prime'> & { leagues: Record<League, LeagueRules>; focus: { most: number; list: Focus[] }; prime: Record<string, [number, number]> & { grow: number; fall: number; wear: number } }
 export const sportPos = (sport: SportId, id: string) => SPORTS.sports[sport].positions.find(p => p.id === id) ?? SPORTS.sports[sport].positions[0]

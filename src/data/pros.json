@@ -82,26 +82,7 @@
   "awards": { "best": 94, "mvp": 95, "mvpWin": 0.62, "mvpOdds": 0.3, "rookie": 86, "rookieOdds": 0.55 },
   "fans": { "note": "How many people know your name, 0 to 100. It drifts toward your role. Ads pay for the cube of it, so almost all of the money goes to stars.", "role": { "bench": 8, "rotation": 18, "starter": 32, "captain": 45, "star": 72 }, "pace": 0.4, "ring": 8, "mvp": 14, "award": 4, "fade": 0.88, "pos": { "QB": 1.6, "WR": 1.1, "RB": 1, "OL": 0.3, "TE": 0.8, "DL": 0.7, "LB": 0.6, "DB": 0.6, "K": 0.2 }, "source": "https://sports.yahoo.com/news/why-odell-beckham-apos-nike-185700857.html", "check": "Reported shoe deals run from nothing for most players to about $5 million a year in the NFL and $14 million in the NBA. The curve between is ours." },
   "trade": { "note": "The chance a year brings a trade nobody asked you about, and what asking for one does.", "odds": 0.05, "asked": 0.7, "fans": -4 },
-  "spend": {
-    "note": "What the money turns into. share is the part of a year's pay that goes to the good life, on top of ordinary bills. Those habits stay after the paychecks stop: they fall by drop a year unless you cut them yourself. plain is how much of the pay counts toward the ordinary cost of living everybody has.",
-    "list": [
-      { "id": "saver", "name": "Live like a rookie", "detail": "One car, one house, the same friends", "share": 0.05, "happy": 0 },
-      { "id": "steady", "name": "Live well", "detail": "A nice house and good trips", "share": 0.18, "happy": 1.5 },
-      { "id": "star", "name": "Live like a star", "detail": "Two houses, six cars, eleven people at dinner", "share": 0.6, "happy": 3 }
-    ],
-    "plain": 400000, "up": 0.7, "drop": 0.18, "cut": 0.75, "cutHappy": -5,
-    "source": "https://www.nber.org/papers/w21085", "check": "A study of players drafted from 1996 to 2003 found 15.7% had filed for bankruptcy 12 years after they stopped, no matter how much they had made. The shares here are ours."
-  },
-  "money": {
-    "note": "Who looks after it.",
-    "list": [
-      { "id": "none", "name": "Nobody yet", "detail": "It sits in the bank" },
-      { "id": "planner", "name": "A fee-only planner", "detail": "Licensed, paid by you alone. 1% a year, and half of what is left goes to index funds before you see it", "fee": 0.01, "invest": 0.5 },
-      { "id": "friend", "name": "A friend of the family", "detail": "No license you can look up. Says he can get you 14% a year", "take": 0.3, "shows": 0.14, "years": [3, 7] }
-    ]
-  },
   "moments": { "play": 0.8, "after": 0.4 },
-  "family": { "note": "People you help every year. It is a share of pay when you say yes, and it stays the same when the pay stops.", "no": -12 },
   "hallPoints": { "note": "What a career adds up to. 60 gets you in.", "need": 60, "starter": 1.5, "captain": 3, "star": 6, "best": 4, "mvp": 12, "ring": 4 },
   "teams": {
     "nfl": ["Arizona Cardinals", "Atlanta Falcons", "Baltimore Ravens", "Buffalo Bills", "Carolina Panthers", "Chicago Bears", "Cincinnati Bengals", "Cleveland Browns", "Dallas Cowboys", "Denver Broncos", "Detroit Lions", "Green Bay Packers", "Houston Texans", "Indianapolis Colts", "Jacksonville Jaguars", "Kansas City Chiefs", "Las Vegas Raiders", "Los Angeles Chargers", "Los Angeles Rams", "Miami Dolphins", "Minnesota Vikings", "New England Patriots", "New Orleans Saints", "New York Giants", "New York Jets", "Philadelphia Eagles", "Pittsburgh Steelers", "San Francisco 49ers", "Seattle Seahawks", "Tampa Bay Buccaneers", "Tennessee Titans", "Washington Commanders"],
@@ -122,10 +103,6 @@
     "ring": "You won {final} with the {team}.",
     "slip": ["You lost a step. You know it, and so does the film.", "Your body takes days to forget a game now.", "The young ones get there first now.", "You used to do that without thinking. Now you think.", "The trainer knows your knees by name.", "You see it coming a second sooner and get there a second later."],
     "ended": "Your {injury} did not come back. After {years} seasons, the doctors told you to stop.",
-    "fund": "The fund your family friend ran turned out to be nothing. {money} of yours was in it.",
-    "friend": ["Your family friend says you are up 14%. The statement says {money}.", "The new statement says {money}. It came as a photo of a screen.", "You asked your family friend for the paperwork. He sent {money} on a page with no letterhead.", "On paper your family friend has you at {money}. He picked up lunch."],
-    "broke": "The money ran out. The big house, the cars and the boat went back. What is left of the good life costs {money} a year.",
-    "brokeAgain": ["The money ran out again. What is left of the good life costs {money} a year.", "You sold the last of the big things. It still costs {money} a year.", "Another account hit zero. The good life is down to {money} a year."],
     "nobody": ["Nobody called. You spent the season in a gym by yourself.", "You kept your phone charged all season. Nobody called.", "You watched the season from the couch with your shoes on."]
   }
 }

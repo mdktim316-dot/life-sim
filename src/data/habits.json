@@ -9,7 +9,7 @@
     { "id": "short_commute", "when": { "commute": [1, 18] } },
     { "id": "all_work", "when": { "employed": true, "effort": ["high"] } },
     { "id": "easy_work", "when": { "employed": true, "effort": ["low"] } },
-    { "id": "lavish", "when": { "age": [18, null], "lifestyle": ["lavish"] } },
+    { "id": "lavish", "when": { "age": [18, null], "lifestyle": ["lavish", "star"] } },
     { "id": "frugal", "when": { "age": [18, null], "lifestyle": ["frugal"] } },
     { "id": "gym", "when": { "age": [16, null], "freeTime": ["fitness"] } },
     { "id": "books", "when": { "age": [16, null], "freeTime": ["learning"] } },

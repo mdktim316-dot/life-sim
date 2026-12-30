@@ -124,7 +124,7 @@ export function closeness(life: Life, p: Person, effortRel = 0): number {
     const o = p.own
     let by = placeMood(life).partner * (life.love.together ? 1 : 0.4) + t.calm + (life.love.together ? 2.2 : 1) + (p.role === 'spouse' ? 0.5 : 0) + effortRel * 0.5
     by += life.stats[t.likes] >= o.bar ? 0.8 : -1.1
-    if (o.habit === 'saver') by -= life.lifestyle === 'lavish' ? 2.4 : life.lifestyle === 'comfortable' ? 0.8 : 0
+    if (o.habit === 'saver') by -= ['lavish', 'star'].includes(life.lifestyle) ? 2.4 : life.lifestyle === 'comfortable' ? 0.8 : 0
     if (o.habit === 'spender' && life.lifestyle === 'frugal') by -= 1.6
     if (o.kids === 'yes' && life.love.hopes === 'no' && !kidsOf(life).length && p.age > 30) by -= 1.2
     if (o.kids === 'no' && littleOnes(life).length) by -= 0.8

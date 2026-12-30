@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import type { Action, Life, Lifestyle } from '../engine'
-import { balance } from '../engine/data'
+import { PURSE, balance } from '../engine/data'
+import { canLive, helperOf, helperStanding, runway } from '../engine/systems/purse'
 import { budget, cushion, freeCash, lifestyleCost, type Budget } from '../engine/systems/budget'
 import { preview } from '../engine/trial'
 import text from '../data/results.json'
-import { Details, Pick, Row } from './parts'
+import { Details, Pick, Row, Section, Sure } from './parts'
 import { useRoll } from './Pop'
-import { money, short } from './format'
+import { money, plural, short } from './format'
 import { act } from './store'
 
 const STYLES: { id: Lifestyle; label: string; line: string }[] = [
@@ -14,6 +15,7 @@ const STYLES: { id: Lifestyle; label: string; line: string }[] = [
   { id: 'normal', label: 'Normal', line: 'Dinners out, a trip most summers.' },
   { id: 'comfortable', label: 'Comfortable', line: 'You stop checking prices on small things.' },
   { id: 'lavish', label: 'Lavish', line: 'The good table, the good seats.' },
+  { id: 'star', label: 'Star', line: 'Two houses, six cars, eleven people at dinner.' },
 ]
 /** The biggest lever on your money, with its price and what it does to you written on it. */
 export function Lifestyles({ life }: { life: Life }) {
@@ -25,16 +27,54 @@ export function Lifestyles({ life }: { life: Life }) {
         {STYLES.map(s => {
           const joy = living[s.id].happy
           return (
-            <button key={s.id} role="radio" aria-checked={life.lifestyle === s.id} onClick={() => act({ t: 'lifestyle', value: s.id })}>
+            <button key={s.id} role="radio" aria-checked={life.lifestyle === s.id} disabled={!canLive(life, s.id)} onClick={() => act({ t: 'lifestyle', value: s.id })}>
               <b>{s.label}</b>
-              <strong>{short(lifestyleCost(life, s.id))}<small> a year</small></strong>
+              {canLive(life, s.id) ? <strong>{short(lifestyleCost(life, s.id))}<small> a year</small></strong> : <small>From {short(PURSE.star.income)} a year, or {short(PURSE.star.net)} put away</small>}
               <em className={joy < 0 ? 'bad' : joy > 0 ? 'good' : ''}>{joy ? `Happiness ${joy > 0 ? '+' : ''}${joy}` : 'No change in mood'}</em>
             </button>
           )
         })}
       </div>
       <p className="note">{STYLES.find(s => s.id === life.lifestyle)!.line}{life.edu.current ? ' School covers a normal life. Anything above it is on you.' : ''}</p>
+      <GoodLife life={life} />
     </section>
+  )
+}
+/** What big money turned into, and the way out of it. Nothing shows until there is something to pay for. */
+function GoodLife({ life }: { life: Life }) {
+  const [cut, setCut] = useState(false)
+  const { habit, kin } = life.money
+  if (habit < 5000 && kin < 1) return null
+  const years = runway(life)
+  const done = life.memory.flags.cut_star === life.turn
+  return (
+    <div className="gapup">
+      {habit > 0 && <Row label="The good life" note={`What it costs now. It climbs fast, and falls ${Math.round(PURSE.drop * 100)}% a year at most, even if the pay stops`} value={`${money(habit)} a year`} />}
+      {kin > 0 && <Row label="Family you help" note="You said yes, and it goes on until you stop it" value={`${money(kin)} a year`} />}
+      <p className={years < 3 ? 'warn' : 'note'}>{years > 40 ? 'If the pay stopped today, your savings would outlast you.' : `If the pay stopped today, your savings would cover ${years < 1 ? 'less than a year' : `about ${plural(Math.round(years), 'year')}`} of this.`}</p>
+      <div className="chips">
+        {habit >= 5000 && <button disabled={done} onClick={() => setCut(true)}>{done ? 'You cut back this year' : `Cut back to ${short(habit * (1 - PURSE.cut))} a year`}</button>}
+        {kin > 0 && <button onClick={() => act({ t: 'stopKin' })}>Tell family it has to stop</button>}
+      </div>
+      {cut && <Sure title="Cut back?" yes="Cut back" text={`The second house and most of the cars go. It takes ${-PURSE.cutHappy} off your happiness and most of the cost with it.`} onYes={() => act({ t: 'cutBack' })} onClose={() => setCut(false)} />}
+    </div>
+  )
+}
+/** Who looks after the money. Anybody with enough of it can hire one, and not all of them are worth it. */
+export function Helpers({ life }: { life: Life }) {
+  const m = life.money
+  const open = m.who !== 'none' || helperStanding(life).status === 'ready'
+  const now = helperOf(m.who)
+  return (
+    <Section title="Who looks after it" aside={m.who === 'none' ? undefined : now.name}>
+      {open ? <div className="list pick1">
+        {PURSE.helpers.list.map(h => {
+          const gone = h.id === 'friend' && 'fund_gone' in life.memory.flags
+          return <button key={h.id} aria-pressed={m.who === h.id} disabled={gone} onClick={() => act({ t: 'adviser', id: h.id })}><span>{h.name}<small>{gone ? 'His number is disconnected' : h.detail}</small></span>{h.id === 'friend' && m.held > 0 && <b>{money(m.held)}<small>on paper</small></b>}</button>
+        })}
+      </div> : <p className="note">You do it yourself. Advisers take clients with {money(PURSE.helpers.min)} or more in cash and investments.</p>}
+      {m.fee > 0 && <Row label="What it cost last year" note={m.who === 'seller' ? 'Sales charges and fund costs. It is on page 31 of the paperwork' : 'The bill, for 1% of what they look after'} value={money(m.fee)} />}
+    </Section>
   )
 }
 

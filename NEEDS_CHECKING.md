@@ -668,7 +668,13 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | overseas | Teams in Europe pay imports about $60,000 to $500,000 a season, with housing. The top end and the women's figures are our estimates. | [link](https://europrobasket.com/overseas-basketball-salaries/) |
 | prime | Average careers run from about 2.6 years for running backs to 4.4 for quarterbacks. The ages here are for players who stay good enough to keep a job, and are ours. | [link](https://runrepeat.com/nfl-player-career-length) |
 | fans | Reported shoe deals run from nothing for most players to about $5 million a year in the NFL and $14 million in the NBA. The curve between is ours. | [link](https://sports.yahoo.com/news/why-odell-beckham-apos-nike-185700857.html) |
-| spend | A study of players drafted from 1996 to 2003 found 15.7% had filed for bankruptcy 12 years after they stopped, no matter how much they had made. The shares here are ours. | [link](https://www.nber.org/papers/w21085) |
+
+## purse.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| star | A study of players drafted from 1996 to 2003 found 15.7% had filed for bankruptcy 12 years after they stopped, no matter how much they had made. The shares here are ours. | [link](https://www.nber.org/papers/w21085) |
+| helpers | Fees are typical ones: about 1% a year for a fee-only planner, a sales charge of up to 5.75% and a fund cost near 1.8% for funds sold on commission. Not confirmed against a source yet. | tuning |
 
 ## schools.json
 

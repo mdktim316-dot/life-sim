@@ -17,7 +17,7 @@
 - **Judgment** runs 0 to 100. It grows with years, Work Harder and good calls, more slowly the higher it is. It moves performance a little, and with the health of the program it decides design reviews and first flights.
 - **A program** has six stages: concept, preliminary design, detailed design, build and test, first flight, in service. A failed review costs a year and leaves the program healthier. New space moves about twice as fast as defense.
 - **Clearance** is for defense only, from the fourth step up and for managers. It takes a year, two if something needs a look. Debt, credit under 620, a bankruptcy in seven years, an arrest or a lie can sink it. New debt can put it back under review. It lapses two years after you leave.
-- **Stock** in SpaceX, Rocket Lab and Intuitive Machines can be sold any year. Other private companies open a window now and then. A made-up startup's is worth nothing or a lot, and most fold.
+- **Stock** is sold on the Investments page. SpaceX, Rocket Lab and Intuitive Machines shares can be sold any year. Other private companies open a window now and then. A made-up startup's is worth nothing or a lot, and most fold.
 
 ## Rare roads
 

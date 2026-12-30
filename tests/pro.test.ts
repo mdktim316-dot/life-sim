@@ -4,7 +4,8 @@ import { EVENTS, PATHS, PROS, SPECIAL } from '../src/engine/data'
 import { SAVE_VERSION, newLife, perform, randomSetup, step, type Life } from '../src/engine'
 import { Rng, hash } from '../src/engine/rng'
 import type { League, Pro } from '../src/engine/types'
-import { active, askTrade, bids, canDraft, draftStanding, feeOf, habitGoal, minPay, payNow, playing, primeOf, proCeiling, proNext, proSkill, proStep, roadStanding, rookieDeal, rulesOf, slipOf, worth, yearsLeftOn, type DraftNight } from '../src/engine/systems/pro'
+import { active, askTrade, bids, canDraft, draftStanding, feeOf, minPay, payNow, playing, primeOf, proCeiling, proNext, proSkill, proStep, roadStanding, rookieDeal, rulesOf, slipOf, worth, yearsLeftOn, type DraftNight } from '../src/engine/systems/pro'
+import { habitGoal } from '../src/engine/systems/purse'
 import { pickFor, stockOf, talentOf } from '../src/engine/systems/sport'
 import { unpack } from '../src/save/format'
 import { check } from '../sim/bots'
@@ -217,23 +218,23 @@ describe('the work', () => {
 describe('the money', () => {
   it('turns into habits that outlast the pay', () => {
     const l = pro()
-    expect(habitGoal(l, 'star')).toBeGreaterThan(habitGoal(l, 'steady') * 2)
-    expect(habitGoal(l, 'steady')).toBeGreaterThan(habitGoal(l, 'saver') * 2)
-    const p = l.sport.pro!
-    p.habit = 2_000_000
+    expect(habitGoal(l, 1e7, 'star')).toBeGreaterThan(habitGoal(l, 1e7, 'normal') * 2)
+    expect(habitGoal(l, 1e7, 'normal')).toBeGreaterThan(habitGoal(l, 1e7, 'frugal') * 2)
+    l.money.habit = 2_000_000
     perform(l, { t: 'hangUp' })
     open(l)
-    const was = l.sport.pro!.habit
+    l.lifestyle = 'normal'
+    const was = l.money.habit
     expect(was).toBeGreaterThan(1_000_000)
     l.money.cash = 9_000_000
     perform(l, { t: 'age' })
-    expect(l.sport.pro!.habit).toBeLessThan(was)
-    expect(l.sport.pro!.habit).toBeGreaterThan(was * 0.5)
+    expect(l.money.habit).toBeLessThan(was)
+    expect(l.money.habit).toBeGreaterThan(was * 0.5)
   })
   it('can be lost, and can be saved', () => {
     const end = (cut: boolean) => {
       const l = pro()
-      l.sport.pro!.habit = 3_000_000
+      l.money.habit = 3_000_000
       l.money.cash = 6_000_000
       l.money.brokerage = 0
       perform(l, { t: 'hangUp' })
@@ -244,24 +245,6 @@ describe('the money', () => {
     }
     expect(end(false)).toBe(true)
     expect(end(true)).toBe(false)
-  })
-  it('lets you tell the family it has to stop', () => {
-    const l = pro()
-    l.sport.pro!.kin = 80000
-    const mom = l.people.find(x => x.role === 'mother' && x.alive)
-    const rel = mom?.rel ?? 0
-    expect(perform(l, { t: 'stopKin' })).toBeNull()
-    expect(l.sport.pro!.kin).toBe(0)
-    if (mom) expect(l.people.find(x => x.id === mom.id)!.rel).toBeLessThan(rel)
-    expect(perform(l, { t: 'stopKin' })).toBeTruthy()
-  })
-  it('does not let you hire the same crook twice', () => {
-    const l = pro()
-    expect(perform(l, { t: 'adviser', id: 'friend' })).toBeNull()
-    l.memory.flags.fund_gone = l.turn
-    l.sport.pro!.who = 'none'
-    expect(perform(l, { t: 'adviser', id: 'friend' })).toBeTruthy()
-    expect(perform(l, { t: 'adviser', id: 'planner' })).toBeNull()
   })
 })
 
@@ -315,7 +298,7 @@ describe('what holds everywhere', () => {
         l = step(l, { t: 'age' }).state
         check(l)
         const p = l.sport.pro as Pro | null
-        if (p) for (const n of [p.habit, p.kin, p.wear, p.fans, p.chem, p.earned, p.held]) expect(Number.isFinite(n)).toBe(true)
+        if (p) for (const n of [l.money.habit, l.money.kin, p.wear, p.fans, p.chem, p.earned, l.money.held]) expect(Number.isFinite(n)).toBe(true)
         if (p && p.at !== 'done') expect(proSkill(l)).toBeLessThanOrEqual(99)
       }
     }

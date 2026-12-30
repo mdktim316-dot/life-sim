@@ -59,7 +59,7 @@ export function bodyYear(life: Life) {
   let health = life.age < 30 ? 0.1 : life.age < 45 ? -0.25 : life.age < 60 ? -0.55 : life.age < 75 ? -0.95 : -1.6
   const strain = cfg.strain
   const load = Math.max(0, s.stress - strain.start) * strain.drain
-  const comfortable = life.lifestyle === 'comfortable' || life.lifestyle === 'lavish'
+  const comfortable = life.lifestyle === 'comfortable' || ['lavish', 'star'].includes(life.lifestyle)
   health -= comfortable && !life.money.card ? Math.max(0, load - strain.comfortRecovery) : load
   if (life.freeTime === 'fitness') health += cfg.fitness * room
   if (life.freeTime === 'rest') health += 0.5

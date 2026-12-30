@@ -28,7 +28,7 @@ export const cond = z.strictObject({
   pop: range, crowd: strings, prof: range, roomie: range, campus: range,
   team: z.array(sport), teamAt: z.array(z.enum(['middle', 'high', 'juco', 'college'])), role: z.array(role), teamWork: z.array(z.enum(['coast', 'practice', 'hard'])), stars: range, athletic: range, tier: range, scholar: z.boolean(),
   pro: range, ball: range, fans: range,
-  play: z.strictObject({ at: z.array(z.enum(['team', 'farm', 'abroad', 'free', 'done'])), league: z.array(z.enum(['nfl', 'nba', 'wnba'])), role: z.array(role), pos: strings, season: range, after: range, wear: range, habit: range, kin: range, earned: range, who: z.array(z.enum(['none', 'planner', 'friend'])), spend: z.array(z.enum(['saver', 'steady', 'star'])), left: range }).partial(),
+  play: z.strictObject({ at: z.array(z.enum(['team', 'farm', 'abroad', 'free', 'done'])), league: z.array(z.enum(['nfl', 'nba', 'wnba'])), role: z.array(role), pos: strings, season: range, after: range, wear: range, habit: range, kin: range, earned: range, who: z.array(z.enum(['none', 'planner', 'seller', 'friend'])), left: range }).partial(),
   hands: range, aero: z.strictObject({ kind: z.array(aeroKind), stage: z.array(aeroStage), gate: z.boolean(), build: z.array(aeroBuild), clear: z.array(z.enum(['none', 'waiting', 'held', 'review', 'denied', 'lapsed'])), judge: range, health: range, madeup: z.boolean(), step: range, path: z.enum(['tech', 'lead', 'space']), stock: range }).partial(),
   safety: range, commute: range, placeCondition: range, landlordCare: range, mates: range, carCare: strings, homeCare: strings, habit: z.record(z.string(), range), last: z.record(z.string(), range),
 }).partial()
@@ -39,7 +39,7 @@ const fx = z.strictObject({
   network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), homeCondition: z.number(), homeValuePct: z.number(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
   regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), bankruptcy: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(), trouble: z.number(),
   family: z.union([z.literal(-1), z.literal(1)]), baby: z.boolean(), newSchool: z.boolean(), pop: z.number(), prof: z.number(), club: z.string(), skill: z.number(), fit: z.number(), scout: z.number(),
-  pro: z.strictObject({ kin: z.number().min(-1).max(0.3), habit: z.number().min(-0.9).max(1), fans: z.number(), chem: z.number(), wear: z.number(), who: z.enum(['none', 'planner', 'friend']), held: z.number().min(0).max(1), points: z.number() }).partial(),
+  pro: z.strictObject({ kin: z.number().min(-1).max(0.3), habit: z.number().min(-0.9).max(1), fans: z.number(), chem: z.number(), wear: z.number(), who: z.enum(['none', 'planner', 'seller', 'friend']), held: z.number().min(0).max(1), points: z.number() }).partial(),
   car: z.strictObject({ condition: z.number().min(20).max(100), note: z.string() }), found: z.boolean(),
   poach: z.number().min(0).max(0.6), track: z.string(), aero: z.strictObject({ judge: z.number().min(-12).max(12), health: z.number().min(-40).max(40), slip: z.literal(1), cancel: z.boolean(), clear: z.enum(['review', 'held']), stock: z.number().min(-1).max(3), join: z.boolean(), lead: z.boolean(), flew: z.boolean() }).partial(),
   firm: z.strictObject({ rep: z.number(), places: z.number().int(), base: z.number(), fund: amount }).partial(),
@@ -253,7 +253,13 @@ export const prosFile = z.looseObject({
   source: src, note: z.string(), leagues: z.strictObject({ nfl: league, nba: league, wnba: league }), agents: z.array(z.strictObject({ id: z.enum(['big', 'small', 'self']), name: z.string(), detail: z.string(), deal: z.number(), ads: z.number() })).length(3),
   focus: z.strictObject({ note: z.string(), most: z.number().int(), list: z.array(z.strictObject({ id: z.string(), name: z.string().max(26), detail: z.string().max(60), skill: z.number().optional(), wear: z.number().optional(), hurt: z.number().optional(), chem: z.number().optional(), stress: z.number().optional(), happy: z.number().optional(), fans: z.number().optional() })).min(4) }),
   moments: z.strictObject({ play: share, after: share }), teams: z.strictObject({ nfl: names, nba: names, wnba: names }), lines: z.record(z.string(), z.unknown()),
-  spend: z.looseObject({ list: z.array(z.strictObject({ id: z.enum(['saver', 'steady', 'star']), name: z.string(), detail: z.string(), share, happy: z.number() })).length(3), up: share, drop: share, cut: share, plain: pay, ...cited }),
+})
+/** The good life and who looks after the money, for any career. */
+export const purseFile = z.strictObject({
+  source: src, note: z.string(), plain: pay, up: share, drop: share, cut: share, cutHappy: z.number().negative(), no: z.number().negative(),
+  star: z.strictObject({ ...cited, note: z.string(), income: pay, net: pay, share, worth: share, floor: pay }),
+  helpers: z.strictObject({ ...cited, note: z.string(), min: pay, cushion: pay, list: z.array(z.strictObject({ id: z.enum(['none', 'planner', 'seller', 'friend']), name: z.string().max(32), detail: z.string().max(130), take: share.optional(), idle: share.optional(), fee: share.optional(), load: share.optional(), leak: share.optional(), shows: share.optional(), years: z.tuple([z.number().int(), z.number().int()]).optional() })).length(4) }),
+  lines: z.strictObject({ fund: z.string(), friend: strings.min(4), broke: z.string(), brokeAgain: strings.min(3) }),
 })
 export const taxesFile = z.looseObject({ federal: z.looseObject({ single: z.unknown() }) })
 export { bracket, src }
@@ -352,7 +358,7 @@ export const loveFile = z.strictObject({
   support: z.strictObject({ ...cited, share: z.array(share).min(3), cap: pay }),
   custody: z.strictObject({ mine: share, half: share, theirs: share, close: pay }),
   widow: z.strictObject({ ...cited, insurance: pay }),
-  kids: z.strictObject({ ...cited, base: pay, teen: pay, style: z.record(z.enum(['frugal', 'normal', 'comfortable', 'lavish']), pay), most: z.number().int() }),
+  kids: z.strictObject({ ...cited, base: pay, teen: pay, style: z.record(z.enum(['frugal', 'normal', 'comfortable', 'lavish', 'star']), pay), most: z.number().int() }),
   care: z.strictObject({ ...cited, under5: pay, after: share }),
   credit: z.strictObject({ ...cited, perChild: pay, single: pay, married: pay, off: share }),
   birth: z.strictObject({ ...cited, insured: pay, uninsured: pay, odds: curve, open: share, twins: share }),

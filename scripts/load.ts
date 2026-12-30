@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { aeroFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -138,6 +138,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('social.json', socialFile, files['social.json'])
   shape('sports.json', sportsFile, files['sports.json'])
   shape('pros.json', prosFile, files['pros.json'])
+  shape('purse.json', purseFile, files['purse.json'])
   for (const [id, l] of Object.entries(files['pros.json'].leagues) as [string, any][]) {
     if (new Set(files['pros.json'].teams[id]).size !== l.per) errors.push(`pros.json ${id}: needs ${l.per} teams, and no team twice`)
     for (const p of files['sports.json'].sports[l.sport].positions) if (!files['pros.json'].prime[p.id]) errors.push(`pros.json: no prime years for ${p.id}`)

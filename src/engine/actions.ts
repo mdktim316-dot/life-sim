@@ -31,7 +31,8 @@ import { resolveEvent } from './systems/events'
 import { doActivity, doWith } from './systems/activities'
 import { clubStanding, setCrowd } from './systems/social'
 import { drill, quitTeam, sign, tryOut, yearsOfBall } from './systems/sport'
-import { active, askTrade, cutBack, enterDraft, hangUp, playing, resolveAfter, resolveMarket, setAgent, setFocus, setHelper, setSpend, stopKin, type DraftNight } from './systems/pro'
+import { active, askTrade, enterDraft, hangUp, playing, resolveAfter, resolveMarket, setAgent, setFocus, type DraftNight } from './systems/pro'
+import { cutBack, setHelper, setLifestyle, stopKin } from './systems/purse'
 import { askOut, askPrenup, breakUp, divorce, matchmaker, moveInWith, propose, resolveLove, setHopes, wed } from './systems/love'
 import { resolveFirm, resolveKeepsake } from './heir'
 import { adopt, clinic, fundKid, raiseKid, resolveBaby, resolveCollege } from './systems/kids'
@@ -134,7 +135,6 @@ function run(life: Life, action: Action): string | null {
       life.sport.pro!.winter = action.value
       return null
     case 'agent': return setAgent(life, action.id)
-    case 'spend': return setSpend(life, action.value)
     case 'adviser': return setHelper(life, action.id)
     case 'cutBack': return cutBack(life)
     case 'stopKin': return stopKin(life)
@@ -347,8 +347,7 @@ function run(life: Life, action: Action): string | null {
       return null
     }
     case 'lifestyle':
-      life.lifestyle = action.value
-      return null
+      return setLifestyle(life, action.value)
     case 'housing':
       if (life.age < 18) return 'You live with your family until you are 18.'
       if (life.housing === 'barracks') return 'Your housing comes with the uniform.'
