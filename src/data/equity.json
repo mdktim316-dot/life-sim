@@ -18,13 +18,13 @@
     "bad": ["One customer is a third of the sales", "The owner knows every client, and the owner is leaving", "Last year's profit was mostly one job that won't come back"],
     "unknown": "Nobody on your side has been through the books yet"
   },
-  "work": { "size": [180000000, 260000000, 420000000], "carry": [0.0016, 0.005, 0.014], "bonus": [0.7, 1.35], "usual": 1.8, "quiet": 2 },
+  "work": { "size": [180000000, 260000000, 420000000, 600000000], "carry": [0.0016, 0.005, 0.014, 0.02], "bonus": [0.7, 1.35], "usual": 1.8, "quiet": 2 },
   "sale": { "firms": 2, "parts": [0.6, 0.7, 0.8], "debt": 1.2, "rate": 0.09, "back": 0.2 },
   "after": { "target": 0.04, "slack": 0.82, "miss": 2, "years": [4, 6], "hit": 1.25, "near": 1, "short": 0.8, "wait": 3, "mood": -9 },
   "own": {
     "years": 6, "sold": 5000000, "rep": 55, "put": 0.02, "first": [25000000, 150000000], "perSale": 2, "perYear": 6000000,
     "fee": 0.02, "yours": 0.3, "pay": [140000, 3500000], "carry": 0.2, "team": 0.6, "hurdle": 1.3, "deals": 6, "again": 0.3,
-    "grade": [[2, 2], [1.5, 1.4], [1.1, 0.8]], "leave": 0.8
+    "grade": [[2, 2], [1.5, 1.4], [1.1, 0.8]], "leave": 0.8, "tax": 0.2
   },
   "names": ["{last} Capital", "{last} Partners", "{last} and Company"],
   "titles": { "own": "Managing partner" },
@@ -40,6 +40,7 @@
     "started": "You started {firm} and raised {size} for the first fund. {put} of it is your own.",
     "raised": "You raised another {size}. People who made money with you called their friends.",
     "refused": "You spent a year in conference rooms, and nobody signed. The last deals are all they asked about.",
+    "settled": "Your part of the last sale came through on your way out: {amount} after taxes.",
     "closed": "You closed {firm}. The companies went to other owners and {amount} of your own came back.",
     "slow": "{firm} is behind what the new owners expected. The calls are every week now.",
     "good": "{firm} beat the number the new owners set for it.",

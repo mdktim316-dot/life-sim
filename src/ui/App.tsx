@@ -239,7 +239,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'military': return <MilitaryScreen life={life} />
     case 'business': return <BusinessScreen life={life} id={page.arg} />
     case 'firm': return <FirmScreen life={life} id={page.arg} />
-    case 'fund': return <FundScreen life={life} />
+    case 'fund': return <FundScreen life={life} at={page.arg} />
     case 'deal': return <DealScreen life={life} id={page.arg} />
     case 'partners': return <PartnersScreen life={life} id={page.arg} />
     case 'crew': return <CrewScreen life={life} id={page.arg} />

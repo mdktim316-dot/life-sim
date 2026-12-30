@@ -16,6 +16,7 @@ import { noLove } from '../engine/create'
 import { adoptTeam, newAthlete } from '../engine/systems/sport'
 import { nameFamily, settle } from '../engine/systems/people'
 import { catchUpFolks } from '../engine/systems/folks'
+import { mendFund } from '../engine/systems/equity'
 import { catchUp, meetCrew, seatsToSteps } from '../engine/systems/contacts'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
@@ -360,6 +361,11 @@ export const migrations: Record<number, (life: any) => any> = {
     if (life.dead) return life
     seatsToSteps(life)
     meetCrew(life)
+    return life
+  },
+  // A private equity firm of your own has nobody to promote you, and a managing partner's deals have prices
+  39: life => {
+    if (!life.dead) mendFund(life)
     return life
   },
 }

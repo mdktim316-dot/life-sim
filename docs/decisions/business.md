@@ -74,10 +74,12 @@
 
 ## Private equity
 
+- `work.size` and `work.carry` in `equity.json` need one entry per level of the career. A missing one gives a fund with no price.
 - `equity.json`, `engine/equity.ts` (reads only), `systems/equity.ts`, `FundScreen.tsx`. `life.fund` holds the companies you look after. Without `own` it belongs to the job and goes away with it.
 - At work: three companies for sale a year, two looks at the books, one purchase. The gain on a sale pays a slice with the bonus, and the last four deals move the yearly bonus from 0.7 to 1.35 times. The way into the career did not change.
-- It is always on the Career tab and at the bottom of Start a Business, gray until you qualify.
-- Your own firm is the same career with `job.own`, so nobody can fire you or promote you. It takes six years in private equity or a business sold for $5 million. 2% yearly fee, 20% of gains, and 60% of that is yours.
+- Companies you look after at work belong to the employer. They show only under My Job, on "Deals at {employer}" (`open('fund', 'work')`), and stay behind when you leave. A sale not paid out yet comes to you on the way out, less 20% tax.
+- "Private equity firm" on the Career tab and in Start a Business is only ever your own firm: what it takes to start one, then the firm. It is always there, gray until you qualify.
+- Your own firm is the same career with `job.own`, at the top level, so nobody can fire you, promote you or give you a raise (`promotionStanding` and `raiseStanding` return null), and cards about a boss or losing the job stay away. My Job has Run {firm} and Close your firm. It takes six years in private equity or a business sold for $5 million. 2% yearly fee, 20% of gains, and 60% of that is yours.
 - Selling to them: two firms bid for most of it and one for all of it, with real names from the `private_equity` list. Ones you or a former coworker worked at come first.
 - After a sale `firm.pe` holds the number to hit. It grows 4% a year. Three years far behind and you are out, and your stake waits in `life.sold`. The line about being replaced never names the firm.
 - `life.sold` also remembers every business you sold.

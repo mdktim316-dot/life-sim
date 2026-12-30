@@ -377,8 +377,9 @@ function run(life: Life, action: Action): string | null {
         hangUp(life)
         return null
       }
-      tell(life, 2, 'choice', life.career.job.firm ? `You put ${life.career.job.employer} up for sale.` : `You quit your job at ${life.career.job.employer}.`)
-      endJob(life, life.career.job.firm ? 'Sold it' : 'Quit')
+      // Closing your own firm writes its own line
+      if (!life.career.job.own) tell(life, 2, 'choice', life.career.job.firm ? `You put ${life.career.job.employer} up for sale.` : `You quit your job at ${life.career.job.employer}.`)
+      endJob(life, life.career.job.firm ? 'Sold it' : life.career.job.own ? 'Closed' : 'Quit')
       refreshOpenings(life)
       return null
     case 'retire': {

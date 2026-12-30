@@ -115,7 +115,7 @@ export function promotionStanding(life: Life): { standing: Standing; title: stri
     return step && { standing: judge([atLeast('Years at this level', 1, job.yearsAtLevel, 0, whole), atLeast('Performance', def.levels[job.level].ready ?? 60, life.career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'), ...step.needs]), title: inline(coachTitle(life, step.level)), level: step.level, seat: null }
   }
   // Nobody promotes an owner. The business gets bigger or it does not
-  if (def.selfEmployed) return null
+  if (def.selfEmployed || job.own) return null
   // An aerospace company has its own steps and its own usual years. The rules come from the closest row of the plain ladder
   const e = isAero(def.id) ? employerOf(job.employer) : null
   const after = e ? stepAfter(e, def.id, job.level) : null
@@ -138,7 +138,7 @@ export function promotionStanding(life: Life): { standing: Standing; title: stri
 }
 export function raiseStanding(life: Life, top: number): Standing | null {
   const job = life.career.job
-  if (!job) return null
+  if (!job || job.own) return null
   return judge([
     atLeast('Years in the job', 1, job.years, 0, whole), atLeast('Performance', PROMOTION.raiseNeed, life.career.perf, PROMOTION.raiseClose, whole),
     must('Room in the pay range', job.pay < top - 1, clamp(job.pay, 0, 1e9) < top - 1 ? 'Yes' : 'At the top', 'The next step is a promotion.'),

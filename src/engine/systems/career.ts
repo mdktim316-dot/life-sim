@@ -2,7 +2,7 @@ import { leapCard, leapOver, meetCrew, resolveLeap } from './contacts'
 import { lostPartners } from './partners'
 import { dealBonus, dealsYear, ownYear, shut } from './equity'
 import {
-  AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
+  AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, plainTop, cityById, majorById, schoolType, specialtyById,
   BUSINESS, LOANS, INTERVIEWS, INTERNSHIPS, gradProgram, CHAINS, type CareerDef, type LevelDef, FIRMS, FORMS,
 } from '../data'
 import { placeMood } from './rentals'
@@ -230,9 +230,9 @@ export function endJob(life: Life, why: string, price?: number, soldTo?: string)
   }
   if (isCoach(job.careerId)) leaveCoach(life)
   life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why, city: life.city, level: job.level })
-  life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : ['partner', 'managing'].includes(careerById(job.careerId).levels[job.level].special ?? '') ? careerById(job.careerId).levels.findIndex(l => l.special === 'partner') - 1 : isAero(job.careerId) ? ruleRow(employerOf(job.employer), job.careerId, job.level) : job.level)
+  life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.own ? plainTop(careerById(job.careerId)) : job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : ['partner', 'managing'].includes(careerById(job.careerId).levels[job.level].special ?? '') ? careerById(job.careerId).levels.findIndex(l => l.special === 'partner') - 1 : isAero(job.careerId) ? ruleRow(employerOf(job.employer), job.careerId, job.level) : job.level)
   life.career.job = null
-  if (life.fund && job.careerId === 'private_equity') shut(life)
+  if (job.careerId === 'private_equity') shut(life)
   if (isAero(job.careerId)) leaveAero(life)
   for (const f of ['star', 'star_full', 'promised', 'promo_no']) delete life.memory.flags[f]
   if (job.careerId.startsWith('military')) {
@@ -867,6 +867,7 @@ export function askRaise(life: Life): string | null {
   if (!job) return 'You are not working.'
   const def = careerById(job.careerId)
   if (def.selfEmployed) return 'You set your own prices.'
+  if (job.own) return 'It is your firm. The yearly fee pays you.'
   if (def.levels[job.level].special === 'resident' || def.levels[job.level].special === 'apprentice' || def.group === 'military') return 'Pay is set by a schedule here.'
   if (life.memory.flags.asked_raise === life.turn) return 'You already asked this year.'
   const standing = raiseStanding(life, payTop(life))!

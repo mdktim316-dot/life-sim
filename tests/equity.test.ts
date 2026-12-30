@@ -1,7 +1,14 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { promotionStanding, raiseStanding } from '../src/engine/standing'
+import { endJob } from '../src/engine/systems/career'
+import { upgrade } from '../src/save/format'
+import { FundScreen } from '../src/ui/screens/FundScreen'
+import { WorkScreen } from '../src/ui/screens/WorkScreen'
 import { describe, expect, it } from 'vitest'
 import { newLife, step, type Action, type Life } from '../src/engine'
 import { EQUITY, NAMES, careerById } from '../src/engine/data'
-import { fundStanding, nextSize, record, stakeInFund } from '../src/engine/equity'
+import { firstSize, fundStanding, nextSize, record, stakeInFund } from '../src/engine/equity'
 import { firmOf, mineOf, takeOf } from '../src/engine/firms'
 import { newFirm } from '../src/engine/systems/firm'
 import { netWorth } from '../src/engine/util'
@@ -147,4 +154,78 @@ describe('Selling to private equity', () => {
     }
     expect(ends.go + ends.stay, JSON.stringify(ends)).toBeGreaterThan(1)
   }, 60000)
+})
+
+/** Everything a page says, without the tags. */
+const text = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el).replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/\s+/g, ' ')
+describe('Your employer\'s companies and yours stay apart', () => {
+  const busy = (level = 2) => { let life = year(worker(level)); life.pending = []; const d = life.fund!.offers![0]; life = go(life, { t: 'deal', act: 'buy', id: d.id }); return { life, name: d.name } }
+  it('shows deals at work under the job, and only your own firm under Start a Business', () => {
+    const { life, name } = busy()
+    const page = text(createElement(FundScreen, { life }))
+    expect(page).not.toContain(name)
+    expect(page).toContain('Start a private equity firm')
+    expect(page).toContain('They belong to KKR')
+    const work = text(createElement(FundScreen, { life, at: 'work' }))
+    expect(work).toContain('Deals at KKR')
+    expect(work).toContain(name)
+    expect(work).not.toContain('Start a private equity firm')
+    expect(text(createElement(WorkScreen, { life }))).toContain('Deals at KKR')
+  })
+  it('gives every level at work real deals, managing partner included', () => {
+    careerById('private_equity').levels.forEach((_, level) => {
+      const life = year(worker(level))
+      expect(life.fund!.size).toBeGreaterThan(0)
+      for (const d of life.fund!.offers!) expect(d.equity > 0 && d.profit > 0 && d.debt > 0).toBe(true)
+    })
+  })
+  it('starts your firm empty, pays what you were owed, and has nobody to ask for anything', () => {
+    let { life } = busy()
+    life.career.job!.years = 7
+    life.stats.reputation = 95
+    life.money.cash = 9e6
+    life.fund!.paid = 100000
+    const card = { id: 'x', kind: 'deal' as const, title: 't', text: 't', data: {}, options: [{ id: 'none', label: 'n' }] }
+    const put = firstSize(life) * 0.02
+    life.pending = []
+    life = go(life, { t: 'startFund' })
+    expect(life.fund!.deals).toEqual([])
+    expect(life.money.cash).toBeCloseTo(9e6 - put + 80000, -1)
+    expect(promotionStanding(life)).toBeNull()
+    expect(raiseStanding(life, 1e9)).toBeNull()
+    life.career.job!.yearsAtLevel = 9
+    life.career.perf = 99
+    expect(step(life, { t: 'askPromotion' }).error).toBeTruthy()
+    expect(step(life, { t: 'askRaise' }).error).toBeTruthy()
+    const page = text(createElement(WorkScreen, { life }))
+    expect(page).toContain(`Run ${life.fund!.at}`)
+    expect(page).toContain('Close your firm')
+    expect(page).not.toContain('Quit this job')
+    expect(page).not.toMatch(/Ask for a (promotion|raise)/)
+    expect(text(createElement(FundScreen, { life }))).toContain('My Firm')
+    for (let i = 0; i < 5 && !life.dead; i++) { life = year(life); if (life.career.job) expect(life.career.job.title).toBe('Managing partner') }
+    if (life.career.job?.own) {
+      life.pending = [card]
+      life = structuredClone(life)
+      endJob(life, 'Closed')
+      expect(life.pending).toEqual([])
+      expect(life.fund).toBeUndefined()
+    }
+  })
+  it('mends an old save', () => {
+    const own = starter()
+    own.saveVersion = 39
+    own.career.job!.level = 2
+    own.pending = [{ id: 'i', kind: 'interview', title: 't', text: 't', data: { for: 'up' }, options: [{ id: 'a', label: 'a' }] }]
+    const up = upgrade(own)
+    expect(up.pending).toEqual([])
+    expect(promotionStanding(up)).toBeNull()
+    const top = year(worker(3))
+    top.saveVersion = 39
+    Object.assign(top.fund!, { size: null, total: null, left: null })
+    for (const d of top.fund!.offers!) Object.assign(d, { equity: null, profit: null, debt: null })
+    const mended = upgrade(top)
+    expect(mended.fund!.left).toBeGreaterThan(0)
+    expect(mended.fund!.offers).toEqual([])
+  })
 })

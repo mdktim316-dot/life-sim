@@ -36,7 +36,7 @@ export function WorkScreen({ life }: { life: Life }) {
   const raise = job ? raiseStanding(life, payTop(life)) : null
   const level = job ? careerById(job.careerId).levels[job.level] : null
   const firm = !!job && !!careerById(job.careerId).selfEmployed
-  const setPay = !job || !!level?.special && level.special !== 'partner' && level.special !== 'managing' && level.special !== 'specialtyPay' && !['early', 'between', 'mid'].includes(level.special) || careerById(job.careerId).selfEmployed || careerById(job.careerId).group === 'military'
+  const setPay = !job || !!job.own || !!level?.special && level.special !== 'partner' && level.special !== 'managing' && level.special !== 'specialtyPay' && !['early', 'between', 'mid'].includes(level.special) || careerById(job.careerId).selfEmployed || careerById(job.careerId).group === 'military'
   return (
     <Page title="My Job">
       {job && <JobNow life={life} />}
@@ -45,17 +45,18 @@ export function WorkScreen({ life }: { life: Life }) {
       <nav className="menulist">
         {(career.coach || job?.careerId === 'coaching') && <CoachRow life={life} onClick={() => open('coach')} />}
         {career.aero && <AeroRow life={life} onClick={() => open('aero')} />}
+        {job?.careerId === 'private_equity' && <MenuRow icon={job.own ? icons.bank : icons.box} title={job.own ? `Run ${job.employer}` : `Deals at ${job.employer}`} note={job.own ? 'The companies it owns, what is for sale and the next fund' : life.fund?.deals.length ? `${plural(life.fund.deals.length, 'company', 'companies')} you look after for them` : 'The companies you bring in for them'} onClick={() => open('fund', job.own ? undefined : 'work')} />}
         {firm && <MenuRow icon={icons.box} title="Run the business" note={`${placesWord(job!.firm!)}. Open more, hire, bring in family`} onClick={() => open('firm')} />}
         {!job && !career.retired && <MenuRow icon={icons.tag} title="Jobs" note={`${career.openings.length} openings this year`} onClick={() => open('jobs')} />}
         {up && <MenuRow icon={icons.ladder} title="Ask for a promotion" note={<>To {up.title}. <Status s={up.standing} word={askedUp ? 'You asked this year' : up.standing.status !== 'ready' ? undefined : up.seat && up.seat.odds < 1 ? `${Math.round(up.seat.odds * 100)}% this year` : 'It is yours'} /></>} onClick={() => (up.standing.status === 'ready' && !up.seat ? act({ t: 'askPromotion' }) : setAsk('promotion'))} />}
         {job && !setPay && raise && <MenuRow icon={icons.loan} title="Ask for a raise" note={<Status s={raise} word={life.memory.flags.asked_raise === life.turn ? 'You asked this year' : raise.status === 'ready' ? 'Ask and get one' : undefined} />} onClick={() => (raise.status === 'ready' ? act({ t: 'askRaise' }) : setAsk('raise'))} />}
-        {job && !up && <LockRow icon={icons.ladder} title={lockById('promotion').title!} what={lockById('promotion').what} need={lockById('promotion').need!} />}
-        {job && setPay && <LockRow icon={icons.loan} title={lockById('raise').title!} what={lockById('raise').what} need={lockById('raise').need!} />}
+        {job && !job.own && !up && <LockRow icon={icons.ladder} title={lockById('promotion').title!} what={lockById('promotion').what} need={lockById('promotion').need!} />}
+        {job && !job.own && setPay && <LockRow icon={icons.loan} title={lockById('raise').title!} what={lockById('raise').what} need={lockById('raise').need!} />}
         {!career.retired && !student && <Locked life={life} id="retire" icon={icons.clock} />}
         {!!job && careerById(job.careerId).group === 'accounting' && <Locked life={life} id="cpa" icon={icons.book} />}
         {job && familyFor(life) && <MenuRow icon={icons.tag} title={familyFor(life)!.word.replace(/^[a-z]/, c => c.toUpperCase())} note={trackNote(life)} onClick={() => open('track')} />}
         <MenuRow icon={icons.star} title="My Resume" note="School, every job, licenses and awards on one page" onClick={() => open('resume')} />
-        {job && LADDERS[job.careerId] && <MenuRow icon={icons.tower} title={firm ? 'How big it can get' : 'Where this can go'} note={firm ? 'What each size pays, and how many places it takes' : 'The whole ladder, pay and what each step asks for'} onClick={() => open('ladder', job.careerId)} />}
+        {job && !job.own && LADDERS[job.careerId] && <MenuRow icon={icons.tower} title={firm ? 'How big it can get' : 'Where this can go'} note={firm ? 'What each size pays, and how many places it takes' : 'The whole ladder, pay and what each step asks for'} onClick={() => open('ladder', job.careerId)} />}
       </nav>
       {onPath(life, 'accounting') && canSitCpa(life) && !cpaDone(life) && <CpaPanel life={life} />}
       {!career.retired && !student && EXAMS.filter(e => canSit(life, e)).map(e => <Section key={e.id} title={e.name.replace(/^[a-z]/, c => c.toUpperCase())} aside={<Status s={examStanding(life, e)} />}>
@@ -65,7 +66,7 @@ export function WorkScreen({ life }: { life: Life }) {
       <div className="exits">
         {canRetire && <button className="ghost" onClick={() => setAsk('retire')}>Retire</button>}
         {job && resident(life) && <button className="link danger" disabled>You can quit once residency ends</button>}
-        {job && !resident(life) && <button className="link danger" onClick={() => (firm ? open('sellfirm') : setAsk('quit'))}>{firm ? 'Sell the business' : 'Quit this job'}</button>}
+        {job && !resident(life) && <button className="link danger" onClick={() => (firm ? open('sellfirm') : setAsk('quit'))}>{firm ? 'Sell the business' : job.own ? 'Close your firm' : 'Quit this job'}</button>}
       </div>
       {ask === 'promotion' && up && <Sheet title={`Promotion to ${up.title}`} onClose={() => setAsk(null)} foot={<button className="go" disabled={up.standing.status === 'no' || askedUp} onClick={() => { act({ t: 'askPromotion' }); setAsk(null) }}>{askedUp ? 'You asked this year' : up.standing.status === 'no' ? 'Not ready yet' : up.standing.status === 'ready' ? 'Put your name in' : 'Ask anyway'}</button>}>
         {up.seat && <p className="note">{up.seat.line} {up.standing.status === 'ready' ? (up.seat.odds >= 1 ? 'They already said yes.' : `You have a ${Math.round(up.seat.odds * 100)}% chance this year.${up.seat.left < 3 ? ` ${up.seat.left === 1 ? 'This is your last try here.' : `${up.seat.left} tries left here.`}` : ''}`) : 'Meet all of this and you are in the running every year.'}</p>}
@@ -73,7 +74,7 @@ export function WorkScreen({ life }: { life: Life }) {
         <Needs s={up.standing} />
       </Sheet>}
       {ask === 'raise' && raise && <Sheet strip="green" title="Ask for a raise" onClose={() => setAsk(null)} foot={<button className="go" disabled={raise.status === 'no'} onClick={() => { act({ t: 'askRaise' }); setAsk(null) }}>{raise.status === 'no' ? 'Not ready yet' : 'Ask anyway'}</button>}><Needs s={raise} /></Sheet>}
-      {ask === 'quit' && <Sure title="Quit your job?" yes="Quit" text={`You walk away from ${money(job?.pay ?? 0)} a year with nothing lined up. If you want something better, you can apply while you still have this one.`} onYes={() => act({ t: 'quitJob' })} onClose={() => setAsk(null)} />}
+      {ask === 'quit' && <Sure title={job?.own ? 'Close your firm?' : 'Quit your job?'} yes={job?.own ? 'Close it' : 'Quit'} text={job?.own ? 'Other owners take over the companies. You get most of your own money back, and the yearly fee stops.' : `You walk away from ${money(job?.pay ?? 0)} a year with nothing lined up. If you want something better, you can apply while you still have this one.`} onYes={() => act({ t: 'quitJob' })} onClose={() => setAsk(null)} />}
       {ask === 'retire' && <Sheet title={`Retire at ${life.age}?`} onClose={() => setAsk(null)} foot={<><button className="ghost" onClick={() => setAsk(null)}>Never mind</button><button className="go" onClick={() => { act({ t: 'retire' }); setAsk(null) }}>Retire</button></>}>
         <p className="note">Your savings and any Social Security or pension have to carry you from here.</p>
         <FreeAfter life={life} action={{ t: 'retire' }} />

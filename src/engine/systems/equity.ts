@@ -36,6 +36,8 @@ function offersFor(life: Life, fund: Fund, rng: Rng): Deal[] {
     return { id: uid(life, 'deal'), name, careerId: def.id, since: life.turn, equity, debt: Math.round(price - equity), profit: Math.round(price / times), times, luck: Math.round(clamp(rng.normal(0, 0.8), -2, 2) * 100) / 100, plan: 'steady' as const, ...(by ? { by, known: true as const } : {}) }
   })
 }
+/** Your level at work, kept inside the lists in equity.json. */
+const rankAt = (life: Life) => clamp(life.career.job?.level ?? 0, 0, E.work.size.length - 1)
 const newFund = (life: Life, at: string, size: number): Fund => ({ at, size, total: size, left: size, since: life.turn, deals: [], done: [] })
 /** One year for one company. False when the lenders end up with it. */
 function dealYear(life: Life, d: Deal, rng: Rng): boolean {
@@ -52,7 +54,7 @@ function dealYear(life: Life, d: Deal, rng: Rng): boolean {
 /** What a sale pays you: a slice of the gain at work, your carry and your own money back in your own firm. */
 function paid(life: Life, fund: Fund, d: Deal, got: number): number {
   const gain = got - d.equity
-  if (!fund.own) return Math.round(Math.max(0, gain) * E.work.carry[clamp(life.career.job?.level ?? 0, 0, 2)])
+  if (!fund.own) return Math.round(Math.max(0, gain) * E.work.carry[rankAt(life)])
   const O = E.own
   // Carry waits until everybody has their money back and a little more
   const back = sum(fund.done.map(x => x.got)), cost = sum(fund.done.map(x => x.paid))
@@ -82,7 +84,7 @@ export function dealsYear(life: Life): number {
   const job = life.career.job
   if (job?.careerId !== 'private_equity') { if (life.fund) shut(life); return 0 }
   if (life.fund && !life.fund.own && life.fund.at !== job.employer) delete life.fund
-  const fund = (life.fund ??= newFund(life, job.employer, E.work.size[job.level]))
+  const fund = (life.fund ??= newFund(life, job.employer, E.work.size[rankAt(life)]))
   const rng = stream(life, 'deals')
   let made = fund.paid ?? 0
   delete fund.paid
@@ -91,7 +93,7 @@ export function dealsYear(life: Life): number {
     else if (life.turn - d.since >= (fund.own ? D.most : D.hold)) made += closeDeal(life, fund, d, worthOfDeal(d) * rng.range(D.sell[0], D.sell[1]))
   }
   // At work the firm's money never runs out
-  if (!fund.own) { fund.size = fund.total = E.work.size[job.level]; fund.left = fund.size }
+  if (!fund.own) { fund.size = fund.total = E.work.size[rankAt(life)]; fund.left = fund.size }
   fund.offers = offersFor(life, fund, rng)
   delete fund.studied
   // Somebody who never opens the page still gets asked now and then
@@ -175,10 +177,9 @@ export function startFund(life: Life, name?: string): string | null {
   const at = name && names.includes(name) ? name : names[0]
   const size = firstSize(life)
   const mine = Math.round(size * E.own.put)
-  delete life.fund
   const fund: Fund = { ...newFund(life, at, size), own: true, n: 1, put: mine }
   life.money.cash -= mine
-  takeJob(life, { careerId: 'private_equity', level: 2, title: E.titles.own, employer: at, pool: 'private_equity', pay: feeOfFund(fund), city: life.city, stressShift: 0, specialty: null }, true)
+  takeJob(life, { careerId: 'private_equity', level: careerById('private_equity').levels.length - 1, title: E.titles.own, employer: at, pool: 'private_equity', pay: feeOfFund(fund), city: life.city, stressShift: 0, specialty: null }, true)
   life.career.job!.own = true
   // Nobody is above you here, just the two people who came along
   life.contacts = life.contacts.filter(c => !c.now)
@@ -218,12 +219,40 @@ export function ownYear(life: Life): { salary: number; bonus: number; other: num
 /** You are not there any more. At work the deals stay behind. In your own firm they go to other owners. */
 export function shut(life: Life) {
   const f = life.fund
+  // A sale from this year has not been paid out yet
+  if (f?.paid) {
+    const keep = Math.round(f.paid * (1 - E.own.tax))
+    life.money.cash += keep
+    tell(life, 3, 'money', put(L.settled, { amount: money(keep) }))
+  }
+  // Nobody can buy a company for a place they left
+  life.pending = life.pending.filter(p => p.kind !== 'deal')
   if (f?.own) {
     const back = Math.round(stakeInFund(life) * E.own.leave)
     life.money.cash += back
     tell(life, 2, 'work', put(L.closed, { firm: f.at, amount: money(back) }))
   }
   delete life.fund
+}
+
+/** Old saves: a managing partner's deals once had no prices, and your own firm once had a promotion to ask for. */
+export function mendFund(life: Life) {
+  const job = life.career.job, f = life.fund
+  const real = (n: unknown) => typeof n === 'number' && Number.isFinite(n)
+  if (job?.careerId !== 'private_equity') return
+  if (job.own) {
+    job.level = careerById(job.careerId).levels.length - 1
+    job.title = E.titles.own
+    delete job.seat
+    if (f) job.pay = feeOfFund(f)
+    life.pending = life.pending.filter(p => !(p.kind === 'interview' && p.data?.for === 'up'))
+  }
+  if (!f) return
+  if (!f.own) f.size = f.total = f.left = E.work.size[rankAt(life)]
+  f.deals = f.deals.filter(d => real(d.equity) && real(d.profit))
+  f.done = f.done.filter(d => real(d.paid) && real(d.got))
+  if (f.offers) f.offers = f.offers.filter(d => real(d.equity) && real(d.profit))
+  if (!real(f.paid)) delete f.paid
 }
 
 // ---- After you sell most of it ----

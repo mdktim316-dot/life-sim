@@ -406,12 +406,12 @@ function storiesFor(life: Life): string[] {
 
 /** Events with a boss in them make no sense to somebody who works for themselves. */
 const BOSSY = new Set(EVENTS.filter(e => /\{boss(First)?\}|your boss\b/.test(JSON.stringify(e))).map(e => e.id))
-const ownBoss = (life: Life) => !!life.career.job && !!careerById(life.career.job.careerId).selfEmployed
+const ownBoss = (life: Life) => !!life.career.job && (!!life.career.job.own || !!careerById(life.career.job.careerId).selfEmployed)
 /** A resident is never talked out of the training by a card. Anything that could cost the job waits until it is done. */
 const COSTS_JOB = new Set(EVENTS.filter(e => /"losejob"/.test(JSON.stringify(e))).map(e => e.id))
 /** Office life means nothing to somebody who plays for a living: reviews, coworkers, raises and offers. */
 const OFFICE = new Set(EVENTS.filter(e => !e.when.play && !e.when.team && (/\{(boss|bossFirst|coworker|employer|title)\}|"(payPct|perf|promote|poach|offer|losejob|track)"/.test(JSON.stringify(e)) || e.when.employed || e.when.effort || e.when.group || e.when.career)).map(e => e.id))
-const fits = (life: Life, e: GameEvent) => !(OFFICE.has(e.id) && playing(life)) && !(BOSSY.has(e.id) && ownBoss(life)) && !(COSTS_JOB.has(e.id) && isResident(life))
+const fits = (life: Life, e: GameEvent) => !(OFFICE.has(e.id) && playing(life)) && !(BOSSY.has(e.id) && ownBoss(life)) && !(COSTS_JOB.has(e.id) && (isResident(life) || life.career.job?.own))
 /** Something you read in an earlier life steps back: a lot if it was the last one, less if it was long ago. */
 const unread = (before: Map<string, number>, id: string) => { const at = before.get(id); return at === undefined ? 1 : lerp(0.4, 0.03, at) }
 /** Three years of running hot always end in a decision, and never the same one twice. */
