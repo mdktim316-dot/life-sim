@@ -54,7 +54,9 @@ import proEvents from '../data/events/pros.json'
 import teamEvents from '../data/events/teams.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import newsFile from '../data/news.json'
+import coachEvents from '../data/events/coaching.json'
 import aeroFile from '../data/aero.json'
+import coachFile from '../data/coaching.json'
 import heirsFile from '../data/heirs.json'
 import firmsFile from '../data/firms.json'
 import phrasesFile from '../data/phrases.json'
@@ -265,7 +267,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [engineeringEvents, aeroEvents, proEvents, teamEvents, lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [coachEvents, engineeringEvents, aeroEvents, proEvents, teamEvents, lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
 export const HEIRS = heirsFile
@@ -291,6 +293,16 @@ export interface AeroEmployer {
   early?: { title: string; pay: number }; pace?: number[]; stock?: { share: number; open: boolean }
 }
 export interface AeroKindDef { check?: string; name: string; short: string; blurb: string; hours: number; stress: number; layoff: number; clear: number | null; clearPay: number; pace: number[]; gpa: number | null; hands?: boolean; madeup?: boolean; pay: number[][]; lead: number[][] }
+/** One way to coach. edge is how much better you do, build lasts, swing makes years wilder, talent pays off with a strong roster and weak with a thin one. */
+export interface CoachOption { id: string; name: string; detail: string; edge?: number; build?: number; swing?: number; talent?: number; weak?: number; seat?: number }
+export interface CoachPath { side: 'offense' | 'defense' | 'special' | 'big'; titles: (string | null)[] }
+interface CoachLaneDef { name: string; craft: (number | null)[]; games?: Record<string, number>; of?: number; group?: string; rounds: number | Record<string, number>; base?: number; title?: string; final?: string; awards: (string | null)[]; unitAward: string; weight: number; noise: number; tier: Record<string, number> }
+type Rows = (number[] | null)[]
+export const COACHING = coachFile as unknown as Omit<typeof coachFile, 'lanes' | 'paths' | 'focus' | 'pay' | 'scheme' | 'staff' | 'roster' | 'star'> & {
+  lanes: Record<'hs' | 'college' | 'pro', CoachLaneDef>; paths: Record<'football' | 'basketball', Record<string, CoachPath>>; focus: Record<string, string>
+  pay: Omit<typeof coachFile.pay, 'nfl' | 'nba' | 'wnba' | 'hs' | 'college' | 'scale'> & Record<'nfl' | 'nba' | 'wnba' | 'hs', Rows> & { college: Record<string, Rows>; scale: Record<string, number[]> }
+  scheme: Record<'offense' | 'defense' | 'special' | 'basketball', CoachOption[]>; staff: CoachOption[]; roster: Record<string, CoachOption[]>; star: CoachOption[]
+}
 export const AERO = aeroFile as unknown as Omit<typeof aeroFile, 'employers' | 'kinds' | 'what'> & { employers: AeroEmployer[]; kinds: Record<AeroKind, AeroKindDef>; what: Record<string, Partial<Record<AeroBuild, string[]>>> }
 export const cityById = index(CITIES)
 const career = index([...CAREERS, ...SPECIAL])

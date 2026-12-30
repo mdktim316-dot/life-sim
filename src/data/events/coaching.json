@@ -1,0 +1,980 @@
+{
+ "source": "tuning",
+ "events": [
+  {
+   "id": "coach_star_late",
+   "title": "The best player is late",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ]
+   },
+   "text": "{star} missed the team meeting for the third time. Everybody in the room looked at the empty chair, then at you. The biggest game of the year is on the weekend.",
+   "choices": [
+    {
+     "label": "Sit {star} for the first half",
+     "detail": "The rule is the rule",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "text": "You were behind at halftime and won it late. Nobody has been late since.",
+       "fx": {
+        "stats": {
+         "reputation": 3
+        },
+        "coach": {
+         "craft": 3,
+         "seat": -8
+        }
+       }
+      },
+      {
+       "p": 0.5,
+       "text": "You lost by three. The people upstairs asked whose idea it was.",
+       "fx": {
+        "stats": {
+         "stress": 5
+        },
+        "coach": {
+         "craft": 2,
+         "seat": 12
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Talk to {star} alone",
+     "detail": "Find out why first",
+     "outcomes": [
+      {
+       "text": "{star}'s mother has been in the hospital, and nobody had asked. You moved the meetings to the afternoon.",
+       "fx": {
+        "coach": {
+         "craft": 3,
+         "build": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Let it go until the season ends",
+     "outcomes": [
+      {
+       "text": "You won. Two weeks later four players were late.",
+       "fx": {
+        "coach": {
+         "build": -5,
+         "seat": -3
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_star_hurt",
+   "title": "{star} wants to play",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ]
+   },
+   "text": "The trainer says {star} should sit out two more weeks. {star} says it feels fine and has already taped it. The season ends in ten days.",
+   "choices": [
+    {
+     "label": "Go with the trainer",
+     "detail": "Nobody plays on a guess",
+     "outcomes": [
+      {
+       "text": "You lost the game and kept the player. {star} was angry until spring, then wasn't.",
+       "fx": {
+        "coach": {
+         "craft": 3,
+         "seat": 6,
+         "build": 4
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Let {star} try it in warmups",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "text": "It held up. {star} was the best one out there, and you did not breathe until it was over.",
+       "fx": {
+        "stats": {
+         "stress": 6
+        },
+        "coach": {
+         "seat": -10
+        }
+       }
+      },
+      {
+       "p": 0.5,
+       "text": "{star} went down in the second quarter and will miss most of next year. The trainer has not said a word to you.",
+       "fx": {
+        "stats": {
+         "happiness": -6
+        },
+        "coach": {
+         "build": -7,
+         "seat": 8
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_star_out",
+   "title": "{star} wants out",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "level": [
+     3,
+     null
+    ]
+   },
+   "text": "{star} sat down in your office and closed the door. \"I don't fit what you run. I want to go somewhere that uses me.\"",
+   "choices": [
+    {
+     "label": "Change the {unit} for {star}",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "You threw out a third of the playbook. {star} stayed and had the best year of anybody on the team.",
+       "fx": {
+        "stats": {
+         "stress": 5
+        },
+        "coach": {
+         "build": 5,
+         "seat": -6
+        }
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "You changed it, and {star} left anyway. Now you run something nobody was picked to play.",
+       "fx": {
+        "stats": {
+         "stress": 6
+        },
+        "coach": {
+         "build": -6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Shake hands and let {star} go",
+     "outcomes": [
+      {
+       "text": "It cost you games this year. The ones who stayed wanted to be there.",
+       "fx": {
+        "coach": {
+         "craft": 3,
+         "build": -4,
+         "seat": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say no. A deal is a deal",
+     "outcomes": [
+      {
+       "text": "{star} stayed and stopped talking to you. The room picked sides.",
+       "fx": {
+        "stats": {
+         "happiness": -3
+        },
+        "coach": {
+         "build": -3,
+         "seat": 4
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_booster",
+   "title": "A big donor has a grandson",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "level": [
+     4,
+     4
+    ]
+   },
+   "text": "The man whose name is on the locker room wants his grandson to play. The boy works hard and is not good enough. \"I'd hate for this to be a problem,\" he says.",
+   "choices": [
+    {
+     "label": "Tell him the best players play",
+     "outcomes": [
+      {
+       "text": "He pulled his money for a year. The players heard about it by lunch, and practice was different after that.",
+       "fx": {
+        "coach": {
+         "craft": 2,
+         "build": 4,
+         "seat": 10
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Give the boy a few minutes in games you have won",
+     "outcomes": [
+      {
+       "text": "Everybody pretended not to notice. He got better, and he was thrilled.",
+       "fx": {
+        "coach": {
+         "seat": -8,
+         "build": -2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Find the boy a real job on the staff",
+     "outcomes": [
+      {
+       "text": "He turned out to have a great eye for film. He is going to be a coach.",
+       "fx": {
+        "coach": {
+         "craft": 2,
+         "seat": -4
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_play_calls",
+   "title": "Who calls it",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "level": [
+     3,
+     3
+    ]
+   },
+   "text": "{boss}, who hired you, wants to take over the calls for the {unit} in the last month. \"Nothing personal,\" {boss} says.",
+   "choices": [
+    {
+     "label": "Hand over the sheet",
+     "outcomes": [
+      {
+       "text": "It got a little better, and everybody knew who had called it.",
+       "fx": {
+        "stats": {
+         "reputation": -4
+        },
+        "coach": {
+         "seat": -8
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask for two more games",
+     "outcomes": [
+      {
+       "p": 0.55,
+       "text": "You scripted both openings by hand. The {unit} had its best two weeks of the year, and nobody brought it up again.",
+       "fx": {
+        "stats": {
+         "reputation": 4
+        },
+        "coach": {
+         "craft": 4,
+         "seat": -14
+        }
+       }
+      },
+      {
+       "p": 0.45,
+       "text": "The two games went badly. You handed over the sheet in the parking lot.",
+       "fx": {
+        "stats": {
+         "reputation": -3
+        },
+        "coach": {
+         "craft": 2,
+         "seat": 14
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you will leave if it happens",
+     "outcomes": [
+      {
+       "text": "{boss} backed off, and remembered it.",
+       "fx": {
+        "coach": {
+         "seat": 16,
+         "craft": 1
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_staff_poached",
+   "title": "Somebody wants your best assistant",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "level": [
+     4,
+     4
+    ]
+   },
+   "text": "{coworker} has been with you for six years and got offered a bigger job across the country. The players trust {coworker} more than they trust you.",
+   "choices": [
+    {
+     "label": "Make the call that gets {coworker} the job",
+     "outcomes": [
+      {
+       "text": "{coworker} took it, and sends you film twice a week. People want to work for you now.",
+       "fx": {
+        "stats": {
+         "reputation": 5
+        },
+        "coach": {
+         "build": -3,
+         "craft": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Fight to keep {coworker}",
+     "outcomes": [
+      {
+       "text": "You gave up some of your own bonus to match it. {coworker} stayed.",
+       "fx": {
+        "cash": -15000,
+        "coach": {
+         "build": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Promote somebody younger right away",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "The new one is raw and works until midnight. By October you had stopped worrying.",
+       "fx": {
+        "coach": {
+         "build": 4,
+         "craft": 2
+        }
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "The new one was not ready. You did two jobs all season.",
+       "fx": {
+        "stats": {
+         "stress": 8
+        },
+        "coach": {
+         "build": -4
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_recruit_family",
+   "title": "A kitchen table",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "level": [
+     1,
+     4
+    ],
+    "flag": [
+     "coach_college"
+    ]
+   },
+   "text": "{star} is the best recruit you have ever sat across from. The family asks one question: will {star} start as a freshman?",
+   "choices": [
+    {
+     "label": "Promise it",
+     "outcomes": [
+      {
+       "p": 0.45,
+       "text": "{star} signed and earned it anyway.",
+       "fx": {
+        "coach": {
+         "build": 6,
+         "seat": -5
+        }
+       }
+      },
+      {
+       "p": 0.55,
+       "text": "{star} signed and was not ready. You kept the promise, and two seniors left the team.",
+       "fx": {
+        "coach": {
+         "build": -4,
+         "seat": 8
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say the job is open and nothing more",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "text": "{star} signed that spring. The family said you were the only one who did not promise anything.",
+       "fx": {
+        "stats": {
+         "reputation": 4
+        },
+        "coach": {
+         "build": 7
+        }
+       }
+      },
+      {
+       "p": 0.5,
+       "text": "{star} signed somewhere that promised. You will see that jersey twice a year.",
+       "fx": {
+        "coach": {
+         "build": -2,
+         "craft": 2
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_draft_room",
+   "title": "The owner has a favorite",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "level": [
+     4,
+     4
+    ],
+    "flag": [
+     "coach_pro"
+    ]
+   },
+   "text": "You are on the clock. The scouts want a lineman nobody has heard of. The owner wants {star}, who sells tickets.",
+   "choices": [
+    {
+     "label": "Take the scouts' player",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "He started for you by October. The owner has stopped bringing it up.",
+       "fx": {
+        "coach": {
+         "build": 8,
+         "seat": 4
+        }
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "He got hurt in camp. The owner brings it up often.",
+       "fx": {
+        "coach": {
+         "build": -3,
+         "seat": 14
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Take {star}",
+     "outcomes": [
+      {
+       "p": 0.45,
+       "text": "{star} was better than the scouts thought, and the building sold out.",
+       "fx": {
+        "coach": {
+         "build": 6,
+         "seat": -12
+        }
+       }
+      },
+      {
+       "p": 0.55,
+       "text": "{star} sold tickets and did not play well. It will take two years to fix.",
+       "fx": {
+        "coach": {
+         "build": -6,
+         "seat": -6
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_hs_grades",
+   "title": "{star} is failing English",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "flag": [
+     "coach_hs"
+    ]
+   },
+   "text": "{star} needs a 70 to play and has a 64. The teacher across the hall says it is her call. She also says she likes the team.",
+   "choices": [
+    {
+     "label": "Sit {star} and set up tutoring",
+     "outcomes": [
+      {
+       "text": "You lost two games. {star} finished with a 78 and a college visit.",
+       "fx": {
+        "stats": {
+         "reputation": 5
+        },
+        "coach": {
+         "craft": 3,
+         "seat": 5
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Ask the teacher for a makeup test",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "{star} studied on the bus and passed it. Barely.",
+       "fx": {
+        "coach": {
+         "seat": -6
+        }
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "She said no, and told the principal you had asked.",
+       "fx": {
+        "stats": {
+         "reputation": -4
+        },
+        "coach": {
+         "seat": 12
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Study with {star} yourself before practice",
+     "outcomes": [
+      {
+       "text": "Six in the morning for five weeks. {star} passed, and three more players started showing up.",
+       "fx": {
+        "stats": {
+         "stress": 5
+        },
+        "coach": {
+         "craft": 2,
+         "build": 4
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_hs_parents",
+   "title": "The parents asked for a meeting",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "flag": [
+     "coach_hs"
+    ],
+    "level": [
+     4,
+     4
+    ]
+   },
+   "text": "Eleven parents are in the library. They have a list. The first thing on it is playing time, and the second is you.",
+   "choices": [
+    {
+     "label": "Go through the list, one line at a time",
+     "outcomes": [
+      {
+       "text": "It took three hours. Most of them shook your hand. Two did not.",
+       "fx": {
+        "stats": {
+         "stress": 5
+        },
+        "coach": {
+         "seat": -9,
+         "craft": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Say you do not discuss playing time",
+     "outcomes": [
+      {
+       "text": "They went to the school board. The board backed you, once.",
+       "fx": {
+        "coach": {
+         "seat": 12,
+         "build": 3
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Open practice to anybody who wants to watch",
+     "outcomes": [
+      {
+       "p": 0.7,
+       "text": "They came, and saw who worked. The list got a lot shorter.",
+       "fx": {
+        "coach": {
+         "seat": -12
+        }
+       }
+      },
+      {
+       "p": 0.3,
+       "text": "They came, and started coaching from the fence.",
+       "fx": {
+        "stats": {
+         "stress": 6
+        },
+        "coach": {
+         "seat": 8
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_family_time",
+   "title": "The season has no nights off",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "kids": [
+     1,
+     null
+    ],
+    "kidAge": [
+     5,
+     17
+    ]
+   },
+   "text": "It is November. {kid} has a school play on the night you put in the game plan. You have missed the last two things.",
+   "choices": [
+    {
+     "label": "Go to the play",
+     "outcomes": [
+      {
+       "text": "The plan went in a day late and the {unit} looked it. {kid} found you in the second row.",
+       "fx": {
+        "rel": {
+         "kid": 12
+        },
+        "stats": {
+         "happiness": 5
+        },
+        "coach": {
+         "seat": 8
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Stay and finish the plan",
+     "outcomes": [
+      {
+       "text": "It was a good plan. {kid} did not ask how the game went.",
+       "fx": {
+        "rel": {
+         "kid": -12
+        },
+        "coach": {
+         "seat": -8,
+         "craft": 2
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Let an assistant put it in",
+     "outcomes": [
+      {
+       "text": "It went fine. It turns out it usually goes fine.",
+       "fx": {
+        "rel": {
+         "kid": 9
+        },
+        "coach": {
+         "build": 2,
+         "craft": 2
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_losing_streak",
+   "title": "Five losses in a row",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ]
+   },
+   "text": "The room is quiet and the players are looking at you. The next team on the schedule has not lost yet.",
+   "choices": [
+    {
+     "label": "Throw out the plan and start over",
+     "outcomes": [
+      {
+       "p": 0.5,
+       "text": "The players had nothing to overthink. You won the next two.",
+       "fx": {
+        "coach": {
+         "seat": -14,
+         "craft": 3
+        }
+       }
+      },
+      {
+       "p": 0.5,
+       "text": "Now you were losing with a plan nobody knew.",
+       "fx": {
+        "stats": {
+         "stress": 6
+        },
+        "coach": {
+         "seat": 12
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Change nothing and say so",
+     "outcomes": [
+      {
+       "p": 0.55,
+       "text": "You lost one more, then won four. They remembered that you had not panicked.",
+       "fx": {
+        "coach": {
+         "craft": 3,
+         "build": 4
+        }
+       }
+      },
+      {
+       "p": 0.45,
+       "text": "You lost three more. Steady looks a lot like stubborn from the stands.",
+       "fx": {
+        "coach": {
+         "seat": 14
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Play the young ones",
+     "outcomes": [
+      {
+       "text": "You lost, and learned who could play next year.",
+       "fx": {
+        "coach": {
+         "build": 7,
+         "seat": 8
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "coach_film_leak",
+   "title": "The other team's playbook",
+   "topic": "coach",
+   "tone": "mixed",
+   "weight": 3,
+   "when": {
+    "career": [
+     "coaching"
+    ],
+    "level": [
+     3,
+     null
+    ]
+   },
+   "text": "Somebody left an envelope on your desk. It is next week's game plan for the team you are about to play. No note.",
+   "choices": [
+    {
+     "label": "Call their coach and send it back",
+     "outcomes": [
+      {
+       "text": "There was a long silence on the phone. That coach has said good things about you ever since.",
+       "fx": {
+        "stats": {
+         "reputation": 9
+        },
+        "coach": {
+         "craft": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Give it to the league",
+     "outcomes": [
+      {
+       "text": "It took a month of interviews. Your name came out clean.",
+       "fx": {
+        "stats": {
+         "reputation": 5,
+         "stress": 6
+        }
+       }
+      }
+     ]
+    },
+    {
+     "label": "Read it",
+     "outcomes": [
+      {
+       "p": 0.6,
+       "text": "It was real. You won by twenty and told nobody. You still check your door at night.",
+       "fx": {
+        "stats": {
+         "happiness": -6,
+         "stress": 8
+        },
+        "coach": {
+         "seat": -12
+        }
+       }
+      },
+      {
+       "p": 0.4,
+       "text": "Someone saw the envelope. You kept your job by one vote.",
+       "fx": {
+        "stats": {
+         "reputation": -14
+        },
+        "coach": {
+         "seat": 30
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

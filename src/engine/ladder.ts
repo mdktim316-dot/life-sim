@@ -2,6 +2,7 @@
 import { APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, majorById, type CareerDef } from './data'
 import type { Life } from './types'
 import { collegeDegree, meets } from './cond'
+import { LANES, coachStep, coachPath, isCoach, laneNow, rowFor, spotStanding } from './careers/coach'
 import { bestLevel, condNeeds, entryStanding, promotionStanding } from './standing'
 import { judge, type Standing } from './req'
 import { jobTitle, payBand } from './systems/career'
@@ -44,6 +45,7 @@ export function ladder(life: Life, careerId: string): Rung[] {
   const info = LADDERS[careerId]
   const job = life.career.job?.careerId === careerId ? life.career.job : null
   const best = bestLevel(life, def)
+  if (isCoach(careerId)) return coachRungs(life, job, best)
   const start = job ? job.level + 1 : best.standing.status === 'ready' ? best.level : -1
   const rungs: Rung[] = []
   for (const [i, b] of (info.before ?? []).entries()) {
@@ -90,6 +92,26 @@ export function ladder(life: Life, careerId: string): Rung[] {
     if (first) first.state = 'next'
   }
   return rungs
+}
+/** A coach climbs by position, and the same rung pays very differently in a high school and in the pros. */
+function coachRungs(life: Life, job: Life['career']['job'], best: ReturnType<typeof bestLevel>): Rung[] {
+  const lane = laneNow(life)
+  const start = !job && best.standing.status === 'ready' ? best.level : -1
+  const next = job ? coachStep(life)?.level ?? 99 : start < 0 ? 0 : 99
+  const show = coachPath(life).titles.flatMap((title, level) => (title ? [{ title, level }] : []))
+  const ready = !!job || start >= 0
+  const playing = !ready && !!life.sport.team
+  const first: Rung = { key: 'b0', title: 'Player', state: ready ? 'done' : playing ? 'here' : 'ahead', years: 'High school, college or pro', level: null, pay: null, rules: [], standing: null, outside: [] }
+  return [first, ...show.map(({ title, level }): Rung => {
+    const all = LANES.map(l => rowFor(life, l, level))
+    const row = job ? rowFor(life, lane, level) : [Math.min(...all.map(r => r[0])), 0, Math.max(...all.map(r => r[2]))]
+    const s = spotStanding(life, { lane: job ? lane : 'hs', tier: 3, level })
+    return {
+      key: `l${level}`, title, level, pay: [row[0], row[2]], years: level === 4 ? 'As long as you win' : 'About 2 to 6 years',
+      state: job ? (level < job.level ? 'done' : level === job.level ? 'here' : level === next ? 'next' : 'ahead') : level === start ? 'open' : level < start ? 'done' : level === next ? 'next' : 'ahead',
+      rules: s.needs.filter(n => n.label !== 'Played the game').map(n => (n.need === 'Yes' ? n.label : `${n.label}: ${n.need}`)), standing: job && level === next ? promotionStanding(life)?.standing ?? null : null, outside: [],
+    }
+  })]
 }
 /** An owner climbs by getting bigger, and there is no last step. */
 function ownerRungs(life: Life, def: CareerDef): Rung[] {

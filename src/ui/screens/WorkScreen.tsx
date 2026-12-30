@@ -17,6 +17,7 @@ import { EDU, money, plural, signed } from '../format'
 import { icons } from '../icons'
 import { internName } from '../school'
 import { AeroRow } from './AeroScreen'
+import { CoachRow } from './CoachScreen'
 import { act, open } from '../store'
 
 const resident = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level === 0
@@ -38,6 +39,7 @@ export function WorkScreen({ life }: { life: Life }) {
       {job && <JobNow life={life} />}
       {!job && <div className="hero small"><small>{career.retired ? 'Retired' : 'Between jobs'}</small><strong>{career.retired ? `Since ${career.retiredAge}` : 'Out of work'}</strong><span className="muted">{career.retired ? 'Your time is your own.' : career.unemployedYears ? `${plural(career.unemployedYears, 'year')} without a paycheck. Offers start a little lower after a gap.` : 'See what is open under Jobs.'}</span></div>}
       <nav className="menulist">
+        {(career.coach || job?.careerId === 'coaching') && <CoachRow life={life} onClick={() => open('coach')} />}
         {career.aero && <AeroRow life={life} onClick={() => open('aero')} />}
         {firm && <MenuRow icon={icons.box} title="Run the business" note={`${placesWord(job!.firm!)}. Open more, hire, bring in family`} onClick={() => open('firm')} />}
         {!job && !career.retired && <MenuRow icon={icons.tag} title="Jobs" note={`${career.openings.length} openings this year`} onClick={() => open('jobs')} />}

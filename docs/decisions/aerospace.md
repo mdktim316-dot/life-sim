@@ -4,6 +4,7 @@
 
 ## Getting in
 
+- It sits in the Engineering group on the Careers page, next to the other kinds of engineer.
 - Aerospace, mechanical, electrical and computer engineering majors all can. New graduates need a GPA for most employers, and hands-on work (a team, a lab, an internship or a co-op) for new space. After two years in the field nobody asks.
 - Purdue, Georgia Tech, Michigan, Embry-Riddle and MIT are on everybody's list, whatever state they are from.
 - A co-op is half a year at a time with one employer. It pays, counts as experience, and you graduate later.

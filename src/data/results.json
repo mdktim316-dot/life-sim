@@ -242,6 +242,11 @@
     },
     "job": { "stamp": "Hired", "title": "You work at {employer} now", "why": "You met everything they asked for." },
     "school": { "stamp": "Enrolled", "title": "You start at {school}", "why": "How hard you study is in My School." },
+    "coach": {
+      "yes": { "stamp": "Hired", "title": "You are {title} at {employer}", "why": "What you know about coaching came with you. The patience starts over." },
+      "no": { "stamp": "Stayed", "title": "You stayed at {employer}", "why": "Good seasons bring more calls." },
+      "wait": { "stamp": "Waiting", "title": "No team for now", "why": "You can call around from your coaching page every year. Your skill and your record stay." }
+    },
     "aero": {
       "yes": { "stamp": "Sent", "title": "The form is in", "why": "You do unclassified work while you wait. Clean answers take about a year. Anything they stop on takes two." },
       "leave": { "stamp": "Signed", "title": "You left it off", "why": "They call old landlords, banks and coworkers. If it turns up, it ends worse than the thing you left out." },
@@ -305,7 +310,7 @@
     "teamExtraOn": "You added {label}. Your skill is heading for {skill} next year.",
     "teamExtraOff": "You dropped {label}. Your skill is heading for {skill} next year.",
     "proWork": "{label}. Your skill is heading for {skill} next year.",
-    "proFocusOn": "You added: {label}. Your skill is heading for {skill} next year.",
+    "coach": "{label}. {detail}.", "proFocusOn": "You added: {label}. Your skill is heading for {skill} next year.",
     "proFocusOff": "You dropped: {label}. Your skill is heading for {skill} next year.",
     "playHurtOn": "You will play through what you can. It costs skill now and miles later.",
     "playHurtOff": "You will sit until the doctors say go.",

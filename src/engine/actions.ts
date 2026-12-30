@@ -18,6 +18,7 @@ import { resolveRank } from './careers/medicine'
 import { buyCar, giveCar, sellCar, upgradeCar } from './systems/cars'
 import { haggle, inspect } from './systems/dealers'
 import { buyHome, fixHome, giveHome, haggleHome, inspectHome, leaveTown, refiHome, renovate, sellHome, setUse } from './systems/homes'
+import { resolveCoach, setCoach } from './careers/coach'
 import { aeroChoose, aeroMove } from './careers/aero'
 import { bankruptcy, loanDone } from './systems/money'
 import { askCouch, goHome, resolveNest, sleep } from './systems/nest'
@@ -304,6 +305,8 @@ function run(life: Life, action: Action): string | null {
     case 'track':
       if (playing(life)) return UNDER
       return pickTrack(life, action.id)
+    case 'coach':
+      return setCoach(life, action.what, action.id)
     case 'aero':
       return aeroMove(life, action.id)
     case 'line':
@@ -617,6 +620,9 @@ function choose(life: Life, option: string): string | null {
       break
     case 'afterball':
       resolveAfter(life, option)
+      break
+    case 'coach':
+      resolveCoach(life, option, data.offers as unknown as Opening[])
       break
     case 'aero':
       return aeroChoose(life, data.what as string, option)

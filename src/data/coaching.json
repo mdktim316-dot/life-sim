@@ -1,0 +1,905 @@
+{
+ "source": "tuning",
+ "check": "Pay by level is pieced together from reported salaries and our own estimates. Nobody publishes averages for assistants. Win and firing odds are our own.",
+ "years": [
+  0,
+  1,
+  2,
+  2,
+  3
+ ],
+ "craft": {
+  "base": 14,
+  "smarts": 0.2,
+  "college": 3,
+  "pro": 2.5,
+  "proMost": 10,
+  "star": 4,
+  "grow": 2.7,
+  "high": 0.8,
+  "low": -1.2,
+  "over": 70,
+  "title": 1.5
+ },
+ "proYears": 6,
+ "share": [
+  0.04,
+  0.08,
+  0.14,
+  0.36,
+  1
+ ],
+ "unit": [
+  0.15,
+  0.4,
+  0.55,
+  1,
+  1
+ ],
+ "lanes": {
+  "hs": {
+   "name": "High school",
+   "craft": [
+    0,
+    16,
+    null,
+    27,
+    36
+   ],
+   "need": {
+    "degree": true
+   },
+   "games": {
+    "football": 10,
+    "basketball": 25
+   },
+   "of": 10,
+   "group": "in the district",
+   "rounds": 4,
+   "field": 8,
+   "base": 0.5,
+   "title": "State champion",
+   "final": "the state final",
+   "awards": [
+    "District Coach of the Year",
+    "State Coach of the Year"
+   ],
+   "unitAward": "Best {unit} in the district",
+   "weight": 0.4,
+   "noise": 0.09
+  },
+  "college": {
+   "name": "College",
+   "craft": [
+    24,
+    40,
+    51,
+    61,
+    72
+   ],
+   "tier": {
+    "1": 11,
+    "2": 6,
+    "3": 0,
+    "4": -7,
+    "5": -12
+   },
+   "games": {
+    "football": 12,
+    "basketball": 31
+   },
+   "of": 12,
+   "group": "in the conference",
+   "rounds": {
+    "football": 4,
+    "basketball": 6
+   },
+   "field": 3,
+   "title": "National champion",
+   "final": "the national title game",
+   "awards": [
+    "Conference Coach of the Year",
+    "National Coach of the Year"
+   ],
+   "unitAward": "Best {unit} in the conference",
+   "weight": 1,
+   "noise": 0.07
+  },
+  "pro": {
+   "name": "Pro",
+   "craft": [
+    40,
+    55,
+    66,
+    76,
+    86
+   ],
+   "rounds": 4,
+   "base": 0.5,
+   "weight": 1.2,
+   "noise": 0.06,
+   "awards": [
+    null,
+    "{league} Coach of the Year"
+   ],
+   "unitAward": "Top {unit} in the {league}"
+  }
+ },
+ "sides": {
+  "offense": "offense",
+  "defense": "defense",
+  "special": "special teams",
+  "big": "frontcourt"
+ },
+ "sideDetail": {
+  "offense": "Scoring, spacing and guards",
+  "defense": "Stops, matchups and film",
+  "big": "Post play, rebounding and the rim"
+ },
+ "paths": {
+  "football": {
+   "QB": {
+    "side": "offense",
+    "titles": [
+     "Assistant quarterbacks coach",
+     "Quarterbacks coach",
+     null,
+     "Offensive coordinator",
+     "Head coach"
+    ]
+   },
+   "RB": {
+    "side": "offense",
+    "titles": [
+     "Assistant running backs coach",
+     "Running backs coach",
+     "Run game coordinator",
+     "Offensive coordinator",
+     "Head coach"
+    ]
+   },
+   "WR": {
+    "side": "offense",
+    "titles": [
+     "Assistant wide receivers coach",
+     "Wide receivers coach",
+     "Passing game coordinator",
+     "Offensive coordinator",
+     "Head coach"
+    ]
+   },
+   "TE": {
+    "side": "offense",
+    "titles": [
+     "Assistant tight ends coach",
+     "Tight ends coach",
+     "Run game coordinator",
+     "Offensive coordinator",
+     "Head coach"
+    ]
+   },
+   "OL": {
+    "side": "offense",
+    "titles": [
+     "Assistant offensive line coach",
+     "Offensive line coach",
+     "Run game coordinator",
+     "Offensive coordinator",
+     "Head coach"
+    ]
+   },
+   "DL": {
+    "side": "defense",
+    "titles": [
+     "Assistant defensive line coach",
+     "Defensive line coach",
+     "Run defense coordinator",
+     "Defensive coordinator",
+     "Head coach"
+    ]
+   },
+   "LB": {
+    "side": "defense",
+    "titles": [
+     "Assistant linebackers coach",
+     "Linebackers coach",
+     "Run defense coordinator",
+     "Defensive coordinator",
+     "Head coach"
+    ]
+   },
+   "DB": {
+    "side": "defense",
+    "titles": [
+     "Assistant defensive backs coach",
+     "Defensive backs coach",
+     "Defensive passing game coordinator",
+     "Defensive coordinator",
+     "Head coach"
+    ]
+   },
+   "K": {
+    "side": "special",
+    "titles": [
+     "Kicking coach",
+     "Assistant special teams coach",
+     null,
+     "Special teams coordinator",
+     "Head coach"
+    ]
+   }
+  },
+  "basketball": {
+   "offense": {
+    "side": "offense",
+    "titles": [
+     "Player development coach",
+     "Assistant coach",
+     null,
+     "Top assistant, offense",
+     "Head coach"
+    ]
+   },
+   "defense": {
+    "side": "defense",
+    "titles": [
+     "Player development coach",
+     "Assistant coach",
+     null,
+     "Top assistant, defense",
+     "Head coach"
+    ]
+   },
+   "big": {
+    "side": "big",
+    "titles": [
+     "Player development coach",
+     "Assistant coach",
+     null,
+     "Top assistant, frontcourt",
+     "Head coach"
+    ]
+   }
+  }
+ },
+ "focus": {
+  "PG": "offense",
+  "SG": "offense",
+  "SF": "defense",
+  "PF": "big",
+  "C": "big"
+ },
+ "pay": {
+  "source": "https://www.cbssports.com/college-football/news/college-football-coaching-salaries-sec-leads-10-million-club-dan-lanning-matt-campbell-among-undervalued",
+  "check": "College head coaches are set near the averages reported for the big conferences ($8.1 million SEC, $6.8 million Big Ten, $5.8 million ACC, $4.9 million Big 12), and top college coordinators near $1.5 million to $2.5 million. NFL head coaches are reported up to $20 million. Everything else is our estimate.",
+  "nfl": [
+   [
+    60000,
+    90000,
+    140000
+   ],
+   [
+    200000,
+    400000,
+    750000
+   ],
+   [
+    350000,
+    600000,
+    1000000
+   ],
+   [
+    700000,
+    1300000,
+    3000000
+   ],
+   [
+    5000000,
+    8800000,
+    18000000
+   ]
+  ],
+  "nba": [
+   [
+    60000,
+    100000,
+    160000
+   ],
+   [
+    180000,
+    350000,
+    800000
+   ],
+   null,
+   [
+    500000,
+    900000,
+    2000000
+   ],
+   [
+    3000000,
+    6000000,
+    13000000
+   ]
+  ],
+  "wnba": [
+   [
+    42000,
+    56000,
+    76000
+   ],
+   [
+    70000,
+    110000,
+    170000
+   ],
+   null,
+   [
+    120000,
+    190000,
+    300000
+   ],
+   [
+    300000,
+    600000,
+    1200000
+   ]
+  ],
+  "college": {
+   "1": [
+    [
+     52000,
+     68000,
+     95000
+    ],
+    [
+     350000,
+     650000,
+     1100000
+    ],
+    [
+     500000,
+     800000,
+     1300000
+    ],
+    [
+     1100000,
+     1700000,
+     2500000
+    ],
+    [
+     6000000,
+     8500000,
+     12000000
+    ]
+   ],
+   "2": [
+    [
+     48000,
+     60000,
+     85000
+    ],
+    [
+     220000,
+     400000,
+     700000
+    ],
+    [
+     300000,
+     500000,
+     850000
+    ],
+    [
+     600000,
+     1000000,
+     1700000
+    ],
+    [
+     3000000,
+     5200000,
+     7500000
+    ]
+   ],
+   "3": [
+    [
+     40000,
+     50000,
+     65000
+    ],
+    [
+     75000,
+     110000,
+     170000
+    ],
+    [
+     90000,
+     140000,
+     210000
+    ],
+    [
+     150000,
+     260000,
+     450000
+    ],
+    [
+     600000,
+     1000000,
+     2000000
+    ]
+   ],
+   "4": [
+    [
+     35000,
+     43000,
+     55000
+    ],
+    [
+     48000,
+     62000,
+     85000
+    ],
+    [
+     55000,
+     72000,
+     95000
+    ],
+    [
+     80000,
+     110000,
+     160000
+    ],
+    [
+     180000,
+     270000,
+     420000
+    ]
+   ],
+   "5": [
+    [
+     32000,
+     39000,
+     48000
+    ],
+    [
+     42000,
+     52000,
+     68000
+    ],
+    [
+     48000,
+     60000,
+     78000
+    ],
+    [
+     60000,
+     80000,
+     110000
+    ],
+    [
+     95000,
+     140000,
+     210000
+    ]
+   ]
+  },
+  "scale": {
+   "men": [
+    0.5,
+    0.6
+   ],
+   "women": [
+    0.35,
+    0.22
+   ],
+   "note": "College basketball staffs as a share of football money: assistants, then the head coach."
+  },
+  "hs": [
+   [
+    38000,
+    46000,
+    56000
+   ],
+   [
+    46000,
+    58000,
+    74000
+   ],
+   null,
+   [
+    52000,
+    66000,
+    88000
+   ],
+   [
+    66000,
+    92000,
+    140000
+   ]
+  ],
+  "hsNote": "Includes a teaching salary. Almost every high school coach has one.",
+  "raise": [
+   0.02,
+   0.06
+  ],
+  "bonus": 0.1,
+  "buyout": 0.5
+ },
+ "win": {
+  "perPower": 0.011,
+  "perEdge": 0.0075,
+  "usual": 7,
+  "college": 0.6,
+  "craft": 0.3,
+  "perf": 0.16,
+  "round": 0.5,
+  "perWin": 0.7,
+  "best": 0.74,
+  "proMakes": 0.55,
+  "makes": 0.62
+ },
+ "seat": {
+  "fire": 60,
+  "max": 0.85,
+  "loss": 170,
+  "win": 130,
+  "calm": 6,
+  "title": 45,
+  "unitLow": 0.6,
+  "unitPer": 75,
+  "unitCalm": 14,
+  "first": 0.4,
+  "clean": 0.22,
+  "cleanBelow": 0.35
+ },
+ "offers": {
+  "every": 3,
+  "odds": 0.65,
+  "most": 3,
+  "better": 1.12
+ },
+ "scheme": {
+  "offense": [
+   {
+    "id": "spread",
+    "name": "Spread it out",
+    "detail": "Tempo and space. Great with talent, thin without it",
+    "talent": 0.35
+   },
+   {
+    "id": "grind",
+    "name": "Run and control the clock",
+    "detail": "Keeps you close against better teams",
+    "weak": 0.4
+   },
+   {
+    "id": "air",
+    "name": "Throw it every down",
+    "detail": "Big years and bad ones",
+    "edge": 2,
+    "swing": 1.6
+   },
+   {
+    "id": "fit",
+    "name": "Fit it to the players",
+    "detail": "Slower to teach, steadier after",
+    "edge": 1,
+    "swing": 0.75
+   }
+  ],
+  "defense": [
+   {
+    "id": "blitz",
+    "name": "Bring pressure",
+    "detail": "Big plays, both ways",
+    "edge": 2,
+    "swing": 1.6
+   },
+   {
+    "id": "zone",
+    "name": "Keep it in front",
+    "detail": "Keeps you close against better teams",
+    "weak": 0.4
+   },
+   {
+    "id": "man",
+    "name": "Man to man",
+    "detail": "Great with talent, thin without it",
+    "talent": 0.35
+   },
+   {
+    "id": "fit",
+    "name": "Fit it to the players",
+    "detail": "Slower to teach, steadier after",
+    "edge": 1,
+    "swing": 0.75
+   }
+  ],
+  "special": [
+   {
+    "id": "safe",
+    "name": "No mistakes",
+    "detail": "Steady, and nobody notices",
+    "edge": 1,
+    "swing": 0.7
+   },
+   {
+    "id": "block",
+    "name": "Go after every kick",
+    "detail": "Big plays, both ways",
+    "edge": 2,
+    "swing": 1.6
+   },
+   {
+    "id": "fit",
+    "name": "Fit it to the players",
+    "detail": "Slower to teach, steadier after",
+    "edge": 1,
+    "swing": 0.75
+   }
+  ],
+  "basketball": [
+   {
+    "id": "pace",
+    "name": "Pace and threes",
+    "detail": "Big years and bad ones",
+    "edge": 2,
+    "swing": 1.6
+   },
+   {
+    "id": "motion",
+    "name": "Move the ball",
+    "detail": "Great with talent, thin without it",
+    "talent": 0.35
+   },
+   {
+    "id": "grind",
+    "name": "Defend and slow it down",
+    "detail": "Keeps you close against better teams",
+    "weak": 0.4
+   },
+   {
+    "id": "fit",
+    "name": "Fit it to the players",
+    "detail": "Slower to teach, steadier after",
+    "edge": 1,
+    "swing": 0.75
+   }
+  ]
+ },
+ "switch": 4,
+ "moments": 0.6,
+ "staff": [
+  {
+   "id": "loyal",
+   "name": "People you came up with",
+   "detail": "They cover for you. Your job is safer",
+   "seat": -6
+  },
+  {
+   "id": "best",
+   "name": "The best you can hire",
+   "detail": "Wins now. They leave for their own teams",
+   "edge": 4,
+   "build": -1,
+   "swing": 1.2
+  },
+  {
+   "id": "young",
+   "name": "Young teachers",
+   "detail": "Slower now. The team gets better every year",
+   "edge": -1,
+   "build": 2
+  }
+ ],
+ "roster": {
+  "hs": [
+   {
+    "id": "youth",
+    "name": "Build the youth program",
+    "detail": "Slow, and it lasts",
+    "build": 2
+   },
+   {
+    "id": "weights",
+    "name": "Live in the weight room",
+    "detail": "Better this year",
+    "edge": 3
+   },
+   {
+    "id": "numbers",
+    "name": "Get every kid in school out",
+    "detail": "A little of both",
+    "edge": 1,
+    "build": 1
+   }
+  ],
+  "college": [
+   {
+    "id": "stars",
+    "name": "Chase the five stars",
+    "detail": "Talent, and somebody unhappy on the bench",
+    "edge": 4,
+    "build": 0.5,
+    "swing": 1.3
+   },
+   {
+    "id": "grow",
+    "name": "Recruit kids you can develop",
+    "detail": "Slow, and it lasts",
+    "build": 2.2
+   },
+   {
+    "id": "portal",
+    "name": "Live in the transfer portal",
+    "detail": "Wins now, and you start over every spring",
+    "edge": 5,
+    "build": -1.5
+   }
+  ],
+  "pro": [
+   {
+    "id": "best",
+    "name": "Draft the best player there",
+    "detail": "Slow, and it lasts",
+    "build": 2
+   },
+   {
+    "id": "needs",
+    "name": "Draft what you need",
+    "detail": "A little of both",
+    "edge": 2,
+    "build": 0.8
+   },
+   {
+    "id": "vets",
+    "name": "Trade picks for veterans",
+    "detail": "Wins now. The bill comes later",
+    "edge": 5,
+    "build": -2
+   }
+  ]
+ },
+ "star": [
+  {
+   "id": "same",
+   "name": "Same rules for everybody",
+   "detail": "The room trusts you. Stars get tired of it",
+   "seat": -3,
+   "edge": 0.5
+  },
+  {
+   "id": "free",
+   "name": "Let them be themselves",
+   "detail": "Big years and bad ones",
+   "edge": 2.5,
+   "swing": 1.35
+  },
+  {
+   "id": "around",
+   "name": "Build it all around them",
+   "detail": "Wins now, and it leaves when they do",
+   "edge": 3.5,
+   "build": -0.8
+  }
+ ],
+ "buildMost": 18,
+ "buildFade": 0.86,
+ "legacy": {
+  "need": 150,
+  "note": "What coaching adds up to. 150 gets you in.",
+  "source": "tuning",
+  "wait": 1,
+  "or": 25,
+  "head": {
+   "season": 0.6,
+   "winning": 1.6,
+   "playoffs": 2,
+   "final": 4,
+   "title": 14,
+   "award": [
+    2,
+    7
+   ]
+  },
+  "coord": {
+   "title": 5,
+   "top": 1.5,
+   "award": 3
+  },
+  "assistant": {
+   "title": 2,
+   "top": 0.5,
+   "award": 0.5
+  },
+  "lower": {
+   "1": 1,
+   "2": 1,
+   "3": 0.8,
+   "4": 0.55,
+   "5": 0.45
+  },
+  "halls": {
+   "hs": "your state's coaching Hall of Fame",
+   "football": {
+    "college": "the College Football Hall of Fame",
+    "pro": "the Pro Football Hall of Fame"
+   },
+   "basketball": {
+    "college": "the Naismith Basketball Hall of Fame",
+    "pro": "the Naismith Basketball Hall of Fame"
+   }
+  }
+ },
+ "rungs": [
+  "an assistant",
+  "a position coach",
+  "a game coordinator",
+  "a coordinator",
+  "a head coach"
+ ],
+ "cards": {
+  "start": {
+   "title": "Teams want you as a coach",
+   "text": "You start with what you played. You can move between high school, college and the pros later, and the skill comes with you.",
+   "no": "Not now"
+  },
+  "call": {
+   "title": "You called around",
+   "text": "These are the teams that would hire you this year.",
+   "no": "Stay where I am"
+  },
+  "poach": {
+   "title": "Other teams called",
+   "text": "Your season got noticed. They want an answer before the staff meetings start.",
+   "no": "Stay where I am"
+  },
+  "fired": {
+   "title": "Who will hire you now",
+   "text": "Your phone rang twice by the weekend. Coaches get fired, and coaches get hired.",
+   "no": "Take the year off"
+  }
+ },
+ "post": {
+  "in": "Lost in round {n}",
+  "first": "Lost in the first round",
+  "final": "Lost {final}",
+  "none": "No playoffs"
+ },
+ "lines": {
+  "good": [
+   "{team} went {record}. People stopped you at the gas station to talk about it.",
+   "{record} at {team}. The film was fun to watch for once.",
+   "You finished {record}. Nobody at {team} asked what the plan was."
+  ],
+  "even": [
+   "{team} went {record}. You can name the two plays that would have changed it.",
+   "{record}. {team} was close enough to make the offseason feel long.",
+   "You finished {record} at {team}. The next film session started on Monday."
+  ],
+  "bad": [
+   "{team} went {record}. You stopped reading anything with your name in it.",
+   "{record} at {team}. The bus rides were quiet.",
+   "You finished {record}. {team} asked you to explain it, in a room with no windows."
+  ],
+  "unit": [
+   "Your {unit} ranked {rank} of {of} {group}.",
+   "The {unit} finished {rank} of {of} {group}."
+  ],
+  "fired": [
+   "{team} let you go. The athletic director said it in four minutes.",
+   "You were fired after the last game. Your key card already did not work.",
+   "{team} fired you on a Monday morning. Half the staff went with you."
+  ],
+  "firedPro": [
+   "{team} fired you. The owner said it in four minutes.",
+   "You were fired after the last game. Your key card already did not work.",
+   "{team} fired you on a Monday morning. Half the staff went with you."
+  ],
+  "clean": [
+   "{team} fired the head coach, and the new one brought his own staff. You packed a box."
+  ],
+  "champ": [
+   "You won it all with {team}. You looked for your family in the crowd before you looked at the trophy."
+  ]
+ }
+}

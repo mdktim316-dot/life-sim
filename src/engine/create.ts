@@ -9,7 +9,7 @@ import { pickUp } from './heir'
 import { newAthlete } from './systems/sport'
 import { noPurse } from './systems/purse'
 
-export const SAVE_VERSION = 26
+export const SAVE_VERSION = 27
 
 export const noLove = (): Love => ({ hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
@@ -52,7 +52,7 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
     },
     career: {
       job: null, history: [], exp: {}, expYears: 0, hard: {}, track: null, trackYears: {}, training: null, licenses: [], tries: {}, effort: 'mid', perf: 52, openings: [], applied: 0, cpa: { passed: {}, sections: [], study: 'none', attempts: 0, prep: {} },
-      extraCover: false, retired: false, retiredAge: null, unemployedYears: 0, peakPay: 0, masterTries: 0, passedOver: 0, earnings: [], part: null, aero: null,
+      extraCover: false, retired: false, retiredAge: null, unemployedYears: 0, peakPay: 0, masterTries: 0, passedOver: 0, earnings: [], part: null, aero: null, coach: null,
     },
     money: {
       cash: 0, brokerage: 0, basis: 0, k401: 0, roth: 0, rothBasis: 0, firmCapital: 0, card: 0, loans: [], mix: 'growth', save: { k401: 0.06, roth: 0, brokerage: 0 },

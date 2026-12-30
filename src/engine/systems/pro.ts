@@ -1,8 +1,9 @@
 // Playing for a living: draft night, contracts, seasons, the money, and the day it ends. pros.json holds the numbers.
 import { PROS, SPORTS, careerById, sportPos, type Focus } from '../data'
 import type { Deal, Fx, League, Life, Pro, TeamRole, TeamWork, PendingOption } from '../types'
-import { big, bump, clamp, fresh, lerp, money, news, round, say, sum, tell, uid, win } from '../util'
+import { big, bump, clamp, fresh, lerp, money, news, round, say, sum, tell, uid, win, withArticle } from '../util'
 import { hash, Rng, stream } from '../rng'
+import { coachMarket, coachTitle } from '../careers/coach'
 import { atLeast, judge, must, whole, type Need, type Standing } from '../req'
 import { endJob, makeOpening, takeJob, type WorkYear } from './career'
 import { LEAGUE, draftAge, grown, leagueOf, leaveTeam, pickFor, roleAt, roleFor, roleName, roundOf, skillOf, statLine, stockOf, talentOf } from './sport'
@@ -566,7 +567,7 @@ function afterCard(life: Life) {
     const level = best(life, careerId)
     if (level === undefined) return []
     const lv = careerById(careerId).levels[level]
-    return [{ id, label: { coach: 'Coach', tv: 'Call games on TV and radio', office: 'Work in a front office' }[id], detail: `${lv.title}, about ${money(lv.pay[1])} a year` }]
+    return [{ id, label: { coach: 'Coach', tv: 'Call games on TV and radio', office: 'Work in a front office' }[id], detail: id === 'coach' ? `Start as ${withArticle(coachTitle(life, level))}, in high school, college or the pros` : `${lv.title}, about ${money(lv.pay[1])} a year` }]
   })
   life.pending.push({
     id: uid(life, 'p'), kind: 'afterball', title: 'What now?', text: `You are ${life.age}, and practice starts without you tomorrow.${life.money.habit + life.money.kin > 20000 ? ` The good life still costs ${money(life.money.habit + life.money.kin)} a year.` : ''}`,
@@ -575,6 +576,7 @@ function afterCard(life: Life) {
 }
 export function resolveAfter(life: Life, option: string) {
   const way = NEXT.find(n => n[1] === option)
+  if (option === 'coach' && coachMarket(life, 'start')) return
   if (way) {
     const def = careerById(way[0])
     const rng = stream(life, 'after')

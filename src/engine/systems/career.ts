@@ -21,6 +21,7 @@ import { partnerCard } from '../careers/accounting'
 import { attendingCard } from '../careers/medicine'
 import { firmYear, letGo, newFirm, sync } from './firm'
 import { proYear } from './pro'
+import { anyOpening, coachOpenings, coachRow, coachStanding, coachStep, coachTitle, coachYear, isCoach, joinCoach, leaveCoach } from '../careers/coach'
 import { aeroKind, aeroNeeds, aeroOpenings, aeroPerf, aeroRow, aeroSpot, aeroTitle, chiefCard, joinAero, leaveAero, titleNote } from '../careers/aero'
 import { FIRM_LOAN, firmPay } from '../firms'
 import { fellowYear, fullTitle, keepTrack, trackCount, trackOf, trackPay, trackSeason } from './tracks'
@@ -35,7 +36,7 @@ export const effortOf = (life: Life) => {
 export function payBand(life: Life, careerId: string, level: number, city: string, specialty?: string | null, employer?: string): [number, number, number] {
   const def = careerById(careerId)
   const lv = def.levels[level]
-  let base = (isAero(careerId) ? aeroRow(life, careerId, level, employer) : lv.pay) as number[]
+  let base = (isCoach(careerId) ? coachRow(life, level, employer) : isAero(careerId) ? aeroRow(life, careerId, level, employer) : lv.pay) as number[]
   if (lv.special === 'specialtyPay') {
     const pay = specialtyById(specialty ?? 'family').pay
     base = base.map(p => p * pay)
@@ -58,6 +59,7 @@ export function payBand(life: Life, careerId: string, level: number, city: strin
 
 export function jobTitle(life: Life, careerId: string, level: number, specialty?: string | null, years = 0, employer?: string): string {
   const def = careerById(careerId)
+  if (isCoach(careerId)) return coachTitle(life, level)
   if (isAero(careerId)) return aeroTitle(life, careerId, level, employer)
   if (def.selfEmployed && life.career.job?.firm?.careerId === careerId && life.career.job.level === level) return life.career.job.title
   if (def.payFromMajor) return majorById(collegeDegree(life)?.major ?? 'english').jobs[level]
@@ -87,6 +89,7 @@ export function employerName(pool: string, city: string, rng: Rng): string {
 export const brandOf = (life: Life, def: CareerDef) => def.brand!.replace('{first}', life.first).replace('{last}', life.last)
 
 export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng, specialty: string | null = null, kind?: AeroKind): Opening {
+  if (isCoach(def.id)) return anyOpening(life, level, rng)
   const spot = isAero(def.id) ? aeroSpot(life, def, level, rng, kind) : null
   const pool = spot ? spot.pool : def.levels[level].pool ? { pool: def.levels[level].pool!, weight: 1, shift: 0, stress: 0 } : rng.weighted(def.pools, p => p.weight)
   const city = spot ? spot.city : def.onlyCities && !def.onlyCities.includes(life.city) ? rng.pick(def.onlyCities) : life.city
@@ -124,7 +127,7 @@ export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level
   const lateral = (o.via === 'recruiter' || isAero(o.careerId)) && job?.careerId === o.careerId && job.level === o.level &&
     (o.careerId !== 'medicine' || job.specialty === o.specialty) && !def.selfEmployed &&
     !['partner', 'apprentice'].includes(def.levels[o.level].special ?? '')
-  const own = entryStanding(life, def, o.level, lateral)
+  const own = isCoach(def.id) ? coachStanding(life, o.level, (o as { employer?: string }).employer) : entryStanding(life, def, o.level, lateral)
   const more = aeroNeeds(life, o)
   const s = more.length ? judge([...own.needs, ...more]) : own
   const stop = tied(life)
@@ -149,6 +152,10 @@ export function refreshOpenings(life: Life) {
     if (def.selfEmployed) continue
     if (isAero(def.id)) {
       out.push(...aeroOpenings(life, def, rng))
+      continue
+    }
+    if (isCoach(def.id)) {
+      out.push(...coachOpenings(life, rng))
       continue
     }
     const best = bestLevel(life, def)
@@ -199,6 +206,7 @@ export function endJob(life: Life, why: string) {
     sellFirm(life, why)
     letGo(life, firm.name)
   }
+  if (isCoach(job.careerId)) leaveCoach(life)
   life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why })
   life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : job.level)
   life.career.job = null
@@ -290,6 +298,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
     big(life, { kind: 'job', head: o.employer, sub: 'Open for business' })
   } else if (!quiet) tell(life, 2, 'good', `${def.selfEmployed ? `You went out on your own as ${withArticle(o.title)}` : `You started as ${withArticle(o.title)} at ${o.employer}`} for ${money(o.pay)}${moved ? `, and moved to ${cityById(o.city).name}` : ''}.`)
   if (isAero(o.careerId)) joinAero(life, before, quiet)
+  if (isCoach(o.careerId)) joinCoach(life)
 }
 
 export function offerCard(life: Life, o: Opening) {
@@ -385,6 +394,7 @@ export function workYear(life: Life): WorkYear {
   }
 
   if (def.anywhere) return proYear(life)
+  if (isCoach(def.id)) return coachWork(life)
   if (job.firm) {
     const year = firmYear(life, rng, effort.pay)
     if (life.career.job?.careerId === 'electrical_contractor') masterCard(life)
@@ -494,6 +504,22 @@ export function workYear(life: Life): WorkYear {
   return { salary, bonus, other: 0 }
 }
 
+/** A coach's year is a season. Between seasons, the next step up works the way it does anywhere. */
+function coachWork(life: Life): WorkYear {
+  const job = life.career.job!
+  const flags = life.memory.flags
+  const step = promotionStanding(life)
+  if (step?.standing.status === 'ready' && 'ready_promo' in flags) {
+    delete flags.ready_promo
+    moveUp(life, step)
+  }
+  const year = coachYear(life)
+  if (life.career.job !== job) return year
+  if (promotionStanding(life)?.standing.status === 'ready') flags.ready_promo = life.turn
+  else delete flags.ready_promo
+  return year
+}
+
 /** Take the step you have earned. A top job also needs somebody to say yes. True when you moved up. */
 function moveUp(life: Life, step: NonNullable<ReturnType<typeof promotionStanding>>): boolean {
   const { career } = life
@@ -523,7 +549,7 @@ export function promote(life: Life) {
   if (job.level >= def.levels.length - 1) return
   const before = job.pay
   const old = job.employer
-  job.level++
+  job.level = isCoach(job.careerId) ? coachStep(life)?.level ?? job.level : job.level + 1
   job.yearsAtLevel = 0
   delete job.seat
   job.title = jobTitle(life, job.careerId, job.level, job.specialty)

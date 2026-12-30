@@ -23,7 +23,7 @@ function outcome(o: Any, kid: boolean, amounts: Any): number {
   return Math.max(0,
     ...by(fx.stats, k => STATS[k] ?? 8),
     ...by(fx.rel, k => (['friend', 'roomie', 'ex', 'inlaws', 'all'].includes(k) ? 10 : 8)),
-    ...by(fx.kid, () => 7), ...by(fx.aero, () => 8), ...by(fx.firm, () => 7), ...by(fx.pro, k => (['fans', 'chem', 'wear'].includes(k) ? 6 : 0.01)),
+    ...by(fx.kid, () => 7), ...by(fx.aero, () => 8), ...by(fx.coach, k => (k === 'craft' ? 3 : 8)), ...by(fx.firm, () => 7), ...by(fx.pro, k => (['fans', 'chem', 'wear'].includes(k) ? 6 : 0.01)),
     ...Object.entries(MARKS).map(([k, mark]) => Math.abs(fx[k] ?? 0) / mark),
     fx.cash === undefined ? 0 : dollars(fx.cash, kid, amounts),
     ALWAYS.some(k => k in fx) || fx.flag?.includes('voucher') || o.follow ? 1 : 0)

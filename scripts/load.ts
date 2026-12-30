@@ -1,7 +1,7 @@
 import { stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -162,6 +162,9 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   for (const s of files['colleges.json'].list) for (const k of s.known) for (const m of files['colleges.json'].fields[k] ?? [null]) if (!files['majors.json'].majors.some((x: any) => x.id === m)) errors.push(`colleges.json ${s.name}: ${k} is not a field with majors`)
   for (const d of files['dealers.json'].dealers) if (d.id !== 'private' && d.hides) errors.push(`dealers.json ${d.id}: a named dealer never hides anything`)
   // Aerospace: every employer is somewhere you can live, has something to build, and only made-up companies do wrong
+  shape('coaching.json', coachFile, files['coaching.json'])
+  for (const p of files['sports.json'].sports.football.positions) if (!files['coaching.json'].paths.football[p.id]) errors.push(`coaching.json: nothing to coach after playing ${p.id}`)
+  for (const p of files['sports.json'].sports.basketball.positions) if (!files['coaching.json'].paths.basketball[files['coaching.json'].focus[p.id]]) errors.push(`coaching.json: nothing to coach after playing ${p.id}`)
   shape('aero.json', aeroFile, files['aero.json'])
   const aero = files['aero.json']
   const reach = new Set(files['cities.json'].cities.filter((c: any) => !c.old).map((c: any) => c.id))
@@ -301,10 +304,10 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   const real = (o: any) => {
     const f = o.fx ?? {}
     const big = (a: unknown) => (typeof a === 'number' ? Math.abs(a) >= 50 : a !== undefined)
-    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'aero', 'track', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found', 'rentPct', 'placeCondition', 'placeSafety', 'out', 'neighbor', 'firm', 'pop', 'prof', 'club', 'skill', 'fit', 'scout', 'pro'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
+    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'aero', 'coach', 'track', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found', 'rentPct', 'placeCondition', 'placeSafety', 'out', 'neighbor', 'firm', 'pop', 'prof', 'club', 'skill', 'fit', 'scout', 'pro'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
   }
   // A cause has to be something the player really did: a flag another event set, a habit, or an activity
-  const flags = new Set<string>([...files['habits.json'].habits.map((x: any) => `h_${x.id}`), ...files['activities.json'].list.map((x: any) => `did_${x.id}`), 'helped_home', 'homeless_since', 'inherited', 'cut_back', 'missed_last', 'aero_lied'])
+  const flags = new Set<string>([...files['habits.json'].habits.map((x: any) => `h_${x.id}`), ...files['activities.json'].list.map((x: any) => `did_${x.id}`), 'helped_home', 'coach_hs', 'coach_college', 'coach_pro', 'homeless_since', 'inherited', 'cut_back', 'missed_last', 'aero_lied'])
   for (const e of events) for (const c of e.choices ?? [e]) for (const o of c.outcomes) for (const f of o.fx?.flag ?? []) flags.add(f)
   for (const x of files['habits.json'].habits) checkCond(`habits.json ${x.id}`, x.when)
   for (const e of events) {
@@ -319,7 +322,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (e.choices && e.choices.filter((c: any) => c.outcomes.some(real)).length < Math.ceil(e.choices.length / 2)) errors.push(`event ${e.id}: most of its choices change nothing`)
     // Words about a business only mean something to somebody who owns one
     const owner = !!e.when.places || !!e.when.kin || (e.when.career?.length && e.when.career.every((id: string) => firms.kinds[id]))
-    const known = new Set([...words, ...(owner ? ['firm', 'place', 'places', 'staff'] : []), ...(e.when.team || e.when.teamAt ? ['coach', 'team', 'sport', 'position', 'teammate'] : []), ...(e.when.play ? ['coach', 'team', 'league', 'sport', 'position', 'teammate', 'rookie', 'kinPay', 'habitCost'] : []), ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...(e.when.aero || e.topic === 'aero' || e.when.track?.every((t: string) => t.startsWith('aero_')) || e.id.startsWith('aero_') ? ['program', 'what', 'noun', 'supplier', 'startup', 'kindName'] : []), ...Object.keys(e.amounts ?? {})])
+    const known = new Set([...words, ...(owner ? ['firm', 'place', 'places', 'staff'] : []), ...(e.when.team || e.when.teamAt ? ['coach', 'team', 'sport', 'position', 'teammate'] : []), ...(e.when.play ? ['coach', 'team', 'league', 'sport', 'position', 'teammate', 'rookie', 'kinPay', 'habitCost'] : []), ...(e.cars ? ['oldCar', 'oldCarValue'] : []), ...(e.topic === 'coach' ? ['team', 'unit', 'star', 'backup', 'sport'] : []), ...(e.when.aero || e.topic === 'aero' || e.when.track?.every((t: string) => t.startsWith('aero_')) || e.id.startsWith('aero_') ? ['program', 'what', 'noun', 'supplier', 'startup', 'kindName'] : []), ...Object.keys(e.amounts ?? {})])
     // Whatever an earlier part of the story set is still there later on
     for (let up = parents.get(e.id), n = 0; up && n < 9; up = parents.get(up.id), n++) for (const w of [...Object.keys(up.amounts ?? {}), ...(up.cars ? ['oldCar', 'oldCarValue'] : [])]) known.add(w)
     for (const t of e.when.trend ?? []) if (!trends.has(t)) errors.push(`event ${e.id}: no trend called ${t}`)

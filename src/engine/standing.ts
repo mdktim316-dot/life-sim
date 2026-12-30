@@ -2,6 +2,7 @@
 import { GROUPS, LICENSES, PROMOTION, careerById, cityById, clubById, gradProgram, majorById, trackById, type CareerDef } from './data'
 import type { Cond, Life, StatKey } from './types'
 import { clamp, inline, money } from './util'
+import { coachStanding, coachStep, coachTitle, isCoach } from './careers/coach'
 import { collegeDegree, collegeSeasons, isAero, currentGpa, hardYears, latestDegree } from './cond'
 import { exitsInto } from './systems/tracks'
 import { jobTitle } from './systems/career'
@@ -66,6 +67,7 @@ const FINANCE = ['banking', 'finance', 'accounting']
 export const heldLevel = (life: Life, careerId: string) => (life.memory.flags[`held_${careerId}`] ?? -1)
 
 export function entryStanding(life: Life, def: CareerDef, level: number, lateral = false): Standing {
+  if (isCoach(def.id)) return coachStanding(life, level)
   const extra: Need[] = barLeft(life) > 0 && FINANCE.includes(def.group) ? [must('Clean industry record', false, `${years(barLeft(life))} left on your bar`)] : []
   if (def.onlyCities && !def.onlyCities.includes(life.city)) extra.push(must('Location', true, `you are in ${cityById(life.city).name}`, 'You would move for it.', def.onlyCities.map(c => cityById(c).name).join(', ').replace(/, ([^,]*)$/, ' or $1')))
   if ((lateral || heldLevel(life, def.id) >= level) && !def.startCost) return judge([must('Experience', true, 'You have done this job before', undefined, 'Done it before'), ...extra])
@@ -75,7 +77,7 @@ export function entryStanding(life: Life, def: CareerDef, level: number, lateral
 }
 /** The best level you could walk into, or the lowest one with what is missing. */
 export function bestLevel(life: Life, def: CareerDef): { level: number; standing: Standing } {
-  const levels = [...new Set([...def.entries.map(e => e.level), ...exitsInto(life, def.id).map(x => x.level), ...(heldLevel(life, def.id) >= 0 ? [heldLevel(life, def.id)] : [])])].sort((a, b) => b - a)
+  const levels = isCoach(def.id) ? [4, 3, 2, 1, 0] : [...new Set([...def.entries.map(e => e.level), ...exitsInto(life, def.id).map(x => x.level), ...(heldLevel(life, def.id) >= 0 ? [heldLevel(life, def.id)] : [])])].sort((a, b) => b - a)
   const all = levels.map(level => ({ level, standing: entryStanding(life, def, level) }))
   return all.find(x => x.standing.status === 'ready') ?? all.find(x => x.standing.status === 'close') ?? all[all.length - 1]
 }
@@ -94,6 +96,10 @@ export function promotionStanding(life: Life): { standing: Standing; title: stri
   const job = life.career.job
   if (!job) return null
   const def = careerById(job.careerId)
+  if (isCoach(def.id)) {
+    const step = coachStep(life)
+    return step && { standing: judge([atLeast('Years at this level', 1, job.yearsAtLevel, 0, whole), atLeast('Performance', def.levels[job.level].ready ?? 60, life.career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'), ...step.needs]), title: inline(coachTitle(life, step.level)), level: step.level, seat: null }
+  }
   // Nobody promotes an owner. The business gets bigger or it does not
   if (def.selfEmployed) return null
   const lv = def.levels[job.level]

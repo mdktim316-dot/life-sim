@@ -1844,23 +1844,113 @@
       "name": "Coaching",
       "effort": "general",
       "blurb": "Film at five, practice at noon, and a phone that never stops.",
-      "pools": [{"pool": "pro_team", "weight": 1, "shift": 0, "stress": 0}],
-      "cityAdjust": 0.3,
-      "layoff": 0.05,
-      "match": {"rate": 0.5, "upTo": 0.06},
+      "pools": [
+        {
+          "pool": "pro_team",
+          "weight": 1,
+          "shift": 0,
+          "stress": 0
+        }
+      ],
+      "cityAdjust": 0,
+      "layoff": 0,
+      "match": {
+        "rate": 0.5,
+        "upTo": 0.06
+      },
       "impact": 1,
       "joy": 5,
       "source": "tuning",
       "entries": [
-        {"level": 0, "when": {"ball": [2, null], "edu": ["bachelor", "master", "professional"]}},
-        {"level": 0, "when": {"pro": [1, null]}},
-        {"level": 1, "when": {"pro": [6, null]}}
+        {
+          "level": 0,
+          "when": {
+            "ball": [
+              1,
+              null
+            ]
+          }
+        },
+        {
+          "level": 0,
+          "when": {
+            "pro": [
+              1,
+              null
+            ]
+          }
+        }
       ],
       "levels": [
-        {"id": "assistant", "title": "Coaching assistant", "pay": [48000, 66000, 98000], "minYears": 3, "stress": 60, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 60},
-        {"id": "position", "title": "Assistant coach", "pay": [170000, 290000, 520000], "minYears": 3, "stress": 64, "source": "tuning", "check": "Reported ranges for NFL position coaches run from about $150,000 to $750,000 and the sources disagree.", "ready": 68, "needs": {"hard": {"sports": 2}}},
-        {"id": "coordinator", "title": "Top assistant coach", "pay": [650000, 1100000, 2400000], "minYears": 4, "stress": 67, "source": "https://www.nbcbayarea.com/news/sports/nfl/nfl-coordinator-salaries-offense-defense/3857353/", "check": "The average NFL coordinator made about $1 million a year in a 2022 report.", "ready": 76, "needs": {"hard": {"sports": 5}}},
-        {"id": "head", "title": "Head coach", "pay": [4000000, 6500000, 13000000], "minYears": 99, "stress": 72, "source": "https://www.si.com/nfl/highest-paid-coaches-2025-andy-reid", "check": "Head coaches are reported from about $4 million to $20 million a year.", "needs": {"hard": {"sports": 8}, "stats": {"reputation": [60, null]}}, "odds": 0.05, "seat": "The owner picks the head coach.", "passed": "The owner hired somebody else."}
+        {
+          "id": "assistant",
+          "title": "Assistant position coach",
+          "pay": [
+            60000,
+            90000,
+            140000
+          ],
+          "minYears": 1,
+          "stress": 58,
+          "source": "tuning",
+          "check": "Pay by level and league is in coaching.json.",
+          "ready": 50
+        },
+        {
+          "id": "position",
+          "title": "Position coach",
+          "pay": [
+            200000,
+            400000,
+            750000
+          ],
+          "minYears": 2,
+          "stress": 61,
+          "source": "tuning",
+          "check": "Pay by level and league is in coaching.json.",
+          "ready": 54
+        },
+        {
+          "id": "game",
+          "title": "Game coordinator",
+          "pay": [
+            350000,
+            600000,
+            1000000
+          ],
+          "minYears": 2,
+          "stress": 63,
+          "source": "tuning",
+          "check": "Pay by level and league is in coaching.json.",
+          "ready": 56
+        },
+        {
+          "id": "coordinator",
+          "title": "Coordinator",
+          "pay": [
+            700000,
+            1300000,
+            3000000
+          ],
+          "minYears": 3,
+          "stress": 67,
+          "source": "tuning",
+          "check": "Pay by level and league is in coaching.json.",
+          "ready": 58
+        },
+        {
+          "id": "head",
+          "title": "Head coach",
+          "pay": [
+            5000000,
+            8800000,
+            18000000
+          ],
+          "minYears": 99,
+          "stress": 72,
+          "source": "tuning",
+          "check": "Pay by level and league is in coaching.json."
+        }
       ]
     },
     {

@@ -30,6 +30,7 @@ import { CollegesScreen, SchoolScreen } from './screens/SchoolScreen'
 import { SocialScreen } from './screens/SocialScreen'
 import { RecruitScreen, TeamScreen } from './screens/TeamScreen'
 import { AeroScreen } from './screens/AeroScreen'
+import { CoachScreen } from './screens/CoachScreen'
 import { ProScreen, RoadScreen } from './screens/ProScreen'
 import { playing } from '../engine/systems/pro'
 import { SetupScreen } from './screens/Setup'
@@ -191,6 +192,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'team': return <TeamScreen life={life} />
     case 'pro': return <ProScreen life={life} />
     case 'aero': return <AeroScreen life={life} />
+    case 'coach': return <CoachScreen life={life} />
     case 'road': return <RoadScreen life={life} />
     case 'recruit': return <RecruitScreen life={life} />
     case 'education': return <EducationScreen life={life} />

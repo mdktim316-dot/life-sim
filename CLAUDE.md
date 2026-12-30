@@ -34,7 +34,7 @@ Only build what was asked, then stop for feedback.
 | Rent, buying, parents, cities | `homes.md` | `homes.json`, `rentals.json`, `homeart.json`, `cities.json` |
 | Dealers, car art, photos | `cars.md` | `catalog.json`, `dealers.json`, `carart.json`, `carphotos.json` |
 | Dating, kids, wills, playing on | `family.md` | `love.json`, `heirs.json`, `engine/heir.ts` |
-| School, teams, pros | `school-and-sports.md` | `schools.json`, `social.json`, `sports.json`, `pros.json` |
+| School, teams, pros, coaching | `school-and-sports.md` | `schools.json`, `social.json`, `sports.json`, `pros.json`, `coaching.json`, `engine/careers/coach.ts` |
 | Aerospace | `aerospace.md` | `aero.json`, `engine/careers/aero.ts` |
 | Owning a business | `business.md` | `firms.json`, `engine/firms.ts`, `systems/firm.ts` |
 | Events, plates, health, score | `events.md` | `events/*.json`, `habits.json`, `plates.json` |

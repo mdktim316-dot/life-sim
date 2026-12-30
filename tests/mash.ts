@@ -28,6 +28,7 @@ function ball(life: Life, rng: Rng): Action[] {
 function flight(life: Life, rng: Rng): Action[] {
   const a = life.career.aero
   return [
+    ...(life.career.job?.careerId === 'coaching' ? [{ t: 'coach' as const, what: rng.pick(['scheme', 'staff', 'roster', 'star', 'call'] as const), id: rng.pick(['fit', 'air', 'best', 'young', 'stars', 'grow', 'around']) }] : []),
     { t: 'internTarget', value: rng.pick(['field', 'aerospace', 'coop', 'banking', 'teaching']) },
     ...(a ? [{ t: 'aero' as const, id: rng.pick([...aeroMoves(life).map(m => m.id), 'bench', 'clear', ...a.stock.map(x => `sell:${x.employer}`)]) }] : []),
   ]

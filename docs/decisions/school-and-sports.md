@@ -51,10 +51,25 @@
 - Each year you set how hard you train, pick two things for the offseason and say if you play hurt. You can ask for a trade once per deal, and trades also just happen. First-round picks who start in the NFL get the fifth-year option.
 - Pros keep the city they live in, and taxes follow home.
 - How a pro lives, family help and who looks after the money are the same settings everybody has, under Assets ([money](money.md)). The player page keeps contracts, endorsements and agents, and links there.
-- The Hall of Fame takes 60 points, voted five years after the NFL and three after basketball. After playing: a degree, coaching, broadcasting, a front office or a business. A pro can't hold another job or go to school until they stop.
+- The Hall of Fame takes 60 points, voted five years after the NFL and three after basketball. After playing: a degree, [coaching](#coaching), broadcasting, a front office or a business. A pro can't hold another job or go to school until they stop.
 - `sim/SPORTS.md` has who gets offers, drafted, famous and broke. It stops following the money five years after the last game, since a second career can make somebody rich again.
 
+## Coaching
+
+- **What you played decides what you coach.** Each football position has its own titles, assistant to position coach to game coordinator to coordinator to head coach. Quarterbacks and kickers have no game coordinator step, and high schools and basketball don't either. Kickers go through special teams. In basketball, guards coach offense, small forwards defense, and power forwards and centers the big men.
+- **High school, college or the pros,** from the start, and you can move between them. A pro staff takes a pro season, two years of coaching, or two seasons of college ball with a degree. Nobody has to move house.
+- **Meet what a job asks and the offer is there.** Every job asks for coaching skill (0 to 100) and years on the step below, anywhere. Coordinator and head coach jobs ask for more the bigger the place. Head coaches in college and the pros also need one season that proves it.
+- Skill starts from smarts, college seasons and pro seasons, and grows every year, faster on Work Harder.
+- **Your calls:** scheme and how you handle a star for everybody, staff from coordinator up, recruiting or the draft for head coaches (and college position coaches). A new scheme costs part of its first year.
+- **A season** keeps wins, losses, playoffs, titles, awards and where the unit ranked. The roster drifts by itself, and how much of the result is you grows with the job.
+- **Getting fired** comes from pressure, which is on the page. Head coaches build it by losing more than the team should, coordinators by a unit in the bottom 40%. Assistants can go when the head coach does. A fired coach gets offers the same day, usually a step down, and big jobs pay half a year's buyout.
+- Offers also come after a good year, at most every three years, and you can call around once a year.
+- **The Hall of Fame as a coach** takes 150 legacy and either a year away or 25 seasons. It is separate from the player vote, and somebody can be in both. The page shows how far along you are and what adds to it. Which hall depends on where most of the legacy came from.
+- `sim/coach.ts`: working hard for a whole life makes about nine in ten a head coach somewhere and gets roughly a third into the Hall. Between a fifth and a half run a pro team at some point.
+
 ## How to change it
+
+- **Coaching:** `coaching.json` holds titles, bars, pay, calls, firing and legacy. `careers/coach.ts` runs it and `CoachScreen.tsx` shows it. The state is `career.coach`, null until the first job. Where a job is comes from the employer (`laneOf`), so never rename one. Moments are `events/coaching.json` with `topic` `coach`, and can use `{team}`, `{unit}`, `{star}`, `{backup}` and the flags `coach_hs`, `coach_college`, `coach_pro`. Check with `npx tsx sim/coach.ts 24`.
 
 - **School moment:** `events/school.json` with `topic` `school` and a `stage` or `campus` year. Crowds, popularity, professors and roommates are in `social.json`, clubs in `clubs.json`, things to do are `menu: "school"` rows in `activities.json`.
 - **Sports:** up to college is `sports.json` and `systems/sport.ts`. Change a bar, never the scale. A college is a row in `colleges.list` (1 is a powerhouse, 5 is Division II, 0 is no team). Events can ask for `team`, `role`, `teamAt`, `stars` or `tier`, move `skill`, `fit` or `scout`, and use `{coach}`, `{team}`, `{sport}`, `{position}` and `{teammate}`. Check with `npx tsx sim/sports.ts 40`.

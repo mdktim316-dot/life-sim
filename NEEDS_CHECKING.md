@@ -288,6 +288,13 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | cities[houston] | Home value is the Zillow metro figure. The index is C2ER, near 93. Rent and property tax are our estimates. | [link](https://www.zillow.com/research/november-2026-market-report/) |
 | cities[huntsville] | Home value is Zillow. Rent is Apartments.com. The index and property tax are our estimates. | [link](https://www.zillow.com/home-values/73621/huntsville-al-35808/) |
 
+## coaching.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | Pay by level is pieced together from reported salaries and our own estimates. Nobody publishes averages for assistants. Win and firing odds are our own. | tuning |
+| pay | College head coaches are set near the averages reported for the big conferences ($8.1 million SEC, $6.8 million Big Ten, $5.8 million ACC, $4.9 million Big 12), and top college coordinators near $1.5 million to $2.5 million. NFL head coaches are reported up to $20 million. Everything else is our estimate. | [link](https://www.cbssports.com/college-football/news/college-football-coaching-salaries-sec-leads-10-million-club-dan-lanning-matt-campbell-among-undervalued) |
+
 ## colleges.json
 
 | Where | What to check | Source |
@@ -564,10 +571,11 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[brokerage] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
 | careers[brokerage].levels[one] | Pay for this step is our estimate. | tuning |
 | careers[brokerage].levels[regional] | Pay for this step is our estimate. | tuning |
-| careers[coaching].levels[assistant] | Pay for this step is our estimate. | tuning |
-| careers[coaching].levels[position] | Reported ranges for NFL position coaches run from about $150,000 to $750,000 and the sources disagree. | tuning |
-| careers[coaching].levels[coordinator] | The average NFL coordinator made about $1 million a year in a 2022 report. | [link](https://www.nbcbayarea.com/news/sports/nfl/nfl-coordinator-salaries-offense-defense/3857353/) |
-| careers[coaching].levels[head] | Head coaches are reported from about $4 million to $20 million a year. | [link](https://www.si.com/nfl/highest-paid-coaches-2025-andy-reid) |
+| careers[coaching].levels[assistant] | Pay by level and league is in coaching.json. | tuning |
+| careers[coaching].levels[position] | Pay by level and league is in coaching.json. | tuning |
+| careers[coaching].levels[game] | Pay by level and league is in coaching.json. | tuning |
+| careers[coaching].levels[coordinator] | Pay by level and league is in coaching.json. | tuning |
+| careers[coaching].levels[head] | Pay by level and league is in coaching.json. | tuning |
 | careers[broadcasting].levels[radio] | Pay for this step is our estimate. | tuning |
 | careers[broadcasting].levels[studio] | Pay for this step is our estimate. | tuning |
 | careers[broadcasting].levels[game] | Pay for this step is our estimate. | tuning |

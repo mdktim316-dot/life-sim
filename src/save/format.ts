@@ -195,6 +195,20 @@ export const migrations: Record<number, (life: any) => any> = {
     if ('held_engineering' in flags) { flags[`held_${mine}`] = flags.held_engineering; delete flags.held_engineering }
     return life
   },
+  // Version 27: coaches follow the position they played and keep a record. The old four steps become five, and the record starts from the years already worked
+  26: life => {
+    const walk = (x: any) => {
+      if (!x || typeof x !== 'object') return
+      if (x.careerId === 'coaching' && Number.isFinite(x.level) && x.level >= 2) x.level = Math.min(4, x.level + 1)
+      for (const k of Object.keys(x)) walk(x[k])
+    }
+    walk(life)
+    const flags = life.memory.flags
+    if (flags.held_coaching >= 2) flags.held_coaching = Math.min(4, flags.held_coaching + 1)
+    life.career.openings = life.career.openings.filter((o: any) => o.careerId !== 'coaching')
+    life.career.coach = null
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

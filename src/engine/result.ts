@@ -7,6 +7,7 @@ import { currentGpa } from './cond'
 import { atLeast, whole, type Need, type Standing } from './req'
 import { entryStanding, promotionStanding, raiseStanding } from './standing'
 import { bossOf, bossStanding, firmOf, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf, teamOf } from './firms'
+import { planOptions } from './careers/coach'
 import { aeroMoves, astronautOdds } from './careers/aero'
 import { effortOf, openingStanding, payTop, perfTarget } from './systems/career'
 import { carQuote, incomeForLender } from './systems/cars'
@@ -84,6 +85,12 @@ export function changesOf(a: Life, b: Life): Change[] {
   num('Credit score', a.credit, b.credit)
   for (const [key, label] of STATS) num(label, a.stats[key], b.stats[key], key === 'stress' ? 'bad' : 'good')
   if (a.career.job && b.career.job) num('Performance', a.career.perf, b.career.perf)
+  const [coach, was] = [b.career.coach, a.career.coach]
+  if (coach && was) {
+    num('Coaching skill', was.craft, coach.craft)
+    num('Pressure on you', was.seat, coach.seat, 'bad')
+    num('How good the team is', was.build, coach.build)
+  }
   num('Network', a.edu.network, b.edu.network)
   if (a.edu.pop && b.edu.pop) num('Popularity', a.edu.pop, b.edu.pop)
   if (a.edu.prof && b.edu.prof) num('Professors', a.edu.prof, b.edu.prof)
@@ -356,6 +363,7 @@ function choiceResult(a: Life, b: Life, option: string): Result {
     if (pro.at === 'abroad') return make(CARDS.market.abroad, 'plain', words)
     return make(CARDS.market[pro.team === was.team && was.at === 'team' ? 'stayed' : 'signed'], 'good', words)
   }
+  if (card.kind === 'coach') return b.career.job && b.career.job !== a.career.job && option !== 'no' ? make(CARDS.coach.yes, 'good', { title: withArticle(b.career.job.title), employer: b.career.job.employer }) : make(CARDS.coach[b.career.job ? 'no' : 'wait'], 'plain', { employer: b.career.job?.employer ?? '' })
   if (card.kind === 'aero') return make(CARDS.aero[option], option === 'yes' || option === 'leave' || option === 'no' || option === 'later' ? 'plain' : 'good', { title: withArticle(b.career.job?.title ?? '') })
   if (card.kind === 'track') {
     const t = trackOf(b)
@@ -436,6 +444,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'crowd': return say('crowd', { label: inline(crowdOf(b)?.name ?? ''), pop: whole(popTarget(b)) })
     case 'teamWork': if (active(b)) return say('proWork', { label: SPORTS.work.find(w => w.id === action.value)!.name, skill: whole(proNext(b)) }); return say('teamWork', { label: SPORTS.work.find(w => w.id === action.value)!.name, hours: String(teamHours(b)), skill: whole(skillNext(b)), gpa: gpa() })
     case 'teamExtra': return say(action.on ? 'teamExtraOn' : 'teamExtraOff', { label: inline(SPORTS.extras.find(e => e.id === action.id)?.name ?? ''), skill: whole(skillNext(b)) })
+    case 'coach': { if (action.what === 'call') return null; const o = planOptions(b, action.what).find(x => x.id === action.id); return o ? say('coach', { label: o.name, detail: o.detail }) : null }
     case 'proFocus': return say(action.on ? 'proFocusOn' : 'proFocusOff', { label: inline(PROS.focus.list.find(f => f.id === action.id)?.name ?? ''), skill: whole(proNext(b)) })
     case 'playHurt': return say(action.value ? 'playHurtOn' : 'playHurtOff')
     case 'winter': return say(action.value ? 'winterOn' : 'winterOff')

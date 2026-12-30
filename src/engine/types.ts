@@ -127,6 +127,20 @@ export interface Career {
   part: string | null // part-time job. edu.hours says how many hours, student or not
   /** Aerospace: judgment, the program, the clearance and the stock. Null until the first aerospace job */
   aero: Aero | null
+  /** Coaching: your skill, your record and your legacy. Null until the first coaching job */
+  coach: Coach | null
+}
+export type CoachLane = 'hs' | 'college' | 'pro'
+export interface CoachPlan { scheme: string; staff: string; roster: string; star: string }
+/** One year of coaching. rank is where your unit finished out of the group, pts what the year added to your legacy. */
+export interface CoachSeason { age: number; lane: CoachLane; team: string; level: number; title: string; w: number; l: number; post: string; unit: string; rank: number; of: number; awards: string[]; pts: number; champ?: true }
+export interface Coach {
+  /** What you played, which decides what you coach */ sport: SportId; pos: string
+  /** Coaching skill, 0 to 100, and the highest rung reached before or during the record */ craft: number; had: number
+  /** How close they are to firing you, and how much better the roster is because of you */ seat: number; build: number
+  legacy: number; hall: 'open' | 'in'; plan: CoachPlan
+  /** Turns: the last new scheme, the last time you called around, the last time teams called you, and when you stopped */
+  changed: number; called: number; poached: number; left: number | null; seasons: CoachSeason[]
 }
 export type AeroKind = 'defense' | 'commercial' | 'space' | 'gov' | 'startup'
 export type AeroBuild = 'aircraft' | 'engine' | 'rocket' | 'craft'
@@ -252,7 +266,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'careTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero'
+  id: string; why?: string; kind: 'strain' | 'careTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -328,6 +342,7 @@ export type Action =
   | { t: 'hangUp' }
   | { t: 'track'; id: string | null }
   | { t: 'aero'; id: string }
+  | { t: 'coach'; what: 'scheme' | 'staff' | 'roster' | 'star' | 'call'; id: string }
   | { t: 'line'; careerId: string }
   | { t: 'study'; value: Study }
   | { t: 'tutor'; value: boolean }
@@ -479,6 +494,8 @@ export interface Fx {
   poach?: number; track?: string
   /** Aerospace: judgment, how ready the program is, a lost year, a canceled program, the clearance, the stock, a job at the startup in the event, or a move into management */
   aero?: { judge?: number; health?: number; slip?: 1; cancel?: boolean; clear?: 'review' | 'held'; stock?: number; join?: boolean; lead?: boolean; flew?: boolean }
+  /** Coaching: skill, how close you are to being fired, and how good the roster is */
+  coach?: { craft?: number; seat?: number; build?: number }
   /** Your business: word of mouth, places opened or lost, what one place makes, and money left inside it */
   firm?: { rep?: number; places?: number; base?: number; fund?: Amount }
   rentPct?: number; placeCondition?: number; placeSafety?: number; out?: boolean; neighbor?: 'next' | 'upstairs'

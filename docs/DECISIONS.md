@@ -9,7 +9,7 @@ These override `docs/SPEC.md` where they differ. Read this page, then **only the
 | [Homes](decisions/homes.md) | Parents, renting, eviction, buying, cities, drawings |
 | [Cars](decisions/cars.md) | Dealers, prices, drawings, the paused photo work |
 | [Family](decisions/family.md) | People, dating, marriage, kids, wills, playing on |
-| [School and sports](decisions/school-and-sports.md) | Growing up, school, college, teams, recruiting, pro athletes |
+| [School and sports](decisions/school-and-sports.md) | Growing up, school, college, teams, recruiting, pro athletes, coaching |
 | [Aerospace](decisions/aerospace.md) | Employers, ladders, clearance, programs, stock |
 | [Business](decisions/business.md) | Owning, growing, selling and handing one on |
 | [Events](decisions/events.md) | Events, stories, repeats, health, score, plates, challenges |
@@ -31,5 +31,5 @@ These override `docs/SPEC.md` where they differ. Read this page, then **only the
 
 - For small choices, pick a sensible default and write it in the topic file. Stop only if blocked, or if it would change the game in a big way.
 - Push after every working step. `main` publishes the game, so it only moves when everything passes.
-- When a decision changes, replace the old one. This is what is true now, not a history. The requests are in `docs/PHASE2.md` to `docs/PHASE5.md`, and git has the rest.
+- When a decision changes, replace the old one. This is what is true now, not a history. The requests are in `docs/PHASE2.md` to `docs/PHASE6.md`, and git has the rest.
 - What is unfinished and what is next is in [NEXT.md](NEXT.md).

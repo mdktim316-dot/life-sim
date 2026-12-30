@@ -41,7 +41,7 @@ const fx = z.strictObject({
   family: z.union([z.literal(-1), z.literal(1)]), baby: z.boolean(), newSchool: z.boolean(), pop: z.number(), prof: z.number(), club: z.string(), skill: z.number(), fit: z.number(), scout: z.number(),
   pro: z.strictObject({ kin: z.number().min(-1).max(0.3), habit: z.number().min(-0.9).max(1), fans: z.number(), chem: z.number(), wear: z.number(), who: z.enum(['none', 'planner', 'seller', 'friend']), held: z.number().min(0).max(1), points: z.number() }).partial(),
   car: z.strictObject({ condition: z.number().min(20).max(100), note: z.string() }), found: z.boolean(),
-  poach: z.number().min(0).max(0.6), track: z.string(), aero: z.strictObject({ judge: z.number().min(-12).max(12), health: z.number().min(-40).max(40), slip: z.literal(1), cancel: z.boolean(), clear: z.enum(['review', 'held']), stock: z.number().min(-1).max(3), join: z.boolean(), lead: z.boolean(), flew: z.boolean() }).partial(),
+  poach: z.number().min(0).max(0.6), track: z.string(), coach: z.strictObject({ craft: z.number().min(-6).max(6), seat: z.number().min(-40).max(40), build: z.number().min(-10).max(10) }).partial(), aero: z.strictObject({ judge: z.number().min(-12).max(12), health: z.number().min(-40).max(40), slip: z.literal(1), cancel: z.boolean(), clear: z.enum(['review', 'held']), stock: z.number().min(-1).max(3), join: z.boolean(), lead: z.boolean(), flew: z.boolean() }).partial(),
   firm: z.strictObject({ rep: z.number(), places: z.number().int(), base: z.number(), fund: amount }).partial(),
   rentPct: z.number(), placeCondition: z.number(), placeSafety: z.number(), out: z.boolean(), neighbor: z.enum(['next', 'upstairs']),
 }).partial()
@@ -290,6 +290,15 @@ const rows = z.array(z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <
 const leadTitles = z.tuple([z.string(), z.string(), z.string(), z.tuple([z.string(), z.string()]), z.string()])
 const said = strings.min(2)
 /** Aerospace: who hires, what they call you, the programs, the clearance and the words. */
+const coachPay = z.array(z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high').nullable()).length(5)
+const coachWay = z.array(z.strictObject({ id: z.string(), name: z.string(), detail: z.string(), edge: z.number(), build: z.number(), swing: z.number(), talent: z.number(), weak: z.number(), seat: z.number() }).partial().required({ id: true, name: true, detail: true })).min(3).max(4)
+const coachPath = z.strictObject({ side: z.enum(['offense', 'defense', 'special', 'big']), titles: z.array(z.string().nullable()).length(5) })
+export const coachFile = z.looseObject({
+  ...cited, paths: z.strictObject({ football: z.record(z.string(), coachPath), basketball: z.record(z.string(), coachPath) }), focus: z.record(z.string(), z.string()),
+  pay: z.looseObject({ ...cited, nfl: coachPay, nba: coachPay, wnba: coachPay, hs: coachPay, college: z.record(z.string(), coachPay) }),
+  scheme: z.strictObject({ offense: coachWay, defense: coachWay, special: coachWay, basketball: coachWay }), staff: coachWay, star: coachWay, roster: z.strictObject({ hs: coachWay, college: coachWay, pro: coachWay }),
+  lines: z.record(z.string(), z.array(z.string()).min(1)),
+})
 export const aeroFile = z.strictObject({
   note: z.string(), ...cited, majors: strings, moments: z.strictObject({ source: src, odds: share, gate: share }),
   kinds: z.record(aeroKind, z.strictObject({

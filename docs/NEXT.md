@@ -1,13 +1,17 @@
 # Where things stand
 
-Updated at the end of Phase 5.
+Updated at the end of Phase 6.
 
 ## Live
 
-https://mdktim316-dot.github.io/life-sim/ , version 0.6. Everything through Phase 5 is published:
+https://mdktim316-dot.github.io/life-sim/ , version 0.7. Everything through Phase 6 is published:
 
-- A whole life from birth, 63 careers, 19 kinds of business, 112 specialties, 1,133 events, 23 long stories.
+- A whole life from birth, 66 careers, 19 kinds of business, 115 specialties, 949 events (840 with a choice), 16 long stories.
 - School, teams, recruiting and pro football and basketball.
+- Coaching that starts from the position you played, with a record, firings and its own Hall of Fame.
+- One lifestyle setting, one investing area, advisers and 529 plans for everybody, under Assets.
+- One Engineering group: mechanical, civil, electrical, computer hardware and aerospace.
+- Damaged saves are kept, exported and never written over.
 - Aerospace with each employer's own ladder.
 - Family, wills and playing on as your kid.
 - Best lives, 56 plates, 20 weekly challenges, tips.
@@ -19,7 +23,8 @@ https://mdktim316-dot.github.io/life-sim/ , version 0.6. Everything through Phas
 - **Aerospace review.** A real engineer still has to go through `docs/AERO-REVIEW.md`. Least sure: pay above the middle levels, titles at BAE and Teledyne, the astronaut odds.
 - **Special careers** other than pro athlete still say Later: actor, musician, content creator, author, politician.
 - **Never tried on a real phone:** the share menu for feedback, and the saves export through it.
-- `NEEDS_CHECKING.md` lists 732 numbers that are estimates or not confirmed.
+- **Coaching:** women coach in the WNBA and women's college ball only, and coaches keep the city they live in, like players. Pay for assistants is our estimate, since nobody publishes averages.
+- `NEEDS_CHECKING.md` lists 758 numbers that are estimates or not confirmed.
 
 ## Next, if asked
 

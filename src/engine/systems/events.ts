@@ -1,4 +1,4 @@
-import { AERO, EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, PROS, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById, findEvent } from '../data'
+import { AERO, COACHING, EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, PROS, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById, findEvent } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
 import { big, bump, clamp, fresh, inline, isMinor, lerp, money, regret, round, say, tell, uid, win, news } from '../util'
@@ -11,6 +11,7 @@ import { playing, proFx } from './pro'
 import { firstName, kidsOf, mateOf, meetPerson } from './people'
 import { endJob, makeOpening, offerCard, openingStanding, promote } from './career'
 import { pickTrack } from './tracks'
+import { coachFx, coachWords } from '../careers/coach'
 import { aeroFx, aeroKind, aeroWords } from '../careers/aero'
 import { firmFx, repay } from './firm'
 import { firmOf, kinIn, kindOf, placesWord, teamOf } from '../firms'
@@ -66,6 +67,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
     ...(firm ? { firm: firm.name, place: kindOf(firm.careerId).place, places: placesWord(firm), staff: `${teamOf(firm)} people` } : {}),
     ...(life.sport.team ? { coach: `Coach ${life.sport.team.coach.split(' ').at(-1)}`, team: life.sport.team.name, sport: SPORTS.sports[life.sport.team.sport].word, position: sportPos(life.sport.team.sport, life.sport.team.pos).name.toLowerCase(), teammate: set.pick(PEOPLE.first[life.pronoun === 'she' ? 'she' : 'he'].filter(n => !taken.has(n) && n !== foundFirst)) } : {}),
     ...proCtx(life, set, taken),
+    ...(event.topic === 'coach' ? coachWords(life, taken) : {}),
     ...(isAeroEvent(event) ? aeroWords(life, rng) : {}),
     partner: mate ? firstName(mate) : 'your ex', kid: kid ? firstName(kid) : 'your kid', kidId: kid?.id ?? '', kidPay: String(kid?.work?.pay ?? 0), partnerPay: String(mate?.work?.pay ?? 0),
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
@@ -210,6 +212,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   if (fx.offer) someoneKnewSomeone(life)
   if (fx.track) pickTrack(life, fx.track, true)
   if (fx.aero) aeroFx(life, fx.aero, ctx, rng)
+  if (fx.coach) coachFx(life, fx.coach)
   if (fx.poach) poached(life, fx.poach, rng)
   if (fx.bankruptcy) bankruptcy(life)
   const books = life.edu.current ?? life.edu.k12
@@ -450,6 +453,16 @@ function proMoment(life: Life, before: Map<string, number>): boolean {
   return true
 }
 
+/** A coach has a room full of people who want something. */
+function coachMoment(life: Life, before: Map<string, number>): boolean {
+  if (life.career.job?.careerId !== 'coaching' || life.pending.some(p => p.kind === 'coach')) return false
+  const rng = stream(life, 'coachmoment')
+  if (!rng.chance(COACHING.moments)) return false
+  const open = EVENTS.filter(e => e.topic === 'coach' && !e.scheduled && inThisLife(life, e) && life.memory.seen[e.id] === undefined && meets(life, e.when))
+  if (!open.length) return false
+  fire(life, rng.weighted(open, e => e.weight * unread(before, e.id)))
+  return true
+}
 /** The problems, reviews and first flights of an aerospace job. The year before a review or a launch is usually about it. */
 const FLIGHT = 'aero'
 function aeroMoment(life: Life, before: Map<string, number>): boolean {
@@ -468,7 +481,7 @@ function aeroMoment(life: Life, before: Map<string, number>): boolean {
 }
 
 /** Drawn on their own, so the rest of life never has to compete with them */
-const APART = new Set([MOMENT, TEAM, PRO, FLIGHT])
+const APART = new Set([MOMENT, TEAM, PRO, FLIGHT, 'coach'])
 
 /** What a list of [from this age, share] says for an age. */
 const atAge = (steps: number[][], age: number) => steps.reduce((v, [from, share]) => (age >= from ? share : v), 0)
@@ -514,6 +527,6 @@ export function eventsYear(life: Life) {
   const pace = Math.max(atAge(cfg.pace, life.age), life.housing === 'homeless' ? cfg.noHome : 0)
   for (let i = 0; i < cfg.maxPerYear && life.pending.length < cfg.maxPerYear; i++) {
     if (!rng.chance(pace * (life.pending.length ? cfg.again : 1))) break
-    if (i > 0 || !(teamMoment(life, before) || schoolMoment(life, before) || proMoment(life, before) || aeroMoment(life, before))) draw(true)
+    if (i > 0 || !(teamMoment(life, before) || schoolMoment(life, before) || proMoment(life, before) || aeroMoment(life, before) || coachMoment(life, before))) draw(true)
   }
 }
