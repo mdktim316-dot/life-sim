@@ -1,4 +1,4 @@
-import { newLife, type Action, type Life, type Setup } from '../src/engine'
+import { newLife, perform, type Action, type Life, type Setup } from '../src/engine'
 
 export const babySetup = (over: Partial<Setup> = {}): Setup => ({
   first: 'Test', last: 'Person', pronoun: 'she', city: 'chicago', wealth: 'middle', stats: { happiness: 60, health: 70, smarts: 65, looks: 50 }, ...over,
@@ -27,3 +27,7 @@ export function worker(o: { pay?: number; careerId?: string; level?: number; see
 /** Answers the card in front of you with its first open option, or ages up. */
 export const nextAction = (life: Life): Action =>
   life.pending.length ? { t: 'choose', option: life.pending[0].options.find(o => !o.disabled)!.id } : { t: 'age' }
+/** Sits through an interview with the same answer every time: 'yes' is right, 'a' is wrong, 'skip' goes by the record. */
+export function sit(life: Life, answer: 'yes' | 'a' | 'skip' = 'skip') {
+  for (let i = 0; life.pending[0]?.kind === 'interview' && i < 3; i++) { const e = perform(life, { t: 'choose', option: answer }); if (e) throw new Error(e) }
+}

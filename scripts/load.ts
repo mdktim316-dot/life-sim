@@ -1,7 +1,7 @@
 import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, meetFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, meetFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -144,6 +144,19 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
       if (/\{friend\}/.test(words) && !s.when.hasFriend) errors.push(`meet.json ${s.id}: names a friend without hasFriend`)
       if (/\{employer\}/.test(words) && !s.when.employed) errors.push(`meet.json ${s.id}: names an employer without employed`)
       for (const [, w] of words.matchAll(/\{(\w+)\}/g)) if (!/^(name|first|friend|employer|city|they|them|their)$/i.test(w)) errors.push(`meet.json ${s.id}: unknown word {${w}}`)
+    }
+  }
+  shape('interviews.json', interviewsFile, files['interviews.json'])
+  {
+    const f = files['interviews.json'], asked = new Set<string>()
+    const careers = files['jobs.json'].careers.filter((c: any) => !c.selfEmployed && c.group !== 'playing' && c.group !== 'field')
+    for (const c of careers) { const list = f.field[f.use[c.id] ?? f.use[c.group]]; if (!list || list.length < 15) errors.push(`interviews.json: ${c.id} needs 15 questions`) }
+    for (const m of files['majors.json'].majors) if (m.work && !f.field[m.id]) errors.push(`interviews.json: no questions for ${m.id}`)
+    for (const list of [f.easy, f.hard, ...Object.values(f.field)] as string[][][]) for (const [q, right, ...rest] of list) {
+      if (asked.has(q)) errors.push(`interviews.json: "${q}" is there twice`)
+      asked.add(q)
+      if (new Set([right, rest[0], rest[1]]).size < 3) errors.push(`interviews.json: "${q}" has the same answer twice`)
+      if (right.length > Math.max(rest[0].length, rest[1].length)) errors.push(`interviews.json: "${q}" gives itself away, the right answer is the longest`)
     }
   }
   shape('phrases.json', phrasesFile, files['phrases.json'])

@@ -1,5 +1,5 @@
 // Turns a condition from the data files into a checklist: what is needed, what you have, and how close you are.
-import { GROUPS, LICENSES, PROMOTION, careerById, cityById, clubById, gradProgram, majorById, trackById, type CareerDef } from './data'
+import { GROUPS, LICENSES, PROMOTION, INTERVIEWS, careerById, cityById, clubById, gradProgram, majorById, trackById, type CareerDef } from './data'
 import type { Cond, Life, StatKey } from './types'
 import { clamp, inline, money } from './util'
 import { coachStanding, coachStep, coachTitle, isCoach } from './careers/coach'
@@ -91,6 +91,8 @@ function seatFor(life: Life, bar: number, line: string, passed: string, base?: n
   return { line, passed, odds, tries: seat?.tries ?? 0, left: seat?.won ? 1 : Math.max(0, cfg.tries - (seat?.tries ?? 0)) }
 }
 
+/** Somebody at the top is moving you up. It lasts as long as the work does. */
+export const onFastTrack = (life: Life) => (life.memory.flags.star ?? -1) > life.turn
 /** What the next step up asks for at the job you have. */
 export function promotionStanding(life: Life): { standing: Standing; title: string; level: number; seat: Seat | null } | null {
   const job = life.career.job
@@ -106,12 +108,15 @@ export function promotionStanding(life: Life): { standing: Standing; title: stri
   const next = def.levels[job.level + 1]
   if (isAero(def.id) && job.level >= topStep(employerOf(job.employer), def.id)) return null
   if (!next || lv.special === 'apprentice' || lv.special === 'resident') return null
+  const fast = onFastTrack(life)
+  const rules = fast && next.needs?.hard ? { ...next.needs, hard: Object.fromEntries(Object.entries(next.needs.hard).map(([g, n]) => [g, Math.ceil(n * INTERVIEWS.star.cut)])) } : next.needs ?? {}
   const needs = [
-    atLeast('Years at this level', lv.minYears, job.yearsAtLevel, 0, whole),
+    atLeast('Years at this level', fast ? Math.min(1, lv.minYears) : lv.minYears, job.yearsAtLevel, 0, whole),
     atLeast('Performance', lv.ready ?? 60, life.career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'),
-    ...condNeeds(life, next.needs ?? {}), ...promoNeeds(life, job.level + 1),
+    ...condNeeds(life, rules), ...promoNeeds(life, job.level + 1),
   ]
   const seat = next.seat ? seatFor(life, lv.ready ?? 60, next.seat, next.passed!, next.odds) : null
+  if (seat && fast) seat.odds = Math.min(1, seat.odds + INTERVIEWS.star.seat)
   if (seat && !seat.left) needs.push(must('A fresh start', false, `Passed over ${PROMOTION.seat.tries} times here`, 'This employer has made up its mind. Take the same job somewhere else and they will look at you again.', 'New employer'))
   return { standing: judge(needs), title: inline(isAero(def.id) ? jobTitle(life, def.id, job.level + 1) : next.title), level: job.level + 1, seat }
 }

@@ -8,7 +8,7 @@ import { promotionStanding } from '../src/engine/standing'
 import { colleges, internStanding } from '../src/engine/systems/school'
 import { clubsOpen } from '../src/engine/systems/school'
 import { playLife } from '../sim/bots'
-import { worker } from './helpers'
+import { worker, sit } from './helpers'
 
 const kinds = ['defense', 'commercial', 'space', 'gov', 'startup'] as const
 /** Somebody at a real employer, with the program and the paperwork that come with it */
@@ -97,6 +97,7 @@ describe('climbing', () => {
       const up = promotionStanding(l)!
       expect(up.standing.status, `${name} ${JSON.stringify(up.standing.needs.filter(n => !n.ok))}`).toBe('ready')
       expect(perform(l, { t: 'askPromotion' })).toBeNull()
+      sit(l)
       expect(l.career.job!.title, name).toContain(employerOf(name).titles[2])
     }
   })

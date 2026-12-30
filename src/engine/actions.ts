@@ -10,7 +10,8 @@ import { missingLine } from './req'
 import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSchool, gedStanding, pickMajor, schoolStanding, startAt, takeSat, testAhead } from './systems/school'
 import { leaveHighSchool, resolveFirstCar, startCareer } from './systems/child'
 import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring'
-import { askPromotion, askRaise, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveOffer, takeJob } from './systems/career'
+import { askPromotion, askRaise, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveBossOffer, resolveInterview, resolveOffer, resolveStar, sitDown, takeJob } from './systems/career'
+import { bigJob, type Sitting } from './systems/interview'
 import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, setKeep, setStaff, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
 import { resolvePartner } from './careers/accounting'
 import { resolveMaster } from './careers/trade'
@@ -296,6 +297,10 @@ function run(life: Life, action: Action): string | null {
       if (o.via !== 'recruiter') life.career.applied++
       if (careerById(o.careerId).selfEmployed) {
         takeJob(life, o)
+        return null
+      }
+      if (bigJob(life, o)) {
+        sitDown(life, { for: 'job', careerId: o.careerId, title: inline(o.title), who: o.employer, opening: { ...o } })
         return null
       }
       if (standing.status === 'ready' || stream(life, 'apply', life.count++).chance(standing.odds)) offerCard(life, o)
@@ -585,6 +590,15 @@ function choose(life: Life, option: string): string | null {
       break
     case 'careTalk':
       decideCare(life, option, data)
+      break
+    case 'interview':
+      resolveInterview(life, option, card.data as unknown as Sitting)
+      break
+    case 'bossOffer':
+      resolveBossOffer(life, option)
+      break
+    case 'star':
+      resolveStar(life, option)
       break
     case 'retireTalk':
       decideRetire(life, option, data)

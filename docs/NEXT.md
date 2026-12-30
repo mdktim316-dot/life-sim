@@ -1,6 +1,6 @@
 # Where things stand
 
-Phase 7 is under way: `docs/PHASE7.md` holds the request and the defaults. Parts 1 to 3 are live.
+Phase 7 is under way: `docs/PHASE7.md` holds the request and the defaults. Parts 1 to 4 are live.
 
 ## Live
 

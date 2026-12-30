@@ -92,3 +92,10 @@ Update the topic files and docs/NEXT.md. Leave a short summary: what's live, wha
 - **Dating:** two scenes at most turn up by themselves in a life, and you can go looking twice a year. Turning dating off also stops events for single people.
 - **Quality pass:** all 840 cards were compared by what their choices do. Fourteen had choices that ended about the same and were rewritten. The check now runs every time. The big talks with a partner (counseling, kids, where this is going, divorce) have three versions each.
 - **Log lines** are always shown in full, with your choice and what it changed.
+
+**Part 4**
+- "Big" is the third rung of a ladder and up. For a new job it is that or $100,000 a year. The first small step up has no interview.
+- 561 questions: 22 easy, 22 harder, at least 15 for each career group (22 for aerospace, 8 for each major that shares the general ladder). Three choices each.
+- Being held back a year only happens within 3 points of the line, with fewer than two right, and only once per step.
+- The smallest raise with a promotion is 8%, or 10% from the third rung up.
+- The fast track reaches about one in ten lives that always work hard with high stats, and almost nobody else.

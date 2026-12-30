@@ -330,7 +330,7 @@ function proEnd(b: Life): string {
   const pro = b.sport.pro!
   return pro.seasons ? `${pro.seasons} season${pro.seasons === 1 ? '' : 's'} on a roster and ${money(pro.earned)} earned. The good life still costs what it costs, so look at your money page.` : 'You got closer than almost anybody. Everything you studied and saved still counts.'
 }
-function choiceResult(a: Life, b: Life, option: string): Result {
+function choiceResult(a: Life, b: Life, option: string): Result | null {
   const card = a.pending[0]
   const lines = b.log.slice(a.log.length)
   const pick = card.options.find(o => o.id === option)?.label ?? option
@@ -344,6 +344,16 @@ function choiceResult(a: Life, b: Life, option: string): Result {
   const item = base.big?.kind === 'news' ? NEWS.items[base.big.id ?? ''] : undefined
   const make = (w: Words, tone: Tone, words: Record<string, string> = {}): Result => ({ ...base, tone, stamp: w.stamp, title: put(w.title, words), ...(w.why ? { why: put(w.why, words) } : {}), ...(w.stay ? { stay: w.stay } : {}) })
   if (card.kind === 'retireTalk') return make(CARDS.retireTalk[option === '0' ? 'now' : option === 'you' ? 'you' : 'later'], item ? item.tone : 'plain', { name: String(card.data!.name), age: String(Number(card.data!.age) + (Number(option) || 0)) })
+  if (card.kind === 'interview') {
+    // The next question, or the offer, already is the answer
+    if (b.pending[0]?.said && b.pending[0].id !== a.pending[1]?.id) return null
+    const said = b.career.room ?? ''
+    if (card.data!.for === 'job') return make(CARDS.interview.lost, 'bad', { employer: cap(String(card.data!.who)), said })
+    const up = !!x && !!y && y.level > x.level
+    return make(CARDS.interview[up ? 'up' : 'promised' in b.memory.flags ? 'wait' : 'no'], up ? 'good' : 'plain', { title: up ? withArticle(y.title) : withArticle(String(card.data!.title)), said })
+  }
+  if (card.kind === 'bossOffer') return make(CARDS.bossOffer[option === 'no' ? 'no' : 'up'], option === 'no' ? 'plain' : 'good', { title: y ? withArticle(y.title) : '' })
+  if (card.kind === 'star') return make(CARDS.star[option], option === 'no' ? 'plain' : 'good')
   if (card.kind === 'careTalk') return make(CARDS.careTalk[option], 'plain')
   if (card.kind === 'event') {
     const said = lines.find(e => e.pick)

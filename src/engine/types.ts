@@ -142,6 +142,7 @@ export interface Career {
   peakPay: number; masterTries: number; passedOver: number; earnings: number[] // yearly wages for Social Security
   partProgress?: { employer: string; years: number; extra: number }
   best?: { sales: number; places: number; name: string } // the most a business of yours ever did
+  room?: string // how the last interview went, for the pop-up after it
   part: string | null // part-time job. edu.hours says how many hours, student or not
   /** Aerospace: judgment, the program, the clearance and the stock. Null until the first aerospace job */
   aero: Aero | null
@@ -286,8 +287,8 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
-  title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
+  id: string; why?: string; kind: 'strain' | 'interview' | 'bossOffer' | 'star' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
+  title: string; text: string; options: PendingOption[]; eventId?: string; step?: string; said?: { ok: boolean; text: string }; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
   age: number; netWorth: number; cash: number; invested: number; debt: number; cars: number; homes?: number; income: number

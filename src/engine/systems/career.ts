@@ -1,6 +1,6 @@
 import {
   AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
-  BUSINESS, LOANS, gradProgram, type CareerDef, type LevelDef, FIRMS,
+  BUSINESS, LOANS, INTERVIEWS, gradProgram, type CareerDef, type LevelDef, FIRMS,
 } from '../data'
 import { placeMood } from './rentals'
 import type { AeroKind, Effort, Job, Life, Opening, PendingOption } from '../types'
@@ -9,7 +9,8 @@ import { stream, type Rng } from '../rng'
 import { collegeDegree, currentGpa, isAero, isResident, meets } from '../cond'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
 import { stageOf, suited } from '../ladder'
-import { bestLevel, entryStanding, heldLevel, promotionStanding, raiseStanding } from '../standing'
+import { bestLevel, entryStanding, heldLevel, onFastTrack, promotionStanding, raiseStanding } from '../standing'
+import { askNext, bigStep, fill, markOf, starCard, type Sitting } from './interview'
 import { costQuote, gradSchools, offersOpen, schoolBlock, schoolStanding, colleges } from './school'
 import { schoolFits } from '../paths'
 import { charge } from './wallet'
@@ -213,6 +214,7 @@ export function endJob(life: Life, why: string, price?: number) {
   life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : job.level)
   life.career.job = null
   if (isAero(job.careerId)) leaveAero(life)
+  for (const f of ['star', 'star_full', 'promised', 'promo_no']) delete life.memory.flags[f]
   if (job.careerId.startsWith('military')) {
     if (life.housing === 'barracks') landOn(life, 'roommates')
     if (job.years >= 3 && !('gi_bill' in life.memory.flags)) {
@@ -476,8 +478,11 @@ export function workYear(life: Life): WorkYear {
   if (step?.standing.status === 'ready') {
     if ('ready_promo' in flags || (lv.maxYears && job.yearsAtLevel >= lv.maxYears)) {
       delete flags.ready_promo
-      if (moveUp(life, step)) return { salary, bonus, other: 0 }
-    } else {
+      // Next year they come to you. A seat somebody else hands out, or a firm that is up or out, does not wait for an answer
+      if (!(lv.maxYears && job.yearsAtLevel >= lv.maxYears) && canOffer(life, step)) bossOffer(life, step)
+      else if (moveUp(life, step)) return { salary, bonus, other: 0 }
+    } else if (canOffer(life, step) && stream(life, 'tapped').chance(onFastTrack(life) ? INTERVIEWS.star.offer : INTERVIEWS.offer.chance)) bossOffer(life, step)
+    else if (!turnedDown(life)) {
       flags.ready_promo = life.turn
       const nudge = step.seat ? `You have everything they ask of ${withArticle(step.title)}, so put your name in.` : `You have everything it takes for ${step.title}, so ask for the promotion.`
       // Said once. After that the Career tab keeps the reminder
@@ -500,6 +505,8 @@ export function workYear(life: Life): WorkYear {
     return { salary, bonus, other: severance }
   }
 
+  fastYear(life)
+  starCard(life)
   // Raise: 2% to 5% when performing, slowing near the top of the range
   const range = payBand(life, job.careerId, job.level, life.city, job.specialty)
   const position = bandPosition(range, job.pay)
@@ -527,8 +534,141 @@ function coachWork(life: Life): WorkYear {
   return year
 }
 
+type Step = NonNullable<ReturnType<typeof promotionStanding>>
+const turnedDown = (life: Life) => life.turn - (life.memory.flags.promo_no ?? -99) < INTERVIEWS.offer.wait
+const partnerSeat = (life: Life, step: Step) => careerById(life.career.job!.careerId).levels[step.level].special === 'partner'
+const canOffer = (life: Life, step: Step) => (!step.seat || step.seat.odds >= 1) && !partnerSeat(life, step) && !turnedDown(life)
+/** Sometimes the boss brings it up first. No questions, because they have seen the work. */
+function bossOffer(life: Life, step: Step) {
+  const job = life.career.job!
+  const O = INTERVIEWS.offer
+  const rng = stream(life, 'bossoffer')
+  const pay = stepPay(life, step.level)
+  const words = { boss: job.boss, title: step.title, pay: money(pay), now: money(job.pay) }
+  const option = (id: 'take' | 'ask' | 'no') => ({ id, label: O[id][0], detail: fill(O[id][1], words) })
+  life.pending.push({ id: uid(life, 'p'), kind: 'bossOffer', title: fill(fresh(life, rng, O.titles), words), text: fill(fresh(life, rng, O.texts), words), options: [option('take'), option('ask'), option('no')] })
+}
+export function resolveBossOffer(life: Life, option: string) {
+  const job = life.career.job
+  const O = INTERVIEWS.offer
+  // Laid off or moved on by another card in the same stack
+  const step = job && promotionStanding(life)
+  if (!step) return
+  if (option === 'no') {
+    life.memory.flags.promo_no = life.turn
+    say(life, 'choice', fill(O.stay, { boss: job.boss }))
+    bump(life, 'stress', -6)
+    return
+  }
+  let extra = 0
+  if (option === 'ask') {
+    const rng = stream(life, 'askmore')
+    const won = rng.chance(clamp(O.odds + (life.career.perf - 60) / 150, 0.3, 0.8))
+    if (won) extra = rng.range(O.more[0], O.more[1])
+    say(life, won ? 'good' : 'info', fill(won ? O.won : O.held, { boss: job.boss }))
+  }
+  promote(life, extra)
+}
+/** The end of a fast track: it ran its years, or the work slowed down. */
+function fastYear(life: Life) {
+  const { flags } = life.memory
+  if (flags.star === undefined) return
+  const job = life.career.job!
+  const slowed = life.career.effort !== 'high' || life.career.perf < INTERVIEWS.star.drop
+  if (!slowed && onFastTrack(life)) {
+    if (flags.star_full) bump(life, 'stress', INTERVIEWS.star.stress)
+    return
+  }
+  delete flags.star
+  delete flags.star_full
+  tell(life, 2, slowed ? 'bad' : 'good', fill(slowed ? INTERVIEWS.star.lost : INTERVIEWS.star.over, { title: withArticle(job.title) }))
+}
+export function resolveStar(life: Life, option: string) {
+  const S = INTERVIEWS.star
+  const { flags } = life.memory
+  if (option === 'no') { bump(life, 'reputation', 5); bump(life, 'happiness', 4) }
+  else {
+    flags.star = life.turn + (option === 'go' ? S.last : S.short) + 1
+    if (option === 'go') flags.star_full = 1
+    win(life, 'Put on the fast track', 60)
+  }
+  say(life, option === 'no' ? 'choice' : 'good', fill(S.said[option as 'go'], { boss: life.career.job?.boss ?? 'Your boss' }))
+}
+
+/** Three answers are in, or they went by the record. */
+function settle(life: Life, s: Omit<Sitting, 'q'>, skipped: boolean, said?: { ok: boolean; text: string }) {
+  const mark = INTERVIEWS.marks[skipped ? 1 : s.right]
+  const L = INTERVIEWS.say
+  const words = { n: String(s.right), boss: life.career.job?.boss ?? s.who, title: s.title, employer: s.who }
+  const out = [said?.text ?? '', fill(skipped ? L.record : s.right === 3 ? L.great : s.right === 2 ? L.fine : L.weak, words)].filter(Boolean)
+  if (s.for === 'job') {
+    const o = s.opening!
+    const standing = openingStanding(life, o)
+    if (standing.status === 'ready' || stream(life, 'apply', life.count++).chance(clamp(standing.odds + (skipped ? 0 : mark.odds), 0.05, 0.95))) {
+      o.pay = round(o.pay * (1 + (skipped ? 0 : mark.pay)), 250)
+      offerCard(life, o)
+      const card = life.pending.pop()!
+      life.pending.unshift({ ...card, said: { ok: said?.ok ?? true, text: out.join(' ') } })
+      return
+    }
+    const listed = life.career.openings.find(x => x.id === o.id)
+    if (listed) listed.status = 'rejected'
+    say(life, 'info', fill(L.lost, { ...words, missing: missingLine(standing) }))
+    note(life, out)
+    return
+  }
+  const step = promotionStanding(life)
+  if (!step) return
+  const flags = life.memory.flags
+  const bar = careerById(life.career.job!.careerId).levels[life.career.job!.level].ready ?? 60
+  const clear = life.career.perf - bar
+  const ready = step.standing.status === 'ready'
+  // Borderline and a poor interview: one more year, promised. Anybody clearly over the line goes up whatever they answered
+  if (ready && !skipped && s.right < 2 && clear < INTERVIEWS.edge && !step.seat && flags.promised === undefined && !onFastTrack(life)) {
+    flags.promised = life.turn
+    flags.ready_promo = life.turn
+    say(life, 'work', fill(L.wait, words))
+    note(life, out)
+    return
+  }
+  if (!ready && !stream(life, 'promo').chance(clamp(step.standing.odds + (skipped ? 0 : mark.odds), 0.05, 0.95))) {
+    say(life, 'work', fill(L.close, { ...words, missing: missingLine(step.standing) }))
+    bump(life, 'happiness', -2)
+    note(life, out)
+    return
+  }
+  delete flags.ready_promo
+  delete flags.promised
+  if (step.seat && !skipped) step.seat.odds = Math.min(1, step.seat.odds + mark.seat)
+  // Three for three is either money or a head start
+  const head = s.right === 3 && stream(life, 'headstart').chance(0.5)
+  const extra = skipped ? (clear >= INTERVIEWS.record.over ? INTERVIEWS.record.pay : 0) : head ? 0 : mark.raise
+  const cards = life.pending.length
+  const up = moveUp(life, step, extra)
+  if (up && head) life.career.job!.yearsAtLevel = 1
+  if (up && head) out.push(L.head)
+  else if (up && extra) out.push(fill(L.raise, { pct: `${Math.round(extra * 100)}%` }))
+  // A partner's offer is a card of its own, so it comes next
+  if (!up && life.pending.length > cards) { const card = life.pending.pop()!; life.pending.unshift({ ...card, ...(said ? { said } : {}) }) }
+  note(life, out)
+}
+/** What the room made of it, for the pop-up that follows. */
+const note = (life: Life, out: string[]) => { life.career.room = out.join(' ') }
+export function sitDown(life: Life, s: Pick<Sitting, 'for' | 'careerId' | 'title' | 'who' | 'opening'>) {
+  const start = { ...s, n: 0, right: 0 }
+  if (!askNext(life, start)) settle(life, start, true)
+}
+export function resolveInterview(life: Life, option: string, data: Sitting) {
+  const { q, ...s } = data
+  if (option === 'skip') return settle(life, s, true)
+  const said = markOf(q, option)
+  const next = { ...s, n: s.n + 1, right: s.right + (said.ok ? 1 : 0) }
+  if (next.n < INTERVIEWS.ask && askNext(life, next, said)) return
+  settle(life, next, false, said)
+}
+
 /** Take the step you have earned. A top job also needs somebody to say yes. True when you moved up. */
-function moveUp(life: Life, step: NonNullable<ReturnType<typeof promotionStanding>>): boolean {
+function moveUp(life: Life, step: Step, extra = 0): boolean {
   const { career } = life
   const job = career.job!
   if (step.seat) {
@@ -546,17 +686,27 @@ function moveUp(life: Life, step: NonNullable<ReturnType<typeof promotionStandin
     partnerCard(life)
     return false
   }
-  promote(life)
+  promote(life, extra)
   return true
 }
+/** What the next level pays you: a real step over what you make now, or where your work puts you in its range. */
+function stepPay(life: Life, level: number): number {
+  const job = life.career.job!
+  const range = payBand(life, job.careerId, level, life.city, job.specialty)
+  const t = clamp(0.22 + (life.career.perf - 50) / 130, 0.05, 0.55)
+  const floor = 1 + (level >= INTERVIEWS.from ? INTERVIEWS.bigFloor : INTERVIEWS.floor)
+  return round(Math.max(job.pay * floor, band(range, t)) * (onFastTrack(life) ? 1 + INTERVIEWS.star.raise : 1), 250)
+}
 
-export function promote(life: Life) {
+export function promote(life: Life, extra = 0) {
   const job = life.career.job!
   const def = careerById(job.careerId)
   if (job.level >= def.levels.length - 1) return
   const before = job.pay
   const old = job.employer
-  job.level = isCoach(job.careerId) ? coachStep(life)?.level ?? job.level : job.level + 1
+  const level = isCoach(job.careerId) ? coachStep(life)?.level ?? job.level : job.level + 1
+  const pay = stepPay(life, level)
+  job.level = level
   job.yearsAtLevel = 0
   delete job.seat
   job.title = jobTitle(life, job.careerId, job.level, job.specialty)
@@ -566,9 +716,7 @@ export function promote(life: Life) {
     job.employer = employerName(pool, life.city, stream(life, 'hired'))
     job.years = 0
   }
-  const range = payBand(life, job.careerId, job.level, life.city, job.specialty)
-  const t = clamp(0.22 + (life.career.perf - 50) / 130, 0.05, 0.55)
-  job.pay = round(Math.max(before * 1.05, band(range, t)), 250)
+  job.pay = round(pay * (1 + extra), 250)
   life.career.peakPay = Math.max(life.career.peakPay, job.pay)
   life.career.passedOver = 0
   tell(life, 2, 'good', old !== job.employer ? `You got hired as ${withArticle(job.title)} at ${job.employer}!` : `You were promoted to ${inline(job.title)} at ${job.employer}!`)
@@ -595,6 +743,11 @@ export function askPromotion(life: Life): string | null {
   const { standing } = step
   if (standing.status === 'no') return `Not yet. ${missingLine(standing)}.`
   life.memory.flags.asked_promo = life.turn
+  const job = life.career.job!
+  if (bigStep(job.careerId, step.level)) {
+    sitDown(life, { for: 'up', careerId: job.careerId, title: step.title, who: job.boss })
+    return null
+  }
   if (standing.status === 'ready' || stream(life, 'promo').chance(standing.odds)) {
     delete life.memory.flags.ready_promo
     moveUp(life, step)

@@ -120,6 +120,9 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
         const good = SPECIALTIES.filter(s => specialtyStanding(life, s.id).odds > 0.6).sort((a, b) => b.pay - a.pay)[0]
         pick = open.some(x => x.id === 'research') ? (o.specialty ? 'research' : 'soap:family') : (o.specialty ?? good?.id ?? 'family')
       } else if (card.kind === 'meet') pick = (open.find(x => MEET.scenes.find(s => s.id === card.data!.scene)?.choices[Number(x.id)]?.as === (o.family ? 'ask' : 'pass')) ?? open[open.length - 1]).id
+      else if (card.kind === 'interview') pick = rng.chance(0.3 + life.stats.smarts / 200) ? 'yes' : rng.pick(open).id
+      else if (card.kind === 'bossOffer') pick = 'take'
+      else if (card.kind === 'star') pick = 'go'
       else if (card.kind === 'commit') pick = open.find(x => x.id === 'yes' || x.id === 'marry')!.id
       else if (card.kind === 'warn') pick = open[0].id
       else if (card.kind === 'nest') pick = (open.find(x => /^(us|rent:|pay|leave)/.test(x.id)) ?? open.find(x => x.id.startsWith('couch:')) ?? open[0]).id

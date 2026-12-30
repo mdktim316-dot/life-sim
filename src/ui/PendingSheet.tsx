@@ -25,12 +25,14 @@ function Decision({ life }: { life: Life }) {
     <Sheet key={card.id} title={card.title}>
       {story && <p className="chapter">{story.name}, part {part}</p>}
       {card.why && <p className="because">Because {card.why.replace(/\.$/, '')}.</p>}
+      {card.said && <p className={`heard ${card.said.ok ? 'yes' : 'no'}`}>{card.said.text}</p>}
+      {card.step && <p className="chapter">{card.step}</p>}
       {card.text.split('\n').map((t, i) => <p key={i} className={i ? 'story met' : 'story'}>{t}</p>)}
       {words.length > 0 && <dl className="glossary oncard">{words.map(t => <div key={t.word}><dt>{t.word.replace(/^[a-z]/, c => c.toUpperCase())}</dt><dd>{t.plain}</dd></div>)}</dl>}
       {tip && <TipCard tip={tip} inside />}
       <div className="options">
         {card.options.map(o => (
-          <button key={o.id} disabled={!!o.disabled} onClick={() => act({ t: 'choose', option: o.id })}>
+          <button key={o.id} className={o.id === 'skip' ? 'skip' : undefined} disabled={!!o.disabled} onClick={() => act({ t: 'choose', option: o.id })}>
             <b>{o.label}</b>{(o.disabled || o.detail) && <small>{o.disabled ?? o.detail}</small>}
           </button>
         ))}

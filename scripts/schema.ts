@@ -364,6 +364,16 @@ export const economyFile = z.strictObject({
 })
 /** Lines that come back every few years */
 export const phrasesFile = z.strictObject({ source: src, ...Object.fromEntries(['raise', 'raiseNo', 'recession', 'recessionKid', 'recessionUpper', 'recovery', 'burnedOut', 'kidsNo', 'cutBack', 'missedPayments'].map(k => [k, z.array(z.string().min(12)).min(3)])) })
+/** Interview questions: question, right answer, two wrong ones, one line of why */
+const question = z.tuple([z.string().max(110).endsWith('?'), z.string().max(54), z.string().max(64), z.string().max(64), z.string().max(110)])
+export const interviewsFile = z.strictObject({
+  source: src, note: z.string(), from: z.number().int(), pay: z.number(), edge: z.number(), ask: z.literal(3), floor: share, bigFloor: share,
+  marks: z.array(z.strictObject({ odds: z.number(), seat: z.number(), pay: share, raise: share })).length(4), record: z.strictObject({ over: z.number(), pay: share }),
+  text: z.record(z.string(), z.string()), say: z.record(z.string(), z.string()),
+  offer: z.strictObject({ chance: share, wait: z.number().int(), more: z.tuple([share, share]), odds: share, titles: strings.min(3), texts: strings.min(3), take: z.tuple([z.string(), z.string()]), ask: z.tuple([z.string(), z.string()]), no: z.tuple([z.string(), z.string()]), won: z.string(), held: z.string(), stay: z.string() }),
+  star: z.looseObject({ chance: share, groups: strings }),
+  use: z.record(z.string(), z.string()), easy: z.array(question).min(20), hard: z.array(question).min(20), field: z.record(z.string(), z.array(question).min(8)),
+})
 /** How people meet: fifty scenes, each used once in a life */
 export const meetFile = z.strictObject({
   source: src, note: z.string(), auto: z.strictObject({ most: z.number().int().max(3), gap: z.number().int(), odds: z.array(z.tuple([z.number(), share])), last: z.number() }), looks: z.number().int().max(3),

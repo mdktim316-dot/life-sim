@@ -5,13 +5,23 @@ Every career except [aerospace](aerospace.md), [your own business](business.md) 
 ## Getting in and moving up
 
 - **Meeting a requirement always works.** Every school, job, exam and promotion shows what it needs and where you stand. Just below the line is a close call at 25% to 75%. Below that the button says what is missing, so you never waste a try. You can always improve and try again.
-- Promotions need years at the level, performance and any license. Ask and get it at once, or it comes by itself a year later. Raises can be asked for once a year, and they slow down near the top of the pay range.
+- Promotions need years at the level, performance and any license. Sometimes the boss offers one first (45% the year you are ready, and always the year after). Otherwise you ask. Raises can be asked for once a year, and they slow down near the top of the pay range.
 - **Two visible things stand between the middle and the top of every ladder:** a higher performance bar and years of Work Harder (`hard` in `jobs.json`, counted in `life.career.hard`). Accounting, banking and corporate finance count for each other. Manager needs none, senior manager 3, director 5, partner 8. The other ladders have the same shape.
 - **The last rung is a seat somebody else hands out.** Once you meet everything you have a 40% to 50% chance a year, shown before you ask. After three misses that employer is done with you, and the same job somewhere else starts you over. Three tries come to about 85%. Everything below the top is guaranteed once you meet it.
 - The very top seats in banking, funds and tech ask for more years and a reputation, and open less often. Somebody who always works hard gets there about 85 to 95 times out of 100.
 - **Steady work reaches the middle and stops:** manager, senior teacher, sergeant, attending. Coasting stops a step or two earlier.
 - Hard work costs stress, happiness and closeness to people. Long weeks also shrink what free time does for you, down to half.
 - `sim/REPORT.md` has hard workers, steady workers and coasters side by side under "Who reaches the top".
+
+## Interviews, boss offers and the fast track
+
+- **Asking for a step to the third rung or higher starts three questions:** a very easy one, a harder one and one about your field. So does applying for a job at that height, or one that pays $100,000 or more. Small steps, raises and jobs you already held skip it.
+- **The work record counts most.** Meet everything and you get it whatever you answer. Right on the line (under 3 points over the performance bar) with fewer than two right answers means one more year, once, and it is promised after that. A close call moves by -20 to +20 points. A top seat moves by -5 to +8.
+- Three right pays 5% more, or counts as a year at the new level. Skipping goes by the record: 2% more if you are 10 points over the bar.
+- No question comes twice in a life. The right answer is never the longest, and the load check fails if it is.
+- **A boss offer has no questions.** Take it, ask for 3% to 7% more (never costs the job) or say no, which lowers stress and stops the offers for three years.
+- **Every step up pays at least 8% more, and 10% from the third rung up.**
+- **The fast track** is once a life at most. It takes Work Harder, performance 80, smarts 75, discipline 65 and reputation 55, then a 1.5% chance a year. About one in ten people who work hard their whole life get it. For six years a level takes one year, the years of Work Harder drop to 40%, seats open more often and each step pays 6% extra. It costs stress every year, or three years without the stress. Slowing down ends it.
 
 ## Losing a job and coming back
 
@@ -94,6 +104,7 @@ Every career except [aerospace](aerospace.md), [your own business](business.md) 
 
 ## How to change it
 
+- **Interviews:** numbers, words and all 561 questions are in `interviews.json`, the rules in `systems/interview.ts` and `settle` in `systems/career.ts`. `use` says which list a career or group gets, and field jobs use the major. Add questions at the end of a list, because a life remembers them by place.
 - **Career:** a row in `jobs.json` and a ladder in `paths.json`. Rules are requirements a player can see (`src/engine/req.ts`), never a hidden roll. `odds` on a top level sets how often that seat opens. Only write code in `src/engine/careers` if it needs its own rules, like the CPA or the match.
 - **Specialty:** a row in `tracks`: the careers it belongs to, `pay` as a multiple, `hours`, `stress`, `needs`, `near` (cheap to move between) and `exits`. A `fellow` number makes it a training program. It needs two events in `events/tracks.json` with `when.track`. An event can move someone into one (`track`) or bring an offer from a rival (`poach`).
 - **School or license exam:** programs are `graduate` in `schools.json`, exams are `exams` in `jobs.json`. Give a program a `goal` and it stays hidden until the player chooses it.

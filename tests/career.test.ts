@@ -6,7 +6,7 @@ import { cpaScore, cpaYear } from '../src/engine/careers/accounting'
 import { promotionStanding } from '../src/engine/standing'
 import { hardYears } from '../src/engine/cond'
 import { perform } from '../src/engine'
-import { grad, worker } from './helpers'
+import { grad, sit, worker } from './helpers'
 
 describe('promotions', () => {
   it('raises pay and resets the clock', () => {
@@ -33,6 +33,8 @@ describe('promotions', () => {
     for (let i = 0; i < 4 && life.career.job?.level === 0; i++) {
       life.turn++
       workYear(life)
+      // Sometimes they ask first, and always by the next year
+      if (life.pending[0]?.kind === 'bossOffer') perform(life, { t: 'choose', option: 'take' })
     }
     if (life.career.job) expect(life.career.job.level).toBe(1)
   })
@@ -97,6 +99,7 @@ describe('top jobs', () => {
       for (let n = 0; n < 3; n++) {
         life.turn++
         expect(askPromotion(life)).toBeNull()
+        sit(life)
         if (life.pending.some(p => p.kind === 'partner')) {
           within++
           if (!n) first++

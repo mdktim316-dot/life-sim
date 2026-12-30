@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Life } from '../../engine'
 import { CPA, EXAMS, LADDERS, LICENSES, MALPRACTICE, careerById, majorById, programName, specialtyById } from '../../engine/data'
 import { effortOf, effortOptions, payBand, payTop, perfTarget, reviewWord } from '../../engine/systems/career'
-import { promotionStanding, raiseStanding } from '../../engine/standing'
+import { onFastTrack, promotionStanding, raiseStanding } from '../../engine/standing'
 import { canSitCpa, choicePassed, cpaDone, cpaStanding, cpaStatus, examsComplete } from '../../engine/careers/accounting'
 import { canSit, examStanding } from '../../engine/careers/license'
 import { onPath } from '../../engine/paths'
@@ -11,7 +11,8 @@ import { freeHours } from '../../engine/systems/time'
 import { bandPosition, firmValue } from '../../engine/util'
 import { familyFor, fullTitle, trackOf, trackStanding, trackYears, tracksFor } from '../../engine/systems/tracks'
 import { placesWord, runWord } from '../../engine/firms'
-import { trackById } from '../../engine/data'
+import { INTERVIEWS, trackById } from '../../engine/data'
+import { bigStep } from '../../engine/systems/interview'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { eduName, money, plural, signed } from '../format'
 import { icons } from '../icons'
@@ -38,6 +39,7 @@ export function WorkScreen({ life }: { life: Life }) {
     <Page title="My Job">
       {job && <JobNow life={life} />}
       {!job && <div className="hero small"><small>{career.retired ? 'Retired' : 'Between jobs'}</small><strong>{career.retired ? `Since ${career.retiredAge}` : 'Out of work'}</strong><span className="muted">{career.retired ? 'Your time is your own.' : career.unemployedYears ? `${plural(career.unemployedYears, 'year')} without a paycheck. Offers start a little lower after a gap.` : 'See what is open under Jobs.'}</span></div>}
+      {job && onFastTrack(life) && <p className="note">{INTERVIEWS.star.note}</p>}
       <nav className="menulist">
         {(career.coach || job?.careerId === 'coaching') && <CoachRow life={life} onClick={() => open('coach')} />}
         {career.aero && <AeroRow life={life} onClick={() => open('aero')} />}
@@ -66,6 +68,7 @@ export function WorkScreen({ life }: { life: Life }) {
       </div>
       {ask === 'promotion' && up && <Sheet title={`Promotion to ${up.title}`} onClose={() => setAsk(null)} foot={<button className="go" disabled={up.standing.status === 'no' || askedUp} onClick={() => { act({ t: 'askPromotion' }); setAsk(null) }}>{askedUp ? 'You asked this year' : up.standing.status === 'no' ? 'Not ready yet' : up.standing.status === 'ready' ? 'Put your name in' : 'Ask anyway'}</button>}>
         {up.seat && <p className="note">{up.seat.line} {up.standing.status === 'ready' ? (up.seat.odds >= 1 ? 'They already said yes.' : `You have a ${Math.round(up.seat.odds * 100)}% chance this year.${up.seat.left < 3 ? ` ${up.seat.left === 1 ? 'This is your last try here.' : `${up.seat.left} tries left here.`}` : ''}`) : 'Meet all of this and you are in the running every year.'}</p>}
+        {job && bigStep(job.careerId, up.level) && up.standing.status !== 'no' && <p className="note">{INTERVIEWS.text.ahead}</p>}
         <Needs s={up.standing} />
       </Sheet>}
       {ask === 'raise' && raise && <Sheet strip="green" title="Ask for a raise" onClose={() => setAsk(null)} foot={<button className="go" disabled={raise.status === 'no'} onClick={() => { act({ t: 'askRaise' }); setAsk(null) }}>{raise.status === 'no' ? 'Not ready yet' : 'Ask anyway'}</button>}><Needs s={raise} /></Sheet>}

@@ -9,7 +9,7 @@ import { openingStanding, refreshOpenings } from '../src/engine/systems/career'
 import { partPay, partStanding, recruiterStanding } from '../src/engine/systems/hiring'
 import { gigs } from '../src/engine/systems/activities'
 import { schoolChoices, schoolsFor } from '../src/engine/systems/school'
-import { babySetup, grad, nextAction, worker } from './helpers'
+import { babySetup, grad, nextAction, sit, worker } from './helpers'
 
 const until = (age: number, seed = 11): Life => {
   let life = newLife(babySetup(), seed)
@@ -48,7 +48,10 @@ describe('the job list', () => {
     let life = grad()
     refreshOpenings(life)
     const o = life.career.openings.find(x => openingStanding(life, x).status === 'ready')!
-    life = go(go(life, { t: 'applyJob', openingId: o.id }), { t: 'choose', option: 'yes' })
+    life = go(life, { t: 'applyJob', openingId: o.id })
+    // Serious money comes with three questions first
+    sit(life)
+    life = go(life, { t: 'choose', option: 'yes' })
     expect(life.career.job?.title).toBe(o.title)
     expect(life.career.openings.length).toBeGreaterThan(8)
   })

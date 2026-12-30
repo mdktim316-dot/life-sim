@@ -276,6 +276,21 @@
     "partner": { "stamp": "Signed", "title": "You are a partner", "why": "You own a piece of the firm now. Your pay moves with how it does." },
     "exam": { "yes": { "stamp": "Passed", "title": "You passed the exam", "why": "The hours and the practice tests did it." }, "no": { "stamp": "Not passed", "title": "You did not pass", "why": "Every try counts toward the next one." } },
     "car": { "stamp": "Yours", "title": "Your first car", "why": "Your grades, your record and how close you are to your parents decided what they offered." },
+    "interview": {
+      "up": { "stamp": "Promoted", "title": "You are {title} now", "why": "{said}" },
+      "wait": { "stamp": "Next year", "title": "One more year first", "why": "{said}" },
+      "no": { "stamp": "Not this time", "title": "You are not {title} yet", "why": "{said}" },
+      "lost": { "stamp": "Turned down", "title": "{employer} went with someone else", "why": "{said}" }
+    },
+    "bossOffer": {
+      "up": { "stamp": "Promoted", "title": "You are {title} now", "why": "They came to you. That only happens when the work is hard to miss." },
+      "no": { "stamp": "Staying put", "title": "You kept the job you have", "why": "You can still ask for the promotion yourself, any year you like." }
+    },
+    "star": {
+      "go": { "stamp": "Fast track", "title": "You are going up, fast", "why": "Keep working hard. Slow down and it ends." },
+      "terms": { "stamp": "Fast track", "title": "You are going up, on your terms", "why": "Keep working hard. Slow down and it ends." },
+      "no": { "stamp": "Your pace", "title": "You turned down the fast track" }
+    },
     "retireTalk": {
       "now": { "stamp": "Retired", "title": "{name} is done working" },
       "later": { "stamp": "Agreed", "title": "{name} retires at {age}", "why": "You will hear when the day comes." },
