@@ -282,10 +282,11 @@ const index = <T extends { id: string }>(list: T[]) => {
 }
 /** Aerospace: who hires, what they call you, the programs, the clearance and the words. */
 export interface AeroEmployer {
+  check?: string
   id: string; name: string; kind: AeroKind; types: AeroBuild[]; cities: string[]; titles: string[]; lead: (string | string[])[]; pay?: number[][]; centers?: Record<string, string>
   early?: { title: string; pay: number }; pace?: number[]; stock?: { share: number; open: boolean }
 }
-export interface AeroKindDef { name: string; short: string; blurb: string; hours: number; stress: number; layoff: number; clear: number | null; clearPay: number; pace: number[]; gpa: number | null; hands?: boolean; madeup?: boolean; pay: number[][]; lead: number[][] }
+export interface AeroKindDef { check?: string; name: string; short: string; blurb: string; hours: number; stress: number; layoff: number; clear: number | null; clearPay: number; pace: number[]; gpa: number | null; hands?: boolean; madeup?: boolean; pay: number[][]; lead: number[][] }
 export const AERO = aeroFile as unknown as Omit<typeof aeroFile, 'employers' | 'kinds' | 'what'> & { employers: AeroEmployer[]; kinds: Record<AeroKind, AeroKindDef>; what: Record<string, Partial<Record<AeroBuild, string[]>>> }
 export const cityById = index(CITIES)
 export const careerById = index([...CAREERS, ...SPECIAL])

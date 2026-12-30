@@ -16,6 +16,27 @@ The request is in `docs/PHASE5.md`, word for word. Each step goes out on its own
 - **The full-screen moments are the same card now**, with an OK button. They no longer close by themselves after two seconds.
 - Menus that slide up are the same card, so there is only one thing to learn.
 
+### Step 2: aerospace engineering
+
+`docs/AERO-REVIEW.md` lists every title, pay range, specialty, problem and word with a box to tick, and starts with what we are least sure about. It is written by `npm run aero:review` from the data, and it won't write over a copy that has ticks in it.
+
+- **Words lost in the paste.** The request had gaps after "Boeing Defense" and "Blue Origin". Defense also has L3Harris, United Launch Alliance, BAE Systems and Teledyne. New space also has Rocket Lab, Relativity, Stoke, Sierra Space, Axiom and Intuitive Machines.
+- **Getting in.** Aerospace, mechanical, electrical and computer engineering majors all can. New graduates need a GPA for most employers, and hands-on work (a team, a lab, an internship or a co-op) for new space. After two years in the field nobody asks.
+- **Schools.** Purdue, Georgia Tech, Michigan, Embry-Riddle and MIT are on everybody's list, whatever state they are from.
+- **Co-op.** Half a year at a time with one employer. It pays, it counts as experience, and you graduate later.
+- **Titles.** Each employer has its own ladder and its own pay table in `aero.json`. Lockheed has eight steps, SpaceX five. When the ladder runs out the page says so, and a higher title means another employer. Changing jobs says what your new title means next to the old one, Principal most of all.
+- **No PE license** on this path. The old engineering career keeps it.
+- **Judgment** is one number from 0 to 100. It grows with years, with Work Harder and with good calls, more slowly the higher it is. It moves performance a little, and it decides design reviews and first flights together with how healthy the program is.
+- **A program** runs through six stages: concept, preliminary design, detailed design, build and test, first flight, in service. A failed review costs a year and leaves the program healthier. New space moves about twice as fast as defense.
+- **Two ladders.** The choice comes up once, at senior level with five years in, and stays open on the aerospace page. Going to management costs a little performance. Coming back costs more, and a step if you were away four years.
+- **Clearance.** Only defense asks, from the fourth step up and for managers. It takes a year, two if something on the form needs a look. Debt, credit under 620, a bankruptcy in seven years, an arrest or a lie can sink it. New debt can put it back under review. It lapses two years after you leave the work.
+- **Stock.** SpaceX, Rocket Lab and Intuitive Machines stock can be sold any year. Other private companies open a window now and then. A made-up startup's stock is worth nothing or a lot, and most fold.
+- **Four job-only cities:** Los Angeles, Seattle, Houston and Huntsville. You can't be born there or move there without a job, and a kid who plays on starts somewhere else.
+- **Astronaut** needs a master's, a PhD or test pilot school, three years in the field and a class that is hiring, which is every four years. Then it is 5 to 14 in a hundred. The real odds are about one in a thousand.
+- **Test pilot school** is for flight test engineers, three years into the test specialty.
+- **Nothing goes wrong at a real company** beyond a delay, a canceled program or a failed test on a stand. Lost vehicles, skipped tests and cover-ups happen at the made-up startups and suppliers only.
+- **Real words** sit under the card that uses them, three at most, and the full list is on the aerospace page under "What the words mean".
+
 ## Phase 4: the front of the game, school and sports
 
 The request is in `docs/PHASE4.md`, word for word. Each step went out on its own.

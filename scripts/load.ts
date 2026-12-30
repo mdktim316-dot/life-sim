@@ -292,6 +292,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   for (const e of events) if (e.text) { if (texts.has(e.text)) errors.push(`event ${e.id}: says the same thing as ${texts.get(e.text)}`); texts.set(e.text, e.id) }
   const parents = new Map<string, any>()
   for (const e of events) for (const c of e.choices ?? [e]) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
+  for (const e of events) for (const w of e.terms ?? []) if (!aero.terms.some((t: { word: string }) => t.word === w)) errors.push(`event ${e.id}: nobody explains "${w}"`)
   for (const e of events) if (e.gone && !eventIds.has(e.gone)) errors.push(`event ${e.id}: ${e.gone} is not an event`)
   // Nothing trivial: an event has to move something that matters, or lead somewhere
   const real = (o: any) => {

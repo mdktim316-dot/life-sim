@@ -15,6 +15,8 @@ import { trackById } from '../../engine/data'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { EDU, money, plural, signed } from '../format'
 import { icons } from '../icons'
+import { internName } from '../school'
+import { AeroRow } from './AeroScreen'
 import { act, open } from '../store'
 
 const resident = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level === 0
@@ -36,6 +38,7 @@ export function WorkScreen({ life }: { life: Life }) {
       {job && <JobNow life={life} />}
       {!job && <div className="hero small"><small>{career.retired ? 'Retired' : 'Between jobs'}</small><strong>{career.retired ? `Since ${career.retiredAge}` : 'Out of work'}</strong><span className="muted">{career.retired ? 'Your time is your own.' : career.unemployedYears ? `${plural(career.unemployedYears, 'year')} without a paycheck. Offers start a little lower after a gap.` : 'See what is open under Jobs.'}</span></div>}
       <nav className="menulist">
+        {career.aero && <AeroRow life={life} onClick={() => open('aero')} />}
         {firm && <MenuRow icon={icons.box} title="Run the business" note={`${placesWord(job!.firm!)}. Open more, hire, bring in family`} onClick={() => open('firm')} />}
         {!job && !career.retired && <MenuRow icon={icons.tag} title="Jobs" note={`${career.openings.length} openings this year`} onClick={() => open('jobs')} />}
         {up && <MenuRow icon={icons.ladder} title="Ask for a promotion" note={<>To {up.title}. <Status s={up.standing} word={askedUp ? 'You asked this year' : up.standing.status !== 'ready' ? undefined : up.seat && up.seat.odds < 1 ? `${Math.round(up.seat.odds * 100)}% this year` : 'It is yours'} /></>} onClick={() => (up.standing.status === 'ready' && !up.seat ? act({ t: 'askPromotion' }) : setAsk('promotion'))} />}
@@ -52,7 +55,7 @@ export function WorkScreen({ life }: { life: Life }) {
         <Row label="Education" value={edu.k12 ? 'In school' : EDU[edu.level]} />
         {edu.degrees.map((d, i) => <Row key={i} label={d.schoolName} note={`${d.major ? majorById(d.major).name : programName(d.schoolType)}, ${d.gpa.toFixed(2)} GPA`} value={`Age ${d.age}`} />)}
         {career.licenses.map(l => <Row key={l} label="License" value={LICENSES[l]} />)}
-        {edu.internships.map(i => <Row key={i} label="Internship" value={{ banking: 'Investment banking', accounting: 'Accounting', finance: 'Corporate finance', teaching: 'Student teaching', field: 'Your field' }[i] ?? i} />)}
+        {edu.internships.map(i => <Row key={i} label="Internship" value={internName(i)} />)}
         {[...career.history].reverse().map((h, i) => <Row key={i} label={h.title} note={`${h.employer}. ${h.why}`} value={h.from === h.to ? `${h.from}` : `${h.from} to ${h.to}`} />)}
       </Details>
       <div className="exits">

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Life } from '../engine'
-import { EVENTS, eventById } from '../engine/data'
+import { AERO, EVENTS, eventById } from '../engine/data'
 import { Sheet } from './parts'
 import { DraftCard } from './DraftCard'
 import { TipCard } from './TipCard'
@@ -18,6 +18,7 @@ function Decision({ life }: { life: Life }) {
   const [name, setName] = useState('')
   const tip = choiceTip(useGame().tips)
   const story = card.eventId ? eventById(card.eventId).story : undefined
+  const words = (card.eventId && eventById(card.eventId).terms || []).map(w => AERO.terms.find(t => t.word === w)!).filter(Boolean)
   // Some paths skip a part, so this counts the ones you have read
   const part = story && Math.max(1, Object.keys(life.memory.seen).filter(id => EVENTS.find(e => e.id === id)?.story?.name === story.name).length)
   return (
@@ -25,6 +26,7 @@ function Decision({ life }: { life: Life }) {
       {story && <p className="chapter">{story.name}, part {part}</p>}
       {card.why && <p className="because">Because {card.why.replace(/\.$/, '')}.</p>}
       <p className="story">{card.text}</p>
+      {words.length > 0 && <dl className="glossary oncard">{words.map(t => <div key={t.word}><dt>{t.word.replace(/^[a-z]/, c => c.toUpperCase())}</dt><dd>{t.plain}</dd></div>)}</dl>}
       {tip && <TipCard tip={tip} inside />}
       <div className="options">
         {card.options.map(o => (

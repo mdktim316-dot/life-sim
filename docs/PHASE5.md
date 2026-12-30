@@ -63,5 +63,5 @@ RULES
 ## Progress
 
 - [x] Step 1, updates and pop-ups
-- [ ] Step 2, aerospace engineering
+- [x] Step 2, aerospace engineering
 - [ ] Step 3, tester feedback

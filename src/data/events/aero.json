@@ -18,6 +18,11 @@
      ]
     }
    },
+   "terms": [
+    "CFD",
+    "wind tunnel",
+    "angle of attack"
+   ],
    "text": "Your CFD said one thing. The wind tunnel says 6 percent less lift at the same angle of attack. The model for the {program} is still warm. {coworker} says, \"One of these is wrong, and the review is in three weeks.\"",
    "choices": [
     {
@@ -106,6 +111,9 @@
      ]
     }
    },
+   "terms": [
+    "drag count"
+   ],
    "text": "Drag on the {program} came in twelve counts high. A drag count is tiny, but the customer pays for range, and twelve of them is 90 miles. Everyone has a favorite place to blame.",
    "choices": [
     {
@@ -193,6 +201,10 @@
      ]
     }
    },
+   "terms": [
+    "separation",
+    "angle of attack"
+   ],
    "text": "At high angle of attack the flow separates on the outer wing first. That means the {noun} would drop a wing right when the pilot needs it level. In the tunnel you can see the threads of yarn turn around and point the wrong way.",
    "choices": [
     {
@@ -281,6 +293,9 @@
      ]
     }
    },
+   "terms": [
+    "buffet"
+   ],
    "text": "The test pilot says the tail \"talks\" at one speed, and only with the flaps down. It is buffet: rough air off the flap hitting the tail. {coworker} thinks the pilot is being picky.",
    "choices": [
     {
@@ -333,6 +348,10 @@
      "aero_aerodynamics"
     ]
    },
+   "terms": [
+    "CFD",
+    "mesh"
+   ],
    "text": "{boss} needs a number by Friday. A clean answer takes the cluster two weeks. You could run a rough one with a mesh so coarse you can count the boxes.",
    "choices": [
     {
@@ -420,6 +439,9 @@
      ]
     }
    },
+   "terms": [
+    "means of compliance"
+   ],
    "text": "For the {program} you need to show it flies safely with ice on the wing. The ice shape is a plastic casting with sharp horns. With it on, you lose a fifth of the lift.",
    "choices": [
     {
@@ -474,6 +496,9 @@
      ]
     }
    },
+   "terms": [
+    "outer mold line"
+   ],
    "text": "They want to freeze the outside shape of the {program} on Monday. After that, every change costs real money. You have one idea left that might save 2 percent of the fuel.",
    "choices": [
     {
@@ -543,6 +568,10 @@
      ]
     }
    },
+   "terms": [
+    "margin of safety",
+    "negative margin"
+   ],
    "text": "It is 9 at night, and the margin of safety on a bracket came out at minus 0.04. A negative margin means it fails the rules. The drawing was released in March. Forty of them are on a shelf with green tags.",
    "choices": [
     {
@@ -634,6 +663,10 @@
      ]
     }
    },
+   "terms": [
+    "fatigue crack",
+    "fastener hole"
+   ],
    "text": "An inspector sends you a photo of a fatigue crack at a fastener hole. It is 0.08 inches long. Your math says it should not be there for another ten years.",
    "choices": [
     {
@@ -699,6 +732,11 @@
      "aero_structures"
     ]
    },
+   "terms": [
+    "delamination",
+    "composite",
+    "ultrasonic"
+   ],
    "text": "Somebody at {supplier} dropped a wrench on a composite panel and said nothing. The paint is perfect. The ultrasonic scan shows a delamination the size of a dinner plate.",
    "choices": [
     {
@@ -875,6 +913,9 @@
      ]
     }
    },
+   "terms": [
+    "margin of safety"
+   ],
    "text": "You are eleven pounds over on the frame. The chief says find it. You could thin the web on a part with a margin of plus 0.09, or change the metal, which costs $300 a pound.",
    "choices": [
     {
@@ -964,6 +1005,10 @@
      ]
     }
    },
+   "terms": [
+    "static test",
+    "limit load"
+   ],
    "text": "Static test. The jacks bend the {program}'s wing up until it looks wrong. It has to hold 150 percent of limit load. At 148 there is a bang you feel in your shoes, and then nothing moves.",
    "choices": [
     {
@@ -1018,6 +1063,11 @@
      "aerospace": 6
     }
    },
+   "terms": [
+    "margin of safety",
+    "peer check",
+    "finite element model"
+   ],
    "text": "A new engineer hands you an analysis with a margin of plus 4.2. That much is suspicious. {coworker} would have sent it back with a red circle.",
    "choices": [
     {
@@ -1077,6 +1127,11 @@
      ]
     }
    },
+   "terms": [
+    "combustion instability",
+    "baffles",
+    "injector"
+   ],
    "text": "Combustion instability. On the plot it is one clean line climbing at 2,100 hertz. In the test cell it was a scream, and it took a bite out of the injector in four tenths of a second.",
    "choices": [
     {
@@ -1166,6 +1221,9 @@
      ]
     }
    },
+   "terms": [
+    "turbopump"
+   ],
    "text": "After the run you cut open the filter and there is glitter in it. The turbopump bearing is wearing. It finished the test and every number was green.",
    "choices": [
     {
@@ -1245,6 +1303,9 @@
      ]
     }
    },
+   "terms": [
+    "hard start"
+   ],
    "text": "A hard start. The fuel pooled for a quarter of a second before the igniter caught it, and the window in the blockhouse flexed. The nozzle has a crack you could slide a card into.",
    "choices": [
     {
@@ -1317,6 +1378,11 @@
      ]
     }
    },
+   "terms": [
+    "hot fire",
+    "purge",
+    "scrub"
+   ],
    "text": "It is 4 a.m., and the hot fire is at 9. A valve is leaking: two bubbles a minute in the soap. The limit is one. There are forty people in the parking lot with donuts.",
    "choices": [
     {
@@ -1412,6 +1478,10 @@
      ]
     }
    },
+   "terms": [
+    "thermal barrier coating",
+    "borescope"
+   ],
    "text": "The borescope went up the engine and showed you bare metal on six turbine blades. The thermal barrier coating is gone in patches. Without it the blade is running about 200 degrees too hot.",
    "choices": [
     {
@@ -1504,6 +1574,10 @@
      ]
     }
    },
+   "terms": [
+    "specific impulse",
+    "injector"
+   ],
    "text": "The engine is three seconds short on specific impulse, which is a rocket's gas mileage. Three seconds is 400 pounds of payload on the {program}. Everybody upstairs can do that math.",
    "choices": [
     {
@@ -1584,6 +1658,9 @@
      "aero_propulsion"
     ]
    },
+   "terms": [
+    "hot fire"
+   ],
    "text": "There is one test stand and two teams. The other team has it through Friday, and they are behind. Your engine is bolted up in the hallway with a tarp on it.",
    "choices": [
     {
@@ -1635,6 +1712,10 @@
      "aero_gnc"
     ]
    },
+   "terms": [
+    "IMU",
+    "Kalman filter"
+   ],
    "text": "The IMU on the {program} reads a turn that is not happening. It is a quarter of a degree an hour. In a day it would think it was pointed at the wrong part of the sky.",
    "choices": [
     {
@@ -1712,6 +1793,9 @@
      "aero_gnc"
     ]
    },
+   "terms": [
+    "gains"
+   ],
    "text": "You closed the loop and the {noun} started swinging: left, right, left, a little more each time. The gains are too high for how the thing bends. {coworker} said \"huh,\" which is never good.",
    "choices": [
     {
@@ -1775,6 +1859,10 @@
      "aero_gnc"
     ]
    },
+   "terms": [
+    "redundancy",
+    "voting logic"
+   ],
    "text": "Three sensors measure the same thing. In the last simulation, two agreed and were wrong. The vote threw out the honest one.",
    "choices": [
     {
@@ -1849,6 +1937,10 @@
      ]
     }
    },
+   "terms": [
+    "GNC",
+    "telemetry"
+   ],
    "text": "First flight data is in. The {program} rolled twice as fast as the simulation said it would for about a second. Everything worked. Nobody but you has noticed.",
    "choices": [
     {
@@ -1920,6 +2012,10 @@
      ]
     }
    },
+   "terms": [
+    "plume",
+    "GNC"
+   ],
    "text": "The {program} comes down perfectly until the last ten feet, and then the engine kicks up dust and the radar goes blind. In the simulation it lands. In the hangar next to the test pad there is a dented one.",
    "choices": [
     {
@@ -1976,6 +2072,9 @@
      ]
     }
    },
+   "terms": [
+    "Monte Carlo"
+   ],
    "text": "You ran 10,000 Monte Carlo cases. In 9,999 of them the {program} is fine. In case 7,214 it turns itself over. The rule is three in a thousand, so you pass easily.",
    "choices": [
     {
@@ -2029,6 +2128,10 @@
      "aero_gnc"
     ]
    },
+   "terms": [
+    "star tracker",
+    "GNC"
+   ],
    "text": "At the review somebody from another center asks what happens if the star tracker sees the moon. You have an answer for the sun. You do not have one for the moon.",
    "choices": [
     {
@@ -2082,6 +2185,9 @@
      "aero_thermal"
     ]
    },
+   "terms": [
+    "thermal vacuum"
+   ],
    "text": "In thermal vacuum, one box on the {program} is running at 94 degrees Celsius. The limit is 85. In a room it would be fine. In a vacuum there is no air to carry the heat away, so it just sits there and cooks.",
    "choices": [
     {
@@ -2171,6 +2277,10 @@
      ]
     }
    },
+   "terms": [
+    "heat shield",
+    "waiver"
+   ],
    "text": "The heat shield on the {program} has to lose a little of itself on the way down. Your math says a third of an inch would be left. The rule wants half. {coworker} asks if a third is not still \"more than zero.\"",
    "choices": [
     {
@@ -2260,6 +2370,9 @@
      ]
     }
    },
+   "terms": [
+    "telemetry"
+   ],
    "text": "On orbit, a fuel line heater on the {program} stopped working. The line is at 9 degrees Celsius and dropping a degree an hour. At 2 the fuel freezes. You have a phone, a model and seven hours.",
    "choices": [
     {
@@ -2333,6 +2446,9 @@
      ]
     }
    },
+   "terms": [
+    "multilayer insulation"
+   ],
    "text": "The multilayer insulation for the {program} arrived, and it does not fit around a connector somebody moved. A technician is holding scissors and looking at you.",
    "choices": [
     {
@@ -2389,6 +2505,9 @@
      ]
     }
    },
+   "terms": [
+    "thermal expansion"
+   ],
    "text": "One side of the bay on the {program} sits at 160 degrees next to a duct, and the other side freezes. The metal wants to be two different lengths. Something in the middle keeps cracking a seal.",
    "choices": [
     {
@@ -2447,6 +2566,9 @@
      "aero_thermal"
     ]
    },
+   "terms": [
+    "thermocouple"
+   ],
    "text": "One temperature sensor reads 40 degrees lower than your model. Every other sensor agrees with you within 2. The easy answer is a bad sensor.",
    "choices": [
     {
@@ -2546,6 +2668,10 @@
      "aero_avionics"
     ]
    },
+   "terms": [
+    "race condition",
+    "watchdog"
+   ],
    "text": "The flight software hangs for 40 milliseconds. It happened once in 10,000 runs, on a Sunday, on one machine. {coworker} reran it all week and it never came back.",
    "choices": [
     {
@@ -2636,6 +2762,9 @@
      ]
     }
    },
+   "terms": [
+    "single event upset"
+   ],
    "text": "The {program} reported a battery at 65,000 volts. It is a single event upset: one particle from the sun went through one chip and flipped one bit. The battery is fine. The computer believed it.",
    "choices": [
     {
@@ -2710,6 +2839,10 @@
      ]
     }
    },
+   "terms": [
+    "code freeze",
+    "regression test"
+   ],
    "text": "It is nine days before {program} flies, and there is a code freeze. {coworker} found a real bug. It only matters if a sensor fails in the first minute. The fix is one line.",
    "choices": [
     {
@@ -2797,6 +2930,10 @@
      "aero_avionics"
     ]
    },
+   "terms": [
+    "pinout",
+    "hardware in the loop"
+   ],
    "text": "You plugged two boxes together for the first time, and one of them started to smell. Pin 14 is power on your drawing and ground on theirs.",
    "choices": [
     {
@@ -2847,6 +2984,9 @@
      "aero_avionics"
     ]
    },
+   "terms": [
+    "trade study"
+   ],
    "text": "The flight computer for the {program} is eight months late from {supplier}. They sent a photo of an empty tray. You could switch to a slower computer that you can hold in your hand today.",
    "choices": [
     {
@@ -2911,6 +3051,10 @@
      "aero_avionics"
     ]
    },
+   "terms": [
+    "verification",
+    "Monte Carlo"
+   ],
    "text": "A young engineer has a landing program that learned by itself. It beats yours in the simulator. Nobody can say why it does what it does, and you have to certify it.",
    "choices": [
     {
@@ -2985,6 +3129,9 @@
      ]
     }
    },
+   "terms": [
+    "ground station"
+   ],
    "text": "The {program} is up there with a memory leak. In 31 hours it fills up and restarts, and a restart in the wrong place loses the antenna. You have one pass over the ground station tonight to send a fix.",
    "choices": [
     {
@@ -3045,6 +3192,9 @@
      ]
     }
    },
+   "terms": [
+    "mass margin"
+   ],
    "text": "The {program} has gained 310 pounds since January. Nobody did it. Everybody did it: four pounds here, a bracket there. At this rate it does not make the mission by spring.",
    "choices": [
     {
@@ -3128,6 +3278,9 @@
      "aero_systems"
     ]
    },
+   "terms": [
+    "interface control document"
+   ],
    "text": "Two teams built to two versions of the same interface control document. One ring has 24 bolt holes. The other has 26. They are both beautiful.",
    "choices": [
     {
@@ -3213,6 +3366,9 @@
      ]
     }
    },
+   "terms": [
+    "requirement"
+   ],
    "text": "Requirement 4.7 says the {noun} \"shall be robust to all conditions.\" It is one sentence, and nobody on Earth can test it. The customer wrote it, and the customer likes it.",
    "choices": [
     {
@@ -3289,6 +3445,9 @@
      ]
     }
    },
+   "terms": [
+    "trade study"
+   ],
    "text": "You are running the trade study on the {program}: one big engine or four small ones. One is simpler. Four can lose one and keep going. {bossFirst} has already told people it will be four.",
    "choices": [
     {
@@ -3354,6 +3513,9 @@
      "aero_systems"
     ]
    },
+   "terms": [
+    "action item"
+   ],
    "text": "There are forty people on the call and nobody will say who owns the bolt between the tank and the frame. It has been an open action item for eleven weeks.",
    "choices": [
     {
@@ -3425,6 +3587,10 @@
      ]
     }
    },
+   "terms": [
+    "requirement",
+    "verification"
+   ],
    "text": "Before the {program} can fly you have to show verification for 1,400 requirements. Tonight 1,388 are closed. The last twelve are the ones people were avoiding.",
    "choices": [
     {
@@ -3491,6 +3657,9 @@
      "aero_systems"
     ]
    },
+   "terms": [
+    "risk register"
+   ],
    "text": "Your risk register has one red box. The customer comes on Thursday, and you are the one holding the slides. {coworker} says yellow looks better in the light of that room.",
    "choices": [
     {
@@ -3553,6 +3722,9 @@
      ]
     }
    },
+   "terms": [
+    "flutter"
+   ],
    "text": "Flutter testing. The {program} goes one step faster, a small charge kicks the wingtip, and you watch how fast the shaking dies. It should take one second. At this speed it took three. The next step is on the card.",
    "choices": [
     {
@@ -3627,6 +3799,9 @@
      ]
     }
    },
+   "terms": [
+    "anomaly"
+   ],
    "text": "You are four minutes into a six minute run, and one pressure line goes flat. It could be the sensor, or it could be the pressure. Everyone is looking at the screen, and then at you.",
    "choices": [
     {
@@ -3701,6 +3876,10 @@
      ]
     }
    },
+   "terms": [
+    "go or no-go",
+    "redundancy"
+   ],
    "text": "Go or no-go. Eleven people have said go. Your gauge is one point over the limit, and it has been drifting all morning. The room waits for your word.",
    "choices": [
     {
@@ -3792,6 +3971,9 @@
      ]
     }
    },
+   "terms": [
+    "strain gauge"
+   ],
    "text": "The part was supposed to break at 150 percent. It broke at 80. There were 64 strain gauges on it, and the one that mattered had come unglued the night before.",
    "choices": [
     {
@@ -3870,6 +4052,9 @@
      ]
     }
    },
+   "terms": [
+    "test card"
+   ],
    "text": "The {noun} is fueled and the pilot is walking out. {coworker} runs over with an idea: add one more maneuver, since you are going up anyway. It is a good idea.",
    "choices": [
     {
@@ -3943,6 +4128,9 @@
      ]
     }
    },
+   "terms": [
+    "chase plane"
+   ],
    "text": "\"You have something hanging,\" says the pilot of the chase plane. It is a panel under the {program}, flapping on two screws. The test pilot asks you what you want.",
    "choices": [
     {
@@ -3996,6 +4184,9 @@
      "aero_test"
     ]
    },
+   "terms": [
+    "test readiness review"
+   ],
    "text": "You are in the desert for a week of testing. You start at 4 a.m. and finish by noon, before the wind. At night there is nothing to do and more stars than you remembered.",
    "choices": [
     {
@@ -4054,6 +4245,10 @@
      ]
     }
    },
+   "terms": [
+    "material review board",
+    "use as is"
+   ],
    "text": "A machined part for the {program} came out six thousandths of an inch too thin. That is two sheets of paper. It is on the table at the material review board with a red tag, and it took eleven weeks to make.",
    "choices": [
     {
@@ -4135,6 +4330,10 @@
      "aero_manufacturing"
     ]
    },
+   "terms": [
+    "heat treat",
+    "nonconforming"
+   ],
    "text": "A clerk at {supplier} calls you, and not your buyer. An oven ran 40 degrees low for three weeks. Eleven hundred brackets went through it with good paperwork. She thinks some of them are yours. \"Nobody here is going to tell you,\" she says.",
    "choices": [
     {
@@ -4229,6 +4428,9 @@
      ]
     }
    },
+   "terms": [
+    "foreign object debris"
+   ],
    "text": "It is the end of the shift, and there is an empty outline in the toolbox where a small wrench should be. That is foreign object debris until somebody finds it. The {program} is closed up and ready to roll.",
    "choices": [
     {
@@ -4293,6 +4495,9 @@
      "aero_manufacturing"
     ]
    },
+   "terms": [
+    "takt time"
+   ],
    "text": "The line is supposed to finish ten a week, and it is finishing eight. Upstairs wants more people. You watched for three days, and people are not the problem. They walk 200 yards for every rivet gun.",
    "choices": [
     {
@@ -4365,6 +4570,9 @@
      ]
     }
    },
+   "terms": [
+    "first article inspection"
+   ],
    "text": "First article inspection: every dimension on the first part, 340 of them. 337 are perfect. The three that are not are all on the same side.",
    "choices": [
     {
@@ -4431,6 +4639,10 @@
      ]
     }
    },
+   "terms": [
+    "additive manufacturing",
+    "material allowables"
+   ],
    "text": "There is a new printed metal. It takes a part with 62 pieces and makes it one piece, 30 percent lighter. Nobody has ten years of data on it. You would be the one to start.",
    "choices": [
     {
@@ -4487,6 +4699,9 @@
      ]
     }
    },
+   "terms": [
+    "design for assembly"
+   ],
    "text": "A mechanic with 31 years in walks up holding your drawing. \"It does not go together like this,\" he says. \"My hand has to be in two places.\" On the computer it goes together beautifully.",
    "choices": [
     {
@@ -4556,6 +4771,9 @@
      ]
     }
    },
+   "terms": [
+    "means of compliance"
+   ],
    "text": "The FAA specialist for the {program} reads your report on fuel tank vents and says, \"I believe you. Now show me.\" You had planned to prove it by analysis.",
    "choices": [
     {
@@ -4626,6 +4844,9 @@
      ]
     }
    },
+   "terms": [
+    "ultimate load"
+   ],
    "text": "In the certification test the seat has to stay put at 16 times the force of gravity. One bolt sheared at 14. The FAA was in the room.",
    "choices": [
     {
@@ -4691,6 +4912,10 @@
      "aero_certification"
     ]
    },
+   "terms": [
+    "engineering judgment",
+    "means of compliance"
+   ],
    "text": "{supplier} makes a valve for the {program}. Their safety report is nine pages, and it says \"engineering judgment\" eleven times and \"tested\" once. Their vice president calls you at home. \"Everybody else signs it,\" he says.",
    "choices": [
     {
@@ -4786,6 +5011,9 @@
      ]
     }
    },
+   "terms": [
+    "issue paper"
+   ],
    "text": "The {program} does something no aircraft has done, so there is no rule for it. The FAA sends an issue paper, which is a long polite way of asking what you think the rule should be.",
    "choices": [
     {
@@ -4852,6 +5080,9 @@
      "aerospace": 8
     }
    },
+   "terms": [
+    "designee"
+   ],
    "text": "The FAA lets some company engineers sign for it on certain things. They are called designees. Your name came up. It means that some days you work for the company and some days you work for the public, at the same desk.",
    "choices": [
     {
@@ -4913,6 +5144,9 @@
      ]
     }
    },
+   "terms": [
+    "airworthiness directive"
+   ],
    "text": "A hinge on the {program} is wearing faster than you promised. It is not dangerous yet. An airworthiness directive would make every owner in the country look at it within 90 days. The hinge comes from {supplier}, and {supplier} would like it to be a friendly letter.",
    "choices": [
     {
@@ -4986,6 +5220,9 @@
      ]
     }
    },
+   "terms": [
+    "type certificate"
+   ],
    "text": "Six hundred reports show that the {program} meets every rule. If they line up, there is a type certificate on the other end. {coworker} has not been home for dinner in two weeks.",
    "choices": [
     {
@@ -5042,6 +5279,9 @@
      ]
     }
    },
+   "terms": [
+    "safe mode"
+   ],
    "text": "The phone says SAFE MODE. The {program} got confused, turned its panels to the sun and stopped doing anything clever. It is waiting for you. The next pass is in 50 minutes, and it lasts eight.",
    "choices": [
     {
@@ -5115,6 +5355,9 @@
      ]
     }
    },
+   "terms": [
+    "ground station"
+   ],
    "text": "The {program} came over the ground station right on time, and you heard nothing. Eight minutes of nothing. It has never missed a pass. {coworker} has already said \"antenna\" three times.",
    "choices": [
     {
@@ -5188,6 +5431,10 @@
      ]
     }
    },
+   "terms": [
+    "conjunction",
+    "delta-v"
+   ],
    "text": "A dead satellite is going to pass 200 meters from the {program} tomorrow. The odds of a hit are 1 in 900. You move at 1 in 10,000. Moving uses fuel you were saving for its last two years.",
    "choices": [
     {
@@ -5282,6 +5529,10 @@
      ]
     }
    },
+   "terms": [
+    "reaction wheel",
+    "redundancy"
+   ],
    "text": "The {program} steers with four spinning wheels. One is getting rough. It can fly on three. Nobody has written down how to fly this one on two.",
    "choices": [
     {
@@ -5346,6 +5597,10 @@
      "aero_missions"
     ]
    },
+   "terms": [
+    "nominal",
+    "telemetry"
+   ],
    "text": "The log from the night shift says \"all nominal.\" The plots say that something bumped the temperature by a degree at 2:14 and settled back. You know who was on console. It was a long night.",
    "choices": [
     {
@@ -5422,6 +5677,10 @@
      ]
     }
    },
+   "terms": [
+    "deorbit",
+    "delta-v"
+   ],
    "text": "The {program} is out of fuel and four years past its planned life. The rules say to bring it down while you still can. The science team wants six more months.",
    "choices": [
     {
@@ -5492,6 +5751,9 @@
      "aero_missions"
     ]
    },
+   "terms": [
+    "ground station"
+   ],
    "text": "Twenty-six fourth graders are behind the glass while the {program} comes overhead. Their teacher asks if one of them could say hello to it.",
    "choices": [
     {
@@ -5545,6 +5807,10 @@
      ]
     }
    },
+   "terms": [
+    "SRR",
+    "requirement"
+   ],
    "text": "The system requirements review for the {program} is in a month. The customer has 611 requirements. Two of them can't both be true: they want it to weigh less than a car and carry a truck.",
    "choices": [
     {
@@ -5616,6 +5882,9 @@
      ]
     }
    },
+   "terms": [
+    "PDR"
+   ],
    "text": "The preliminary design review is where you show that the {program} can work before anybody details it. You have 212 slides, two days and one problem nobody has asked about yet. The problem is on slide 188.",
    "choices": [
     {
@@ -5682,6 +5951,9 @@
      ]
     }
    },
+   "terms": [
+    "PDR"
+   ],
    "text": "You run a practice PDR with your own people in the board's chairs. {coworker} is good at being mean. It goes badly. The real one is in six days.",
    "choices": [
     {
@@ -5768,6 +6040,9 @@
      ]
     }
    },
+   "terms": [
+    "PDR"
+   ],
    "text": "A quiet man at the PDR has asked one question all day: \"What happens if it doesn't open?\" He means a door on the {program}. You have a slide for when it opens.",
    "choices": [
     {
@@ -5834,6 +6109,10 @@
      ]
     }
    },
+   "terms": [
+    "CDR",
+    "action item"
+   ],
    "text": "The critical design review is the last look before anyone cuts metal. You have nineteen action items open on the {program}. Four of them are yours.",
    "choices": [
     {
@@ -5907,6 +6186,9 @@
      ]
     }
    },
+   "terms": [
+    "CDR"
+   ],
    "text": "Two weeks before CDR, {supplier} says they are going to stop making a valve that is in 31 of your drawings. They will sell you the last forty.",
    "choices": [
     {
@@ -5976,6 +6258,9 @@
      ]
     }
    },
+   "terms": [
+    "CDR"
+   ],
    "text": "It is 11 at night before the critical design review, and you find a number in your own section that is wrong. It is conservative, so it is wrong in the safe direction. Nobody would ever know.",
    "choices": [
     {
@@ -6034,6 +6319,9 @@
      ]
     }
    },
+   "terms": [
+    "hot fire"
+   ],
    "text": "The first hot fire of the {program}'s engine is at dawn. You are behind two feet of concrete with a headset on. {coworker} has not blinked. It is supposed to burn for five seconds.",
    "choices": [
     {
@@ -6108,6 +6396,9 @@
      ]
     }
    },
+   "terms": [
+    "hot fire"
+   ],
    "text": "You are 22 minutes from hot fire. The tanks are full and cold. There is lightning six miles away, and the rule says ten.",
    "choices": [
     {
@@ -6179,6 +6470,9 @@
      ]
     }
    },
+   "terms": [
+    "test readiness review"
+   ],
    "text": "The first full engine run on the {program}. It sits in the test cell with 1,100 sensors on it, looking like it is in a hospital. The plan takes it to full power on day one.",
    "choices": [
     {
@@ -6253,6 +6547,10 @@
      ]
     }
    },
+   "terms": [
+    "static test",
+    "ultimate load"
+   ],
    "text": "Today you pull the wing of the {program} until it holds one and a half times the worst day it will ever have. The tip will move eleven feet. Hundreds of people have found a reason to be in the building.",
    "choices": [
     {
@@ -6311,6 +6609,9 @@
      ]
     }
    },
+   "terms": [
+    "thermal vacuum"
+   ],
    "text": "The {program} goes into the thermal vacuum chamber for eleven days. Hot, cold, hot, cold, and no air. Somebody has to sit with it around the clock.",
    "choices": [
     {
@@ -6380,6 +6681,10 @@
      ]
     }
    },
+   "terms": [
+    "go or no-go",
+    "flight readiness review"
+   ],
    "text": "Launch day. The {program} is on the pad, and there is a built-in hold at nine minutes. Every console gets asked. When it comes to you, one of your numbers has just done something small and new.",
    "choices": [
     {
@@ -6517,6 +6822,10 @@
      ]
     }
    },
+   "terms": [
+    "scrub",
+    "max q"
+   ],
    "text": "The balloons came back, and the wind at 40,000 feet is two knots over the limit you wrote. You wrote it. The whole program is looking for a reason that you were being careful.",
    "choices": [
     {
@@ -6590,6 +6899,10 @@
      ]
     }
    },
+   "terms": [
+    "chase plane",
+    "test card"
+   ],
    "text": "The {program} is at the end of the runway. There are two pilots in it. One of them asked you last night, over a beer, \"Would you get in it?\"",
    "choices": [
     {
@@ -6649,6 +6962,9 @@
      ]
     }
    },
+   "terms": [
+    "taxi test"
+   ],
    "text": "Before first flight the {program} does a fast run down the runway and stops. At 90 knots the nose wheel shook for a second and a half. The pilots shrugged. First flight is Saturday, and there are cameras.",
    "choices": [
     {
@@ -6724,6 +7040,9 @@
      ]
     }
    },
+   "terms": [
+    "flying test bed"
+   ],
    "text": "The {program} hangs under the wing of an old test aircraft, next to three engines that have flown for thirty years. Today they shut one of the old ones down and light yours at 30,000 feet.",
    "choices": [
     {
@@ -6785,6 +7104,10 @@
      "madeup": true
     }
    },
+   "terms": [
+    "fishbone",
+    "root cause"
+   ],
    "text": "There is a chart on the wall called a fishbone. Every bone is a thing that could have killed the vehicle: 74 of them. You cross them off one at a time. After six weeks, two are left, and one of them is something you signed.",
    "choices": [
     {
@@ -6854,6 +7177,9 @@
      "madeup": true
     }
    },
+   "terms": [
+    "root cause"
+   ],
    "text": "A stage came apart on the stand at {startup}. Nobody was hurt. They asked for somebody from outside to sit on the failure board, and they asked for you. It is eight weeks of nights on top of your job.",
    "choices": [
     {
@@ -6912,6 +7238,10 @@
      ]
     }
    },
+   "terms": [
+    "max q",
+    "root cause"
+   ],
    "text": "A small rocket from {startup} broke up at 38 seconds. It had the same kind of tank strut as the {program}. Same drawing style, different supplier. {coworker} says, \"Not ours.\"",
    "choices": [
     {
@@ -7047,6 +7377,9 @@
      ]
     }
    },
+   "terms": [
+    "continuing resolution"
+   ],
    "text": "The budget came out at 5 p.m. on a Friday. There is a line where the {program} used to be, and it is zero. It took people here eleven years to get it this far.",
    "choices": [
     {
@@ -7175,6 +7508,9 @@
      ]
     }
    },
+   "terms": [
+    "stop-work order"
+   ],
    "text": "A stop-work order. The customer has told you to put the {program} down and not touch it until they call. It could be a week, and it could be a year. You are paid from overhead now, and overhead does not last long.",
    "choices": [
     {
@@ -7316,6 +7652,10 @@
      ]
     }
    },
+   "terms": [
+    "proposal",
+    "fixed price"
+   ],
    "text": "You are pricing a proposal. Your honest number is $84 million. {coworker} hears that {startup} is going to bid 60, which can't be done, and everyone in the room knows it.",
    "choices": [
     {
@@ -7444,6 +7784,9 @@
      ]
     }
    },
+   "terms": [
+    "need to know"
+   ],
    "text": "You have worked on something for two years that you can't describe. At dinner somebody asks what you do, and you say \"paperwork.\" It flew on Wednesday. It was perfect.",
    "choices": [
     {
@@ -7555,6 +7898,9 @@
      ]
     }
    },
+   "terms": [
+    "protest"
+   ],
    "text": "Your team won the contract, and {startup} filed a protest. For a hundred days nobody can do any work on it. You have 30 people with nothing to charge to.",
    "choices": [
     {
@@ -7608,6 +7954,9 @@
      ]
     }
    },
+   "terms": [
+    "fatigue crack"
+   ],
    "text": "A part has cracked on an aircraft older than you are. The drawing is in pencil, signed by somebody with beautiful handwriting. There is no computer file, and no reason given for a strange little radius in one corner.",
    "choices": [
     {
@@ -7732,6 +8081,9 @@
      ]
     }
    },
+   "terms": [
+    "production rate"
+   ],
    "text": "They are going from 31 a month to 40. Your part takes nine hours to install. At 40 a month there are only seven.",
    "choices": [
     {
@@ -7804,6 +8156,9 @@
      ]
     }
    },
+   "terms": [
+    "white tail"
+   ],
    "text": "An airline that ordered 60 of them has canceled 45. The white tails, airplanes with no one's name on them, are parked in a row behind the building. You can see them from the cafeteria.",
    "choices": [
     {
@@ -7862,6 +8217,9 @@
      ]
     }
    },
+   "terms": [
+    "bypass ratio"
+   ],
    "text": "Your team can make the {program} burn 9 percent less fuel, but the fan gets so big that it will not fit under the wing. Everyone has a drawing. All the drawings are different.",
    "choices": [
     {
@@ -7920,6 +8278,10 @@
      ]
     }
    },
+   "terms": [
+    "ETOPS",
+    "borescope"
+   ],
    "text": "One of your engines shut itself down over the ocean. The crew flew two hours on the other one and landed without any fuss, which is exactly what everybody designed for. Now it is on your floor in pieces.",
    "choices": [
     {
@@ -7990,6 +8352,9 @@
      ]
     }
    },
+   "terms": [
+    "burst test"
+   ],
    "text": "You have one tank and one question: where does it break? At your old school they would have written a paper about it. Here somebody has already parked the crane.",
    "choices": [
     {
@@ -8146,6 +8511,9 @@
      ]
     }
    },
+   "terms": [
+    "vesting"
+   ],
    "text": "A window is open to sell some of your stock. Half the building is buying trucks. The other half says it is only going up.",
    "choices": [
     {
@@ -8273,6 +8641,9 @@
      ]
     }
    },
+   "terms": [
+    "refurbishment"
+   ],
    "text": "The {program} is back from its fourth flight, covered in soot. The plan says to take it all apart. You think you could wash it, look in six places and fly it again in nine days.",
    "choices": [
     {
@@ -8326,6 +8697,9 @@
      ]
     }
    },
+   "terms": [
+    "continuing resolution"
+   ],
    "text": "The budget did not pass, and you have been told to stay home without pay. It is against the law for you to answer your email. The {program} is sitting in the clean room with a sheet over it.",
    "choices": [
     {
@@ -8446,6 +8820,9 @@
      ]
     }
    },
+   "terms": [
+    "field of view"
+   ],
    "text": "A scientist has waited 19 years for this instrument. She wants it two inches closer to the edge so that it can see better. Two inches puts it in the way of a bolt you need.",
    "choices": [
     {
@@ -8689,6 +9066,9 @@
      ]
     }
    },
+   "terms": [
+    "hot fire"
+   ],
    "text": "Investors come to {employer} on Tuesday. The engine has worked four times out of nine. The founder wants to light it in front of them and tell them that it works every time.",
    "choices": [
     {
@@ -8842,6 +9222,9 @@
      ]
     }
    },
+   "terms": [
+    "proof test"
+   ],
    "text": "The founder of {employer} wants to skip the pressure test on the second tank. It costs three weeks and there is money for five. \"The first one was fine,\" he says. The tank is right there, shining.",
    "choices": [
     {
@@ -8934,6 +9317,9 @@
      ]
     }
    },
+   "terms": [
+    "runway"
+   ],
    "text": "The investor {employer} was counting on is not coming. There are 41 people and five months of money. The founder drew two rockets on the board: the one you are building, and a smaller one.",
    "choices": [
     {
@@ -9427,6 +9813,9 @@
      "path": "space"
     }
    },
+   "terms": [
+    "scrubber"
+   ],
    "text": "An alarm goes off while you sleep. A pump that cleans the air has stopped. You have hours, not minutes. You did this 60 times in a building in Houston, and in none of them did your socks float away.",
    "choices": [
     {
@@ -9658,6 +10047,9 @@
      ]
     }
    },
+   "terms": [
+    "SF-86"
+   ],
    "text": "A polite person with a badge and a paper notebook asks you about everyone you have ever lived with. They already talked to your old landlord. \"He says you owe him for a door,\" they say.",
    "choices": [
     {
@@ -9779,6 +10171,9 @@
      ]
     }
    },
+   "terms": [
+    "SF-86"
+   ],
    "text": "You left something off your clearance form. It is not a big thing. It gets bigger every time you walk past the security office. The door is open. Someone in there is watering a plant.",
    "choices": [
     {
@@ -9854,6 +10249,9 @@
      ]
     }
    },
+   "terms": [
+    "SF-86"
+   ],
    "text": "They check your credit now that you hold a clearance. The letter is short, and it lists what you owe better than you could have. They want to hear your plan.",
    "choices": [
     {
@@ -10291,6 +10689,9 @@
      4
     ]
    },
+   "terms": [
+    "wind tunnel"
+   ],
    "text": "The wind tunnel is free from midnight to six, so that is when undergrads get it. At 2 a.m. your numbers are so good that they must be wrong.",
    "choices": [
     {
@@ -11081,6 +11482,9 @@
      ]
     }
    },
+   "terms": [
+    "separation"
+   ],
    "text": "The little airplane has five people and a real budget. It also has a problem. It flies perfectly until it lets go of the box, and then the nose comes up and it stalls. There are 40 people coming to see it on Friday.",
    "choices": [
     {
@@ -11332,6 +11736,9 @@
      ]
     }
    },
+   "terms": [
+    "fatigue crack"
+   ],
    "text": "You are at {supplier} for a day, to look at something else. On your way out you pass a rack of landing gear fittings that go to small airplanes all over the country. There is a line in the paint of one. You put your thumbnail on it, and your thumbnail catches.",
    "choices": [
     {
@@ -11420,6 +11827,9 @@
    "scheduled": true,
    "topic": "aero",
    "when": {},
+   "terms": [
+    "fatigue crack"
+   ],
    "text": "{supplier} sent you a nice letter. It says \"cosmetic.\" You asked a lab to cut one open, and it is not cosmetic. It is a fatigue crack, a third of the way through. Their vice president calls. He knows your boss's boss. \"You're not even on this program,\" he says.",
    "choices": [
     {
@@ -12283,6 +12693,9 @@
    "scheduled": true,
    "topic": "aero",
    "when": {},
+   "terms": [
+    "light time"
+   ],
    "text": "It is three years out, and the probe has gone quiet. It is 400 million miles away. If you send it a word tonight, the answer comes back tomorrow at breakfast. If there is one.",
    "choices": [
     {
@@ -12371,6 +12784,9 @@
    "scheduled": true,
    "topic": "aero",
    "when": {},
+   "terms": [
+    "orbit insertion"
+   ],
    "text": "Tonight it fires its engine for 600 seconds and falls into orbit, or it goes past and keeps going forever. It already happened, 50 minutes ago. The sound of it just has not gotten here yet. You were a different age when this started.",
    "choices": [
     {
@@ -12508,6 +12924,9 @@
      ]
     }
    },
+   "terms": [
+    "engineering judgment"
+   ],
    "text": "A mechanic found it on the ground: the valve from {supplier}, stuck shut. It was a cold morning. Your signature is on the report that said it could not. Nobody was hurt, because somebody walked around the airplane twice.",
    "choices": [
     {
@@ -12576,6 +12995,9 @@
      "madeup": true
     }
    },
+   "terms": [
+    "proof test"
+   ],
    "text": "The second tank split open during loading at 5 in the morning. The pad was empty, because a technician at {employer} had not liked the look of it and had moved everybody back. The form with your name on it is on the founder's desk.",
    "choices": [
     {

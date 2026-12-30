@@ -488,6 +488,8 @@ export interface GameEvent {
   topic?: string
   choices?: EventChoice[]; outcomes?: Outcome[]; amounts?: Record<string, Amount>
   /** Part of a story that plays out over years. cars is what might be under the tarp */
+  /** Real words the card explains under itself */
+  terms?: string[]
   story?: { name: string; part: number }; cars?: string[]
   /** Which part happens instead if the person it is about has died */
   gone?: string

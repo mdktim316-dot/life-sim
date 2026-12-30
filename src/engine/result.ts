@@ -439,7 +439,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'spend': return say('spend', { label: PROS.spend.list.find(x => x.id === action.value)!.name, amount: money(habitGoal(b, action.value)) })
     case 'adviser': return say(action.id === 'none' ? 'adviserNone' : action.id === 'planner' ? 'adviserPlanner' : 'adviserFriend')
     case 'stayOn': return say(action.value ? 'stayOn' : 'stayOff')
-    case 'internTarget': return say('internTarget', { label: { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in' }[action.value] ?? 'an internship in your field' })
+    case 'internTarget': return say('internTarget', { label: { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in', aerospace: 'an aerospace internship', coop: 'an aerospace co-op' }[action.value] ?? 'an internship in your field' })
     case 'raise': { const p = b.people.find(x => x.id === action.who); return p ? say('raise', { who: firstName(p), label: { easy: 'an easygoing hand', steady: 'a steady hand', push: 'a push' }[action.value] }) : null }
     case 'studyTest': return action.value ? say('studyTestOn', { label: testInfo(action.value as 'lsat').name }) : say('studyTestOff')
     case 'studyMcat': return action.value ? say('studyTestOn', { label: 'MCAT' }) : say('studyTestOff')

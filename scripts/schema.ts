@@ -52,7 +52,7 @@ export const eventFile = z.strictObject({
   source: src,
   events: z.array(z.strictObject({
     id: z.string().regex(/^[a-z0-9_]+$/), title: z.string().max(48), text: z.string(), when: cond, weight: z.number().min(0), tone: z.enum(['good', 'bad', 'mixed']), news: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(), scheduled: z.boolean().optional(), topic: z.string().optional(),
-    amounts: z.record(z.string(), amount).optional(), outcomes: outcomes.optional(), story: z.strictObject({ name: z.string(), part: z.number().int().min(1) }).optional(), cars: strings.optional(), gone: z.string().optional(), lives: share.optional(), cause: z.strictObject({ flag: z.string().optional(), text: z.string().min(8).max(90) }).optional(),
+    amounts: z.record(z.string(), amount).optional(), outcomes: outcomes.optional(), story: z.strictObject({ name: z.string(), part: z.number().int().min(1) }).optional(), cars: strings.optional(), gone: z.string().optional(), lives: share.optional(), terms: strings.optional(), cause: z.strictObject({ flag: z.string().optional(), text: z.string().min(8).max(90) }).optional(),
     choices: z.array(z.strictObject({ label: z.string().max(64), detail: z.string().max(64).optional(), when: cond.optional(), cost: amount.optional(), boost: byStat(z.number()).optional(), outcomes })).min(2).max(4).optional(),
   }).refine(e => !!e.choices !== !!e.outcomes, 'an event has choices or outcomes, not both')),
 })

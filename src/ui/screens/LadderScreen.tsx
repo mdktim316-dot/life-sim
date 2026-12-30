@@ -4,6 +4,7 @@ import { branches, browsable, fieldOf, ladder, type Rung } from '../../engine/la
 import { onPath } from '../../engine/paths'
 import { canSitCpa } from '../../engine/careers/accounting'
 import { CpaPanel } from './WorkScreen'
+import { EmployerLadders } from './AeroScreen'
 import { bestLevel } from '../../engine/standing'
 import { Details, MenuRow, Needs, Page, Row, Section, Status, statusWord } from '../parts'
 import { short } from '../format'
@@ -68,6 +69,7 @@ export function LadderScreen({ life, id }: { life: Life; id: string }) {
         ))}
       </ol>
       {LADDERS[id].field === 'accounting' && !onPath(life, 'accounting') && canSitCpa(life) && <CpaPanel life={life} />}
+      {(id === 'aerospace' || id === 'aerospace_mgmt') && <EmployerLadders life={life} path={id} />}
       {!here && best.standing.status !== 'ready' && <Section title="To get your foot in the door" aside={<Status s={best.standing} />}><Needs s={best.standing} /></Section>}
       {id === 'medicine' && <Section title="Specialties">{SPECIALTIES.map(s => <Row key={s.id} label={s.name} note={`${s.years} years of residency`} value={short(s.pay)} />)}</Section>}
       {tracks.length > 0 && <Details label={id === 'medicine' ? 'Where doctors go after residency' : 'What you can specialize in'}>{tracks.map(t => <div key={t.id} className="wayin"><b>{t.name}</b><small>{t.blurb} {trackWords(t)}.{t.exits.length > 0 && ` Leads to ${[...new Set(t.exits.map(x => careerById(x.to).name.toLowerCase()))].join(', ')}.`}</small></div>)}</Details>}

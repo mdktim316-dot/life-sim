@@ -10,6 +10,46 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | --- | --- | --- |
 | whole file | Prices are our own round numbers, not looked up | tuning |
 
+## aero.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | BLS, May 2025: median $134,960, tenth percentile $86,700, ninetieth $205,890. Everything in 2027 dollars or close to it. | [link](https://www.bls.gov/ooh/architecture-and-engineering/aerospace-engineers.htm) |
+| kinds.defense | The step from E5 up is not published. Those rows and the management rows are our estimate. | [link](https://www.levels.fyi/companies/lockheed-martin/salaries/mechanical-engineer) |
+| kinds.commercial | A blend of Boeing, GE Aerospace, Rolls-Royce, Honeywell and Textron listings. The top two rows are our estimate. | [link](https://www.levels.fyi/companies/boeing/salaries/mechanical-engineer) |
+| kinds.space | Base pay from postings. The management rows are our estimate. | [link](https://job-boards.greenhouse.io/spacex/jobs/8226859002) |
+| kinds.gov | Third-party summary of the 2026 GS tables for Houston and Huntsville, blended. Senior Executive pay is our estimate. | [link](https://zerogtalent.com/blog/nasa-engineer-salary-2026) |
+| employers[lockheed] | E1 to E5 averages are from Levels.fyi. Principal and above are our estimate. Titles are the ones their own postings use. | [link](https://www.levels.fyi/companies/lockheed-martin/salaries/mechanical-engineer) |
+| employers[northrop] | The posting confirms Principal is Level 3 and Senior Principal is Level 4. The steps around them come from a third-party list. | [link](https://northropgrumman.com/jobs/Engineering/General/United-States-of-America/California/Palmdale/R10186303/principal-sr-principal-survivability-engineer-level-3-or-4) |
+| employers[rtx] | P1 to P6 from a third-party list. Collins Aerospace, Pratt & Whitney and Raytheon each run their own version. | [link](https://www.resumeadapter.com/companies/rtx-raytheon/levels) |
+| employers[boeing_defense] | Levels 1 to 5 are the names in their postings. Fellow pay is our estimate. | [link](https://jobs.boeing.com/job/everett/lead-or-senior-project-engineer-pim-seat-integration-team/185/90968934176) |
+| employers[l3harris] | The first five titles are on their careers page. Scientist and the pay are third-party or our estimate. | [link](https://careers.l3harris.com/en/category/engineering-jobs/4832/61370/1/49) |
+| employers[ula] | Posted Denver ranges for Engineer 2, 3, 4 and 6. Steps 1 and 5 are filled in between. The factory is in Decatur, next to Huntsville. | [link](https://jobs.ulalaunch.com/job/Centennial-Systems-Engineer-6-CO-80112/1311518000) |
+| employers[bae] | Titles and pay are not confirmed. Ask somebody who works there. | tuning |
+| employers[teledyne] | They build small turbine engines in Toledo. Titles and pay are not confirmed. | tuning |
+| employers[boeing] | Levels 1 to 5 are the names in their postings. Fellow pay is our estimate. Wichita is the plant that used to be Spirit AeroSystems. | [link](https://jobs.boeing.com/job/everett/lead-or-senior-project-engineer-pim-seat-integration-team/185/90968934176) |
+| employers[ge] | The titles are real. Their order is from employee posts, not from GE. The Indiana plant is in Lafayette, an hour from Indianapolis. | [link](https://www.dice.com/job-detail/004aaaff-2833-4c07-8e70-d1d55c6292b7) |
+| employers[rolls] | Every title is real. The order of the middle ones and the pay are not confirmed. | [link](https://www.rolls-royce.com/media/our-stories/discover/2019/meet-the-brilliant-minds-in-the-fellowship.aspx) |
+| employers[honeywell] | Third-party list of titles. Pay is blended from public averages. | [link](https://www.resumeadapter.com/companies/honeywell/levels) |
+| employers[textron] | They write them as Engineer, Engineer Sr., Engineer Specialist and Specialist Sr. Principal and the pay are third-party estimates. | [link](https://www.career.com/job/textron-aviation-and-careers/engineer-sr-specialist-avionics-and-electrical-systems-unit-member/j202603020715298436264) |
+| employers[spacex] | Base pay from postings. The size of the stock grants is our estimate. | [link](https://job-boards.greenhouse.io/spacex/jobs/8226859002) |
+| employers[blue_origin] | Levels I to III and Senior come from postings. Principal pay is our estimate. | [link](https://www.levels.fyi/jobs/company/blue-origin) |
+| employers[rocket_lab] | Ranges are from Long Beach postings. The stock grant is our estimate. | [link](https://www.careerbuilder.com/job-details/propulsion-systems-engineer-i-ii-long-beach-ca--835637b9-2782-461f-a4ed-b5f8245e6248) |
+| employers[relativity] | Titles, pay and stock are not confirmed. | tuning |
+| employers[stoke] | Titles, pay and stock are not confirmed. | tuning |
+| employers[sierra] | Titles, pay and stock are not confirmed. | tuning |
+| employers[axiom] | Titles, pay and stock are not confirmed. | tuning |
+| employers[intuitive] | The company is public. Titles, pay and stock grants are not confirmed. | tuning |
+| employers[nasa] | Grades are real. Which titles sit at GS-14 and up changes by center. | [link](https://zerogtalent.com/blog/nasa-engineer-salary-2026) |
+| employers[jpl] | Caltech runs JPL for NASA, so it has its own levels and not GS grades. The top two steps are our estimate. | [link](https://www.glassdoor.com/Job/pasadena-ca-nasa-jpl-jobs-SRCH_IL.0,11_IC1146850_KO12,20.htm) |
+| employers[faa] | FV bands G to K are real. The management titles are a simplified version. | [link](https://www.usajobs.gov/job/838091500) |
+| clear | Average days for early 2026: 238 for Secret, 276 for Top Secret. We only use Secret. | [link](https://fsotools.ai/clearance/timelines/) |
+| moves.night | Paying for a master's is common at the big employers. The rules differ. | [link](https://zerogtalent.com/blog/entry-level-aerospace-engineer-salary-2026) |
+| moves.tps | Civilians can apply as flight test engineers. The age range and scores are ours. | [link](https://www.edwards.af.mil/Test-Pilot-School/TPS-Student-Application/) |
+| moves.astronaut | The real odds are about one in a thousand. A player who meets everything here gets 5 to 14 in a hundred, because one life is short. | [link](https://www.nasa.gov/humans-in-space/astronauts/astronaut-candidates) |
+| schools | Order follows the 2026 U.S. News lists as the schools report them. | [link](https://ae.gatech.edu/news/2025/09/aerospace-engineering-ranks-no-2-2026-undergraduate-rankings) |
+| intern | NASA Pathways asks for a 3.0. Pay is our estimate. | [link](https://nasa.gov/learning-resources/internship-programs/intern-frequently-asked-questions) |
+
 ## balance/normal.json
 
 | Where | What to check | Source |
@@ -243,6 +283,10 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | cities[chicago] | Index is C2ER 2024 (115.1). Home value is Zillow, August 2026. Rent is Apartments.com for a one-bedroom. Pay level and property tax are estimates. | [link](https://www.grpva.com/wp-content/uploads/2025/08/Richmond_VA_COLI_2024_Annual_Average.pdf) |
 | cities[new_york] | Index is C2ER for Manhattan, early 2026 (227.6). Home value is Zillow for the whole city, September 2026. Rent is Zumper, October 2026. Everyday costs outside rent, pay level and property tax are estimates. | [link](https://www.coli.org/press-release-for-immediate-release-2026-coli-q1/) |
 | cities[san_francisco] | Home value is Zillow, June 2026. Rent is Zumper, March 2026. The index, everyday costs, pay level and property tax are estimates. | [link](https://www.zillow.com/sf-ca/home-values/) |
+| cities[los_angeles] | Home value is Zillow. The index is C2ER, near 152. Rent is our estimate. | [link](https://www.zillow.com/home-values/12447/los-angeles-ca/) |
+| cities[seattle] | Home value is the Zillow metro figure. The index is C2ER, near 144.5. Property tax is our estimate. | [link](https://www.zillow.com/research/november-2026-market-report/) |
+| cities[houston] | Home value is the Zillow metro figure. The index is C2ER, near 93. Rent and property tax are our estimates. | [link](https://www.zillow.com/research/november-2026-market-report/) |
+| cities[huntsville] | Home value is Zillow. Rent is Apartments.com. The index and property tax are our estimates. | [link](https://www.zillow.com/home-values/73621/huntsville-al-35808/) |
 
 ## colleges.json
 
@@ -514,6 +558,38 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | careers[front_office].levels[director] | Pay for this step is our estimate. | tuning |
 | careers[front_office].levels[assistant_gm] | Pay for this step is our estimate. | tuning |
 | careers[front_office].levels[gm] | Pay for this step is our estimate. | tuning |
+| careers[aerospace].levels[s1] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace].levels[s2] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace].levels[s3] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace].levels[s4] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace].levels[s5] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace].levels[s6] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace].levels[s7] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace].levels[s8] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace_mgmt] | There is no public pay table for these jobs. The ranges are our estimate, set above the technical step they usually come from. | tuning |
+| careers[aerospace_mgmt].levels[lead] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace_mgmt].levels[manager] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace_mgmt].levels[senior] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace_mgmt].levels[chief] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[aerospace_mgmt].levels[vp] | The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up. | tuning |
+| careers[professor] | The AAUP average for an assistant professor was $93,116 in 2021 to 2022. Engineering pays more, and the rest is our estimate. | [link](https://www.aaup.org/sites/default/files/AAUP-2022-SurveyTables.pdf) |
+| careers[professor].levels[assistant] | Pay for this step is our estimate. | tuning |
+| careers[professor].levels[associate] | Pay for this step is our estimate. | tuning |
+| careers[professor].levels[full] | Pay for this step is our estimate. | tuning |
+| careers[professor].levels[chair] | Pay for this step is our estimate. | tuning |
+| careers[space_startup] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[space_startup].levels[founder] | Pay for this step is our estimate. | tuning |
+| careers[space_startup].levels[funded] | Pay for this step is our estimate. | tuning |
+| careers[space_startup].levels[growth] | Pay for this step is our estimate. | tuning |
+| careers[space_startup].levels[public] | Pay for this step is our estimate. | tuning |
+| careers[aero_consulting] | Start-up cost, income, sale price and the odds of closing are our estimates. | tuning |
+| careers[aero_consulting].levels[solo] | Pay for this step is our estimate. | tuning |
+| careers[aero_consulting].levels[small] | Pay for this step is our estimate. | tuning |
+| careers[aero_consulting].levels[group] | Pay for this step is our estimate. | tuning |
+| special[astronaut] | Pay is a little over $150,000 for the 2025 class. Later steps are our estimate. | [link](https://www.nasa.gov/humans-in-space/astronauts/astronaut-candidates) |
+| special[astronaut].levels[candidate] | Two years of training. | [link](https://www.nasa.gov/humans-in-space/astronauts/astronaut-candidates) |
+| special[astronaut].levels[astronaut] | Pay for this step is our estimate. | tuning |
+| special[astronaut].levels[senior] | Pay for this step is our estimate. | tuning |
 | specialties[pediatrics] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
 | specialties[family] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
 | specialties[obgyn] | Pay is from the brief. The board score and research needed are our own bars, set so the higher-paid fields ask for more. | [link](https://www.beckershospitalreview.com/compensation-issues/29-physician-specialties-ranked-by-annual-compensation-medscape/) |
@@ -558,6 +634,8 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 
 | Where | What to check | Source |
 | --- | --- | --- |
+| majors[aerospace_engineering] | New York Fed numbers for 2026, read from a page that quotes them. | [link](https://thecollegeinvestor.com/93172/highest-paying-college-degrees/) |
+| majors[electrical_engineering] | New York Fed numbers for 2026, read from a page that quotes them. | [link](https://floridapoly.edu/news/072726-florida-poly-degrees-match-nations-highest-paying-majors/) |
 | majors[marketing] | The New York Fed marketing row could not be read. | tuning |
 | majors[communications] | Mid-career $88,000 is from an article quoting the New York Fed. Early pay is an estimate. | [link](https://majormatch.us/blog/easiest-college-majors-that-pay-well/) |
 | majors[biology] | The New York Fed biology row could not be read. | tuning |
@@ -601,6 +679,8 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | graduate[macc] | One-year master's cost is an estimate. | tuning |
 | graduate[med] | Accepted students average about a 3.77 GPA and a 512 MCAT (AAMC). We ask for a little less at the easier schools and more at the famous ones. | [link](https://www.kaptest.com/study/mcat/whats-the-real-cost-of-medical-school/) |
 | graduate[law] | Average public in-state tuition is about $30,000. Living costs are our estimate, and so is the GPA and LSAT each school asks for. | [link](https://lawblog.law.stetson.edu/how-much-does-law-school-cost-in-2025) |
+| graduate[aero_ms] | The pay difference is quoted from NACE. Tuition is our estimate. | [link](https://zerogtalent.com/blog/entry-level-aerospace-engineer-salary-2026) |
+| graduate[aero_phd] | Engineering PhDs are usually funded. The stipend is our estimate. | tuning |
 | graduate[mba] | Cost is our estimate. | tuning |
 | graduate[dental] | Tuition and total cost are one public school in 2024 to 2025. The GPA and DAT needed are our own. | [link](https://uab.edu/cost-aid/resources/first-professional/cost-of-attendance-and-disbursement-dates) |
 | graduate[pharmacy] | Cost is our estimate. | tuning |
@@ -631,6 +711,7 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | states.NY | Blended rate, not the real brackets | tuning |
 | states.CA | Blended rate, not the real brackets | tuning |
 | states.MA | Flat 5%, not confirmed for 2027 | tuning |
+| states.AL | The top rate is 5%. The lower number is what a middle income really pays, and it is our estimate. | [link](https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/) |
 | states.NJ | Blended rate, not the real brackets | tuning |
 | states.IL | Flat rate, not confirmed for 2027 | tuning |
 | states.PA | Flat rate, not confirmed for 2027 | tuning |
@@ -728,6 +809,17 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | tracks[np_family] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[np_mental] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[np_acute] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_aerodynamics] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_structures] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_propulsion] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_gnc] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_thermal] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_avionics] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_systems] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_test] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_manufacturing] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_certification] | The pay difference, stress and hours are our own estimates. | tuning |
+| tracks[aero_missions] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[structures] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[machines] | The pay difference, stress and hours are our own estimates. | tuning |
 | tracks[aerospace] | The pay difference, stress and hours are our own estimates. | tuning |

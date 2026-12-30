@@ -8,6 +8,7 @@ import { listings } from '../src/engine/systems/dealers'
 import { newLife, perform, randomSetup, type Action, type Life } from '../src/engine'
 import { colleges, gradSchools } from '../src/engine/systems/school'
 import { hash, Rng } from '../src/engine/rng'
+import { aeroMoves } from '../src/engine/careers/aero'
 import { canDraft } from '../src/engine/systems/pro'
 import { offers } from '../src/engine/systems/sport'
 import { check } from '../sim/bots'
@@ -21,6 +22,14 @@ function ball(life: Life, rng: Rng): Action[] {
   return [
     { t: 'tryout', sport, pos: rng.pick(SPORTS.sports[sport].positions).id }, { t: 'drill', sport }, { t: 'teamWork', value: rng.pick(['coast', 'practice', 'hard']) }, { t: 'teamExtra', id: rng.pick(SPORTS.extras).id, on: rng.chance(0.7) },
     ...(calls.length ? [{ t: 'sign' as const, school: rng.pick(calls).school.name }] : []), { t: 'stayOn', value: rng.chance(0.5) }, ...(rng.chance(0.05) ? [{ t: 'quitTeam' as const }] : []),
+  ]
+}
+/** One of everything an aerospace engineer can press, and a summer job in it for a student */
+function flight(life: Life, rng: Rng): Action[] {
+  const a = life.career.aero
+  return [
+    { t: 'internTarget', value: rng.pick(['field', 'aerospace', 'coop', 'banking', 'teaching']) },
+    ...(a ? [{ t: 'aero' as const, id: rng.pick([...aeroMoves(life).map(m => m.id), 'bench', 'clear', ...a.stock.map(x => `sell:${x.employer}`)]) }] : []),
   ]
 }
 /** One of everything a pro can press */
@@ -67,6 +76,7 @@ export function moves(life: Life, rng: Rng, all = true): Action[] {
   if (life.career.job?.firm) wild.push({ t: 'grow', n: rng.int(1, 3), pay: rng.pick(['cash', 'loan']) }, { t: 'grow', n: 1, pay: 'loan' }, { t: 'firmBoss', value: rng.pick(['you', 'manager', 'office']) }, { t: 'firmStaff', value: rng.pick(['lean', 'right', 'extra']) }, { t: 'firmKeep', value: rng.pick(['home', 'some', 'most']) }, { t: 'firmDraw', amount: rng.range(0, 90000) }, ...life.people.filter(p => p.role === 'child').flatMap(p => [{ t: 'bringIn' as const, who: p.id }, { t: 'handOver' as const, who: p.id }]))
   if (near.length) wild.push({ t: 'moveIn' }, { t: 'moveIn' }, { t: 'propose', ring: 'none' }, { t: 'propose', ring: 'band' }, { t: 'prenup' }, { t: 'wed', wedding: rng.pick(LOVE.weddings).id }, { t: 'clinic', kind: rng.pick(['round', 'surrogate']) }, { t: 'adopt', kind: rng.pick(['foster', 'private']) }, { t: 'breakUp' }, { t: 'divorce', way: rng.pick(LOVE.divorce.ways).id, custody: 'half' }, ...near.map(p => ({ t: 'with' as const, id: 'time', who: p.id })))
   for (const p of life.people) if (p.role === 'child') wild.push({ t: 'raise', who: p.id, value: rng.pick(['easy', 'steady', 'push']) }, { t: 'fund', who: p.id, amount: rng.range(100, 3000) })
+  if (life.career.aero || life.edu.current) wild.push(...flight(life, rng))
   if (life.sport.pro) wild.push(...star(rng), ...star(rng), ...star(rng), ...star(rng))
   else if (canDraft(life)) wild.push({ t: 'enterDraft' }, { t: 'enterDraft' })
   if (life.money.goals.length) wild.push({ t: 'dropGoal', id: life.money.goals[0].id })

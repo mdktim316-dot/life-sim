@@ -11,10 +11,10 @@ import { canPlay, roleName, sportsFor, triedThisYear } from '../../engine/system
 import { timeLeft } from '../../engine/systems/activities'
 import { examAhead, examScore, examStanding } from '../../engine/careers/license'
 import { aim, onPath } from '../../engine/paths'
-import { Bar, Compare, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle, needText } from '../parts'
+import { Bar, Compare, Details, Efforts, MenuRow, Needs, Page, Row, Section, Sheet, Status, Sure, Toggle, needText } from '../parts'
 import { icons } from '../icons'
-import { nextStep, partOf, type Step } from '../school'
-import { EDU, money, plural, short, signed } from '../format'
+import { internName, internsFor, nextStep, partOf, type Step } from '../school'
+import { EDU, inline, money, plural, short, signed } from '../format'
 import { act, open } from '../store'
 
 const anLetter = (gpa: number) => `${/^[AF]/.test(letter(gpa)) ? 'an' : 'a'} ${letter(gpa)}`
@@ -71,7 +71,7 @@ export function SchoolScreen({ life }: { life: Life }) {
           {mate && <MenuRow icon={icons.home} title={`Roommate: ${mate.name.split(' ')[0]}`} note={mate.rel >= 70 ? 'You two get along' : mate.rel >= 45 ? 'It is fine most days' : 'It is tense in there'} onClick={() => open('person', mate.id)} />}
           {k?.stage === 'high' && life.age >= 15 && <MenuRow icon={icons.book} title="SAT" note={edu.sat ? `Best score ${edu.sat}` : `Heading for about ${satEstimate(life)}`} tag={canTakeSat(life) ? undefined : 'Open now'} onClick={() => setPanel('sat')} />}
           {now?.level === 'bachelor' && <MenuRow icon={icons.cap} title={major ? `Major: ${major.name}` : 'Choose a major'} note={major ? `Pays about ${short(major.early)} early on, then ${short(major.mid)}` : 'It decides which jobs open first'} onClick={() => setPanel('major')} />}
-          {s && <MenuRow icon={icons.career} title={`Internship: ${INTERN.find(i => i[0] === edu.internTarget)![1].toLowerCase()}`} note={edu.internships.includes(edu.internTarget) ? 'You have this one' : <Status s={s} word={s.status === 'ready' ? 'On track for this summer' : undefined} />} onClick={() => setPanel('intern')} />}
+          {s && <MenuRow icon={icons.career} title={`Internship: ${inline(internName(edu.internTarget))}`} note={edu.internships.includes(edu.internTarget) ? 'You have this one' : <Status s={s} word={s.status === 'ready' ? 'On track for this summer' : undefined} />} onClick={() => setPanel('intern')} />}
           {offers.length > 0
             ? <MenuRow icon={icons.school} title="Pick a school" note={`${plural(offers.length, 'school')} said yes`} onClick={() => open('colleges')} />
             : choices.length > 0 && (!k || k.stage === 'high') && <MenuRow icon={icons.school} title={k ? 'After high school' : now ? 'What comes next' : 'Look at schools'} note={`${choices.filter(c => c.standing.status === 'ready').length} of ${choices.length} would take you today`} onClick={() => open('education')} tag={life.age === 17 && k ? 'Open now' : undefined} />}
@@ -124,7 +124,7 @@ function ClubSheet({ life, onClose }: { life: Life; onClose: () => void }) {
     <Sheet title="Clubs" onClose={onClose}>
       <p className="note">One at a time. {edu.clubYears ? `${plural(edu.clubYears, 'year')} so far, and selective colleges count them.` : 'Years in one make applications stronger.'}</p>
       <div className="list pick1" role="radiogroup" aria-label="Clubs">
-        {clubsOpen(life).map(c => {
+        {[...clubsOpen(life)].sort((a, b) => Number(!!b.needs?.major) - Number(!!a.needs?.major)).map(c => {
           const s = clubStanding(life, c)
           const on = edu.club === c.id
           const cost = clubCost(life, c.id)
@@ -153,7 +153,6 @@ function SatSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   )
 }
 
-const INTERN = [['field', 'My field', 'Something close to your major.'], ['accounting', 'Accounting', 'A winter at a firm. Most of them turn into offers.'], ['finance', 'Finance', 'A corporate finance team. Real work, normal hours.'], ['banking', 'Banking', 'The door to Wall Street.'], ['teaching', 'Teaching', 'A semester in a real classroom.']] as const
 function MajorSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   const now = life.edu.current!
   const major = now.major ? majorById(now.major) : null
@@ -169,7 +168,14 @@ function InternSheet({ life, onClose }: { life: Life; onClose: () => void }) {
   return (
     <Sheet title="Internship to aim for" onClose={onClose}>
       <p className="note">One try every summer from sophomore year.</p>
-      <Pick label="Internship" value={edu.internTarget as 'field'} onPick={value => act({ t: 'internTarget', value })} options={INTERN.map(([id, label, detail]) => ({ id, label, detail }))} />
+      <div className="list pick1" role="radiogroup" aria-label="Internship">
+        {internsFor(life).map(([id, label, detail]) => (
+          <button key={id} role="radio" aria-checked={edu.internTarget === id} onClick={() => act({ t: 'internTarget', value: id })}>
+            <span>{label}<small>{detail}</small></span>
+            <b>{edu.internships.includes(id) ? 'Done' : <Status s={internStanding(life, id)} />}</b>
+          </button>
+        ))}
+      </div>
       {!edu.internships.includes(edu.internTarget) && <Needs s={internStanding(life)} />}
     </Sheet>
   )
@@ -273,7 +279,7 @@ export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
   const block = (c: College) => (edu.tried[c.id] === life.turn ? 'They said no this year' : schoolBlock(life, c))
   const test = gradProgram(list.find(x => x.grad && x.school.test)?.school.programId ?? '')?.test
   const testName = test ? testInfo(test).name : list.some(x => x.grad && x.school.mcat) ? 'MCAT' : 'Test'
-  const groups: [string, typeof list][] = [['College', list.filter(x => !x.grad)], [info && gradProgram(info.programs[0])?.after === 'diploma' ? 'Schools' : 'After college', list.filter(x => x.grad)]]
+  const groups: [string, typeof list][] = [['College', list.filter(x => !x.grad && !x.school.far)], ['Known for aerospace, wherever you live', list.filter(x => x.school.far)], [info && gradProgram(info.programs[0])?.after === 'diploma' ? 'Schools' : 'After college', list.filter(x => x.grad)]]
   return (
     <Page title={info?.name ?? 'Schools'}>
       <div className="chips"><button aria-pressed={!table} onClick={() => setTable(false)}>List</button><button aria-pressed={table} onClick={() => setTable(true)}>Side by side</button></div>
@@ -282,9 +288,9 @@ export function CollegesScreen({ life, kind }: { life: Life; kind?: string }) {
       {groups.filter(g => g[1].length).map(([title, rows]) => (
         <Section key={title} title={title}>
           {table ? (
-            <Compare head={['School', 'GPA', title === 'College' ? 'SAT' : testName, 'On you', 'Years', 'You']} rows={rows.map(({ school: c, standing }) => ({
+            <Compare head={['School', 'GPA', title !== 'After college' && title !== 'Schools' ? 'SAT' : testName, 'On you', 'Years', 'You']} rows={rows.map(({ school: c, standing }) => ({
               key: c.id, name: c.name, onClick: () => setPick(c.id), on: accepted(c.id),
-              cells: [c.gpa ? c.gpa.toFixed(2) : 'Any', (title === 'College' ? c.sat : c.mcat || c.test) || 'None', short(quote(c).you), yearsLeft(life, c.programId), <Status key="s" s={standing} word={word(c.id) ?? (standing.status === 'ready' ? 'Yes' : standing.status === 'close' ? 'Close' : 'Not yet')} />],
+              cells: [c.gpa ? c.gpa.toFixed(2) : 'Any', (!gradProgram(c.programId) ? c.sat : c.mcat || c.test) || 'None', short(quote(c).you), yearsLeft(life, c.programId), <Status key="s" s={standing} word={word(c.id) ?? (standing.status === 'ready' ? 'Yes' : standing.status === 'close' ? 'Close' : 'Not yet')} />],
             }))} />
           ) : (
             <div className="list">{rows.map(({ school: c, standing }) => (

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import type { Life, Opening } from '../../engine'
-import { FIELDS, LADDERS, balance, careerById, cityById } from '../../engine/data'
+import type { AeroKind } from '../../engine/types'
+import { titleNote } from '../../engine/careers/aero'
+import { AERO, FIELDS, LADDERS, balance, careerById, cityById } from '../../engine/data'
 import { openingStanding } from '../../engine/systems/career'
 import { Details, MenuRow, Needs, Page, Row, Sheet, Status } from '../parts'
 import { money, pct, plural } from '../format'
@@ -22,6 +24,7 @@ export function JobSheet({ life, o, onClose }: { life: Life; o: Opening; onClose
     <Sheet title={o.title} onClose={onClose} foot={st.status === 'no' ? <button className="ghost" onClick={() => open('ladder', o.careerId)}>See the whole ladder</button> : <button className="go" disabled={!can} onClick={() => { act({ t: 'applyJob', openingId: o.id }); onClose() }}>{can ? (def.startCost ? `Apply, ${money(def.startCost)} for the license and dues` : 'Apply') : 'No applications left this year'}</button>}>
       <Row label={o.employer.replace(/^[a-z]/, c => c.toUpperCase())} note={cityById(o.city).name + (o.city !== life.city ? '. You would have to move' : '')} value={money(o.pay)} />
       {job && <Row label="Compared with now" value={`${o.pay >= job.pay ? '+' : '-'}${money(Math.abs(o.pay - job.pay))}`} tone={o.pay >= job.pay ? 'good' : 'bad'} />}
+      {o.careerId.startsWith('aerospace') && <p className="note">{AERO.kinds[o.pool.slice(5) as AeroKind].blurb} {titleNote(life, o)}</p>}
       <h3>{st.status === 'ready' ? 'You have everything they ask for' : st.status === 'close' ? 'You are just short' : 'What you are missing'}</h3>
       <Needs s={st.status === 'no' ? { ...st, needs: st.needs.filter(n => !n.ok) } : st} />
       <Details>
