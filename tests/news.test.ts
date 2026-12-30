@@ -66,7 +66,8 @@ describe('news that stops the year', () => {
       years += life.age
       life.log.forEach((e, i) => {
         if (e.big?.kind !== 'news') return
-        cards++
+        // The yearly card about your business or your investments is the one that comes every year
+        if (!/^(biz|inv)_/.test(e.big.id ?? '')) cards++
         const r = newsOf(life, i)
         expect(`${r.title} ${r.story.join(' ')}`).not.toMatch(/undefined|[{}]/)
         expect(r.story.length).toBeGreaterThan(0)

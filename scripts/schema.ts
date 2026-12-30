@@ -481,6 +481,20 @@ export const loveFile = z.strictObject({
   ask: z.strictObject({ ...cited, note: z.string(), share, most: pay }),
   lines: z.record(z.enum(['firstDate', 'saidNo', 'together', 'yes', 'no', 'drift', 'you', 'argue', 'aired', 'leave', 'grad', 'news', 'childWed', 'bank', 'joy']), z.array(z.string()).min(1)),
 })
+const swing2 = z.tuple([z.string().max(60), z.string().max(60)])
+const outCard = z.strictObject({ title: z.string().max(40), text: z.string().max(260) })
+export const partnersFile = z.strictObject({
+  ...cited, note: z.string(), shares: z.array(share).min(2), close: pay, least: share, most: pay, lift: z.strictObject({ same: share, other: share }),
+  investor: z.strictObject({ ages: z.tuple([pay, pay]), saved: z.tuple([pay, pay]), size: z.number(), rep: pay, years: pay, count: pay }),
+  mood: z.record(z.string(), z.number()), card: z.record(z.string(), z.number()),
+  terms: z.array(z.strictObject({ id: z.enum(['fair', 'slow', 'shake']), label: z.string().max(30), detail: z.string().max(140), price: z.number().min(1), down: share })).length(3),
+  roles: z.array(z.strictObject({ id: z.enum(['you', 'both']), label: z.string().max(30), detail: z.string().max(120) })).length(2),
+  wants: z.record(z.enum(['grow', 'money', 'calm']), z.strictObject({ name: z.string(), line: z.string(), card: z.string().max(200), yes: z.string().max(44), no: z.string().max(44) })),
+  how: z.record(z.string(), z.string()), know: z.record(z.string(), z.string().max(90)),
+  spend: z.record(z.enum(['fix', 'name', 'loan', 'save']), z.strictObject({ label: z.string(), detail: z.string().max(170), back: share.optional(), brand: pay.optional(), rep: pay.optional(), most: share.optional(), every: pay.optional() })),
+  cards: z.strictObject({ ask: z.strictObject({ title: z.string() }), retire: outCard, divorce: outCard, died: outCard, leave: outCard, buy: z.string(), buyLoan: z.string(), sell: z.string(), sellNote: z.string(), short: z.string(), terms: z.record(z.enum(['fair', 'slow', 'shake']), z.string()) }),
+  lines: z.record(z.string(), z.string().max(160)), words: z.record(z.string(), z.string()), why: z.record(z.string(), swing2), year: z.record(z.string(), z.string()),
+})
 const answer = z.strictObject({ stamp: z.string().min(2).max(18), title: z.string().min(2), why: z.string().optional(), stay: z.string().optional(), lead: z.boolean().optional(), next: z.array(z.string()).length(2).optional() })
 export const resultsFile = z.looseObject({
   source: src, done: z.string(), stay: z.string(), missing: z.string(), refused: answer,

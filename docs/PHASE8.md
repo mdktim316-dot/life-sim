@@ -107,3 +107,5 @@ A short list in plain language: what is live, what was decided, anything not fin
 **Part 4.** Closeness fades by about 5 a year apart, and one lunch a year adds 9. Coming in as a partner is 10% of the business at today's value. Events at work use the people next to you, and going through one together moves closeness.
 
 **Part 5.** Staff counts per place were lowered for some kinds so pay looks like real pay. First jobs are often part time. A promotion bumps the weakest person in the chair above. The small share you can offer a star is 3%. Family let go remember it (closeness drops 18). Changing the crew this way replaced the old "They offered double" event.
+
+**Part 6.** Up to three partners in a business, and you always keep at least 30% when one joins. An investor calls after the first full year. Partner numbers and what new equipment brings back are our estimates. A partner who leaves angry opens a place nearby and takes some word of mouth along. The yearly card for a business and the one for investments don't count toward the limit on pop-ups.

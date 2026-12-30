@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import type { Life } from '../../engine'
-import { FIRMS } from '../../engine/data'
-import { balanceSheet, cashFlow, combined, incomeStatement, netOf, normalBook, ratios, simpleYear, type BookLine } from '../../engine/books'
+import { FIRMS, PARTNERS } from '../../engine/data'
+import { balanceSheet, cashFlow, combined, incomeStatement, madeIn, netOf, normalBook, ratios, simpleYear, type BookLine } from '../../engine/books'
 import { allFirms, loanOf, pickFirm, firmOf, growthOf, kindOf, mineOf, placesWord, priceParts, proceeds, runWord, stageOf, valueOf, wholeOf } from '../../engine/firms'
+import { changesOf } from '../../engine/partners'
+import { NowAfter } from './PartnersScreen'
 import { firstName, kidsOf } from '../../engine/systems/people'
 import { MenuRow, Page, Row, Section, Sheet, Sure } from '../parts'
 import { money, plural } from '../format'
@@ -29,6 +31,9 @@ export function BooksScreen({ life: whole, id }: { life: Life; id?: string }) {
   const each = all?.[Math.min(at, books.length - 1)]?.rows ?? []
   const lines = tab === 'year' ? simpleYear(life, f, b) : tab === 'income' ? incomeStatement(b) : tab === 'owns' ? balanceSheet(b) : cashFlow(b)
   const r = ratios(b)
+  const last = f && tab === 'year' ? books[Math.min(at, books.length - 1) - 1] : undefined
+  const moved = last ? changesOf(last, b).slice(0, 5) : []
+  const rest = f ? 1 - mineOf(f) - (f.owners ?? []).reduce((n, o) => n + o.share, 0) : 0
   const say = (l: BookLine) => {
     const key = l.id === 'bill' && l.amount > 0 && tab === 'income' ? 'billIn' : l.id === 'lost' && l.amount > 0 && tab === 'income' ? 'lostIn' : l.id
     return [W[key][0].replace('{goods}', goods), W[key][1]] as const
@@ -49,6 +54,15 @@ export function BooksScreen({ life: whole, id }: { life: Life; id?: string }) {
           return <div key={`${l.id}${i}`} className={l.total ? 'total' : ''}><dt>{name}{means && <small>{means}</small>}</dt><dd className={l.total && l.amount < 0 ? 'bad' : l.id === 'keep' || l.id === 'net' && l.total ? 'good' : ''}>{l.amount < 0 ? `(${money(-l.amount)})` : money(l.amount)}</dd></div>
         })}
       </dl>
+      {moved.length > 0 && <Section title="What changed this year" aside="Next to the year before">
+        {moved.map(m => <Row key={m.id} label={PARTNERS.why[m.id][m.amount > 0 ? 0 : 1]} value={`${m.amount > 0 ? '+' : '-'}${money(Math.abs(m.amount))}`} tone={m.amount > 0 ? 'good' : 'bad'} />)}
+      </Section>}
+      {f && tab === 'year' && mineOf(f) < 1 && <Section title="Each owner's part">
+        <Row label="You" note={pct(mineOf(f))} value={money(Math.round(madeIn(b) * mineOf(f)))} />
+        {(f.owners ?? []).map(o => <Row key={o.id} label={o.name} note={`${pct(o.share)}. Put in ${money(o.put)}`} value={money(Math.round(madeIn(b) * o.share))} />)}
+        {rest > 0.005 && <Row label="Investors" note={pct(rest)} value={money(Math.round(madeIn(b) * rest))} />}
+        {!!f.put?.total && <Row label="Your own money put in" note="All the years together" value={money(f.put.total)} />}
+      </Section>}
       {each.length > 0 && <Section title="Net income of each">{each.map(r => <Row key={r.name} label={r.name.replace(/^[a-z]/, c => c.toUpperCase())} value={money(netOf(r.book))} tone={netOf(r.book) < 0 ? 'bad' : undefined} />)}<Row label={whole.holding!.name} note="What the parent company costs to keep" value={money(netOf(b) - each.reduce((n, r) => n + netOf(r.book), 0))} /><Row label="Together" value={money(netOf(b))} /></Section>}
       <p className="note">Numbers in parentheses are money going out. That is how accountants write it.</p>
       {tab === 'income' && <Section title="How healthy it is">
@@ -60,6 +74,7 @@ export function BooksScreen({ life: whole, id }: { life: Life; id?: string }) {
   )
 }
 
+const pct = (n: number) => `${Math.round(n * 100)}%`
 const word = (n: number) => (n >= 1.04 ? 'Helps' : n <= 0.96 ? 'Hurts' : 'About normal')
 const tone = (n: number) => (n >= 1.04 ? 'good' as const : n <= 0.96 ? 'bad' as const : undefined)
 /** The price, what goes into it, what you would keep, and who would pay it. */
@@ -122,6 +137,7 @@ export function SellFirmScreen({ life: whole, id }: { life: Life; id?: string })
             <Row label="Taxes" value={`-${money(x.tax)}`} />
             {x.debt > 0 && <Row label="The business loan" value={`-${money(x.debt)}`} />}
             <Row label="You keep" value={money(x.keep)} tone={x.keep > 0 ? 'good' : 'bad'} />
+            {b.part < 1 && <NowAfter life={whole} id={f.id} action={{ t: 'firmSell', id: bid.id, firm: f.id }} />}
             <p className="note">{b.part >= 0.5 && b.part < 1 ? `You stay and run it for a salary, and you still own ${Math.round((1 - b.part) * 100)}%.` : b.part < 1 ? `You still own ${Math.round((1 - b.part) * 100)}% and nobody tells you what to do.` : rest ? 'It leaves your hands. Everything else you own stays yours.' : 'You leave, and you need something else to do.'}{bid.pushed ? '' : ' If you ask for more, they might raise it, hold, or walk away.'}</p>
           </Sheet>
         )

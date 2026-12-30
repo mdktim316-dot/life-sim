@@ -1,7 +1,8 @@
 import { meetCrew } from './contacts'
+import { lostPartners } from './partners'
 import {
   AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
-  BUSINESS, LOANS, INTERVIEWS, INTERNSHIPS, gradProgram, type CareerDef, type LevelDef, FIRMS,
+  BUSINESS, LOANS, INTERVIEWS, INTERNSHIPS, gradProgram, type CareerDef, type LevelDef, FIRMS, FORMS,
 } from '../data'
 import { placeMood } from './rentals'
 import type { Firm, AeroKind, Effort, Job, Life, Opening, PendingOption } from '../types'
@@ -284,6 +285,7 @@ export function closeFirm(life: Life) {
   regret(life, `${job.employer} did not make it`, 35)
   bump(life, 'happiness', -13)
   bump(life, 'stress', 10)
+  lostPartners(life, life.career.job!.firm!, FORMS.split.bill)
   endJob(life, 'Closed')
 }
 

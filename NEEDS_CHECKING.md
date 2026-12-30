@@ -926,6 +926,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | --- | --- | --- |
 | whole file | Names are from memory and not every one was sold in every model year. | tuning |
 
+## partners.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | How much a working partner adds, what new equipment brings back and how often partners want something are our estimates. | tuning |
+
 ## paths.json
 
 | Where | What to check | Source |

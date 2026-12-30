@@ -1,4 +1,5 @@
 import { decideCare } from './systems/careTalk'
+import { partnerIn, partnerOut, putIn, resolveOwner } from './systems/partners'
 import { decideRetire } from './systems/retireTalk'
 import { HEIRS, LOANS, PART_TIME, SCHOOLS, SPORTS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
 import { withFirm } from './firms'
@@ -356,6 +357,9 @@ function run(life: Life, action: Action): string | null {
     case 'firmCover': return setCover(life, action.value)
     case 'hireCpa': return hireCpa(life, action.careerId)
     case 'contact': return contactAct(life, action.act, action.who)
+    case 'partnerIn': return partnerIn(life, action.who, action.share, action.runs, action.out)
+    case 'partnerOut': return partnerOut(life, action.who)
+    case 'putIn': return putIn(life, action.how, action.amount)
     case 'recruit': return recruit(life, action.who, action.as)
     case 'staffer': return staffAct(life, action.act, action.who)
     case 'firmHands': return setHands(life, action.on)
@@ -651,6 +655,9 @@ function choose(life: Life, option: string): string | null {
       break
     case 'staff':
       resolveStaff(life, option, data)
+      break
+    case 'owner':
+      resolveOwner(life, option, data)
       break
     case 'firmCall':
       resolveCall(life, option, data)

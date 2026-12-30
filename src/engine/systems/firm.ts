@@ -1,15 +1,16 @@
 // Running a business: a year of it, opening more places, hiring somebody to run it, and family coming in.
 import { crewFx, findStaffer, named, shortHanded, teamOf } from '../crew'
-import { STAFF, BUSINESS, FIRMS, FORMS, LOANS, PEOPLE, TAXES, balance, careerById, type CareerDef } from '../data'
+import { PARTNERS, STAFF, BUSINESS, FIRMS, FORMS, LOANS, PEOPLE, TAXES, balance, careerById, type CareerDef } from '../data'
 import type { Firm, FirmBid, FirmBook, FirmYear, Life, Person } from '../types'
 import { Rng, stream } from '../rng'
 import { missingLine } from '../req'
 import { big, bump, clamp, fresh, inline, lerp, money, netWorth, news, regret, round, say, tell, uid, win, withArticle } from '../util'
-import { FIRM_LOAN, S as SEVERAL, allFirms, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, loanOf, otherDuties, payOut, formName, formOf, taxedAs, coverOf, tieOf, withFirm, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
+import { FIRM_LOAN, S as SEVERAL, allFirms, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, partsOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, loanOf, otherDuties, payOut, formName, formOf, taxedAs, coverOf, tieOf, withFirm, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
 import { advise, changeCost, changeStanding, claimOdds, cpaDeal, fundsCan, partnerStanding, riskRow, samePick, type FormPick } from '../forms'
 import { charge } from './wallet'
 import { addLoan, monthlyPayment } from './loans'
 import { closeFirm, endJob, partsWord, refreshOpenings, settleSale } from './career'
+import { liftOf } from '../partners'
 import { fieldMood } from './economy'
 import { doing, firstName, traitOf } from './people'
 
@@ -31,13 +32,14 @@ export function newFirm(def: CareerDef, name: string, pay: number, id = `biz-${d
 }
 const loanOn = (life: Life, f = firmOf(life)) => loanOf(life, f)?.balance ?? 0
 /** This year's movements so far. A business from an older save starts keeping them now. */
-const ledger = (life: Life, f: Firm): FirmYear => (f.open ??= { cash: f.fund, loan: Math.round(loanOn(life, f)), built: 0, borrowed: 0, putIn: 0, others: 0, lost: 0, bill: 0 })
+export const ledger = (life: Life, f: Firm): FirmYear => (f.open ??= { cash: f.fund, loan: Math.round(loanOn(life, f)), built: 0, borrowed: 0, putIn: 0, others: 0, lost: 0, bill: 0 })
 /** Your title and normal pay follow from the business, never the other way round. */
 export function sync(life: Life) {
   const job = life.career.job!
   const f = job.firm!
   const def = careerById(f.careerId)
-  const fx = crewFx(f)
+  const [team, lift] = [crewFx(f), liftOf(f)]
+  const fx = team || lift ? { boost: (team?.boost ?? 0) + lift, extra: team?.extra ?? 0 } : null
   if (fx) f.crewFx = fx
   else delete f.crewFx
   job.pay = takeOf(f)
@@ -214,6 +216,7 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   const less = { ...f, places: f.places - newest }
   const [empty, quiet] = newest ? [Math.max(0, earnsOf(f) - earnsOf(less)) * (1 - fillOf(f)), (salesOf(f) - salesOf(less)) * (1 - fillOf(f)) * 0.7] : [0, 0]
   const made = Math.round(Math.max(500, (earnsOf(f) - empty) * swing * (1 + extra)))
+  const parts = partsOf(f, swing * (1 + extra), empty)
   const split = splitOf(f, round((salesOf(f) - quiet) * (1 + (swing - 1) * 0.5), 1000), made)
   const { sales } = split
   const take = Math.round(made * mineOf(f) + seatOf(f))
@@ -221,8 +224,10 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   const { kept, tax } = out
   const how = swing < 0.85 ? 'slow' : swing > 1.15 ? 'big' : 'steady'
   f.fund += out.stay
+  const before = f.last
   f.last = { sales, take, how }
   tell(life, 3, how === 'slow' ? 'bad' : how === 'big' ? 'good' : 'work', put(fresh(life, rng, L.year[how]), { firm: f.name, sales: money(sales), take: money(take) }))
+  if (allFirms(life).length === 1 && !life.career.away) yearCard(life, f.name, how, sales, take, before?.take)
   const passed = FIRMS.figures.filter(n => sales >= n && f.top < n).at(-1)
   if (passed) {
     tell(life, 2, 'good', put(L.record, { firm: f.name, amount: money(passed) }))
@@ -248,12 +253,32 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   const { profit: _, ...lines } = split
   const row: FirmBook = {
     age: life.age, places: f.places, ...lines, bill: book.bill, wear, lost: book.lost, interest: paid.interest, tax, built: book.built, borrowed: book.borrowed, principal: owed - paid.left, putIn: book.putIn,
-    others: Math.round(made * (1 - mineOf(f))) + book.others, was: book.cash, cash: f.fund, stock: f.stock, gear: f.gear, loan: paid.left, kept, ...(out.corp ? { corp: out.corp } : {}), ...(book.moved ? { moved: book.moved } : {}),
+    others: Math.round(made * (1 - mineOf(f))) + book.others, was: book.cash, cash: f.fund, stock: f.stock, gear: f.gear, loan: paid.left, kept, ...(out.corp ? { corp: out.corp } : {}), ...(book.moved ? { moved: book.moved } : {}), parts,
   }
   f.books = [...(f.books ?? []), row].slice(-6)
   f.open = { cash: f.fund, loan: paid.left, built: 0, borrowed: 0, putIn: 0, others: 0, lost: 0, bill: 0 }
   callYear(life, rng)
   return pay
+}
+const YEAR = { slow: 'biz_slow', steady: 'biz_steady', big: 'biz_big' }
+/** The same card every year, so an owner always knows how it went. It hangs on the line just written. */
+function yearCard(life: Life, what: string, how: 'slow' | 'steady' | 'big', sales: number, take: number, was?: number) {
+  const Y = PARTNERS.year
+  news(life, YEAR[how], { what })
+  life.log.at(-1)!.big!.rows = [{ label: Y.sales, amount: sales, flat: true }, { label: Y.take, amount: take, flat: true }, ...(was === undefined ? [] : [{ label: Y.change, amount: take - was }])]
+}
+/** With more than one, a single card adds them up. */
+export function allYears(life: Life) {
+  const rows = allFirms(life).map(o => o.job.firm!).filter(f => f.last && f.books?.at(-1)?.age === life.age)
+  if (allFirms(life).length < 2 || !rows.length) return
+  const Y = PARTNERS.year
+  const add = (pick: (f: Firm) => number) => rows.reduce((n, f) => n + pick(f), 0)
+  const sales = add(f => f.last!.sales), take = add(f => f.last!.take)
+  const luck = add(f => f.last!.take * (f.books!.at(-1)!.parts?.luck ?? 1)) / Math.max(1, take)
+  const how = luck < 0.85 ? 'slow' : luck > 1.15 ? 'big' : 'steady'
+  tell(life, 3, how === 'slow' ? 'bad' : how === 'big' ? 'good' : 'work', put(Y.all, { sales: money(sales), take: money(take) }))
+  news(life, YEAR[how], { what: Y.many })
+  life.log.at(-1)!.big!.rows = [...rows.slice(0, 5).map(f => ({ label: f.name.replace(/^[a-z]/, c => c.toUpperCase()), amount: f.last!.take })), { label: Y.sales, amount: sales, flat: true as const }]
 }
 /** A year of payments on the business loan, before they are made. */
 function loanYear(life: Life) {

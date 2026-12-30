@@ -1,0 +1,78 @@
+{
+  "source": "tuning",
+  "check": "How much a working partner adds, what new equipment brings back and how often partners want something are our estimates.",
+  "note": "Owning it with somebody. shares are the parts they can buy. lift is what a partner who works in it adds to profit, for somebody from the same line of work and for anybody else. mood starts at how close you are and moves with the years. Rows in why explain a change from one year to the next, up and then down.",
+  "shares": [0.1, 0.2, 0.3, 0.4],
+  "close": 40,
+  "least": 0.3,
+  "most": 3,
+  "lift": { "same": 0.07, "other": 0.025 },
+  "investor": { "ages": [38, 68], "saved": [150000, 4000000], "size": 1.4, "rep": 45, "years": 1, "count": 2 },
+  "mood": { "start": 60, "big": 5, "steady": 1, "slow": -7, "against": -6, "with": 3, "low": 34, "gone": 18, "match": 45 },
+  "card": { "gap": 5, "ask": 0.1, "life": 0.05, "retire": 66, "low": 0.3 },
+  "terms": [
+    { "id": "fair", "label": "You buy them out", "detail": "At a fair price, all at once. Clean and quick.", "price": 1, "down": 1 },
+    { "id": "slow", "label": "You pay over time", "detail": "A fair price plus a little, with a business loan for most of it.", "price": 1.06, "down": 0.2 },
+    { "id": "shake", "label": "Shake on it", "detail": "No lawyers and nothing written down. If it goes wrong, it costs more and people hear about it.", "price": 1.25, "down": 1 }
+  ],
+  "roles": [
+    { "id": "you", "label": "You run it", "detail": "They put money in and get their part of every year." },
+    { "id": "both", "label": "You both work in it", "detail": "They bring what they know, and an opinion on everything." }
+  ],
+  "wants": {
+    "grow": { "name": "Grow it", "line": "wants more places open", "card": "{name} thinks {firm} is standing still and wants the profit put into opening more.", "yes": "Put most of the profit back in", "no": "Tell {name} not now" },
+    "money": { "name": "Money every year", "line": "wants the profit paid out", "card": "{name} is tired of seeing the profit stay inside {firm} and wants it paid out every year.", "yes": "Pay all of it out", "no": "Tell {name} it stays in" },
+    "calm": { "name": "Something steady", "line": "wants no surprises", "card": "{name} does not sleep well over how thin {firm} runs and wants a full crew and real insurance.", "yes": "Staff it right and insure it", "no": "Tell {name} it is fine" }
+  },
+  "how": { "family": "Family", "friend": "A friend", "coworker": "Worked together", "classmate": "From school", "investor": "Money only" },
+  "know": {
+    "close": "You would trust them with your kids",
+    "fine": "You get along. You have not seen them under pressure",
+    "thin": "You do not know them that well",
+    "investor": "They have done this before, and they read every page"
+  },
+  "spend": {
+    "fix": { "label": "Fix it up", "detail": "New equipment and a better place to walk into. Every one of them earns more.", "back": 0.16, "most": 0.35, "every": 3 },
+    "name": { "label": "Get the word out", "detail": "Advertising, all year. More people know the name, and it wears off if the place does not live up to it.", "brand": 7, "rep": 3, "most": 0.04, "every": 1 },
+    "loan": { "label": "Pay down the loan", "detail": "Less interest and a smaller payment every month." },
+    "save": { "label": "Keep it inside", "detail": "For a bad year or the next opening. You can take it back out." }
+  },
+  "cards": {
+    "ask": { "title": "{name} has an opinion" },
+    "retire": { "title": "{name} wants out", "text": "{name} is {age} and ready to stop. {They} {own} {share} of {firm}. {terms}" },
+    "divorce": { "title": "{name} needs the money", "text": "{name} is getting divorced, and {their} {share} of {firm} has to be split or sold. {terms}" },
+    "died": { "title": "{name}'s family calls", "text": "{name} died this winter. {their} family owns {share} of {firm} now and would rather have the money. {terms}" },
+    "leave": { "title": "{name} is done", "text": "{name} says it has not worked for a while and wants to be bought out of {share} of {firm}. If you don't, {they} will open one of {their} own down the road. {terms}" },
+    "buy": "Buy them out for {price}", "buyLoan": "Pay {down} now and borrow the rest", "sell": "Let them sell to an investor", "sellNote": "Somebody you don't know owns that part", "short": "You don't have it",
+    "terms": { "fair": "You agreed on a fair price, {price}.", "slow": "You agreed on {price}, paid over time.", "shake": "Nothing was ever written down, and their lawyer says {price}." }
+  },
+  "lines": {
+    "in": "{name} put {put} into {firm} and owns {share} of it now.",
+    "out": "You bought {name} out of {firm} for {price}. You own {mine} of it now.",
+    "sold": "{name} sold {share} of {firm} to an investor you had never met.",
+    "rival": "{name} opened a place of {their} own down the road from {firm}, and some customers went along.",
+    "yes": "You did it {name}'s way at {firm}.",
+    "no": "You told {name} no. It was a quiet drive home.",
+    "closed": "{name} lost what they put into {firm} too. You don't talk much now.",
+    "fix": "You put {amount} into fixing up {firm}.", "name": "You spent {amount} telling people about {firm}.", "loan": "You put {amount} toward the loan on {firm}.", "save": "You put {amount} of your own into {firm} for when it is needed.",
+    "match": "{names} matched it with {amount}.", "grew": "Not everybody matched it, so you own {mine} now."
+  },
+  "words": { "sales": "Sales", "costs": "Costs", "profit": "Profit", "take": "You take home", "risk": "Chance of a bad year", "hours": "Your week", "mine": "Your share", "now": "Now", "after": "After", "head": "A normal year", "same": "Nothing changes in a normal year." },
+  "why": {
+    "places": ["You had more places open", "You had fewer places open"],
+    "each": ["Each place earned more", "Each place earned less"],
+    "rep": ["More people talked about it", "Fewer people came back"],
+    "staff": ["How you staff it paid off", "How you staff it cost you"],
+    "crew": ["Good people in the right chairs", "The wrong people in some chairs"],
+    "tie": ["Your other businesses helped more", "Your other businesses helped less"],
+    "luck": ["Business was better all around", "Business was slower all around"],
+    "boss": ["You spent less on who runs it", "You spent more on who runs it"],
+    "habits": ["You gave back less", "You gave back more"],
+    "extra": ["Insurance, filings and raises cost less", "Insurance, filings and raises cost more"],
+    "fill": ["The new ones filled up", "The new ones were still filling up"]
+  },
+  "year": {
+    "all": "Your businesses took in {sales} and paid you {take}.",
+    "many": "your businesses", "sales": "Sales", "take": "Your part", "change": "Next to last year"
+  }
+}

@@ -62,6 +62,16 @@
 - A referral is a normal opening at their employer with one interview question already answered. It never replaces what a job asks for.
 - Somebody you recruit moves from `life.contacts` into `firm.crew`, and back again if they leave.
 
+## Partners, your own money and previews
+
+- `partners.json`, `engine/partners.ts` (reads only) and `systems/partners.ts`. A partner's money goes into `firm.fund`, not to you. They pay their part of every new place.
+- What you agree at the start sets what it costs to part: a fair price, 6% more paid over time, or 25% more after a handshake.
+- `owner.mood` moves with the years and with whether the business is run the way they want. One card at most a year, five years apart for the same person.
+- Money you put in: fixing it up returns about 16% a year and can be done every 3 years, up to 35% of what the places cost to open. Partners in a good mood match it. If one doesn't, your part grows.
+- `preview.ts` shows now next to after by running the real action on a copy. Every new business action gets a `NowAfter` for free, so use it.
+- `book.parts` holds what a year was made of, and `changesOf` turns two of them into reasons that add up to the difference.
+- An owner gets one yearly card (`biz_*`), all businesses together. Anybody with over $3,000 invested gets one (`inv_*`). They look the same every year on purpose.
+
 ## More than one
 
 - Your main business is your job (`career.job.firm`). Any others are in `life.firms`, each with its own job, firm and how well it runs. Every firm has an `id`, and its loan points at it.

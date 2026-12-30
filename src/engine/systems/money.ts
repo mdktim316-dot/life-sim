@@ -295,8 +295,16 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   m.basis += brokerage
   m.cash += Math.max(0, m.cash) * balance(life).economy.cashReturn
   const growth = m.k401 + m.roth + m.brokerage - before - k401 - matched - roth - brokerage
-  if (before > 3000 && r >= balance(life).milestones.goodYear) tell(life, 4, 'good', `Your investments grew ${Math.round(r * 100)}% and made you ${money(growth)}.`)
-  if (before > 3000 && r <= balance(life).milestones.badYear) tell(life, 4, 'bad', `Your investments fell ${Math.round(-r * 100)}%, a ${money(-growth)} loss on paper.`)
+  if (before > 3000) {
+    // The same card every year. A flat year is still a year
+    const M = balance(life).milestones
+    const how = r >= M.goodYear ? 'big' : r <= M.badYear ? 'slow' : 'steady'
+    const pct = Math.round(Math.abs(r) * 100)
+    tell(life, 4, how === 'big' ? 'good' : how === 'slow' ? 'bad' : 'money', growth >= 0 ? `Your investments grew ${pct}% and made you ${money(growth)}.` : `Your investments fell ${pct}%, a ${money(-growth)} loss on paper.`)
+    news(life, { big: 'inv_big', slow: 'inv_slow', steady: 'inv_steady' }[how])
+    const now = m.k401 + m.roth + m.brokerage
+    life.log.at(-1)!.big!.rows = [{ label: 'Growth', amount: Math.round(growth) }, { label: 'Put in this year', amount: Math.round(k401 + matched + roth + brokerage) }, { label: 'Worth now', amount: Math.round(now), flat: true }]
+  }
 
   life.tally.earned += wages
   m.habit = f.habit

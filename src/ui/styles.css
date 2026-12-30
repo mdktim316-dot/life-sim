@@ -702,3 +702,12 @@ button.wide { width: 100%; margin-top: 10px; }
 .people b .perf { margin-left: auto; } .numbar { display: inline-flex; align-items: center; gap: 10px; } em.tag { font: 600 12px/1 var(--body, inherit); padding: 3px 6px; border-radius: 6px; background: rgb(var(--wash) / .08); color: var(--soft); white-space: nowrap; }
 button.more { width: 100%; min-height: 48px; font-weight: 600; color: var(--road); }
 .steps { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 12px; } .steps li { display: grid; } .steps small { color: var(--soft); font-size: 14px; }
+
+/* ---- A normal year, now and after ---- */
+.nowafter { width: 100%; border-collapse: collapse; margin: 12px 0 4px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.nowafter th { text-align: left; font-weight: 500; padding: 7px 0; }
+.nowafter thead th { font-size: 12px; color: var(--soft); }
+.nowafter thead th + th, .nowafter td { text-align: right; padding-left: 10px; white-space: nowrap; }
+.nowafter tbody tr { border-top: 1px solid var(--line); }
+.nowafter .takehome { font-weight: 700; }
+.nowafter .takehome th { font-weight: 700; }

@@ -301,6 +301,15 @@ export const migrations: Record<number, (life: any) => any> = {
     life.contacts ??= []
     return life
   },
+  // Version 34: owners have opinions. Everybody who already owned part of one starts out content
+  33: life => {
+    for (const o of [life.career?.job, ...(life.firms ?? []).map((x: any) => x.job)]) for (const w of o?.firm?.owners ?? []) {
+      w.from ??= life.people.some((p: any) => p.id === w.id) ? (life.people.find((p: any) => p.id === w.id).role === 'friend' ? 'friend' : 'family') : 'coworker'
+      w.mood ??= 60
+      w.asked ??= life.turn
+    }
+    return life
+  },
 }
 const MERGED: Record<string, string> = { aero_thermal: 'aero_structures', aero_manufacturing: 'aero_structures', aero_avionics: 'aero_gnc', aero_certification: 'aero_systems', aero_missions: 'aero_test' }
 /** Where everybody at a company we took out works now: the same sort of work, and close to home where we could. */

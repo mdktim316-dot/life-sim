@@ -1,7 +1,7 @@
 // The math of a business you own: what it sells, what is left for you, and what it takes to make it bigger. Changes nothing.
 import { teamOf } from './crew'
 import { STAFF, BUSINESS, FIRMS, FORMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
-import type { Firm, Life, Loan, Owned, Person, PersonWork } from './types'
+import type { Firm, Life, Loan, Owned, Person, PersonWork, FirmParts } from './types'
 import { atLeast, judge, must, whole, type Need, type Standing } from './req'
 import { monthlyPayment } from './systems/loans'
 import { clamp, money, round } from './util'
@@ -90,7 +90,15 @@ export const habitsOf = (f: Firm) => FIRMS.habits.filter(h => f.habits?.includes
 export const mineOf = (f: Firm) => f.mine ?? 1
 
 /** What the business makes in a normal year before whoever runs it and anything you give back. */
-const profitOf = (f: Firm) => f.base * scaleOf(f.careerId, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * staffing(f).take * (1 + (f.tie?.customers ?? 0) + (f.tie?.costs ?? 0)) * (1 + (f.crewFx?.boost ?? 0))
+export const profitOf = (f: Firm) => f.base * scaleOf(f.careerId, f.places) * buzz(f.rep) * (1 + stageOf(f).customers) * staffing(f).take * (1 + (f.tie?.customers ?? 0) + (f.tie?.costs ?? 0)) * (1 + (f.crewFx?.boost ?? 0))
+/** The same product, one named piece at a time, and what comes off it. */
+export function partsOf(f: Firm, luck: number, empty: number): FirmParts {
+  const n = (x: number) => Math.round(x * 10000) / 10000
+  return {
+    gross: [['each', f.base], ['places', n(scaleOf(f.careerId, f.places))], ['rep', n(buzz(f.rep) * (1 + stageOf(f).customers))], ['staff', n(staffing(f).take)], ['tie', n(1 + (f.tie?.customers ?? 0) + (f.tie?.costs ?? 0))], ['crew', n(1 + (f.crewFx?.boost ?? 0))]],
+    less: [['boss', Math.round(bossCost(f) + seatOf(f))], ['habits', Math.round(habitCost(f))], ['extra', Math.round(extraOf(f) + (f.crewFx?.extra ?? 0))], ['fill', Math.round(empty)]], luck: n(luck),
+  }
+}
 export const habitCost = (f: Firm, list = habitsOf(f)) => profitOf(f) * list.reduce((n, h) => n + h.cost, 0)
 export const bossCost = (f: Firm, boss = bossOf(f)) => (boss.id === 'you' ? 0 : Math.max(boss.least, profitOf(f) * boss.share))
 /** Once investors own more than half, they pay you a salary to keep running it. */

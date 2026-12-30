@@ -92,7 +92,7 @@ export function combined(life: Life): { book: FirmBook; rows: { name: string; bo
   return h.books.map(y => {
     const rows = all.flatMap(o => { const book = o.books.find(b => b.age === y.age); return book ? [{ name: o.name, book }] : [] })
     const book = { ...NOTHING, other: y.fee, was: y.was, cash: y.cash, moved: y.moved, putIn: y.putIn }
-    for (const r of rows) for (const k of Object.keys(NOTHING) as (keyof FirmBook)[]) book[k] = (book[k] ?? 0) + (r.book[k] ?? 0)
+    for (const r of rows) for (const k of Object.keys(NOTHING) as (keyof Omit<FirmBook, 'parts'>)[]) book[k] = (book[k] ?? 0) + (r.book[k] ?? 0)
     return { book: { ...book, age: y.age }, rows }
   })
 }

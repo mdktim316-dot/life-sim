@@ -1,6 +1,6 @@
 # Where things stand
 
-Phase 8 is under way. `docs/PHASE8.md` holds the request, part by part, and the defaults picked so far. Part 1 (the look, the spending warning, family history) part 2 (more than one business, the parent company, combined books), part 3 (business types, insurance, the CPA), part 4 (people from work) and part 5 (your people, the hierarchy) are done. **Next: part 6, partners, your own money, before and after.**
+Phase 8 is under way. `docs/PHASE8.md` holds the request, part by part, and the defaults picked so far. Part 1 (the look, the spending warning, family history) part 2 (more than one business, the parent company, combined books), part 3 (business types, insurance, the CPA), part 4 (people from work), part 5 (your people, the hierarchy) and part 6 (partners, your own money, now and after) are done. **Next: part 7, private equity.**
 
 ## Live
 

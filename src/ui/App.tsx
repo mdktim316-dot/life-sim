@@ -39,6 +39,7 @@ import { SellScreen, ShoppingScreen } from './screens/ShoppingScreen'
 import { SummaryScreen } from './screens/Summary'
 import { FirmScreen } from './screens/FirmScreen'
 import { ContactScreen, ContactsScreen, CrewScreen, StaffPlaceScreen, StafferScreen } from './screens/CrewScreen'
+import { PartnersScreen } from './screens/PartnersScreen'
 import { FormScreen } from './screens/FormScreen'
 import { HoldingScreen } from './screens/HoldingScreen'
 import { BooksScreen, SellFirmScreen } from './screens/BooksScreen'
@@ -237,6 +238,7 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'military': return <MilitaryScreen life={life} />
     case 'business': return <BusinessScreen life={life} id={page.arg} />
     case 'firm': return <FirmScreen life={life} id={page.arg} />
+    case 'partners': return <PartnersScreen life={life} id={page.arg} />
     case 'crew': return <CrewScreen life={life} id={page.arg} />
     case 'staffplace': return <StaffPlaceScreen life={life} arg={page.arg} />
     case 'staffer': return <StafferScreen life={life} arg={page.arg} />

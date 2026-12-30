@@ -19,7 +19,9 @@ export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'c
 
 /** A moment big enough to stop for: it pops up first, then stays in the log. */
 /** Something worth stopping for. `news` is what happens to you: it waits for a tap, its words are in news.json under `id`, and `more` counts the log lines after it that belong to the same story. */
-export interface Big { kind: 'news' | 'promotion' | 'grown' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'sales' | 'honor' | 'license' | 'birth' | 'wedding'; id?: string; more?: number; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number; net?: number }
+export interface Big { kind: 'news' | 'promotion' | 'grown' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'sales' | 'honor' | 'license' | 'birth' | 'wedding'; id?: string; more?: number; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number; net?: number
+  /** Money on the yearly cards */
+  rows?: { label: string; amount: number; flat?: true }[] }
 export interface LogEntry { proceeds?: { label: string; amount: number }[]; age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big; rank?: number
   /** The old choice behind it, without the "Because": "you stopped servicing the car at 31" */
   why?: string }
@@ -124,6 +126,8 @@ export interface Firm {
   formed?: number; leftS?: number
   cover?: 'none' | 'basic' | 'full'
   owners?: Owner[]
+  /** Your own money put in over the years, and the turn you last fixed it up or advertised */
+  put?: { total: number; fix?: number; name?: number }
   crew?: Member[]; crewFx?: { boost: number; extra: number }
   /** Chairs you emptied yourself, and when */
   turned?: Record<string, { n: number; at: number }>
@@ -156,7 +160,12 @@ export interface Contact {
 /** A business you own that is not your main job. perf is how well it runs. */
 export type FormId = 'gp' | 'lp' | 'llc' | 's' | 'c'
 /** Somebody who owns part of it with you. put is the money they paid in. */
-export interface Owner { id: string; name: string; share: number; kind: 'general' | 'limited' | 'member'; put: number; since: number }
+export interface Owner { id: string; name: string; share: number; kind: 'general' | 'limited' | 'member'; put: number; since: number
+  /** How you know them, whether they work in it and what that adds, what they want, how they feel about you, and what you agreed for the day one of you wants out */
+  from?: 'family' | 'friend' | 'coworker' | 'classmate' | 'investor'; runs?: 'you' | 'both'; lift?: number; want?: 'grow' | 'money' | 'calm'; mood?: number; out?: 'fair' | 'slow' | 'shake'
+  age?: number; pronoun?: Pronoun; asked?: number }
+/** What went into a year, so the books can say why the next one was different. gross multiplies, less comes off, and luck is the year itself. */
+export interface FirmParts { gross: [string, number][]; less: [string, number][]; luck: number }
 export interface Owned { job: Job; perf: number }
 /** A year of the parent company. moved is cash in from your businesses less cash sent to them. */
 export interface HoldYear { age: number; was: number; cash: number; moved: number; putIn: number; out: number; fee: number }
@@ -173,6 +182,7 @@ export interface FirmBook {
   /** Profit left inside, before the tax on it. corp is the tax a C-corporation paid */
   kept?: number; corp?: number
   moved?: number // cash in from your other businesses, less cash sent to them
+  parts?: FirmParts
 }
 export interface FirmBid { id: string; price: number; pushed?: boolean; who?: string }
 /** Extra training after residency: which kind, years to go, and what you made before it. */
@@ -351,7 +361,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'interview' | 'bossOffer' | 'star' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'staff' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
+  id: string; why?: string; kind: 'strain' | 'interview' | 'bossOffer' | 'star' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'staff' | 'owner' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
   title: string; text: string; options: PendingOption[]; eventId?: string; step?: string; said?: { ok: boolean; text: string }; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -493,6 +503,9 @@ export type Action =
   | { t: 'firmMove'; from: string; to: string; amount: number }
   | { t: 'grow'; n: number; pay: 'cash' | 'loan'; firm?: string }
   | { t: 'firmBoss'; value: Firm['boss']; firm?: string }
+  | { t: 'partnerIn'; who: string; share: number; runs: 'you' | 'both'; out: 'fair' | 'slow' | 'shake'; firm?: string }
+  | { t: 'partnerOut'; who: string; firm?: string }
+  | { t: 'putIn'; how: 'fix' | 'name' | 'loan' | 'save'; amount: number; firm?: string }
   | { t: 'firmStaff'; value: Firm['staff']; firm?: string }
   | { t: 'firmKeep'; value: Firm['keep']; firm?: string }
   | { t: 'firmDraw'; amount: number; firm?: string }

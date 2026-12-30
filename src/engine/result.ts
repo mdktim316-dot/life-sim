@@ -40,7 +40,7 @@ export type Tone = 'good' | 'bad' | 'plain'
 /** One number that moved. Money gets a line of its own, everything else is a chip. */
 export interface Change { label: string; from: string; to: string; by: string; tone: Tone; money: boolean }
 export interface Result {
-  proceeds?: { label: string; amount: number }[]
+  proceeds?: { label: string; amount: number; flat?: true }[]
   tone: Tone; stamp: string; title: string; pick?: string; story: string[]; why?: string; changes: Change[]; needs: Need[]; big?: Big
   /** What the button that keeps you on this page says. Missing means there is nothing left to do here. */
   stay?: string
@@ -456,7 +456,7 @@ export function newsOf(life: Life, at: number): Result {
   const big = e.big!
   const item = NEWS.items[big.id ?? '']
   return {
-    tone: item?.tone ?? 'plain', stamp: item?.stamp ?? '', title: big.head, story: life.log.slice(at, at + 1 + (big.more ?? 0)).map(x => told(x.text)), changes: [], needs: [], big,
+    tone: item?.tone ?? 'plain', stamp: item?.stamp ?? '', title: big.head, story: life.log.slice(at, at + 1 + (big.more ?? 0)).map(x => told(x.text)), changes: [], needs: [], big, ...(big.rows ? { proceeds: big.rows } : {}),
     ...(e.why ? { because: e.why } : {}), ...(item?.next && life.age >= 16 ? { next: { page: item.next[0], label: item.next[1] } } : {}),
   }
 }
@@ -481,7 +481,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'firmPush': return say('firmPush', { line: b.log.at(-1)!.text })
     case 'firmKeep': { const f = firmOf(b)!; return say(f.keep === 'home' ? 'firmHome' : 'firmKeep', { label: keeping(f).label, share: `${Math.round(keeping(f).share * 100)}%`, amount: money(Math.round(takeOf(f) * keeping(f).share / 1000) * 1000) }) }
     case 'firmCover': { const c = coverOf(firmOf(b)!); return say('firmCover', { label: c.label === 'None' ? 'No' : c.label, detail: c.detail }) }
-    case 'contact': case 'recruit': case 'staffer': case 'firmHands': return b.log.at(-1)!.text
+    case 'contact': case 'recruit': case 'staffer': case 'firmHands': case 'partnerIn': case 'partnerOut': case 'putIn': return b.log.at(-1)!.text
     case 'hireCpa': return say('hireCpa', { line: b.log.at(-1)!.text })
     case 'firmMain': return put(SEVERAL.main, { firm: firmOf(b)!.name })
     case 'firmMove': return b.log.at(-1)!.text

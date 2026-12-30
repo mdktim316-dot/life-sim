@@ -1,4 +1,5 @@
-import { closeBooks, kinMoney, sidesYear } from './systems/firm'
+import { allYears, closeBooks, kinMoney, sidesYear } from './systems/firm'
+import { partnersYear } from './systems/partners'
 import { contactsYear, reachOut } from './systems/contacts'
 import { crewYear } from './systems/crew'
 import { careTalk } from './systems/careTalk'
@@ -84,6 +85,7 @@ export function advanceYear(life: Life) {
     if (!life.garage.length && !life.edu.current) carCosts += cityById(life.city).transit ? balance(life).transit.cityCost : balance(life).transit.noCarCost
     moneyYear(life, work, school, carCosts, homesYear(life))
     closeBooks(life)
+    allYears(life)
     helperYear(life, work.salary + work.bonus + work.other)
     afterYear(life)
     clean(life)
@@ -96,6 +98,7 @@ export function advanceYear(life: Life) {
   peopleYear(life)
   contactsYear(life)
   crewYear(life)
+  partnersYear(life)
   kidsYear(life)
   loveYear(life)
   nestYear(life)

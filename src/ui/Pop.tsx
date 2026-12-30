@@ -127,7 +127,7 @@ export function Outcome({ r, news }: { r: Result; news?: boolean }) {
           {r.because && <p className="because">Because {r.because.replace(/\.$/, '')}.</p>}
           {r.story.map((t, i) => <p key={i} className="story">{t}</p>)}
           {r.needs.length > 0 && <><h3>{RESULT_WORDS.missing}</h3><Needs s={{ needs: r.needs, status: 'no', odds: 0 }} /></>}
-          {r.proceeds && !oneSource && <dl className="moved proceeds">{r.proceeds.map(p => <div key={p.label}><dt>{p.label}</dt><dd><b className={p.amount >= 0 ? 'good' : 'bad'}>{p.amount >= 0 ? '+' : ''}{money(p.amount)}</b></dd></div>)}</dl>}
+          {r.proceeds && !oneSource && <dl className="moved proceeds">{r.proceeds.map(p => <div key={p.label}><dt>{p.label}</dt><dd><b className={p.flat ? '' : p.amount >= 0 ? 'good' : 'bad'}>{p.amount >= 0 && !p.flat ? '+' : ''}{money(p.amount)}</b></dd></div>)}</dl>}
           {cash.length > 0 && <dl className="moved">{cash.map(c => <div key={c.label}>
             <dt>{oneSource && c.label === 'Cash' ? oneSource.label : c.label}</dt><dd><b className={c.tone}>{c.by}</b><small>{c.from} → {c.to}</small></dd>
           </div>)}</dl>}
