@@ -300,6 +300,7 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | Where | What to check | Source |
 | --- | --- | --- |
 | whole file | Reputations are common knowledge, not a ranking. GPA and SAT bars are our own simplified tiers, not published cutoffs. | tuning |
+| kids | States and what each private school is known for are common knowledge, not a ranking. Tiers are ours. | tuning |
 
 ## dealers.json
 

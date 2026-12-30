@@ -48,8 +48,11 @@ export function perform(life: Life, action: Action): string | null {
   const was = life.career.job && { ...life.career.job }
   const card = action.t === 'choose' ? life.pending[0] : undefined
   const picked = card && { age: life.age, title: card.title, choice: card.options.find(o => o.id === (action as { option: string }).option)?.label ?? (action as { option: string }).option }
+  const waiting = life.pending.map(c => c.id)
   const error = run(life, action)
   if (error) return error
+  // A question that comes from what you just did goes ahead of the ones that were already waiting
+  if (waiting.length && action.t !== 'age') life.pending = [...life.pending.filter(c => !waiting.includes(c.id)), ...life.pending.filter(c => waiting.includes(c.id))]
   if (picked) life.picks = [...life.picks, picked].slice(-3)
   // Whatever just happened, where you live and the place you rent have to agree
   if (!life.dead) fixPlace(life)
@@ -73,7 +76,7 @@ function payLine(life: Life, was: Job | null) {
 }
 function run(life: Life, action: Action): string | null {
   const m = life.money
-  if (life.pending.length && action.t !== 'choose') return 'Make the decision in front of you first.'
+  if (life.pending.length && action.t === 'age') return 'Make the decision in front of you first.'
   switch (action.t) {
     case 'age':
       advanceYear(life)

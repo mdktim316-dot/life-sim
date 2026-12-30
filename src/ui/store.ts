@@ -27,6 +27,8 @@ interface State { route: Route; behind: Route[]; stack: Page[]; life: Life | nul
   news: number | null
   /** Lines worth stopping for that have not had their turn. Tapping ahead never skips one */
   due: number[]
+  /** You followed a pop-up to a page. This many questions wait until you are done there */
+  held: number
   /** The first log line you have not watched arrive yet */
   from: number
   /** The year is being told one line at a time */
@@ -39,12 +41,14 @@ interface State { route: Route; behind: Route[]; stack: Page[]; life: Life | nul
   kept: Kept[]; badPast: unknown[]
 }
 
-let state: State = { route: 'loading', crash: null, kept: [], badPast: [], behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, tips: { on: false, seen: [], last: null }, lives: { by: 'score', up: false, only: ALL }, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
+let state: State = { route: 'loading', crash: null, kept: [], badPast: [], behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, tips: { on: false, seen: [], last: null }, lives: { by: 'score', up: false, only: ALL }, pop: null, result: null, news: null, due: [], held: 0, from: 0, telling: false, beat: 0 }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
   listeners.forEach(f => f())
 }
+/** What is showing right now, without watching it. */
+export const peek = () => state
 export const useGame = () => useSyncExternalStore(f => (listeners.add(f), () => listeners.delete(f)), () => state)
 
 // Saves run one after another so a slow one never lands on top of a newer one
@@ -99,7 +103,7 @@ export function reopen(k: Kept) {
   let life: Life
   try { life = upgrade(structuredClone(k.raw)) } catch (e) { return toast(e instanceof Error ? e.message : 'It still does not open.') }
   const busy = !!state.life && !state.life.dead
-  set({ life, route: 'play', behind: [], stack: [], pop: null, result: null, news: null, due: [], from: life.log.length, telling: false, beat: state.beat + 1 })
+  set({ life, route: 'play', behind: [], stack: [], pop: null, result: null, news: null, due: [], held: 0, from: life.log.length, telling: false, beat: state.beat + 1 })
   setShaky(null)
   queue(() => (busy ? keepCurrent(SWAPPED, life) : saveCurrent(life)).then(() => dropKept(k.key)).then(lookKept))
 }
@@ -127,7 +131,7 @@ const tipsLeft = () => TIPS.some(t => !state.tips.seen.includes(t.id))
 /** The tip on the main screen right now. Nothing shows while the year is being told or something else is open. */
 export function tipNow() {
   const { life, tips, telling, result, pop, news } = state
-  return !life || telling || result || pop || news !== null || life.pending.length ? null : tipFor(life, tips)
+  return !life || telling || result || pop || news !== null || life.pending.length || state.due.length ? null : tipFor(life, tips)
 }
 
 /** The next tap clears the message, so it never sits on top of a button you want. */
@@ -149,7 +153,7 @@ export function broke(e: unknown) {
 }
 /** A tap or a timer that breaks leaves the page up and does nothing, which is just as stuck. Only our own code counts, not a browser extension. */
 export const watchBreaks = () => addEventListener('error', e => { if (e.error && e.filename.startsWith(location.origin)) broke(e.error) })
-const calm = () => ({ crash: null, behind: [], stack: [], viewing: null, toast: null, result: null, pop: null, news: null, due: [], telling: false, from: state.life?.log?.length ?? 0 })
+const calm = () => ({ crash: null, behind: [], stack: [], viewing: null, toast: null, result: null, pop: null, news: null, due: [], held: 0, telling: false, from: state.life?.log?.length ?? 0 })
 export const toMain = () => { tried = true; set({ ...calm(), route: 'play' }) }
 export const toTitle = () => set({ ...calm(), route: 'title' })
 /** Everything on this device in one file: the life in progress and every finished one. */
@@ -169,6 +173,8 @@ function take(action: Action): boolean {
   // A tip you walked past was still read. A choice you made is one you know how to make
   const tip = action.t === 'choose' ? choiceTip(state.tips) : action.t === 'age' ? tipNow() : null
   if (state.telling) told()
+  // Whatever you left waiting comes first
+  if (action.t === 'age' && state.stack.length && (state.due.length || state.held)) { close(); return false }
   // The tap that hurried the year along does not start the next one
   if (action.t === 'age' && (state.pop || state.news !== null)) return false
   const r = step(was, action)
@@ -182,7 +188,10 @@ function take(action: Action): boolean {
   const from = settled() ? was.log.length : Math.min(state.from, was.log.length)
   const aged = action.t === 'age' && !life.dead
   const result = resultOf(was, life, action)
-  set({ life, result, from, pop: null, news: null, due: aged ? worthStopping(life, was.log.length) : [], telling: aged, ...(aged || life.dead ? { stack: [] } : {}), ...(aged ? { beat: state.beat + 1 } : {}) })
+  // What the last pop-up left waiting stays in line, behind whatever this just set off
+  const due = aged ? worthStopping(life, was.log.length) : life.dead ? [] : state.due
+  const held = aged || life.dead ? 0 : Math.max(0, Math.min(state.held, life.pending.length - (action.t === 'choose' ? 0 : Math.max(0, life.pending.length - was.pending.length))))
+  set({ life, result, from, pop: null, news: null, due, held, telling: aged, ...(aged || life.dead ? { stack: [] } : {}), ...(aged ? { beat: state.beat + 1 } : {}) })
   tried = false
   const line = result ? null : settingLine(life, action)
   if (line) toast(line)
@@ -195,17 +204,23 @@ function take(action: Action): boolean {
   return true
 }
 /** Done: every menu closes and the log moves to what just happened. */
-export const finish = () => set({ result: null, stack: [], beat: state.beat + 1 })
+export function finish() { set({ result: null, stack: [], beat: state.beat + 1 }); resume() }
 /** Keep looking: the pop-up goes, the page stays. If that car or house is gone, you are back with the rest of them. */
 export function stay() {
   const top = state.stack.at(-1)
   set({ result: null, ...(there(top) ? {} : { stack: state.stack.slice(0, -1) }) })
+  resume()
 }
 const there = (page?: Page) => page?.id === 'listing' ? !!findListing(state.life!, page.arg ?? '') : page?.id === 'homelisting' ? !!findHome(state.life!, page.arg ?? '') : true
-/** The pop-up's other way out, like My School after you pick a path. */
+/** The pop-up's other way out, like My School after you pick a path. It wins: everything else in line waits until you leave the page. */
 export function onward(id: PageId, arg?: string) {
-  set({ result: null, news: null, telling: false, stack: [...state.stack.filter(p => p.id !== id), { id, arg }] })
-  nextUp()
+  set({ result: null, news: null, pop: null, telling: false, held: state.life?.pending.length ?? 0, stack: [...state.stack.filter(p => p.id !== id), { id, arg }] })
+}
+/** Back on the main screen, so the line starts moving again. */
+function resume() {
+  if (state.stack.length || state.result) return
+  if (state.held) set({ held: 0 })
+  if (!state.telling && !state.pop && state.news === null) nextUp()
 }
 /** The whole year is on the page. A tap gets here early. */
 export function told() {
@@ -253,9 +268,15 @@ export function begin(setup: Setup, seed = newSeed()) {
   sawEvents(state.life)
   const life = newLife({ ...setup, homesSeen: homesSeen(), eventsSeen: eventsSeen() }, seed)
   settleIn(life)
-  set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], from: 0, telling: true, beat: state.beat + 1 })
+  set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], held: 0, from: 0, telling: true, beat: state.beat + 1 })
 }
 export const go = (route: Route) => set({ route, behind: [] })
+/** The menu on the main screen. The last tap is on the phone before the life leaves the page. */
+export async function saveAnd(then: () => void) {
+  if (state.life) queue(() => saveCurrent(state.life!))
+  await saved()
+  then()
+}
 export const visit = (route: Side) => set({ route, behind: [...state.behind, state.route] })
 export const leave = () => set({ route: state.behind.at(-1) ?? 'title', behind: state.behind.slice(0, -1) })
 /** Open a page on top of whatever is showing. */
@@ -265,9 +286,9 @@ export function open(id: PageId, arg?: string) {
   if (tip && pointsAt(tip.id) === id) gotTip(tip.id)
   set({ stack: [...state.stack, { id, arg }] })
 }
-export const back = () => set({ stack: state.stack.slice(0, -1) })
+export function back() { set({ stack: state.stack.slice(0, -1) }); resume() }
 /** The X on every page: straight back to the main screen. */
-export const close = () => set({ stack: [] })
+export function close() { set({ stack: [] }); resume() }
 // ---- The record book ----
 export const sortLives = (lives: Partial<State['lives']>) => set({ lives: { ...state.lives, ...lives } })
 export function starPast(id: string) {
@@ -303,7 +324,7 @@ export function importLife(text: string) {
     if (!life && file.damaged.length) return toast(`Added ${more.length ? `${extra} and ` : ''}${file.damaged.length === 1 ? 'a life' : `${file.damaged.length} lives`} that may not open.`)
     if (!life) return toast(more.length ? `Added ${extra}.` : 'Those lives are already here.')
     settleIn(life)
-    set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], from: life.log.length, telling: false, beat: state.beat + 1 })
+    set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], held: 0, from: life.log.length, telling: false, beat: state.beat + 1 })
     toast(`Loaded ${life.first} ${life.last}, ${life.age}${more.length ? `, and ${extra}` : ''}.`)
   } catch (e) {
     toast(e instanceof Error ? e.message : 'That file could not be read.')

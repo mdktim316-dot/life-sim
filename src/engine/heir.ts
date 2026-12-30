@@ -1,7 +1,7 @@
 // Playing on as a child or grandchild. The last life says who they are, and this turns that into a life of its own.
 import { earned, factsOf } from './plates'
 export { generation, leftTo } from './lineage'
-import { CITIES, EXAMS, FAMILY, FIRMS, HEIRS, HOMES, LOANS, LOVE, NAMES, PEOPLE, SCHOOL_TYPES, SPECIALTIES, STATE_SCHOOLS, balance, careerById, carModel, carName, cityById, gradProgram } from './data'
+import { CITIES, EXAMS, FAMILY, FIRMS, HEIRS, HOMES, LOANS, LOVE, PEOPLE, SCHOOL_TYPES, SPECIALTIES, STATE_SCHOOLS, balance, careerById, carModel, carName, cityById, gradProgram } from './data'
 import { hash, Rng } from './rng'
 import { FIRM_LOAN, equityOf, firmFrom, firmLoanCost, firmOf, licensesFor, mayRun, ownerWork, placesWord, successorOf, takeOf, valueOf } from './firms'
 import { borrow, sync, takeOverWords } from './systems/firm'
@@ -11,6 +11,7 @@ import { worthOf } from './systems/worth'
 import { bump, clamp, lerp, money, netWorth, news, parentsOf, round, say, sum, tell, uid, win } from './util'
 import { factoryColors } from './systems/dealers'
 import { gradeOf, levelOf } from './systems/kids'
+import { campusType, gradPlaces } from './systems/campus'
 import { theHome } from './systems/homes'
 import { pathCard, schoolFor } from './systems/child'
 import { endJob, makeOpening, refreshOpenings } from './systems/career'
@@ -23,7 +24,6 @@ import { newCar } from './systems/cars'
 const H = HEIRS
 const put = (text: string, words: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (_, k: string) => String(words[k]))
 const lastName = (p: Person) => p.name.split(' ').slice(1).join(' ')
-const schools = NAMES.schools as unknown as { ivy: string[]; medical: string[]; community: Record<string, string>; graduate: Record<string, { national?: string[]; state?: Record<string, string> }> }
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 
 /** Everyone whose life you could pick up now that this one is over: kids first, then grandkids, oldest first. */
@@ -225,10 +225,8 @@ function small(life: Life, me: Person) {
 /** Grades from how they turned out, on the scale a report card uses. */
 const gpaOf = (me: Person) => Math.round(clamp(2.2 + ((me.kid ? gradeOf(me) : 58) - 50) * 0.052, 1.2, 4) * 100) / 100
 
-const collegeType = (name: string) => (schools.ivy.includes(name) ? 'ivy' : Object.values(schools.community).includes(name) ? 'community' : 'in_state')
 /** Where a program like this is taught: the famous ones, and the ones near home. */
-const placesFor = (program: string) => (program === 'med' ? schools.medical : schools.graduate[program]?.national ?? [])
-const isGrad = (name: string) => ['med', ...Object.keys(schools.graduate)].some(p => placesFor(p).includes(name))
+const placesFor = (program: string) => gradPlaces(program).map(x => x.name)
 const programFor = (license: string) => (license === 'physician' ? 'med' : EXAMS.find(e => e.license === license)?.after?.[0])
 
 function grown(life: Life, from: Heir, rng: Rng) {
@@ -240,19 +238,20 @@ function grown(life: Life, from: Heir, rng: Rng) {
   edu.level = 'hs'
   edu.hsGpa = gpa
   const state = cityById(life.city).state
+  const collegeType = (name: string) => campusType(name, state)
   const near = STATE_SCHOOLS.filter(s => s.state === state)
   const local = () => rng.pick(near.length ? near : STATE_SCHOOLS).name
   const degree = (level: EduLevel | 'certificate', programId: string, name: string, major: string | null, age: number) => {
     edu.degrees.push({ level, schoolName: name, schoolType: programId, major, gpa: Math.max(2.2, gpa), age: Math.min(age, me.age) })
     if (level !== 'certificate') edu.level = level
   }
-  const major = (H.majors as Record<string, string>)[work?.careerId ?? kid?.school?.then ?? 'other'] ?? H.majors.other
+  const major = kid?.major && !kid.school?.then && !kid.college ? kid.major : (H.majors as Record<string, string>)[work?.careerId ?? kid?.school?.then ?? 'other'] ?? H.majors.other
 
   // ---- Still in school ----
   if (kid?.school && me.age < 40) {
     const sc = kid.school
     const next = sc.then ? LOVE.kidJobs.grad.find(g => g.career === sc.then)!.program : null
-    if (next) degree('bachelor', collegeType(kid.college ?? '') === 'ivy' ? 'ivy' : 'in_state', kid.college ?? kid.degree ?? local(), H.majors.medicine, 22)
+    if (next) degree('bachelor', collegeType(kid.college ?? ''), kid.college ?? kid.degree ?? local(), kid.major ?? H.majors.medicine, 22)
     const type = collegeType(sc.name)
     const total = next ? gradProgram(next)!.years : SCHOOL_TYPES.find(t => t.id === type)!.years
     const done = clamp(total - sc.left, 0, total - 1)
@@ -281,7 +280,7 @@ function grown(life: Life, from: Heir, rng: Rng) {
   const licenses = licensesFor(work.careerId, level)
   const program = licenses.map(programFor).map(id => (id ? gradProgram(id) : undefined)).find(p => p && ['professional', 'master'].includes(p.level)) ?? (work.careerId === 'medicine' ? gradProgram('med') : undefined)
   const college = def.entries.filter(e => e.level === Math.min(...def.entries.map(x => x.level))).every(e => e.when.edu && !e.when.edu.includes('hs') && !e.when.edu.includes('associate')) || !!def.payFromMajor
-  const own = kid?.college ?? (kid?.degree && !isGrad(kid.degree) ? kid.degree : null)
+  const own = kid?.college ?? (kid?.degree && !(program && placesFor(program.id).includes(kid.degree)) ? kid.degree : null)
   let began = H.start.none
   if (program || own || college || kid?.degree) {
     const name = own ?? local()

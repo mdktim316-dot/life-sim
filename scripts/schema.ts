@@ -140,7 +140,7 @@ export const firmsFile = z.strictObject({
   })),
   lines: z.strictObject({
     year: z.strictObject({ note: z.string(), slow: some, steady: some, big: some }), boss: z.strictObject({ you: z.string(), manager: z.string(), office: z.string() }),
-    opened: z.string(), loan: z.string(), closed: z.string(), slump: z.string(), hot: z.string(), cooled: z.string(), cushion: z.string(), draw: z.string(), shaken: z.string(), record: z.string(), level: z.string(), joined: z.string(), back: z.string(), handed: z.string(), cut: z.string(), kinUp: z.string(), kinDown: z.string(), kinGone: z.string(), takeOver: z.string(), bought: z.string(), owes: z.string(),
+    opened: z.string(), loan: z.string(), closed: z.string(), slump: z.string(), hot: z.string(), cooled: z.string(), cushion: z.string(), draw: z.string(), shaken: z.string(), record: z.string(), sales: z.string(), level: z.string(), joined: z.string(), back: z.string(), handed: z.string(), cut: z.string(), kinUp: z.string(), kinDown: z.string(), kinGone: z.string(), takeOver: z.string(), bought: z.string(), owes: z.string(),
   }),
 })
 /** Cards for what happens to you. The words in braces are filled in by the engine. */
@@ -221,6 +221,10 @@ export const namesFile = z.strictObject({
 export const collegesFile = z.looseObject({
   tiers: z.record(z.enum(['1', '2', '3']), z.strictObject({ gpa: z.number(), sat: z.number() })), fields: z.record(z.string(), names), private: z.record(z.string(), names),
   list: z.array(z.strictObject({ name: z.string(), state: z.string().length(2), tier: z.number().int().min(1).max(3), known: names, words: z.string() })).min(100),
+  kids: z.strictObject({ ...cited, note: z.string(), check: z.string(), grades: z.tuple([pay, pay, pay]), tiers: z.array(z.number()).length(4), known: pay, home: pay, region: pay, far: pay, again: pay, follow: z.number().min(0).max(0.3), alma: pay,
+    near: z.record(z.string(), z.number()), money: z.record(z.enum(['poor', 'working', 'middle', 'upper', 'rich']), z.strictObject({ out_state: pay, private: pay, ivy: pay })), grad: z.strictObject({ own: pay, home: pay, top: z.tuple([pay, pay, pay]) }),
+    majors: z.array(z.strictObject({ id: z.string(), odds: pay, smarts: pay.optional(), jobs: z.record(z.string(), z.number()) })).min(10), why: z.record(z.enum(['known', 'home', 'far', 'parent', 'sibling', 'plain']), z.string()), regions: z.record(z.string(), names),
+    private: z.array(z.strictObject({ name: z.string(), state: z.string().length(2), tier: z.number().int().min(1).max(4), known: names })).min(50) }),
 })
 export const familyFile = z.looseObject({ levels: z.record(z.enum(['poor', 'working', 'middle', 'upper', 'rich']), z.looseObject({ name: z.string(), detail: z.string(), homes: strings, area: z.string(), school: z.string(), allowance: z.tuple([z.number(), z.number()]) })) })
 export const clubsFile = z.looseObject({ clubs: z.array(z.strictObject({ id: z.string(), name: z.string(), where: z.array(z.enum(['middle', 'high', 'college', 'med'])).min(1), hours: z.number(), cost: z.number(), detail: z.string(), pop: z.number(), needs: cond.optional(), fx: byStat(z.number()), network: z.number().optional(), impact: z.number().optional(), research: z.number().optional(), hands: z.literal(1).optional() })).min(6) })
@@ -379,7 +383,7 @@ export const loveFile = z.strictObject({
   raise: z.array(z.strictObject({ id: z.enum(['easy', 'steady', 'push']), name: z.string(), detail: z.string(), rel: z.number(), happy: z.number(), smarts: z.number(), discipline: z.number() })).length(3),
   plan: z.strictObject({ ...cited, rate: share, stock: share, expect: share, knows: z.number().int(), most: z.number().int() }),
   kidHours: z.strictObject({ ...cited, note: z.string(), under5: pay, under12: pay, under18: pay, more: share, withPartner: share }),
-  kidJobs: z.strictObject({ ...cited, note: z.string(), degree: jobOdds, trade: jobOdds, none: jobOdds, grades: z.strictObject({ note: z.string(), trade: pay, college: pay, state: pay, top: pay }), grad: z.array(z.strictObject({ program: z.string(), career: z.string(), smarts: pay, discipline: pay, odds: share })) }),
+  kidJobs: z.strictObject({ ...cited, note: z.string(), degree: jobOdds, trade: jobOdds, none: jobOdds, grades: z.strictObject({ note: z.string(), trade: pay, college: pay, state: pay, top: pay }), grad: z.array(z.strictObject({ program: z.string(), career: z.string(), majors: z.array(z.string()), smarts: pay, discipline: pay, odds: share })) }),
   starts: z.looseObject({ ...cited, note: z.string() }),
   ask: z.strictObject({ ...cited, note: z.string(), share, most: pay }),
   lines: z.record(z.enum(['firstDate', 'saidNo', 'together', 'yes', 'no', 'drift', 'you', 'argue', 'aired', 'leave', 'grad', 'news', 'childWed', 'bank', 'joy']), z.array(z.string()).min(1)),

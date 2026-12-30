@@ -8,7 +8,7 @@ import { Needs, Veil, type Strip } from './parts'
 import { NEWS } from '../engine/data'
 import { finish as close_, onward, popped, stay, type PageId } from './store'
 
-const TITLE: Record<Exclude<Big['kind'], 'news'>, string> = { promotion: 'Promoted', grown: 'Business grew', job: 'New job', graduation: 'Graduated', car: 'New keys', home: 'Welcome home', milestone: 'Net worth', license: 'Licensed', birth: 'A new arrival', wedding: 'Just married' }
+const TITLE: Record<Exclude<Big['kind'], 'news'>, string> = { promotion: 'Promoted', grown: 'Business grew', job: 'New job', graduation: 'Graduated', car: 'New keys', home: 'Welcome home', milestone: 'Net worth', sales: 'Yearly sales', honor: 'A milestone', license: 'Licensed', birth: 'A new arrival', wedding: 'Just married' }
 export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Follows a number to its new value. While you are looking at something else it waits, so you see it move when you come back. */
@@ -87,14 +87,15 @@ const Picture = ({ big }: { big: Big }) => (
     {big.kind === 'graduation' && <svg viewBox="0 0 120 84"><g className="toss"><path d="M60 14 108 34 60 54 12 34Z" /><path d="M34 45v14c8 6 16 8 26 8s18-2 26-8V45L60 56Z" className="under" /><path d="M100 37v20" className="cord" /><circle cx="100" cy="60" r="4" className="tassel" /></g></svg>}
     {big.kind === 'birth' && <svg viewBox="0 0 120 84"><g className="beat"><path d="M60 74S22 52 22 29a19 19 0 0 1 38-5 19 19 0 0 1 38 5c0 23-38 45-38 45Z" className="heart" /><path d="M47 41h.1M73 41h.1M50 50c5 5 15 5 20 0" className="face" /></g></svg>}
     {big.kind === 'wedding' && <svg viewBox="0 0 120 84"><g className="rings"><circle cx="46" cy="50" r="24" /><circle cx="74" cy="50" r="24" /><path d="m66 18 8-9 8 9-8 9Z" /></g></svg>}
-    {big.kind === 'milestone' && <Odometer to={Number(big.head.replace(/\D/g, ''))} />}
+    {big.kind === 'honor' && <svg viewBox="0 0 120 84">{NEWS_ART.star}</svg>}
+    {(big.kind === 'milestone' || big.kind === 'sales') && <Odometer to={Number(big.head.replace(/\D/g, ''))} />}
   </span>
 )
 /** Bad news is red whatever it was about. A real milestone is gold. Money that moved is green. The rest is the answer to a choice. */
 const stripOf = (r: Result): Strip => {
   if (r.tone === 'bad') return 'red'
   const art = NEWS.items[r.big?.id ?? '']?.art
-  if (r.big && r.big.kind !== 'news') return r.big.kind === 'milestone' ? 'green' : 'gold'
+  if (r.big && r.big.kind !== 'news') return r.big.kind === 'milestone' || r.big.kind === 'sales' ? 'green' : 'gold'
   if (r.proceeds || art === 'coin' || r.changes.some(c => c.money)) return 'green'
   return r.tone === 'good' ? 'gold' : 'blue'
 }
@@ -119,7 +120,7 @@ export function Outcome({ r, news }: { r: Result; news?: boolean }) {
     <Veil center strip={stripOf(r)} onKeyDown={e => e.key === 'Escape' && finish()}>
       <div className={`outcome ${r.tone}`} role="alertdialog" aria-modal="true" aria-label={r.title} tabIndex={-1} ref={box}>
         <div className="scroll">
-          {r.big && r.big.kind !== 'milestone' && <Art big={r.big} />}
+          {r.big && r.big.kind !== 'milestone' && r.big.kind !== 'sales' && <Art big={r.big} />}
           {r.stamp && <span className="stamp">{r.stamp}</span>}
           <h2>{r.title}</h2>
           {r.pick && <p className="chose">{r.pick}</p>}
@@ -152,13 +153,14 @@ export function Pop({ big }: { big: Big }) {
   const kind = big.kind as Exclude<Big['kind'], 'news'>
   const rise = (kind === 'promotion' || kind === 'grown') && big.from !== undefined && big.to !== undefined
   return (
-    <Veil center strip={kind === 'milestone' ? 'green' : 'gold'} onClick={e => e.target === e.currentTarget && done()} onKeyDown={e => e.key === 'Escape' && done()}>
+    <Veil center strip={kind === 'milestone' || kind === 'sales' ? 'green' : 'gold'} onClick={e => e.target === e.currentTarget && done()} onKeyDown={e => e.key === 'Escape' && done()}>
       <div className={`outcome moment ${kind}`} role="alertdialog" aria-modal="true" aria-label={`${TITLE[kind]}. ${big.head}`} tabIndex={-1} ref={box}>
         <div className="scroll">
           <Art big={big} />
           <span className="stamp">{TITLE[kind]}</span>
-          <h2>{kind === 'milestone' ? `You passed ${big.head}` : big.head}</h2>
+          <h2>{kind === 'milestone' ? `Your net worth passed ${big.head}` : kind === 'sales' ? `${big.head} in yearly sales` : big.head}</h2>
           {big.sub && kind !== 'milestone' && <p className="story">{big.sub}</p>}
+          {big.net !== undefined && <p className="rise"><small>My net worth</small><b>{money(big.net)}</b></p>}
           {rise && <p className="rise"><small>{money(big.from!)} to</small><b><Roll from={big.from!} to={big.to!} show={n => money(Math.round(n / 50) * 50)} /></b></p>}
         </div>
         <footer><button className="go" onClick={done}>{NEWS.ok}</button></footer>

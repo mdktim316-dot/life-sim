@@ -19,7 +19,7 @@ export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'c
 
 /** A moment big enough to stop for: it pops up first, then stays in the log. */
 /** Something worth stopping for. `news` is what happens to you: it waits for a tap, its words are in news.json under `id`, and `more` counts the log lines after it that belong to the same story. */
-export interface Big { kind: 'news' | 'promotion' | 'grown' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license' | 'birth' | 'wedding'; id?: string; more?: number; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number }
+export interface Big { kind: 'news' | 'promotion' | 'grown' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'sales' | 'honor' | 'license' | 'birth' | 'wedding'; id?: string; more?: number; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number; net?: number }
 export interface LogEntry { proceeds?: { label: string; amount: number }[]; age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big; rank?: number
   /** The old choice behind it, without the "Because": "you stopped servicing the car at 31" */
   why?: string }
@@ -229,7 +229,7 @@ export interface Kid {
   /** Works in your business, or owns it now. since is your age when they came in, before is the job they left */
   firm?: { since: number; at: string; before: PersonWork | null; owns?: Firm; debt?: number }
   /** The 529 plan: what it holds, and what goes in every year */
-  fund: number; save?: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; college?: string; short?: boolean; debt?: number; saved?: number
+  fund: number; save?: number; school?: { name: string; left: number; yearly: number; share: number; then?: string }; degree?: string; college?: string; major?: string; short?: boolean; debt?: number; saved?: number
 }
 export interface Person {
   id: string; role: Role; name: string; pronoun: Pronoun; age: number; rel: number; alive: boolean; note?: string

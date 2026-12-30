@@ -382,7 +382,7 @@ export function proYear(life: Life): WorkYear {
     if (ring) {
       pro.rings++
       tell(life, 1, 'good', end)
-      big(life, { kind: 'milestone', head: rules.ring, sub: `The ${pro.team}, ${wins}-${rules.games - wins}` })
+      big(life, { kind: 'honor', head: rules.ring, sub: `The ${pro.team}, ${wins}-${rules.games - wins}` })
       win(life, `Won ${rules.final} with the ${pro.team}`, 92)
       bump(life, 'happiness', 12)
     }
@@ -549,7 +549,7 @@ export function hangUp(life: Life, why = 'Stopped playing', hurt = false, card =
   Object.assign(pro, { at: 'done', deal: null, ads: 0, left: life.age, asked: false, winter: false })
   if (real) {
     if (!hurt) tell(life, 1, 'good', `You stopped playing at ${life.age}, after ${pro.seasons} season${pro.seasons === 1 ? '' : 's'}, with ${money(pro.earned)} earned.`)
-    if (!hurt) big(life, { kind: 'milestone', head: `${pro.seasons} season${pro.seasons === 1 ? '' : 's'}`, sub: `In the ${LEAGUE[pro.league]}` })
+    if (!hurt) big(life, { kind: 'honor', head: `${pro.seasons} season${pro.seasons === 1 ? '' : 's'}`, sub: `In the ${LEAGUE[pro.league]}` })
     win(life, `Played ${pro.seasons} season${pro.seasons === 1 ? '' : 's'} in the ${LEAGUE[pro.league]}`, clamp(40 + pro.seasons * 5, 45, 96))
   } else say(life, 'choice', played ? `You stopped playing at ${life.age}. You never made an ${LEAGUE[pro.league]} roster, and you were closer than almost anybody.` : `You stopped chasing the ${LEAGUE[pro.league]} at ${life.age}.`)
   if (card) afterCard(life)
@@ -616,7 +616,7 @@ export function afterYear(life: Life) {
   if (pro.points >= P.hallPoints.need) {
     pro.hall = 'in'
     tell(life, 1, 'good', `You were voted into ${rules.hall}.`)
-    big(life, { kind: 'milestone', head: 'Hall of Fame', sub: `${pro.seasons} seasons, ${pro.rings} title${pro.rings === 1 ? '' : 's'}` })
+    big(life, { kind: 'honor', head: 'Hall of Fame', sub: `${pro.seasons} seasons, ${pro.rings} title${pro.rings === 1 ? '' : 's'}` })
     win(life, `Voted into ${rules.hall}`, 98)
     bump(life, 'happiness', 14)
     bump(life, 'reputation', 12)

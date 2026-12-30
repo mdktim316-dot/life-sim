@@ -265,6 +265,14 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     }
   }
   shape('paths.json', pathsFile, files['paths.json'])
+  {
+    const k = files['colleges.json'].kids, fields = Object.keys(files['colleges.json'].fields)
+    for (const m of k.majors) { if (!files['majors.json'].majors.some((x: any) => x.id === m.id)) errors.push(`colleges.json: unknown major ${m.id}`); for (const c of Object.keys(m.jobs)) if (!careerIds.has(c)) errors.push(`colleges.json: unknown career ${c}`) }
+    for (const s of k.private) for (const x of s.known) if (!fields.includes(x)) errors.push(`colleges.json ${s.name}: unknown field ${x}`)
+    for (const n of [...names.schools.ivy, ...names.schools.private]) if (!k.private.some((s: any) => s.name === n)) errors.push(`colleges.json: ${n} has no state`)
+    for (const s of k.private) if ((s.tier === 4) !== names.schools.ivy.includes(s.name)) errors.push(`colleges.json ${s.name}: tier 4 is the famous list in names.json`)
+    for (const t of files['love.json'].traits) if (!(t.id in k.near)) errors.push(`colleges.json: no near for ${t.id}`)
+  }
   for (const k of Object.keys(files['colleges.json'].private)) if (![...names.schools.private, ...names.schools.ivy, ...aero.schools.list.map((x: any) => x.name)].includes(k)) errors.push(`colleges.json: ${k} is not a private school in the game`)
   const ways = files['paths.json']
   const fields = ids(ways.fields)

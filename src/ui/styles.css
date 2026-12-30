@@ -64,7 +64,7 @@ main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -
 
 /* Big moments */
 .popart { display: block; width: 100%; margin-bottom: 10px; } .popart svg { display: block; width: 100%; height: auto; }
-.outcome.moment .scroll { text-align: center; display: grid; justify-items: center; } .outcome.moment .popart:is(.car, .home) { justify-self: stretch; } .outcome.moment .popart:not(.car, .home) { width: 150px; } .outcome.moment.milestone .popart { width: 100%; }
+.outcome.moment .scroll { text-align: center; display: grid; justify-items: center; } .outcome.moment .popart:is(.car, .home) { justify-self: stretch; } .outcome.moment .popart:not(.car, .home) { width: 150px; } .outcome.moment:is(.milestone, .sales) .popart { width: 100%; }
 .outcome.moment h2 { font-size: 32px; } .rise { display: grid; gap: 3px; padding-bottom: 6px; } .rise b { font: 700 32px/1.1 var(--sign); color: var(--good); font-variant-numeric: tabular-nums; }
 .steps rect { fill: var(--own); transform-box: fill-box; transform-origin: bottom; animation: raise .3s cubic-bezier(.2, 1.300, .4, 1) both; } .steps rect:nth-child(2) { animation-delay: .1s; } .steps rect:nth-child(3) { animation-delay: .2s; } .steps rect:nth-child(4) { animation-delay: .32s; fill: var(--sun); }
 .toss { fill: var(--sun); transform-box: fill-box; transform-origin: center; animation: toss .9s cubic-bezier(.3, .6, .4, 1) both; } .toss .under { fill: #d9ab22; } .toss .cord { fill: none; stroke: var(--ink); stroke-width: 2.500; } .toss .tassel { fill: var(--ink); }
@@ -85,8 +85,9 @@ main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -
 .cover { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: var(--ground); animation: slide .2s cubic-bezier(.2, .8, .3, 1); }
 .who { display: flex; align-items: center; gap: 12px; padding: calc(env(safe-area-inset-top) + 7px) 16px 7px; border-bottom: 1px solid var(--line); }
 .who button { display: grid; min-height: 58px; align-content: center; }
-.who > button:first-child { flex: 1; }
+.who > button[aria-label='Open your profile'] { flex: 1; min-width: 0; }
 .who strong { font: 600 22px/1.15 var(--sign); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who .icon { flex: none; width: 44px; min-height: 44px; margin-left: -10px; display: grid; place-items: center; }
 .who small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .who .net { text-align: right; font-variant-numeric: tabular-nums; flex: none; max-width: 46%; } .who .net strong { font-size: 25px; color: var(--good); }
 /* The band above the row is as tall as the part of the round button that sticks out, so the log always ends above it */

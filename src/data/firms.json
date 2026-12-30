@@ -87,6 +87,7 @@
     "shaken": " in one bad spring, after it all got ahead of you",
     "slump": " when customers stopped spending",
     "record": "{firm} passed {amount} in yearly sales.",
+    "sales": "That is everything customers paid {firm} this year, before a single cost comes out. It is not what you are worth.",
     "level": "{firm} is big enough now that you are {title}. A normal year brings you about {pay}.",
     "boss": { "you": "You went back to running {firm} yourself, and gave the notice in person.", "manager": "You hired a general manager for {firm}. On the first day you came in anyway, and then went home.", "office": "You set up a head office for {firm}: a finance chief, a head of operations and a door with your name on it." },
     "joined": "{name} came to work at {firm}. The first week, you both pretended it was normal.",

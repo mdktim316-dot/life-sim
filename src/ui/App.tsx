@@ -8,7 +8,8 @@ import { PlateWall } from './Plates'
 import { money, short } from './format'
 import { icons } from './icons'
 import { PendingSheet } from './PendingSheet'
-import { Bar, Page as Whole } from './parts'
+import { Feedback } from './Feedback'
+import { Bar, MenuRow, Page as Whole, Sheet } from './parts'
 import { DeleteLife, LivesScreen } from './screens/LivesScreen'
 import { ArtScreen } from './screens/ArtScreen'
 import { ActivitiesScreen } from './screens/ActivitiesScreen'
@@ -53,7 +54,7 @@ import { useScreen } from './screen'
 import { TipCard } from './TipCard'
 import { refresh, useUpdate } from './update'
 import { pointsAt } from './tips'
-import { act, back, begin, broke, go, hush, newSeed, open, starPast, tipNow, told, useGame, viewPast, type Page, type PageId } from './store'
+import { act, back, begin, broke, go, hush, newSeed, open, saveAnd, starPast, tipNow, told, useGame, viewPast, visit, type Page, type PageId } from './store'
 
 export function App() {
   const g = useGame()
@@ -116,7 +117,9 @@ function Wallet({ life, away }: { life: Life; away: boolean }) {
 }
 /** The main screen: who you are, the log, five things to tap and four bars. Everything else opens on top of it. */
 function Play() {
-  const { life: maybe, past, stack, pop, result, news, telling } = useGame()
+  const { life: maybe, past, stack, pop, result, news, telling, held } = useGame()
+  const [menu, setMenu] = useState(false)
+  const [tell, setTell] = useState(false)
   const { wide } = useScreen()
   const life = maybe!
   // Esc goes back one step, the way it does everywhere else on a laptop. A sheet or a pop-up handles its own
@@ -141,6 +144,7 @@ function Play() {
     <div className="screen play">
       <div className="main" data-tip={tip ? pointsAt(tip.id) : undefined} inert={!!page && !wide} onPointerDownCapture={telling ? told : undefined}>
         <header className="who">
+          <button className="icon" aria-label="Menu" onClick={() => setMenu(true)}>{icons.menu}</button>
           <button aria-label="Open your profile" onClick={() => open('profile')}><strong>{life.first} {life.last}, {life.age}</strong><small>{where(life)}</small><small>{cityById(life.city).name}</small></button>
           <Wallet life={life} away={away} />
         </header>
@@ -161,8 +165,24 @@ function Play() {
       </div>
       {page ? <div className="cover" key={stack.length === 1 ? page.id : 'deep'}><Opened life={life} page={page} /></div>
         : wide && <aside className="cover rest" key="rest"><Opened life={life} page={{ id: 'assets' }} /></aside>}
-      {result ? <Outcome key={life.history.length} r={result} /> : news !== null ? <Outcome key={`n${news}`} r={newsOf(life, news)} news /> : pop ? <Pop key={`${pop.head}${life.age}`} big={pop} /> : !telling && life.pending.length > 0 && <PendingSheet life={life} />}
+      {result ? <Outcome key={life.history.length} r={result} /> : news !== null ? <Outcome key={`n${news}`} r={newsOf(life, news)} news /> : pop ? <Pop key={`${pop.head}${life.age}`} big={pop} /> : !telling && life.pending.length > held && <PendingSheet life={life} />}
+      {menu && <MainMenu onTell={() => { setMenu(false); setTell(true) }} onClose={() => setMenu(false)} />}
+      {tell && <Feedback life={life} onClose={() => setTell(false)} />}
     </div>
+  )
+}
+
+/** One tap from the main screen. The life is saved before anything leaves it. */
+function MainMenu({ onTell, onClose }: { onTell: () => void; onClose: () => void }) {
+  const { storage } = useGame()
+  return (
+    <Sheet title="Menu" onClose={onClose}>
+      <nav className="menulist flat">
+        <MenuRow icon={icons.home} title="Main menu" note={storage ? 'This life is saved first' : 'This browser is not saving. Export a copy first'} onClick={() => saveAnd(() => go('title'))} />
+        <MenuRow icon={icons.gear} title="Settings" note="Saves, tips and import" onClick={() => saveAnd(() => visit('settings'))} />
+        <MenuRow icon={icons.book} title="Send feedback" note="Something wrong, confusing or boring" onClick={onTell} />
+      </nav>
+    </Sheet>
   )
 }
 

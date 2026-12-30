@@ -217,10 +217,10 @@
       "top": 81
     },
     "grad": [
-      {"program": "med", "career": "medicine", "smarts": 76, "discipline": 66, "odds": 0.3},
-      {"program": "law", "career": "law_firm", "smarts": 70, "discipline": 58, "odds": 0.16},
-      {"program": "dental", "career": "dentist", "smarts": 72, "discipline": 64, "odds": 0.08},
-      {"program": "vet", "career": "veterinarian", "smarts": 70, "discipline": 60, "odds": 0.06}
+      {"program": "med", "career": "medicine", "majors": ["biology", "nursing"], "smarts": 76, "discipline": 66, "odds": 0.3},
+      {"program": "law", "career": "law_firm", "majors": ["english", "criminal_justice", "finance"], "smarts": 70, "discipline": 58, "odds": 0.16},
+      {"program": "dental", "career": "dentist", "majors": ["biology"], "smarts": 72, "discipline": 64, "odds": 0.08},
+      {"program": "vet", "career": "veterinarian", "majors": ["biology"], "smarts": 70, "discipline": 60, "odds": 0.06}
     ]
   },
   "ask": {"source": "tuning", "note": "The most somebody lends or gives you, as a share of a year's pay.", "share": 0.03, "most": 25000},

@@ -1,11 +1,13 @@
 // Having kids, raising them and watching them leave. What they turn into comes from how you raise them, and a grown kid is a whole person.
-import { LOVE, NAMES, gradProgram, PEOPLE, SCHOOL_TYPES, STATE_SCHOOLS, cityById, type KidRaise } from '../data'
+import { KID_COLLEGE, LOVE, NAMES, gradProgram, PEOPLE, SCHOOL_TYPES, cityById, type KidRaise } from '../data'
 import { hash, Rng, stream } from '../rng'
 import type { Kid, Life, Person, Pronoun, Wealth } from '../types'
 import { hasHealthCover } from '../cond'
 import { big, bump, clamp, inline, isMinor, lerp, money, say, sum, tell, uid, news } from '../util'
 import { charge } from './wallet'
 import { article, doing, line, findWork, firstName, freshName, kidsOf, littleOnes, mateOf, meetPerson, ownYear, pronounWord, spousePay, traitOf } from './people'
+
+import { pickCollege, pickGrad } from './campus'
 
 const read = (table: number[][], age: number) => {
   if (age <= table[0][0]) return table[0][1]
@@ -180,11 +182,11 @@ export function fillPlans(life: Life, paid: number) {
   if (want > 0) for (const p of planKids(life)) p.kid!.fund += (p.kid!.save ?? 0) * (paid / want)
 }
 /** Where a child is headed and what all of it would cost. Too young to tell means a state school. */
-export function collegeCost(life: Life, p: Person) {
+export function collegeCost(life: Life, p: Person, at?: string) {
   const g = gradeOf(p)
   const bar = LOVE.kidJobs.grades
   const id = g >= bar.top ? 'ivy' : g >= bar.state ? 'in_state' : 'community'
-  const type = SCHOOL_TYPES.find(t => t.id === (p.age < LOVE.plan.knows ? 'in_state' : id))!
+  const type = SCHOOL_TYPES.find(t => t.id === (at ?? (p.age < LOVE.plan.knows ? 'in_state' : id)))!
   const income = (life.career.job?.pay ?? 0) + spousePay(life)
   const yearly = Math.round(income > 170000 ? type.budget : type.net)
   return { type, yearly, total: yearly * type.years }
@@ -260,22 +262,20 @@ function finishHigh(life: Life, p: Person) {
     tell(life, 1, 'good', `${name} graduated high school and wanted to learn a trade, not sit in another classroom.`)
     return firstJob(life, p, rng, 'trade')
   }
-  const state = STATE_SCHOOLS.filter(s => s.state === cityById(life.city).state)
-  const typeId = g >= bar.top ? 'ivy' : g >= bar.state ? 'in_state' : 'community'
-  const fits = state.filter(s => (g >= 72 ? s.tier >= 2 : s.tier <= 2))
-  const names = NAMES.schools as unknown as { ivy: string[]; community: Record<string, string> }
-  const school = typeId === 'ivy' ? rng.pick(names.ivy) : typeId === 'community' ? names.community[cityById(life.city).state] ?? 'the community college' : (rng.pick(fits.length ? fits : state.length ? state : STATE_SCHOOLS)).name
-  const { type, yearly, total } = collegeCost(life, p)
+  const names = NAMES.schools as unknown as { community: Record<string, string> }
+  const pick = g >= bar.state ? pickCollege(life, p, g, levelOf((life.career.job?.pay ?? 0) + spousePay(life)), rng) : null
+  const school = pick?.name ?? names.community[cityById(life.city).state] ?? 'the community college'
+  const { type, yearly, total } = collegeCost(life, p, pick?.type)
   const fund = Math.round(k.fund)
   const short = Math.max(0, total - fund)
   life.pending.push({
     id: uid(life, 'p'), kind: 'college', title: `${name} got into ${school}`,
-    text: `${pronounWord(p, 'She', 'He', 'They')} read the email twice, then handed you the phone. ${type.years === 2 ? 'Two' : 'Four'} years come to about ${money(total)}${fund > 0 ? `, and the 529 plan holds ${money(fund)}` : ''}.`,
+    text: `${pronounWord(p, 'She', 'He', 'They')} read the email twice, then handed you the phone. ${pick ? `${pick.why} ` : ''}${type.years === 2 ? 'Two' : 'Four'} years come to about ${money(total)}${fund > 0 ? `, and the 529 plan holds ${money(fund)}` : ''}.`,
     options: [
       { id: 'all', label: short ? 'Pay for all of it' : 'Pay it from the 529', detail: short ? `${money(short / type.years)} a year from you` : `${money(total)}, already saved` },
       ...(short ? [{ id: 'half', label: 'Split it', detail: `${money(short / type.years / 2)} a year from you, the rest in loans` }, { id: 'none', label: fund ? 'Give the 529 and wish them luck' : 'Tell them it has to be loans', detail: `${money(short)} in their name` }] : []),
       { id: 'work', label: 'Say work first, school later' },
-    ], data: { who: p.id, school, years: type.years, yearly, short: short / type.years },
+    ], data: { who: p.id, school, years: type.years, yearly, short: short / type.years, ...(pick ? { major: pick.major } : {}) },
   })
 }
 export function resolveCollege(life: Life, option: string, data: Record<string, unknown>) {
@@ -291,6 +291,7 @@ export function resolveCollege(life: Life, option: string, data: Record<string, 
   const share = option === 'all' ? 1 : option === 'half' ? 0.5 : 0
   p.kid.school = { name: data.school as string, left: data.years as number, yearly: data.yearly as number, share }
   if ((data.years as number) < 4) p.kid.short = true
+  if (data.major) p.kid.major = data.major as string
   p.rel = clamp(p.rel + (option === 'all' ? 9 : option === 'half' ? 4 : -4), 0, 100)
   tell(life, 1, 'good', line(life, rng, 'leave', { name, school: data.school as string, pay: share === 1 ? 'You covered it.' : share ? 'We split the bill.' : 'The loans are in a name you picked.' }))
   if (option !== 'none') bump(life, 'happiness', 4)
@@ -322,12 +323,12 @@ function college(life: Life, p: Person, rng: Rng) {
   tell(life, 1, 'good', line(life, rng, 'grad', { name, school: sc.name }))
   news(life, 'kidGrad', { name })
   bump(life, 'happiness', 5)
-  const more = k.short ? undefined : LOVE.kidJobs.grad.find(x => k.stats.smarts >= x.smarts && k.stats.discipline >= x.discipline && rng.chance(x.odds))
+  // Pre-med and pre-law kids are the ones who go on
+  const more = k.short ? undefined : LOVE.kidJobs.grad.find(x => k.stats.smarts >= x.smarts && k.stats.discipline >= x.discipline && rng.chance(x.odds * (!k.major || !x.majors ? 1 : x.majors.includes(k.major) ? 2.5 : 0.4)))
   if (more) {
     k.college = sc.name
     const program = gradProgram(more.program)!
-    const places = NAMES.schools as unknown as { medical: string[]; graduate: Record<string, Record<string, string[]>> }
-    k.school = { name: more.program === 'med' ? rng.pick(places.medical) : rng.pick(places.graduate[more.program].national), left: program.years, yearly: program.budget, share: 0, then: more.career }
+    k.school = { name: pickGrad(life, p, more.program, rng), left: program.years, yearly: program.budget, share: 0, then: more.career }
     say(life, 'people', `${name} got into ${inline(program.name)} at ${k.school.name}. The loans are in ${pronounWord(p, 'her', 'his', 'their')} name, all ${money(program.budget * program.years)} of them.`)
     return
   }
@@ -335,8 +336,8 @@ function college(life: Life, p: Person, rng: Rng) {
 }
 function firstJob(life: Life, p: Person, rng: Rng, how: 'degree' | 'trade' | 'none', exact?: string) {
   const k = p.kid!
-  const jobs: Record<string, number> = exact ? { [exact]: 1 } : { ...(LOVE.kidJobs[how] as Record<string, number>) }
-  if (!exact && k.stats.smarts < 62) { delete jobs.software; delete jobs.engineering }
+  const jobs: Record<string, number> = exact ? { [exact]: 1 } : { ...((how === 'degree' && KID_COLLEGE.majors.find(m => m.id === k.major)?.jobs) || (LOVE.kidJobs[how] as Record<string, number>)) }
+  if (!exact && !k.major && k.stats.smarts < 62) { delete jobs.software; delete jobs.engineering }
   p.work = findWork(life, 'middle', p.age, traitOf(p).drive, rng, jobs)
   if (k.fund > 500 && !k.school) {
     // Whatever is left in the fund is theirs to start with

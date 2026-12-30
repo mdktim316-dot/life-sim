@@ -103,7 +103,8 @@ export function mash(seed: number, windfall = 0): Life {
     const wild = moves(life, rng, life.age % 5 === 0)
     for (let i = 0; i < 2; i++) {
       act(rng.pick(wild))
-      while (life.pending.length) act({ t: 'choose', option: rng.pick(life.pending[0].options.filter(x => !x.disabled)).id })
+      // A pop-up can lead to a page while other questions wait, so things get done with some still open
+      while (life.pending.length && rng.chance(0.75)) act({ t: 'choose', option: rng.pick(life.pending[0].options.filter(x => !x.disabled)).id })
     }
     act({ t: 'age' })
     check(life)

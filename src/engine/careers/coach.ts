@@ -313,7 +313,7 @@ export function coachYear(life: Life): WorkYear {
   bump(life, 'reputation', level === HEAD ? (real - base) * 14 + (made ? 1 : 0) : (0.5 - rank / of) * 3)
   if (champ) {
     tell(life, 1, 'good', put(fresh(life, rng, C.lines.champ), { team }))
-    big(life, { kind: 'milestone', head: post, sub: `${title}, ${bare(team)}` })
+    big(life, { kind: 'honor', head: post, sub: `${title}, ${bare(team)}` })
     win(life, `${post} as ${level === HEAD ? 'a head coach' : 'a coach'}, ${bare(team)}`, clamp(48 + level * 9 + (lane === 'pro' ? 10 : lane === 'college' ? 4 : -8), 40, 96))
     bump(life, 'happiness', 8)
     bump(life, 'reputation', level === HEAD ? 7 : 3)
@@ -382,7 +382,7 @@ export function hallYear(life: Life) {
   me.hall = 'in'
   tell(life, 1, 'good', `You were voted into ${hall} as a coach${life.sport.pro?.hall === 'in' ? '. You were already in as a player, and almost nobody has done both' : ''}.`)
   const titles = me.seasons.filter(s => s.champ).length
-  big(life, { kind: 'milestone', head: 'Hall of Fame coach', sub: `${w}-${l}, ${titles} title${titles === 1 ? '' : 's'}` })
+  big(life, { kind: 'honor', head: 'Hall of Fame coach', sub: `${w}-${l}, ${titles} title${titles === 1 ? '' : 's'}` })
   win(life, `Voted into ${hall} as a coach`, 97)
   bump(life, 'happiness', 14)
   bump(life, 'reputation', 12)

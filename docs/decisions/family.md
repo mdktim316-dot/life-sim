@@ -22,6 +22,7 @@
 
 ## Kids
 
+- **Where they study** is picked in `systems/campus.ts` from every four-year school that would take them, weighted in `colleges.json` under `kids`: grades, what they want to study (which also decides the first job), home state or far away by personality, family money, and what the school is known for. A school a sibling went to counts for a twentieth, except for a 9% chance they follow family. Graduate schools work the same way.
 - By birth, a fertility clinic, a surrogate, foster care or an agency. You name a baby from four names or type your own. Each costs about $10,600 a year before lifestyle and city, plus child care before school, and takes hours every week. A partner takes some of that.
 - Raise them easygoing, steady or push hard. Pushing is better grades and a less happy kid. Part of them is just who they are. At 18 their grades decide between work, a trade and three kinds of college, and you choose how much to pay. A few go on to law, medical, dental or vet school.
 - **Staying home.** Working couples with a child under five can talk about it. Both screens show the budget with and without that paycheck. Put it off once, split pickups, or take a year or until kindergarten. The same job and pay are waiting, to keep it simple.

@@ -3,7 +3,7 @@ import { BUSINESS, FIRMS, LOANS, balance, careerById, type CareerDef } from '../
 import type { Firm, Life, Person } from '../types'
 import { Rng, stream } from '../rng'
 import { missingLine } from '../req'
-import { big, bump, clamp, fresh, inline, lerp, money, news, regret, round, say, tell, win, withArticle } from '../util'
+import { big, bump, clamp, fresh, inline, lerp, money, netWorth, news, regret, round, say, tell, win, withArticle } from '../util'
 import { FIRM_LOAN, bossOf, bossStanding, downOf, firmOf, handStanding, joinStanding, keeping, kindOf, cutOf, kinCut, kinIn, kinOwners, kinPay, levelFor, openCost, openStanding, ownerWork, paceLeft, placesWord, salesOf, settleLeft, staffing, takeOf, teamOf, titleFor, type FirmPay } from '../firms'
 import { addLoan, monthlyPayment } from './loans'
 import { closeFirm, endJob, refreshOpenings } from './career'
@@ -166,7 +166,7 @@ export function firmYear(life: Life, rng: Rng, extra: number): { salary: number;
   const passed = FIRMS.figures.filter(n => sales >= n && f.top < n).at(-1)
   if (passed) {
     tell(life, 2, 'good', put(L.record, { firm: f.name, amount: money(passed) }))
-    big(life, { kind: 'milestone', head: money(passed), sub: `Yearly sales at ${f.name}`, from: f.top, to: sales })
+    big(life, { kind: 'sales', head: money(passed), sub: put(L.sales, { firm: f.name }), from: f.top, to: sales, net: Math.round(netWorth(life)) })
     win(life, `Built ${f.name} to ${money(passed)} in yearly sales`, 30 + FIRMS.figures.indexOf(passed) * 22)
   }
   f.top = Math.max(f.top, sales)

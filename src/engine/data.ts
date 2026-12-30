@@ -129,6 +129,14 @@ export const STATE_SCHOOLS = collegesFile.list as StateSchool[]
 export const SCHOOL_TIERS = collegesFile.tiers as Record<string, { gpa: number; sat: number }>
 export const SCHOOL_EDGE = collegesFile.edge
 export const stateSchool = (name: string) => STATE_SCHOOLS.find(s => s.name === name)
+export interface KidMajor { id: string; odds: number; smarts?: number; jobs: Record<string, number> }
+export const KID_COLLEGE = collegesFile.kids as unknown as {
+  grades: number[]; tiers: number[]; known: number; home: number; region: number; far: number; again: number; follow: number; alma: number; near: Record<string, number>
+  money: Record<Wealth, Record<string, number>>; grad: { own: number; home: number; top: [number, number, number] }; majors: KidMajor[]; why: Record<string, string>
+  regions: Record<string, string[]>; private: { name: string; state: string; tier: number; known: string[] }[]
+}
+/** Every group of majors a major belongs to. */
+export const fieldsOf = (major: string) => Object.entries(collegesFile.fields as Record<string, string[]>).filter(([, list]) => list.includes(major)).map(([k]) => k)
 /** True when a major is what the school is known for. */
 export const knownFor = (name: string, major: string | null | undefined) => !!major && !!(stateSchool(name)?.known ?? (collegesFile.private as Record<string, string[]>)[name])?.some(k => (collegesFile.fields as Record<string, string[]>)[k].includes(major))
 export const CITY_LEVELS = citiesFile.levels
