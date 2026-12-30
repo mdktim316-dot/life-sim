@@ -68,6 +68,7 @@ const NEWS_ART: Record<string, React.ReactNode> = {
   house: <g className="house"><path d="M60 8 12 42h11v36h74V42h11Z" /><path d="M51 78V54h18v24Z" className="door" /></g>,
   letter: <g className="letter"><rect x="28" y="6" width="64" height="74" rx="4" /><path d="M39 22h30M39 36h42M39 48h42M39 60h24" /></g>,
   coin: <g className="coins"><ellipse cx="60" cy="66" rx="36" ry="11" /><ellipse cx="60" cy="50" rx="36" ry="11" /><ellipse cx="60" cy="34" rx="36" ry="11" /><ellipse cx="60" cy="18" rx="36" ry="11" className="top" /></g>,
+  rocket: <g className="box"><path d="M60 4c13 10 18 22 18 34v22H42V38C42 26 47 14 60 4Z" className="things" /><path d="M42 40 28 56v16l14-10ZM78 40l14 16v16L78 62Z" /><circle cx="60" cy="31" r="7" className="lid" /><path d="M51 64h18l-9 18Z" className="flame" /></g>,
   star: <g className="beat"><path d="m60 5 11 25 27 3-20 18 6 27-24-14-24 14 6-27-20-18 27-3Z" className="starry" /></g>,
 }
 const AS: Record<string, Big['kind']> = { cap: 'graduation', baby: 'birth', rings: 'wedding' }

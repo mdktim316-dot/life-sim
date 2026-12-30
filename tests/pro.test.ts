@@ -277,7 +277,7 @@ describe('after playing', () => {
   })
   it('keeps the other special careers closed', () => {
     expect(PATHS.special.filter(s => s.open).map(s => s.open)).toEqual(['athlete'])
-    expect(SPECIAL.map(c => c.id)).toEqual(['pro_football', 'pro_basketball'])
+    expect(SPECIAL.map(c => c.id)).toEqual(['pro_football', 'pro_basketball', 'astronaut'])
   })
 })
 

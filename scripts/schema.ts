@@ -13,6 +13,9 @@ const strings = z.array(z.string()).min(1)
 const sport = z.enum(['football', 'basketball'])
 const role = z.enum(['bench', 'rotation', 'starter', 'captain', 'star'])
 
+const aeroKind = z.enum(['defense', 'commercial', 'space', 'gov', 'startup'])
+const aeroStage = z.enum(['concept', 'design', 'detail', 'build', 'flight', 'service'])
+const aeroBuild = z.enum(['aircraft', 'engine', 'rocket', 'craft'])
 export const cond = z.strictObject({
   degree: strings, clean: z.boolean(), age: range, edu: strings, major: strings, gpa: range, network: range, internship: strings, exp: z.record(z.string(), z.number()), hard: z.record(z.string(), z.number()), expYears: z.number(), expYearsMax: z.number(),
   license: strings, notLicense: strings, cash: range, perf: range, group: strings, career: strings, level: range, jobYears: range, employed: z.boolean(), retired: z.boolean(), inSchool: z.boolean(),
@@ -26,6 +29,7 @@ export const cond = z.strictObject({
   team: z.array(sport), teamAt: z.array(z.enum(['middle', 'high', 'juco', 'college'])), role: z.array(role), teamWork: z.array(z.enum(['coast', 'practice', 'hard'])), stars: range, athletic: range, tier: range, scholar: z.boolean(),
   pro: range, ball: range, fans: range,
   play: z.strictObject({ at: z.array(z.enum(['team', 'farm', 'abroad', 'free', 'done'])), league: z.array(z.enum(['nfl', 'nba', 'wnba'])), role: z.array(role), pos: strings, season: range, after: range, wear: range, habit: range, kin: range, earned: range, who: z.array(z.enum(['none', 'planner', 'friend'])), spend: z.array(z.enum(['saver', 'steady', 'star'])), left: range }).partial(),
+  hands: range, aero: z.strictObject({ kind: z.array(aeroKind), stage: z.array(aeroStage), gate: z.boolean(), build: z.array(aeroBuild), clear: z.array(z.enum(['none', 'waiting', 'held', 'review', 'denied', 'lapsed'])), judge: range, health: range, madeup: z.boolean(), step: range, path: z.enum(['tech', 'lead', 'space']), stock: range }).partial(),
   safety: range, commute: range, placeCondition: range, landlordCare: range, mates: range, carCare: strings, homeCare: strings, habit: z.record(z.string(), range), last: z.record(z.string(), range),
 }).partial()
 const kidStats = z.partialRecord(z.enum(['health', 'happiness', 'smarts', 'looks', 'discipline']), z.number())
@@ -37,7 +41,7 @@ const fx = z.strictObject({
   family: z.union([z.literal(-1), z.literal(1)]), baby: z.boolean(), newSchool: z.boolean(), pop: z.number(), prof: z.number(), club: z.string(), skill: z.number(), fit: z.number(), scout: z.number(),
   pro: z.strictObject({ kin: z.number().min(-1).max(0.3), habit: z.number().min(-0.9).max(1), fans: z.number(), chem: z.number(), wear: z.number(), who: z.enum(['none', 'planner', 'friend']), held: z.number().min(0).max(1), points: z.number() }).partial(),
   car: z.strictObject({ condition: z.number().min(20).max(100), note: z.string() }), found: z.boolean(),
-  poach: z.number().min(0).max(0.6), track: z.string(),
+  poach: z.number().min(0).max(0.6), track: z.string(), aero: z.strictObject({ judge: z.number().min(-12).max(12), health: z.number().min(-40).max(40), slip: z.literal(1), cancel: z.boolean(), clear: z.enum(['review', 'held']), stock: z.number().min(-1).max(3), join: z.boolean(), lead: z.boolean(), flew: z.boolean() }).partial(),
   firm: z.strictObject({ rep: z.number(), places: z.number().int(), base: z.number(), fund: amount }).partial(),
   rentPct: z.number(), placeCondition: z.number(), placeSafety: z.number(), out: z.boolean(), neighbor: z.enum(['next', 'upstairs']),
 }).partial()
@@ -80,7 +84,7 @@ export const jobsFile = z.looseObject({ special: z.array(career).min(1), exams: 
 const track = z.strictObject({
   id: z.string().regex(/^[a-z0-9_]+$/), family: z.string(), careers: strings.min(1), name: z.string().max(34), tag: z.string().max(26), blurb: z.string(), pay: z.number().min(0.8).max(1.4), stress: z.number().min(-15).max(12), hours: z.number().min(-18).max(10), after: z.number().int().min(0), needs: cond, near: z.array(z.string()), layoff: z.number(),
   slump: z.number().optional(), trend: z.record(z.string(), z.number()).optional(), base: strings.optional(), title: z.string().optional(), fellow: z.number().int().optional(), impact: z.number().optional(), joy: z.number().optional(), rel: z.number().optional(), danger: share.optional(), hurt: z.string().optional(),
-  boost: z.strictObject({ license: z.string(), pay: share }).optional(), exits: z.array(z.strictObject({ to: z.string(), level: z.number().int(), years: z.number().int().min(1), why: z.string(), perf: z.number().optional() })), ...cited,
+  boost: z.strictObject({ license: z.string().optional(), degree: z.string().optional(), pay: share }).refine(b => !b.license !== !b.degree, 'a boost comes from a license or a degree').optional(), hide: z.boolean().optional(), exits: z.array(z.strictObject({ to: z.string(), level: z.number().int(), years: z.number().int().min(1), why: z.string(), perf: z.number().optional() })), ...cited,
 }).refine(t => !t.danger === !t.hurt, 'danger needs a line for when it goes wrong').refine(t => !t.base === !t.title, 'a fellowship has a base and a title')
 export const tracksFile = z.strictObject({
   note: z.string(), source: src, pivot: z.strictObject({ easy: z.number(), late: z.number(), perf: z.number(), nearPerf: z.number(), ramp: z.array(share).min(2), note: z.string().optional(), ...cited }), fellow: z.strictObject({ pay, hours: z.number(), stress: z.number(), ...cited }),
@@ -141,7 +145,7 @@ export const firmsFile = z.strictObject({
 /** Cards for what happens to you. The words in braces are filled in by the engine. */
 export const newsFile = z.strictObject({
   source: z.string(), note: z.string(), ok: z.string(),
-  items: z.record(z.string(), z.strictObject({ stamp: z.string().max(14), tone: z.enum(['good', 'bad', 'plain']), title: z.string().max(40), art: z.enum(['car', 'heart', 'broken', 'candle', 'box', 'house', 'letter', 'coin', 'baby', 'rings', 'cap', 'star']), next: z.tuple([z.string(), z.string().max(20)]).optional() })),
+  items: z.record(z.string(), z.strictObject({ stamp: z.string().max(14), tone: z.enum(['good', 'bad', 'plain']), title: z.string().max(40), art: z.enum(['car', 'heart', 'broken', 'candle', 'box', 'house', 'letter', 'coin', 'baby', 'rings', 'cap', 'star', 'rocket']), next: z.tuple([z.string(), z.string().max(20)]).optional() })),
 })
 const plateRule = z.strictObject({ fact: z.string(), min: z.number().optional(), max: z.number().optional() }).refine(r => r.min !== undefined || r.max !== undefined, 'a rule needs a min or a max')
 export const guideFile = z.strictObject({
@@ -203,7 +207,7 @@ const place = { index: pay, cost: pay, pay, rent: pay, home: pay, propertyTax: s
 export const citiesFile = z.looseObject({
   levels: z.record(z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), z.strictObject({ name: z.string(), ...place, insurance: pay, ...cited })),
   cities: z.array(z.union([
-    z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), transit: z.boolean(), ...place, ...cited }),
+    z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), transit: z.boolean(), jobOnly: z.literal(true).optional(), ...place, ...cited }),
     z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), transit: z.boolean(), old: z.literal(true) }),
   ])).min(10),
 })
@@ -214,11 +218,11 @@ export const namesFile = z.strictObject({
   realEstate: z.record(z.string(), z.string()), carDealers: z.record(z.string(), z.string()), fictional: names, fictionalHospitals: names,
 })
 export const collegesFile = z.looseObject({
-  tiers: z.record(z.enum(['1', '2', '3']), z.strictObject({ gpa: z.number(), sat: z.number() })), fields: z.record(z.string(), names),
+  tiers: z.record(z.enum(['1', '2', '3']), z.strictObject({ gpa: z.number(), sat: z.number() })), fields: z.record(z.string(), names), private: z.record(z.string(), names),
   list: z.array(z.strictObject({ name: z.string(), state: z.string().length(2), tier: z.number().int().min(1).max(3), known: names, words: z.string() })).min(100),
 })
 export const familyFile = z.looseObject({ levels: z.record(z.enum(['poor', 'working', 'middle', 'upper', 'rich']), z.looseObject({ name: z.string(), detail: z.string(), homes: strings, area: z.string(), school: z.string(), allowance: z.tuple([z.number(), z.number()]) })) })
-export const clubsFile = z.looseObject({ clubs: z.array(z.strictObject({ id: z.string(), name: z.string(), where: z.array(z.enum(['middle', 'high', 'college', 'med'])).min(1), hours: z.number(), cost: z.number(), detail: z.string(), pop: z.number(), needs: cond.optional(), fx: byStat(z.number()), network: z.number().optional(), impact: z.number().optional(), research: z.number().optional() })).min(6) })
+export const clubsFile = z.looseObject({ clubs: z.array(z.strictObject({ id: z.string(), name: z.string(), where: z.array(z.enum(['middle', 'high', 'college', 'med'])).min(1), hours: z.number(), cost: z.number(), detail: z.string(), pop: z.number(), needs: cond.optional(), fx: byStat(z.number()), network: z.number().optional(), impact: z.number().optional(), research: z.number().optional(), hands: z.literal(1).optional() })).min(6) })
 const scene = z.enum(['middle', 'high', 'college'])
 export const socialFile = z.strictObject({
   source: src, note: z.string(), pop: z.record(z.string(), z.number()), words: z.array(z.strictObject({ at: z.number(), name: z.string().max(24) })).min(4),
@@ -275,6 +279,28 @@ export function walkSources(file: string, node: unknown): { missing: string[]; n
   visit(node, '', null)
   return { missing: missing.map(p => `${file}: ${p}`), notes }
 }
+
+const rows = z.array(z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high')).refine(l => l.every((r, i) => !i || r[1] > l[i - 1][1]), 'every step pays more than the last')
+const leadTitles = z.tuple([z.string(), z.string(), z.string(), z.tuple([z.string(), z.string()]), z.string()])
+const said = strings.min(2)
+/** Aerospace: who hires, what they call you, the programs, the clearance and the words. */
+export const aeroFile = z.strictObject({
+  note: z.string(), ...cited, majors: strings, moments: z.strictObject({ source: src, odds: share, gate: share }),
+  kinds: z.record(aeroKind, z.strictObject({
+    name: z.string(), short: z.string(), blurb: z.string(), hours: z.number(), stress: z.number(), layoff: pay, clear: z.number().int().nullable(), clearPay: share, pace: z.array(z.number().int().min(1)).length(6), gpa: z.number().nullable(), hands: z.boolean().optional(), madeup: z.boolean().optional(),
+    pay: rows, lead: rows.length(5), ...cited,
+  })),
+  employers: z.array(z.strictObject({
+    id: z.string(), name: z.string(), kind: aeroKind, types: z.array(aeroBuild).min(1), cities: strings.min(1), titles: strings.min(4).max(8), lead: leadTitles, pay: rows.optional(), centers: z.record(z.string(), z.string()).optional(),
+    early: z.strictObject({ title: z.string(), pay }).optional(), pace: z.array(z.number().int().min(1)).length(6).optional(), stock: z.strictObject({ share, open: z.boolean() }).optional(), ...cited,
+  }).refine(e => !e.pay || e.pay.length === e.titles.length, 'a pay row for every title')).min(12),
+  builds: z.record(aeroBuild, z.strictObject({ noun: z.string(), test: z.string(), testPlain: z.string(), fly: z.string(), flew: z.string(), scrub: z.string() })),
+  what: z.record(z.string(), z.partialRecord(aeroBuild, strings.min(1))), programs: strings.min(20), suppliers: strings.min(4), startups: strings.min(6),
+  stages: z.array(z.strictObject({ id: aeroStage, name: z.string(), plain: z.string(), gate: z.string(), short: z.string() })).length(6), lines: z.record(z.string(), said),
+  judge: z.looseObject({ source: src }), startup: z.looseObject({ source: src }), clear: z.looseObject({ source: src }), moves: z.looseObject({ source: src }), cards: z.record(z.enum(['clear', 'fork', 'chief']), z.record(z.string(), z.string())), say: z.record(z.string(), strings.min(1)), meaning: z.looseObject({ source: src }), intern: z.looseObject({ source: src }),
+  schools: z.strictObject({ note: z.string(), ...cited, list: z.array(z.strictObject({ name: z.string(), type: z.enum(['out_state', 'private', 'ivy']), words: z.string() })).min(4) }),
+  terms: z.array(z.strictObject({ word: z.string(), match: z.string().optional(), plain: z.string().max(130) })).min(50),
+})
 
 const activity = { id: z.string(), name: z.string(), detail: z.string(), hours: z.number().min(0), cost: z.number().min(0), done: z.array(z.string()) }
 export const activitiesFile = z.looseObject({

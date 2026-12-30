@@ -38,6 +38,7 @@
     "FL": { "rate": 0, "high": 0, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" },
     "TX": { "rate": 0, "high": 0, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" },
     "NV": { "rate": 0, "high": 0, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" },
+    "AL": { "rate": 0.043, "high": 0.05, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/", "check": "The top rate is 5%. The lower number is what a middle income really pays, and it is our estimate." },
     "TN": { "rate": 0, "high": 0, "source": "https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/" },
     "NJ": { "rate": 0.035, "high": 0.0637, "source": "tuning", "check": "Blended rate, not the real brackets" },
     "IL": { "rate": 0.0495, "high": 0.0495, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },

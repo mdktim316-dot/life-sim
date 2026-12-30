@@ -125,6 +125,27 @@ export interface Career {
   partProgress?: { employer: string; years: number; extra: number }
   best?: { sales: number; places: number; name: string } // the most a business of yours ever did
   part: string | null // part-time job. edu.hours says how many hours, student or not
+  /** Aerospace: judgment, the program, the clearance and the stock. Null until the first aerospace job */
+  aero: Aero | null
+}
+export type AeroKind = 'defense' | 'commercial' | 'space' | 'gov' | 'startup'
+export type AeroBuild = 'aircraft' | 'engine' | 'rocket' | 'craft'
+/** What you are building. stage is a row in aero.json, years how long it has been there, health how ready it is from 0 to 100. */
+export interface AeroProgram { name: string; what: string; build: AeroBuild; stage: number; years: number; health: number; since: number; own: number }
+/** state is where the clearance stands. since and until are turns: when it started, and when the answer comes. */
+export interface Clearance { state: 'none' | 'waiting' | 'held' | 'review' | 'denied' | 'lapsed'; since: number; until: number; lied: boolean; issue: string }
+export interface AeroStock { employer: string; value: number; window: boolean; flew: boolean }
+export interface Aero {
+  judge: number // engineering judgment, 0 to 100
+  program: AeroProgram | null
+  clear: Clearance
+  stock: AeroStock[]
+  step: number // the highest technical step you have held
+  away: number // years since you last did technical work
+  school: { id: 'ms' | 'tps'; left: number } | null // on top of the job
+  chief: 'chief' | 'director' | null
+  flights: number // first flights you were part of
+  missions: number // as an astronaut
 }
 
 export type LoanKind = 'federal' | 'grad' | 'private' | 'auto' | 'home' | 'personal' | 'medical' | 'practice'
@@ -226,7 +247,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'careTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college'
+  id: string; why?: string; kind: 'strain' | 'careTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -303,6 +324,7 @@ export type Action =
   | { t: 'askTrade' }
   | { t: 'hangUp' }
   | { t: 'track'; id: string | null }
+  | { t: 'aero'; id: string }
   | { t: 'line'; careerId: string }
   | { t: 'study'; value: Study }
   | { t: 'tutor'; value: boolean }
@@ -429,6 +451,10 @@ export interface Cond {
   play?: { at?: Pro['at'][]; league?: League[]; role?: TeamRole[]; pos?: string[]; season?: Range; after?: Range; wear?: Range; habit?: Range; kin?: Range; earned?: Range; who?: Pro['who'][]; spend?: Spend[]; left?: Range }
   /** Your own business: how many places it has, and whether a grown child works in it */
   places?: Range; kin?: boolean
+  /** Years on a student rocket, airplane or wind tunnel */
+  hands?: Range
+  /** An aerospace job: what sort of employer, where the program is, whether a review comes next year, and where the clearance stands */
+  aero?: { kind?: AeroKind[]; stage?: string[]; gate?: boolean; build?: AeroBuild[]; clear?: Clearance['state'][]; judge?: Range; health?: Range; madeup?: boolean; step?: Range; path?: 'tech' | 'lead' | 'space'; stock?: Range }
 }
 /** A fixed number, a random range, a share of something you have, or a named amount like "-cost" or "cost*0.5". */
 export type Amount = number | string | Range | { income?: number; cash?: number; brokerage?: number; min?: number; max?: number }
@@ -448,6 +474,8 @@ export interface Fx {
   /** The place you rent: what it costs, what shape it is in, how safe the block is. out means you have to leave it, neighbor turns the one next door into a friend */
   /** Another employer makes you an offer this much over what you make. track moves you into a specialty for free */
   poach?: number; track?: string
+  /** Aerospace: judgment, how ready the program is, a lost year, a canceled program, the clearance, the stock, a job at the startup in the event, or a move into management */
+  aero?: { judge?: number; health?: number; slip?: 1; cancel?: boolean; clear?: 'review' | 'held'; stock?: number; join?: boolean; lead?: boolean; flew?: boolean }
   /** Your business: word of mouth, places opened or lost, what one place makes, and money left inside it */
   firm?: { rep?: number; places?: number; base?: number; fund?: Amount }
   rentPct?: number; placeCondition?: number; placeSafety?: number; out?: boolean; neighbor?: 'next' | 'upstairs'

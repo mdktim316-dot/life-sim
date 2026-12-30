@@ -1,6 +1,6 @@
 {
   "source": "tuning",
-  "note": "One club at a time. Football and basketball are teams with their own page, in sports.json. hours is per week in season. fx are added each year you stay in. years in any club count toward selective colleges. pop is what it does for how well known you are, and needs is what it takes to get in.",
+  "note": "One club at a time. Football and basketball are teams with their own page, in sports.json. hours is per week in season. fx are added each year you stay in. years in any club count toward selective colleges. pop is what it does for how well known you are, needs is what it takes to get in, and hands counts a year of building real things, which space companies ask for.",
   "clubs": [
     { "id": "band", "name": "Band or choir", "where": ["middle", "high"], "hours": 6, "cost": 300, "detail": "Early rehearsals and one uniform that never fits.", "pop": -1, "fx": { "smarts": 0.6, "happiness": 1.6, "discipline": 0.9 } },
     { "id": "robotics", "name": "Robotics", "where": ["middle", "high"], "hours": 6, "cost": 150, "detail": "Weekends in the shop classroom.", "pop": -3, "fx": { "smarts": 1.8, "discipline": 0.4 } },
@@ -11,6 +11,9 @@
     { "id": "career", "name": "A career club", "where": ["college"], "hours": 5, "cost": 100, "detail": "Resume nights, mock interviews and alumni who answer email.", "pop": 0, "fx": { "discipline": 0.6 }, "network": 13 },
     { "id": "greek", "name": "Greek life", "where": ["college"], "hours": 8, "cost": 2200, "detail": "Instant friends, dues, and a network that outlasts college.", "needs": { "pop": [40, null] }, "pop": 12, "fx": { "happiness": 3, "health": -0.8, "reputation": 0.4 }, "network": 9 },
     { "id": "intramural", "name": "Intramural sports", "where": ["college", "med"], "hours": 4, "cost": 60, "detail": "Tuesday nights, no scouts, real competition.", "pop": 3, "fx": { "health": 1.8, "happiness": 1.4 }, "network": 2 },
-    { "id": "research", "name": "A research lab", "where": ["college", "med"], "hours": 8, "cost": 0, "detail": "Unpaid hours for a professor who writes strong letters.", "pop": -2, "fx": { "smarts": 1.3, "discipline": 0.6 }, "network": 6, "research": 1 }
+    { "id": "research", "name": "A research lab", "where": ["college", "med"], "hours": 8, "cost": 0, "detail": "Unpaid hours for a professor who writes strong letters.", "pop": -2, "fx": { "smarts": 1.3, "discipline": 0.6 }, "network": 6, "research": 1 },
+    {"id": "rocket_team", "name": "Rocket team", "where": ["college"], "hours": 10, "cost": 250, "detail": "A student rocket, a rented trailer and a week in the Texas desert every June.", "needs": {"major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"]}, "pop": 0, "fx": {"smarts": 1.2, "discipline": 0.8, "happiness": 0.8}, "network": 6, "hands": 1},
+    {"id": "dbf", "name": "Design/Build/Fly", "where": ["college"], "hours": 9, "cost": 200, "detail": "Your team designs, builds and flies one small airplane against ninety other schools.", "needs": {"major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"]}, "pop": 0, "fx": {"smarts": 1.1, "discipline": 0.9, "happiness": 0.8}, "network": 6, "hands": 1},
+    {"id": "wind_tunnel", "name": "Wind tunnel lab", "where": ["college"], "hours": 8, "cost": 0, "detail": "Models, smoke and very careful notes for a professor who reads them.", "needs": {"major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"]}, "pop": -1, "fx": {"smarts": 1.4, "discipline": 0.7}, "network": 6, "research": 1, "hands": 1}
   ]
 }

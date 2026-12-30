@@ -11,6 +11,7 @@ import { refreshOpenings, workYear } from './systems/career'
 import { cpaYear } from './careers/accounting'
 import { examsYear } from './careers/license'
 import { researchYear } from './careers/medicine'
+import { aeroYear } from './careers/aero'
 import { carsYear } from './systems/cars'
 import { homesYear } from './systems/homes'
 import { childMoney, creditYear, moneyYear } from './systems/money'
@@ -66,6 +67,7 @@ export function advanceYear(life: Life) {
     work.other += stipend + (inSchool ? 0 : side) + kinMoney(life) + life.sport.nil
     cpaYear(life)
     examsYear(life)
+    aeroYear(life)
 
     let carCosts = carsYear(life)
     if (!life.garage.length && !life.edu.current) carCosts += cityById(life.city).transit ? balance(life).transit.cityCost : balance(life).transit.noCarCost

@@ -1,12 +1,13 @@
 // What came of a decision: the answer, what it changed and why. Worked out from the life before and after, so nothing extra is saved.
 import text from '../data/results.json'
-import { NEWS, PROS, SPORTS, sportPos, ACTIVITIES, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
+import { NEWS, PROS, SPORTS, sportPos, ACTIVITIES, AERO, HOMES, LOANS, LOVE, balance, careerById, carName, cityById, clubById, eventById, gradProgram, majorById, trackById, type Track } from './data'
 import type { Action, Big, Life, Person, Place, StatKey } from './types'
 import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from './util'
 import { currentGpa } from './cond'
 import { atLeast, whole, type Need, type Standing } from './req'
 import { entryStanding, promotionStanding, raiseStanding } from './standing'
 import { bossOf, bossStanding, firmOf, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf, teamOf } from './firms'
+import { aeroMoves, astronautOdds } from './careers/aero'
 import { effortOf, openingStanding, payTop, perfTarget } from './systems/career'
 import { carQuote, incomeForLender } from './systems/cars'
 import { findListing } from './systems/dealers'
@@ -106,6 +107,7 @@ export function checklist(life: Life, action: Action): Need[] {
     case 'rent': { const r = rentals(life).find(x => x.id === action.id); return r ? of(rentalStanding(life, r)) : [] }
     case 'couch': return of(couches(life).find(c => c.p.id === action.who)?.standing)
     case 'track': return action.id ? of(trackStanding(life, trackById(action.id))) : []
+    case 'aero': return of(aeroMoves(life).find(m => m.id === action.id)?.standing)
     case 'line': return of(lineMoves(life).find(l => l.careerId === action.careerId)?.standing)
     case 'askRaise': return life.career.job ? of(raiseStanding(life, payTop(life))) : []
     case 'grow': return firmOf(life) ? of(openStanding(life, action.n, action.pay)) : []
@@ -160,6 +162,13 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
       const t = trackById(action.id)
       if (b.career.training) return { key: 'training', tone: 'good', words: trainingWords(b) }
       return trackOf(b)?.id !== t.id ? no() : { key: trackOf(a) ? 'moved' : 'yes', tone: 'good', words: { name: trackOf(a) ? inline(t.name) : t.name, reason: trackOf(a) ? moveCost(a, t).line : `${trackWords(t)}.${climbs(t)} ${t.exits.length ? 'It also opens doors later. They are listed with your specialty.' : ''}` } }
+    }
+    case 'aero': {
+      const [id, who] = action.id.split(':')
+      if (id === 'clear') return b.pending.length > a.pending.length ? null : no()
+      if (id === 'astronaut') return b.career.job?.careerId === 'astronaut' ? { key: 'astronaut', tone: 'good' } : { key: 'passed', tone: 'plain', words: { odds: pct(astronautOdds(a)) } }
+      const m = AERO.moves
+      return { key: id, tone: 'good', words: { company: who ?? '', title: inline(b.career.job?.title ?? ''), years: String(m.night.years), hours: String(m.night.hours), pay: pct(trackById('aero_test').boost!.pay) } }
     }
     case 'line': return b.career.job?.careerId === action.careerId ? yes({ name: inline(careerById(action.careerId).name), reason: lineMoves(a).find(l => l.careerId === action.careerId)?.line ?? '' }) : no()
     case 'quitJob': return yes({ employer: a.career.job!.employer }, 'plain')
@@ -343,6 +352,7 @@ function choiceResult(a: Life, b: Life, option: string): Result {
     if (pro.at === 'abroad') return make(CARDS.market.abroad, 'plain', words)
     return make(CARDS.market[pro.team === was.team && was.at === 'team' ? 'stayed' : 'signed'], 'good', words)
   }
+  if (card.kind === 'aero') return make(CARDS.aero[option], option === 'yes' || option === 'leave' || option === 'no' || option === 'later' ? 'plain' : 'good', { title: withArticle(b.career.job?.title ?? '') })
   if (card.kind === 'track') {
     const t = trackOf(b)
     if (b.career.training) return make(CARDS.track.training, 'good', trainingWords(b))

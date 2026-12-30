@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { newLife, step, type Life } from '../src/engine'
-import { EVENTS, TRACKING, TRACKS, careerById, trackById, type Track } from '../src/engine/data'
+import { AERO, EVENTS, TRACKING, TRACKS, careerById, trackById, type Track } from '../src/engine/data'
 import { meets } from '../src/engine/cond'
 import { entryStanding, promotionStanding } from '../src/engine/standing'
 import { advanceYear } from '../src/engine/advance'
 import { resolveEvent } from '../src/engine/systems/events'
 import { payBand } from '../src/engine/systems/career'
-import { exits, familyOf, fullTitle, lineMoves, moveCost, payAfter, pickTrack, switchLine, trackLoad, trackOf, trackStanding, trackYears } from '../src/engine/systems/tracks'
+import { exits, familyOf, fullTitle, lineMoves, moveCost, payAfter, pickTrack, switchLine, trackLoad, trackOf, trackStanding, trackYears, tracksFor } from '../src/engine/systems/tracks'
+import { aeroLoad, joinAero } from '../src/engine/careers/aero'
 import { resultOf, settingLine } from '../src/engine/result'
 import { babySetup, worker } from './helpers'
 
@@ -17,20 +18,21 @@ function able(t: Track, careerId = t.careers[0], level = Math.min(1, careerById(
   life.age = life.turn = 36
   for (const k of ['smarts', 'health', 'reputation', 'happiness'] as const) life.stats[k] = 82
   life.stats.stress = 35
-  c.exp = { [familyOf(t).group]: 6, [careerById(careerId).group]: 6 }
+  c.exp = { [familyOf(t).group]: 8, [careerById(careerId).group]: 8 }
   c.hard = { ...c.exp }
   c.expYears = 10
   c.licenses = ['cpa', 'physician', 'attorney', 'nurse', 'nurse_practitioner', 'journeyman', 'master_electrician', 'commercial_pilot', 'pe']
   life.edu.network = 80
   life.edu.degrees[0].gpa = 3.8
   if (t.base) c.job!.specialty = life.edu.specialty = t.base[0]
+  if (careerId.startsWith('aerospace')) Object.assign(c.job!, { pool: 'aero_defense', employer: 'Lockheed Martin' }), joinAero(life, null, true)
   c.job!.pay = Math.round(payBand(life, careerId, level, life.city, c.job!.specialty)[1])
   return life
 }
 
 describe('specialties', () => {
   it('can every one be picked by someone who meets the list, and does what it says', () => {
-    for (const t of TRACKS) for (const careerId of t.careers) {
+    for (const t of TRACKS.filter(x => !x.hide)) for (const careerId of t.careers) {
       const life = able(t, careerId)
       expect(trackStanding(life, t).status, `${t.id} in ${careerId}`).toBe('ready')
       const before = life.career.job!.pay
@@ -42,10 +44,18 @@ describe('specialties', () => {
         expect(life.career.job!.pay).toBeLessThan(before)
       } else {
         expect(trackOf(life)?.id).toBe(t.id)
-        expect(trackLoad(life)).toEqual({ hours: t.hours, stress: t.stress })
+        expect(trackLoad(life)).toEqual({ hours: t.hours + aeroLoad(life).hours, stress: t.stress + aeroLoad(life).stress })
         expect(fullTitle(life)).toContain(t.title ?? t.tag)
       }
     }
+  })
+  it('keeps one that moved into its own career for the people who already have it', () => {
+    const old = TRACKS.filter(t => t.hide)
+    expect(old.map(t => t.id)).toEqual(['aerospace'])
+    const life = able(old[0])
+    expect(tracksFor(life)).not.toContain(old[0])
+    life.career.track = 'aerospace'
+    expect(tracksFor(life)).toContain(old[0])
   })
   it('pays a doctor less during a fellowship and more after it', () => {
     for (const t of TRACKS.filter(x => x.fellow && x.pay > 1.05)) {
@@ -147,6 +157,9 @@ describe('specialties', () => {
       life.career.track = tid
       life.career.job!.years = 9
       life.career.trackYears[tid] = 4
+      const a = e.when.aero
+      const p = life.career.aero?.program
+      if (p && a) Object.assign(p, { stage: a.stage ? AERO.stages.findIndex(s => s.id === a.stage![0]) : p.stage, build: a.build?.[0] ?? p.build })
       if (e.when.economy) life.world.phase = e.when.economy[0] as Life['world']['phase']
       for (const [k, r] of Object.entries(e.when.stats ?? {})) life.stats[k as 'stress'] = Math.max(life.stats[k as 'stress'], r![0])
       expect(meets(life, e.when), `${e.id} for ${tid}`).toBe(true)

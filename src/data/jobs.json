@@ -1267,8 +1267,8 @@
       "joy": 3,
       "source": "tuning",
       "entries": [
-        { "level": 0, "when": { "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "computer_engineering"] } },
-        { "level": 1, "when": { "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "computer_engineering"], "exp": { "engineering": 2 } } },
+        { "level": 0, "when": { "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "electrical_engineering", "computer_engineering", "aerospace_engineering"] } },
+        { "level": 1, "when": { "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "electrical_engineering", "computer_engineering", "aerospace_engineering"], "exp": { "engineering": 2 } } },
         { "level": 2, "when": { "license": ["pe"], "exp": { "engineering": 5 } } },
         { "level": 3, "when": { "license": ["pe"], "exp": { "engineering": 9 }, "perf": [70, null], "hard": { "engineering": 4 } } }
       ],
@@ -1873,6 +1873,166 @@
         {"id": "assistant_gm", "title": "Assistant general manager", "pay": [380000, 650000, 1300000], "minYears": 4, "stress": 61, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": {"hard": {"sports": 5}, "edu": ["bachelor", "master", "professional"]}},
         {"id": "gm", "title": "General manager", "pay": [2000000, 3500000, 8000000], "minYears": 99, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": {"hard": {"sports": 8}, "stats": {"reputation": [60, null]}}, "odds": 0.05, "seat": "The owner picks the general manager.", "passed": "The owner hired from outside."}
       ]
+    },
+    {
+      "id": "aerospace",
+      "group": "aerospace",
+      "name": "Aerospace engineering",
+      "effort": "general",
+      "blurb": "Airplanes, rockets, satellites and the thousand quiet reasons they work. No PE license needed here.",
+      "cityAdjust": 0.2,
+      "layoff": 0.02,
+      "match": {"rate": 0.5, "upTo": 0.08},
+      "impact": 1.3,
+      "joy": 5,
+      "source": "https://www.bls.gov/ooh/architecture-and-engineering/aerospace-engineers.htm",
+      "pools": [
+        {"pool": "aero_defense", "weight": 30, "shift": 0, "stress": -2},
+        {"pool": "aero_commercial", "weight": 26, "shift": 0, "stress": 0},
+        {"pool": "aero_space", "weight": 20, "shift": 0, "stress": 8},
+        {"pool": "aero_gov", "weight": 14, "shift": 0, "stress": -5},
+        {"pool": "aero_startup", "weight": 10, "shift": 0, "stress": 11}
+      ],
+      "entries": [
+        {"level": 0, "when": {"edu": ["bachelor", "master", "professional"], "major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"]}},
+        {"level": 1, "when": {"degree": ["aero_ms", "aero_phd"]}},
+        {"level": 1, "when": {"edu": ["bachelor", "master", "professional"], "major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"], "exp": {"aerospace": 2}}},
+        {"level": 1, "when": {"edu": ["bachelor", "master", "professional"], "major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"], "exp": {"engineering": 3}}},
+        {"level": 2, "when": {"degree": ["aero_phd"]}},
+        {"level": 2, "when": {"edu": ["bachelor", "master", "professional"], "major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"], "exp": {"aerospace": 5}, "perf": [55, null]}},
+        {"level": 3, "when": {"edu": ["bachelor", "master", "professional"], "major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"], "exp": {"aerospace": 9}, "perf": [63, null], "hard": {"aerospace": 2}}},
+        {"level": 4, "when": {"edu": ["bachelor", "master", "professional"], "major": ["aerospace_engineering", "mechanical_engineering", "electrical_engineering", "computer_engineering"], "exp": {"aerospace": 13}, "perf": [69, null], "hard": {"aerospace": 4}}}
+      ],
+      "levels": [
+        {"id": "s1", "title": "Associate engineer", "pay": [70000, 81000, 95000], "minYears": 2, "stress": 45, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 46},
+        {"id": "s2", "title": "Engineer", "pay": [88000, 102000, 120000], "minYears": 3, "stress": 47, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 54},
+        {"id": "s3", "title": "Senior engineer", "pay": [109000, 130000, 154000], "minYears": 4, "stress": 49, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 62},
+        {"id": "s4", "title": "Staff engineer", "pay": [130000, 152000, 180000], "minYears": 4, "stress": 51, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 68, "needs": {"hard": {"aerospace": 2}}},
+        {"id": "s5", "title": "Senior staff engineer", "pay": [154000, 180000, 214000], "minYears": 4, "stress": 53, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 72, "needs": {"hard": {"aerospace": 4}, "aero": {"judge": [56, null]}}},
+        {"id": "s6", "title": "Principal engineer", "pay": [182000, 208000, 242000], "minYears": 5, "stress": 55, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 75, "needs": {"hard": {"aerospace": 6}, "aero": {"judge": [62, null]}}},
+        {"id": "s7", "title": "Fellow", "pay": [208000, 236000, 276000], "minYears": 5, "stress": 57, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 77, "needs": {"hard": {"aerospace": 9}, "aero": {"judge": [70, null]}, "stats": {"reputation": [60, null]}}},
+        {"id": "s8", "title": "Senior fellow", "pay": [234000, 268000, 318000], "minYears": 99, "stress": 58, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "needs": {"hard": {"aerospace": 12}, "aero": {"judge": [78, null]}, "stats": {"reputation": [68, null]}}, "seat": "The other Fellows read your record and vote.", "passed": "The Fellows picked somebody else this year."}
+      ]
+    },
+    {
+      "id": "aerospace_mgmt",
+      "group": "aerospace",
+      "name": "Aerospace management",
+      "effort": "general",
+      "blurb": "You stop signing drawings and start signing for the people who do.",
+      "cityAdjust": 0.2,
+      "layoff": 0.026,
+      "match": {"rate": 0.5, "upTo": 0.08},
+      "impact": 1.2,
+      "joy": 2,
+      "source": "tuning",
+      "check": "There is no public pay table for these jobs. The ranges are our estimate, set above the technical step they usually come from.",
+      "pools": [
+        {"pool": "aero_defense", "weight": 30, "shift": 0, "stress": -2},
+        {"pool": "aero_commercial", "weight": 26, "shift": 0, "stress": 0},
+        {"pool": "aero_space", "weight": 20, "shift": 0, "stress": 8},
+        {"pool": "aero_gov", "weight": 14, "shift": 0, "stress": -5},
+        {"pool": "aero_startup", "weight": 10, "shift": 0, "stress": 11}
+      ],
+      "entries": [
+        {"level": 0, "when": {"exp": {"aerospace": 6}, "perf": [60, null], "hard": {"aerospace": 1}}},
+        {"level": 1, "when": {"degree": ["mba"], "exp": {"aerospace": 7}, "perf": [62, null]}}
+      ],
+      "levels": [
+        {"id": "lead", "title": "Engineering lead", "pay": [126000, 148000, 176000], "minYears": 3, "stress": 53, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 60},
+        {"id": "manager", "title": "Engineering manager", "pay": [148000, 174000, 206000], "minYears": 4, "stress": 56, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 66, "needs": {"hard": {"aerospace": 3}}},
+        {"id": "senior", "title": "Senior engineering manager", "pay": [176000, 204000, 240000], "minYears": 4, "stress": 59, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 71, "needs": {"hard": {"aerospace": 5}}},
+        {"id": "chief", "title": "Chief engineer or program director", "pay": [210000, 248000, 300000], "minYears": 5, "stress": 62, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "ready": 75, "needs": {"hard": {"aerospace": 7}, "aero": {"judge": [62, null]}}},
+        {"id": "vp", "title": "Vice president of engineering", "pay": [280000, 350000, 460000], "minYears": 99, "stress": 65, "source": "tuning", "check": "The employer's own pay table in aero.json is what you are paid. This row is only for looking the ladder up.", "needs": {"hard": {"aerospace": 10}, "stats": {"reputation": [66, null]}}, "seat": "The president of the division picks one person.", "passed": "The job went to somebody from another program."}
+      ]
+    },
+    {
+      "id": "professor",
+      "group": "academia",
+      "name": "Engineering professor",
+      "effort": "general",
+      "blurb": "Six years to earn the job for life, and then twenty more of the same hallway.",
+      "cityAdjust": 0.4,
+      "layoff": 0.004,
+      "match": {"rate": 0.5, "upTo": 0.08},
+      "impact": 2.2,
+      "joy": 5,
+      "source": "https://www.aaup.org/sites/default/files/AAUP-2022-SurveyTables.pdf",
+      "check": "The AAUP average for an assistant professor was $93,116 in 2021 to 2022. Engineering pays more, and the rest is our estimate.",
+      "pools": [
+        {"pool": "university", "weight": 1, "shift": 0, "stress": 0}
+      ],
+      "entries": [
+        {"level": 0, "when": {"degree": ["aero_phd"]}},
+        {"level": 1, "when": {"degree": ["aero_phd"], "exp": {"aerospace": 10}, "perf": [70, null], "hard": {"aerospace": 4}}}
+      ],
+      "levels": [
+        {"id": "assistant", "title": "Assistant professor", "pay": [98000, 110000, 126000], "minYears": 5, "stress": 52, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64, "maxYears": 7},
+        {"id": "associate", "title": "Associate professor", "pay": [118000, 134000, 156000], "minYears": 6, "stress": 48, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 70, "needs": {"hard": {"academia": 2}}},
+        {"id": "full", "title": "Professor", "pay": [150000, 176000, 215000], "minYears": 7, "stress": 47, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 77, "needs": {"hard": {"academia": 5}}},
+        {"id": "chair", "title": "Endowed chair", "pay": [205000, 245000, 310000], "minYears": 99, "stress": 49, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": {"hard": {"academia": 8}, "stats": {"reputation": [66, null]}}, "seat": "A donor’s name comes with it, and a committee decides.", "passed": "The committee gave the chair to somebody from outside."}
+      ]
+    },
+    {
+      "id": "space_startup",
+      "group": "aerospace",
+      "name": "Rocket company",
+      "effort": "owner",
+      "blurb": "Your name on the hangar, eighteen months of money and one engine that has to work.",
+      "cityAdjust": 0.6,
+      "layoff": 0.2,
+      "match": {"rate": 0, "upTo": 0},
+      "impact": 2,
+      "joy": 7,
+      "selfEmployed": true,
+      "swing": 0.12,
+      "startCost": 60000,
+      "sale": 2,
+      "brand": "{last} Aerospace",
+      "source": "tuning",
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates.",
+      "pools": [
+        {"pool": "self", "weight": 1, "shift": 0, "stress": 0}
+      ],
+      "entries": [
+        {"level": 0, "when": {"exp": {"aerospace": 6}, "cash": [60000, null]}}
+      ],
+      "levels": [
+        {"id": "founder", "title": "Rocket company founder", "pay": [18000, 34000, 54000], "minYears": 3, "stress": 67, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 71},
+        {"id": "funded", "title": "Funded founder", "pay": [115000, 145000, 180000], "minYears": 3, "stress": 69, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 76, "needs": {"hard": {"aerospace": 4}}, "sale": 9},
+        {"id": "growth", "title": "Chief executive of a launch company", "pay": [200000, 255000, 330000], "minYears": 4, "stress": 70, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 78, "needs": {"hard": {"aerospace": 7}}, "sale": 28},
+        {"id": "public", "title": "Chief executive of a public space company", "pay": [440000, 670000, 1350000], "minYears": 99, "stress": 71, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": {"hard": {"aerospace": 10}}, "sale": 27}
+      ]
+    },
+    {
+      "id": "aero_consulting",
+      "group": "aerospace",
+      "name": "Aerospace consulting",
+      "effort": "owner",
+      "blurb": "You sell what you know by the hour, to people who found out they need it.",
+      "cityAdjust": 0.6,
+      "layoff": 0.05,
+      "match": {"rate": 0, "upTo": 0},
+      "impact": 1,
+      "joy": 4,
+      "selfEmployed": true,
+      "swing": 0.14,
+      "startCost": 25000,
+      "sale": 0.9,
+      "brand": "{last} Aero Consulting",
+      "source": "tuning",
+      "check": "Start-up cost, income, sale price and the odds of closing are our estimates.",
+      "pools": [
+        {"pool": "self", "weight": 1, "shift": 0, "stress": 0}
+      ],
+      "entries": [
+        {"level": 0, "when": {"exp": {"aerospace": 10}, "cash": [25000, null], "stats": {"reputation": [50, null]}}}
+      ],
+      "levels": [
+        {"id": "solo", "title": "Independent consultant", "pay": [105000, 150000, 215000], "minYears": 3, "stress": 50, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 64},
+        {"id": "small", "title": "Consulting firm owner", "pay": [165000, 225000, 320000], "minYears": 4, "stress": 54, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 72, "needs": {"hard": {"aerospace": 4}}, "sale": 1.4},
+        {"id": "group", "title": "Engineering firm owner", "pay": [260000, 360000, 540000], "minYears": 99, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "needs": {"hard": {"aerospace": 8}}, "sale": 2.2}
+      ]
     }
   ],
   "special": [
@@ -1923,6 +2083,32 @@
         {"id": "captain", "title": "Team captain", "pay": [300000, 30000000, 50000000], "minYears": 1, "stress": 57, "source": "tuning"},
         {"id": "star", "title": "Star", "pay": [500000, 45000000, 57700000], "minYears": 1, "stress": 59, "source": "tuning"}
       ]
+    },
+    {
+      "id": "astronaut",
+      "group": "aerospace",
+      "name": "Astronaut",
+      "effort": "general",
+      "blurb": "Ten seats, eight thousand people, and most of the job is on the ground.",
+      "cityAdjust": 0,
+      "onlyCities": ["houston"],
+      "layoff": 0,
+      "match": {"rate": 0.5, "upTo": 0.05},
+      "impact": 4,
+      "joy": 9,
+      "maxAge": 65,
+      "out": "You hung up the blue flight suit. They let you keep the patch.",
+      "source": "https://www.nasa.gov/humans-in-space/astronauts/astronaut-candidates",
+      "check": "Pay is a little over $150,000 for the 2025 class. Later steps are our estimate.",
+      "pools": [
+        {"pool": "aero_gov", "weight": 1, "shift": 0, "stress": 0}
+      ],
+      "entries": [],
+      "levels": [
+        {"id": "candidate", "title": "Astronaut candidate", "pay": [148000, 155000, 164000], "minYears": 2, "stress": 55, "source": "https://www.nasa.gov/humans-in-space/astronauts/astronaut-candidates", "check": "Two years of training.", "ready": 46},
+        {"id": "astronaut", "title": "Astronaut", "pay": [156000, 168000, 184000], "minYears": 6, "stress": 57, "source": "tuning", "check": "Pay for this step is our estimate.", "ready": 68},
+        {"id": "senior", "title": "Senior astronaut", "pay": [176000, 190000, 204000], "minYears": 99, "stress": 58, "source": "tuning", "check": "Pay for this step is our estimate."}
+      ]
     }
   ],
   "specialties": [
@@ -1965,8 +2151,8 @@
   "malpractice": { "source": "tuning", "check": "Extra cover cost is an estimate.", "extraCover": 6500 },
   "boards": { "source": "tuning", "note": "Board score = base + smarts + med school GPA above 3 + tutor + research. close is how far under a bar still counts as a close call.", "base": 227, "smarts": 0.13, "gpa": 22, "tutor": 3, "research": 1.5, "noise": 2, "close": 6, "researchYear": 4, "researchPay": 38000 },
   "promotion": { "source": "tuning", "note": "close is how far under the performance bar still counts as a close call. seat is the yearly chance at a top job once everything is met: odds, plus perPoint for each point of performance over the bar, up to best. After tries losses that employer is done with you, and a new one starts you over.", "close": 7, "raiseNeed": 55, "raiseClose": 8, "raise": [0.03, 0.08], "seat": { "odds": 0.4, "perPoint": 0.012, "best": 0.5, "tries": 3 } },
-  "groups": { "security": "corporate security", "accounting": "accounting", "banking": "banking or deals", "finance": "corporate finance", "medicine": "medicine", "trade": "electrical work", "retail": "retail", "office": "office work", "teaching": "teaching", "field": "your field", "military": "the military", "law": "law", "tech": "tech", "nursing": "nursing", "dental": "dentistry", "pharmacy": "pharmacy", "vet": "veterinary medicine", "flying": "flying", "police": "police work", "fire": "the fire service", "sales": "sales", "property": "real estate", "food": "kitchens", "engineering": "engineering", "consulting": "consulting", "business": "running a business", "sports": "sports", "playing": "pro sports" },
-  "licenses": { "cfe": "Fraud examiner certificate (CFE)", "cisa": "IT audit certificate (CISA)", "cpa": "CPA license", "physician": "Medical license", "journeyman": "Journeyman license", "master_electrician": "Master electrician license", "attorney": "Law license", "nurse": "Nursing license", "nurse_practitioner": "Nurse practitioner license", "dentist": "Dental license", "pharmacist": "Pharmacist license", "veterinarian": "Veterinary license", "commercial_pilot": "Commercial pilot license", "pe": "Professional Engineer license" },
+  "groups": { "security": "corporate security", "accounting": "accounting", "banking": "banking or deals", "finance": "corporate finance", "medicine": "medicine", "trade": "electrical work", "retail": "retail", "office": "office work", "teaching": "teaching", "field": "your field", "military": "the military", "law": "law", "tech": "tech", "nursing": "nursing", "dental": "dentistry", "pharmacy": "pharmacy", "vet": "veterinary medicine", "flying": "flying", "police": "police work", "fire": "the fire service", "sales": "sales", "property": "real estate", "food": "kitchens", "engineering": "engineering", "aerospace": "aerospace", "academia": "a university", "consulting": "consulting", "business": "running a business", "sports": "sports", "playing": "pro sports" },
+  "licenses": { "cfe": "Fraud examiner certificate (CFE)", "cisa": "IT audit certificate (CISA)", "cpa": "CPA license", "physician": "Medical license", "journeyman": "Journeyman license", "master_electrician": "Master electrician license", "attorney": "Law license", "nurse": "Nursing license", "nurse_practitioner": "Nurse practitioner license", "dentist": "Dental license", "pharmacist": "Pharmacist license", "veterinarian": "Veterinary license", "commercial_pilot": "Commercial pilot license", "pe": "Professional Engineer license", "tps": "Test pilot school" },
   "exams": {
     "source": "tuning",
     "note": "License exams. Score = base + smarts + school GPA above 3 + job performance + a bonus for every earlier try. after lists the school programs that lead to it, major a college major that does, and when any other way in. You sit for it as soon as you can, then once a year until you pass.",
@@ -1979,7 +2165,7 @@
       { "id": "naplex", "license": "pharmacist", "name": "the pharmacist exam", "word": "Pharmacist", "after": ["pharmacy"], "need": 70, "close": 6, "base": 53, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 620, "tip": "Study Harder in pharmacy school raises it." },
       { "id": "navle", "license": "veterinarian", "name": "the veterinary boards", "word": "Veterinarian", "after": ["vet"], "need": 70, "close": 6, "base": 54, "smarts": 0.22, "gpa": 12, "perf": 0, "retake": 8, "fee": 800, "tip": "Study Harder in vet school raises it." },
       { "id": "checkride", "license": "commercial_pilot", "name": "your commercial checkride", "word": "Commercial pilot", "after": ["flight"], "need": 70, "close": 6, "base": 57, "smarts": 0.2, "gpa": 8, "perf": 0, "retake": 9, "fee": 900, "tip": "More hours in the air make it easier." },
-      { "id": "pe", "license": "pe", "name": "the Professional Engineer exam", "word": "Professional Engineer", "need": 70, "close": 6, "base": 46, "smarts": 0.2, "gpa": 0, "perf": 0.17, "retake": 8, "fee": 400, "when": { "exp": { "engineering": 3 }, "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "computer_engineering"] }, "tip": "Work Harder and every earlier try raise it." },
+      { "id": "pe", "license": "pe", "name": "the Professional Engineer exam", "word": "Professional Engineer", "need": 70, "close": 6, "base": 46, "smarts": 0.2, "gpa": 0, "perf": 0.17, "retake": 8, "fee": 400, "when": { "exp": { "engineering": 3 }, "edu": ["bachelor", "master", "professional"], "major": ["mechanical_engineering", "civil_engineering", "electrical_engineering", "computer_engineering", "aerospace_engineering"] }, "tip": "Work Harder and every earlier try raise it." },
       { "id": "cfe", "license": "cfe", "name": "the fraud examiner exam", "word": "Certified Fraud Examiner", "when": { "track": ["forensic"], "trackYears": { "forensic": 2 } }, "need": 70, "close": 6, "base": 44, "smarts": 0.22, "gpa": 0, "perf": 0.22, "retake": 8, "fee": 480, "tip": "Good years at work and every earlier try raise it." },
       { "id": "cisa", "license": "cisa", "name": "the CISA exam", "word": "Certified IT auditor", "when": { "track": ["it_audit"], "trackYears": { "it_audit": 3 } }, "need": 70, "close": 6, "base": 42, "smarts": 0.25, "gpa": 0, "perf": 0.2, "retake": 8, "fee": 780, "tip": "Good years at work and every earlier try raise it." }
     ]

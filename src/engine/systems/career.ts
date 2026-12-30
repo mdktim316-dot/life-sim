@@ -1,12 +1,12 @@
 import {
-  PHRASES,  CAREERS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
+  AERO, PHRASES, STATE_SCHOOLS, CAREERS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
   BUSINESS, LOANS, gradProgram, type CareerDef, type LevelDef,
 } from '../data'
 import { placeMood } from './rentals'
-import type { Effort, Job, Life, Opening, PendingOption } from '../types'
+import type { AeroKind, Effort, Job, Life, Opening, PendingOption } from '../types'
 import { band, bandPosition, big, bump, clamp, cityPay, firmValue, fresh, inline, lerp, money, regret, round, say, uid, win, withArticle, tell, news } from '../util'
 import { stream, type Rng } from '../rng'
-import { collegeDegree, currentGpa, isResident, meets } from '../cond'
+import { collegeDegree, currentGpa, isAero, isResident, meets } from '../cond'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
 import { stageOf } from '../ladder'
 import { bestLevel, entryStanding, heldLevel, promotionStanding, raiseStanding } from '../standing'
@@ -21,6 +21,7 @@ import { partnerCard } from '../careers/accounting'
 import { attendingCard } from '../careers/medicine'
 import { firmYear, letGo, newFirm, sync } from './firm'
 import { proYear } from './pro'
+import { aeroKind, aeroNeeds, aeroOpenings, aeroPerf, aeroRow, aeroSpot, aeroTitle, chiefCard, joinAero, leaveAero, titleNote } from '../careers/aero'
 import { FIRM_LOAN, firmPay } from '../firms'
 import { fellowYear, fullTitle, keepTrack, trackCount, trackOf, trackPay, trackSeason } from './tracks'
 
@@ -31,10 +32,10 @@ export const effortOf = (life: Life) => {
 }
 
 /** The pay range for a level, adjusted for city, major, specialty and school. */
-export function payBand(life: Life, careerId: string, level: number, city: string, specialty?: string | null): [number, number, number] {
+export function payBand(life: Life, careerId: string, level: number, city: string, specialty?: string | null, employer?: string): [number, number, number] {
   const def = careerById(careerId)
   const lv = def.levels[level]
-  let base = lv.pay as number[]
+  let base = (isAero(careerId) ? aeroRow(life, careerId, level, employer) : lv.pay) as number[]
   if (lv.special === 'specialtyPay') {
     const pay = specialtyById(specialty ?? 'family').pay
     base = base.map(p => p * pay)
@@ -50,13 +51,14 @@ export function payBand(life: Life, careerId: string, level: number, city: strin
   if (track) base = base.map(p => p * trackPay(life, track))
   const place = 1 + (cityPay(city) - 1) * def.cityAdjust
   const degree = collegeDegree(life)
-  const bumpable = ['accounting', 'finance', 'field'].includes(def.group) && degree && life.career.expYears < 12
+  const bumpable = ['accounting', 'finance', 'field', 'aerospace'].includes(def.group) && !def.selfEmployed && degree && life.career.expYears < 12
   const school = bumpable ? 1 + schoolType(degree.schoolType).tuning.payBump + (knownFor(degree.schoolName, degree.major) ? SCHOOL_EDGE.pay : 0) : 1
   return base.map(p => p * place * school) as [number, number, number]
 }
 
-export function jobTitle(life: Life, careerId: string, level: number, specialty?: string | null, years = 0): string {
+export function jobTitle(life: Life, careerId: string, level: number, specialty?: string | null, years = 0, employer?: string): string {
   const def = careerById(careerId)
+  if (isAero(careerId)) return aeroTitle(life, careerId, level, employer)
   if (def.selfEmployed && life.career.job?.firm?.careerId === careerId && life.career.job.level === level) return life.career.job.title
   if (def.payFromMajor) return majorById(collegeDegree(life)?.major ?? 'english').jobs[level]
   if (careerId === 'medicine' && specialty) {
@@ -71,6 +73,12 @@ export function jobTitle(life: Life, careerId: string, level: number, specialty?
 export function employerName(pool: string, city: string, rng: Rng): string {
   const here = (NAMES.local as Record<string, Record<string, string[]>>)[city]?.[pool === 'hospital' || pool === 'pro_team' ? pool : pool.endsWith('_corporate') ? 'corporate' : '']
   // Most hospitals are the ones in town, and about half the big offices are
+  // A professor works at a school that is known for it, in state when there is one
+  if (pool === 'university') {
+    const known = STATE_SCHOOLS.filter(s => s.known.some(k => k === 'aerospace' || k === 'engineering'))
+    const near = known.filter(s => s.state === cityById(city).state)
+    return rng.pick(near.length ? near : known).name
+  }
   const list = here && (pool === 'pro_team' || rng.chance(pool === 'hospital' ? 0.8 : 0.5)) ? here : NAMES.employers[pool as keyof typeof NAMES.employers]
   return rng.pick(list).replace('{city}', cityById(city).name)
 }
@@ -78,10 +86,11 @@ export function employerName(pool: string, city: string, rng: Rng): string {
 /** What a business is called: your name on the sign. */
 export const brandOf = (life: Life, def: CareerDef) => def.brand!.replace('{first}', life.first).replace('{last}', life.last)
 
-export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng, specialty: string | null = null): Opening {
-  const pool = def.levels[level].pool ? { pool: def.levels[level].pool!, weight: 1, shift: 0, stress: 0 } : rng.weighted(def.pools, p => p.weight)
-  const city = def.onlyCities && !def.onlyCities.includes(life.city) ? rng.pick(def.onlyCities) : life.city
-  const pay = payBand(life, def.id, level, city, specialty)
+export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng, specialty: string | null = null, kind?: AeroKind): Opening {
+  const spot = isAero(def.id) ? aeroSpot(life, def, level, rng, kind) : null
+  const pool = spot ? spot.pool : def.levels[level].pool ? { pool: def.levels[level].pool!, weight: 1, shift: 0, stress: 0 } : rng.weighted(def.pools, p => p.weight)
+  const city = spot ? spot.city : def.onlyCities && !def.onlyCities.includes(life.city) ? rng.pick(def.onlyCities) : life.city
+  const pay = payBand(life, def.id, level, city, specialty, spot?.employer)
   const { career, edu } = life
   const fresh = career.expYears < 2
   const eco = balance(life).economy.phases[life.world.phase]
@@ -93,7 +102,7 @@ export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng,
   const current = career.job
   if (current && careerById(current.careerId).group === def.group && !def.selfEmployed) amount = Math.max(amount, Math.min(current.pay * rng.range(1.03, 1.14), pay[2] * 1.06))
   return {
-    id: uid(life, 'o'), careerId: def.id, level, title: jobTitle(life, def.id, level, specialty), employer: def.brand ? brandOf(life, def) : employerName(pool.pool, city, rng),
+    id: uid(life, 'o'), careerId: def.id, level, title: jobTitle(life, def.id, level, specialty, 0, spot?.employer), employer: spot ? spot.employer : def.brand ? brandOf(life, def) : employerName(pool.pool, city, rng),
     pool: pool.pool, pay: round(amount, 250), city, stressShift: pool.stress, status: 'open', specialty,
   }
 }
@@ -108,14 +117,16 @@ function tied(life: Life): Need | null {
   const left = contractLeft(life)
   return left ? must('Military contract', false, `${left} year${left === 1 ? '' : 's'} to go`, undefined, 'Finished') : null
 }
-export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level' | 'via' | 'specialty'>): Standing => {
+export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level' | 'via' | 'specialty'> & { pool?: string }): Standing => {
   // A current chief can transfer even though the first seat requires promotion.
   const job = life.career.job
   const def = careerById(o.careerId)
-  const lateral = o.via === 'recruiter' && job?.careerId === o.careerId && job.level === o.level &&
+  const lateral = (o.via === 'recruiter' || isAero(o.careerId)) && job?.careerId === o.careerId && job.level === o.level &&
     (o.careerId !== 'medicine' || job.specialty === o.specialty) && !def.selfEmployed &&
     !['partner', 'apprentice'].includes(def.levels[o.level].special ?? '')
-  const s = entryStanding(life, def, o.level, lateral)
+  const own = entryStanding(life, def, o.level, lateral)
+  const more = aeroNeeds(life, o)
+  const s = more.length ? judge([...own.needs, ...more]) : own
   const stop = tied(life)
   return stop ? judge([stop, ...s.needs]) : s
 }
@@ -135,6 +146,10 @@ export function refreshOpenings(life: Life) {
   // Businesses have their own screen. Nobody posts an opening for one
   for (const def of CAREERS) {
     if (def.selfEmployed) continue
+    if (isAero(def.id)) {
+      out.push(...aeroOpenings(life, def, rng))
+      continue
+    }
     const best = bestLevel(life, def)
     if (best.standing.status === 'no') continue
     const specialty = def.id === 'medicine' ? life.edu.specialty : null
@@ -186,6 +201,7 @@ export function endJob(life: Life, why: string) {
   life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why })
   life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : job.level)
   life.career.job = null
+  if (isAero(job.careerId)) leaveAero(life)
   if (job.careerId.startsWith('military')) {
     if (life.housing === 'barracks') landOn(life, 'roommates')
     if (job.years >= 3 && !('gi_bill' in life.memory.flags)) {
@@ -234,6 +250,7 @@ export function closeFirm(life: Life) {
 export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'title' | 'employer' | 'pool' | 'pay' | 'city' | 'stressShift' | 'specialty'>, quiet = false) {
   const def = careerById(o.careerId)
   const rng = stream(life, 'boss', life.count)
+  const before = life.career.job
   endJob(life, 'Moved on')
   if (life.edu.current && life.edu.current.level !== 'associate') life.edu.current = null
   if (def.startCost) charge(life, def.startCost)
@@ -271,12 +288,13 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
     tell(life, 2, 'good', `You opened ${o.employer} with ${money(def.startCost!)} of your own${def.startLoan ? ` and a ${money(def.startLoan)} loan` : ''}. A normal year should bring you about ${money(o.pay)}.`)
     big(life, { kind: 'job', head: o.employer, sub: 'Open for business' })
   } else if (!quiet) tell(life, 2, 'good', `${def.selfEmployed ? `You went out on your own as ${withArticle(o.title)}` : `You started as ${withArticle(o.title)} at ${o.employer}`} for ${money(o.pay)}${moved ? `, and moved to ${cityById(o.city).name}` : ''}.`)
+  if (isAero(o.careerId)) joinAero(life, before, quiet)
 }
 
 export function offerCard(life: Life, o: Opening) {
   life.pending.push({
     id: uid(life, 'p'), kind: 'offer', title: `${o.employer.replace(/^your/, 'Your')} made an offer`,
-    text: `${o.title}, ${cityById(o.city).name}. ${money(o.pay)} a year${o.city !== life.city ? ', and you would have to move' : ''}.${life.career.job ? ` You make ${money(life.career.job.pay)} now.` : ''}`,
+    text: `${o.title}, ${cityById(o.city).name}. ${money(o.pay)} a year${o.city !== life.city ? ', and you would have to move' : ''}.${life.career.job ? ` You make ${money(life.career.job.pay)} now.` : ''}${isAero(o.careerId) ? ` ${titleNote(life, o)}` : ''}`.trim(),
     options: [{ id: 'yes', label: 'Accept', detail: money(o.pay) }, { id: 'counter', label: 'Ask for more', detail: 'Usually works. Sometimes the offer goes away.' }, { id: 'no', label: 'Turn it down' }],
     data: { opening: { ...o } },
   })
@@ -306,9 +324,12 @@ export function graduationCard(life: Life) {
   refreshOpenings(life)
   const ready = life.career.openings.filter(o => openingStanding(life, o).status === 'ready')
   const seen = new Set<string>()
-  const jobs = ready.filter(o => !seen.has(o.careerId) && seen.add(o.careerId))
+  // Five sorts of aerospace employer are five different lives, so they each get a line
+  const key = (o: Opening) => (isAero(o.careerId) ? `${o.careerId}:${o.pool}` : o.careerId)
+  const jobs = ready.filter(o => !seen.has(key(o)) && seen.add(key(o)))
   const good = jobs.filter(o => !['retail', 'office', 'military', 'military_officer'].includes(o.careerId))
-  const show = [...good.slice(0, 4), ...jobs.filter(o => !good.includes(o))].slice(0, good.length > 2 ? 4 : 3)
+  const many = good.filter(o => isAero(o.careerId)).length > 2 ? 5 : 4
+  const show = [...good.slice(0, many), ...jobs.filter(o => !good.includes(o))].slice(0, good.length > 2 ? many : 3)
   const options: PendingOption[] = offersOpen(life).filter(o => gradProgram(o.programId)).map(o => ({ id: `seat:${o.id}`, label: `Start at ${o.schoolName}`, detail: o.programId === 'macc' ? 'Your seat is waiting' : `${gradProgram(o.programId)!.name}. Your seat is waiting` }))
   options.push(...show.map((o, i) => ({ id: `job${i}`, label: o.title, detail: place(o) })))
   if (collegeDegree(life) && !options.some(o => o.id.startsWith('seat:'))) for (const school of gradSchools(life).reverse()) {
@@ -409,7 +430,8 @@ export function workYear(life: Life): WorkYear {
   }
 
   // Layoffs and firings
-  const layoff = def.layoff * eco.layoff * mood.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6) * (track && !career.training ? track.layoff * (2 - Math.max(0.4, season)) : 1)
+  const kind = isAero(job.careerId) ? aeroKind(life) : null
+  const layoff = def.layoff * (kind ? AERO.kinds[kind].layoff : 1) * eco.layoff * mood.layoff * w.layoffScale * clamp(1.6 - career.perf / 85, 0.35, 1.6) * (track && !career.training ? track.layoff * (2 - Math.max(0.4, season)) : 1)
   if (career.perf < w.firePerf && rng.chance(0.45)) {
     tell(life, 2, 'bad', `You were fired from ${job.employer}. ${job.boss} said your work had not been there for a while, and you could not really argue.`)
     news(life, 'fired', { employer: job.employer })
@@ -518,6 +540,7 @@ export function promote(life: Life) {
   tell(life, 2, 'good', old !== job.employer ? `You got hired as ${withArticle(job.title)} at ${job.employer}!` : `You were promoted to ${inline(job.title)} at ${job.employer}!`)
   big(life, { kind: 'promotion', head: job.title, sub: job.employer, from: Math.round(before), to: Math.round(job.pay) })
   win(life, `Made ${inline(job.title)}`, 25 + job.level * 9)
+  chiefCard(life)
   bump(life, 'happiness', 6)
   bump(life, 'reputation', 4)
 }
@@ -529,7 +552,7 @@ export function perfTarget(life: Life, effortId: Effort = life.career.effort): n
   const eff = effortOptions(job.careerId).options.find(o => o.id === effortId)!
   const s = life.stats
   const carless = !life.garage.length && !cityById(life.city).transit && !job.careerId.startsWith('military') ? balance(life).transit.noCarPerf : 0
-  return clamp(eff.perf + (s.smarts - 55) * 0.1 + (s.discipline - 50) * 0.08 - Math.max(0, s.stress - 80) * 0.25 + carless + placeMood(life).perf, 5, 99)
+  return clamp(eff.perf + (s.smarts - 55) * 0.1 + (s.discipline - 50) * 0.08 - Math.max(0, s.stress - 80) * 0.25 + carless + placeMood(life).perf + aeroPerf(life), 5, 99)
 }
 export function askPromotion(life: Life): string | null {
   const step = promotionStanding(life)

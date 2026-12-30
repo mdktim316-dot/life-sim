@@ -1,6 +1,6 @@
 {
   "source": "tuning",
-  "note": "index is the overall cost of living, 100 is average. cost moves everyday spending outside rent, pay moves salaries, rent is a one-bedroom per month, home is the typical home value, propertyTax is a share of value per year. Cities marked old can't be picked. They are kept so older saves still open.",
+  "note": "index is the overall cost of living, 100 is average. cost moves everyday spending outside rent, pay moves salaries, rent is a one-bedroom per month, home is the typical home value, propertyTax is a share of value per year. Cities marked old can't be picked. They are kept so older saves still open. Cities marked jobOnly can't be picked at the start or moved to on a whim. A job there is the only way in.",
   "levels": {
     "very_low": {"name": "Very low", "index": 85, "cost": 0.9, "pay": 0.9, "rent": 950, "home": 170000, "propertyTax": 0.014, "insurance": 0.85, "source": "tuning"},
     "low": {"name": "Low", "index": 90, "cost": 0.93, "pay": 0.93, "rent": 1050, "home": 215000, "propertyTax": 0.012, "insurance": 0.87, "source": "tuning"},
@@ -19,15 +19,15 @@
     {"id": "chicago", "name": "Chicago", "state": "IL", "level": "high", "transit": true, "index": 115, "cost": 1.08, "pay": 1.1, "rent": 1662, "home": 334030, "propertyTax": 0.02, "source": "https://www.grpva.com/wp-content/uploads/2025/08/Richmond_VA_COLI_2024_Annual_Average.pdf", "check": "Index is C2ER 2024 (115.1). Home value is Zillow, August 2026. Rent is Apartments.com for a one-bedroom. Pay level and property tax are estimates."},
     {"id": "new_york", "name": "New York", "state": "NY", "level": "very_high", "transit": true, "index": 228, "cost": 1.28, "pay": 1.3, "rent": 4610, "home": 825854, "propertyTax": 0.0098, "source": "https://www.coli.org/press-release-for-immediate-release-2026-coli-q1/", "check": "Index is C2ER for Manhattan, early 2026 (227.6). Home value is Zillow for the whole city, September 2026. Rent is Zumper, October 2026. Everyday costs outside rent, pay level and property tax are estimates."},
     {"id": "san_francisco", "name": "San Francisco", "state": "CA", "level": "very_high", "transit": true, "index": 167, "cost": 1.27, "pay": 1.32, "rent": 3790, "home": 1395852, "propertyTax": 0.0118, "source": "https://www.zillow.com/sf-ca/home-values/", "check": "Home value is Zillow, June 2026. Rent is Zumper, March 2026. The index, everyday costs, pay level and property tax are estimates."},
-    {"id": "los_angeles", "name": "Los Angeles", "state": "CA", "level": "very_high", "transit": false, "old": true},
+    {"id": "los_angeles", "name": "Los Angeles", "state": "CA", "level": "very_high", "transit": false, "jobOnly": true, "index": 152, "cost": 1.24, "pay": 1.18, "rent": 2400, "home": 918304, "propertyTax": 0.0118, "source": "https://www.zillow.com/home-values/12447/los-angeles-ca/", "check": "Home value is Zillow. The index is C2ER, near 152. Rent is our estimate."},
     {"id": "boston", "name": "Boston", "state": "MA", "level": "very_high", "transit": true, "old": true},
-    {"id": "seattle", "name": "Seattle", "state": "WA", "level": "very_high", "transit": true, "old": true},
+    {"id": "seattle", "name": "Seattle", "state": "WA", "level": "very_high", "transit": true, "jobOnly": true, "index": 145, "cost": 1.2, "pay": 1.17, "rent": 2300, "home": 699968, "propertyTax": 0.0088, "source": "https://www.zillow.com/research/november-2026-market-report/", "check": "Home value is the Zillow metro figure. The index is C2ER, near 144.5. Property tax is our estimate."},
     {"id": "miami", "name": "Miami", "state": "FL", "level": "very_high", "transit": false, "old": true},
     {"id": "newark", "name": "Newark", "state": "NJ", "level": "very_high", "transit": true, "old": true},
     {"id": "philadelphia", "name": "Philadelphia", "state": "PA", "level": "medium", "transit": true, "old": true},
     {"id": "atlanta", "name": "Atlanta", "state": "GA", "level": "medium", "transit": false, "old": true},
     {"id": "austin", "name": "Austin", "state": "TX", "level": "medium", "transit": false, "old": true},
-    {"id": "houston", "name": "Houston", "state": "TX", "level": "medium", "transit": false, "old": true},
+    {"id": "houston", "name": "Houston", "state": "TX", "level": "medium", "transit": false, "jobOnly": true, "index": 93, "cost": 0.96, "pay": 1.01, "rent": 1450, "home": 297842, "propertyTax": 0.018, "source": "https://www.zillow.com/research/november-2026-market-report/", "check": "Home value is the Zillow metro figure. The index is C2ER, near 93. Rent and property tax are our estimates."},
     {"id": "phoenix", "name": "Phoenix", "state": "AZ", "level": "medium", "transit": false, "old": true},
     {"id": "minneapolis", "name": "Minneapolis", "state": "MN", "level": "medium", "transit": false, "old": true},
     {"id": "portland", "name": "Portland", "state": "OR", "level": "medium", "transit": true, "old": true},
@@ -42,6 +42,7 @@
     {"id": "detroit", "name": "Detroit", "state": "MI", "level": "low", "transit": false, "old": true},
     {"id": "milwaukee", "name": "Milwaukee", "state": "WI", "level": "low", "transit": false, "old": true},
     {"id": "new_orleans", "name": "New Orleans", "state": "LA", "level": "low", "transit": false, "old": true},
-    {"id": "san_antonio", "name": "San Antonio", "state": "TX", "level": "low", "transit": false, "old": true}
+    {"id": "san_antonio", "name": "San Antonio", "state": "TX", "level": "low", "transit": false, "old": true},
+    {"id": "huntsville", "name": "Huntsville", "state": "AL", "level": "low", "transit": false, "jobOnly": true, "index": 92, "cost": 0.94, "pay": 0.96, "rent": 1080, "home": 290453, "propertyTax": 0.005, "source": "https://www.zillow.com/home-values/73621/huntsville-al-35808/", "check": "Home value is Zillow. Rent is Apartments.com. The index and property tax are our estimates."}
   ]
 }

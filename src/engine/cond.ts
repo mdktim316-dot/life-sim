@@ -1,9 +1,10 @@
 import { kinIn } from './firms'
-import { HEIRS, careerById, carModel, homeType } from './data'
+import { AERO, HEIRS, careerById, carModel, homeType } from './data'
 import { commute, where } from './systems/rentals'
 import type { Cond, Life, Range, StatKey } from './types'
 import { invested, netWorth } from './util'
 import { athletic, starsOf } from './systems/sport'
+import { gateSoon } from './careers/aero'
 
 const inRange = (n: number, range?: Range) => !range || (n >= range[0] && (range[1] === null || n <= range[1]))
 const has = (list: string[] | undefined, value: string) => !list || list.includes(value)
@@ -28,6 +29,29 @@ export const isAttending = (life: Life) => life.career.job?.careerId === 'medici
 /** How many years you have kept something up, from habits.json. 0 when you have not. */
 export const habitYears = (life: Life, id: string) => { const from = life.memory.flags[`h_${id}`]; return from === undefined ? 0 : life.turn - from }
 
+/** Engineering jobs at an aerospace employer. Astronauts and founders have their own rules. */
+export const isAero = (careerId: string) => careerId === 'aerospace' || careerId === 'aerospace_mgmt'
+function aeroMeets(life: Life, c: NonNullable<Cond['aero']>): boolean {
+  const { job, aero } = life.career
+  if (c.judge && !inRange(aero?.judge ?? 0, c.judge)) return false
+  if (c.clear && !c.clear.includes(aero?.clear.state ?? 'none')) return false
+  const { judge: _, clear: __, ...rest } = c
+  if (!Object.keys(rest).length) return true
+  if (!job || !aero || !job.pool.startsWith('aero_') || !(isAero(job.careerId) || job.careerId === 'astronaut')) return false
+  const kind = job.pool.slice(5) as keyof typeof AERO.kinds
+  if (c.kind && !c.kind.includes(kind)) return false
+  if (c.madeup !== undefined && c.madeup !== !!AERO.kinds[kind].madeup) return false
+  if (c.path && c.path !== (job.careerId === 'aerospace' ? 'tech' : job.careerId === 'astronaut' ? 'space' : 'lead')) return false
+  if (c.step && !(job.careerId === 'aerospace' && inRange(job.level, c.step))) return false
+  if (c.stock && !inRange(aero.stock.find(s => s.employer === job.employer)?.value ?? 0, c.stock)) return false
+  if (c.stage || c.gate !== undefined || c.build || c.health) {
+    const p = aero.program
+    if (!p || (c.stage && !c.stage.includes(AERO.stages[p.stage].id)) || (c.build && !c.build.includes(p.build)) || !inRange(p.health, c.health)) return false
+    if (c.gate !== undefined && c.gate !== gateSoon(life)) return false
+  }
+  return true
+}
+
 export const collegeSeasons = (life: Life) => life.sport.seasons.filter(s => s.at === 'college').length
 /** One small language for "who qualifies", shared by job requirements and events. */
 export function meets(life: Life, c: Cond): boolean {
@@ -36,6 +60,8 @@ export function meets(life: Life, c: Cond): boolean {
   const def = job ? careerById(job.careerId) : null
   if (!inRange(life.age, c.age)) return false
   if (c.edu && !c.edu.includes(edu.level)) return false
+  if (c.aero && !aeroMeets(life, c.aero)) return false
+  if (c.hands && !inRange(life.memory.flags.aero_hands ?? 0, c.hands)) return false
   if (c.major) {
     const major = edu.current?.major ?? collegeDegree(life)?.major ?? latestDegree(life)?.major ?? ''
     if (!major || !c.major.includes(major)) return false

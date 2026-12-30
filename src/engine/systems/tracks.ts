@@ -7,6 +7,7 @@ import { stream } from '../rng'
 import { condNeeds } from '../standing'
 import { atLeast, judge, missingLine, must, whole, type Standing } from '../req'
 import { jobTitle, payBand } from './career'
+import { aeroLoad } from '../careers/aero'
 
 export const familyOf = (t: Track): Family => TRACKING.families.find(f => f.id === t.family)!
 export const trackYears = (life: Life, id: string) => life.career.trackYears[id] ?? 0
@@ -17,7 +18,7 @@ export function trackOf(life: Life, careerId = life.career.job?.careerId): Track
   return t && careerId && covers(t, careerId, life.career.job?.specialty ?? life.edu.specialty) ? t : null
 }
 /** Every specialty the job you have can go into. */
-export const tracksFor = (life: Life, job: Pick<Job, 'careerId' | 'specialty'> | null = life.career.job): Track[] => (job ? TRACKS.filter(t => covers(t, job.careerId, job.specialty)) : [])
+export const tracksFor = (life: Life, job: Pick<Job, 'careerId' | 'specialty'> | null = life.career.job): Track[] => (job ? TRACKS.filter(t => covers(t, job.careerId, job.specialty) && (!t.hide || t.id === life.career.track || trackYears(life, t.id) > 0)) : [])
 export const familyFor = (life: Life): Family | null => { const t = tracksFor(life)[0]; return t ? familyOf(t) : null }
 
 const rampAt = (years: number) => TRACKING.pivot.ramp[Math.min(TRACKING.pivot.ramp.length - 1, Math.floor(years))]
@@ -25,7 +26,7 @@ const rampAt = (years: number) => TRACKING.pivot.ramp[Math.min(TRACKING.pivot.ra
 export function trackPay(life: Life, t: Track | null, years = t ? trackYears(life, t.id) : 0): number {
   if (!t) return 1
   const plus = t.pay > 1 && !t.fellow ? (t.pay - 1) * rampAt(years) : t.pay - 1
-  return 1 + plus + (t.boost && life.career.licenses.includes(t.boost.license) ? t.boost.pay : 0)
+  return 1 + plus + (t.boost && (t.boost.license ? life.career.licenses.includes(t.boost.license) : life.edu.degrees.some(d => d.schoolType === t.boost!.degree || d.schoolType === 'aero_phd')) ? t.boost.pay : 0)
 }
 /** Good and bad years for this corner of the business, for bonuses. */
 export const trackSeason = (life: Life, t: Track | null) => (t ? 1 + (life.world.phase === 'recession' ? (t.slump ?? 0) : 0) + (life.world.trend ? (t.trend?.[life.world.trend.id] ?? 0) : 0) : 1)
@@ -34,7 +35,8 @@ export const trackLoad = (life: Life) => {
   const training = life.career.training
   if (training) return TRACKING.fellow
   const t = trackOf(life)
-  return t ? { hours: t.hours, stress: t.stress } : { hours: 0, stress: 0 }
+  const place = aeroLoad(life)
+  return { hours: (t?.hours ?? 0) + place.hours, stress: (t?.stress ?? 0) + place.stress }
 }
 /** The job with the specialty behind it: "Senior tax associate, SALT". */
 export const fullTitle = (life: Life, job: Job = life.career.job!) => {

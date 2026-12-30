@@ -16,6 +16,7 @@ import { canStudyMcat, clubsOpen, colleges, currentPlace, gradSchools, schoolSta
 import { openingStanding } from '../src/engine/systems/career'
 import { entryStanding, promotionStanding } from '../src/engine/standing'
 import { bossStanding, firmOf, handStanding, joinStanding, kinIn, openStanding, paceLeft, takeOf, valueOf } from '../src/engine/firms'
+import { aeroMoves, stockOpen } from '../src/engine/careers/aero'
 import { lineMoves, trackOf, trackStanding, tracksFor } from '../src/engine/systems/tracks'
 
 /** What each bot is after: the jobs it wants in order, the major, the school after that and the business it would open. */
@@ -46,6 +47,8 @@ const PLANS = {
   cleaning: { want: ['cleaning', 'office', 'retail'], shop: 'cleaning' },
   carlot: { want: ['used_lot', 'sales', 'retail'], major: 'marketing', shop: 'used_lot' },
   startup: { want: ['startup', 'software', 'tech_management'], major: 'computer_science', study: 'hard', shop: 'startup' },
+  aerospace: { want: ['aerospace', 'aerospace_mgmt', 'engineering'], major: 'aerospace_engineering', study: 'hard' },
+  rocketeer: { want: ['space_startup', 'aerospace', 'aerospace_mgmt', 'engineering'], major: 'aerospace_engineering', study: 'hard', shop: 'space_startup' },
 } satisfies Record<string, Plan>
 export type PathId = keyof typeof PLANS
 const plan = (path: PathId): Plan => PLANS[path]
@@ -80,6 +83,9 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
   const program = school ? gradProgram(school)! : null
   /** A school you go to straight from high school, like nursing or flight school */
   const early = program?.after === 'diploma'
+  const flies = path === 'aerospace' || path === 'rocketeer'
+  /** The sort of aerospace employer this one is after */
+  const likes = (o: Opening) => (flies && o.pool === `aero_${['defense', 'commercial', 'space', 'gov', 'startup'][seed % 5]}` ? 0 : 1)
 
   const answer = () => {
     let guard = 0
@@ -104,7 +110,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
       else if (card.kind === 'firstcar') pick = open[0].id
       else if (card.kind === 'graduate') {
         const offers = card.data!.offers as Opening[]
-        const best = offers.map((x, i) => ({ i, r: rank(path, x.careerId) })).sort((a, b) => a.r - b.r)[0]
+        const best = offers.map((x, i) => ({ i, r: rank(path, x.careerId) + likes(x) / 2 })).sort((a, b) => a.r - b.r)[0]
         const more = life.edu.level === 'associate' && college ? seat(open) : path === 'medicine' ? open.find(x => x.id.includes('med|')) : school ? open.find(x => x.id.includes(`${school}|`)) : undefined
         pick = more ? more.id : best ? `job${best.i}` : 'none'
       } else if (card.kind === 'rank') {
@@ -131,14 +137,14 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     const { edu } = life
     act({ t: 'study', value: plan(path).study === 'hard' || edu.current?.programId === school ? 'hard' : (path === 'teaching' || early) && life.age % 2 ? 'hard' : 'coast' })
     if (college && !edu.tutor && (tutorDeal(life).cost === 0 || life.money.cash > 4000)) act({ t: 'tutor', value: true })
-    const wish = edu.k12 ? ['debate', 'volunteer'] : path === 'medicine' ? ['research'] : ['career', 'debate']
+    const wish = edu.k12 ? ['debate', 'volunteer'] : path === 'medicine' ? ['research'] : flies ? ['rocket_team', 'dbf', 'wind_tunnel'] : ['career', 'debate']
     if (!edu.club) { const club = clubsOpen(life).find(c => wish.includes(c.id)); if (club) act({ t: 'club', value: club.id }) }
     if (life.age >= 15 && edu.hours === 'none') act({ t: 'hours', value: currentPlace(life) === 'med' ? 'none' : 'few' })
     if (edu.k12 && life.age >= 16 && college) act({ t: 'sat' })
     if (edu.k12 && life.age === 17 && college) for (const c of colleges(life)) if (schoolStanding(life, c).status !== 'no') act({ t: 'applyCollege', id: c.id })
     if (edu.current?.level === 'bachelor') {
       if (path === 'medicine') act({ t: 'premed', value: true })
-      act({ t: 'internTarget', value: path === 'banking' ? 'banking' : path === 'accounting' ? 'accounting' : path === 'teaching' ? 'teaching' : 'field' })
+      act({ t: 'internTarget', value: path === 'banking' ? 'banking' : path === 'accounting' ? 'accounting' : path === 'teaching' ? 'teaching' : flies ? 'aerospace' : 'field' })
     }
   }
   /** Keep at it until a medical school says yes. */
@@ -205,6 +211,12 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     for (const p of littleOnes(life)) if (saver && life.money.cash > 30000) act({ t: 'fund', who: p.id, amount: 4000 })
   }
 
+  /** Aerospace: the clearance again, a master's at night, test pilot school, the astronaut office, and selling stock now and then. */
+  const fly = () => {
+    if (!life.career.aero) return
+    for (const m of aeroMoves(life)) if (m.standing.status === 'ready' && !['lead', 'bench'].includes(m.id) && rng.chance(m.id === 'night' ? 0.15 : 0.7)) { act({ t: 'aero', id: m.id }); answer() }
+    for (const s of life.career.aero?.stock ?? []) if (stockOpen(s) && s.value > 40000 && rng.chance(0.3)) { act({ t: 'aero', id: `sell:${s.employer}` }); break }
+  }
   const job = () => life.career.job
   answer()
   while (!life.dead && life.age < (o.until ?? 121)) {
@@ -213,6 +225,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
     chaseMedicine()
     chaseSchool()
     specialize()
+    fly()
     // Dropped behind on the diploma, or still looking for a way into college
     if (life.edu.level === 'none' && life.age >= 18) act({ t: 'ged' })
     if (college && life.age >= 19 && life.age < 24 && !life.edu.current && !life.edu.k12 && !life.edu.degrees.length && life.edu.level !== 'none') { act({ t: 'enroll', id: colleges(life)[0].id }); answer() }
@@ -242,7 +255,7 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
 
     // Work
     if (!job() && !life.edu.current && !life.career.retired) {
-      const list = [...life.career.openings].sort((a, b) => rank(path, a.careerId) - rank(path, b.careerId) || b.pay - a.pay)
+      const list = [...life.career.openings].sort((a, b) => rank(path, a.careerId) - rank(path, b.careerId) || likes(a) - likes(b) || b.pay - a.pay)
       for (const x of [...list.filter(x => openingStanding(life, x).status === 'ready').slice(0, 1), ...list.slice(0, 2)]) {
         if (job()) break
         act({ t: 'applyJob', openingId: x.id })

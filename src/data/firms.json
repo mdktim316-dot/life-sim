@@ -41,8 +41,8 @@
     { "name": "Cars", "kinds": ["used_lot", "car_dealership", "auto_shop"] },
     { "name": "Food and drink", "kinds": ["food_truck", "coffee_shop", "restaurant"] },
     { "name": "Work for hire", "kinds": ["cleaning", "landscaping", "electrical_contractor", "gym"] },
-    { "name": "Online and tech", "kinds": ["online_store", "startup"] },
-    { "name": "With a license or years in the field", "kinds": ["cpa_firm", "law_practice", "brokerage", "vet_practice", "dental_practice"] }
+    { "name": "Online and tech", "kinds": ["online_store", "startup", "space_startup"] },
+    { "name": "With a license or years in the field", "kinds": ["aero_consulting", "cpa_firm", "law_practice", "brokerage", "vet_practice", "dental_practice"] }
   ],
   "kinds": {
     "electrical_contractor": { "place": "crew", "places": "crews", "verb": "Put another crew on the road", "sales": 420000, "staff": 4, "cost": 90000, "extra": 0.32, "national": "National electrical company owner" },
@@ -57,6 +57,8 @@
     "food_truck": { "place": "truck", "places": "trucks", "verb": "Put another truck on the road", "sales": 240000, "staff": 3, "cost": 75000, "extra": 0.5, "national": "National food truck fleet owner" },
     "restaurant": { "place": "restaurant", "places": "restaurants", "verb": "Open another restaurant", "sales": 950000, "staff": 18, "cost": 290000, "extra": 0.5, "national": "National restaurant group owner" },
     "startup": { "place": "product", "places": "products", "verb": "Launch another product", "sales": 240000, "staff": 6, "cost": 60000, "extra": 1.2, "pace": 0.6, "fall": 0.5, "at": [1, 2, 5, 12], "bend": 1.6, "national": "Founder of a global tech company" },
+    "space_startup": { "place": "vehicle", "places": "vehicles", "verb": "Start another vehicle", "sales": 420000, "staff": 9, "cost": 160000, "extra": 1.2, "pace": 0.5, "fall": 0.5, "at": [1, 2, 4, 9], "bend": 1.6, "national": "Founder of a global launch company" },
+    "aero_consulting": { "place": "office", "places": "offices", "verb": "Open another office", "sales": 320000, "staff": 3, "cost": 120000, "extra": 0.5, "national": "Founder of a national engineering firm" },
     "cpa_firm": { "place": "office", "places": "offices", "verb": "Open another office", "sales": 230000, "staff": 5, "cost": 160000, "extra": 0.5, "national": "Founding partner of a national CPA firm" },
     "law_practice": { "place": "office", "places": "offices", "verb": "Open another office", "sales": 270000, "staff": 4, "cost": 170000, "extra": 0.5, "national": "Founding partner of a national law firm" },
     "dental_practice": { "place": "office", "places": "offices", "verb": "Open another office", "sales": 900000, "staff": 8, "cost": 950000, "extra": 0.45, "national": "National dental group owner" },

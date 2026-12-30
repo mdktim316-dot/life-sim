@@ -18,6 +18,7 @@ import { resolveRank } from './careers/medicine'
 import { buyCar, giveCar, sellCar, upgradeCar } from './systems/cars'
 import { haggle, inspect } from './systems/dealers'
 import { buyHome, fixHome, giveHome, haggleHome, inspectHome, leaveTown, refiHome, renovate, sellHome, setUse } from './systems/homes'
+import { aeroChoose, aeroMove } from './careers/aero'
 import { bankruptcy, loanDone } from './systems/money'
 import { askCouch, goHome, resolveNest, sleep } from './systems/nest'
 import { fixPlace, rent, rentAny } from './systems/rentals'
@@ -300,6 +301,8 @@ function run(life: Life, action: Action): string | null {
     case 'track':
       if (playing(life)) return UNDER
       return pickTrack(life, action.id)
+    case 'aero':
+      return aeroMove(life, action.id)
     case 'line':
       if (playing(life)) return UNDER
       return switchLine(life, action.careerId)
@@ -613,6 +616,8 @@ function choose(life: Life, option: string): string | null {
     case 'afterball':
       resolveAfter(life, option)
       break
+    case 'aero':
+      return aeroChoose(life, data.what as string, option)
     case 'track': {
       if (option === 'none') {
         say(life, 'choice', 'You stayed general for now.')

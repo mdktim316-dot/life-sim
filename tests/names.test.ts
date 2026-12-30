@@ -15,7 +15,7 @@ const at17 = (city: string, home = city) => {
 describe('schools', () => {
   it('list both big Indiana schools at in-state prices for someone who grew up there', () => {
     const list = colleges(at17('indianapolis')).filter(c => c.programId === 'in_state')
-    expect(list.map(c => [c.name, c.known])).toEqual([['Indiana University', 'business'], ['Purdue University', 'engineering']])
+    expect(list.map(c => [c.name, c.known])).toEqual([['Indiana University', 'business'], ['Purdue University', 'engineering and aerospace']])
     expect(colleges(at17('denver', 'indianapolis')).filter(c => c.programId === 'in_state').map(c => c.name)).toContain('Purdue University')
     const older = at17('denver', 'indianapolis')
     older.age = 30
@@ -26,7 +26,7 @@ describe('schools', () => {
     for (const c of PICKABLE) {
       const list = colleges(at17(c.id))
       expect(list.filter(x => x.programId === 'in_state' && x.gpa <= 3 && x.sat <= 1080).length, c.name).toBeGreaterThan(0)
-      expect(list.filter(x => x.programId === 'out_state')).toHaveLength(3)
+      expect(list.filter(x => x.programId === 'out_state' && !x.far)).toHaveLength(3)
       expect(new Set(list.map(x => x.id)).size).toBe(list.length)
       expect(gradSchools(at17(c.id))[0].name).toBeTruthy()
     }

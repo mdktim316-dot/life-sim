@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { MORE, PATHS, median, playLife, quantile, type Drive, type PathId, type Style } from './bots'
 import type { Life } from '../src/engine'
 import { careerById } from '../src/engine/data'
+import { employerOf, topStep } from '../src/engine/careers/aero'
 
 const started = Date.now()
 const N = Number(process.argv[2] ?? 150)
@@ -26,9 +27,11 @@ const watch = (l: Life) => {
   if (l.age === 45) relOf.set(l, l.people.filter(p => p.alive).reduce((n, p, _, all) => n + p.rel / all.length, 0))
   const job = l.career.job
   if (!job) return
+  // In aerospace the last title on the employer's own ladder is as far as that building goes
+  const end = job.careerId === 'aerospace' ? topStep(employerOf(job.employer), 'aerospace') : careerById(job.careerId).levels.length - 1
   const levels = careerById(job.careerId).levels
   const was = best.get(l) ?? { step: 0, top: false }
-  best.set(l, { step: Math.max(was.step, levels.length > 1 ? job.level / (levels.length - 1) : 0), top: was.top || !!levels[job.level].seat })
+  best.set(l, { step: Math.max(was.step, end > 0 ? job.level / end : 0), top: was.top || !!levels[job.level].seat || (job.careerId === 'aerospace' && job.level >= end) })
 }
 const familyOf = (l: Life) => ({ wed: l.love.weddings > 0, ex: l.people.some(p => p.role === 'ex'), kids: l.people.filter(p => p.role === 'child').length, grown: l.people.filter(p => p.role === 'child' && p.age >= 24).length, degrees: l.people.filter(p => p.role === 'child' && p.age >= 24 && p.kid?.degree).length })
 const slim = (l: Life) => ({ fam: familyOf(l), age: l.age, snapshots: l.snapshots, career: { history: l.career.history, job: l.career.job, licenses: l.career.licenses, exp: l.career.exp, hard: l.career.hard, peakPay: l.career.peakPay, best: l.career.best }, top: false, step: 0, ...best.get(l), rel: relOf.get(l) ?? 50, edu: { specialty: l.edu.specialty, mcat: l.edu.mcat }, money: { bankruptAge: l.money.bankruptAge }, seen: Object.keys(l.memory.seen), rough: l.log.some(e => /You sleep (at a shelter|in the )/.test(e.text)), couch: l.log.some(e => /cleared a shelf for you/.test(e.text)), evicted: l.log.some(e => /You were evicted/.test(e.text)), why: l.log.filter(e => e.why).length, dead: l.dead! })
@@ -86,7 +89,7 @@ for (const path of PATHS) for (const style of ['saver', 'spender'] as Style[]) {
     if (path === 'trade') extra.push(`- trade lives that earned the master license: ${pct(lives.filter(l => l.career.licenses.includes('master_electrician')).length, N)}. Ran their own shop: ${pct(lives.filter(l => l.career.history.some(h => h.careerId === 'electrical_contractor') || l.career.job?.careerId === 'electrical_contractor').length, N)}`)
   }
 }
-const TOP: Partial<Record<PathId, string>> = { law: 'partner, general counsel or district attorney', tech: 'CTO or distinguished engineer', nursing: 'chief nursing officer', dental: 'regional dental director', pharmacy: 'director of pharmacy', vet: 'medical director', pilot: 'chief pilot', police: 'chief of police', fire: 'fire chief', sales: 'vice president of sales', property: 'managing broker', chef: 'executive chef', engineer: 'chief engineer', mba: 'senior partner or MD', startup: '12 or more products', restaurant: 'executive chef, or 14 or more locations', cleaning: '14 or more crews', carlot: '14 or more lots', accounting: 'partner or CFO', banking: 'managing director or PE partner', medicine: 'department chief', trade: 'superintendent', teaching: 'principal', retail: 'district manager', military: 'master sergeant or colonel' }
+const TOP: Partial<Record<PathId, string>> = { aerospace: 'the top title where they work', rocketeer: 'founder of a launch company', law: 'partner, general counsel or district attorney', tech: 'CTO or distinguished engineer', nursing: 'chief nursing officer', dental: 'regional dental director', pharmacy: 'director of pharmacy', vet: 'medical director', pilot: 'chief pilot', police: 'chief of police', fire: 'fire chief', sales: 'vice president of sales', property: 'managing broker', chef: 'executive chef', engineer: 'chief engineer', mba: 'senior partner or MD', startup: '12 or more products', restaurant: 'executive chef, or 14 or more locations', cleaning: '14 or more crews', carlot: '14 or more lots', accounting: 'partner or CFO', banking: 'managing director or PE partner', medicine: 'department chief', trade: 'superintendent', teaching: 'principal', retail: 'district manager', military: 'master sergeant or colonel' }
 const drives: string[] = []
 const firms: string[] = []
 const licensed = (l: string) => (x: Slim) => x.career.licenses.includes(l)
@@ -98,7 +101,7 @@ const schools: Partial<Record<PathId, [string, (l: Slim) => boolean]>> = {
 for (const path of [...PATHS, ...MORE]) for (const drive of ['hard', 'steady', 'coast'] as Drive[]) {
   const lives = results[groupOf(path, 'saver', drive)]
   // Only people who actually worked in the field and lived to 50. The rest say nothing about the job.
-  const fields: Record<PathId, string[]> = { carlot: ['sales'], accounting: ['accounting'], banking: ['banking'], medicine: ['medicine'], trade: ['trade'], teaching: ['teaching'], retail: ['retail'], military: ['military'], law: ['law'], tech: ['tech'], nursing: ['nursing'], dental: ['dental'], pharmacy: ['pharmacy'], vet: ['vet'], pilot: ['flying'], police: ['police'], fire: ['fire'], sales: ['sales'], property: ['property'], chef: ['food'], engineer: ['engineering'], mba: ['consulting', 'finance', 'banking'], restaurant: ['food'], cleaning: ['business'], startup: ['tech'] }
+  const fields: Record<PathId, string[]> = { aerospace: ['aerospace'], rocketeer: ['aerospace'], carlot: ['sales'], accounting: ['accounting'], banking: ['banking'], medicine: ['medicine'], trade: ['trade'], teaching: ['teaching'], retail: ['retail'], military: ['military'], law: ['law'], tech: ['tech'], nursing: ['nursing'], dental: ['dental'], pharmacy: ['pharmacy'], vet: ['vet'], pilot: ['flying'], police: ['police'], fire: ['fire'], sales: ['sales'], property: ['property'], chef: ['food'], engineer: ['engineering'], mba: ['consulting', 'finance', 'banking'], restaurant: ['food'], cleaning: ['business'], startup: ['tech'] }
   const in_ = lives.filter(l => fields[path].some(f => (l.career.exp[f] ?? 0) >= 3) && l.age >= 50)
   const mid = (f: (s: Life['snapshots'][number]) => number) => Math.round(avg(in_.map(l => avg(l.snapshots.filter(s => s.age >= 25 && s.age < 55).map(f)))))
   if (path in schools && drive === 'hard') extra.push(`- ${path}: ${pct(lives.filter(schools[path]![1]).length, lives.length)} ${schools[path]![0]}`)

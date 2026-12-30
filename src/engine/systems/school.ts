@@ -1,4 +1,4 @@
-import { CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, SCHOOL_EDGE, SCHOOL_TIERS, STATE_SCHOOLS, balance, cityById, clubById, gradProgram, knownFor, majorById, programName, schoolType, type GradProgram, type StateSchool, type TestId } from '../data'
+import { AERO, CLUBS, FAMILY, GRAD_PROGRAMS, LOANS, MAJORS, NAMES, SCHOOLS, SCHOOL_EDGE, SCHOOL_TIERS, STATE_SCHOOLS, balance, careerById, cityById, clubById, gradProgram, knownFor, majorById, programName, schoolType, type GradProgram, type StateSchool, type TestId } from '../data'
 import type { Enrollment, Hours, Life, SchoolOffer, Study, TeamWork } from '../types'
 import { big, bump, clamp, inline, eduRank, money, parentsOf, say, sum, uid, win, tell, news } from '../util'
 import { hash, Rng, stream } from '../rng'
@@ -7,6 +7,7 @@ import { atLeast, gpaText, judge, missingLine, must, whole, type Need, type Stan
 import { addStudentLoan, startRepayment } from './loans'
 import { boardsAndRank, matchDay } from '../careers/medicine'
 import { employerName, graduationCard, refreshOpenings } from './career'
+import { aeroSpot } from '../careers/aero'
 import { charge } from './wallet'
 import { landOn } from './homes'
 import { partPay } from './hiring'
@@ -53,7 +54,7 @@ export const currentPlace = (life: Life) => (life.edu.k12 ? life.edu.k12.stage :
 export const clubsOpen = (life: Life) => {
   const where = currentPlace(life)
   // Greek life is for undergrads
-  return CLUBS.filter(c => c.where.includes(where) && (c.id !== 'greek' || campusYear(life) > 0))
+  return CLUBS.filter(c => c.where.includes(where) && (c.id !== 'greek' || campusYear(life) > 0) && (!c.needs?.major || c.needs.major.includes(life.edu.current?.major ?? '')))
 }
 export const clubCost = (life: Life, id: string) => Math.round(clubById(id).cost * (life.edu.k12 ? 1 - Math.max(family(life).covers, family(life).covers < 0.5 ? 1 : 0) : 1))
 
@@ -70,6 +71,7 @@ export function effortYear(life: Life) {
     edu.network = clamp(edu.network + (club.network ?? 0), 0, 100)
     life.tally.impact += club.impact ?? 0
     edu.research += club.research ?? 0
+    if (club.hands) life.memory.flags.aero_hands = (life.memory.flags.aero_hands ?? 0) + 1
     edu.clubYears++
     charge(life, Math.min(life.money.cash, clubCost(life, edu.club)))
   }
@@ -160,7 +162,7 @@ export function gedStanding(life: Life): Standing {
 }
 
 // ---- Choosing a school ----
-export interface College { id: string; programId: string; name: string; gpa: number; sat: number; clubs: number; mcat: number; test?: number; cost: number; known?: string }
+export interface College { id: string; programId: string; name: string; gpa: number; sat: number; clubs: number; mcat: number; test?: number; cost: number; known?: string; /** On the list because it is known for aerospace, not because it is close */ far?: true }
 /** Where you pay in-state prices: where you live, and where you grew up if you are still young. */
 export const homeStates = (life: Life) => [...new Set([cityById(life.city).state, ...(life.age < 25 ? [cityById(life.setup.city).state] : [])])]
 /** The schools on your list. The same seed and home city always give the same ones. */
@@ -173,12 +175,15 @@ export function colleges(life: Life): College[] {
     return { id: `${programId}|${name}`, programId, name, gpa: n ? Math.min(3.95, Math.round((n.gpa + SCHOOLS.spread.gpa[i]) * 100) / 100) : 0, sat: n ? n.sat + SCHOOLS.spread.sat[i] : 0, clubs: n?.clubs ?? 0, mcat: 0, cost: 1 + (programId === 'ivy' ? 0 : SCHOOLS.spread.cost[i]) }
   }
   const state = (programId: string, school: StateSchool, i: number): College => ({ ...make(programId, school.name, 0), ...SCHOOL_TIERS[school.tier], cost: 1 + SCHOOLS.spread.cost[i % 3], known: school.words })
+  // Schools people cross the country for, if they want to build airplanes and rockets
+  const flying = AERO.schools.list.filter(x => !STATE_SCHOOLS.some(p => p.name === x.name && home.includes(p.state))).map(x => { const p = STATE_SCHOOLS.find(q => q.name === x.name); return p ? state('out_state', p, 0) : { ...make(x.type, x.name, 0), known: x.words } })
   const away = rng.shuffle(STATE_SCHOOLS.filter(x => !home.includes(x.state)))
-  return [
+  const all = [
     make('community', (s.community as Record<string, string>)[home[0]], 0), ...STATE_SCHOOLS.filter(x => home.includes(x.state)).sort((a, b) => a.tier - b.tier).map((x, i) => state('in_state', x, i)),
     ...[1, 2, 3].map((tier, i) => state('out_state', away.find(x => x.tier === tier)!, i)),
     ...rng.shuffle([...s.private]).slice(0, 3).map((n, i) => make('private', n, i)), ...rng.shuffle([...s.ivy]).slice(0, 3).map((n, i) => make('ivy', n, i)),
   ]
+  return [...all, ...flying.filter(x => !all.some(c => c.name === x.name)).map(x => ({ ...x, far: true as const }))]
 }
 export function gradSchools(life: Life): College[] {
   const rng = new Rng(hash(`medschools|${life.seed}`))
@@ -219,7 +224,7 @@ export function schoolStanding(life: Life, c: College): Standing {
     const degree = collegeDegree(life)
     const major = degree?.major ?? edu.current?.major ?? ''
     const needs: Need[] = [must('Bachelor\'s degree', !!degree || finishing, degree ? 'Yes' : finishing ? 'one coming this spring' : 'No', 'Any major works.')]
-    if (grad.majors) needs[0] = must('Bachelor\'s in accounting', (!!degree || finishing) && grad.majors.includes(major), degree || finishing ? majorById(major || 'english').name : 'No')
+    if (grad.majors) needs[0] = must(grad.majors.length > 1 ? 'Bachelor\'s in engineering' : 'Bachelor\'s in accounting', (!!degree || finishing) && grad.majors.includes(major), degree || finishing ? majorById(major || 'english').name : 'No', undefined, grad.majors.length > 1 ? 'Aerospace, mechanical, electrical or computer' : 'Yes')
     if (c.programId === 'med') needs.push(must('Pre-med classes', edu.premed, edu.premed ? 'Yes' : 'No', 'Choose medicine under Education, Medical school.'))
     needs.push(atLeast('GPA', c.gpa, degree?.gpa ?? currentGpa(life), close.gpa, gpaText, 'Study Harder raises it every year you are in school.'))
     if (c.mcat) needs.push(edu.mcat === null ? must('MCAT', false, 'no score yet', 'Study for it from junior year on.', whole(c.mcat)) : atLeast('MCAT', c.mcat, edu.mcat, close.mcat, whole, 'You can retake it every year. Each try goes better.'))
@@ -269,6 +274,8 @@ export function costQuote(life: Life, programId: string, name?: string): CostQuo
   return { budget: Math.round(budget), grants: Math.round(grants), yearly: Math.round(yearly), family: Math.round(pays), you: Math.round(yearly - pays), tuition: Math.round(type.tuition * shift), gi: Math.round(service) }
 }
 
+/** "law school", "aerospace PhD" */
+const programWord = (p: GradProgram) => p.name.toLowerCase().replace(/\bphd\b/, 'PhD')
 const seats = (life: Life) => life.edu.offers.filter(o => life.turn - o.turn <= 1)
 export const offersOpen = seats
 /** One try per school per year. Meeting everything means a yes. */
@@ -294,7 +301,7 @@ export function applyTo(life: Life, id: string): string | null {
   }
   edu.offers = seats(life)
   edu.offers.push({ id, programId: c.programId, schoolName: c.name, turn: life.turn })
-  tell(life, 2, 'good', `You got into ${grad && c.programId !== 'macc' && !c.name.toLowerCase().includes('school') && !c.name.includes('Institute') ? `${grad.name.toLowerCase()} at ` : ''}${c.name}!`)
+  tell(life, 2, 'good', `You got into ${grad && c.programId !== 'macc' && !c.name.toLowerCase().includes('school') && !c.name.includes('Institute') ? `${programWord(grad)} at ` : ''}${c.name}!`)
   bump(life, 'happiness', med ? 9 : grad?.level === 'professional' ? 7 : c.programId === 'ivy' ? 7 : 3)
   return null
 }
@@ -347,7 +354,7 @@ export function enroll(life: Life, programId: string, schoolName: string, major:
   // Loans and aid cover a bed while you study, which is one real way off a couch or out of a shelter
   if (['barracks', 'couch', 'homeless'].includes(life.housing)) life.housing = 'roommates'
   for (const loan of life.money.loans) if (['federal', 'grad', 'private'].includes(loan.kind)) loan.status = 'school'
-  say(life, 'school', `You started at ${schoolName}${grad ? `: ${grad.name.toLowerCase()}` : ''}. ${aid.words ? `You are there on a ${aid.words}. ` : ''}${cost.you * left > 100 ? `About ${money(cost.you * left)} a year is on you` : 'It costs you almost nothing'}${cost.gi ? ' after the GI Bill' : cost.grants > 0 && left > 0 ? ' after aid' : ''}${cost.family * left > 500 ? `, and your family pays ${money(cost.family * left)}` : ''}.`)
+  say(life, 'school', `You started at ${schoolName}${grad ? `: ${programWord(grad)}` : ''}. ${aid.words ? `You are there on a ${aid.words}. ` : ''}${cost.you * left > 100 ? `About ${money(cost.you * left)} a year is on you` : 'It costs you almost nothing'}${cost.gi ? ' after the GI Bill' : cost.grants > 0 && left > 0 ? ' after aid' : ''}${cost.family * left > 500 ? `, and your family pays ${money(cost.family * left)}` : ''}.`)
   if (type) {
     // Two years at a community college and then somewhere new is a fresh start
     newScene(life)
@@ -371,6 +378,7 @@ export function defaultIntern(major: string | null): string {
   if (major === 'accounting') return 'accounting'
   if (major === 'finance' || major === 'economics') return 'finance'
   if (major === 'education') return 'teaching'
+  if (major === 'aerospace_engineering') return 'aerospace'
   return 'field'
 }
 
@@ -394,7 +402,7 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
   if (eduRank[edu.level] < 2 && now.level !== 'certificate') edu.level = 'some'
 
   // Paying for it: student work, then savings above a small cushion, then loans
-  const wages = partPay(life) * (now.level === 'professional' ? 0.6 : 1)
+  const wages = partPay(life) * (now.level === 'professional' ? 0.6 : 1) + (grad?.stipend ?? 0)
   let owed = Math.max(0, now.yearlyCost - now.familyShare - wages * 0.9)
   let borrowed = 0
   if (owed > 0) {
@@ -422,7 +430,7 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
 
   if (now.level === 'bachelor' && now.credits >= 60) intern(life, total)
 
-  const label = grad ? `${ordinal(now.year)} year of ${grad.name.toLowerCase()}` : ['Freshman', 'Sophomore', 'Junior', 'Senior'][now.year - 1] ? `${['Freshman', 'Sophomore', 'Junior', 'Senior'][now.year - 1]} year` : `Year ${now.year}`
+  const label = grad ? `${ordinal(now.year)} year of ${programWord(grad)}` : ['Freshman', 'Sophomore', 'Junior', 'Senior'][now.year - 1] ? `${['Freshman', 'Sophomore', 'Junior', 'Senior'][now.year - 1]} year` : `Year ${now.year}`
   say(life, 'school', `You finished ${label[0].toLowerCase()}${label.slice(1)} with a ${gpa.toFixed(2)} GPA${now.gpaYears > 1 ? `, ${total.toFixed(2)} overall` : ''}.${borrowed > 50 ? ` You borrowed ${money(borrowed)}.` : ''}`)
 
   if (gpa < cfg.failGpa) {
@@ -460,7 +468,10 @@ export function schoolYear(life: Life): { earned: number; borrowed: number; paid
 export function internStanding(life: Life, target = life.edu.internTarget, gpa = currentGpa(life)): Standing {
   const { edu } = life
   const elite = edu.current ? schoolType(edu.current.programId)?.tuning.elite ?? 0 : 0
-  const needs: Need[] = target === 'banking'
+  const flight = target === 'coop' || target === 'aerospace'
+  const needs: Need[] = flight
+    ? [atLeast('GPA', target === 'coop' ? AERO.intern.coopGpa : AERO.intern.gpa, gpa, 0.12, gpaText, 'Study Harder.'), atLeast('Network', AERO.intern.network, edu.network, 8, whole, 'A rocket team, Design/Build/Fly or a lab gets you there.')]
+    : target === 'banking'
     ? [atLeast('GPA', 3.5, gpa, 0.1, gpaText, 'Study Harder.'), atLeast('Network', Math.round(62 - elite * 24), edu.network, 8, whole, 'A career club adds the most. Better-known schools need less.')]
     : [atLeast('GPA', target === 'teaching' ? 2.5 : 2.8, gpa, 0.3, gpaText), atLeast('Network', target === 'teaching' ? 0 : 18, edu.network, 12, whole, 'A career club or debate gets you there fast.')]
   return judge(needs)
@@ -477,11 +488,28 @@ function intern(life: Life, gpa: number) {
   if (s.status !== 'no' && rng.chance(s.odds)) {
     edu.internships.push(target)
     edu.network = clamp(edu.network + 9, 0, 100)
+    if (target === 'aerospace' || target === 'coop') return flightIntern(life, target, rng)
     const pool = target === 'banking' ? 'big_bank' : target === 'accounting' ? 'big_accounting' : target === 'teaching' ? null : 'big_corporate'
     const pay = target === 'banking' ? 19000 : target === 'teaching' ? 1500 : 9000
     life.money.cash += pay * 0.6
     tell(life, 2, 'good', pool ? `You landed a summer internship at ${employerName(pool, life.city, rng)} and kept ${money(pay * 0.6)} of the pay.` : `You student-taught for a semester at ${NAMES.employers.school_district[0].replace('{city}', cityById(life.city).name)}.`)
-  } else say(life, 'info', `No ${target === 'banking' ? 'banking ' : ''}internship this summer. ${missingLine(s)}.`)
+  } else say(life, 'info', `No ${target === 'coop' ? 'co-op this year' : `${target === 'banking' ? 'banking ' : target === 'aerospace' ? 'aerospace ' : ''}internship this summer`}. ${missingLine(s)}.`)
+}
+/** A summer, or a co-op: two semesters of real work in the middle of school, for real pay, and one more year until you graduate. */
+function flightIntern(life: Life, target: 'aerospace' | 'coop', rng: Rng) {
+  const { edu } = life
+  const spot = aeroSpot(life, careerById('aerospace'), 0, rng, rng.pick(['defense', 'commercial', 'space', 'gov']))
+  // Engineering employers of every kind count it
+  for (const id of ['aerospace', 'field']) if (!edu.internships.includes(id)) edu.internships.push(id)
+  if (target === 'aerospace') {
+    life.money.cash += AERO.intern.pay * 0.6
+    return tell(life, 2, 'good', `You landed a summer internship at ${spot.employer} in ${cityById(spot.city).name} and kept ${money(AERO.intern.pay * 0.6)} of the pay.`)
+  }
+  life.memory.flags.aero_hands = (life.memory.flags.aero_hands ?? 0) + 1
+  life.career.exp.aerospace = (life.career.exp.aerospace ?? 0) + 1
+  life.money.cash += AERO.intern.coopPay * 0.7
+  if (edu.current) edu.current.credits = Math.max(60, edu.current.credits - 30)
+  tell(life, 2, 'good', `You did a co-op at ${spot.employer} in ${cityById(spot.city).name}: a year of real work for ${money(AERO.intern.coopPay)}. You graduate a year later, and it counts as a year of experience.`)
 }
 
 function graduate(life: Life, gpa: number) {

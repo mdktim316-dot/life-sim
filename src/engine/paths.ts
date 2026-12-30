@@ -1,7 +1,7 @@
 // Which career paths a life has actually chosen. Screens use this so nobody sees the MCAT, the bar exam or a union book that has nothing to do with them.
 import type { Life } from './types'
 import { gradProgram, careerById, type GradProgram } from './data'
-import { collegeDegree } from './cond'
+import { collegeDegree, isAero } from './cond'
 
 const ACCOUNTING = ['public_tax', 'public_audit', 'industry_accounting', 'cpa_firm']
 
@@ -25,9 +25,10 @@ export const aim = (life: Life): GradProgram | null => {
 export function schoolFits(life: Life, programId: string): boolean {
   const p = gradProgram(programId)
   if (!p) return true
-  if (programId === 'med') return onPath(life, 'medicine')
-  if (programId === 'macc') return onPath(life, 'accounting')
   const job = life.career.job
+  if (programId === 'med') return onPath(life, 'medicine')
+  if (programId.startsWith('aero_')) return life.edu.path === programId || (!!job && isAero(job.careerId)) || (!job && (life.edu.current?.major ?? collegeDegree(life)?.major) === 'aerospace_engineering')
+  if (programId === 'macc') return onPath(life, 'accounting')
   // The next school in the line of work you are in, like nurse practitioner school for a nurse
   if (programId === 'msn' && job && careerById(job.careerId).group === 'nursing') return true
   return life.edu.path === programId

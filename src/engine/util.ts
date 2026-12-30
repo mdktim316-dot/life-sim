@@ -1,4 +1,4 @@
-import { NEWS, cityById } from './data'
+import { AERO, NEWS, cityById } from './data'
 import { valueOf } from './firms'
 import type { Rng } from './rng'
 import type { Big, Life, LogKind, StatKey } from './types'
@@ -40,7 +40,7 @@ export function news(life: Life, id: string, words: Record<string, string> = {},
   const more = life.log.length - 1 - at
   life.log[at].big = { kind: 'news', id, head: head[0].toUpperCase() + head.slice(1), ...art, ...(more ? { more } : {}) }
 }
-const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU|English|M&A|SALT|SEC|SWAT|K-9)$/
+const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU|English|M&A|SALT|SEC|SWAT|K-9|II|III|IV|V|I|GS-\d+|FV-[A-Z]|SES|NASA|GNC|Edison)$/
 /** Job titles mid-sentence: lowercase, except the parts that are always capitals. */
 export const inline = (title: string) => title.split(' ').map(w => (KEEP.test(w.replace(/,$/, '')) ? w : w.toLowerCase())).join(' ')
 /** "an 84", "a 91" */
@@ -72,7 +72,9 @@ export const homesValue = (life: Life) => sum(life.homes.map(h => h.value))
 export const homeDebt = (life: Life) => sum(life.money.loans.filter(l => l.kind === 'home').map(l => l.balance))
 /** What your own business would sell for today. */
 export const firmValue = (life: Life) => (life.career.job?.firm ? valueOf(life.career.job.firm, life.career.perf) : 0)
-export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) + firmValue(life) - totalDebt(life)
+/** Stock you could sell tomorrow. Shares in a company nobody trades are only paper, so they don't count. */
+export const stockValue = (life: Life) => sum((life.career.aero?.stock ?? []).filter(s => AERO.employers.find(e => e.name === s.employer)?.stock?.open).map(s => s.value))
+export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) + firmValue(life) + stockValue(life) - totalDebt(life)
 export const relAverage = (life: Life) => {
   // The people you live with count for more than the ones you see at Thanksgiving, and an ex does not count at all
   const alive = life.people.filter(p => p.alive && p.role !== 'ex')

@@ -103,7 +103,7 @@ export function heirSetup(life: Life, id: string): Setup {
   const gift = grand && !share
   const room = gift ? estate * H.grandCar : share
   const cars = person.age < 16 ? [] : life.garage.filter(c => !c.loanId && c.value > 0 && c.value <= room).sort((a, b) => b.value - a.value).slice(0, H.keep)
-  const town = cityById(life.city).old ? CITIES.find(c => !c.old && c.level === cityById(life.city).level)!.id : life.city
+  const town = cityById(life.city).old ? CITIES.find(c => !c.old && !c.jobOnly && c.level === cityById(life.city).level)!.id : life.city
   const home = person.age < 18 || mate || town !== life.city ? null : life.homes.find(h => h.use === 'live' && !h.loanId && h.value <= share) ?? null
   const pronoun = sex(person.pronoun)
   // Somebody who never found a footing still has a last job to name

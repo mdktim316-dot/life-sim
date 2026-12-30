@@ -1,9 +1,9 @@
-import { EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, PROS, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById } from '../data'
+import { AERO, EVENTS, FAMILY, NAMES, PEOPLE, PHRASES, PROS, SOCIAL, SPORTS, sportPos, balance, careerById, carModel, carName, cityById, eventById } from '../data'
 import { homeValue, liveHome, theHome } from './homes'
 import type { Amount, EventChoice, Fx, GameEvent, Life, LogKind, Outcome } from '../types'
 import { big, bump, clamp, fresh, inline, isMinor, lerp, money, regret, round, say, tell, uid, win, news } from '../util'
 import { hash, Rng, stream } from '../rng'
-import { campusYear, hasHealthCover, isResident, meets } from '../cond'
+import { campusYear, hasHealthCover, isAero, isResident, meets } from '../cond'
 import { addLoan } from './loans'
 import { charge } from './wallet'
 import { LEAGUE } from './sport'
@@ -11,6 +11,7 @@ import { playing, proFx } from './pro'
 import { firstName, kidsOf, mateOf, meetPerson } from './people'
 import { endJob, makeOpening, offerCard, openingStanding, promote } from './career'
 import { pickTrack } from './tracks'
+import { aeroFx, aeroKind, aeroWords } from '../careers/aero'
 import { firmFx, repay } from './firm'
 import { firmOf, kinIn, kindOf, placesWord, teamOf } from '../firms'
 import { promotionStanding } from '../standing'
@@ -65,6 +66,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
     ...(firm ? { firm: firm.name, place: kindOf(firm.careerId).place, places: placesWord(firm), staff: `${teamOf(firm)} people` } : {}),
     ...(life.sport.team ? { coach: `Coach ${life.sport.team.coach.split(' ').at(-1)}`, team: life.sport.team.name, sport: SPORTS.sports[life.sport.team.sport].word, position: sportPos(life.sport.team.sport, life.sport.team.pos).name.toLowerCase(), teammate: set.pick(PEOPLE.first[life.pronoun === 'she' ? 'she' : 'he'].filter(n => !taken.has(n) && n !== foundFirst)) } : {}),
     ...proCtx(life, set, taken),
+    ...(isAeroEvent(event) ? aeroWords(life, rng) : {}),
     partner: mate ? firstName(mate) : 'your ex', kid: kid ? firstName(kid) : 'your kid', kidId: kid?.id ?? '', kidPay: String(kid?.work?.pay ?? 0), partnerPay: String(mate?.work?.pay ?? 0),
     friend: friends[0]?.name.split(' ')[0] ?? 'an old friend', parent: parents[0] ? `your ${parents[0].role}` : 'your aunt', parentRole: parents[0]?.role ?? 'aunt', parentName: parents[0]?.name.split(' ')[0] ?? '',
     boss: life.career.job?.boss ?? 'your manager', bossFirst: life.career.job?.boss.split(' ')[0] ?? 'your manager', employer: life.career.job?.employer ?? 'work', city: cityById(life.city).name,
@@ -75,6 +77,7 @@ function makeCtx(life: Life, event: GameEvent, rng: Rng, carried: Ctx = {}): Ctx
   for (const [key, amount] of Object.entries(event.amounts ?? {})) if (!(key in carried)) ctx[key] = String(amountOf(life, amount, rng, ctx))
   return ctx
 }
+const isAeroEvent = (e: GameEvent) => e.topic === 'aero' || !!e.when.aero || e.id.startsWith('aero_') || !!e.when.track?.some(t => t.startsWith('aero_'))
 /** Words for pro events: the team, the league, your spot, the coach and the teammate you know best. */
 function proCtx(life: Life, set: Rng, taken: Set<string>): Ctx {
   const pro = life.sport.pro
@@ -206,6 +209,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   if (fx.family) familyMoney(life, fx.family)
   if (fx.offer) someoneKnewSomeone(life)
   if (fx.track) pickTrack(life, fx.track, true)
+  if (fx.aero) aeroFx(life, fx.aero, ctx, rng)
   if (fx.poach) poached(life, fx.poach, rng)
   if (fx.bankruptcy) bankruptcy(life)
   const books = life.edu.current ?? life.edu.k12
@@ -280,6 +284,11 @@ function poached(life: Life, more: number, rng: Rng) {
   const job = life.career.job
   if (!job || life.pending.some(p => p.kind === 'offer')) return
   const def = careerById(job.careerId)
+  // At an aerospace company the new title, the new city and the new pay table all come with it
+  if (isAero(job.careerId)) {
+    const o = makeOpening(life, def, job.level, rng, null, rng.chance(0.6) ? aeroKind(life)! : undefined)
+    return offerCard(life, { ...o, pay: round(Math.max(o.pay, job.pay * (1 + more)), 250) })
+  }
   const o = makeOpening(life, def, job.level, rng, job.specialty ?? null)
   for (let i = 0; i < 6 && o.employer === job.employer; i++) o.employer = makeOpening(life, def, job.level, rng, job.specialty ?? null).employer
   if (o.employer === job.employer) return
@@ -439,8 +448,25 @@ function proMoment(life: Life, before: Map<string, number>): boolean {
   return true
 }
 
+/** The problems, reviews and first flights of an aerospace job. The year before a review or a launch is usually about it. */
+const FLIGHT = 'aero'
+function aeroMoment(life: Life, before: Map<string, number>): boolean {
+  const { job, aero } = life.career
+  if (!job || !aero || !job.pool.startsWith('aero_') || life.pending.some(p => p.kind === 'aero')) return false
+  const rng = stream(life, 'aeromoment')
+  if (!rng.chance(AERO.moments.odds)) return false
+  const space = job.careerId === 'astronaut'
+  // Somebody three levels up hears about the bracket. They do not draw it
+  const upstairs = job.careerId === 'aerospace_mgmt' && job.level >= 3
+  const open = EVENTS.filter(e => e.topic === FLIGHT && !e.scheduled && inThisLife(life, e) && life.memory.seen[e.id] === undefined && (!space || e.when.aero?.path === 'space') && !(upstairs && e.when.track) && meets(life, e.when))
+  if (!open.length) return false
+  const gate = open.filter(e => e.when.aero?.gate)
+  fire(life, rng.weighted(gate.length && rng.chance(AERO.moments.gate) ? gate : open, e => e.weight * unread(before, e.id)))
+  return true
+}
+
 /** Drawn on their own, so the rest of life never has to compete with them */
-const APART = new Set([MOMENT, TEAM, PRO])
+const APART = new Set([MOMENT, TEAM, PRO, FLIGHT])
 
 /** Old choices come back first, then up to two new events that fit your life. */
 export function eventsYear(life: Life) {
@@ -467,7 +493,7 @@ export function eventsYear(life: Life) {
   // The same kind of trouble waits a while before it comes back in a new form
   const busy = new Set(EVENTS.filter(e => e.topic && life.turn - (life.memory.seen[e.id] ?? -99) < ((cfg.gap as Record<string, number>)[e.topic] ?? cfg.gap.other)).map(e => e.topic!))
   if (life.memory.flags.burned === life.turn) burnedOut(life, before, rng)
-  if (count + shown + life.pending.length < cfg.maxPerYear + 1 && (teamMoment(life, before) || schoolMoment(life, before) || proMoment(life, before))) count = Math.min(count, cfg.maxPerYear - 1)
+  if (count + shown + life.pending.length < cfg.maxPerYear + 1 && (teamMoment(life, before) || schoolMoment(life, before) || proMoment(life, before) || aeroMoment(life, before))) count = Math.min(count, cfg.maxPerYear - 1)
   for (let i = 0; i < count; i++) {
     const open = EVENTS.filter(e => {
       if (e.scheduled || APART.has(e.topic ?? '') || (e.story && !stories.includes(e.id))) return false

@@ -4,6 +4,7 @@ const Icon = ({ children }: { children: ReactNode }) => (
   <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 )
 export const icons = {
+  rocket: <Icon><path d="M12 3c3 2.300 4.300 5.300 4.300 8.500V16H7.700v-4.500C7.700 8.300 9 5.300 12 3ZM7.700 11.500 5 14.500V18l2.700-2M16.300 11.500 19 14.500V18l-2.700-2M10.500 19l1.500 2.500 1.500-2.500" /><circle cx="12" cy="10" r="1.700" /></Icon>,
   life: <Icon><path d="M4 5.5h10M4 10h16M4 14.5h12M4 19h7" /></Icon>,
   money: <Icon><path d="M4 19.5h16M5 15l4.5-5 4 3L19 6" /><circle cx="19" cy="6" r="1.3" /></Icon>,
   career: <Icon><rect x="3.5" y="8" width="17" height="11.5" rx="2" /><path d="M9 8V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2M3.5 13h17M12 12v2.5" /></Icon>,

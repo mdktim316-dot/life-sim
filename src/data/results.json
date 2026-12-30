@@ -57,6 +57,16 @@
       "none": { "stamp": "General", "title": "You are a generalist again", "why": "Your years in {name} still count if you come back." },
       "no": { "stamp": "Not yet", "title": "Not yet", "stay": "Keep looking" }
     },
+    "aero": {
+      "lead": { "stamp": "Moved over", "title": "You lead a team now", "why": "Your years as an engineer still count. You can go back to the technical side, but it costs more the longer you wait.", "stay": "Back" },
+      "bench": { "stamp": "Moved back", "title": "You are an engineer again", "why": "You came back as {title}. Your performance dips while you catch up.", "stay": "Back" },
+      "night": { "stamp": "Enrolled", "title": "A master’s at night", "why": "It takes {years} years and about {hours} hours a week. It adds to your judgment, and some specialties pay more for it.", "stay": "Back" },
+      "tps": { "stamp": "Orders", "title": "You are going to test pilot school", "why": "It takes a year. Test engineers with that patch are paid about {pay} more.", "stay": "Back" },
+      "astronaut": { "stamp": "Picked", "title": "You are an astronaut candidate", "why": "Two years of training come first. Then you wait for a flight like everybody else." },
+      "passed": { "stamp": "Not this class", "title": "They picked somebody else", "why": "You had about a {odds} chance, and that is far better than most. The next class is four years away.", "stay": "Back" },
+      "sell": { "stamp": "Sold", "title": "You sold your {company} stock", "why": "The money is in the bank, after tax.", "stay": "Back" },
+      "no": { "stamp": "Not yet", "title": "Not yet", "stay": "Back" }
+    },
     "line": {
       "yes": { "stamp": "Moved", "title": "You work in {name} now", "why": "{reason}" },
       "no": { "stamp": "Not yet", "title": "Not yet", "stay": "Keep looking" }
@@ -230,6 +240,16 @@
     },
     "job": { "stamp": "Hired", "title": "You work at {employer} now", "why": "You met everything they asked for." },
     "school": { "stamp": "Enrolled", "title": "You start at {school}", "why": "How hard you study is in My School." },
+    "aero": {
+      "yes": { "stamp": "Sent", "title": "The form is in", "why": "You do unclassified work while you wait. Clean answers take about a year. Anything they stop on takes two." },
+      "leave": { "stamp": "Signed", "title": "You left it off", "why": "They call old landlords, banks and coworkers. If it turns up, it ends worse than the thing you left out." },
+      "no": { "stamp": "Later", "title": "No clearance for now", "why": "You can apply from your aerospace page. Steps past Senior need one at a defense company." },
+      "tech": { "stamp": "Decided", "title": "You stayed with the hardware", "why": "Management stays open on your aerospace page if you change your mind." },
+      "lead": { "stamp": "Moved over", "title": "You lead a team now", "why": "You can go back to the technical side, but it costs more the longer you wait." },
+      "later": { "stamp": "Later", "title": "Both ladders stay open", "why": "You can move over from your aerospace page any year." },
+      "chief": { "stamp": "Decided", "title": "You are {title} now", "why": "Every hard technical call ends at your desk." },
+      "director": { "stamp": "Decided", "title": "You are {title} now", "why": "The money and the schedule end at your desk." }
+    },
     "track": {
       "yes": { "stamp": "Picked", "title": "{name} is your specialty now", "why": "{reason}" },
       "training": { "stamp": "Signed up", "title": "More training: {name}", "why": "{reason}" },

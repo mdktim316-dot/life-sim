@@ -151,6 +151,11 @@ export const migrations: Record<number, (life: any) => any> = {
     life.sport.pro = null
     return life
   },
+  // Aerospace came later, with its own clearance, program and stock
+  21: life => {
+    life.career.aero = null
+    return life
+  },
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -173,7 +178,7 @@ export function birthSetup(from: any): Setup {
   const old = from?.pronoun === 'they' ? { ...from, pronoun: `${from.first}${from.last}`.length % 2 ? 'she' : 'he' } : from
   if (!old?.mode) return old as Setup
   const town = CITIES.find(c => c.id === old.city)
-  const city = town && !town.old ? town.id : (PICKABLE.find(c => c.level === town?.level) ?? PICKABLE[0]).id
+  const city = town && !town.old && !town.jobOnly ? town.id : (PICKABLE.find(c => c.level === town?.level) ?? PICKABLE[0]).id
   return { first: old.first, last: old.last, pronoun: old.pronoun, city, wealth: WEALTH[old.wealth] ?? old.wealth, stats: { happiness: 60, health: old.stats.health, smarts: old.stats.smarts, looks: old.stats.looks } }
 }
 

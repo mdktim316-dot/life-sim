@@ -47,21 +47,25 @@ import commonEvents from '../data/events/common.json'
 import legacyEvents from '../data/events/legacy.json'
 import sagaEvents from '../data/events/sagas.json'
 import ownerEvents from '../data/events/owner.json'
+import aeroEvents from '../data/events/aero.json'
 import proEvents from '../data/events/pros.json'
 import teamEvents from '../data/events/teams.json'
 import { catalogModel, catalogRow, isCatalog, type CarKind } from './catalog'
 import newsFile from '../data/news.json'
+import aeroFile from '../data/aero.json'
 import heirsFile from '../data/heirs.json'
 import firmsFile from '../data/firms.json'
 import phrasesFile from '../data/phrases.json'
-import type { Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, League, Life, Phase, SportId, StatKey, TeamRole, TeamWork, Wealth, Pronoun } from './types'
+import type { AeroBuild, AeroKind, Cond, Effort, Firm, Fx, GameEvent, Habit, Kid, League, Life, Phase, SportId, StatKey, TeamRole, TeamWork, Wealth, Pronoun } from './types'
 
 export type Tier = 'very_low' | 'low' | 'medium' | 'high' | 'very_high'
-export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean }
+export interface City { id: string; name: string; state: string; level: Tier; transit: boolean; index: number; cost: number; pay: number; rent: number; home: number; propertyTax: number; insurance: number; old?: boolean; /** You only move there for a job */ jobOnly?: boolean }
 export interface Club {
   id: string; name: string; where: string[]; hours: number; cost: number; detail: string; fx: Partial<Record<StatKey, number>>; network?: number; impact?: number; research?: number
   /** What it does for how well known you are, and what it takes to get in */
   pop?: number; needs?: Cond
+  /** Counts as hands-on work for an aerospace employer */
+  hands?: number
 }
 /** Who you spend lunch or your weekends with. */
 export interface Crowd {
@@ -102,6 +106,8 @@ export interface GradProgram {
   /** How it reads in a sentence: "a law degree", "a lawyer" */
   words: string; goal?: string; career?: string
   after?: 'diploma' | 'bachelor'; test?: TestId; when?: Cond; major?: string; credits?: boolean; spread?: { gpa: number[]; test: number[]; cost: number[] }
+  /** What a funded program pays you a year */
+  stipend?: number
 }
 export type TestId = 'lsat' | 'gmat' | 'dat'
 /** A license exam you sit for once the schooling or the experience is there, and again every year until you pass. */
@@ -118,13 +124,13 @@ export const SCHOOL_TIERS = collegesFile.tiers as Record<string, { gpa: number; 
 export const SCHOOL_EDGE = collegesFile.edge
 export const stateSchool = (name: string) => STATE_SCHOOLS.find(s => s.name === name)
 /** True when a major is what the school is known for. */
-export const knownFor = (name: string, major: string | null | undefined) => !!major && !!stateSchool(name)?.known.some(k => (collegesFile.fields as Record<string, string[]>)[k].includes(major))
+export const knownFor = (name: string, major: string | null | undefined) => !!major && !!(stateSchool(name)?.known ?? (collegesFile.private as Record<string, string[]>)[name])?.some(k => (collegesFile.fields as Record<string, string[]>)[k].includes(major))
 export const CITY_LEVELS = citiesFile.levels
 export const TIERS = Object.keys(CITY_LEVELS) as Tier[]
 /** Every city, with its tier's numbers filling in anything it doesn't set itself. */
 export const CITIES = citiesFile.cities.map(c => ({ ...CITY_LEVELS[c.level as Tier], ...c })) as City[]
-/** The ten you can live in. The rest only exist for older saves. */
-export const PICKABLE = CITIES.filter(c => !c.old)
+/** The ten you can pick. A few more are only for a job, and the rest only exist for older saves. */
+export const PICKABLE = CITIES.filter(c => !c.old && !c.jobOnly)
 export const FAMILY = family
 export const CLUBS = clubsFile.clubs as unknown as Club[]
 export const SOCIAL = socialFile
@@ -188,7 +194,9 @@ export const EFFORTS = jobs.efforts as unknown as Record<string, { title: string
 /** A specialty inside a career. See the note in tracks.json for what each number does. */
 export interface Track {
   id: string; family: string; careers: string[]; name: string; tag: string; blurb: string; pay: number; stress: number; hours: number; after: number; needs: Cond; near: string[]; layoff: number
-  slump?: number; trend?: Record<string, number>; base?: string[]; title?: string; fellow?: number; impact?: number; joy?: number; rel?: number; danger?: number; hurt?: string; boost?: { license: string; pay: number }
+  slump?: number; trend?: Record<string, number>; base?: string[]; title?: string; fellow?: number; impact?: number; joy?: number; rel?: number; danger?: number; hurt?: string; boost?: { license?: string; degree?: string; pay: number }
+  /** Only shown to somebody who already has it */
+  hide?: boolean
   exits: { to: string; level: number; years: number; why: string; perf?: number }[]
 }
 export interface Family { id: string; name: string; group: string; word: string; ask: string; text: string; lines?: string[] }
@@ -253,7 +261,7 @@ export const FIELDS = paths.fields as { id: string; name: string; icon: string }
 export const LADDERS = paths.ladders as unknown as Record<string, LadderInfo>
 export const EDUCATION = paths.education as EducationKind[]
 export const PART_TIME = paths.partTime.list as unknown as PartTime[]
-const eventFiles = [proEvents, teamEvents, lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
+const eventFiles = [aeroEvents, proEvents, teamEvents, lifeEvents, workEvents, careerEvents, moneyEvents, carEvents, everydayEvents, childhoodEvents, teenEvents, schoolEvents, homeEvents, familyEvents, fieldEvents, economyEvents, storyEvents, placeEvents, causeEvents, trackEvents, officeEvents, commonEvents, sagaEvents, legacyEvents, ownerEvents] as unknown as { events: GameEvent[] }[]
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
 export const HEIRS = heirsFile
@@ -272,6 +280,13 @@ const index = <T extends { id: string }>(list: T[]) => {
     return found
   }
 }
+/** Aerospace: who hires, what they call you, the programs, the clearance and the words. */
+export interface AeroEmployer {
+  id: string; name: string; kind: AeroKind; types: AeroBuild[]; cities: string[]; titles: string[]; lead: (string | string[])[]; pay?: number[][]; centers?: Record<string, string>
+  early?: { title: string; pay: number }; pace?: number[]; stock?: { share: number; open: boolean }
+}
+export interface AeroKindDef { name: string; short: string; blurb: string; hours: number; stress: number; layoff: number; clear: number | null; clearPay: number; pace: number[]; gpa: number | null; hands?: boolean; madeup?: boolean; pay: number[][]; lead: number[][] }
+export const AERO = aeroFile as unknown as Omit<typeof aeroFile, 'employers' | 'kinds' | 'what'> & { employers: AeroEmployer[]; kinds: Record<AeroKind, AeroKindDef>; what: Record<string, Partial<Record<AeroBuild, string[]>>> }
 export const cityById = index(CITIES)
 export const careerById = index([...CAREERS, ...SPECIAL])
 export const majorById = index(MAJORS)

@@ -2,13 +2,15 @@
 import { GROUPS, LICENSES, PROMOTION, careerById, cityById, clubById, gradProgram, majorById, trackById, type CareerDef } from './data'
 import type { Cond, Life, StatKey } from './types'
 import { clamp, inline, money } from './util'
-import { collegeDegree, collegeSeasons, currentGpa, hardYears, latestDegree } from './cond'
+import { collegeDegree, collegeSeasons, isAero, currentGpa, hardYears, latestDegree } from './cond'
 import { exitsInto } from './systems/tracks'
+import { jobTitle } from './systems/career'
 import { athletic } from './systems/sport'
+import { JUDGE_TIP, promoNeeds, topStep, employerOf } from './careers/aero'
 import { atLeast, gpaText, judge, must, whole, type Need, type Standing } from './req'
 
 const EDU: Record<string, string> = { none: 'No diploma', ged: 'GED', hs: 'High school', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Professional degree' }
-const INTERN: Record<string, string> = { banking: 'Banking internship', accounting: 'Accounting internship', finance: 'Finance internship', teaching: 'Student teaching', field: 'Internship' }
+const INTERN: Record<string, string> = { banking: 'Banking internship', accounting: 'Accounting internship', finance: 'Finance internship', teaching: 'Student teaching', field: 'Internship', aerospace: 'Aerospace internship' }
 const STAT: Record<StatKey, string> = { health: 'Health', happiness: 'Happiness', smarts: 'Smarts', looks: 'Looks', discipline: 'Discipline', reputation: 'Reputation', stress: 'Stress' }
 const years = (n: number) => `${n} year${n === 1 ? '' : 's'}`
 const HOW: Record<string, string> = {
@@ -49,6 +51,7 @@ export function condNeeds(life: Life, c: Cond): Need[] {
   if (c.perf) out.push(atLeast('Performance', c.perf[0], career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'))
   if (c.car) out.push(must('Car', !!life.garage.length, life.garage.length ? 'Yes' : 'No', 'Cars are under Activities, then Shopping.'))
   if (c.carCondition && life.garage[0]) out.push(atLeast('Car condition', c.carCondition[0], life.garage[0].condition, 0, whole, 'Fix it up or drive something newer.'))
+  if (c.aero?.judge) out.push(atLeast('Engineering judgment', c.aero.judge[0], career.aero?.judge ?? 0, 0, whole, JUDGE_TIP))
   if (c.cash) out.push(atLeast('Cash', c.cash[0], life.money.cash, 0, money))
   if (c.credit) out.push(atLeast('Credit score', c.credit[0], life.credit, 0, whole, 'Paying everything on time raises it.'))
   for (const [key, range] of Object.entries(c.stats ?? {})) out.push(atLeast(STAT[key as StatKey], range![0], life.stats[key as StatKey], 6, whole, key === 'reputation' ? 'Strong reviews and promotions build it.' : key === 'health' ? 'Use your free time for fitness.' : undefined))
@@ -95,15 +98,16 @@ export function promotionStanding(life: Life): { standing: Standing; title: stri
   if (def.selfEmployed) return null
   const lv = def.levels[job.level]
   const next = def.levels[job.level + 1]
+  if (isAero(def.id) && job.level >= topStep(employerOf(job.employer), def.id)) return null
   if (!next || lv.special === 'apprentice' || lv.special === 'resident') return null
   const needs = [
     atLeast('Years at this level', lv.minYears, job.yearsAtLevel, 0, whole),
     atLeast('Performance', lv.ready ?? 60, life.career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'),
-    ...condNeeds(life, next.needs ?? {}),
+    ...condNeeds(life, next.needs ?? {}), ...promoNeeds(life, job.level + 1),
   ]
   const seat = next.seat ? seatFor(life, lv.ready ?? 60, next.seat, next.passed!, next.odds) : null
   if (seat && !seat.left) needs.push(must('A fresh start', false, `Passed over ${PROMOTION.seat.tries} times here`, 'This employer has made up its mind. Take the same job somewhere else and they will look at you again.', 'New employer'))
-  return { standing: judge(needs), title: inline(next.title), level: job.level + 1, seat }
+  return { standing: judge(needs), title: inline(isAero(def.id) ? jobTitle(life, def.id, job.level + 1) : next.title), level: job.level + 1, seat }
 }
 export function raiseStanding(life: Life, top: number): Standing | null {
   const job = life.career.job
