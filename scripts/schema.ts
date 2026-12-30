@@ -22,6 +22,7 @@ export const cond = z.strictObject({
   program: strings, resident: z.boolean(), attending: z.boolean(), housing: strings, lifestyle: strings, freeTime: strings, flag: strings, notFlag: strings, economy: z.array(z.enum(['boom', 'normal', 'recession'])),
   netWorth: range, income: range, debt: z.record(z.string(), z.number()), invested: range, k401: range, car: z.boolean(), carLevel: range, carCondition: range, hasFriend: z.boolean(), hasParent: z.boolean(),
   partner: z.array(z.enum(['partner', 'fiance', 'spouse', 'none'])).min(1), partnerRel: range, together: z.boolean(), kids: range, kidAge: range, hasEx: z.boolean(),
+  person: z.partialRecord(z.enum(['parent', 'friend', 'sibling', 'partner']), z.enum(['works', 'rises', 'plant', 'retired', 'single'])),
   legacy: z.enum(['any', 'close', 'distant', 'spoiled', 'home']), hasSibling: z.boolean(), parents: range, stage: z.array(z.enum(['elementary', 'middle', 'high'])), club: strings, study: z.array(z.enum(['hard', 'coast', 'slack'])), hours: z.array(z.enum(['none', 'few', 'lots'])), trouble: range,
   stats: byStat(range), credit: range, insured: z.boolean(), wealth: strings, effort: strings, trend: strings, parentAge: range, grandkids: z.boolean(), coverage: strings, ownsHome: z.boolean(), livesInHome: z.boolean(), landlord: z.boolean(), yard: z.boolean(), idle: z.boolean(), homeCondition: range,
   track: strings, trackYears: z.record(z.string(), z.number()), places: range, kin: z.boolean(),
@@ -34,11 +35,17 @@ export const cond = z.strictObject({
 }).partial()
 const kidStats = z.partialRecord(z.enum(['health', 'happiness', 'smarts', 'looks', 'discipline']), z.number())
 const amount = z.union([z.number(), z.string().regex(/^-?\w+(\*[\d.]+)?$/), range, z.strictObject({ income: z.number(), cash: z.number(), brokerage: z.number(), min: z.number(), max: z.number() }).partial()])
+/** What an event does to somebody by name. systems/happen.ts carries it out. */
+const happen = z.strictObject({
+  who: z.enum(['parent', 'friend', 'sibling', 'partner', 'kid', 'coworker', 'boss', 'found']), did: z.enum(['laidoff', 'back', 'up', 'raise', 'quit', 'job', 'lead', 'retire', 'tried', 'own', 'out', 'left', 'vp', 'mine', 'wed', 'split', 'home', 'car', 'money', 'ill', 'die', 'note']),
+  pay: z.number().min(0.2).max(2).optional(), career: z.string().optional(), title: z.string().optional(), why: z.string().optional(), note: z.string().optional(), way: z.enum(['up', 'down', 'gift']).optional(), bad: z.literal(true).optional(), mine: z.literal(true).optional(), mate: z.string().optional(), cash: z.string().optional(), at: z.string().optional(),
+}).refine(h => h.did !== 'note' || !!h.note, 'a note needs its words').refine(h => h.did !== 'raise' || !!h.pay, 'a raise needs a number').refine(h => h.did !== 'money' || !!h.cash, 'money needs an amount')
 const fx = z.strictObject({
+  who: z.array(happen).min(1),
   stats: byStat(z.number()), cash: amount, medical: amount, loan: amount, rel: z.partialRecord(z.enum(['friend', 'parents', 'sibling', 'all', 'partner', 'kid', 'kids', 'ex', 'inlaws', 'found', 'roomie']), z.number()), kid: kidStats, flag: strings, unflag: strings, impact: z.number(), perf: z.number(),
   network: z.number(), credit: z.number(), payPct: z.number(), losejob: z.string(), promote: z.boolean(), carCondition: z.number(), carNote: z.string(), homeCondition: z.number(), homeValuePct: z.number(), brokeragePct: z.number(), endFriend: z.boolean(), win: z.string(),
   regret: z.string(), accident: z.boolean(), toBrokerage: amount, newFriend: z.boolean(), offer: z.boolean(), bankruptcy: z.boolean(), mix: z.enum(['growth', 'balanced', 'cautious']), gpa: z.number(), trouble: z.number(),
-  family: z.union([z.literal(-1), z.literal(1)]), baby: z.boolean(), newSchool: z.boolean(), pop: z.number(), prof: z.number(), club: z.string(), skill: z.number(), fit: z.number(), scout: z.number(),
+  baby: z.boolean(), newSchool: z.boolean(), pop: z.number(), prof: z.number(), club: z.string(), skill: z.number(), fit: z.number(), scout: z.number(),
   pro: z.strictObject({ kin: z.number().min(-1).max(0.3), habit: z.number().min(-0.9).max(1), fans: z.number(), chem: z.number(), wear: z.number(), who: z.enum(['none', 'planner', 'seller', 'friend']), held: z.number().min(0).max(1), points: z.number() }).partial(),
   car: z.strictObject({ condition: z.number().min(20).max(100), note: z.string() }), found: z.boolean(),
   poach: z.number().min(0).max(0.6), track: z.string(), coach: z.strictObject({ craft: z.number().min(-6).max(6), seat: z.number().min(-40).max(40), build: z.number().min(-10).max(10) }).partial(), aero: z.strictObject({ judge: z.number().min(-12).max(12), health: z.number().min(-40).max(40), slip: z.literal(1), cancel: z.boolean(), clear: z.enum(['review', 'held']), stock: z.number().min(-1).max(3), lead: z.boolean(), flew: z.boolean() }).partial(),
@@ -51,7 +58,7 @@ const outcomes = z.array(z.strictObject({ proceeds: z.record(z.string(), share).
 export const eventFile = z.strictObject({
   source: src,
   events: z.array(z.strictObject({
-    id: z.string().regex(/^[a-z0-9_]+$/), title: z.string().max(48), text: z.string(), when: cond, weight: z.number().min(0), tone: z.enum(['good', 'bad', 'mixed']), news: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(), scheduled: z.boolean().optional(), shapes: z.literal(true).optional(), topic: z.string().optional(),
+    id: z.string().regex(/^[a-z0-9_]+$/), title: z.string().max(48), text: z.string(), when: cond, start: z.array(happen).min(1).optional(), weight: z.number().min(0), tone: z.enum(['good', 'bad', 'mixed']), news: z.union([z.literal(1), z.literal(2), z.literal(4)]).optional(), scheduled: z.boolean().optional(), shapes: z.literal(true).optional(), topic: z.string().optional(),
     amounts: z.record(z.string(), amount).optional(), outcomes: outcomes.optional(), story: z.strictObject({ name: z.string(), part: z.number().int().min(1) }).optional(), cars: strings.optional(), gone: z.string().optional(), lives: share.optional(), terms: strings.optional(), cause: z.strictObject({ flag: z.string().optional(), text: z.string().min(8).max(90) }).optional(),
     choices: z.array(z.strictObject({ label: z.string().max(64), detail: z.string().max(64).optional(), when: cond.optional(), cost: amount.optional(), boost: byStat(z.number()).optional(), outcomes })).min(2).max(4).optional(),
   }).refine(e => !!e.choices !== !!e.outcomes, 'an event has choices or outcomes, not both')),
@@ -286,6 +293,11 @@ export const collegesFile = z.looseObject({
     near: z.record(z.string(), z.number()), money: z.record(z.enum(['poor', 'working', 'middle', 'upper', 'rich']), z.strictObject({ out_state: pay, private: pay, ivy: pay })), grad: z.strictObject({ own: pay, home: pay, top: z.tuple([pay, pay, pay]) }),
     majors: z.array(z.strictObject({ id: z.string(), odds: pay, smarts: pay.optional(), jobs: z.record(z.string(), z.number()) })).min(10), why: z.record(z.enum(['known', 'home', 'far', 'parent', 'sibling', 'plain']), z.string()), regions: z.record(z.string(), names),
     private: z.array(z.strictObject({ name: z.string(), state: z.string().length(2), tier: z.number().int().min(1).max(4), known: names })).min(50) }),
+})
+export const happenFile = z.looseObject({
+  source: src, note: z.string(), notes: z.record(z.string(), z.string()), why: z.record(z.string(), z.string()), lines: z.record(z.string(), strings.min(1)), plant: strings.min(1), frail: z.number().min(1).max(4),
+  help: z.strictObject({ network: z.number(), gpa: z.number(), rel: z.number(), note: z.string() }),
+  claims: z.array(z.strictObject({ what: z.string(), say: z.string(), did: strings.min(1) })).min(4), spoken: z.record(z.string(), z.string().min(12)),
 })
 export const familyFile = z.looseObject({ levels: z.record(z.enum(['poor', 'working', 'middle', 'upper', 'rich']), z.looseObject({ name: z.string(), detail: z.string(), homes: strings, area: z.string(), school: z.string(), allowance: z.tuple([z.number(), z.number()]) })) })
 export const clubsFile = z.looseObject({ clubs: z.array(z.strictObject({ id: z.string(), name: z.string(), where: z.array(z.enum(['middle', 'high', 'college', 'med'])).min(1), hours: z.number(), cost: z.number(), detail: z.string(), pop: z.number(), needs: cond.optional(), fx: byStat(z.number()), network: z.number().optional(), impact: z.number().optional(), research: z.number().optional(), hands: z.literal(1).optional() })).min(6) })

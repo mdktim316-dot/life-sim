@@ -275,7 +275,7 @@ describe('school', () => {
     const l = when('aerospace', [1, 2, 3], x => x.edu.current?.major === 'aerospace_engineering' && !x.pending.length)
     const clubs = clubsOpen(l).map(c => c.id)
     expect(clubs).toEqual(expect.arrayContaining(['rocket_team', 'dbf', 'wind_tunnel']))
-    expect(internStanding(l, 'coop', 3.6).needs.map(n => n.label)).toEqual(['GPA', 'Network'])
+    expect(internStanding(l, 'coop', 3.6).needs.map(n => n.label).filter(n => n !== 'Family')).toEqual(['GPA', 'Network'])
     l.edu.current!.major = 'accounting'
     expect(clubsOpen(l).map(c => c.id)).not.toContain('rocket_team')
   })

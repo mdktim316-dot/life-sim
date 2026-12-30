@@ -31,7 +31,7 @@
             {
               "p": 0.35,
               "text": "It turned out you were the third person to say so. {bossFirst} was moved to another group by spring.",
-              "fx": {"stats": {"reputation": 9}, "perf": 7}
+              "fx": {"who": [{"who": "boss", "did": "left"}], "stats": {"reputation": 9}, "perf": 7}
             },
             {
               "p": 0.65,
@@ -101,7 +101,7 @@
           "kind": "bad",
           "fx": {"perf": -12, "stats": {"reputation": -9, "stress": 6}, "regret": "Kept quiet about a coworker's mistake and got caught"}
         },
-        {"p": 0.5, "text": "Nobody ever found the bad numbers. {coworker} transferred out and left you a plant.", "fx": {"stats": {"stress": -2}}}
+        {"p": 0.5, "text": "Nobody ever found the bad numbers. {coworker} transferred out and left you a plant.", "fx": {"who": [{"who": "coworker", "did": "left"}], "stats": {"stress": -2}}}
       ]
     },
     {
@@ -350,7 +350,8 @@
       "title": "Put in a word",
       "tone": "mixed",
       "weight": 0.8,
-      "when": {"employed": true, "hasFriend": true, "expYears": 5, "group": ["accounting", "finance", "banking", "office", "field", "trade", "retail"]},
+      "when": {"employed": true, "hasFriend": true, "expYears": 5, "group": ["accounting", "finance", "banking", "office", "field", "trade", "retail"], "person": {"friend": "works"}},
+      "start": [{"who": "friend", "did": "laidoff"}],
       "text": "{friend} has been out of work for months and asks you to put in a word. You like {friend} very much. You would not, if you are honest, want to work with them.",
       "choices": [
         {
@@ -359,12 +360,12 @@
             {
               "p": 0.5,
               "text": "{friend} surprised everybody, you most of all. They have been early every day.",
-              "fx": {"rel": {"friend": 14}, "stats": {"reputation": 4, "happiness": 4}}
+              "fx": {"who": [{"who": "friend", "did": "back", "mine": true}], "rel": {"friend": 14}, "stats": {"reputation": 4, "happiness": 4}}
             },
             {
               "p": 0.5,
               "text": "{friend} lasted four months. {boss} has not said anything about it, but has stopped asking who you know.",
-              "fx": {"rel": {"friend": -6}, "stats": {"reputation": -7}, "perf": -3}
+              "fx": {"who": [{"who": "friend", "did": "note", "note": "Worked with you for four months"}], "rel": {"friend": -6}, "stats": {"reputation": -7}, "perf": -3}
             }
           ]
         },

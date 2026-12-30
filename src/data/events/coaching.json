@@ -383,7 +383,7 @@
      "outcomes": [
       {
        "text": "{coworker} took it, and sends you film twice a week. People want to work for you now.",
-       "fx": {
+       "fx": {"who": [{"who": "coworker", "did": "left"}], 
         "stats": {
          "reputation": 5
         },

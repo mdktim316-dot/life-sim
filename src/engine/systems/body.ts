@@ -1,6 +1,7 @@
+import { cover, folksEstate } from './folks'
 import { trackLoad } from './tracks'
 import { firmLoad } from '../firms'
-import { FAMILY, PEOPLE, balance, careerById, cityById } from '../data'
+import { FAMILY, HAPPEN, PEOPLE, balance, careerById, cityById } from '../data'
 import deaths from '../../data/deaths.json'
 import type { Life, Pronoun } from '../types'
 import { uid, sum, big, clamp, isMinor, lerp, parentsOf, homeDebt, relAverage, say, totalDebt, bump, money, tell, news } from '../util'
@@ -128,7 +129,7 @@ export function peopleYear(life: Life) {
     p.age++
     const pull = (52 - p.rel) * 0.08
     p.rel = clamp(p.rel - cfg.relDecay + pull + (life.freeTime === 'people' ? Math.max(1.6, cfg.relPeople * room) : 1.6) + (effort?.rel ?? 0) * 0.6 + study * 0.4 + h * 0.5 + closeness(life, p, effort?.rel ?? 0) + (life.edu.current || life.edu.k12 ? (life.edu.study === 'slack' ? 2.4 : life.edu.study === 'hard' ? 0.6 : 1.6) : 0) + rng.normal(0, 2.4), 0, 100)
-    if (rng.chance(deathRate(life, p.age, p.pronoun) * (p.role === 'friend' ? 0.8 : 1) * (minor ? 0.55 : 1) * (p.age < 18 ? 0.35 : 1))) personDies(life, p)
+    if (rng.chance(deathRate(life, p.age, p.pronoun) * (p.role === 'friend' ? 0.8 : 1) * (minor ? 0.55 : 1) * (p.age < 18 ? 0.35 : 1) * (p.frail ? HAPPEN.frail : 1))) personDies(life, p)
     else if (p.role !== 'child') ownYear(life, p, rng)
   }
   // A new baby in the house
@@ -149,6 +150,7 @@ export function peopleYear(life: Life) {
 }
 
 function personDies(life: Life, p: Life['people'][number]) {
+  if (p.role === 'mother' || p.role === 'father') cover(life, p)
   p.alive = false
   p.gone = life.age
   const role = roleName(p).toLowerCase().replace(/^engaged to you$/, 'partner')
@@ -180,9 +182,9 @@ function personDies(life: Life, p: Life['people'][number]) {
     life.memory.flags.inherited = life.turn
     const rng = stream(life, 'estate')
     const heirs = 1 + life.people.filter(x => x.role === 'sibling' && x.alive).length
-    // A parent whose own share is known leaves about that. Everyone else leaves what families like yours do
+    // A parent whose own share is known leaves about that. Everyone else leaves their savings and the house
     const kept = parents.filter(x => x.estate !== undefined)
-    const estate = Math.round((kept.length ? sum(kept.map(x => x.estate!)) * rng.range(0.55, 1.05) : FAMILY.levels[life.wealth].inheritance * rng.range(0.4, 1.7)) / 500) * 500
+    const estate = Math.round((kept.length ? sum(kept.map(x => x.estate!)) * rng.range(0.55, 1.05) : life.folks ? folksEstate(life, rng) : FAMILY.levels[life.wealth].inheritance * rng.range(0.4, 1.7)) / 500) * 500
     const share = splitEstate(estate, 0, heirs)[0]
     if (share > 0) {
       if (isMinor(life)) life.money.trust = (life.money.trust ?? 0) + share

@@ -8,6 +8,7 @@
       "news": 1,
       "weight": 1.1,
       "when": {"age": [27, 62], "hasParent": true},
+      "start": [{"who": "parent", "did": "ill", "note": "Started treatment"}],
       "text": "It is {parent}, and the small talk runs out fast. The scan found something, and the doctors want to start treatment next week. {parent} says you don't need to come, and then says it again.",
       "amounts": {"cost": [1800, 4200]},
       "choices": [
@@ -59,13 +60,13 @@
           "p": 0.66,
           "text": "The scan was clean. {parent} read you the report over the phone, stopped, and read the good line again.",
           "kind": "good",
-          "fx": {"stats": {"happiness": 8, "stress": -6}}
+          "fx": {"who": [{"who": "parent", "did": "note", "note": "Finished treatment, and the scan was clean"}], "stats": {"happiness": 8, "stress": -6}}
         },
         {
           "p": 0.34,
           "text": "The treatment bought time and the doctors were honest about how much. {parent} has started giving things away.",
           "kind": "bad",
-          "fx": {"stats": {"happiness": -6, "stress": 4}, "rel": {"parents": 5}}
+          "fx": {"who": [{"who": "parent", "did": "ill", "bad": true, "note": "The treatment bought time"}], "stats": {"happiness": -6, "stress": 4}, "rel": {"parents": 5}}
         }
       ]
     },
@@ -246,7 +247,8 @@
       "tone": "good",
       "news": 1,
       "weight": 1.2,
-      "when": {"age": [24, 38], "hasFriend": true},
+      "when": {"age": [24, 38], "hasFriend": true, "person": {"friend": "single"}},
+      "start": [{"who": "friend", "did": "wed"}],
       "text": "{friend} is getting married, three states away, on a Friday. With the flight, the hotel, the suit and the gift it comes to about {cost}.",
       "amounts": {"cost": [1100, 2300]},
       "choices": [
@@ -473,7 +475,7 @@
       "title": "Your parents won't ask",
       "tone": "mixed",
       "weight": 1.3,
-      "when": {"age": [25, 58], "hasParent": true, "wealth": ["low", "modest", "middle"], "income": [55000, null], "cash": [4000, null]},
+      "when": {"age": [25, 58], "hasParent": true, "wealth": ["poor", "working", "middle"], "income": [55000, null], "cash": [4000, null]},
       "text": "You notice the furnace is off and everyone is wearing coats inside. {parent} says it is broken, and that the cold is good for sleeping. A new one is {cost}.",
       "amounts": {"cost": [4600, 8200]},
       "choices": [

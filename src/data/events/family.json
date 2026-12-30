@@ -45,7 +45,7 @@
       "title": "Their offer is in Seattle",
       "tone": "mixed",
       "weight": 0.96,
-      "when": {"partner": ["partner", "fiance", "spouse"], "together": true, "employed": true, "age": [23, 58]},
+      "when": {"partner": ["partner", "fiance", "spouse"], "together": true, "employed": true, "age": [23, 58], "person": {"partner": "works"}},
       "text": "{partner} got the kind of offer people move for. It is two thousand miles away and starts in six weeks. {partner} has read you the email twice and has not said what the answer is.",
       "choices": [
         {
@@ -53,7 +53,7 @@
           "outcomes": [
             {
               "text": "You learned both airports by heart. It lasted a year, and the reunion at baggage claim never got old.",
-              "fx": {"cash": -6800, "stats": {"happiness": -2, "stress": 7}, "rel": {"partner": 9}}
+              "fx": {"who": [{"who": "partner", "did": "job", "pay": 1.12, "why": "Took an offer in Seattle for a year"}], "cash": -6800, "stats": {"happiness": -2, "stress": 7}, "rel": {"partner": 9}}
             }
           ]
         },
@@ -237,7 +237,7 @@
       "title": "A storefront with a crack in the window",
       "tone": "mixed",
       "weight": 0.96,
-      "when": {"partner": ["spouse"], "age": [26, 56]},
+      "when": {"partner": ["spouse"], "age": [26, 56], "person": {"partner": "works"}},
       "amounts": {"stake": [14000, 26000]},
       "text": "{partner} wants to quit and open a bakery. There is a place for lease with a cracked window and good light. It would take {stake} to start, and {partner} has the numbers on a yellow pad.",
       "choices": [
@@ -248,12 +248,12 @@
             {
               "p": 0.55,
               "text": "The first year was flour in everything. The second year there was a line on Saturdays. {partner} is a different person at the dinner table.",
-              "fx": {"cash": "stake*0.6", "stats": {"happiness": 5}, "rel": {"partner": 17}}
+              "fx": {"who": [{"who": "partner", "did": "job", "career": "restaurant", "title": "Owner of a bakery", "pay": 0.75, "why": "Quit to open a bakery"}], "cash": "stake*0.6", "stats": {"happiness": 5}, "rel": {"partner": 17}}
             },
             {
               "p": 0.45,
               "text": "It closed after fourteen months. {partner} kept the sign. We would both say it was worth it, on most days.",
-              "fx": {"stats": {"stress": 7}, "rel": {"partner": 9}}
+              "fx": {"who": [{"who": "partner", "did": "tried", "career": "restaurant", "title": "Owner of a bakery", "why": "Quit to open a bakery"}], "stats": {"stress": 7}, "rel": {"partner": 9}}
             }
           ]
         },
@@ -261,7 +261,7 @@
           "label": "Ask for one more year of saving first",
           "outcomes": [
             {"p": 0.6, "text": "{partner} waited the year, and never brought the yellow pad out again.", "fx": {"stats": {"discipline": 2}, "rel": {"partner": -8}}},
-            {"p": 0.4, "text": "The year of saving made the plan better. {partner} started with a farmers market table and no debt.", "fx": {"rel": {"partner": 6}}}
+            {"p": 0.4, "text": "The year of saving made the plan better. {partner} started with a farmers market table and no debt.", "fx": {"who": [{"who": "partner", "did": "note", "note": "Runs a farmers market table on weekends"}], "rel": {"partner": 6}}}
           ]
         },
         {
@@ -281,6 +281,7 @@
       "tone": "bad",
       "weight": 0.72,
       "when": {"partner": ["spouse"], "age": [34, 80]},
+      "start": [{"who": "partner", "did": "ill", "note": "Went through treatment"}],
       "text": "This time it is {partner} in the paper gown and you in the chair with the coats. The doctor closed the door before talking, and you have never liked that.",
       "choices": [
         {
@@ -294,7 +295,7 @@
             {
               "p": 0.2,
               "text": "The treatment left {partner} tired in a way that did not go away. You got good at soup.",
-              "fx": {"perf": -7, "medical": 34000, "stats": {"stress": 12}, "rel": {"partner": 16}}
+              "fx": {"who": [{"who": "partner", "did": "ill", "bad": true, "note": "Finished treatment, but the energy never fully came back"}], "perf": -7, "medical": 34000, "stats": {"stress": 12}, "rel": {"partner": 16}}
             }
           ]
         },
@@ -688,7 +689,7 @@
           "outcomes": [
             {
               "text": "It has a name, and a way through. Six months later {kid} read you a whole cereal box, both sides.",
-              "fx": {"rel": {"kid": 5}, "kid": {"smarts": 9, "happiness": 6}}
+              "fx": {"who": [{"who": "kid", "did": "note", "note": "Got tested for reading, and found a way through it"}], "rel": {"kid": 5}, "kid": {"smarts": 9, "happiness": 6}}
             }
           ]
         },

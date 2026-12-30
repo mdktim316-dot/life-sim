@@ -1,6 +1,7 @@
 // Where you live and what comes with it: the neighborhood, the trip to work, the building and who runs it.
 import { HOODS, RENTALS } from '../data'
-import { birthHood, hasFlats, hoodNow, hoodOf, hoodsIn, type Hood } from './hoods'
+import { folksHood } from './folks'
+import { hasFlats, hoodNow, hoodOf, hoodsIn, type Hood } from './hoods'
 import type { Home, Life, Place, Person } from '../types'
 import { atLeast, judge, type Need, type Standing } from '../req'
 import { hash, Rng, stream } from '../rng'
@@ -172,7 +173,7 @@ export function where(life: Life): Where {
   if (life.place) return life.place
   const o = R.other[life.housing as 'parents'] ?? R.other.parents
   if (life.housing === 'parents' && life.city === life.setup.city) {
-    const h = hoodNow(life, life.city, birthHood(life))
+    const h = folksHood(life)
     return { ...o, hood: h.name, safety: h.safety, commute: h.minutes }
   }
   return { hood: '', ...o }

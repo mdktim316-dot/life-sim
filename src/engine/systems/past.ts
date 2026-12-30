@@ -3,10 +3,11 @@ import { EXAMS, HEIRS, LOVE, NAMES, STATE_SCHOOLS, careerById, cityById, gradPro
 import { licensesFor } from '../firms'
 import { hash, Rng } from '../rng'
 import type { Life, Past, PastSchool, Person, PersonWork, Stint } from '../types'
-import { clamp } from '../util'
+import { band, cityPay, clamp, round } from '../util'
 import { campusType, gradPlaces } from './campus'
 import { employerName } from './career'
 import { gradeOf } from './kids'
+import { aeroSpot, isAero } from '../careers/aero'
 import { TIERS, findWork, traitOf } from './people'
 
 const P = LOVE.past
@@ -48,6 +49,7 @@ function placeFor(life: Life, p: Person, w: PersonWork, rng: Rng, now = false): 
   if (said) return said[1]
   const def = careerById(w.careerId)
   if (def.brand) return def.brand.replace('{first}', p.name.split(' ')[0]).replace('{last}', p.name.split(' ').slice(1).join(' '))
+  if (isAero(w.careerId)) return aeroSpot(life, def, w.level, rng).employer
   const pool = def.levels[w.level]?.pool ?? rng.weighted(def.pools, x => x.weight).pool
   return employerName(pool, life.city, rng)
 }
@@ -107,6 +109,26 @@ function workLife(life: Life, p: Person, w: PersonWork, began: number, end: numb
   return out
 }
 
+/** What each title on a page paid. Works back from what they make now, so it only ever climbs to it. */
+function priceStints(life: Life, list: Stint[], w: PersonWork): Stint[] {
+  const mid = (careerId: string, title: string) => {
+    const def = careerById(careerId)
+    const l = Math.max(0, def.levels.findIndex(x => x.title === title))
+    const pay = def.levels[l].special ? w.pay : band(def.levels[l].pay as number[], 0.5)
+    return pay * (1 + (cityPay(life.city) - 1) * def.cityAdjust)
+  }
+  const rows = list.flatMap(s => s.steps.map(step => ({ s, step })))
+  let after = w.pay, age = list.at(-1)?.to ?? null
+  for (const [i, r] of [...rows].reverse().entries()) {
+    const next = rows[rows.length - i]
+    const years = Math.max(0, (next?.step.age ?? age ?? r.step.age + 3) - r.step.age)
+    // The last title grew into today's pay. The ones before it paid what they pay, and never more than the next
+    const end = i ? Math.min(after * 0.96, mid(r.s.careerId, r.step.title) * 1.08) : w.pay
+    if (!next || next.s !== r.s) r.s.end = round(end, 100)
+    r.step.pay = after = round(end / Math.pow(1.012, Math.min(years, 12)), 100)
+  }
+  return list
+}
 const PARENTS = ['mother', 'father', 'inlaw']
 /** Everything up to now, for somebody who has none yet. */
 function begin(life: Life, p: Person): Past {
@@ -163,10 +185,10 @@ function begin(life: Life, p: Person): Past {
   }
   // What they do at the family business, from the day they came in
   const joined = kin ? clamp(p.age - (life.age - k!.firm!.since), 18, p.age) : 0
-  const family: Stint[] = kin && p.work ? [{ careerId: p.work.careerId, at: kin, from: joined, to: null, steps: [{ title: jobTitle(p.work), age: joined }] }] : []
+  const family: Stint[] = kin && p.work ? [{ careerId: p.work.careerId, at: kin, from: joined, to: null, end: p.work.pay, steps: [{ title: jobTitle(p.work), age: joined, pay: p.work.pay }] }] : []
   if (!w) return { ...past, work: family }
   const stop = done ? k?.retiredAt ?? p.age < 60 ? Math.max(began, p.age - 1) : clamp(61 + rng.int(0, 6), began, p.age) : kept ? Math.max(began, joined) : p.age
-  past.work = workLife(life, p, w, began, stop, !kept && !done && !!p.work, rng)
+  past.work = priceStints(life, workLife(life, p, w, began, stop, !kept && !done && !!p.work, rng), w)
   const tail = past.work.at(-1)!
   if (tail.to !== null) tail.why = kept ? P.why.family : done && p.age >= 60 ? P.why.retired : p.atHome ? P.why.home : P.why.cut
   past.work.push(...family)
@@ -203,15 +225,51 @@ function keep(life: Life, p: Person) {
   }
   const title = jobTitle(w)
   const kin = kinFirm(p)
-  if (open && open.careerId === w.careerId && (!kin || open.at === kin) && (kin || !/ at |^Owner of /.test(open.steps.at(-1)!.title))) {
-    if (open.steps.at(-1)!.title !== title) open.steps.push({ title, age: p.age })
+  if (open && open.careerId === w.careerId && (!kin || open.at === kin) && (kin || open.steps.at(-1)!.title === title || !/ at |^Owner of /.test(open.steps.at(-1)!.title))) {
+    if (open.steps.at(-1)!.title !== title) open.steps.push({ title, age: p.age, pay: w.pay })
+    open.end = w.pay
     return
   }
   const last = h.work.at(-1)
   if (open) close(open, kin ? P.why.family : p.kid && / at /.test(open.steps.at(-1)!.title) ? P.why.back : P.why.other)
   const back = last?.why === P.why.home && last.careerId === w.careerId
-  h.work.push({ careerId: w.careerId, at: back ? last.at : placeFor(life, p, w, rng, true), from: p.age, to: null, steps: [{ title, age: p.age }] })
+  openWork(life, p, w, rng, back ? last.at : undefined)
 }
+function openWork(life: Life, p: Person, w: PersonWork, rng: Rng, at?: string) {
+  const last = p.past!.work.at(-1)?.at
+  let where = at ?? placeFor(life, p, w, rng, true)
+  for (let i = 0; i < 6 && !at && where === last; i++) where = placeFor(life, p, w, rng, true)
+  p.past!.work.push({ careerId: w.careerId, at: where, from: p.age, to: null, end: w.pay, steps: [{ title: jobTitle(w), age: p.age, pay: w.pay }] })
+}
+const closeWork = (p: Person, why: string) => { const s = p.past?.work.at(-1); if (s && s.to === null) Object.assign(s, { to: p.age, why, ...(p.work ? { end: p.work.pay } : {}) }) }
+/** Somebody loses a job or walks out of one, and their page says so the same day. */
+export function leaveWork(life: Life, p: Person, why: string) {
+  if (!p.work) return
+  p.past ??= begin(life, p)
+  closeWork(p, why)
+  p.was = p.work
+  p.work = null
+  p.out = p.age
+}
+/** Somebody starts somewhere new. why is what closed the job before it, if they still had one. */
+export function startWork(life: Life, p: Person, w: PersonWork, rng: Rng, why: string, at?: string) {
+  p.past ??= begin(life, p)
+  closeWork(p, why)
+  p.work = w
+  for (const k of ['was', 'out', 'back', 'retired', 'pension', 'atHome'] as const) delete p[k]
+  openWork(life, p, w, rng, at)
+}
+/** Fills in what every title on a page paid, for people from before pages kept it. */
+export function fillPay(life: Life, p: Person) {
+  const list = p.past?.work
+  if (!list?.length || list.every(s => s.steps.every(x => x.pay !== undefined))) return
+  const last = list.at(-1)!
+  const def = careerById(last.careerId)
+  const level = Math.max(0, def.levels.findIndex(l => l.title === last.steps.at(-1)!.title))
+  priceStints(life, list, last.to === null && p.work ? p.work : p.was ?? { careerId: last.careerId, level, pay: round(band(def.levels[level].pay as number[], 0.5), 100) })
+}
+/** The years they have spent on the step they are on. */
+export const yearsOn = (p: Person) => { const s = p.past?.work.at(-1); return s && s.to === null ? p.age - s.steps.at(-1)!.age : 2 }
 /** Everybody grown gets a page, and everybody's page stays true. */
 export function keepPasts(life: Life) {
   for (const p of life.people) if (p.alive && p.age >= 18) keep(life, p)

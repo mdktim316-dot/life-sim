@@ -59,7 +59,7 @@ describe('Working in private equity', () => {
     for (let seed = 1; seed < 14; seed++) {
       let life = starter(seed)
       for (let y = 0; y < 14 && life.fund && !life.dead; y++) {
-        for (const d of life.fund.offers ?? []) if (life.fund && d.equity <= life.fund.left && life.fund.deals.length < 5) life = go(life, { t: 'deal', act: 'buy', id: d.id })
+        for (const d of life.fund.offers ?? []) if (life.fund && (life.fund.own || life.fund.bought !== life.turn) && d.equity <= life.fund.left && life.fund.deals.length < 5) life = go(life, { t: 'deal', act: 'buy', id: d.id })
         life = year(life)
       }
       if (life.fund) all.push(...life.fund.done.map(d => d.got / d.paid))

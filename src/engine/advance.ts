@@ -1,6 +1,7 @@
 import { allYears, closeBooks, kinMoney, sidesYear } from './systems/firm'
 import { equityYear } from './systems/equity'
 import { partnersYear } from './systems/partners'
+import { folksYear } from './systems/folks'
 import { contactsYear, reachOut, soldYear } from './systems/contacts'
 import { crewYear } from './systems/crew'
 import { careTalk } from './systems/careTalk'
@@ -97,6 +98,7 @@ export function advanceYear(life: Life) {
   fitYear(life)
   bodyYear(life)
   peopleYear(life)
+  folksYear(life)
   contactsYear(life)
   crewYear(life)
   partnersYear(life)

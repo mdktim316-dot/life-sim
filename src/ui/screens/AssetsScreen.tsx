@@ -10,6 +10,7 @@ import { icons } from '../icons'
 import { money, plural, short } from '../format'
 import { allFirms, firmCount } from '../../engine/firms'
 import { open } from '../store'
+import { parentsNow } from '../../engine/systems/folks'
 import { firmRows } from './FirmScreen'
 import { economyNote } from './EconomyScreen'
 import { parking } from './GarageScreen'
@@ -45,6 +46,22 @@ export function AssetsScreen({ life }: { life: Life }) {
   )
 }
 
+/** Your parents' home and cars. They are theirs, so nothing here counts as yours. */
+function FamilyCars({ life }: { life: Life }) {
+  if (!life.folks || !parentsNow(life).length) return null
+  return <Section title="Your family's cars"><div className="lot">{life.folks.cars.map((c, i) => <div className="theirs" key={i}><CarArt id={c.id} color={c.color} condition={80} accidents={0} seed={`folks${i}`} /><span><b>{carName(c.id)}</b><small>{c.from ? `Since you were ${c.from}` : 'Since before you were born'}</small></span></div>)}</div></Section>
+}
+function FamilyHome({ life }: { life: Life }) {
+  const f = life.folks
+  if (!f || !parentsNow(life).length) return null
+  const years = (from: number, to: number) => (from === to ? `Age ${from}` : from ? `Age ${from} to ${to}` : `Until you were ${to}`)
+  return (
+    <Section title="Your family's home">
+      <Row label={f.home.name} note={`${f.home.hood}, ${cityById(life.setup.city).name}. ${f.home.from ? `Since you were ${f.home.from}` : 'Since before you were born'}`} value={f.home.own ? money(Math.round(f.home.value / 1000) * 1000) : 'Rented'} />
+      {[...f.was].reverse().map((h, i) => <Row key={i} label={h.name} note={`${h.hood}. ${years(h.from, h.to)}`} value={h.own ? 'Owned' : 'Rented'} />)}
+    </Section>
+  )
+}
 export function GarageScreen({ life }: { life: Life }) {
   const old = life.pastCars
   return (
@@ -53,6 +70,7 @@ export function GarageScreen({ life }: { life: Life }) {
         return <button key={c.id} onClick={() => open('car', c.id)}><CarArt id={c.modelId} color={c.color} condition={c.condition} accidents={c.accidents} seed={c.id} work={c.work} /><span><b>{carName(c.modelId)}</b><small>{Math.round(c.miles / 1000)}k miles{c.loanId ? ', financed' : ''}</small></span><strong>{money(c.value)}</strong></button>
       })}</div>}
       <p className="note pad">{life.garage.length ? `${parking(life)}. Tap a car to maintain, upgrade, sell or give it away.` : life.age < 16 ? 'You ride in the back seat for now.' : 'No car. You get around on buses, rides and favors.'}</p>
+      <FamilyCars life={life} />
       {life.age >= 16 && <nav className="menulist flat"><MenuRow icon={icons.shopping} title="Browse cars" note="Every dealer in town" onClick={() => open('dealers')} /></nav>}
       {old.length > 0 && <Section title="Cars you used to have">{[...old].reverse().map((c, i) => <Row key={i} label={carName(c.modelId)} note={`${c.from === c.to ? `Age ${c.from}` : `Age ${c.from} to ${c.to}`}. ${c.why}`} value={c.sold ? money(c.sold) : 'Nothing back'} />)}</Section>}
     </Page>
@@ -64,6 +82,7 @@ export function HomesScreen({ life }: { life: Life }) {
     <Page title="Homes" aside={life.homes.length ? money(homesValue(life)) : undefined}>
       {life.homes.length > 0 && <div className="lot">{life.homes.map(h => <button key={h.id} onClick={() => open('house', h.id)}><HomePic h={h} /><span><b>{h.name}</b><small>{h.issue ? 'Needs a repair' : useWord(h)}{h.city !== life.city ? `, ${cityById(h.city).name}` : ''}</small></span><strong>{money(h.value)}</strong></button>)}</div>}
       <p className="note pad">{life.homes.length ? 'Tap a home to renovate, refinance, rent out, sell or give it away.' : RENTING[life.housing]}</p>
+      <FamilyHome life={life} />
       {life.age >= 16 && <nav className="menulist flat"><MenuRow icon={icons.shopping} title="Browse homes" note={`Every agent in ${cityById(life.city).name}`} onClick={() => open('agents')} /></nav>}
       {life.age >= 18 && <nav className="menulist flat"><MenuRow icon={icons.tower} title="Where you live" note="Rent, move out or change cities" onClick={() => open('home')} /></nav>}
       {life.pastHomes.length > 0 && <Section title="Homes you used to have">{[...life.pastHomes].reverse().map((h, i) => <Row key={i} label={h.name} note={`${h.from === h.to ? `Age ${h.from}` : `Age ${h.from} to ${h.to}`}. ${h.why}`} value={h.sold ? money(h.sold) : 'Nothing back'} />)}</Section>}

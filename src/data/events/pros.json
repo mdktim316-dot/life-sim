@@ -93,7 +93,7 @@
           "outcomes": [
             {
               "text": "{parent} stood in the kitchen and opened every cabinet. You have started things for worse reasons.",
-              "fx": {"rel": {"parents": 20}, "stats": {"happiness": 9}, "win": "Bought {parentName} the house on the corner"}
+              "fx": {"who": [{"who": "parent", "did": "home", "way": "gift"}], "rel": {"parents": 20}, "stats": {"happiness": 9}, "win": "Bought {parentName} the house on the corner"}
             }
           ]
         },
@@ -103,7 +103,7 @@
           "outcomes": [
             {
               "text": "{parent} insisted on paying the electric. It is a point of pride, and it is always on time.",
-              "fx": {"rel": {"parents": 13}, "pro": {"kin": 0.015}, "stats": {"happiness": 5, "discipline": 1}}
+              "fx": {"who": [{"who": "parent", "did": "home", "way": "gift"}], "rel": {"parents": 13}, "pro": {"kin": 0.015}, "stats": {"happiness": 5, "discipline": 1}}
             }
           ]
         },

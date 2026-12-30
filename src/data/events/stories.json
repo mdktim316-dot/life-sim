@@ -271,7 +271,8 @@
       "title": "A napkin with a number on it",
       "tone": "mixed",
       "weight": 3.4,
-      "when": {"hasFriend": true, "age": [23, 44]},
+      "when": {"hasFriend": true, "age": [23, 44], "person": {"friend": "works"}},
+      "start": [{"who": "friend", "did": "job", "career": "startup", "title": "Founder of {fictional}", "pay": 0.45, "why": "Quit to start a company"}],
       "amounts": {"stake": [6000, 14000]},
       "story": {"name": "The company on the napkin", "part": 1},
       "text": "{friend} draws it on a napkin: a thing that tells restaurants what they are about to run out of. {friend} quit on Friday. It is called {fictional}. For {stake} you would own a piece of it.",
@@ -405,6 +406,7 @@
       "scheduled": true,
       "news": 1,
       "when": {"flag": ["napkin_in"]},
+      "start": [{"who": "friend", "did": "quit", "why": "Sold the company"}],
       "story": {"name": "The company on the napkin", "part": 4},
       "text": "{friend} calls, and you can hear that {friend} is standing in a parking lot. Somebody bought {fictional}. The whole thing, all of it. \"Check your bank,\" says {friend}. \"No, right now. Check it.\"",
       "choices": [
@@ -436,6 +438,7 @@
       "scheduled": true,
       "news": 1,
       "when": {},
+      "start": [{"who": "friend", "did": "quit", "why": "The company was shut down"}],
       "amounts": {"lost": [31, 31]},
       "story": {"name": "The company on the napkin", "part": 4},
       "text": "It is on the news with the sound off. Men in windbreakers are rolling boxes out of {fictional}. The restaurants on page eleven were not real, and people had put in {lost} million. An investigator has left you a message, very politely.",
@@ -511,6 +514,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {},
+      "start": [{"who": "friend", "did": "quit", "why": "Sold the company"}, {"who": "friend", "did": "home", "note": "Bought a new house"}],
       "amounts": {"piece": [90000, 240000]},
       "story": {"name": "The company on the napkin", "part": 2},
       "text": "{friend}'s new house has a hallway, and in the hallway there is a napkin in a frame. You were there when it was drawn. {fictional} sold last month. Your piece would have been {piece}.",
@@ -587,6 +591,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {"hasParent": true},
+      "start": [{"who": "parent", "did": "ill", "bad": true, "note": "Started losing track of things, and it has a name now"}, {"who": "parent", "did": "retire"}],
       "gone": "same_5",
       "story": {"name": "The same story twice", "part": 2},
       "text": "You let yourself in and there was a pot on the stove with nothing in it, glowing. {parent} was in the garden, humming. It has a name now, and pills that slow it down a little. {parent} can't be alone after dark.",
@@ -596,7 +601,7 @@
           "outcomes": [
             {
               "text": "You put labels on the drawers. Some nights we talked until two. Some nights {parent} packed a bag to go home.",
-              "fx": {"impact": 6, "stats": {"happiness": -2, "stress": 15}, "rel": {"parents": 17, "partner": -4}},
+              "fx": {"who": [{"who": "parent", "did": "note", "note": "Moved in with you"}], "impact": 6, "stats": {"happiness": -2, "stress": 15}, "rel": {"parents": 17, "partner": -4}},
               "follow": {"event": "same_3", "in": [1, 2]}
             }
           ]
@@ -617,7 +622,7 @@
           "outcomes": [
             {
               "text": "You visited eleven. The twelfth had tomatoes. You sat in the parking lot for an hour after, both hands on the wheel.",
-              "fx": {"cash": -6500, "stats": {"happiness": -5, "stress": 6}, "rel": {"parents": -3}},
+              "fx": {"who": [{"who": "parent", "did": "note", "note": "Moved to a place with a garden"}], "cash": -6500, "stats": {"happiness": -5, "stress": 6}, "rel": {"parents": -3}},
               "follow": {"event": "same_3", "in": [1, 2]}
             }
           ]
@@ -953,6 +958,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {},
+      "start": [{"who": "found", "did": "note", "note": "Daughter got married"}],
       "story": {"name": "A close match", "part": 5},
       "text": "{found}'s daughter is getting married. At the end there is a photo, just family, says the photographer. You take a step back, out of the way. Forty people turn around and look at you like you have lost your mind.",
       "choices": [

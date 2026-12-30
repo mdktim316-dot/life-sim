@@ -125,6 +125,7 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
         {p.atHome && <Row label="Back to work" note={p.atHome.job.title ?? careerById(p.atHome.job.careerId).levels[p.atHome.job.level].title} value={`Age ${p.atHome.until}`} />}
         {!worth && p.work && <Row label="Work" note={careerById(p.work.careerId).name} value={doing(p)} />}
         {!worth && p.work && (p.rel >= 40 || mate) && <Row label="Pay" note={p.role === 'spouse' ? 'Goes into the same account as yours' : undefined} value={`${money(p.work.pay)} a year`} />}
+        {p.retired !== undefined && !p.work && <Row label="Retired" note={p.pension ? `Lives on a pension of ${money(p.pension)} a year` : undefined} value={`Age ${p.retired}`} />}
         {p.own && mate && <Row label="With money" note={LOVE.habits[p.own.habit].line} value={LOVE.habits[p.own.habit].name} />}
         {p.own && mate && p.role !== 'spouse' && <Row label="Saved" value={money(p.own.saved)} />}
         {p.own && mate && p.role !== 'spouse' && p.own.debt > 0 && <Row label="Owes" note="Yours too after a wedding" value={money(p.own.debt)} tone="bad" />}
@@ -179,11 +180,18 @@ function Story({ life, p }: { life: Life; p: Person }) {
           <article key={i}>
             <div><b>{s.steps.at(-1)!.title}</b><i>{s.to === null ? `Age ${s.from} to now` : s.from === s.to ? `Age ${s.from}` : `Age ${s.from} to ${s.to}`}</i></div>
             <span>{s.at[0].toUpperCase() + s.at.slice(1)}</span>
-            {s.steps.length > 1 && <p>{[...s.steps].reverse().map(x => `${x.title}, age ${x.age}`).join('. ')}</p>}
+            {s.steps.length > 1
+              ? <p>{[...s.steps].reverse().map((x, n) => <span className="step" key={n}><span>{x.title}, age {x.age}</span>{x.pay !== undefined && <span>{money(x.pay)}</span>}</span>)}</p>
+              : null}
+            {s.end !== undefined && <small>{s.steps[0].pay !== undefined && s.steps[0].pay !== s.end ? `Pay went from ${money(s.steps[0].pay)} to ${money(s.end)}` : `${money(s.end)} a year`}</small>}
             {s.why && <small>{s.why}</small>}
           </article>
         ))}
       </section>
+      {!!p.story?.length && <section className="cv">
+        <h2>What has happened</h2>
+        {[...p.story].reverse().map((s, i) => <article key={i}><div><span>{s.text}</span><i>Age {s.age}</i></div></article>)}
+      </section>}
     </>
   )
 }

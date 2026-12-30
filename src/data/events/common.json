@@ -638,7 +638,8 @@
       "title": "A wedding on March 29",
       "tone": "bad",
       "weight": 2,
-      "when": {"career": ["public_tax", "public_audit", "public_advisory", "cpa_firm"], "hasFriend": true, "age": [23, 45]},
+      "when": {"career": ["public_tax", "public_audit", "public_advisory", "cpa_firm"], "hasFriend": true, "age": [23, 45], "person": {"friend": "single"}},
+      "start": [{"who": "friend", "did": "wed"}],
       "text": "{friend} is getting married on March 29. You are in it. {boss} has the calendar open on the big screen and has just said the words \"all hands.\"",
       "choices": [
         {

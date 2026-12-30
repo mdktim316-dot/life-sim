@@ -47,7 +47,17 @@
 - 16 events need a continued life. A close parent's advice comes back. A distant one leaves resentment. An easygoing childhood with low discipline opens spending temptations.
 - Playing on never carries a challenge, and plates count only what came after.
 
+## Your parents
+
+- **Two parents have real careers.** Raises, promotions paced by the usual years at each step, layoffs, and a new job within two years. Staying home with the kids and retiring are their own status, never Between jobs. The log says so when a parent's year brings news.
+- **Any kind of work is as likely as any other** that fits the family you picked. At birth the game picks the work first and then how far along they are.
+- **Family money is what they earn and save** (`life.folks`). It follows real pay slowly, moves one level at a time and at most every two years, and stops moving when they retire. The lines rise as parents age, so an average career stays put. Layoffs in events change the job, and the job changes the money, so nothing counts twice.
+- They have a home in a real neighborhood and one or two cars, shown under Homes and Cars. The car you are handed at 16 is theirs. What they leave is their savings and the paid-off part of the house, less their last years.
+- **A parent in the same field** lowers the network and grades a job or internship asks for. It never replaces a degree or a license, and the list of needs says so.
+
 ## How to change it
+
+- Parents' money is `folks` in `family.json` and `systems/folks.ts`. `systems/people.ts` runs everybody's work year. `systems/past.ts` keeps the page: `leaveWork` and `startWork` are the only ways to end or start a job by hand.
 
 - Personalities, dating, weddings, divorce and kids are in `love.json`, with three ways to bring up each big talk in `cards`. Scenes are in `meet.json`: `place` is where you find it, `when` who can get it, `who` the personalities that fit, and an `ask` needs `likes` and a `no`. Things to do with someone are `people` in `activities.json`, with `roles` and, for kids, `kidAge`. Log lines about two people say "we" where they mean both.
 - Spouse retirement is `retire` in `love.json` and `systems/retireTalk.ts`. The ages sit in `memory.flags`, so the save did not change shape.

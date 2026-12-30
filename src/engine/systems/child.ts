@@ -1,6 +1,7 @@
 // Growing up: school from kindergarten to graduation, allowance, a first car and the choice at eighteen.
 import { FAMILY, NAMES, SPORTS, balance, carModel, cityById } from '../data'
 import { birthHood } from './hoods'
+import { handOver } from './folks'
 import { newCar } from './cars'
 import { factoryColors } from './dealers'
 import type { Life, PendingOption, Stage } from '../types'
@@ -112,9 +113,12 @@ function firstCarCard(life: Life) {
   }
   const rng = stream(life, 'firstcar')
   const from = (key: keyof typeof FAMILY.firstCar.cars) => { const id = rng.pick(FAMILY.firstCar.cars[key]); return { id, name: carModel(id).name } }
-  const old = from('old')
-  const better = from('family')
-  const nice = from('nice')
+  // The keys they hand you are to a car they really have. A model in the family's own list goes by its id
+  const drives = (kinds: string[]) => { const c = life.folks?.cars.find(x => kinds.some(k => FAMILY.firstCar.cars[k as 'old'].includes(x.id))); return c && { id: c.id, name: carModel(c.id).name } }
+  const uncle = from('old')
+  const old = drives(['old']) ?? from('old')
+  const better = drives(['family', 'old']) ?? from('family')
+  const nice = drives(['nice', 'new']) ?? from('nice')
   const fresh = from('new')
   const helpful = parentsOf(life).length > 0
   const why = trust.score >= good ? 'Your grades and your word were good, and they noticed.' : trust.score >= ok ? 'They had doubts about your grades or your judgment, and it showed in the offer.' : 'After the last couple of years, they were not about to hand you keys.'
@@ -122,7 +126,7 @@ function firstCarCard(life: Life) {
     const strong = trust.score >= good
     if (life.wealth === 'working') strong ? add('hand', old.id, `Take the family's ${old.name}`, 'High miles, free, and yours') : add('fund', '', 'Take their help and shop for one', `${money(f.fund)} toward something used`, f.fund)
     if (life.wealth === 'middle') {
-      strong ? add('hand', better.id, `Take the family's ${better.name}`, 'Your parent moves up, you get the old one') : add('hand', old.id, `Take your uncle's ${old.name}`, 'It runs. Mostly')
+      strong ? add('hand', better.id, `Take the family's ${better.name}`, 'Your parent moves up, you get the old one') : add('uncle', uncle.id, `Take your uncle's ${uncle.name}`, 'It runs. Mostly')
       add('fund', '', 'Take cash and pick your own', `${money(strong ? f.fund : f.fund / 2)} toward it`, strong ? f.fund : f.fund / 2)
     }
     if (life.wealth === 'upper') {
@@ -139,7 +143,7 @@ function firstCarCard(life: Life) {
   if (life.edu.hours === 'none') options.push({ id: 'work', label: 'Get a part-time job and save', detail: 'About 10 hours a week after school' })
   life.pending.push({
     id: uid(life, 'p'), kind: 'firstcar', title: 'Sixteen, with a license',
-    text: options.some(o => o.id === 'hand' || o.id === 'fund') ? why : !helpful ? 'There is nobody to hand you keys. Whatever you drive, you will buy.' : life.wealth === 'poor' ? 'Your family would help if they could. There is nothing extra this year. Whatever you drive, you will buy.' : why,
+    text: options.some(o => ['hand', 'uncle', 'fund'].includes(o.id)) ? why : !helpful ? 'There is nobody to hand you keys. Whatever you drive, you will buy.' : life.wealth === 'poor' ? 'Your family would help if they could. There is nothing extra this year. Whatever you drive, you will buy.' : why,
     options, data: { gifts },
   })
 }
@@ -153,7 +157,8 @@ export function resolveFirstCar(life: Life, option: string, gifts: Record<string
   if (gift.modelId) {
     const model = carModel(gift.modelId)
     const giver = parentsOf(life)[0]?.role ?? 'family'
-    life.garage.push(newCar(life, model.id, { color: stream(life, 'giftcolor').pick(factoryColors(model.id, false)), paid: 0, condition: model.isNew ? 100 : clamp(90 - model.age * 1.6, 50, 92), history: [{ age: life.age, text: `A gift from your ${giver}` }] }))
+    life.garage.push(newCar(life, model.id, { color: (option === 'hand' && life.folks?.cars.find(c => c.id === model.id)?.color) || stream(life, 'giftcolor').pick(factoryColors(model.id, false)), paid: 0, condition: model.isNew ? 100 : clamp(90 - model.age * 1.6, 50, 92), history: [{ age: life.age, text: option === 'uncle' ? 'Your uncle\'s before it was yours' : `A gift from your ${giver}` }] }))
+    if (option === 'hand') handOver(life, model.id)
     tell(life, 4, 'car', `You got your first car, ${/^[aeiou8]/i.test(model.name) ? 'an' : 'a'} ${model.name}. You drove it nowhere in particular for two hours.`)
     big(life, { kind: 'car', head: model.name, sub: 'Your first car', art: model.id, color: life.garage[life.garage.length - 1].color })
     win(life, `Got a first car, ${/^[aeiou8]/i.test(model.name) ? 'an' : 'a'} ${model.name}`, 12)
@@ -235,11 +240,10 @@ export function startCareer(life: Life, careerId: string) {
 /** What your family's money looked like from the back seat. Used once, at birth. */
 export function birthStory(life: Life): string {
   const f = family(life)
-  const rng = stream(life, 'birth')
   const mother = life.people.find(p => p.role === 'mother')
   const father = life.people.find(p => p.role === 'father')
   const older = life.people.filter(p => p.role === 'sibling').length
   const who = mother && father ? `${mother.name.split(' ')[0]} and ${father.name.split(' ')[0]}` : (mother ?? father)?.name.split(' ')[0] ?? 'your aunt'
-  return `You were born in ${cityById(life.city).name} to ${who}${older ? `, with ${older === 1 ? 'an older sibling' : `${older} older siblings`} already at home` : ''}. Home was ${rng.pick(f.homes)} in ${birthHood(life).name}, ${f.area}.`
+  return `You were born in ${cityById(life.city).name} to ${who}${older ? `, with ${older === 1 ? 'an older sibling' : `${older} older siblings`} already at home` : ''}. Home was ${f.homes[Math.max(0, f.places.findIndex(p => p.name === life.folks?.home.name))]} in ${life.folks?.home.hood ?? birthHood(life).name}, ${f.area}.`
 }
 export { tutorDeal }

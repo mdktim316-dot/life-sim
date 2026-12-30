@@ -3,6 +3,7 @@
 ## Events
 
 - **Every event moves something real:** money, career, family, friends, health, school, looks, reputation, a car or a home, or sets up something later. The data check fails if one does not. What changed is listed in a few words, like "Health -4, Parents +3".
+- **If the text says it happened to somebody by name, it happens to them.** `start` on a card, or `who` in an outcome's `fx`, changes their job, page, history, home or money through `systems/happen.ts`. `person` in `when` picks somebody it could really happen to. The data check (`scripts/claims.ts`) fails on a card that only says it. The few that are just talk are in `spoken` in `happen.json`, each with a reason.
 - **A pop-up is a real decision or big news.** It has to change money, career, family, health, home or a long story. `scripts/stakes.ts` scores every one, and the data check fails below 1 (about $2,000, or a real step in a job, a relationship or a body). Mood alone almost never counts. Anything smaller is an event with `outcomes` and no `choices`: a line in the log that never stops the year.
 - **Two choices in a card can never end up the same.** The data check compares what each one does on average (`apart` in `scripts/stakes.ts`) and fails under 4.
 - **Before 11 there are two or three cards in all,** at set ages, and only events marked `shapes`. Everything else from those years is a short line. A planned card that comes due waits until 11.

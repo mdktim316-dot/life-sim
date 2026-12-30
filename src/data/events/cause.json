@@ -708,7 +708,8 @@
       "tone": "mixed",
       "weight": 4,
       "news": 1,
-      "when": {"hasFriend": true, "age": [21, 48], "housing": ["alone", "own", "roommates"]},
+      "when": {"hasFriend": true, "age": [21, 48], "housing": ["alone", "own", "roommates"], "person": {"friend": "works"}},
+      "start": [{"who": "friend", "did": "laidoff"}, {"who": "friend", "did": "note", "note": "Lost the job, and then the apartment"}],
       "text": "It is raining and {friend} is on your step with one bag. The job went, and then the apartment went. {friend} is not asking for anything. {friend} is just standing there.",
       "choices": [
         {
@@ -752,6 +753,7 @@
       "scheduled": true,
       "news": 2,
       "when": {},
+      "start": [{"who": "friend", "did": "lead"}],
       "text": "{friend} calls from a number you do not know. {friend} is in charge of something now, a real something, with a floor and a view. \"I need somebody I would trust with my house keys,\" {friend} says.",
       "choices": [
         {
@@ -1048,7 +1050,7 @@
           "outcomes": [
             {
               "text": "It was a dizzy spell, and a stubborn {parentRole}. You talked them into the car. The doctor said good thing.",
-              "fx": {"perf": -1, "impact": 6, "rel": {"parents": 9}},
+              "fx": {"who": [{"who": "parent", "did": "note", "note": "Had a dizzy spell, and got looked at in time"}], "perf": -1, "impact": 6, "rel": {"parents": 9}},
               "follow": {"event": "parent_voicemail_2", "in": [3, 8]}
             }
           ]
@@ -1067,7 +1069,7 @@
           "outcomes": [
             {
               "text": "Your {parentRole} was in the hospital by then, and annoyed about it, and slower on the left side ever since.",
-              "fx": {"regret": "Let the phone ring", "stats": {"happiness": -7, "stress": 7}, "rel": {"parents": -7}}
+              "fx": {"who": [{"who": "parent", "did": "ill", "bad": true, "note": "Had a stroke"}], "regret": "Let the phone ring", "stats": {"happiness": -7, "stress": 7}, "rel": {"parents": -7}}
             }
           ]
         }
@@ -1139,7 +1141,7 @@
           "outcomes": [
             {
               "text": "{coworker} carried a box to the elevator on Friday. You held the door.",
-              "fx": {"stats": {"happiness": -6, "stress": 4}},
+              "fx": {"who": [{"who": "coworker", "did": "left"}], "stats": {"happiness": -6, "stress": 4}},
               "follow": {"event": "coworker_blamed_3", "in": [2, 7]}
             }
           ]
@@ -1155,6 +1157,7 @@
       "scheduled": true,
       "news": 2,
       "when": {"employed": true},
+      "start": [{"who": "coworker", "did": "vp"}],
       "text": "The new vice president is walking the floor and shaking hands. It is {coworker}. {coworker} gets to you, does not shake your hand, and gives you a hug that the whole floor sees.",
       "choices": [
         {
@@ -1184,6 +1187,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {"employed": true},
+      "start": [{"who": "coworker", "did": "left"}],
       "text": "You need this deal. {coworker} walks in with the other side, sets down a folder, and says, \"We have met.\"",
       "choices": [
         {

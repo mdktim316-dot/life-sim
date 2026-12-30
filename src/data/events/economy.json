@@ -96,7 +96,8 @@
       "title": "Everybody is rich at this barbecue",
       "tone": "mixed",
       "weight": 2,
-      "when": {"economy": ["boom"], "hasFriend": true, "age": [23, 60], "cash": [6000, null]},
+      "when": {"economy": ["boom"], "hasFriend": true, "age": [23, 60], "cash": [6000, null], "person": {"friend": "works"}},
+      "start": [{"who": "friend", "did": "quit", "why": "Quit to trade stocks"}],
       "amounts": {"stake": [2000, 6000]},
       "text": "{friend}'s neighbor bought two condos with no money down. {friend} quit to trade stocks on a phone. The man at the grill asks what you are in, and he does not mean what line of work.",
       "choices": [
@@ -112,7 +113,7 @@
             {
               "p": 0.6,
               "text": "It doubled, and then it was gone in eleven days. {friend} went back to work in March.",
-              "fx": {"regret": "Bought what everybody at the barbecue was buying", "stats": {"happiness": -5, "stress": 9}}
+              "fx": {"who": [{"who": "friend", "did": "back"}], "regret": "Bought what everybody at the barbecue was buying", "stats": {"happiness": -5, "stress": 9}}
             }
           ]
         },
@@ -168,7 +169,8 @@
       "title": "A name tag",
       "tone": "bad",
       "weight": 1.8,
-      "when": {"economy": ["recession"], "parentAge": [60, 78], "age": [25, 60]},
+      "when": {"economy": ["recession"], "parentAge": [60, 78], "age": [25, 60], "person": {"parent": "retired"}},
+      "start": [{"who": "parent", "did": "job", "career": "retail", "pay": 0.35, "why": "Went back to work at a paint store"}],
       "text": "{parent} went back to work. You found out because you were buying paint, and there was {parent}, in an apron, with a name tag. The retirement money had been in the wrong things.",
       "choices": [
         {

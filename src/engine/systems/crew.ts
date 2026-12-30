@@ -78,6 +78,15 @@ export function moveUp(life: Life, f: Firm, m: Member): { title: string; old?: s
   }
   return { title: titleOf(f, m), old: next.from?.name }
 }
+/** Somebody who works for you gives notice, because an event says so. */
+export function staffGoes(life: Life, who: string) {
+  const f = firmOf(life)
+  const s = f && findStaffer(life, f, who)
+  if (!f || !s || s.kin || s.share) return
+  if (s.from === 'coworker' || s.years >= 2) backToContact(life, f, s)
+  out(f, s)
+  done(life, f)
+}
 export function staffAct(life: Life, act: 'raise' | 'promote' | 'move' | 'talk' | 'letgo', who: string): string | null {
   const f = firmOf(life)
   const s = f && findStaffer(life, f, who)

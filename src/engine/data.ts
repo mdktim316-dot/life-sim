@@ -63,6 +63,7 @@ import coachEvents from '../data/events/coaching.json'
 import aeroFile from '../data/aero.json'
 import coachFile from '../data/coaching.json'
 import heirsFile from '../data/heirs.json'
+import happenFile from '../data/happen.json'
 import firmsFile from '../data/firms.json'
 import staffFile from '../data/staff.json'
 import contactsFile from '../data/contacts.json'
@@ -322,6 +323,8 @@ const eventFiles = [coachEvents, engineeringEvents, aeroEvents, proEvents, teamE
 /** Lines that come back every few years, so each one has several ways of being said */
 export interface NewsItem { stamp: string; tone: 'good' | 'bad' | 'plain'; title: string; art: string; next?: string[] }
 export const HEIRS = heirsFile
+/** What an event does to a person by name, and the words for it. */
+export const HAPPEN = happenFile
 export const NEWS = newsFile as unknown as { ok: string; items: Record<string, NewsItem> }
 export const PHRASES = phrasesFile as Record<'raise' | 'raiseNo' | 'recession' | 'recessionKid' | 'recessionUpper' | 'recovery' | 'burnedOut' | 'kidsNo' | 'cutBack' | 'missedPayments', string[]> & { source: string }
 export const EVENTS = eventFiles.flatMap(file => file.events)

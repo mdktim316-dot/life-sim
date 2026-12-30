@@ -331,7 +331,8 @@ export type Role = 'mother' | 'father' | 'friend' | 'sibling' | 'partner' | 'fia
 /** A job on one of the game's own ladders. title is only set where the ladder does not say it, like a medical specialty. */
 export interface PersonWork { careerId: string; level: number; pay: number; title?: string }
 /** Years at one employer. steps holds every title, first to last, and ages are theirs. */
-export interface Stint { careerId: string; at: string; from: number; to: number | null; steps: { title: string; age: number }[]; why?: string }
+/** pay is what a title started at, and end is what they made last. */
+export interface Stint { careerId: string; at: string; from: number; to: number | null; steps: { title: string; age: number; pay?: number }[]; end?: number; why?: string }
 export interface PastSchool { name: string; what: string; gpa: number; age: number }
 /** Where somebody studied and worked. now is a school they are still in. */
 export interface Past { hs: number; school: PastSchool[]; work: Stint[]; now?: string }
@@ -352,6 +353,13 @@ export interface Person {
   work?: PersonWork | null // null is out of work or retired, missing is too young
   atHome?: { job: PersonWork; until: number }
   was?: PersonWork // the job they lost
+  out?: number // their age when they lost it
+  back?: number // what the next job pays, as a share of the last one, when an event already said
+  retired?: number // their age when they stopped for good
+  pension?: number // what still comes in after that
+  /** What happened to them, a line each, by their age. */
+  story?: { age: number; text: string }[]
+  frail?: true // an illness that never fully went away
   /** What someone you date brings with them. bar is how much of what they look for you need. */
   own?: { saved: number; debt: number; habit: Habit; kids: 'yes' | 'open' | 'no'; bar: number }
   since?: number; wed?: number // your age when it started and when you married
@@ -360,6 +368,20 @@ export interface Person {
   mate?: string; little?: string[] // who they married and their kids' names
   past?: Past
   estate?: number // what they were left, and will leave in turn
+}
+/** Your parents' money, home and cars. stand is what they earn and save, smoothed, and fit lines it up with the level the life started on. */
+export interface Folks {
+  stand: number; fit: number; saved: number; moved?: number; apart?: true
+  home: FolksHome; was: (Omit<FolksHome, 'value'> & { to: number })[]
+  cars: { id: string; color: string; from: number }[]
+}
+/** from is your age, and 0 is before you. */
+export interface FolksHome { name: string; hood: string; own: boolean; value: number; from: number }
+/** What an event does to somebody by name. */
+export interface Happen {
+  who: 'parent' | 'friend' | 'sibling' | 'partner' | 'kid' | 'coworker' | 'boss' | 'found'
+  did: 'laidoff' | 'back' | 'up' | 'raise' | 'quit' | 'job' | 'lead' | 'retire' | 'tried' | 'own' | 'out' | 'left' | 'vp' | 'mine' | 'wed' | 'split' | 'home' | 'car' | 'money' | 'ill' | 'die' | 'note'
+  pay?: number; career?: string; title?: string; why?: string; note?: string; way?: 'up' | 'down' | 'gift'; bad?: true; mine?: true; mate?: string; cash?: string; at?: string
 }
 /** Your love life, and what you and someone else have agreed on. */
 export interface Love {
@@ -445,6 +467,8 @@ export interface Life {
   contacts: Contact[]
   /** Kinds of business a CPA has gone through with you before opening one, by turn */
   advice?: Record<string, number>
+  /** Your parents' money, home and cars */
+  folks?: Folks
   sport: Athlete; tally: Tally; dead: Summary | null; count: number; history: Action[]
   /** The last three cards you answered, for a feedback report */
   picks: { age: number; title: string; choice: string }[]
@@ -597,6 +621,8 @@ export interface Cond {
   netWorth?: Range; income?: Range; debt?: Record<string, number>; invested?: Range; k401?: Range; car?: boolean; city?: string[]; carLevel?: Range; carCondition?: Range; hasFriend?: boolean
   /** Who you are with: any of partner, fiance, spouse, or none. kids is how many you have, kidAge that one of them is in this range */
   partner?: string[]; partnerRel?: Range; together?: boolean; kids?: Range; kidAge?: Range; hasEx?: boolean
+  /** Who it is about has to be in this spot: working, about to move up, out of work, retired or single */
+  person?: Partial<Record<'parent' | 'friend' | 'sibling' | 'partner', 'works' | 'rises' | 'plant' | 'retired' | 'single'>>
   hasParent?: boolean; legacy?: 'any' | 'close' | 'distant' | 'spoiled' | 'home'; hasSibling?: boolean; parents?: Range; stage?: string[]; club?: string[]; study?: string[]; hours?: string[]; trouble?: Range; stats?: Partial<Record<StatKey, Range>>; credit?: Range; insured?: boolean; wealth?: string[]; effort?: string[]; trend?: string[]; parentAge?: Range; grandkids?: boolean; coverage?: string[]; ownsHome?: boolean; livesInHome?: boolean; landlord?: boolean; yard?: boolean; idle?: boolean; homeCondition?: Range
   /** Where you live, whoever owns it: 0 to 100, and minutes each way to work */
   safety?: Range; commute?: Range; placeCondition?: Range; landlordCare?: Range; mates?: Range; carCare?: string[]; homeCare?: string[]
@@ -626,8 +652,10 @@ export interface Fx {
   flag?: string[]; unflag?: string[]; impact?: number; perf?: number; network?: number; credit?: number; payPct?: number; losejob?: string; promote?: boolean
   carCondition?: number; carNote?: string; homeCondition?: number; homeValuePct?: number; brokeragePct?: number; endFriend?: boolean; win?: string; regret?: string; accident?: boolean
   toBrokerage?: Amount; newFriend?: boolean; offer?: boolean; bankruptcy?: boolean; mix?: Mix; gpa?: number; trouble?: number
-  /** Growing up: your family's money moves a level, a baby arrives, or you change schools */
-  family?: number; baby?: boolean; newSchool?: boolean
+  /** Growing up: a baby arrives, or you change schools */
+  baby?: boolean; newSchool?: boolean
+  /** What happened to somebody by name. Their page, job and history change to match */
+  who?: Happen[]
   /** How well known you are at school, how well your professors know you, and a club that takes you in */
   pop?: number; prof?: number; club?: string; /** On a team: skill, training and what scouts think */ skill?: number; fit?: number; scout?: number
   /** Playing for a living: kin is a share of this year's pay you give family every year (-1 ends it), habit moves what the good life costs, held is a share pulled out of the friend's fund */
@@ -652,6 +680,8 @@ export interface GameEvent {
   /** A situation people land in more than once, like stress. Each topic has at least eight events, and each one happens once in a life */
   topic?: string
   choices?: EventChoice[]; outcomes?: Outcome[]; amounts?: Record<string, Amount>
+  /** What has already happened to somebody by the time you read the card */
+  start?: Happen[]
   /** Part of a story that plays out over years. cars is what might be under the tarp */
   /** Real words the card explains under itself */
   terms?: string[]

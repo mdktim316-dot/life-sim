@@ -50,13 +50,8 @@ describe('events', () => {
     expect(entry.fx).toContain('+$300')
     expect(entry.fx!.some(f => f.startsWith('Discipline +'))).toBe(true)
   })
-  it('can change what your family has, and never past the ends', () => {
+  it('brings a baby home', () => {
     const life = newLife(babySetup({ wealth: 'working' }), 9)
-    applyFx(life, { family: -1 }, new Rng(1), {})
-    expect(life.wealth).toBe('poor')
-    applyFx(life, { family: -1 }, new Rng(1), {})
-    expect(life.wealth).toBe('poor')
-    expect(life.setup.wealth).toBe('working')
     applyFx(life, { baby: true }, new Rng(1), {})
     expect(life.people.at(-1)).toMatchObject({ role: 'sibling', age: 0 })
   })

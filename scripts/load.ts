@@ -1,7 +1,8 @@
+import { emptyClaims } from './claims'
 import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, staffFile, contactsFile, chainsFile, partnersFile, equityFile, worldFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, formsFile, staffFile, contactsFile, chainsFile, partnersFile, equityFile, worldFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, hoodsFile, effortGroup, familyFile, happenFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -151,6 +152,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   shape('cities.json', citiesFile, files['cities.json'])
   shape('taxes.json', taxesFile, files['taxes.json'])
   shape('family.json', familyFile, files['family.json'])
+  shape('happen.json', happenFile, files['happen.json'])
   shape('love.json', loveFile, files['love.json'])
   shape('meet.json', meetFile, files['meet.json'])
   {
@@ -379,7 +381,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
     if (!e.later && !e.careers.length) errors.push(`paths.json ${e.id}: opens no jobs`)
   }
   for (const j of ways.partTime.list) checkCond(`paths.json ${j.id}`, j.when)
-  const words = new Set(['friend', 'parent', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'client', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home', 'partner', 'kid', 'kidPay', 'partnerPay', 'found', 'foundName', 'who', 'man', 'hood', 'rent', 'neighbor', 'upstairs', 'then', 'roomie'])
+  const words = new Set(['friend', 'parent', 'parentNext', 'parentRole', 'parentName', 'boss', 'bossFirst', 'employer', 'city', 'school', 'car', 'fictional', 'client', 'fictionalHospital', 'coworker', 'title', 'sibling', 'home', 'partner', 'kid', 'kidPay', 'partnerPay', 'found', 'foundName', 'who', 'man', 'hood', 'rent', 'neighbor', 'upstairs', 'then', 'roomie'])
   const love = files['love.json']
   for (const jobs of [...love.work.map((w: any) => w.careers), love.kidJobs.degree, love.kidJobs.trade, love.kidJobs.none]) for (const c of Object.keys(jobs)) if (!careerIds.has(c)) errors.push(`love.json: unknown career ${c}`)
   // A situation people land in over and over needs enough versions that nobody reads one twice
@@ -393,11 +395,15 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   for (const e of events) if ((e.terms ?? []).length > 1) errors.push(`event ${e.id}: one new word on a card, and this has ${e.terms.length}`)
   for (const e of events) for (const w of e.terms ?? []) if (!aero.terms.some((t: { word: string }) => t.word === w)) errors.push(`event ${e.id}: nobody explains "${w}"`)
   for (const e of events) if (e.gone && !eventIds.has(e.gone)) errors.push(`event ${e.id}: ${e.gone} is not an event`)
+  // If the text says it happened to somebody, it has to happen to them. happen.json lists the few that are only talk, and why
+  for (const r of emptyClaims(events, files['happen.json'])) errors.push(`event ${r.event}: says ${r.what} happened to somebody and does not make it happen: "${r.text}"`)
+  for (const id of Object.keys(files['happen.json'].spoken)) if (!eventIds.has(id)) errors.push(`happen.json spoken: no event called ${id}`)
+  for (const e of events) for (const h of [...(e.start ?? []), ...(e.choices ?? [e]).flatMap((c: any) => c.outcomes.flatMap((o: any) => o.fx?.who ?? []))]) if (h.career && !careerIds.has(h.career)) errors.push(`event ${e.id}: unknown career ${h.career}`)
   // Nothing trivial: an event has to move something that matters, or lead somewhere
   const real = (o: any) => {
     const f = o.fx ?? {}
     const big = (a: unknown) => (typeof a === 'number' ? Math.abs(a) >= 50 : a !== undefined)
-    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'family', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'aero', 'coach', 'track', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found', 'rentPct', 'placeCondition', 'placeSafety', 'out', 'neighbor', 'firm', 'pop', 'prof', 'club', 'skill', 'fit', 'scout', 'pro'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
+    return !!o.follow || big(f.cash) || big(f.medical) || ['loan', 'rel', 'newFriend', 'endFriend', 'baby', 'who', 'newSchool', 'perf', 'payPct', 'losejob', 'offer', 'promote', 'aero', 'coach', 'track', 'network', 'credit', 'gpa', 'trouble', 'carCondition', 'accident', 'homeCondition', 'homeValuePct', 'bankruptcy', 'mix', 'toBrokerage', 'kid', 'car', 'found', 'rentPct', 'placeCondition', 'placeSafety', 'out', 'neighbor', 'firm', 'pop', 'prof', 'club', 'skill', 'fit', 'scout', 'pro'].some(k => f[k] !== undefined) || ['health', 'smarts', 'looks', 'reputation'].some(k => Math.abs(f.stats?.[k] ?? 0) >= 1) || Math.abs(f.stats?.stress ?? 0) >= 4
   }
   // A cause has to be something the player really did: a flag another event set, a habit, or an activity
   const flags = new Set<string>([...files['habits.json'].habits.map((x: any) => `h_${x.id}`), ...files['activities.json'].list.map((x: any) => `did_${x.id}`), 'helped_home', 'coach_hs', 'coach_college', 'coach_pro', 'homeless_since', 'inherited', 'cut_back', 'missed_last', 'aero_lied'])

@@ -4,11 +4,13 @@ import { commute, where } from './systems/rentals'
 import type { Cond, Life, Range, StatKey } from './types'
 import { inline, invested, netWorth } from './util'
 import { athletic, starsOf } from './systems/sport'
+import { fits } from './systems/happen'
 import { employerOf, gateSoon, ruleRow } from './careers/aero'
 
 const inRange = (n: number, range?: Range) => !range || (n >= range[0] && (range[1] === null || n <= range[1]))
 const has = (list: string[] | undefined, value: string) => !list || list.includes(value)
 
+const WHO: Record<string, string[]> = { parent: ['mother', 'father'], friend: ['friend'], sibling: ['sibling'], partner: ['partner', 'fiance', 'spouse'] }
 export const latestDegree = (life: Life) => life.edu.degrees[life.edu.degrees.length - 1] ?? null
 /** Your highest finished degree and where it is from: "Law degree, Harvard". Null when no degree matches your level. */
 export const degreeName = (life: Life): string | null => {
@@ -117,6 +119,7 @@ export function meets(life: Life, c: Cond): boolean {
   if (c.coverage && !(car && c.coverage.includes(car.coverage))) return false
   if (c.hasFriend !== undefined && c.hasFriend !== life.people.some(p => p.role === 'friend' && p.alive)) return false
   if (c.hasParent !== undefined && c.hasParent !== life.people.some(p => (p.role === 'mother' || p.role === 'father') && p.alive)) return false
+  if (c.person) for (const [who, spot] of Object.entries(c.person)) if (!life.people.some(p => p.alive && WHO[who].includes(p.role) && fits(p, spot))) return false
   if (c.partner || c.partnerRel || c.together !== undefined) {
     const mate = life.people.find(p => p.alive && ['partner', 'fiance', 'spouse'].includes(p.role))
     if (c.partner && !c.partner.includes(mate?.role ?? 'none')) return false

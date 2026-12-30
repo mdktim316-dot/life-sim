@@ -1,11 +1,13 @@
 // Internships: a board of real ones every year, sorted by how well they fit your major, and what a summer leaves on your record.
-import { AERO, INTERNSHIPS as I, PICKABLE, cityById, schoolType, type InternKind } from '../data'
+import { AERO, HAPPEN, INTERNSHIPS as I, PICKABLE, cityById, schoolType, type InternKind } from '../data'
 import { currentGpa } from '../cond'
 import { atLeast, gpaText, judge, missingLine, whole, type Standing } from '../req'
 import { stream, type Rng } from '../rng'
 import type { Interned, Life } from '../types'
 import { clamp, inline, money, say, tell, withArticle } from '../util'
 import { employerName } from './career'
+import { parentIn } from './folks'
+import { knows } from '../standing'
 
 export type Fit = 'best' | 'near' | 'open'
 /** One line on the board. The id says all of it, so a choice survives into next year. */
@@ -56,9 +58,10 @@ export function internBoard(life: Life): Record<Fit, InternSpot[]> {
 /** What one asks for. A famous school opens the banks a little wider. */
 export function spotStanding(life: Life, t: InternKind, gpa = currentGpa(life)): Standing {
   const elite = life.edu.current ? schoolType(life.edu.current.programId)?.tuning.elite ?? 0 : 0
-  const network = Math.max(0, Math.round(t.network - (t.kind === 'banking' ? elite * 24 : 0)))
+  const kin = t.helps.slice(0, 2).map(id => parentIn(life, id)).find(Boolean)
+  const network = Math.max(0, Math.round(t.network - (kin ? HAPPEN.help.network : 0) - (t.kind === 'banking' ? elite * 24 : 0)))
   return judge([atLeast('GPA', t.gpa, gpa, t.kind === 'banking' ? 0.1 : flight(t) ? 0.12 : 0.3, gpaText, 'Study Harder.'),
-    atLeast('Network', network, life.edu.network, t.kind === 'banking' || flight(t) ? 8 : 12, whole, flight(t) ? 'A rocket team, Design/Build/Fly or a lab gets you there.' : 'A career club or debate gets you there fast. Better-known schools help too.')])
+    atLeast('Network', network, life.edu.network, t.kind === 'banking' || flight(t) ? 8 : 12, whole, flight(t) ? 'A rocket team, Design/Build/Fly or a lab gets you there.' : 'A career club or debate gets you there fast. Better-known schools help too.'), ...(kin ? [knows(kin)] : [])])
 }
 const rank = { ready: 0, close: 1, no: 2 }
 /** Best chance first, or best pay first. */

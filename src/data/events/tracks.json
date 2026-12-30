@@ -4763,7 +4763,7 @@
         },
         {
           "label": "\"Don't do it because of me.\"",
-          "outcomes": [{"text": "{coworker} went home and opened a barbecue place. You eat free for life.", "fx": {"impact": 5, "stats": {"happiness": 4}}}]
+          "outcomes": [{"text": "{coworker} went home and opened a barbecue place. You eat free for life.", "fx": {"who": [{"who": "coworker", "did": "own", "title": "Owner of a barbecue place"}], "impact": 5, "stats": {"happiness": 4}}}]
         },
         {
           "label": "Say you are done",

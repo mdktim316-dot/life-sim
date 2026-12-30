@@ -1,0 +1,40 @@
+{
+  "source": "tuning",
+  "note": "What an event does to a person by name. An event says who and did, and systems/happen.ts changes their job, page, history and money to match. notes is what goes on their page when the event does not say it itself. lines is what the log says when a parent's own year brings news. plant is the work somebody can strike from. frail multiplies the yearly odds of dying after an illness that never fully went away. help is how much easier it is to get into a parent's line of work.",
+  "notes": {
+    "split": "Divorced {other}",
+    "wed": "Married {mate}",
+    "home": "Moved to {hood}",
+    "ill": "Was sick for a while"
+  },
+  "why": {"laidoff": "Laid off", "quit": "Left", "back": "Took a better offer", "retire": "Retired", "closed": "It closed"},
+  "lines": {
+    "laidoff": ["Your {role} was laid off. The {pay} a year stopped with it.", "Your {role} came home with a box from the office. The job was gone.", "They cut your {role}'s whole team. We ate a lot of pasta that month."],
+    "back": ["Your {role} found work again, as {job}, at {pay} a year.", "Your {role} starts Monday, as {job}, at {pay} a year.", "Your {role} got the call. The new job is {job}, at {pay} a year."],
+    "up": ["Your {role} was promoted to {title}, at {pay} a year.", "Your {role} made {title}. It pays {pay} a year now.", "Your {role} is {job} now. We went out for dinner on it."],
+    "home": ["Your {role} went back to work, as {job}, at {pay} a year."],
+    "moveUp": ["Your family moved to a {place} in {hood}. You carried your own boxes up."],
+    "moveDown": ["Your family moved to a {place} in {hood}. It was smaller, and nobody said so."],
+    "movedAway": ["Your parents moved to a {place} in {hood}."],
+    "car": ["There is a different car in the driveway: a {car}."]
+  },
+  "plant": ["electrician", "office", "it_support", "sales", "retail"],
+  "frail": 1.8,
+  "help": {"network": 10, "gpa": 0.15, "rel": 30, "note": "Your {role} knows people in this field, so the bar is a little lower."},
+  "claims": [
+    {"what": "job", "say": "laid off|lost (her|his|their|the) job|\\bnew job|(got|gets|took) (a|the) (bigger |better |new |smaller )?(job|promotion)|(was|got|been) promoted|\\bfired|\\bquit\\b|\\bhired|retired|retiring|transferred out|out of work|is in charge|new vice president|gave notice|opened (a|her|his)|went back to work|left for a dollar", "did": ["laidoff", "back", "up", "raise", "quit", "job", "lead", "retire", "tried", "own", "out", "left", "vp", "mine"]},
+    {"what": "a wedding or a split", "say": "getting married|got married|\\bmarried\\b|\\bdivorced|\\bseparated|calendar with two colors", "did": ["wed", "split", "note"]},
+    {"what": "an illness", "say": "cancer|had a stroke|surgery|heart attack|diagnos|in the hospital|start treatment|slower on|paper gown|fourth floor|scan was clean", "did": ["ill", "note"]},
+    {"what": "a move", "say": "moving truck|moved (in with|to another|away)|new house|somewhere smaller|place with a garden", "did": ["home", "left", "note"]},
+    {"what": "a baby", "say": "had a baby|having a baby|pregnant|brought home a baby", "did": ["note"]},
+    {"what": "a death", "say": "\\bdied\\b|passed away|funeral", "did": ["die"]}
+  ],
+  "spoken": {
+    "coach_play_calls": "Hired is about you, long ago.",
+    "their_dream": "Only a wish. Each answer makes it real or not.",
+    "hotel_bar": "The voice of the person you already married.",
+    "lawn_money": "Opened a savings account, not a business.",
+    "firm_kin_sign": "Went back to the same work after a talk.",
+    "leave_steady": "Only thinking about it. Each answer settles it."
+  }
+}

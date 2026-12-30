@@ -1,9 +1,10 @@
 // Turns a condition from the data files into a checklist: what is needed, what you have, and how close you are.
-import { GROUPS, LICENSES, PROMOTION, INTERVIEWS, careerById, cityById, clubById, gradProgram, majorById, trackById, type CareerDef } from './data'
-import type { Cond, Life, StatKey } from './types'
+import { GROUPS, HAPPEN, LICENSES, PROMOTION, INTERVIEWS, careerById, cityById, clubById, gradProgram, majorById, trackById, type CareerDef } from './data'
+import type { Cond, Life, Person, StatKey } from './types'
 import { clamp, inline, money } from './util'
 import { coachStanding, coachStep, coachTitle, isCoach } from './careers/coach'
 import { collegeDegree, degreeName, collegeSeasons, isAero, currentGpa, hardYears, latestDegree } from './cond'
+import { parentIn } from './systems/folks'
 import { exitsInto } from './systems/tracks'
 import { jobTitle } from './systems/career'
 import { athletic } from './systems/sport'
@@ -66,12 +67,21 @@ const FINANCE = ['banking', 'finance', 'accounting']
 /** The highest level you have already held in a career. That door stays open. */
 export const heldLevel = (life: Life, careerId: string) => (life.memory.flags[`held_${careerId}`] ?? -1)
 
+/** A parent in the field opens the door a little. It never stands in for a degree or a license. */
+function eased(c: Cond): Cond {
+  if (!c.network && !c.gpa) return c
+  const H = HAPPEN.help
+  return { ...c, ...(c.network ? { network: [Math.max(0, c.network[0] - H.network), c.network[1]] } : {}), ...(c.gpa ? { gpa: [Math.max(0, Math.round((c.gpa[0] - H.gpa) * 100) / 100), c.gpa[1]] } : {}) }
+}
+export const knows = (p: Person): Need => must('Family', true, `Your ${p.role} works in this`, HAPPEN.help.note.replace('{role}', p.role), 'Helps, not required')
+
 export function entryStanding(life: Life, def: CareerDef, level: number, lateral = false): Standing {
   if (isCoach(def.id)) return coachStanding(life, level)
   const extra: Need[] = barLeft(life) > 0 && FINANCE.includes(def.group) ? [must('Clean industry record', false, `${years(barLeft(life))} left on your bar`)] : []
   if (def.onlyCities && !def.onlyCities.includes(life.city)) extra.push(must('Location', true, `you are in ${cityById(life.city).name}`, 'You would move for it.', def.onlyCities.map(c => cityById(c).name).join(', ').replace(/, ([^,]*)$/, ' or $1')))
   if ((lateral || heldLevel(life, def.id) >= level) && !def.startCost) return judge([must('Experience', true, 'You have done this job before', undefined, 'Done it before'), ...extra])
-  const list = [...def.entries.filter(e => e.level === level).map(e => judge([...condNeeds(life, e.when), ...extra])), ...exitsInto(life, def.id, level).map(x => judge([...x.standing.needs, ...extra]))]
+  const kin = parentIn(life, def.id)
+  const list = [...def.entries.filter(e => e.level === level).map(e => judge([...condNeeds(life, kin ? eased(e.when) : e.when), ...(kin && eased(e.when) !== e.when ? [knows(kin)] : []), ...extra])), ...exitsInto(life, def.id, level).map(x => judge([...x.standing.needs, ...extra]))]
   const rank = (s: Standing) => (s.status === 'ready' ? 100 : s.status === 'close' ? 50 + s.odds : -s.needs.filter(n => !n.ok).length)
   return list.sort((a, b) => rank(b) - rank(a))[0] ?? judge([must('Path', false, 'Promotion only')])
 }

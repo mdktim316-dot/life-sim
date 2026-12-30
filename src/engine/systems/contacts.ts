@@ -92,7 +92,17 @@ function leave(life: Life, c: Contact, rng: Rng): string {
   delete c.passed
   return c.at
 }
-const gone = (life: Life, c: Contact) => { life.contacts = life.contacts.filter(x => x !== c) }
+/** An event says where somebody from work went. Their page keeps the job they had before. */
+export function sendOff(life: Life, c: Contact, to: { title?: string; at?: string; pay?: number; stays?: true }, rng: Rng) {
+  if (c.now && !to.stays && !to.at) leave(life, c, rng)
+  else log(life, c)
+  c.since = life.age
+  if (to.at) c.at = to.at
+  if (to.title) { c.title = to.title; delete c.seat }
+  if (to.pay) c.pay = round(c.pay * to.pay, 100)
+  if (!to.stays) { delete c.now; delete c.passed }
+}
+export const gone = (life: Life, c: Contact) => { life.contacts = life.contacts.filter(x => x !== c) }
 /** Moves somebody out of the way of whoever is coming up: into an empty seat further up, into retirement, or out the door. */
 function moveOn(life: Life, c: Contact, seats: Seat[], row: number, rng: Rng, up = 0.6): [string, Record<string, string>] {
   const at = seatFor(seats, c)

@@ -1,4 +1,5 @@
 import { FAMILY, PEOPLE, PICKABLE, balance, firstNames } from './data'
+import { guessSaved, parentsNow, settleFolks, startFolks } from './systems/folks'
 import { keepPasts } from './systems/past'
 import type { Life, Love, Person, Pronoun, Setup, Wealth } from './types'
 import { hash, Rng } from './rng'
@@ -10,7 +11,7 @@ import { pickUp } from './heir'
 import { newAthlete } from './systems/sport'
 import { noPurse } from './systems/purse'
 
-export const SAVE_VERSION = 36
+export const SAVE_VERSION = 37
 
 export const noLove = (): Love => ({ hopes: 'no', together: false, prenup: false, start: 0, brought: 0, asked: { turn: 0, ids: [] }, matched: -1, weddings: 0, adopt: null, alimony: null })
 
@@ -67,10 +68,12 @@ export function newLife(setup: Setup, seed: number, difficulty = 'normal'): Life
   if (setup.from) {
     pickUp(life, setup.from)
     keepPasts(life)
+    if (parentsNow(life).length) life.folks = settleFolks(life, guessSaved(life), new Rng(hash(`${seed}|folks`)))
     snapshot(life)
     return life
   }
   life.people = parents(life, rng).map(p => settle(life, p))
+  startFolks(life, new Rng(hash(`${seed}|folks`)))
   keepPasts(life)
   say(life, 'info', birthStory(life))
   snapshot(life)

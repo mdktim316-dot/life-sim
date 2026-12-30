@@ -213,6 +213,7 @@
         "expYears": 2,
         "group": ["accounting", "finance", "banking", "consulting", "tech", "engineering", "law", "sales", "office"]
       },
+      "start": [{"who": "boss", "did": "own", "title": "Owner of a small shop"}],
       "amounts": {"savings": [6000, 14000]},
       "text": "{boss} closes the door behind you, which never happens. \"I am starting my own shop. I can take one person. The pay is half and the office is above a dry cleaner.\" There is a paper bag on the desk with a plant in it.",
       "choices": [
@@ -361,6 +362,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {},
+      "start": [{"who": "boss", "did": "out"}],
       "text": "The sign is off the door above the dry cleaner. {boss} is sitting on the stairs with a box, and does not get up. \"Everybody got paid,\" says {bossFirst}. \"I made sure everybody got paid.\"",
       "choices": [
         {
@@ -378,7 +380,7 @@
           "outcomes": [
             {
               "text": "{bossFirst} took a job two levels under yours. It was strange for a week. Then it was the best team you were ever on.",
-              "fx": {"impact": 5, "perf": 7, "network": 5}
+              "fx": {"who": [{"who": "boss", "did": "mine"}], "impact": 5, "perf": 7, "network": 5}
             }
           ]
         },
@@ -403,7 +405,7 @@
           "outcomes": [
             {
               "text": "It took a year of Saturdays to learn. You own a third of it, then half. The coffee is very good.",
-              "fx": {"cash": [22000, 48000], "win": "Was handed the keys to a small, good shop", "poach": 0.16, "stats": {"happiness": 8, "stress": 4}}
+              "fx": {"who": [{"who": "boss", "did": "retire"}], "cash": [22000, 48000], "win": "Was handed the keys to a small, good shop", "poach": 0.16, "stats": {"happiness": 8, "stress": 4}}
             }
           ]
         },
@@ -412,7 +414,7 @@
           "outcomes": [
             {
               "text": "Eleven people and one lawyer, all signing the same page. Somebody cried on the page. It still counts.",
-              "fx": {"impact": 8, "cash": [3000, 7000], "network": 6}
+              "fx": {"who": [{"who": "boss", "did": "retire"}], "impact": 8, "cash": [3000, 7000], "network": 6}
             }
           ]
         },
@@ -421,7 +423,7 @@
           "outcomes": [
             {
               "text": "{bossFirst} did. You got a postcard with a boat on it, and then a second one, with a different boat.",
-              "fx": {"network": 3, "stats": {"happiness": 4}}
+              "fx": {"who": [{"who": "boss", "did": "retire"}], "network": 3, "stats": {"happiness": 4}}
             }
           ]
         }
@@ -435,6 +437,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {},
+      "start": [{"who": "boss", "did": "lead"}],
       "story": {"name": "The desk by the door", "part": 3},
       "text": "",
       "outcomes": [
@@ -451,6 +454,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {},
+      "start": [{"who": "boss", "did": "lead"}],
       "text": "{boss} works for a good company now, and is in charge of picking who gets a large, dull, wonderful contract. \"I only know one person who sat on the stairs,\" says the voice on the phone.",
       "choices": [
         {
@@ -522,7 +526,7 @@
           "outcomes": [
             {
               "text": "Your {parentRole} sent it on Thursday. By Saturday there was a second form on the counter.",
-              "fx": {"stats": {"stress": 7}, "rel": {"parents": 4}, "regret": "Watched the money go out and said nothing"},
+              "fx": {"who": [{"who": "parent", "did": "money", "cash": "-wire"}], "stats": {"stress": 7}, "rel": {"parents": 4}, "regret": "Watched the money go out and said nothing"},
               "follow": {"event": "love_gone", "in": [1, 1]}
             }
           ]
@@ -621,6 +625,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {"hasParent": true},
+      "start": [{"who": "parent", "did": "money", "cash": "-wire*10"}],
       "amounts": {"hole": [14000, 26000]},
       "text": "You find out from the bank, which calls you by mistake. It was not one time. It was {wire}, over and over, eleven times. The house has a loan on it that was not there before.",
       "choices": [
@@ -664,6 +669,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {"hasParent": true},
+      "start": [{"who": "parent", "did": "wed", "mate": "{who}"}],
       "text": "They are getting married on a Wednesday, because it is cheaper. {who} is in a tie with boats on it. Your {parentRole} asks you to be the witness. \"You already looked into the background,\" says your {parentRole}.",
       "choices": [
         {
@@ -774,7 +780,7 @@
           "outcomes": [
             {
               "text": "Four hours. {sibling} slept, and then talked, and then slept. At the door {sibling} handed you a watch and said, \"Hold this. I will want it back.\"",
-              "fx": {"cash": "-rehab", "impact": 5, "flag": ["day_watch"], "rel": {"sibling": 14}},
+              "fx": {"who": [{"who": "sibling", "did": "note", "note": "Went to treatment"}], "cash": "-rehab", "impact": 5, "flag": ["day_watch"], "rel": {"sibling": 14}},
               "follow": {"event": "day_3", "in": [1, 1]}
             }
           ]
@@ -784,7 +790,7 @@
           "outcomes": [
             {
               "text": "Eleven calls a day for nine days. On the tenth somebody said, \"Can you be here in an hour?\" You could.",
-              "fx": {"impact": 5, "flag": ["day_watch"], "stats": {"stress": 9, "discipline": 2}, "rel": {"sibling": 11}},
+              "fx": {"who": [{"who": "sibling", "did": "note", "note": "Went to treatment"}], "impact": 5, "flag": ["day_watch"], "stats": {"stress": 9, "discipline": 2}, "rel": {"sibling": 11}},
               "follow": {"event": "day_3", "in": [1, 1]}
             }
           ]
@@ -858,6 +864,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {"hasSibling": true},
+      "start": [{"who": "sibling", "did": "note", "note": "Started over at day one"}],
       "text": "{sibling} is on your steps in the rain with a bag. \"I had a hundred and forty,\" says {sibling}. \"Now I have none.\" It takes you a second to understand it is days.",
       "choices": [
         {
@@ -900,6 +907,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {"hasSibling": true},
+      "start": [{"who": "sibling", "did": "note", "note": "One year sober"}],
       "text": "It is the size of a poker chip, and it has a 1 on it. {sibling} puts it in your hand to look at. \"It is heavier than I thought,\" says {sibling}.",
       "choices": [
         {
@@ -940,6 +948,7 @@
       "weight": 0,
       "scheduled": true,
       "when": {"hasSibling": true},
+      "start": [{"who": "sibling", "did": "job", "career": "electrician", "title": "Boatyard hand", "pay": 0.8, "why": "Started over"}, {"who": "sibling", "did": "note", "note": "Eleven months sober"}],
       "text": "It is from {sibling}, two pages, in pencil. {sibling} has a job at a boatyard and eleven months. \"I did it by myself,\" it says. \"I wanted you to know I could. I also want you to know it was harder.\"",
       "choices": [
         {

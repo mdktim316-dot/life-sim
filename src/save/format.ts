@@ -14,6 +14,7 @@ import { money, say, withArticle } from '../engine/util'
 import { noLove } from '../engine/create'
 import { adoptTeam, newAthlete } from '../engine/systems/sport'
 import { nameFamily, settle } from '../engine/systems/people'
+import { catchUpFolks } from '../engine/systems/folks'
 import { catchUp, meetCrew } from '../engine/systems/contacts'
 
 export interface SaveFile { app: 'life-sim'; version: number; life: Life }
@@ -337,6 +338,11 @@ export const migrations: Record<number, (life: any) => any> = {
     const boss = (life.contacts ?? []).find((c: any) => c.now && c.how === 'boss')
     if (!life.dead && job && boss) catchUp(life, boss)
     if (!life.dead) meetCrew(life)
+    return life
+  },
+  // Your parents have careers of their own, and a home, cars and savings to go with them
+  36: life => {
+    if (!life.dead) catchUpFolks(life)
     return life
   },
 

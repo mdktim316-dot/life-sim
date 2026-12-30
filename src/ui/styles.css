@@ -318,8 +318,8 @@ th, td { padding: 5px 0 5px 8px; text-align: right; } th:first-child, td:first-c
 .paints button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); }
 .paints button[aria-checked=true] { outline: 2px solid var(--ink); outline-offset: 3px; }
 .lot { display: grid; }
-.lot button { display: grid; grid-template-columns: 112px 1fr auto; gap: 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.lot button:last-child { border-bottom: 0; }
+.lot button, .lot .theirs { display: grid; grid-template-columns: 112px 1fr auto; gap: 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.lot button:last-child, .lot .theirs:last-child { border-bottom: 0; }
 .lot b { display: block; font-weight: 600; line-height: 1.25; } .lot small { display: block; line-height: 1.35; } .lot strong { font-weight: 600; font-variant-numeric: tabular-nums; }
 .toast { pointer-events: none; position: absolute; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 20px); z-index: 9; padding: 12px 16px; border-radius: 10px; background: var(--ink); color: var(--flip); font-weight: 500; font-size: 15.5px; animation: rise .2s; }
 
@@ -711,3 +711,5 @@ button.more { width: 100%; min-height: 48px; font-weight: 600; color: var(--road
 .nowafter tbody tr { border-top: 1px solid var(--line); }
 .nowafter .takehome { font-weight: 700; }
 .nowafter .takehome th { font-weight: 700; }
+.cv .step { display: flex; justify-content: space-between; gap: 12px; }
+.cv .step > span:last-child:not(:first-child) { font-variant-numeric: tabular-nums; }

@@ -5,35 +5,50 @@
     "poor": {
       "name": "Poor", "detail": "Rent is late some months. You save for what you want, and college help comes from aid, not home.",
       "homes": ["a two-bedroom apartment with five people in it", "a rented duplex with a space heater in every room", "a trailer on your grandmother's land"],
+      "places": [{"name": "Two-bedroom apartment", "own": false, "size": 0.5}, {"name": "Rented duplex", "own": false, "size": 0.6}, {"name": "Trailer on family land", "own": true, "size": 0.22}],
       "area": "in a part of town the buses skip after nine", "school": "It is short on money and full of teachers who stay anyway.", "schoolBoost": -0.08,
       "allowance": [0, 0], "covers": 0.1, "collegePays": 0.02, "grants": 1.45, "kidCars": 0, "fund": 0, "network": 4, "health": -2, "joy": -5, "stress": 6, "parentRel": [52, 84], "inheritance": 0, "moveIn": 0.45
     },
     "working": {
       "name": "Working class", "detail": "Two jobs keep the lights on. A little help here and there, and an old car if you are lucky.",
       "homes": ["a small rental house with a chain-link fence", "the top half of a two-family house", "a ranch house your parents were still fixing"],
+      "places": [{"name": "Small rental house", "own": false, "size": 0.7}, {"name": "Top half of a two-family house", "own": false, "size": 0.6}, {"name": "Ranch house", "own": true, "size": 0.75}],
       "area": "on a block where everyone works shifts and knows your name", "school": "It is fine. The good programs have waiting lists.", "schoolBoost": -0.03,
       "allowance": [120, 400], "covers": 0.35, "collegePays": 0.1, "grants": 1.25, "kidCars": 0.2, "fund": 800, "network": 8, "health": -1, "joy": -1, "stress": 2, "parentRel": [52, 84], "inheritance": 12000, "moveIn": 0.55
     },
     "middle": {
       "name": "Middle class", "detail": "A house, two cars and a budget. They can help with some of college and maybe pass down a car.",
       "homes": ["a three-bedroom house on a cul-de-sac", "a split-level with a basketball hoop out front", "a townhouse near the good elementary school"],
+      "places": [{"name": "Three-bedroom house", "own": true, "size": 1}, {"name": "Split-level house", "own": true, "size": 0.95}, {"name": "Townhouse", "own": true, "size": 0.85}],
       "area": "in a neighborhood picked for its schools", "school": "It is a solid school, and somebody always checks your homework.", "schoolBoost": 0,
       "allowance": [260, 1040], "covers": 0.75, "collegePays": 0.25, "grants": 1.0, "kidCars": 0.5, "fund": 3000, "network": 14, "health": 0, "joy": 2, "stress": 0, "parentRel": [50, 82], "inheritance": 70000, "moveIn": 0.6
     },
     "upper": {
       "name": "Upper middle", "detail": "Good schools, summer camp and most of college paid for. Expectations come with it.",
       "homes": ["a four-bedroom house with a finished basement", "a brick colonial in the good school district", "a new build backing onto a golf course"],
+      "places": [{"name": "Four-bedroom house", "own": true, "size": 1.3}, {"name": "Brick colonial", "own": true, "size": 1.4}, {"name": "New build by the golf course", "own": true, "size": 1.45}],
       "area": "in a suburb where the high school has its own planetarium", "school": "It is one of the best in the state, and everyone here knows it.", "schoolBoost": 0.04,
       "allowance": [600, 2600], "covers": 1, "collegePays": 0.6, "grants": 0.55, "kidCars": 0.9, "fund": 12000, "network": 24, "health": 1, "joy": 3, "stress": 2, "parentRel": [46, 78], "inheritance": 260000, "moveIn": 0.65
     },
     "rich": {
       "name": "Rich", "detail": "Private school, a trust and a car in the driveway at 16. School is paid for and doors open early.",
       "homes": ["a house with a gate and a guest house", "a house with staff who knew your schedule better than you did", "an estate your grandfather bought"],
+      "places": [{"name": "House with a gate and a guest house", "own": true, "size": 2}, {"name": "House with a staff", "own": true, "size": 2.4}, {"name": "Family estate", "own": true, "size": 3}],
       "area": "on a street where the hedges are taller than the fences", "school": "It is private, with a waiting list and its own pool.", "schoolBoost": 0.08,
       "allowance": [2600, 12000], "covers": 1, "collegePays": 1, "grants": 0, "kidCars": 1, "fund": 70000, "network": 38, "health": 2, "joy": 3, "stress": 3, "parentRel": [38, 74], "inheritance": 1400000, "moveIn": 0.7
     }
   },
   "randomOdds": { "poor": 0.17, "working": 0.27, "middle": 0.34, "upper": 0.16, "rich": 0.06 },
+  "folks": {
+    "source": "tuning",
+    "note": "What your parents earn and save, and what that makes the family. A family's standing is what the parents bring in, moved by city pay, plus draw of what they have saved. bands is where the next level starts for parents in their late twenties or thirties, and climb is how much those lines rise a year as they get older, up to 50, since most people earn more by then. Standing follows real pay slowly (pace), has to pass a line by slack, moves one level at a time and no more than once every wait years. save is the share of pay they put away, start what they had when you were born, grow what savings earn after inflation, live the share of their usual pay a year out of work costs, pension the share of the last pay a retired parent still gets, spend the share of savings they use up each year after that. apart is how far money goes in two houses. end is how much of the savings is left after the last years. cover is life insurance, in years of pay. home is the odds a parent starts out at home with the kids. moves is the odds of a new address when the level changes. keep is the least years they have a car, and swap the yearly odds of a new one after that.",
+    "bands": [62000, 112000, 205000, 400000], "climb": 0.022, "pace": 0.3, "slack": 0.1, "wait": 2, "draw": 0.05,
+    "save": {"poor": 0.003, "working": 0.015, "middle": 0.045, "upper": 0.08, "rich": 0.1},
+    "start": {"poor": [0, 800], "working": [500, 7000], "middle": [6000, 45000], "upper": [60000, 260000], "rich": [2500000, 8000000]},
+    "grow": 0.025, "live": 0.45, "pension": 0.4, "spend": 0.075, "apart": 0.86, "end": [0.1, 0.55], "cover": 2,
+    "home": {"mother": 0.14, "father": 0.04, "until": [6, 14]}, "moves": 0.65, "keep": 7, "swap": 0.22, "down": 30,
+    "cars": {"poor": ["old"], "working": ["old", "old"], "middle": ["family", "old"], "upper": ["family", "nice"], "rich": ["nice", "new"]}
+  },
   "firstCar": {
     "source": "tuning", "note": "score = school average, behavior and how close you are to your parents, each 0 to 1 and averaged. Below good, the help shrinks. Below ok, there is none.", "good": 0.62, "ok": 0.4, "brandNew": 0.74,
     "cars": {

@@ -990,7 +990,7 @@
         },
         {
           "label": "Keep it lean until things settle",
-          "outcomes": [{"text": "Things did not settle. {coworker} left for a dollar more, and was sorry about it.", "fx": {"perf": -5, "stats": {"stress": 4}}}]
+          "outcomes": [{"text": "Things did not settle. {coworker} left for a dollar more, and was sorry about it.", "fx": {"who": [{"who": "coworker", "did": "left"}], "perf": -5, "stats": {"stress": 4}}}]
         }
       ]
     },

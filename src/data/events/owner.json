@@ -386,7 +386,7 @@
         },
         {
           "label": "Say it is your business and your call",
-          "outcomes": [{"text": "It is. {coworker} gave notice on the first of the month.", "fx": {"firm": {"rep": -8}, "stats": {"stress": 4}, "rel": {"kid": 2}}}]
+          "outcomes": [{"text": "It is. {coworker} gave notice on the first of the month.", "fx": {"who": [{"who": "coworker", "did": "left"}], "firm": {"rep": -8}, "stats": {"stress": 4}, "rel": {"kid": 2}}}]
         }
       ]
     }
