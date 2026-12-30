@@ -78,7 +78,8 @@ export function jobTitle(life: Life, careerId: string, level: number, specialty?
 }
 
 export function employerName(pool: string, city: string, rng: Rng): string {
-  const here = (NAMES.local as Record<string, Record<string, string[]>>)[city]?.[pool === 'hospital' || pool === 'pro_team' ? pool : pool.endsWith('_corporate') ? 'corporate' : '']
+  const town = (NAMES.local as unknown as Record<string, Record<string, string[]>>)[city]
+  const here = town?.[pool] ?? (pool.endsWith('_corporate') ? town?.corporate : undefined)
   // Most hospitals are the ones in town, and about half the big offices are
   // A professor works at a school that is known for it, in state when there is one
   if (pool === 'university') {

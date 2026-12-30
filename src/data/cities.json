@@ -1,6 +1,6 @@
 {
   "source": "tuning",
-  "note": "index is the overall cost of living, 100 is average. cost moves everyday spending outside rent, pay moves salaries, rent is a one-bedroom per month, home is the typical home value, propertyTax is a share of value per year. Cities marked old can't be picked. They are kept so older saves still open. Cities marked jobOnly can't be picked at the start or moved to on a whim. A job there is the only way in.",
+  "note": "index is the overall cost of living, 100 is average. cost moves everyday spending outside rent, pay moves salaries, rent is a one-bedroom per month, home is the typical home value, propertyTax is a share of value per year. insurance is what a car costs to insure against the country, when a city has its own. Cities marked old can't be picked. They are kept so older saves still open. Cities marked jobOnly can't be picked at the start or moved to on a whim. A job there is the only way in.",
   "levels": {
     "very_low": {"name": "Very low", "index": 85, "cost": 0.9, "pay": 0.9, "rent": 950, "home": 170000, "propertyTax": 0.014, "insurance": 0.85, "source": "tuning"},
     "low": {"name": "Low", "index": 90, "cost": 0.93, "pay": 0.93, "rent": 1050, "home": 215000, "propertyTax": 0.012, "insurance": 0.87, "source": "tuning"},
@@ -25,7 +25,7 @@
     {"id": "miami", "name": "Miami", "state": "FL", "level": "very_high", "transit": false, "old": true},
     {"id": "newark", "name": "Newark", "state": "NJ", "level": "very_high", "transit": true, "old": true},
     {"id": "philadelphia", "name": "Philadelphia", "state": "PA", "level": "medium", "transit": true, "old": true},
-    {"id": "atlanta", "name": "Atlanta", "state": "GA", "level": "medium", "transit": false, "old": true},
+    {"id": "atlanta", "name": "Atlanta", "state": "GA", "level": "medium", "transit": true, "index": 100, "cost": 1.0, "pay": 1.02, "rent": 1635, "home": 387146, "propertyTax": 0.011, "insurance": 1.2, "source": "https://www.zillow.com/atlanta-ga/home-values/", "check": "Home value is Zillow, June 2026. Rent is a one-bedroom on Apartments.com, May 2026. Index is the 99.9 the Atlanta Journal-Constitution quotes from C2ER, with no date. Property tax is one listing for Fulton County. Pay and car insurance are estimates."},
     {"id": "austin", "name": "Austin", "state": "TX", "level": "medium", "transit": false, "old": true},
     {"id": "houston", "name": "Houston", "state": "TX", "level": "medium", "transit": false, "jobOnly": true, "index": 93, "cost": 0.96, "pay": 1.01, "rent": 1450, "home": 297842, "propertyTax": 0.018, "source": "https://www.zillow.com/research/november-2026-market-report/", "check": "Home value is the Zillow metro figure. The index is C2ER, near 93. Rent and property tax are our estimates."},
     {"id": "phoenix", "name": "Phoenix", "state": "AZ", "level": "medium", "transit": false, "old": true},
@@ -39,7 +39,7 @@
     {"id": "cleveland", "name": "Cleveland", "state": "OH", "level": "low", "transit": false, "old": true},
     {"id": "pittsburgh", "name": "Pittsburgh", "state": "PA", "level": "low", "transit": false, "old": true},
     {"id": "st_louis", "name": "St. Louis", "state": "MO", "level": "low", "transit": false, "old": true},
-    {"id": "detroit", "name": "Detroit", "state": "MI", "level": "low", "transit": false, "old": true},
+    {"id": "detroit", "name": "Detroit", "state": "MI", "level": "medium", "transit": false, "index": 101, "cost": 0.98, "pay": 0.99, "rent": 924, "home": 77199, "propertyTax": 0.0302, "insurance": 2.2, "source": "https://www.zillow.com/detroit-mi/home-values", "check": "Home value is Zillow, August 2026. Rent is a one-bedroom on Zumper. Index is the 100.6 the Detroit Regional Chamber quotes for the whole area, with no date. Pay is the May 2025 BLS average of $33.27 an hour against $33.54 for the country. Property tax is the Lincoln Institute rate for a typical Detroit home in 2024. Car insurance is Bankrate's $5,687 a year against about $2,500 for the country."},
     {"id": "milwaukee", "name": "Milwaukee", "state": "WI", "level": "low", "transit": false, "old": true},
     {"id": "new_orleans", "name": "New Orleans", "state": "LA", "level": "low", "transit": false, "old": true},
     {"id": "san_antonio", "name": "San Antonio", "state": "TX", "level": "low", "transit": false, "old": true},

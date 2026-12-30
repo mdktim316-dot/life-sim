@@ -44,7 +44,7 @@
     "IL": { "rate": 0.0495, "high": 0.0495, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
     "PA": { "rate": 0.0307, "high": 0.0307, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
     "CO": { "rate": 0.044, "high": 0.044, "source": "https://taxfoundation.org/wp-content/uploads/2026/05/TaxFoundation_FactsFigures26-5-28.pdf" },
-    "GA": { "rate": 0.0509, "high": 0.0509, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
+    "GA": {"rate": 0.0499, "high": 0.0499, "source": "https://gov.georgia.gov/press-releases/2026-05-11/gov-kemp-signs-legislation-lowering-taxes-and-supporting-economic-growth", "check": "The flat rate for 2026. A cut for 2027 depends on state revenue"},
     "AZ": { "rate": 0.025, "high": 0.025, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
     "MN": { "rate": 0.062, "high": 0.0985, "source": "tuning", "check": "Blended rate, not the real brackets" },
     "OR": { "rate": 0.080, "high": 0.099, "source": "tuning", "check": "Blended rate, not the real brackets" },
@@ -56,9 +56,12 @@
     "KS": { "rate": 0.0538, "high": 0.0558, "source": "tuning", "check": "Two brackets blended into one rate" },
     "OK": { "rate": 0.0415, "high": 0.045, "source": "https://www.cbsnews.com/news/nine-states-cutting-income-taxes-2026", "check": "The 4.5% top rate is confirmed. The lower rate is a blend" },
     "MO": { "rate": 0.043, "high": 0.047, "source": "tuning", "check": "Blended rate, not the real brackets" },
-    "MI": { "rate": 0.0425, "high": 0.0425, "source": "tuning", "check": "Flat rate, not confirmed for 2027" },
+    "MI": {"rate": 0.0425, "high": 0.0425, "source": "https://www.countrytaxcalc.com/tax-guides/usa/michigan-income-tax-guide-2026/", "check": "The flat rate for 2026. Not confirmed for 2027"},
     "WI": { "rate": 0.045, "high": 0.0765, "source": "tuning", "check": "Blended rate, not the real brackets" },
     "LA": { "rate": 0.030, "high": 0.030, "source": "tuning", "check": "Flat rate, not confirmed for 2027" }
+  },
+  "cities": {
+    "detroit": {"name": "Detroit", "rate": 0.024, "outside": 0.012, "exempt": 600, "source": "https://www.michigan.gov/taxes/citytax/detroit/key-changes/key-changes-for-individual", "check": "2.4% for residents and 1.2% for people who only work there. The $600 exemption comes from a calculator site, not the city."}
   },
   "stateRules": { "source": "tuning", "exempt": 10000, "highOver": 250000 }
 }

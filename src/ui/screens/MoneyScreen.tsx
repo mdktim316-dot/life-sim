@@ -5,7 +5,7 @@ import { FAMILY, LOANS, TAXES } from '../../engine/data'
 import { refinanceRate } from '../../engine/actions'
 import { GOAL_KINDS, goalName, goalOutlook } from '../../engine/systems/goals'
 import { healthCost, matchTerms, studentBill } from '../../engine/systems/money'
-import { federalTax, k401Limit, rothLimit, stateOf, stateTax } from '../../engine/systems/taxes'
+import { federalTax, k401Limit, rothLimit, localTax } from '../../engine/systems/taxes'
 import { isStudent } from '../../engine/systems/loans'
 import { cardLimit } from '../../engine/systems/wallet'
 import { careerById } from '../../engine/data'
@@ -110,7 +110,7 @@ export function InvestScreen({ life, kid }: { life: Life; kid?: string }) {
       </Section>
       <StockList life={life} />
       {move === 'sell' && <AmountSheet title="Sell investments" verb="Sell" max={m.brokerage} note={n => `About ${money(n * Math.max(0, 1 - m.basis / m.brokerage) * TAXES.capitalGains.rate)} goes to tax on the gains.`} onDone={n => act({ t: 'invest', amount: -n })} onClose={() => setMove(null)} />}
-      {move === 'k401' && <AmountSheet title="Take from your 401(k)" verb="Withdraw" max={m.k401} note={n => { const t = federalTax(pay + n) - federalTax(pay) + stateTax(pay + n, stateOf(life.city)) - stateTax(pay, stateOf(life.city)); const p = life.age < TAXES.retirement.penaltyFreeAge ? n * TAXES.retirement.earlyPenalty : 0; return `You keep about ${money(n - t - p)}. ${money(t)} goes to tax${p ? ` and ${money(p)} is penalty` : ''}.` }} onDone={amount => act({ t: 'withdraw401k', amount })} onClose={() => setMove(null)} />}
+      {move === 'k401' && <AmountSheet title="Take from your 401(k)" verb="Withdraw" max={m.k401} note={n => { const t = federalTax(pay + n) - federalTax(pay) + localTax(pay + n, life.city) - localTax(pay, life.city); const p = life.age < TAXES.retirement.penaltyFreeAge ? n * TAXES.retirement.earlyPenalty : 0; return `You keep about ${money(n - t - p)}. ${money(t)} goes to tax${p ? ` and ${money(p)} is penalty` : ''}.` }} onDone={amount => act({ t: 'withdraw401k', amount })} onClose={() => setMove(null)} />}
       {move === 'roth' && <AmountSheet title="Take from your Roth" verb="Withdraw" max={m.roth} note={n => (life.age >= TAXES.retirement.penaltyFreeAge || n <= m.rothBasis ? 'No tax and no penalty.' : `${money(n - m.rothBasis)} of that is growth, and you would owe tax and a penalty on it.`)} onDone={amount => act({ t: 'withdrawRoth', amount })} onClose={() => setMove(null)} />}
     </Page>
   )
@@ -180,7 +180,7 @@ function KidMoney({ life }: { life: Life }) {
 
 function LastYear({ s }: { s: YearSheet }) {
   const inn: [string, number][] = [['Salary', s.salary], ['Bonus', s.bonus], ['Your spouse', s.spouse ?? 0], ['Other income', s.other], ['Employer match', s.match], ['Borrowed', s.borrowed]]
-  const out: [string, number][] = [['Federal tax', s.fedTax], ['Social Security and Medicare', s.payroll], ['State tax', s.stateTax], ['Housing', s.housing], ['Living costs', s.living], ['Health', s.health], ['Cars', s.cars], ['Kids and support', s.kids ?? 0], ['School', s.school], ['Debt payments', s.debt], ['Unplanned spending', s.leak]]
+  const out: [string, number][] = [['Federal tax', s.fedTax], ['Social Security and Medicare', s.payroll], ['State tax', s.stateTax], ['City tax', s.cityTax ?? 0], ['Housing', s.housing], ['Living costs', s.living], ['Health', s.health], ['Cars', s.cars], ['Kids and support', s.kids ?? 0], ['School', s.school], ['Debt payments', s.debt], ['Unplanned spending', s.leak]]
   const kept: [string, number][] = [['401(k), with match', s.k401 + s.match], ['Roth IRA', s.roth], ['529 plans', s.college ?? 0], ['Brokerage', s.brokerage], ['Card paid down', s.cardPaid], ['Cash', s.left]]
   const group = (rows: [string, number][]) => rows.filter(r => Math.abs(r[1]) >= 1).map(([k, v]) => <Row key={k} label={k} value={money(v)} />)
   return (

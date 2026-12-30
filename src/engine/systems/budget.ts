@@ -62,7 +62,7 @@ export function budget(life: Life): Budget {
   // In school your family may carry part of the car
   const mine = f.cars / Math.max(1, sum(Object.values(car)))
   const parts: Budget['parts'] = [
-    { name: 'Taxes', lines: [['Federal income tax', f.fedTax], ['Social Security and Medicare', f.payroll], ['State tax', f.stTax], ['Taken out of your check', now ? side * 0.1 : 0]] },
+    { name: 'Taxes', lines: [['Federal income tax', f.fedTax], ['Social Security and Medicare', f.payroll], ['State tax', f.stTax - f.ctTax], ['City tax', f.ctTax], ['Taken out of your check', now ? side * 0.1 : 0]] },
     { name: 'Housing', lines: [['Rent', rent], ['Mortgage', mortgage], ['Property tax, insurance, upkeep', homes]] },
     { name: 'Living costs', lines: [[now ? 'On top of room and board' : 'Food, fun and everything else', f.living - f.habit - m.kin], ['The good life', f.habit], ['Family you help', m.kin], ['Health insurance', f.health], ['Impulse buys', slips]] },
     { name: 'Cars', lines: [['Insurance', car.insurance * mine], ['Gas', car.fuel * mine], ['Upkeep', car.upkeep * mine], ['Storage', car.storage * mine], ['Buses and rides', car.rides * mine]] },

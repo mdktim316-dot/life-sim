@@ -105,8 +105,8 @@
     "source": "https://www.bankrate.com/insurance/homeowners-insurance/homeowners-insurance-cost/?pr=1",
     "base": 2424,
     "dwelling": 300000,
-    "states": {"OK": 4695, "KS": 4444},
-    "check": "Averages for $300,000 of coverage. Only Oklahoma and Kansas have their own number here."
+    "states": {"OK": 4695, "KS": 4444, "MI": 2196, "GA": 2496},
+    "check": "Averages for $300,000 of coverage. Oklahoma and Kansas have their own number here. Michigan and Georgia are from Insurify, 2026."
   },
   "market": {"source": "tuning", "boom": 0.034, "normal": 0.006, "recession": -0.075, "noise": 0.015, "trend": 0.003, "pull": 0.09},
   "care": {

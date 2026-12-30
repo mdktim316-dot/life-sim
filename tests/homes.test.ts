@@ -101,7 +101,7 @@ describe('real estate agents', () => {
     }
     expect(middle('san_francisco')).toBeGreaterThan(middle('denver') * 1.8)
     expect(middle('denver')).toBeGreaterThan(middle('toledo') * 2.2)
-    expect(PICKABLE.length).toBe(10)
+    expect(PICKABLE.length).toBe(12)
   })
   it('let you inspect and make one offer', () => {
     const life = buyer()

@@ -224,7 +224,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   if (new Set(aero.terms.map((t: any) => t.word)).size !== aero.terms.length) errors.push('aero.json: a term is explained twice')
   // Ten cities to live in, two per cost tier, each with its state's taxes and schools
   const pick = files['cities.json'].cities.filter((c: any) => !c.old)
-  for (const level of Object.keys(files['cities.json'].levels)) if (pick.filter((c: any) => c.level === level && !c.jobOnly).length !== 2) errors.push(`cities.json: needs exactly two ${level} cities`)
+  for (const level of Object.keys(files['cities.json'].levels)) if (pick.filter((c: any) => c.level === level && !c.jobOnly).length < 2) errors.push(`cities.json: needs at least two ${level} cities`)
   for (const c of pick) {
     if (!files['taxes.json'].states[c.state]) errors.push(`taxes.json: no state tax for ${c.state}`)
     if (!names.schools.community[c.state] || !names.schools.stateMedical[c.state]) errors.push(`names.json: no community college or medical school for ${c.state}`)

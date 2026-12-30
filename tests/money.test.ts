@@ -8,7 +8,7 @@ import { moneyYear } from '../src/engine/systems/money'
 import { netWorth } from '../src/engine/util'
 import { perform, type Loan } from '../src/engine'
 import { charge } from '../src/engine/systems/wallet'
-import { worker } from './helpers'
+import { nextAction, worker } from './helpers'
 
 describe('taxes', () => {
   it('charges nothing under the standard deduction', () => {
@@ -45,7 +45,7 @@ describe('taxes', () => {
     expect(k401Limit(50)).toBeGreaterThan(k401Limit(49))
   })
   it('grosses up a withdrawal so the right amount is left', () => {
-    const w = grossUp(40000, 20000, 'IL', 0.1)
+    const w = grossUp(40000, 20000, 'chicago', 0.1)
     const kept = w - (federalTax(20000 + w) - federalTax(20000)) - (stateTax(20000 + w, 'IL') - stateTax(20000, 'IL')) - w * 0.1
     expect(kept).toBeCloseTo(40000, 0)
   })
@@ -182,5 +182,16 @@ describe('goals', () => {
     expect(perform(life, goal)).toBeNull()
     expect(perform(life, { ...goal, byAge: 50 })).toMatch(/already/)
     expect(life.money.goals).toHaveLength(1)
+  })
+})
+
+describe('a city that taxes income', () => {
+  it('takes it in Detroit, shows it on its own line, and nowhere else', () => {
+    const live = (city: string) => { const l = worker(); l.city = city; for (let i = 0; i < 30 && l.age < 28; i++) { const e = perform(l, nextAction(l)); if (e) throw new Error(e) } return l.money.sheet! }
+    const [d, a] = [live('detroit'), live('atlanta')]
+    expect(d.cityTax! / d.salary).toBeGreaterThan(0.018)
+    expect(d.cityTax! / d.salary).toBeLessThan(0.027)
+    expect(a.cityTax).toBeUndefined()
+    expect(a.stateTax).toBeGreaterThan(0)
   })
 })

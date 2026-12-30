@@ -106,3 +106,9 @@ Update the topic files and docs/NEXT.md. Leave a short summary: what's live, wha
 - One that points at your first job adds 12% to the offer, and about a third of the time the same company calls.
 - An old internship finds its company in the life's log when it can. Otherwise the resume says the company was not recorded. Old jobs show no city, because the game never kept it.
 - Pay is by the hour around the NACE averages. The spread by field is ours.
+
+**Part 6**
+- Both are medium cost, because the index covers the whole area. Detroit's own rent and home price are the lowest in the game.
+- Only Detroit taxes income as a city, because that is what was asked. New York, Toledo and Indianapolis have one in real life and could be added in `taxes.json`.
+- Two more public colleges, Wayne State and Kennesaw State. Michigan and Georgia schools charge their own in-state tuition. The other states still use the national average.
+- A city can now have its own employers for any kind of job, not only hospitals and offices. Lockheed Martin's Marietta plant counts as Atlanta.

@@ -8,7 +8,7 @@ import { atLeast, judge, must, whole, type Need, type Standing } from '../req'
 import { endJob, makeOpening, takeJob, type WorkYear } from './career'
 import { LEAGUE, draftAge, grown, leagueOf, leaveTeam, pickFor, roleAt, roleFor, roleName, roundOf, skillOf, statLine, stockOf, talentOf } from './sport'
 import { enroll, finishSchool } from './school'
-import { federalTax, stateOf, stateTax } from './taxes'
+import { federalTax, localTax } from './taxes'
 import { entryStanding } from '../standing'
 import { purseFx } from './purse'
 
@@ -494,7 +494,7 @@ function offseason(life: Life, hurt: { name: string; miss: number } | null, rng:
   suit(life)
 }
 function owed(life: Life, amount: number) {
-  const net = Math.max(0, amount - federalTax(amount, 'single') - stateTax(amount, stateOf(life.city)))
+  const net = Math.max(0, amount - federalTax(amount, 'single') - localTax(amount, life.city))
   life.money.cash += net
   life.sport.pro!.earned += amount
   life.sport.pro!.deal!.safe = 0

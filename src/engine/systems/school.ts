@@ -175,7 +175,7 @@ export function colleges(life: Life): College[] {
     const n = schoolType(programId).needs
     return { id: `${programId}|${name}`, programId, name, gpa: n ? Math.min(3.95, Math.round((n.gpa + SCHOOLS.spread.gpa[i]) * 100) / 100) : 0, sat: n ? n.sat + SCHOOLS.spread.sat[i] : 0, clubs: n?.clubs ?? 0, mcat: 0, cost: 1 + (programId === 'ivy' ? 0 : SCHOOLS.spread.cost[i]) }
   }
-  const state = (programId: string, school: StateSchool, i: number): College => ({ ...make(programId, school.name, 0), ...SCHOOL_TIERS[school.tier], cost: 1 + SCHOOLS.spread.cost[i % 3], known: school.words })
+  const state = (programId: string, school: StateSchool, i: number): College => ({ ...make(programId, school.name, 0), ...SCHOOL_TIERS[school.tier], cost: programId === 'in_state' && school.tuition ? 1 + (school.tuition - schoolType(programId).tuition) / schoolType(programId).budget : 1 + SCHOOLS.spread.cost[i % 3], known: school.words })
   // Schools people cross the country for, if they want to build airplanes and rockets
   const flying = AERO.schools.list.filter(x => !STATE_SCHOOLS.some(p => p.name === x.name && home.includes(p.state))).map(x => { const p = STATE_SCHOOLS.find(q => q.name === x.name); return p ? state('out_state', p, 0) : { ...make(x.type, x.name, 0), known: x.words } })
   const away = rng.shuffle(STATE_SCHOOLS.filter(x => !home.includes(x.state)))

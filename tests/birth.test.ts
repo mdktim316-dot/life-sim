@@ -29,9 +29,9 @@ describe('being born', () => {
     expect([life.stats.happiness, life.stats.health, life.stats.smarts, life.stats.looks]).toEqual([100, 100, 100, 100])
     expect(newLife(babySetup({ stats: { happiness: 0, health: 0, smarts: 0, looks: 0 } }), 3).stats.smarts).toBe(0)
   })
-  it('offers ten cities, two at each cost level, and dearer levels really cost more', () => {
-    expect(PICKABLE).toHaveLength(10)
-    const avg = TIERS.map(t => PICKABLE.filter(c => c.level === t)).map(l => { expect(l).toHaveLength(2); return (l[0].index + l[1].index) / 2 })
+  it('offers twelve cities, two or more at each cost level, and dearer levels really cost more', () => {
+    expect(PICKABLE).toHaveLength(12)
+    const avg = TIERS.map(t => PICKABLE.filter(c => c.level === t)).map(l => { expect(l.length).toBeGreaterThan(1); return l.reduce((a, c) => a + c.index, 0) / l.length })
     for (let i = 1; i < avg.length; i++) expect(avg[i]).toBeGreaterThan(avg[i - 1])
     expect(CITIES.length).toBeGreaterThan(30) // older saves still live in the rest
   })

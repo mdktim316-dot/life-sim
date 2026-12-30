@@ -128,7 +128,7 @@ export interface Exam {
 
 export const NAMES = names
 /** Public universities, what they are known for and how hard they are to get into. */
-export interface StateSchool { name: string; state: string; tier: number; known: string[]; words: string }
+export interface StateSchool { name: string; state: string; tier: number; known: string[]; words: string; /** What a year of classes costs someone from the state, when we know it */ tuition?: number }
 export const STATE_SCHOOLS = collegesFile.list as StateSchool[]
 export const SCHOOL_TIERS = collegesFile.tiers as Record<string, { gpa: number; sat: number }>
 export const SCHOOL_EDGE = collegesFile.edge

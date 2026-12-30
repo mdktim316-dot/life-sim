@@ -28,7 +28,7 @@ Everything the game says and every number it uses is in `src/data`.
 | --- | --- |
 | `names.json` | Every employer, school and dealer name, plus the made-up companies used in fraud and malpractice stories |
 | `family.json` | The five family wealth levels, allowance, college help and the first car |
-| `cities.json` | The ten cities, their rent, home prices and pay |
+| `cities.json` | The twelve cities you can start in, and a few you can only work in, their rent, home prices and pay |
 | `jobs.json` | Careers, titles, pay, and what each job and promotion asks for |
 | `schools.json`, `majors.json`, `clubs.json` | Tuition, what each school asks for, majors, medical specialties, CPA rules, clubs |
 | `activities.json` | Everything under Mind and Body and Give back |

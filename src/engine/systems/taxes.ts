@@ -31,6 +31,13 @@ export function stateTax(income: number, state: string): number {
   return Math.min(taxable, highOver) * rule.rate + Math.max(0, taxable - highOver) * rule.high
 }
 export const stateOf = (cityId: string) => cityById(cityId).state
+/** A few cities tax income too, on top of the state. */
+export function cityTax(income: number, cityId: string): number {
+  const rule = (TAXES.cities as Record<string, { rate: number; exempt: number }>)[cityId]
+  return rule ? Math.max(0, income - rule.exempt) * rule.rate : 0
+}
+/** State and city together. */
+export const localTax = (income: number, cityId: string) => stateTax(income, stateOf(cityId)) + cityTax(income, cityId)
 
 export function k401Limit(age: number): number {
   const r = TAXES.retirement
@@ -57,9 +64,9 @@ export function socialSecurity(earnings: number[]): number {
 }
 
 /** How much to withdraw before tax so that `need` is left after tax and any penalty. */
-export function grossUp(need: number, otherIncome: number, state: string, penalty: number, status: Status = 'single'): number {
-  const base = federalTax(otherIncome, status) + stateTax(otherIncome, state)
-  const net = (w: number) => w - (federalTax(otherIncome + w, status) + stateTax(otherIncome + w, state) - base) - w * penalty
+export function grossUp(need: number, otherIncome: number, city: string, penalty: number, status: Status = 'single'): number {
+  const base = federalTax(otherIncome, status) + localTax(otherIncome, city)
+  const net = (w: number) => w - (federalTax(otherIncome + w, status) + localTax(otherIncome + w, city) - base) - w * penalty
   let lo = need
   let hi = need * 2.5 + 1000
   for (let i = 0; i < 40; i++) {

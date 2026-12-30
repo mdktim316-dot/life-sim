@@ -28,7 +28,7 @@ import { askCouch, goHome, resolveNest, sleep } from './systems/nest'
 import { fixPlace, rent, rentAny } from './systems/rentals'
 import { budget } from './systems/budget'
 import { goalName } from './systems/goals'
-import { federalTax, stateOf, stateTax } from './systems/taxes'
+import { federalTax, localTax } from './systems/taxes'
 import { autoRate, isFederal, loanWord, monthlyPayment, privateStudentRate } from './systems/loans'
 import { sellBrokerage } from './systems/wallet'
 import { resolveEvent } from './systems/events'
@@ -476,8 +476,7 @@ function run(life: Life, action: Action): string | null {
       if (n <= 0) return 'There is nothing in it.'
       const income = (life.career.job?.pay ?? 0) + spousePay(life)
       const filing = spouseOf(life) ? 'married' : 'single'
-      const state = stateOf(life.city)
-      const tax = federalTax(income + n, filing) - federalTax(income, filing) + stateTax(income + n, state) - stateTax(income, state)
+      const tax = federalTax(income + n, filing) - federalTax(income, filing) + localTax(income + n, life.city) - localTax(income, life.city)
       const penalty = life.age < TAXES.retirement.penaltyFreeAge ? n * TAXES.retirement.earlyPenalty : 0
       m.k401 -= n
       m.cash += n - tax - penalty

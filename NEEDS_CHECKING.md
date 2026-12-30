@@ -285,7 +285,9 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | cities[san_francisco] | Home value is Zillow, June 2026. Rent is Zumper, March 2026. The index, everyday costs, pay level and property tax are estimates. | [link](https://www.zillow.com/sf-ca/home-values/) |
 | cities[los_angeles] | Home value is Zillow. The index is C2ER, near 152. Rent is our estimate. | [link](https://www.zillow.com/home-values/12447/los-angeles-ca/) |
 | cities[seattle] | Home value is the Zillow metro figure. The index is C2ER, near 144.5. Property tax is our estimate. | [link](https://www.zillow.com/research/november-2026-market-report/) |
+| cities[atlanta] | Home value is Zillow, June 2026. Rent is a one-bedroom on Apartments.com, May 2026. Index is the 99.9 the Atlanta Journal-Constitution quotes from C2ER, with no date. Property tax is one listing for Fulton County. Pay and car insurance are estimates. | [link](https://www.zillow.com/atlanta-ga/home-values/) |
 | cities[houston] | Home value is the Zillow metro figure. The index is C2ER, near 93. Rent and property tax are our estimates. | [link](https://www.zillow.com/research/november-2026-market-report/) |
+| cities[detroit] | Home value is Zillow, August 2026. Rent is a one-bedroom on Zumper. Index is the 100.6 the Detroit Regional Chamber quotes for the whole area, with no date. Pay is the May 2025 BLS average of $33.27 an hour against $33.54 for the country. Property tax is the Lincoln Institute rate for a typical Detroit home in 2024. Car insurance is Bankrate's $5,687 a year against about $2,500 for the country. | [link](https://www.zillow.com/detroit-mi/home-values) |
 | cities[huntsville] | Home value is Zillow. Rent is Apartments.com. The index and property tax are our estimates. | [link](https://www.zillow.com/home-values/73621/huntsville-al-35808/) |
 
 ## coaching.json
@@ -300,6 +302,13 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | Where | What to check | Source |
 | --- | --- | --- |
 | whole file | Reputations are common knowledge, not a ranking. GPA and SAT bars are our own simplified tiers, not published cutoffs. | tuning |
+| list[20] | Tuition only, 30 hours at $306. The article does not say clearly which year it means. | [link](https://patch.com/georgia/atlanta/amp/33961138/tuition-increases-hit-ga-colleges-universities-heres-what-students-could-pay) |
+| list[21] | Two semesters at $5,017, without fees. | [link](https://patch.com/georgia/atlanta/amp/33961138/tuition-increases-hit-ga-colleges-universities-heres-what-students-could-pay) |
+| list[22] | $12,002 for 2025-26 plus the 1% the regents approved. | [link](https://www.ajc.com/education/2026/04/regents-raise-tuition-for-all-public-georgia-colleges/) |
+| list[46] | The 3.99% raise is confirmed. The dollar amount is our estimate. | [link](https://statenews.com/article/2026/06/board-approves-399-tuition-increase) |
+| list[47] | The 3% raise is confirmed. The dollar amount is our estimate. | [link](https://bluewaterhealthyliving.com/news/local-news/michigan/university-of-michigan-raises-tuition-for-students-amid-cost-pressures/) |
+| list[48] | The 4% raise is confirmed. The dollar amount is our estimate. | [link](https://www.cbsnews.com/detroit/news/michigan-public-university-tuition-on-the-rise-due/) |
+| list[49] | $192 an hour for 30 hours and $594 in fees each semester. | [link](https://campus.kennesaw.edu/offices-services/fiscal-services/bursar/tuition-fees/docs/fy27-undergraduate-tuitionandfees.pdf) |
 | kids | States and what each private school is known for are common knowledge, not a ranking. Tiers are ours. | tuning |
 
 ## dealers.json
@@ -353,7 +362,7 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | mortgageRules | The 580 score with 3.5% down and the 500 score with 10% down are the FHA rules. The rate steps by credit, the 43% debt limit, the 15-year discount and the extra for a second home are estimates. | [link](https://www.bankrate.com/mortgages/what-credit-score-do-you-need-to-buy-a-house/) |
 | jumbo | The $832,750 limit is the 2026 number for most of the country. The 2027 number was not confirmed. | tuning |
 | costs | Closing costs, selling costs, upkeep and mortgage insurance are common rules of thumb, not one source. | tuning |
-| insurance | Averages for $300,000 of coverage. Only Oklahoma and Kansas have their own number here. | [link](https://www.bankrate.com/insurance/homeowners-insurance/homeowners-insurance-cost/?pr=1) |
+| insurance | Averages for $300,000 of coverage. Oklahoma and Kansas have their own number here. Michigan and Georgia are from Insurify, 2026. | [link](https://www.bankrate.com/insurance/homeowners-insurance/homeowners-insurance-cost/?pr=1) |
 | issues | Shares of the home price, based on common repair quotes. | tuning |
 | renovations[kitchen_small] | JLC says a minor kitchen remodel earns back about 113%. The cost is our estimate. | tuning |
 | renovations[suite] | The cost is from the source. The share you get back is an estimate. | [link](https://www.jlconline.com/cost-vs-value/2025/national/) |
@@ -774,7 +783,7 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | states.NJ | Blended rate, not the real brackets | tuning |
 | states.IL | Flat rate, not confirmed for 2027 | tuning |
 | states.PA | Flat rate, not confirmed for 2027 | tuning |
-| states.GA | Flat rate, not confirmed for 2027 | tuning |
+| states.GA | The flat rate for 2026. A cut for 2027 depends on state revenue | [link](https://gov.georgia.gov/press-releases/2026-05-11/gov-kemp-signs-legislation-lowering-taxes-and-supporting-economic-growth) |
 | states.AZ | Flat rate, not confirmed for 2027 | tuning |
 | states.MN | Blended rate, not the real brackets | tuning |
 | states.OR | Blended rate, not the real brackets | tuning |
@@ -783,9 +792,10 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | states.KS | Two brackets blended into one rate | tuning |
 | states.OK | The 4.5% top rate is confirmed. The lower rate is a blend | [link](https://www.cbsnews.com/news/nine-states-cutting-income-taxes-2026) |
 | states.MO | Blended rate, not the real brackets | tuning |
-| states.MI | Flat rate, not confirmed for 2027 | tuning |
+| states.MI | The flat rate for 2026. Not confirmed for 2027 | [link](https://www.countrytaxcalc.com/tax-guides/usa/michigan-income-tax-guide-2026/) |
 | states.WI | Blended rate, not the real brackets | tuning |
 | states.LA | Flat rate, not confirmed for 2027 | tuning |
+| cities.detroit | 2.4% for residents and 1.2% for people who only work there. The $600 exemption comes from a calculator site, not the city. | [link](https://www.michigan.gov/taxes/citytax/detroit/key-changes/key-changes-for-individual) |
 
 ## tracks.json
 

@@ -4,7 +4,7 @@ import { stream } from '../rng'
 import { because, bump, cityCost, clamp, fresh, money, parentsOf, regret, say, sum, win, tell, news } from '../util'
 import { family } from './school'
 import { isAttending } from '../cond'
-import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, stateOf, stateTax } from './taxes'
+import { federalTax, grossUp, k401Limit, payrollTax, rothLimit, socialSecurity, cityTax, localTax } from './taxes'
 import { addLoan, addStudentLoan, incomePlanYearly, isFederal, loanWord, payYear } from './loans'
 import { cardLimit, sellBrokerage } from './wallet'
 import { portfolioReturn } from './economy'
@@ -77,7 +77,6 @@ export function flows(life: Life, work: WorkYear, inSchool: boolean, carCosts: n
   const m = life.money
   const def = life.career.job ? careerById(life.career.job.careerId) : null
   const wages = work.salary + work.bonus
-  const state = stateOf(life.city)
   const benefit = life.age >= TAXES.socialSecurity.claimAge ? m.benefit : 0
   const pension = life.career.retired && life.age >= 60 ? m.pension : 0
   const other = work.other + benefit + pension + homes.rent
@@ -96,7 +95,9 @@ export function flows(life: Life, work: WorkYear, inSchool: boolean, carCosts: n
   const taxable = wages + taxedOther + matePay - k401
   const fedTax = Math.max(0, federalTax(taxable, filing) - childCredit(life, gross, !!spouse))
   const payroll = payrollTax(wages, !!def?.selfEmployed) + payrollTax(matePay)
-  const stTax = stateTax(taxable, state)
+  // State and city together. ctTax is the city's part of it
+  const stTax = localTax(taxable, life.city)
+  const ctTax = cityTax(taxable, life.city)
   const housing = (inSchool ? 0 : rentCost(life)) + homes.cost
   // With no paycheck and little in the bank, people cut back whether they planned to or not
   const broke = !life.career.job && !life.career.retired && m.cash + m.brokerage < 25000
@@ -109,7 +110,7 @@ export function flows(life: Life, work: WorkYear, inSchool: boolean, carCosts: n
   const bill = studentBill(life, gross)
   const cardMin = m.card * LOANS.cardRules.minPayPct
   const cardInterest = m.card * LOANS.card.rate
-  return { wages, state, benefit, pension, other, spouse, matePay, filing, kids, gross, k401, matched, matchMissed: Math.max(0, fullMatch - matched), taxable, fedTax, payroll, stTax, housing, living, habit, health, cars, bill, cardMin, cardInterest, debtDue: bill.yearly + otherBills(life) + cardMin }
+  return { wages, benefit, pension, other, spouse, matePay, filing, kids, gross, k401, matched, matchMissed: Math.max(0, fullMatch - matched), taxable, fedTax, payroll, stTax, ctTax, housing, living, habit, health, cars, bill, cardMin, cardInterest, debtDue: bill.yearly + otherBills(life) + cardMin }
 }
 /** Where money goes once the bills are paid: the card, the saving you set up, and then whatever slips away. */
 export function spread(life: Life, f: ReturnType<typeof flows>, available: number) {
@@ -144,8 +145,8 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
     if (m.benefit > 0) tell(life, 4, 'money', `Social Security starts: ${money(m.benefit)} a year, based on your 35 best years.`)
   }
   const f = flows(life, work, inSchool, carCosts, homes)
-  const { wages, state, other, matePay, filing, kids, gross, k401, matched, matchMissed, taxable, payroll, housing, health, cars, bill, cardMin, cardInterest, debtDue } = f
-  let { fedTax, stTax, living } = f
+  const { wages, other, matePay, filing, kids, gross, k401, matched, matchMissed, taxable, payroll, housing, health, cars, bill, cardMin, cardInterest, debtDue } = f
+  let { fedTax, stTax, ctTax, living } = f
   if (matchMissed > 1) life.tally.matchMissed += matchMissed
   m.card += cardInterest
   life.tally.interestPaid += cardInterest
@@ -170,12 +171,13 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
     }
     const free = life.age >= TAXES.retirement.penaltyFreeAge
     if (shortage > 0 && (free || life.career.retired) && m.k401 > 0) {
-      const need = grossUp(shortage, taxable, state, free ? 0 : TAXES.retirement.earlyPenalty, filing)
+      const need = grossUp(shortage, taxable, life.city, free ? 0 : TAXES.retirement.earlyPenalty, filing)
       const take = Math.min(need, m.k401)
       const net = shortage * (take / need)
       m.k401 -= take
       const extraFed = federalTax(taxable + take, filing) - federalTax(taxable, filing) + (free ? 0 : take * TAXES.retirement.earlyPenalty)
-      const extraState = stateTax(taxable + take, state) - stTax
+      const extraState = localTax(taxable + take, life.city) - stTax
+      ctTax = cityTax(taxable + take, life.city)
       fedTax += extraFed
       stTax += extraState
       shortage -= net
@@ -298,8 +300,8 @@ export function moneyYear(life: Life, work: WorkYear, school: { earned: number; 
   if (roth > 0 && rothCap > 0 && roth >= rothCap - 1) life.tally.rothYears++
   const sheet: YearSheet = {
     age: life.age, salary: Math.round(work.salary + (inSchool ? school.earned : 0)), bonus: work.bonus, other: Math.round(other), k401: Math.round(k401), match: Math.round(matched), matchMissed: Math.round(matchMissed),
-    fedTax: Math.round(fedTax), payroll: Math.round(payroll), stateTax: Math.round(stTax), housing: Math.round(housing), living: Math.round(living), health: Math.round(health), cars: Math.round(cars),
-    school: Math.round(school.paid), debt: Math.round(paidDebt), interest: Math.round(interest), roth: Math.round(roth), brokerage: Math.round(brokerage), leak: Math.round(leak), cardPaid: Math.round(cardPaid), left: Math.round(m.cash - startCash) || 0, growth: Math.round(growth), borrowed: Math.round(borrowed), ...(matePay ? { spouse: Math.round(matePay) } : {}), ...(Math.abs(kids.total) >= 1 ? { kids: Math.round(kids.total) } : {}), ...(college >= 1 ? { college: Math.round(college) } : {}),
+    fedTax: Math.round(fedTax), payroll: Math.round(payroll), stateTax: Math.round(stTax) - Math.round(ctTax), housing: Math.round(housing), living: Math.round(living), health: Math.round(health), cars: Math.round(cars),
+    school: Math.round(school.paid), debt: Math.round(paidDebt), interest: Math.round(interest), roth: Math.round(roth), brokerage: Math.round(brokerage), leak: Math.round(leak), cardPaid: Math.round(cardPaid), left: Math.round(m.cash - startCash) || 0, growth: Math.round(growth), borrowed: Math.round(borrowed), ...(ctTax >= 1 ? { cityTax: Math.round(ctTax) } : {}), ...(matePay ? { spouse: Math.round(matePay) } : {}), ...(Math.abs(kids.total) >= 1 ? { kids: Math.round(kids.total) } : {}), ...(college >= 1 ? { college: Math.round(college) } : {}),
   }
   m.sheet = sheet
   if (matchMissed > 400 && life.career.job && life.career.job.years === 2) {

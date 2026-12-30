@@ -34,7 +34,8 @@
 
 ## Cities
 
-- Ten to start in, two per cost tier, checked against the C2ER index. Very low is Oklahoma City and Toledo. Low is Wichita and Indianapolis. Then Charlotte and Dallas, Denver and Chicago, New York and San Francisco.
+- Twelve to start in, two or more per cost tier, checked against the C2ER index. Very low is Oklahoma City and Toledo. Low is Wichita and Indianapolis. Then Charlotte, Dallas, Atlanta and Detroit, Denver and Chicago, New York and San Francisco.
+- Detroit is cheap to buy in and expensive to own in: a 3% property tax, the highest car insurance in the country and a 2.4% city income tax with its own line on the money page. It is the only city tax in the game so far. New York, Toledo and Indianapolis really have one too.
 - Los Angeles, Seattle, Houston and Huntsville are for a job only. You can't be born there, move there without one, or start there as a kid who plays on.
 - Cities from older saves still work and can't be picked anymore.
 

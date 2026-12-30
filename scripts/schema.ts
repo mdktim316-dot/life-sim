@@ -219,19 +219,19 @@ const place = { index: pay, cost: pay, pay, rent: pay, home: pay, propertyTax: s
 export const citiesFile = z.looseObject({
   levels: z.record(z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), z.strictObject({ name: z.string(), ...place, insurance: pay, ...cited })),
   cities: z.array(z.union([
-    z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), transit: z.boolean(), jobOnly: z.literal(true).optional(), ...place, ...cited }),
+    z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), transit: z.boolean(), jobOnly: z.literal(true).optional(), ...place, insurance: pay.optional(), ...cited }),
     z.strictObject({ id: z.string(), name: z.string(), state: z.string().length(2), level: z.enum(['very_low', 'low', 'medium', 'high', 'very_high']), transit: z.boolean(), old: z.literal(true) }),
   ])).min(10),
 })
 const names = z.array(z.string()).min(1)
 export const namesFile = z.strictObject({
-  note: z.string(), employers: z.record(z.string(), names), local: z.record(z.string(), z.strictObject({ hospital: names, corporate: names, pro_team: names.optional() })),
+  note: z.string(), employers: z.record(z.string(), names), local: z.record(z.string(), z.object({ hospital: names, corporate: names, pro_team: names.optional() }).catchall(names)),
   schools: z.strictObject({ ivy: names, private: names, community: z.record(z.string(), z.string()), medical: names, stateMedical: z.record(z.string(), z.string()), k12: z.record(z.string(), names), graduate: z.record(z.string(), z.strictObject({ state: z.record(z.string(), z.string()), national: names, top: z.array(z.string()) })) }),
   realEstate: z.record(z.string(), z.string()), carDealers: z.record(z.string(), z.string()), fictional: names, fictionalHospitals: names,
 })
 export const collegesFile = z.looseObject({
   tiers: z.record(z.enum(['1', '2', '3']), z.strictObject({ gpa: z.number(), sat: z.number() })), fields: z.record(z.string(), names), private: z.record(z.string(), names),
-  list: z.array(z.strictObject({ name: z.string(), state: z.string().length(2), tier: z.number().int().min(1).max(3), known: names, words: z.string() })).min(100),
+  list: z.array(z.strictObject({ name: z.string(), state: z.string().length(2), tier: z.number().int().min(1).max(3), known: names, words: z.string(), tuition: pay.optional(), ...cited, source: src.optional() })).min(100),
   kids: z.strictObject({ ...cited, note: z.string(), check: z.string(), grades: z.tuple([pay, pay, pay]), tiers: z.array(z.number()).length(4), known: pay, home: pay, region: pay, far: pay, again: pay, follow: z.number().min(0).max(0.3), alma: pay,
     near: z.record(z.string(), z.number()), money: z.record(z.enum(['poor', 'working', 'middle', 'upper', 'rich']), z.strictObject({ out_state: pay, private: pay, ivy: pay })), grad: z.strictObject({ own: pay, home: pay, top: z.tuple([pay, pay, pay]) }),
     majors: z.array(z.strictObject({ id: z.string(), odds: pay, smarts: pay.optional(), jobs: z.record(z.string(), z.number()) })).min(10), why: z.record(z.enum(['known', 'home', 'far', 'parent', 'sibling', 'plain']), z.string()), regions: z.record(z.string(), names),
@@ -277,7 +277,7 @@ export const purseFile = z.strictObject({
   helpers: z.strictObject({ ...cited, note: z.string(), min: pay, cushion: pay, list: z.array(z.strictObject({ id: z.enum(['none', 'planner', 'seller', 'friend']), name: z.string().max(32), detail: z.string().max(130), take: share.optional(), idle: share.optional(), fee: share.optional(), load: share.optional(), leak: share.optional(), shows: share.optional(), years: z.tuple([z.number().int(), z.number().int()]).optional() })).length(4) }),
   lines: z.strictObject({ fund: z.string(), friend: strings.min(4), broke: z.string(), brokeAgain: strings.min(3) }),
 })
-export const taxesFile = z.looseObject({ federal: z.looseObject({ single: z.unknown() }) })
+export const taxesFile = z.looseObject({ cities: z.record(z.string(), z.strictObject({ name: z.string(), rate: share, outside: share, exempt: z.number(), ...cited })), federal: z.looseObject({ single: z.unknown() }) })
 export { bracket, src }
 
 /** Every number has to sit under a `source`. Returns the paths of any that don't, plus every note to check. */
