@@ -3,7 +3,7 @@ import { MORE, PATHS, median, playLife, quantile, type Drive } from './bots'
 import { newLife, randomSetup } from '../src/engine'
 import { CITIES, careerById } from '../src/engine/data'
 import { economyYear } from '../src/engine/systems/economy'
-import { homesYear } from '../src/engine/systems/homes'
+import { homeValue, homesYear } from '../src/engine/systems/homes'
 import { doing } from '../src/engine/systems/people'
 
 const N = Number(process.argv[2] ?? 150)
@@ -62,10 +62,11 @@ for (let i = 0; i < (part === 'people' ? 0 : N * 4); i++) {
   const was = l.world.homes
   l.homes = [{ id: 'h', typeId: 'colonial', name: 'Test house', hood: '', city: l.city, color: '#fff', look: [0, 0, 0, 0, 0], beds: 3, baths: 2, size: 1800, age: 12, garage: 2, condition: 80, core: 400000, extra: 0, value: 400000, issue: null, issueCost: 0, boughtAge: 30, paid: 400000, put: 0, lived: 0, loanId: null, care: 'full', use: 'live', work: {}, history: [] }]
   l.housing = 'own'
+  const paid = (l.homes[0].value = homeValue(l.homes[0]))
   for (let y = 1; y <= 30; y++) {
     l.turn++; l.age++
     economyYear(l); homesYear(l)
-    if (growth[y]) growth[y].push(Math.pow(l.homes[0].core / 400000, 1 / y) - 1)
+    if (growth[y]) growth[y].push(Math.pow(l.homes[0].value / paid, 1 / y) - 1)
   }
   market.push(Math.pow(l.world.homes / was, 1 / 30) - 1)
 }

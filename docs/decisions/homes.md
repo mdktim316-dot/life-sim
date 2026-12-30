@@ -28,9 +28,18 @@
 ## Buying
 
 - Five agents: RE/MAX (mobile homes, studios, first houses), Redfin (condos, lofts, townhouses), Coldwell Banker (family houses), Compass (lake houses, penthouses, mansions) and Sotheby's (estates). Each has 8 to 10 listings a year, only for the city you live in.
-- Prices start from the typical home in the city. Cheap homes follow the city closely. Very expensive ones cost closer to the same everywhere. The economy moves them at a distance, then they drift back.
+- Prices start from the typical home in the city. Cheap homes follow the city closely. Very expensive ones cost closer to the same everywhere. Prices for everyone rise about 1.25% a year (`HOMES.market.trend`), with booms and drops around it, held to a band near the trend instead of under one ceiling. That is slow enough that a normal family can still buy a starter home at 65, or as the next generation.
 - Mortgages are 15 or 30 years at about 7.2%, moved by credit, the year and the economy. The least down is 3.5%, 10% with weak credit, 20% on a home you won't live in, and more past the jumbo line. Lenders stop when all your debts reach 43% of income.
 - An inspection can find a bad roof, a cracked foundation and the like. Skip it and the problem is still there after you move in, and gets worse each year.
+
+## Growth
+
+- **A home you keep up averages about 2.75% a year**, which is our own choice and a little better than real history after inflation. The market gives 1.25% and looking after it gives the rest (`HOMES.market.own`). Just basics grows slower, and ignoring it usually loses money.
+- The city matters (`quick` and `slow`), so do the neighborhood, the condition and the luck of that one house. Bigger homes swing more in both directions.
+- Tax, insurance and upkeep follow the value. Rent follows `home.market`, which leaves out what your own upkeep added. Stocks still win most of the time over 35 years, against one home and against five rentals.
+- The home page shows what you paid, what it is worth, the gain, the average a year and a chart from `home.values`, one row a year.
+- Saves from before version 38 got one new appraisal by years owned (`reappraise`), and `world.homesFrom` starts their price trend from that year.
+- The shape of booms and busts follows Case-Shiller and FHFA. `tests/homegrowth.test.ts` holds all of this, and `npx tsx sim/links.ts 100 homes` prints the growth.
 
 ## Owning
 

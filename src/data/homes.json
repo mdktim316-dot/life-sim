@@ -108,7 +108,16 @@
     "states": {"OK": 4695, "KS": 4444, "MI": 2196, "GA": 2496},
     "check": "Averages for $300,000 of coverage. Oklahoma and Kansas have their own number here. Michigan and Georgia are from Insurify, 2026."
   },
-  "market": {"source": "tuning", "boom": 0.034, "normal": 0.006, "recession": -0.075, "noise": 0.015, "trend": 0.003, "pull": 0.09},
+  "market": {
+    "source": "tuning", "boom": 0.05, "normal": 0.0165, "recession": -0.07, "noise": 0.026, "trend": 0.0125, "pull": 0.09, "band": [0.55, 1.75], "limits": [-0.18, 0.14],
+    "note": "Our own choice, on purpose a little better than real history after inflation. Prices for everybody rise trend a year, and a well-kept home you own does better by own.full, so it averages about 2.75%. pull brings prices back toward the trend, and band is how far from it they can get. own is what looking after a home adds or takes away each year, worn is what a rough one loses under wornAt, luck is how much one home differs from the next for good, noise2 is its own year to year.",
+    "check": "Shape only, not the average. After inflation, the Case-Shiller series fell from 198 in early 2006 to 114 in early 2012. FHFA's metro tables show some cities far ahead of others since 1991, with Miami near the top and Chicago and Cleveland near the bottom. Which other cities are quick or slow here is our own guess.",
+    "shape": ["https://en.wikipedia.org/wiki/Case%E2%80%93Shiller_index", "https://www.fhfa.gov/data/hpi/summary-tables"],
+    "own": {"full": 0.0205, "basic": 0.007, "skip": -0.004}, "wornAt": 45, "worn": -0.01, "luck": 0.01, "noise2": 0.022,
+    "big": {"from": 1.5, "step": 0.22, "most": 1.7, "least": 0.85},
+    "quick": {"cities": ["miami", "seattle", "denver", "austin", "phoenix", "san_francisco", "los_angeles", "boston", "nashville", "salt_lake_city", "las_vegas"], "lift": 0.004, "swing": 1.25},
+    "slow": {"cities": ["chicago", "cleveland", "detroit", "st_louis", "pittsburgh", "milwaukee", "toledo", "columbus", "indianapolis", "wichita"], "lift": -0.004, "swing": 0.8}
+  },
   "care": {
     "source": "tuning",
     "full": {"name": "Keep it up", "cost": 1, "condition": -1.1},

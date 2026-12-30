@@ -7,6 +7,7 @@ import type { Setup, Wealth } from '../engine'
 import { clean } from '../engine/advance'
 import { AERO, CITIES, EVENTS, PICKABLE, careerById, cityById, RENTALS } from '../engine/data'
 import { brandOf, firmFrom, levelFor, takeOf, titleFor } from '../engine/firms'
+import { reappraise, theHome } from '../engine/systems/homes'
 import { refreshOpenings } from '../engine/systems/career'
 import { hash } from '../engine/rng'
 import { aeroTitle, employerOf, isAero, landAt, topStep } from '../engine/careers/aero'
@@ -343,6 +344,15 @@ export const migrations: Record<number, (life: any) => any> = {
   // Your parents have careers of their own, and a home, cars and savings to go with them
   36: life => {
     if (!life.dead) catchUpFolks(life)
+    return life
+  },
+  // Well-kept homes grow now. Yours are appraised again by how long you have had them, and prices rise from here
+  37: life => {
+    if (life.dead) return life
+    life.world.homesFrom = [life.turn, life.world.homes]
+    const names: string[] = []
+    for (const h of life.homes) if (Math.abs(reappraise(life, h)) >= 1000) names.push(`${theHome(h.name)} at ${money(Math.round(h.value / 1000) * 1000)}`)
+    if (names.length) say(life, 'home', `You had ${life.homes.length === 1 ? 'your home' : 'your homes'} appraised again: ${names.join(', ')}. The years you have had a home and how you kept it count for more now.`)
     return life
   },
 

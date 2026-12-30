@@ -1,5 +1,5 @@
 // Your parents' money, home and cars. What they really earn and save decides how the family is doing.
-import { FAMILY, HAPPEN, HOODS, carName, careerById, cityById } from '../data'
+import { FAMILY, HAPPEN, HOMES, HOODS, carName, careerById, cityById } from '../data'
 import { hash, Rng, stream } from '../rng'
 import type { Folks, FolksHome, Life, Person, Wealth } from '../types'
 import { clamp, fresh, inline, round, say, sum } from '../util'
@@ -97,7 +97,7 @@ export function folksYear(life: Life) {
   const done = parents.every(p => p.retired !== undefined)
   // Savings grow with what they earn. A year out of work and the years after work eat into them
   f.saved = Math.max(0, Math.round(f.saved * (1 + F.grow) + (done ? -f.saved * F.spend : pay * F.save[life.wealth]) - (done || pay >= usual ? 0 : (usual - pay) * F.live)))
-  if (f.home.own) f.home.value = Math.round(f.home.value * (1 + life.world.homeGrowth))
+  if (f.home.own) f.home.value = Math.round(f.home.value * (1 + life.world.homeGrowth + HOMES.market.own.basic))
   f.stand = Math.round(f.stand + (standNow(life, f.saved) * f.fit - f.stand) * F.pace)
   levels(life, f, rng, done)
   cars(life, f, rng)

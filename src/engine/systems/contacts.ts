@@ -127,8 +127,9 @@ function answer(life: Life, seats: Seat[], why?: [string, Record<string, string>
 /**
  * Makes sure the job you have comes with people, and that everybody over you really is over you.
  * Pass the level you are about to reach and they clear the way first. Safe to run as often as you like.
+ * lower is for a step down, when the boss you had is now far above you and somebody closer runs your days.
  */
-export function meetCrew(life: Life, level = life.career.job?.level ?? 0) {
+export function meetCrew(life: Life, level = life.career.job?.level ?? 0, lower = false) {
   const job = life.career.job
   for (const c of life.contacts) if (c.now && (!job || c.at !== job.employer)) { delete c.now; delete c.passed }
   if (!job || alone(job.careerId)) return
@@ -165,6 +166,12 @@ export function meetCrew(life: Life, level = life.career.job?.level ?? 0) {
   if (!taken.size && main.length) {
     const rare = above.find(s => s.rare)
     fill(rare && rng.chance(CHAINS.rare) ? rare : main[0], life.contacts.some(c => c.name === job.boss) ? undefined : job.boss || undefined)
+  }
+  if (lower && main.length && Math.min(...taken) > main[0].i) {
+    const last = chainNow(life).sort((a, b) => (seatFor(seats, a)?.i ?? 0) - (seatFor(seats, b)?.i ?? 0))[0]
+    if (taken.size >= CHAINS.most && last) { taken.delete(seatFor(seats, last)?.i ?? -1); delete last.now }
+    fill(main[0])
+    why = ['bossNew', {}]
   }
   // Then everybody over them, the top first
   const low = Math.min(...taken)

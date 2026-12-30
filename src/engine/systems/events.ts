@@ -189,6 +189,7 @@ export function applyFx(life: Life, fx: Fx, rng: Rng, ctx: Ctx) {
   if (home && (fx.homeCondition || fx.homeValuePct)) {
     home.condition = clamp(home.condition + (fx.homeCondition ?? 0), 3, 100)
     home.core *= 1 + (fx.homeValuePct ?? 0)
+    if (home.market) home.market *= 1 + (fx.homeValuePct ?? 0)
     home.value = homeValue(home)
   }
   if (fx.promote && life.career.job && !careerById(life.career.job.careerId).selfEmployed && !promotionStanding(life)?.seat) promote(life)

@@ -43,6 +43,8 @@ function trendYear(life: Life) {
   tell(life, mood && !life.career.retired ? 2 : 4, mood && mood.layoff < 1 ? 'good' : mood ? 'bad' : 'info', `${fresh(life, rng, t.line)}${mood ? (mood.layoff < 1 ? ' Your field is in demand.' : ' Your field is feeling it.') : ''}`)
 }
 
+/** Where home prices would be with no booms or busts. An older save picks the trend up from the year it was updated. */
+export const usualHomes = (world: Life['world'], turn: number) => (world.homesFrom ? world.homesFrom[1] * Math.pow(1 + HOMES.market.trend, turn - world.homesFrom[0]) : Math.pow(1 + HOMES.market.trend, turn))
 /** Everyone in the game lives through the same economy. */
 export function economyYear(life: Life) {
   const eco = balance(life).economy
@@ -61,9 +63,10 @@ export function economyYear(life: Life) {
   world.bond = clamp(rng.normal(phase.bond[0], phase.bond[1]), -0.14, 0.14)
   // Home prices follow the economy at a distance and drift back toward normal
   const h = HOMES.market
-  const usual = Math.pow(1 + h.trend, life.turn)
-  world.homeGrowth = clamp(rng.normal(h[world.phase], h.noise) + (trend?.homes ?? 0) + (usual / world.homes - 1) * h.pull, -0.18, 0.14)
-  world.homes = clamp(world.homes * (1 + world.homeGrowth), 0.5, 2.4)
+  const usual = usualHomes(world, life.turn)
+  world.homeGrowth = clamp(rng.normal(h[world.phase], h.noise) + (trend?.homes ?? 0) + (usual / world.homes - 1) * h.pull, h.limits[0], h.limits[1])
+  // Held near the trend, not under one number, so a long life never runs into a ceiling
+  world.homes = clamp(world.homes * (1 + world.homeGrowth), usual * h.band[0], usual * h.band[1])
   const last = world.past.at(-1)
   world.past.push({ age: life.age, phase: world.phase, stocks: Math.round((last?.stocks ?? 100) * (1 + world.stock) * 10) / 10, homes: Math.round((last?.homes ?? 100) * (1 + world.homeGrowth) * 10) / 10, trend: world.trend?.id ?? null })
   const kid = life.age < 18

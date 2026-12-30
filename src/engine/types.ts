@@ -312,6 +312,8 @@ export interface Home {
   look: number[]
   id: string; typeId: string; name: string; city: string; color: string; beds: number; baths: number; size: number; age: number; garage: number; condition: number
   core: number // what it would bring in average shape, moved by the market every year
+  market?: number // what core would be with only the market behind it. Rent goes by this
+  values?: [number, number][] // your age and what it was worth, a row a year
   extra: number // what renovations still add
   value: number; issue: string | null; issueCost: number; boughtAge: number; paid: number; put: number; lived: number; loanId: string | null
   care: 'full' | 'basic' | 'skip'; use: HomeUse; work: Record<string, number>; history: { age: number; text: string }[]
@@ -393,7 +395,7 @@ export interface Love {
   /** Not looking: nobody turns up until you say so. out is how many times you went looking, in which year */
   off?: true; out?: { turn: number; n: number }
 }
-export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number; homes: number; homeGrowth: number
+export interface World { phase: Phase; phaseYears: number; stock: number; bond: number; prevStock: number; recessions: number; homes: number; homeGrowth: number; /** Turn and level the home price trend counts from, in saves from before it rose */ homesFrom?: [number, number]
   /** A longer story running on top of the usual ups and downs: a housing boom, a tech bust, high rates. rest is how long since the last one */
   trend: { id: string; years: number; left: number } | null; rest: number
   /** One row a year, for the charts. stocks and homes start at 100 */

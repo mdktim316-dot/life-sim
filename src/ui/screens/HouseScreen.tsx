@@ -3,10 +3,11 @@ import { hoodOf, schoolWord } from '../../engine/systems/hoods'
 import { ownedSpot, safetyWord } from '../../engine/systems/rentals'
 import type { Home, HomeUse, Life } from '../../engine'
 import { HOMES, HOODS, cityById, homeType } from '../../engine/data'
-import { costsOf, homeIssue, loanOf, refiQuote, renovationBlock, renovationCost, renovationsFor, saleOf, yearlyRent } from '../../engine/systems/homes'
+import { costsOf, gainOf, homeIssue, loanOf, refiQuote, renovationBlock, renovationCost, renovationsFor, saleOf, yearlyRent } from '../../engine/systems/homes'
 import { HomePic } from '../HomeArt'
 import { Bar, Page, Pick, Row, Section, Sheet, Slide, Sure } from '../parts'
-import { money, pct, plural } from '../format'
+import { AgeChart } from '../NetWorthChart'
+import { money, pct, plural, short } from '../format'
 import { act, back } from '../store'
 import { beds, homeAge, homeShape } from './AgentScreen'
 
@@ -26,6 +27,15 @@ function Owned({ life, home }: { life: Life; home: Home }) {
   const here = home.city === life.city
   const heirs = life.people.filter(p => p.alive && p.age >= 18)
   const total = c.total + (loan ? loan.payment * 12 : 0)
+  const { gain, years, yearly } = gainOf(life, home)
+  const values = home.values ?? []
+  const slumps = new Set(life.world.past.filter(p => p.phase === 'recession').map(p => p.age))
+  // Only a year on year step gets a percent. An older save can have a gap
+  const change = (i: number) => {
+    if (!i || values[i][0] - values[i - 1][0] !== 1 || !values[i - 1][1]) return ''
+    const by = values[i][1] / values[i - 1][1] - 1
+    return `${by < 0 ? '-' : '+'}${pct(Math.abs(by), 1)}`
+  }
   return (
     <>
       <div className="hero small showcase">
@@ -38,7 +48,15 @@ function Owned({ life, home }: { life: Life; home: Home }) {
         <button className="ghost gapup" disabled={life.money.cash < home.issueCost} onClick={() => act({ t: 'fixHome', homeId: home.id })}>Fix it, {money(home.issueCost)}</button>
       </Section>}
       <Section title="This home">
-        <Row label="Worth" note={`You paid ${money(home.paid)}${home.put ? ` and have put ${money(home.put)} into it` : ''}`} value={money(home.value)} tone={home.value > (home.paid + home.put) * 1.03 ? 'good' : undefined} />
+        <Row label="You paid" note={home.put ? `And put ${money(home.put)} into it since` : undefined} value={money(home.paid)} />
+        <Row label="Worth now" value={money(home.value)} />
+        {years > 0 && home.paid > 0 && <>
+          <Row label={gain < 0 ? 'Total loss' : 'Total gain'} note={home.put ? 'After what you paid and put in' : undefined} value={money(Math.abs(gain))} tone={gain < 0 ? 'bad' : 'good'} />
+          <Row label="Average per year" note={`Over ${plural(years, 'year')}`} value={`${yearly < 0 ? '-' : '+'}${pct(Math.abs(yearly), 1)}`} tone={yearly < 0 ? 'bad' : 'good'} />
+        </>}
+        {values.length > 1 && <AgeChart data={values.map(([age, value]) => ({ age, value, slump: slumps.has(age) }))} zero={false} h={132} label="What this home was worth" foot="What it was worth each year." show={short}
+          head={['Age', 'Worth', 'Year']} row={i => [String(values[i][0]), money(values[i][1]), change(i)]}
+          tip={i => <><b>{money(values[i][1])}</b><span>Age {values[i][0]}{slumps.has(values[i][0]) ? ', recession' : ''}</span>{i > 0 && <span>{change(i)}</span>}</>} />}
         {loan ? <Row label="Mortgage" note={`${pct(loan.rate, 2)}, ${money(loan.payment)} a month, ${plural(Math.ceil(loan.monthsLeft / 12), 'year')} left`} value={money(loan.balance)} tone={loan.balance > home.value ? 'bad' : undefined} /> : <Row label="Mortgage" value="None. It is yours" tone="good" />}
         {loan && <Row label="Your share of it" value={money(Math.max(0, home.value - loan.balance))} />}
         <div className="meter wide"><span>Condition</span><Bar value={home.condition} tone={home.condition < 45 ? 'low' : 'own'} /><b>{homeShape(home.condition)}</b></div>

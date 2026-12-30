@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { type Contact, type Life } from '../src/engine'
-import { CAREERS, CHAINS, SPECIAL, careerById } from '../src/engine/data'
-import { chainOf, rowOf, seatFor, seatsAbove, seatsOf } from '../src/engine/chain'
+import { CAREERS, CHAINS, SPECIAL, TRACKS, careerById, trackById } from '../src/engine/data'
+import { chainOf, mainSeats, rowOf, seatFor, seatsAbove, seatsOf } from '../src/engine/chain'
 import { aeroSpot, isAero } from '../src/engine/careers/aero'
 import { answerLeap, employerName, jobTitle, payBand, promote, takeJob } from '../src/engine/systems/career'
 import { chainNow, contactsYear, howWord, leapCard, meetCrew } from '../src/engine/systems/contacts'
 import { stream } from '../src/engine/rng'
+import { moveCost, pickTrack, trackStanding } from '../src/engine/systems/tracks'
 import { upgrade } from '../src/save/format'
 import { grad } from './helpers'
 
@@ -191,4 +192,27 @@ describe('The people above you', () => {
     expect(rowOf('public_tax', 3, 'Deloitte')).toBe(3)
     expect(chainOf('nursing').leads).toBe(2)
   })
+})
+
+it('starting over in a new specialty gives you a boss close to your new level', () => {
+  let checked = 0
+  for (let seed = 1; seed < 9; seed++) {
+    const life = hired('public_tax', 2, seed)
+    const job = life.career.job!
+    life.career.track = 'mna_tax'
+    life.career.trackYears.mna_tax = 12
+    life.career.exp.accounting = 12
+    // The only people left over you are far up the ladder
+    for (const c of chainNow(life)) if (c.level < 4) delete c.now
+    meetCrew(life)
+    const other = TRACKS.find(t => t.family === trackById('mna_tax')?.family && moveCost(life, t).down && trackStanding(life, t).status === 'ready')
+    if (!other) continue
+    expect(pickTrack(life, other.id, false)).toBeNull()
+    checked++
+    const seats = seatsAbove(life, job.careerId, job.level, job.employer)
+    expect(job.level).toBe(1)
+    expect(chainNow(life).find(c => c.how === 'boss')!.level).toBe(mainSeats(seats)[0].level)
+    sane(life, 'after a new specialty')
+  }
+  expect(checked).toBeGreaterThan(0)
 })

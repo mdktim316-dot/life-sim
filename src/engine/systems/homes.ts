@@ -199,9 +199,11 @@ export const loanOf = (life: Life, h: Pick<Home, 'loanId'>): Loan | undefined =>
 export const costsOf = (life: Life, h: Home) => homeCosts({ ...h, loan: loanOf(life, h)?.balance })
 export const homesCost = (life: Life) => sum(life.homes.map(h => costsOf(life, h).total))
 /** What a tenant would pay in a full year, before the empty months. */
-export function yearlyRent(h: Pick<Home, 'city' | 'value' | 'condition'>): number {
+export function yearlyRent(h: Pick<Home, 'city' | 'value' | 'condition'> & { core?: number; market?: number }): number {
   const city = cityById(h.city)
-  return round(city.rent * 12 * clamp(Math.pow(h.value / (0.7 * city.home), 0.62), 0.5, 45) * (0.8 + h.condition / 400), 100)
+  // Tenants pay what the market asks, whatever your own upkeep added
+  const worth = h.market && h.core ? h.value * Math.min(1, h.market / h.core) : h.value
+  return round(city.rent * 12 * clamp(Math.pow(worth / (0.7 * city.home), 0.62), 0.5, 45) * (0.8 + h.condition / 400), 100)
 }
 export const rentIncome = (life: Life) => sum(life.homes.filter(h => h.use === 'rent').map(h => yearlyRent(h) * (1 - HOMES.costs.vacancy)))
 
@@ -534,6 +536,40 @@ export function sellOffHomes(life: Life) {
 }
 
 // ---- One year ----
+/** What one home does in a year, before its own street and luck. The market moves it, more for a big one and in a quick city, and looking after it does the rest. */
+export function ownGrowth(life: Life, h: Pick<Home, 'id' | 'city' | 'core' | 'care' | 'condition' | 'issue'>): number {
+  const m = HOMES.market
+  const town = m.quick.cities.includes(h.city) ? m.quick : m.slow.cities.includes(h.city) ? m.slow : { lift: 0, swing: 1 }
+  const size = h.core / (cityById(h.city).home * (life.world.homes || 1))
+  const swing = town.swing * clamp(1 + m.big.step * Math.log2(Math.max(0.1, size) / m.big.from), m.big.least, m.big.most)
+  const luck = new Rng(hash(`${life.seed}|luck|${h.id}`)).normal(0, m.luck)
+  return m.trend + (life.world.homeGrowth - m.trend) * swing + town.lift + luck + (h.issue ? Math.min(0, m.own[h.care]) : m.own[h.care]) + (h.condition < m.wornAt ? m.worn : 0)
+}
+/** One row a year for the chart on its page. */
+export function keepValue(h: Home, age: number) {
+  const row: [number, number] = [age, round(h.value, 100)]
+  const before: [number, number][] = h.values ?? [[h.boughtAge, h.paid]]
+  h.values = [...before.filter(v => v[0] !== age), row]
+}
+/** What it gained since you bought it, past what you put in, and the average a year. */
+export function gainOf(life: Life, h: Home): { gain: number; years: number; yearly: number } {
+  const years = life.age - h.boughtAge
+  const base = h.paid + h.put
+  return { gain: h.value - base, years, yearly: years > 0 && base > 0 && h.value > 0 ? Math.pow(h.value / base, 1 / years) - 1 : 0 }
+}
+/** What prices rose a year before version 38. */
+const OLD_TREND = 0.003
+/** A new appraisal for a home from before well-kept ones grew this much: the years you have had it, at what it would have gained. */
+export function reappraise(life: Life, h: Home) {
+  const m = HOMES.market
+  const years = Math.max(0, life.age - h.boughtAge)
+  const before = h.value
+  h.market = h.core * Math.pow(1 + m.trend - OLD_TREND, years)
+  h.core *= Math.pow(1 + m.trend - OLD_TREND + m.own[h.care], years)
+  h.value = homeValue(h)
+  h.values = years ? [[h.boughtAge, h.paid], [life.age, round(h.value, 100)]] : [[life.age, round(h.value, 100)]]
+  return h.value - before
+}
 export function homesYear(life: Life): { cost: number; rent: number } {
   const c = HOMES.costs
   const rng = stream(life, 'houses')
@@ -544,7 +580,9 @@ export function homesYear(life: Life): { cost: number; rent: number } {
     const care = HOMES.care[h.care]
     h.age++
     if (h.use === 'live') h.lived++
-    h.core *= Math.max(0.6, 1 + life.world.homeGrowth + rng.normal(0, HOMES.market.noise)) * yearMove(life, h.city, h.hood)
+    const street = yearMove(life, h.city, h.hood)
+    h.market = (h.market ?? h.core) * (1 + life.world.homeGrowth) * street
+    h.core *= Math.max(0.6, 1 + ownGrowth(life, h) + rng.normal(0, HOMES.market.noise2)) * street
     h.extra = Math.round(h.extra * c.extraFade)
     h.condition = clamp(h.condition + care.condition - (h.issue ? 3 : 0) - (h.use === 'rent' ? 0.8 : 0), 3, 100)
     const list = HOMES.issues.list.filter(i => type.grow || !i.house)
@@ -562,6 +600,7 @@ export function homesYear(life: Life): { cost: number; rent: number } {
       }
     }
     h.value = homeValue(h)
+    keepValue(h, life.age)
     cost += costsOf(life, h).total
     if (h.use === 'rent') {
       let got = yearlyRent(h) * (1 - c.vacancy)

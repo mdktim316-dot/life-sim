@@ -2,7 +2,7 @@
 
 Phase 8 is done: the look, more than one business, business types, people from work, your staff, partners, private equity and one connected world. `docs/PHASE8.md` holds the request and the defaults.
 
-Phase 8.1 is under way: fixes to people's careers, linked history, sorting and house growth. Done: part 1 (the people above you at work), part 2 (parents' careers, family money, and events that change the people they name) and part 3 (sorts and filters). Left: part 4 (houses that grow), part 5 (final check). `docs/PHASE81.md` holds the request.
+Phase 8.1 is under way: fixes to people's careers, linked history, sorting and house growth. Done: part 1 (the people above you at work), part 2 (parents' careers, family money, and events that change the people they name), part 3 (sorts and filters) and part 4 (houses that grow). Left: part 5 (final check). `docs/PHASE81.md` holds the request.
 
 ## Live
 

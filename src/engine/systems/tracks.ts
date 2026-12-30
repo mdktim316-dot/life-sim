@@ -7,6 +7,7 @@ import { stream } from '../rng'
 import { condNeeds } from '../standing'
 import { atLeast, judge, missingLine, must, whole, type Standing } from '../req'
 import { jobTitle, payBand } from './career'
+import { meetCrew } from './contacts'
 import { aeroLoad, employerOf, isAero, stepsOf } from '../careers/aero'
 
 export const familyOf = (t: Track): Family => TRACKING.families.find(f => f.id === t.family)!
@@ -126,6 +127,7 @@ export function pickTrack(life: Life, id: string | null, free = false): string |
   job.title = jobTitle(life, job.careerId, job.level, job.specialty)
   life.career.peakPay = Math.max(life.career.peakPay, pay)
   say(life, 'work', now ? `You moved from ${inline(now.name)} to ${inline(t.name)}${move.down ? `, and went back to ${inline(job.title)} to do it` : ''}.` : `You picked ${inline(t.name)}.`)
+  if (move.down) meetCrew(life, job.level, true)
   return null
 }
 
@@ -250,6 +252,7 @@ export function switchLine(life: Life, careerId: string): string | null {
   life.career.perf = clamp(life.career.perf + TRACKING.pivot.nearPerf, 0, 100)
   delete life.memory.flags.ready_promo
   say(life, 'work', `You moved from ${inline(from)} to ${inline(careerById(careerId).name)} at ${job.employer}, as ${/^[aeiou]/i.test(job.title) ? 'an' : 'a'} ${inline(job.title)}.`)
+  meetCrew(life, to.level, true)
   return null
 }
 /** A specialty follows you to a new job only if the new job uses it. */

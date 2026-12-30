@@ -15,6 +15,7 @@ import { band, bump, clamp, lerp, money, netWorth, news, parentsOf, round, say, 
 import { factoryColors } from './systems/dealers'
 import { gradeOf, levelOf } from './systems/kids'
 import { campusType, gradPlaces } from './systems/campus'
+import { usualHomes } from './systems/economy'
 import { theHome } from './systems/homes'
 import { pathCard, schoolFor } from './systems/child'
 import { endJob, makeOpening, refreshOpenings } from './systems/career'
@@ -146,10 +147,11 @@ const rollStats = (rng: Rng): Kid['stats'] => {
   return { health: near(76), happiness: near(66), smarts: near(56), looks: near(56), discipline: near(52) }
 }
 /** The same economy carries on. Home prices go back to where a life this young would find them, so no family drifts out of reach. */
-function laterWorld(life: Life, age: number): Heir['world'] {
-  const w = copy(life.world)
+export function laterWorld(life: Life, age: number): Heir['world'] {
+  const { homesFrom: _from, ...w } = copy(life.world)
   const back = life.age - age
-  w.homes = clamp(w.homes / Math.pow(1 + HOMES.market.trend, Math.max(0, life.turn - age)), 0.5, 2.4)
+  const m = HOMES.market
+  w.homes = clamp(w.homes / usualHomes(life.world, life.turn), m.band[0], m.band[1]) * Math.pow(1 + m.trend, age)
   w.past = w.past.filter(p => p.age >= back).map(p => ({ ...p, age: p.age - back }))
   w.recessions = 0
   return w
@@ -489,7 +491,7 @@ export function resolveKeepsake(life: Life, option: string, data: Record<string,
   if (option === 'home') {
     const home = data.home as Home
     pay(home.value)
-    life.homes.push({ ...copy(home), hood: home.hood ?? hoodForHome(home), id: uid(life, 'home'), boughtAge: life.age, paid: home.value, put: 0, lived: 0, use: 'live', loanId: null, history: [...home.history.slice(-3), ...history] })
+    life.homes.push({ ...copy(home), hood: home.hood ?? hoodForHome(home), id: uid(life, 'home'), boughtAge: life.age, paid: home.value, put: 0, lived: 0, use: 'live', loanId: null, values: [[life.age, Math.round(home.value)]], history: [...home.history.slice(-3), ...history] })
     life.housing = 'own'
     tell(life, 1, 'home', put(C.keptHome, { name: theHome(home.name) }))
     bump(life, 'happiness', 6)

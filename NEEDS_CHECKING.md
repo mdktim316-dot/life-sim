@@ -364,6 +364,7 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | jumbo | The $832,750 limit is the 2026 number for most of the country. The 2027 number was not confirmed. | tuning |
 | costs | Closing costs, selling costs, upkeep and mortgage insurance are common rules of thumb, not one source. | tuning |
 | insurance | Averages for $300,000 of coverage. Oklahoma and Kansas have their own number here. Michigan and Georgia are from Insurify, 2026. | [link](https://www.bankrate.com/insurance/homeowners-insurance/homeowners-insurance-cost/?pr=1) |
+| market | Shape only, not the average. After inflation, the Case-Shiller series fell from 198 in early 2006 to 114 in early 2012. FHFA's metro tables show some cities far ahead of others since 1991, with Miami near the top and Chicago and Cleveland near the bottom. Which other cities are quick or slow here is our own guess. | tuning |
 | issues | Shares of the home price, based on common repair quotes. | tuning |
 | renovations[kitchen_small] | JLC says a minor kitchen remodel earns back about 113%. The cost is our estimate. | tuning |
 | renovations[suite] | The cost is from the source. The share you get back is an estimate. | [link](https://www.jlconline.com/cost-vs-value/2025/national/) |
