@@ -1,4 +1,5 @@
 // What a save looks like on disk, and how old ones are brought up to date.
+import { keepPasts } from '../engine/systems/past'
 import { closestHood, hoodForHome } from '../engine/systems/hoods'
 import oldNames from '../data/oldnames.json'
 import { SAVE_VERSION, type Life, type Snapshot, type Summary } from '../engine'
@@ -277,6 +278,11 @@ export const migrations: Record<number, (life: any) => any> = {
       life.career.openings = life.career.openings.filter((o: any) => !o.careerId.startsWith('aerospace'))
       flags.aero_board = 1
     }
+    return life
+  },
+  // Everybody grown has a school and work history now. It is made once, here, and kept
+  30: life => {
+    if (!life.dead) keepPasts(life)
     return life
   },
 }

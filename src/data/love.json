@@ -209,6 +209,19 @@
     "more": 0.55,
     "withPartner": 0.6
   },
+  "past": {
+    "source": "tuning",
+    "note": "The school and work history of the people in your life. stay is about how many years they give one employer, most is how many employers a page lists, college is the odds that somebody finishes college for a job that never asked for it, by how driven they are at best. common is the same odds for a job where most people did. feeders is the job people hold before one that nobody starts in, and the age they move over.",
+    "stay": 9, "most": 5, "college": 0.4, "common": 0.75, "enroll": 0.55,
+    "feeders": {
+      "in_house": ["law_firm", 31], "tech_management": ["software", 29], "dental_practice": ["dentist", 31], "car_dealership": ["sales", 32], "auto_shop": ["retail", 27], "cleaning": ["retail", 26], "nurse_practitioner": ["nursing", 25], "consulting": ["corporate_finance", 24]
+    },
+    "why": {
+      "moved": ["Took a better offer", "Moved for a shorter commute", "Wanted a bigger role", "Followed a manager to a new place", "Changed cities"],
+      "cut": "Laid off", "retired": "Retired", "home": "Stayed home with the kids", "family": "Joined the family business", "back": "Left the family business", "other": "Changed careers", "trained": "Finished training"
+    },
+    "words": { "hs": "High school", "diploma": "Diploma", "associate": "Associate degree", "now": "In school now", "left": "Left before finishing", "none": "No jobs yet" }
+  },
   "kidJobs": {
     "source": "tuning",
     "note": "What a grown kid of yours goes into, by how school went.",

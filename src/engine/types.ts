@@ -245,6 +245,11 @@ export interface CarRecord { modelId: string; color: string; from: number; to: n
 export type Role = 'mother' | 'father' | 'friend' | 'sibling' | 'partner' | 'fiance' | 'spouse' | 'ex' | 'child' | 'childlaw' | 'inlaw' | 'grandchild'
 /** A job on one of the game's own ladders. title is only set where the ladder does not say it, like a medical specialty. */
 export interface PersonWork { careerId: string; level: number; pay: number; title?: string }
+/** Years at one employer. steps holds every title, first to last, and ages are theirs. */
+export interface Stint { careerId: string; at: string; from: number; to: number | null; steps: { title: string; age: number }[]; why?: string }
+export interface PastSchool { name: string; what: string; gpa: number; age: number }
+/** Where somebody studied and worked. now is a school they are still in. */
+export interface Past { hs: number; school: PastSchool[]; work: Stint[]; now?: string }
 export type Habit = 'saver' | 'even' | 'spender'
 /** Someone you raised. The stats are the same ones you have, so a grown kid could be a life of their own. */
 export interface Kid {
@@ -268,6 +273,7 @@ export interface Person {
   gone?: number // your age when they died
   kid?: Kid; of?: string // whose parent or child this is
   mate?: string; little?: string[] // who they married and their kids' names
+  past?: Past
   estate?: number // what they were left, and will leave in turn
 }
 /** Your love life, and what you and someone else have agreed on. */

@@ -2,15 +2,16 @@
 import { hoodForHome } from './systems/hoods'
 import { earned, factsOf } from './plates'
 export { generation, leftTo } from './lineage'
-import { CITIES, EXAMS, FAMILY, FIRMS, HEIRS, HOMES, LOANS, LOVE, PEOPLE, SCHOOL_TYPES, SPECIALTIES, STATE_SCHOOLS, balance, careerById, carModel, carName, cityById, gradProgram } from './data'
+import { CITIES, FAMILY, FIRMS, HEIRS, HOMES, LOANS, LOVE, PEOPLE, SCHOOL_TYPES, SPECIALTIES, STATE_SCHOOLS, balance, careerById, carModel, carName, cityById, gradProgram } from './data'
 import { hash, Rng } from './rng'
 import { isAero } from './careers/aero'
-import { FIRM_LOAN, equityOf, firmFrom, firmLoanCost, firmOf, licensesFor, mayRun, ownerWork, placesWord, successorOf, takeOf, valueOf } from './firms'
+import { FIRM_LOAN, equityOf, firmFrom, firmLoanCost, firmOf, mayRun, ownerWork, placesWord, successorOf, takeOf, valueOf } from './firms'
 import { borrow, sync, takeOverWords } from './systems/firm'
+import { schoolingFor } from './systems/past'
 import type { Ancestor, Car, EduLevel, Heir, Home, Kid, Life, Person, Pronoun, Role, Setup, Stage } from './types'
 import { article, doing, findWork, firstName, inLawOf, kidsOf, settle, spouseOf, them, traitOf } from './systems/people'
 import { worthOf } from './systems/worth'
-import { bump, clamp, lerp, money, netWorth, news, parentsOf, round, say, sum, tell, uid, win } from './util'
+import { band, bump, clamp, lerp, money, netWorth, news, parentsOf, round, say, sum, tell, uid, win } from './util'
 import { factoryColors } from './systems/dealers'
 import { gradeOf, levelOf } from './systems/kids'
 import { campusType, gradPlaces } from './systems/campus'
@@ -229,14 +230,13 @@ const gpaOf = (me: Person) => Math.round(clamp(2.2 + ((me.kid ? gradeOf(me) : 58
 
 /** Where a program like this is taught: the famous ones, and the ones near home. */
 const placesFor = (program: string) => gradPlaces(program).map(x => x.name)
-const programFor = (license: string) => (license === 'physician' ? 'med' : EXAMS.find(e => e.license === license)?.after?.[0])
 
 function grown(life: Life, from: Heir, rng: Rng) {
   const me = from.me
   const { edu, career } = life
   const kid = me.kid
   const work = me.work ?? me.was ?? null
-  const gpa = gpaOf(me)
+  const gpa = me.past?.hs ?? gpaOf(me)
   edu.level = 'hs'
   edu.hsGpa = gpa
   const state = cityById(life.city).state
@@ -244,28 +244,29 @@ function grown(life: Life, from: Heir, rng: Rng) {
   const near = STATE_SCHOOLS.filter(s => s.state === state)
   const local = () => rng.pick(near.length ? near : STATE_SCHOOLS).name
   const degree = (level: EduLevel | 'certificate', programId: string, name: string, major: string | null, age: number) => {
-    edu.degrees.push({ level, schoolName: name, schoolType: programId, major, gpa: Math.max(2.2, gpa), age: Math.min(age, me.age) })
+    edu.degrees.push({ level, schoolName: name, schoolType: programId, major, gpa: me.past?.school.find(s => s.name === name)?.gpa ?? Math.max(2.2, gpa), age: Math.min(age, me.age) })
     if (level !== 'certificate') edu.level = level
   }
   const major = kid?.major && !kid.school?.then && !kid.college ? kid.major : (H.majors as Record<string, string>)[work?.careerId ?? kid?.school?.then ?? 'other'] ?? H.majors.other
 
   // ---- Still in school ----
-  if (kid?.school && me.age < 40) {
-    const sc = kid.school
+  const now = kid?.school ?? (me.past?.now && !work ? { name: me.past.now, left: Math.max(1, 22 - me.age), then: undefined } : null)
+  if (now && me.age < 40) {
+    const sc = now
     const next = sc.then ? LOVE.kidJobs.grad.find(g => g.career === sc.then)!.program : null
-    if (next) degree('bachelor', collegeType(kid.college ?? ''), kid.college ?? kid.degree ?? local(), kid.major ?? H.majors.medicine, 22)
+    if (next) degree('bachelor', collegeType(kid!.college ?? ''), kid!.college ?? kid!.degree ?? local(), kid!.major ?? H.majors.medicine, 22)
     const type = collegeType(sc.name)
     const total = next ? gradProgram(next)!.years : SCHOOL_TYPES.find(t => t.id === type)!.years
     const done = clamp(total - sc.left, 0, total - 1)
     const quiet = life.log.length
     life.housing = parentsOf(life).length ? 'parents' : 'roommates'
     if (next === 'med') edu.premed = true
-    enroll(life, next ?? type, sc.name, next ? null : done >= 2 || type === 'community' ? H.majors[me.kid!.stats.smarts > 68 ? 'software' : 'other'] : null)
+    enroll(life, next ?? type, sc.name, next ? null : done >= 2 || type === 'community' ? H.majors[life.stats.smarts > 68 ? 'software' : 'other'] : null)
     life.log.length = quiet
-    const now = edu.current!
-    Object.assign(now, { year: done + 1, credits: Math.min(done * 30, now.needed - 15), gpaSum: Math.max(2.2, gpa) * done, gpaYears: done })
+    const term = edu.current!
+    Object.assign(term, { year: done + 1, credits: Math.min(done * 30, term.needed - 15), gpaSum: Math.max(2.2, gpa) * done, gpaYears: done })
     life.housing = type === 'community' && !next ? life.housing : 'campus'
-    if (kid.debt) addLoan(life, 'federal', 'Federal student loans', Math.round(kid.debt), LOANS.student.undergradRate, H.loanYears * 12).status = 'school'
+    if (kid?.debt) addLoan(life, 'federal', 'Federal student loans', Math.round(kid.debt), LOANS.student.undergradRate, H.loanYears * 12).status = 'school'
     return
   }
   // ---- Finished high school, and nothing since ----
@@ -279,9 +280,7 @@ function grown(life: Life, from: Heir, rng: Rng) {
   // ---- A working life, up to today ----
   const def = careerById(work.careerId)
   const level = clamp(work.level, 0, def.levels.length - 1)
-  const licenses = licensesFor(work.careerId, level)
-  const program = licenses.map(programFor).map(id => (id ? gradProgram(id) : undefined)).find(p => p && ['professional', 'master'].includes(p.level)) ?? (work.careerId === 'medicine' ? gradProgram('med') : undefined)
-  const college = def.entries.filter(e => e.level === Math.min(...def.entries.map(x => x.level))).every(e => e.when.edu && !e.when.edu.includes('hs') && !e.when.edu.includes('associate')) || !!def.payFromMajor
+  const { licenses, program, college } = schoolingFor(work.careerId, level)
   const own = kid?.college ?? (kid?.degree && !(program && placesFor(program.id).includes(kid.degree)) ? kid.degree : null)
   let began = H.start.none
   if (program || own || college || kid?.degree) {
@@ -343,7 +342,28 @@ function grown(life: Life, from: Heir, rng: Rng) {
       career.retiredAge = to
     } else career.unemployedYears = 1
   }
+  before(life, me)
   life.housing = def.id === 'military' && me.work && !me.mate ? 'barracks' : me.age < 23 && !me.mate && parentsOf(life).length ? 'parents' : me.age < 27 && !me.mate ? 'roommates' : 'alone'
+}
+
+/** The jobs their page already lists are the ones on their resume. */
+function before(life: Life, me: Person) {
+  const { career } = life
+  const rows = me.past?.work ?? []
+  if (!rows.length) return
+  const last = rows.at(-1)!
+  const job = career.job
+  if (job && last.to === null && !job.firm && !isAero(job.careerId)) {
+    job.employer = last.at
+    if (job.careerId !== 'medicine' || job.level > 0) job.years = Math.max(job.yearsAtLevel, me.age - last.from)
+    job.startAge = me.age - job.years
+  }
+  career.history = rows.filter(r => r.to !== null).map(r => {
+    const levels = careerById(r.careerId).levels
+    const title = r.steps.at(-1)!.title
+    const level = Math.max(0, levels.findIndex(l => l.title === title))
+    return { title, employer: r.at, careerId: r.careerId, from: r.from, to: r.to!, lastPay: r === last && !job && me.was ? Math.round(me.was.pay) : round(band(levels[level].pay as number[], 0.4), 100), why: r.why ?? 'Changed jobs' }
+  })
 }
 
 /** The family business, on the first day it is yours to run. */

@@ -1,6 +1,7 @@
 import { decideCare } from './systems/careTalk'
 import { decideRetire } from './systems/retireTalk'
 import { HEIRS, LOANS, PART_TIME, SCHOOLS, SPORTS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
+import { keepPasts } from './systems/past'
 import type { Action, Life, Opening, Job } from './types'
 import { advanceYear, clean, retire } from './advance'
 import { bump, clamp, inline, invested, money, say, uid, tell } from './util'
@@ -58,6 +59,7 @@ export function perform(life: Life, action: Action): string | null {
   if (picked) life.picks = [...life.picks, picked].slice(-3)
   // Whatever just happened, where you live and the place you rent have to agree
   if (!life.dead) fixPlace(life)
+  keepPasts(life)
   payLine(life, was)
   // Everything the year brings is sorted by how big it is. Anything you do or decide after that stays in the order you did it
   const yearly = action.t === 'age'

@@ -98,3 +98,5 @@ A short list in plain language: what is live, what was decided, anything not fin
 
 # Defaults picked
 
+**Part 1.** Dark is navy and gold, light is warm white with the same navy and gold. A new player gets whatever their phone is set to. The spending warning counts stocks after tax and a home or business only as a last note. People in your life get one made-up history when an old save opens, then it only grows.
+

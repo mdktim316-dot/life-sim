@@ -1,6 +1,6 @@
 # Screens, saves and publishing
 
-BitLife is the model for the speed of the menus only. The look, writing and icons are our own: dark racing green, warm white and road-line yellow, set in Barlow.
+BitLife is the model for the speed of the menus only. The look, writing and icons are our own: deep navy, warm white and gold, set in Barlow, in dark and light. Settings has Dark, Light and Match my phone.
 
 ## Title, settings and About
 
@@ -24,7 +24,8 @@ BitLife is the model for the speed of the menus only. The look, writing and icon
 
 ## Cards
 
-- **Every pop-up is one navy card.** White text, gold for wins and main buttons, soft red for bad news, soft green for money, blue for a choice, with the green game dimmed behind. `tests/popups.test.ts` checks the contrast and that the card stays blue. Bad news is always red. A promotion, degree, car, home, wedding or birth is gold. Titles 28 px or more, body 17, small notes 15. The stamp says it in words too.
+- **Pop-ups use the same colors as the pages**, dark or light. Gold for wins and main buttons, red for bad news, green for money, blue for a choice.
+- **Every color lives in `src/ui/theme.css`**, once for dark and once for light. `styles.css` and the components only use the names. `tests/look.test.ts` fails on a color written anywhere else, and checks that text is readable in both.
 - **A decision** answers with a card: what happened, what changed, what was missing if it was a no, and why. Done goes back to the log. A no also has Keep looking. Being short on cash grays the button, since there is nothing to ask. **A setting** that carries over shows one line at the bottom and never kicks you out.
 - **News** you did not choose stops the year with a card that waits for a tap, about one every three and a half years. Tapping ahead never skips one. A card ignores taps for its first half second, because the Age button sits under it. No card closes by itself.
 - Nothing about a result is saved. It is worked out from the life before and after (`src/engine/result.ts`).

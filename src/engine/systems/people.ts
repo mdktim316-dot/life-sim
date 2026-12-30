@@ -48,6 +48,7 @@ export function doing(p: Person): string {
   if (p.age < 5) return 'Not in school yet'
   if (p.kid?.school) return `Student at ${p.kid.school.name}`
   if (p.age < 18) return p.age < 6 ? 'In kindergarten' : `In ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][Math.min(11, p.age - 6)]} grade`
+  if (p.past?.now) return `Student at ${p.past.now}`
   return p.age >= 64 || (p.age >= 60 && !p.was) || (p.age >= LOVE.retire.ask && p.work === null && !p.was) ? 'Retired' : p.work === null ? 'Between jobs' : 'Still figuring it out'
 }
 

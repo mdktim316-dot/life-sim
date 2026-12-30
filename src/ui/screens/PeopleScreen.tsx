@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { Kid, Life, Person } from '../../engine'
-import { LOVE, MEET, careerById } from '../../engine/data'
+import { LOVE, MEET, careerById, majorById } from '../../engine/data'
 import { activityBlock, activityCost, doneThisYear, peopleActions } from '../../engine/systems/activities'
 import { appeal, around, looksLeft, readiness, ringsFor, scenesOpen, splitFor, wasAsked, weddingPrice, yearsMarried, yearsWith } from '../../engine/systems/love'
 import { adoptView, babyOdds, canSave, clinicView, gradeOf, kidRoom, planView, reportCard } from '../../engine/systems/kids'
 import { custodyShare, doing, firstName, inLawOf, kidsBill, kidsOf, littleOnes, mateOf, mateView, roleName, traitOf } from '../../engine/systems/people'
+import { k12Of } from '../../engine/systems/past'
 import { firmOf, placesWord } from '../../engine/firms'
 import { knowsWorth, worthOf } from '../../engine/systems/worth'
 import { cityCost } from '../../engine/util'
@@ -127,10 +128,10 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
         {!!p.little?.length && <Row label={p.little.length === 1 ? 'Child' : 'Children'} value={p.little.join(', ')} />}
         {parents && <Row label="Other parent" value={parents.name} />}
         {kid?.from === 'adopted' && <Row label="Joined the family" value="By adoption" />}
-        {kid?.degree && <Row label="Graduated from" value={kid.degree} />}
         {!worth && !!kid?.debt && <Row label="Student loans" note="In their name" value={money(kid.debt)} />}
         {p.of && <Row label={p.role === 'inlaw' ? 'Parent of' : p.role === 'childlaw' ? (life.people.find(x => x.id === p.of)?.alive ? 'Married to' : 'Was married to') : 'Child of'} value={life.people.find(x => x.id === p.of)?.name ?? 'Family'} />}
         {known && <Row label="Likes" value={`${LOVE.likes[t.likes][0].toUpperCase()}${LOVE.likes[t.likes].slice(1)}`} />}
+        <Story life={life} p={p} />
       </Section>
       {mate && <div className="actions gap"><button className="ghost danger" onClick={() => setAsking(p.role === 'spouse' ? 'divorce' : 'end')}>{p.role === 'spouse' ? 'Ask for a divorce' : p.role === 'fiance' ? 'Call it off' : 'Break up'}</button></div>}
 
@@ -148,6 +149,38 @@ export function PersonPage({ life, id }: { life: Life; id?: string }) {
 const planNote = (life: Life, p: Person) => {
   const k = p.kid!
   return k.fund < 1 && !k.save ? 'Nothing saved yet' : `${money(k.fund)}${k.save ? `, plus ${money(k.save)} a year` : ''}. Should cover ${pct(planView(life, p).covers)}`
+}
+/** Where they studied and worked, laid out like your own resume. */
+function Story({ life, p }: { life: Life; p: Person }) {
+  const w = LOVE.past.words
+  const k12 = k12Of(life, p)
+  if (k12) return <section className="cv"><h2>Education</h2><article><b>{k12.name}</b><span>{doing(p).replace(/^In /, '').replace(/^./, c => c.toUpperCase())}</span>{k12.gpa !== null && <small>{k12.gpa.toFixed(2)} GPA</small>}</article></section>
+  const past = p.past
+  if (!past) return null
+  const school = [...past.school].reverse()
+  const work = [...past.work].reverse()
+  return (
+    <>
+      <section className="cv">
+        <h2>Education</h2>
+        {past.now && <article><b>{past.now}</b><span>{p.kid?.major ? majorById(p.kid.major).name : w.now}</span>{p.kid?.major && <small>{w.now}</small>}</article>}
+        {school.map((s, i) => <article key={i}><b>{s.name}</b><span>{s.what}</span><small>{s.gpa.toFixed(2)} GPA, age {s.age}</small></article>)}
+        <article><b>{w.hs}</b><span>{w.diploma}</span><small>{past.hs.toFixed(2)} GPA</small></article>
+      </section>
+      <section className="cv">
+        <h2>Work</h2>
+        {!work.length && <p className="note">{w.none}</p>}
+        {work.map((s, i) => (
+          <article key={i}>
+            <div><b>{s.steps.at(-1)!.title}</b><i>{s.to === null ? `Age ${s.from} to now` : s.from === s.to ? `Age ${s.from}` : `Age ${s.from} to ${s.to}`}</i></div>
+            <span>{s.at[0].toUpperCase() + s.at.slice(1)}</span>
+            {s.steps.length > 1 && <p>{[...s.steps].reverse().map(x => `${x.title}, age ${x.age}`).join('. ')}</p>}
+            {s.why && <small>{s.why}</small>}
+          </article>
+        ))}
+      </section>
+    </>
+  )
 }
 function Step({ title, r, no, detail, onClick }: { title: string; r: { status: string; why: string }; no?: string; detail?: string; onClick: () => void }) {
   const off = !!no || r.status === 'no'

@@ -17,6 +17,7 @@
 
 ## Living
 
+- **One spending warning, in `systems/afford.ts`.** It says nothing when you can cover it for good, a calm note when savings cover the gap for longer than you will live, and a real warning only when the money runs out in a few years. It counts pay, cash, stocks after tax, retirement money you can reach, a home and a business. Every screen that shows a budget change uses the same note, and the numbers are under `afford` in `balance/normal.json`.
 - **One lifestyle setting, at the top of Assets, for every career.** Frugal, normal, comfortable, lavish and star. Each is a base amount plus a share of income up to $400,000. Rent is separate, it is the place you picked.
 - **Star** opens at $400,000 a year or a net worth of $4 million, in any job. Once picked it stays open, even after the money is gone.
 - **Income past $400,000 turns into habits** ("the good life"), at the same share for each level and 33% for star. They climb 70% of the way in a year, fall 18% a year at most, and go on after the pay stops. Cutting back takes 75% off once a year. Family help sits next to it and goes on until you say stop.

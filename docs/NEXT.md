@@ -1,10 +1,10 @@
 # Where things stand
 
-Phase 7 is done and live. `docs/PHASE7.md` holds the request and the defaults that were picked.
+Phase 8 is under way. `docs/PHASE8.md` holds the request, part by part, and the defaults picked so far. Part 1 (the look, the spending warning, family history) is done. **Next: part 2, more than one business.**
 
 ## Live
 
-https://mdktim316-dot.github.io/life-sim/ , version 0.8:
+https://mdktim316-dot.github.io/life-sim/ , version 0.9:
 
 - A whole life from birth, 66 careers, 19 kinds of business, 110 specialties, 948 events (839 with a choice), 16 long stories.
 - Real neighborhoods in 16 cities, each with its own rent, prices, schools and crime number, that change over a life.

@@ -30,6 +30,11 @@
 - **Staying home.** Working couples with a child under five can talk about it. Both screens show the budget with and without that paycheck. Put it off once, split pickups, or take a year or until kindergarten. The same job and pay are waiting, to keep it simple.
 - Sons-in-law, daughters-in-law and every grandchild are people with an age, a job and pay, family by family under the kids. If your child's husband or wife dies, your child can marry again.
 
+## School and work history
+
+- Everyone grown in your life has a page of their own: schools with a degree, major and GPA, and every employer with titles, promotions and why they left. It is made up once in `systems/past.ts`, saved in `person.past`, and added to as their years go by. Ages in it are theirs. Kids in school show a grade, a school and a GPA.
+- `keepPasts` runs after every action and compares their job to the last line, so nothing else has to write to it. The numbers and the reasons people leave are `past` in `love.json`. Playing on as a child turns the same page into their resume.
+
 ## Dying and playing on
 
 - Dying young without warning can happen and is rare. Nobody dies before 12. See [events](events.md) for health.
