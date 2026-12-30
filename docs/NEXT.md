@@ -2,11 +2,11 @@
 
 Phase 8 is done: the look, more than one business, business types, people from work, your staff, partners, private equity and one connected world. `docs/PHASE8.md` holds the request and the defaults.
 
-Phase 8.1 is under way: fixes to people's careers, linked history, sorting and house growth. Done: part 1 (the people above you at work), part 2 (parents' careers, family money, and events that change the people they name), part 3 (sorts and filters) and part 4 (houses that grow). Left: part 5 (final check). `docs/PHASE81.md` holds the request.
+Phase 8.1 is done and live: the people above you at work, parents' careers and events that change the people they name, sorts and filters that work, and homes that grow. `docs/PHASE81.md` holds the request and the before and after numbers.
 
 ## Live
 
-https://mdktim316-dot.github.io/life-sim/ , version 0.10:
+https://mdktim316-dot.github.io/life-sim/ , version 0.11:
 
 - A whole life from birth, 66 careers, 19 kinds of business, 110 specialties, 933 events (824 with a choice), 15 long stories.
 - Real neighborhoods in 16 cities, each with its own rent, prices, schools and crime number, that change over a life.

@@ -17,7 +17,7 @@ Every career except [aerospace](aerospace.md), [your own business](business.md) 
 
 - `chains.json` says, for every career, who is over each level: 2 to 4 real people from your direct boss to the top. `engine/chain.ts` reads it, and `systems/contacts.ts` keeps the people in the seats. The People tab, My Job, events and interviews all use the same ones.
 - A new hire answers to the first level that leads people (`leads`). One time in ten it is somebody a step below that (`rare`).
-- **A direct boss is never at or below your level.** Before you are promoted, whoever is in the way moves up, moves to another company, or retires. `meetCrew` runs after every action, so nothing can leave a hole.
+- **A direct boss is never at or below your level.** Before you are promoted, whoever is in the way moves up, moves to another company, or retires. `meetCrew` runs after every action, so nothing can leave a hole. Going back a level for a new specialty brings in a boss close to that level (`meetCrew` with `lower`).
 - Everybody climbs at the usual years for their level, times 1.35, moved by skill, drive and the economy. Peers can pass you, and then they are ahead of you or become your boss.
 - When you climb much faster than usual with great reviews, there is a small chance the company offers you the job over your boss. Some of them stay and work for you, some leave, and it depends on who they are.
 - Seats above the ladder (`t`, a managing partner, a principal, a team president) have their own title and borrow a pay level. When nobody is above you, the page says so.

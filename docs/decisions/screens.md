@@ -66,7 +66,7 @@ BitLife is the model for the speed of the menus only. The look, writing and icon
 ## Versions and saves
 
 - The first part of the version is in `package.json`. The last part is the number of the publish, so it goes up by itself. About shows it with the date of the build, and a build on a laptop says "test". The game asks for `version.json` when it opens and when you come back, downloads in the background, then shows "Update ready". It never reloads without a tap, and the bar works on the crash card too.
-- Saves are version 27. Every old one still opens. What an old save never kept is filled in once and stays the same after that, or shown as unknown. Old parody names turn into the real ones, in past lives too.
+- Saves are version 38. Every old one still opens. What an old save never kept is filled in once and stays the same after that, or shown as unknown. Old parody names turn into the real ones, in past lives too.
 
 - **A pop-up's page button wins.** `onward` in `store.ts` opens the page and holds the rest of the line: `due` keeps the cards and `held` counts the questions. `resume` starts it again once no page is open. The engine lets you act while a question waits, and only refuses to age. `tests/queue.test.ts` tries every card that has a page button.
 - **The menu** at the top left has Main menu, Settings and Send feedback. The life is saved before it leaves the page.

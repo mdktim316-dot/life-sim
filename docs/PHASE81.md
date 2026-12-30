@@ -14,3 +14,12 @@ People's careers, linked history, sorting, and house growth. The request, shorte
 - Parents between jobs: 8.9% in the first year, 8.7% of all years before 62, and 25 of 269 for six years or more in a row.
 - Working parents with no raise by the time you are 18: 87 of 244.
 - Homes, a year on average: 0.37% over 10 years, 0.31% over 20, 0.29% over 30.
+- Homes counted by what they would sell for, wear included: -0.06% over 10 years, -0.12% over 20, -0.15% over 30, and more than half lost money.
+
+## After (the same 150 lives)
+
+- Direct boss at or below your level: 0 of 5,423 working years, and never without one.
+- Parents between jobs: 0.4% in the first year, 1.9% of all years before 62, and 0 of 269 for six years or more in a row.
+- Working parents with no raise by the time you are 18: 4 of 268.
+- Homes by what they would sell for, kept up: 2.93% over 10 years, 2.85% over 20, 2.79% over 30. Lost money: 5.3%, 2.2% and 0.8%. The middle eight in ten over 20 years ran from 1.14% to 4.76%. Prices for everyone rose 1.28%.
+- Two lives, looked at every four years at phone size: tax associate to tax partner at PwC, and teacher to principal in San Francisco.
