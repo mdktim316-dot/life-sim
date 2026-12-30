@@ -310,8 +310,10 @@ export function walkSources(file: string, node: unknown): { missing: string[]; n
   return { missing: missing.map(p => `${file}: ${p}`), notes }
 }
 
-const rows = z.array(z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high')).refine(l => l.every((r, i) => !i || r[1] > l[i - 1][1]), 'every step pays more than the last')
-const leadTitles = z.tuple([z.string(), z.string(), z.string(), z.tuple([z.string(), z.string()]), z.string()])
+const span3 = z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high')
+/** One employer's own steps: a title, the usual years on it and what it pays. The last one has no end. */
+const climbs = (l: { years: number; pay: number[] }[]) => l.every((r, i) => (!i || r.pay[1] > l[i - 1].pay[1]) && (r.years === 99) === (i === l.length - 1))
+const stepYears = z.union([z.number().int().min(1).max(8), z.literal(99)])
 const said = strings.min(2)
 /** Aerospace: who hires, what they call you, the programs, the clearance and the words. */
 const coachPay = z.array(z.tuple([pay, pay, pay]).refine(p => p[0] <= p[1] && p[1] <= p[2], 'pay must go low, mid, high').nullable()).length(5)
@@ -327,12 +329,15 @@ export const aeroFile = z.strictObject({
   note: z.string(), ...cited, majors: strings, moments: z.strictObject({ source: src, odds: share, gate: share }),
   kinds: z.record(aeroKind, z.strictObject({
     name: z.string(), short: z.string(), blurb: z.string(), hours: z.number(), stress: z.number(), layoff: pay, clear: z.number().int().nullable(), clearPay: share, pace: z.array(z.number().int().min(1)).length(6), gpa: z.number().nullable(), hands: z.boolean().optional(), madeup: z.boolean().optional(),
-    pay: rows, lead: rows.length(5), ...cited,
+    ...cited,
   })),
   employers: z.array(z.strictObject({
-    id: z.string(), name: z.string(), kind: aeroKind, types: z.array(aeroBuild).min(1), cities: strings.min(1), titles: strings.min(4).max(8), lead: leadTitles, pay: rows.optional(), centers: z.record(z.string(), z.string()).optional(),
-    early: z.strictObject({ title: z.string(), pay }).optional(), pace: z.array(z.number().int().min(1)).length(6).optional(), stock: z.strictObject({ share, open: z.boolean() }).optional(), ...cited,
-  }).refine(e => !e.pay || e.pay.length === e.titles.length, 'a pay row for every title')).min(12),
+    id: z.string(), name: z.string(), kind: aeroKind, types: z.array(aeroBuild).min(1), cities: strings.min(1), centers: z.record(z.string(), z.string()).optional(),
+    ladder: z.array(z.strictObject({ title: z.string(), years: stepYears, pay: span3 })).min(4).max(8).refine(climbs, 'every step pays more than the last, and only the last one is open ended'),
+    lead: z.array(z.strictObject({ rung: z.number().int().min(0).max(6), title: z.union([z.string(), z.tuple([z.string(), z.string()])]), years: stepYears, pay: span3 })).min(4).max(7).refine(climbs, 'every seat pays more than the last, and only the last one is open ended')
+      .refine(l => l.every((r, i) => (!i || r.rung > l[i - 1].rung) && Array.isArray(r.title) === (r.rung === 4)) && l.at(-1)!.rung === 6 && l.some(r => r.rung === 4), 'rungs go up, the fourth is two jobs, and the last is the top'),
+    more: strings.optional(), unsure: strings.optional(), pace: z.array(z.number().int().min(1)).length(6).optional(), stock: z.strictObject({ share, open: z.boolean() }).optional(), ...cited,
+  })).length(11),
   builds: z.record(aeroBuild, z.strictObject({ noun: z.string(), test: z.string(), testPlain: z.string(), fly: z.string(), flew: z.string(), scrub: z.string() })),
   what: z.record(z.string(), z.partialRecord(aeroBuild, strings.min(1))), programs: strings.min(20), suppliers: strings.min(4), startups: strings.min(6),
   stages: z.array(z.strictObject({ id: aeroStage, name: z.string(), plain: z.string(), gate: z.string(), short: z.string() })).length(6), lines: z.record(z.string(), said),

@@ -233,7 +233,6 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   for (const e of aero.employers) {
     for (const c of e.cities) if (!reach.has(c)) errors.push(`aero.json ${e.id}: ${c} is not a city you can live in`)
     for (const t of e.types) if (!(aero.what[e.id] ?? aero.what[e.kind])[t]?.length) errors.push(`aero.json ${e.id}: nothing to build called ${t}`)
-    if (!e.pay && e.titles.length > aero.kinds[e.kind].pay.length) errors.push(`aero.json ${e.id}: more titles than pay rows`)
   }
   for (const n of [...aero.startups, ...aero.suppliers]) if (taken.has(n) || aero.employers.some((e: any) => e.name === n)) errors.push(`aero.json: ${n} is real and cannot be made up`)
   if (new Set(aero.terms.map((t: any) => t.word)).size !== aero.terms.length) errors.push('aero.json: a term is explained twice')
@@ -368,6 +367,7 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
   for (const e of events) if (e.text) { if (texts.has(e.text)) errors.push(`event ${e.id}: says the same thing as ${texts.get(e.text)}`); texts.set(e.text, e.id) }
   const parents = new Map<string, any>()
   for (const e of events) for (const c of e.choices ?? [e]) for (const o of c.outcomes) if (o.follow) parents.set(o.follow.event, e)
+  for (const e of events) if ((e.terms ?? []).length > 1) errors.push(`event ${e.id}: one new word on a card, and this has ${e.terms.length}`)
   for (const e of events) for (const w of e.terms ?? []) if (!aero.terms.some((t: { word: string }) => t.word === w)) errors.push(`event ${e.id}: nobody explains "${w}"`)
   for (const e of events) if (e.gone && !eventIds.has(e.gone)) errors.push(`event ${e.id}: ${e.gone} is not an event`)
   // Nothing trivial: an event has to move something that matters, or lead somewhere

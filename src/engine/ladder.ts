@@ -1,7 +1,8 @@
 // A career from the first step to the last, with where you stand on every rung. The screen only draws what this returns.
-import { APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, majorById, type CareerDef } from './data'
+import { AERO, APPRENTICE, CAREERS, FIELDS, FIRMS, LADDERS, SPECIALTIES, careerById, majorById, type AeroEmployer, type CareerDef } from './data'
 import type { Life } from './types'
-import { collegeDegree, meets } from './cond'
+import { collegeDegree, isAero, meets } from './cond'
+import { aeroStanding, employerOf, ruleRow, stepsOf } from './careers/aero'
 import { LANES, coachStep, coachPath, isCoach, laneNow, rowFor, spotStanding, tierOfTeam } from './careers/coach'
 import { bestLevel, condNeeds, entryStanding, promotionStanding } from './standing'
 import { judge, type Standing } from './req'
@@ -40,7 +41,8 @@ export const suited = (life: Life): CareerDef[] => {
 export const careerName = (life: Life, id: string) => (id === 'field' && studied(life) && majorById(studied(life)!).work) || careerById(id).name
 export const fieldOf = (careerId: string) => FIELDS.find(f => f.id === LADDERS[careerId].field)!
 
-export function ladder(life: Life, careerId: string): Rung[] {
+/** at is the aerospace company whose ladder you are looking at. Your own is the one you see without asking. */
+export function ladder(life: Life, careerId: string, at?: AeroEmployer): Rung[] {
   const def = careerById(careerId)
   const info = LADDERS[careerId]
   const job = life.career.job?.careerId === careerId ? life.career.job : null
@@ -54,6 +56,8 @@ export function ladder(life: Life, careerId: string): Rung[] {
     rungs.push({ key: `b${i}`, title: b.title, state: done ? 'done' : here ? 'here' : 'ahead', years: `${b.years} year${b.years === 1 ? '' : 's'}`, level: null, pay: null, rules: [], standing: null, outside: [] })
   }
   if (def.selfEmployed) return [...rungs, ...ownerRungs(life, def)]
+  const e = isAero(careerId) ? at ?? (job ? employerOf(job.employer) : undefined) : undefined
+  if (e) return [...rungs, ...aeroRungs(life, def, e, job && employerOf(job.employer) === e ? job : null, best)]
   const push = (r: Partial<Rung> & Pick<Rung, 'key' | 'title' | 'state' | 'years'>) => rungs.push({ level: null, pay: null, rules: [], standing: null, outside: [], ...r })
   for (const [i, lv] of def.levels.entries()) {
     const state: RungState = job ? (i < job.level ? 'done' : i === job.level ? 'here' : i === job.level + 1 ? 'next' : 'ahead') : i === start ? 'open' : i < start ? 'done' : 'ahead'
@@ -92,6 +96,26 @@ export function ladder(life: Life, careerId: string): Rung[] {
     if (first) first.state = 'next'
   }
   return rungs
+}
+/** An aerospace company's own steps, its own usual years and its own pay. */
+function aeroRungs(life: Life, def: CareerDef, e: AeroEmployer, job: Life['career']['job'], best: ReturnType<typeof bestLevel>): Rung[] {
+  const all = stepsOf(e, def.id)
+  const name = job?.employer ?? (e.name || AERO.startups[0])
+  const fit = !job && (life.career.job?.careerId === def.id || best.standing.status === 'ready') ? all.findLast(s => aeroStanding(life, { careerId: def.id, level: s.level, employer: name }).status === 'ready') : undefined
+  const at = job ? all.findIndex(s => s.level === job.level) : fit ? all.indexOf(fit) : -1
+  const title = (i: number) => (job && i === at ? job.title : [all[i].title].flat().join(' or '))
+  return all.map((s, i): Rung => {
+    const prev = all[i - 1]
+    const next = job ? i === at + 1 : at < 0 && i === 0
+    const row = payBand(life, def.id, s.level, life.city, null, name)
+    const needs = condNeeds(life, def.levels[ruleRow(e, def.id, s.level)].needs ?? {})
+    return {
+      key: `l${s.level}`, title: title(i), level: s.level, pay: [row[0], row[2]], years: s.years >= 90 ? 'As long as you like' : s.years === 1 ? 'About a year' : `About ${s.years} years`,
+      state: at >= 0 && i < at ? 'done' : i === at ? (job ? 'here' : 'open') : next ? 'next' : 'ahead',
+      rules: prev ? [`${prev.years} year${prev.years === 1 ? '' : 's'} as ${inline(title(i - 1))}`, `Performance of ${def.levels[ruleRow(e, def.id, prev.level)].ready ?? 60}`, ...needs.map(n => (n.need === 'Yes' ? n.label : `${n.label}: ${n.need}`))] : [],
+      standing: job && next ? promotionStanding(life)?.standing ?? null : null, outside: [],
+    }
+  })
 }
 /** A coach climbs by position, and the same rung pays very differently in a high school and in the pros. */
 function coachRungs(life: Life, job: Life['career']['job'], best: ReturnType<typeof bestLevel>): Rung[] {

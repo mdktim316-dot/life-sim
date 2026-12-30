@@ -1,6 +1,8 @@
 // Three questions before a big promotion or an important new job. The work record counts most, and nobody loses a step they clearly earned.
 import { INTERVIEWS as I, careerById, type Question } from '../data'
 import { heldLevel } from '../standing'
+import { employerOf, ruleRow } from '../careers/aero'
+import { isAero } from '../cond'
 import { stream } from '../rng'
 import type { Life, Opening, Pending } from '../types'
 import { uid } from '../util'
@@ -21,9 +23,11 @@ function nextQuestion(life: Life, topic: string): string | null {
 }
 
 export interface Sitting { for: 'up' | 'job'; careerId: string; title: string; who: string; n: number; right: number; q: string; last?: string; opening?: Opening }
-export const bigStep = (careerId: string, level: number) => level >= I.from && !careerById(careerId).selfEmployed
+/** NASA moves you up its first grades without asking, so an aerospace step goes by the rules row it matches. */
+const rowOf = (careerId: string, level: number, employer?: string) => (isAero(careerId) && employer ? ruleRow(employerOf(employer), careerId, level) : level)
+export const bigStep = (careerId: string, level: number, employer?: string) => rowOf(careerId, level, employer) >= I.from && !careerById(careerId).selfEmployed
 /** Jobs worth sitting down for: a senior seat or serious money, and not one you already held. */
-export const bigJob = (life: Life, o: Opening) => !careerById(o.careerId).selfEmployed && (o.level >= I.from || o.pay >= I.pay) && heldLevel(life, o.careerId) < o.level && !(life.career.job?.careerId === o.careerId && life.career.job.level >= o.level)
+export const bigJob = (life: Life, o: Opening) => !careerById(o.careerId).selfEmployed && (rowOf(o.careerId, o.level, o.employer) >= I.from || o.pay >= I.pay) && heldLevel(life, o.careerId) < rowOf(o.careerId, o.level, o.employer) && !(life.career.job?.careerId === o.careerId && rowOf(o.careerId, life.career.job.level, life.career.job.employer) >= rowOf(o.careerId, o.level, o.employer))
 
 /** Puts the next question on top. False when there is nothing left to ask, so the caller settles it on the record. */
 export function askNext(life: Life, s: Omit<Sitting, 'q'>, said?: Pending['said']): boolean {

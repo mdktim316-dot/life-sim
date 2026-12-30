@@ -25,7 +25,7 @@ import { attendingCard } from '../careers/medicine'
 import { firmYear, letGo, newFirm, sync } from './firm'
 import { proYear } from './pro'
 import { anyOpening, coachOpenings, coachRow, coachStanding, coachStep, coachTitle, coachYear, isCoach, joinCoach, leaveCoach } from '../careers/coach'
-import { aeroKind, aeroNeeds, aeroOpenings, aeroPerf, aeroRow, aeroSpot, aeroTitle, chiefCard, joinAero, leaveAero, titleNote } from '../careers/aero'
+import { aeroKind, aeroNeeds, aeroOpenings, aeroPerf, aeroRow, aeroSpot, aeroStanding, aeroTitle, employerOf, ruleRow, stepAfter, chiefCard, joinAero, leaveAero, titleNote } from '../careers/aero'
 import { FIRM_LOAN, firmPay, proceeds } from '../firms'
 import { fellowYear, fullTitle, keepTrack, trackCount, trackOf, trackPay, trackSeason } from './tracks'
 
@@ -94,9 +94,11 @@ export function employerName(pool: string, city: string, rng: Rng): string {
 /** What a business is called: your name on the sign. */
 export const brandOf = (life: Life, def: CareerDef) => def.brand!.replace('{first}', life.first).replace('{last}', life.last)
 
-export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng, specialty: string | null = null, kind?: AeroKind): Opening {
+export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng, specialty: string | null = null, kind?: AeroKind, at?: ReturnType<typeof aeroSpot>): Opening {
   if (isCoach(def.id)) return anyOpening(life, level, rng)
-  const spot = isAero(def.id) ? aeroSpot(life, def, level, rng, kind) : null
+  const spot = isAero(def.id) ? at ?? aeroSpot(life, def, level, rng, kind) : null
+  // The same record is a different step at every aerospace company
+  if (spot) level = spot.level
   // A summer that points straight at this job pays more, and sometimes the same company calls
   const helped = life.career.expYears < 2 ? helpedBy(life, def.id) : undefined
   const knew = helped && !spot ? def.pools.find(p => p.pool === INTERNSHIPS.list.find(t => t.id === helped.id)?.pool) : undefined
@@ -130,14 +132,14 @@ function tied(life: Life): Need | null {
   const left = contractLeft(life)
   return left ? must('Military contract', false, `${left} year${left === 1 ? '' : 's'} to go`, undefined, 'Finished') : null
 }
-export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level' | 'via' | 'specialty'> & { pool?: string }): Standing => {
+export const openingStanding = (life: Life, o: Pick<Opening, 'careerId' | 'level' | 'via' | 'specialty'> & { pool?: string; employer?: string }): Standing => {
   // A current chief can transfer even though the first seat requires promotion.
   const job = life.career.job
   const def = careerById(o.careerId)
-  const lateral = (o.via === 'recruiter' || isAero(o.careerId)) && job?.careerId === o.careerId && job.level === o.level &&
+  const lateral = o.via === 'recruiter' && job?.careerId === o.careerId && job.level === o.level &&
     (o.careerId !== 'medicine' || job.specialty === o.specialty) && !def.selfEmployed &&
     !['partner', 'apprentice'].includes(def.levels[o.level].special ?? '')
-  const own = isCoach(def.id) ? coachStanding(life, o.level, (o as { employer?: string }).employer) : entryStanding(life, def, o.level, lateral)
+  const own = isCoach(def.id) ? coachStanding(life, o.level, o.employer) : isAero(def.id) ? aeroStanding(life, o) : entryStanding(life, def, o.level, lateral)
   const more = aeroNeeds(life, o)
   const s = more.length ? judge([...own.needs, ...more]) : own
   const stop = tied(life)
@@ -156,12 +158,14 @@ export function refreshOpenings(life: Life) {
   const cfg = PATHS.openings
   const out: Opening[] = []
   const extra: Opening[] = []
+  /** Every aerospace company you could join. They are picked from their own page, so they do not crowd out the list */
+  const flight: Opening[] = []
   // Businesses have their own screen. Nobody posts an opening for one
   const browse = suited(life)
   for (const def of browse) {
     if (def.selfEmployed) continue
     if (isAero(def.id)) {
-      out.push(...aeroOpenings(life, def, rng))
+      flight.push(...aeroOpenings(life, def, rng))
       continue
     }
     if (isCoach(def.id)) {
@@ -195,7 +199,8 @@ export function refreshOpenings(life: Life) {
   for (const o of extra.filter(worth)) if (list.length < want - 5) list.push(o)
   // The rest of the market, closest to reach first, and never five from the same field
   const seen = new Set(list.map(o => `${o.careerId}:${o.level}`))
-  const rest = browse.filter(d => !d.selfEmployed).flatMap(def => [...new Set(def.entries.map(e => e.level))].filter(level => !seen.has(`${def.id}:${level}`) && !(job?.careerId === def.id && level <= job.level)).map(level => ({ def, level, miss: entryStanding(life, def, level).needs.filter(n => !n.ok).length }))).filter(x => x.miss > 0)
+  const flies = new Set(flight.map(o => o.careerId))
+  const rest = browse.filter(d => !d.selfEmployed && !flies.has(d.id)).flatMap(def => [...new Set(def.entries.map(e => e.level))].filter(level => !seen.has(`${def.id}:${level}`) && !(job?.careerId === def.id && level <= job.level)).map(level => ({ def, level, miss: entryStanding(life, def, level).needs.filter(n => !n.ok).length }))).filter(x => x.miss > 0)
   const count: Record<string, number> = {}
   const add = (id: string) => { count[LADDERS[id].field] = (count[LADDERS[id].field] ?? 0) + 1 }
   for (const o of list) add(o.careerId)
@@ -205,7 +210,7 @@ export function refreshOpenings(life: Life) {
     add(x.def.id)
     list.push(makeOpening(life, x.def, x.level, rng, x.def.id === 'medicine' ? rng.pick(SPECIALTIES).id : null))
   }
-  life.career.openings = list
+  life.career.openings = [...list, ...flight]
 }
 
 export function endJob(life: Life, why: string, price?: number) {
@@ -218,7 +223,7 @@ export function endJob(life: Life, why: string, price?: number) {
   }
   if (isCoach(job.careerId)) leaveCoach(life)
   life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why, city: life.city, level: job.level })
-  life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : job.level)
+  life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : isAero(job.careerId) ? ruleRow(employerOf(job.employer), job.careerId, job.level) : job.level)
   life.career.job = null
   if (isAero(job.careerId)) leaveAero(life)
   for (const f of ['star', 'star_full', 'promised', 'promo_no']) delete life.memory.flags[f]
@@ -352,11 +357,22 @@ export function graduationCard(life: Life) {
   // Five sorts of aerospace employer are five different lives, so they each get a line
   const key = (o: Opening) => (isAero(o.careerId) ? `${o.careerId}:${o.pool}` : o.careerId)
   const jobs = ready.filter(o => !seen.has(key(o)) && seen.add(key(o)))
-  const good = jobs.filter(o => !['retail', 'office', 'military', 'military_officer'].includes(o.careerId))
-  const many = good.filter(o => isAero(o.careerId)).length > 2 ? 5 : 4
+  const all = jobs.filter(o => !['retail', 'office', 'military', 'military_officer'].includes(o.careerId))
+  // An aerospace degree is about aerospace first. Other engineers see it after their own field
+  const flight = all.filter(o => isAero(o.careerId))
+  const ground = all.filter(o => !isAero(o.careerId))
+  const good = collegeDegree(life)?.major === AERO.majors[0] ? [...flight, ...ground] : [...ground.slice(0, 3), ...flight, ...ground.slice(3)]
+  const many = flight.length > 2 ? 5 : 4
   const show = [...good.slice(0, many), ...jobs.filter(o => !good.includes(o))].slice(0, good.length > 2 ? many : 3)
+  // Each type of aerospace company is one line here, and its companies are the next card
+  const types = show.filter(o => isAero(o.careerId))
+  const offers = [...show.filter(o => !isAero(o.careerId)), ...ready.filter(o => types.some(t => key(t) === key(o)))]
   const options: PendingOption[] = offersOpen(life).filter(o => gradProgram(o.programId)).map(o => ({ id: `seat:${o.id}`, label: `Start at ${o.schoolName}`, detail: o.programId === 'macc' ? 'Your seat is waiting' : `${gradProgram(o.programId)!.name}. Your seat is waiting` }))
-  options.push(...show.map((o, i) => ({ id: `job${i}`, label: o.title, detail: place(o) })))
+  const line = (o: Opening) => ({ id: `job${offers.indexOf(o)}`, label: o.title, detail: place(o) })
+  options.push(...offers.filter(o => !isAero(o.careerId)).map(line), ...types.map(t => {
+    const all = offers.filter(o => key(o) === key(t))
+    return all.length > 1 ? { id: `type:${key(t)}`, label: AERO.kinds[t.pool.slice(5) as AeroKind].name, detail: `${all.map(o => o.employer).join(', ')}. From ${money(Math.min(...all.map(o => o.pay)))}` } : { ...line(t), label: `${AERO.kinds[t.pool.slice(5) as AeroKind].short}: ${t.title}` }
+  }))
   if (collegeDegree(life) && !options.some(o => o.id.startsWith('seat:'))) for (const school of gradSchools(life).reverse()) {
     if (!schoolFits(life, school.programId) || schoolBlock(life, school) || life.edu.degrees.some(d => d.schoolType === school.programId) || options.some(o => o.id.startsWith(`apply:${school.programId}`))) continue
     if (schoolStanding(life, school).status !== 'ready' || life.edu.tried[school.id] === life.turn) continue
@@ -366,7 +382,17 @@ export function graduationCard(life: Life) {
   options.push({ id: 'none', label: 'Look around first', detail: 'Everything stays open under Career' })
   life.pending.push({
     id: uid(life, 'p'), kind: 'graduate', title: 'What now?',
-    text: good.length ? 'These are the jobs you qualify for. Every one of them is yours if you want it.' : 'These doors are open today. More open with experience or more school.', options, data: { offers: show },
+    text: good.length ? 'These are the jobs you qualify for. Every one of them is yours if you want it.' : 'These doors are open today. More open with experience or more school.', options, data: { offers },
+  })
+}
+
+/** The second half of picking an aerospace job: you chose the type, now the company. */
+export function companyCard(life: Life, type: string, offers: Opening[]) {
+  const list = offers.filter(o => `${o.careerId}:${o.pool}` === type)
+  const kind = AERO.kinds[type.split(':aero_')[1] as AeroKind]
+  life.pending.unshift({
+    id: uid(life, 'p'), kind: 'graduate', title: kind.name, text: kind.blurb, data: { offers },
+    options: [...list.map(o => ({ id: `job${offers.indexOf(o)}`, label: o.employer, detail: `${o.title}, ${cityById(o.city).name}. ${money(o.pay)}` })), { id: 'back', label: 'Look at the other types', detail: 'Nothing is decided yet' }],
   })
 }
 
@@ -710,7 +736,8 @@ export function promote(life: Life, extra = 0) {
   if (job.level >= def.levels.length - 1) return
   const before = job.pay
   const old = job.employer
-  const level = isCoach(job.careerId) ? coachStep(life)?.level ?? job.level : job.level + 1
+  const level = isCoach(job.careerId) ? coachStep(life)?.level ?? job.level : isAero(job.careerId) ? stepAfter(employerOf(job.employer), job.careerId, job.level)?.level ?? job.level : job.level + 1
+  if (level === job.level) return
   const pay = stepPay(life, level)
   job.level = level
   job.yearsAtLevel = 0
@@ -750,7 +777,7 @@ export function askPromotion(life: Life): string | null {
   if (standing.status === 'no') return `Not yet. ${missingLine(standing)}.`
   life.memory.flags.asked_promo = life.turn
   const job = life.career.job!
-  if (bigStep(job.careerId, step.level)) {
+  if (bigStep(job.careerId, step.level, job.employer)) {
     sitDown(life, { for: 'up', careerId: job.careerId, title: step.title, who: job.boss })
     return null
   }

@@ -7,7 +7,7 @@ import { collegeDegree, degreeName, collegeSeasons, isAero, currentGpa, hardYear
 import { exitsInto } from './systems/tracks'
 import { jobTitle } from './systems/career'
 import { athletic } from './systems/sport'
-import { JUDGE_TIP, promoNeeds, topStep, employerOf } from './careers/aero'
+import { JUDGE_TIP, promoNeeds, employerOf, ruleRow, stepAfter, stepAt } from './careers/aero'
 import { atLeast, gpaText, judge, must, whole, type Need, type Standing } from './req'
 
 const EDU: Record<string, string> = { none: 'No diploma', ged: 'GED', hs: 'High school', some: 'Some college', associate: 'Associate degree', bachelor: 'Bachelor\'s degree', master: 'Master\'s degree', professional: 'Doctorate or professional degree' }
@@ -104,21 +104,25 @@ export function promotionStanding(life: Life): { standing: Standing; title: stri
   }
   // Nobody promotes an owner. The business gets bigger or it does not
   if (def.selfEmployed) return null
-  const lv = def.levels[job.level]
-  const next = def.levels[job.level + 1]
-  if (isAero(def.id) && job.level >= topStep(employerOf(job.employer), def.id)) return null
+  // An aerospace company has its own steps and its own usual years. The rules come from the closest row of the plain ladder
+  const e = isAero(def.id) ? employerOf(job.employer) : null
+  const after = e ? stepAfter(e, def.id, job.level) : null
+  if (e && !after) return null
+  const to = after?.level ?? job.level + 1
+  const lv = e ? { ...def.levels[ruleRow(e, def.id, job.level)], minYears: stepAt(e, def.id, job.level)?.years ?? def.levels[job.level].minYears } : def.levels[job.level]
+  const next = def.levels[e ? ruleRow(e, def.id, to) : to]
   if (!next || lv.special === 'apprentice' || lv.special === 'resident') return null
   const fast = onFastTrack(life)
   const rules = fast && next.needs?.hard ? { ...next.needs, hard: Object.fromEntries(Object.entries(next.needs.hard).map(([g, n]) => [g, Math.ceil(n * INTERVIEWS.star.cut)])) } : next.needs ?? {}
   const needs = [
     atLeast('Years at this level', fast ? Math.min(1, lv.minYears) : lv.minYears, job.yearsAtLevel, 0, whole),
     atLeast('Performance', lv.ready ?? 60, life.career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'),
-    ...condNeeds(life, rules), ...promoNeeds(life, job.level + 1),
+    ...condNeeds(life, rules), ...promoNeeds(life, to),
   ]
   const seat = next.seat ? seatFor(life, lv.ready ?? 60, next.seat, next.passed!, next.odds) : null
   if (seat && fast) seat.odds = Math.min(1, seat.odds + INTERVIEWS.star.seat)
   if (seat && !seat.left) needs.push(must('A fresh start', false, `Passed over ${PROMOTION.seat.tries} times here`, 'This employer has made up its mind. Take the same job somewhere else and they will look at you again.', 'New employer'))
-  return { standing: judge(needs), title: inline(isAero(def.id) ? jobTitle(life, def.id, job.level + 1) : next.title), level: job.level + 1, seat }
+  return { standing: judge(needs), title: inline(e ? jobTitle(life, def.id, to) : next.title), level: to, seat }
 }
 export function raiseStanding(life: Life, top: number): Standing | null {
   const job = life.career.job

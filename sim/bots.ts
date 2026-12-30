@@ -115,7 +115,8 @@ export function playLife(path: PathId, style: Style, seed: number, o: BotOptions
         const offers = card.data!.offers as Opening[]
         const best = offers.map((x, i) => ({ i, r: rank(path, x.careerId) + likes(x) / 2 })).sort((a, b) => a.r - b.r)[0]
         const more = life.edu.level === 'associate' && college ? seat(open) : path === 'medicine' ? open.find(x => x.id.includes('med|')) : school ? open.find(x => x.id.includes(`${school}|`)) : undefined
-        pick = more ? more.id : best ? `job${best.i}` : 'none'
+        const type = best && `type:${offers[best.i].careerId}:${offers[best.i].pool}`
+        pick = more ? more.id : !best ? 'none' : open.some(x => x.id === `job${best.i}`) ? `job${best.i}` : open.some(x => x.id === type) ? type! : open[0].id
       } else if (card.kind === 'rank') {
         const good = SPECIALTIES.filter(s => specialtyStanding(life, s.id).odds > 0.6).sort((a, b) => b.pay - a.pay)[0]
         pick = open.some(x => x.id === 'research') ? (o.specialty ? 'research' : 'soap:family') : (o.specialty ?? good?.id ?? 'family')

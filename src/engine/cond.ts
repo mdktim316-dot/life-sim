@@ -4,7 +4,7 @@ import { commute, where } from './systems/rentals'
 import type { Cond, Life, Range, StatKey } from './types'
 import { inline, invested, netWorth } from './util'
 import { athletic, starsOf } from './systems/sport'
-import { gateSoon } from './careers/aero'
+import { employerOf, gateSoon, ruleRow } from './careers/aero'
 
 const inRange = (n: number, range?: Range) => !range || (n >= range[0] && (range[1] === null || n <= range[1]))
 const has = (list: string[] | undefined, value: string) => !list || list.includes(value)
@@ -49,7 +49,7 @@ function aeroMeets(life: Life, c: NonNullable<Cond['aero']>): boolean {
   if (c.kind && !c.kind.includes(kind)) return false
   if (c.madeup !== undefined && c.madeup !== !!AERO.kinds[kind].madeup) return false
   if (c.path && c.path !== (job.careerId === 'aerospace' ? 'tech' : job.careerId === 'astronaut' ? 'space' : 'lead')) return false
-  if (c.step && !(job.careerId === 'aerospace' && inRange(job.level, c.step))) return false
+  if (c.step && !(job.careerId === 'aerospace' && inRange(ruleRow(employerOf(job.employer), job.careerId, job.level), c.step))) return false
   if (c.stock && !inRange(aero.stock.find(s => s.employer === job.employer)?.value ?? 0, c.stock)) return false
   if (c.stage || c.gate !== undefined || c.build || c.health) {
     const p = aero.program

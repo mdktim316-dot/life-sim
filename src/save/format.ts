@@ -4,10 +4,12 @@ import oldNames from '../data/oldnames.json'
 import { SAVE_VERSION, type Life, type Snapshot, type Summary } from '../engine'
 import type { Setup, Wealth } from '../engine'
 import { clean } from '../engine/advance'
-import { CITIES, EVENTS, PICKABLE, careerById, cityById, RENTALS } from '../engine/data'
+import { AERO, CITIES, EVENTS, PICKABLE, careerById, cityById, RENTALS } from '../engine/data'
 import { brandOf, firmFrom, levelFor, takeOf, titleFor } from '../engine/firms'
 import { refreshOpenings } from '../engine/systems/career'
 import { hash } from '../engine/rng'
+import { aeroTitle, employerOf, landAt, topStep } from '../engine/careers/aero'
+import { money, say, withArticle } from '../engine/util'
 import { noLove } from '../engine/create'
 import { adoptTeam, newAthlete } from '../engine/systems/sport'
 import { nameFamily, settle } from '../engine/systems/people'
@@ -234,6 +236,73 @@ export const migrations: Record<number, (life: any) => any> = {
     for (const h of life.homes ?? []) h.hood = hoodForHome(h)
     return life
   },
+  // 29 to 30: ten aerospace companies, each with its own ladder, and six specialties. Nobody loses pay over it
+  29: life => {
+    const { career } = life
+    // Specialties first. Years in two that are now one add up
+    const years: Record<string, number> = {}
+    for (const [id, n] of Object.entries(career.trackYears ?? {})) years[MERGED[id] ?? id] = (years[MERGED[id] ?? id] ?? 0) + (n as number)
+    career.trackYears = years
+    const flags = life.memory.flags
+    for (const key of ['held_', 'had_'].map(k => `${k}aerospace_mgmt`)) if (key in flags) flags[key] = SEAT[flags[key]] ?? flags[key]
+    life = JSON.parse(JSON.stringify(life).replace(/"(aero_(?:thermal|manufacturing|avionics|certification|missions))"/g, (_, id: string) => `"${MERGED[id]}"`))
+    for (const p of life.pending) p.options = p.options.filter((o: any, i: number) => p.options.findIndex((x: any) => x.id === o.id) === i)
+    for (const p of life.people) for (const w of [p.work, p.atHome?.job]) if (w?.careerId === 'aerospace_mgmt') w.level = SEAT[w.level] ?? w.level
+    for (const h of life.career.history) if (h.careerId === 'aerospace_mgmt' && h.level !== undefined) h.level = SEAT[h.level] ?? h.level
+    const job = life.career.job
+    const aero = life.career.aero
+    if (job && (job.careerId === 'aerospace' || job.careerId === 'aerospace_mgmt')) {
+      const was = { employer: job.employer, title: job.title }
+      if (aero) aero.step = newStep(was.employer, 'aerospace', aero.step)
+      moveAero(life, job)
+      if (was.employer !== job.employer) say(life, 'work', `You moved from ${was.employer} to ${job.employer} as ${withArticle(job.title)}. Your pay stayed the same.`)
+    } else if (job?.pool === 'aero_gov' && MOVED[job.employer]) job.employer = MOVED[job.employer]
+    // Shares in a company that is no longer in the game turn into money, taxes out
+    for (const s of aero?.stock ?? []) if (MOVED[s.employer] && s.value > 0) {
+      const got = Math.round(s.value * (1 - AERO.moves.sell.tax))
+      life.money.cash += got
+      say(life, 'money', `Your ${s.employer} shares were bought out. You kept ${money(got)} after taxes.`)
+    }
+    if (aero) aero.stock = aero.stock.filter((s: any) => !MOVED[s.employer])
+    // Offers and openings that were already on the table
+    const walk = (x: any): void => {
+      if (!x || typeof x !== 'object') return
+      if (typeof x.careerId === 'string' && typeof x.employer === 'string' && x.careerId.startsWith('aerospace') && typeof x.level === 'number' && x.pool) moveAero(life, x)
+      for (const v of Object.values(x)) walk(v)
+    }
+    const old = new RegExp(`(?<![A-Za-z])(?:${Object.keys(MOVED).join('|')})(?![A-Za-z])`, 'g')
+    walk(life.pending)
+    for (const p of life.pending) for (const o of p.options) for (const k of ['label', 'detail']) if (typeof o[k] === 'string') o[k] = o[k].replace(old, (n: string) => MOVED[n])
+    if (life.career.openings.some((o: any) => o.careerId.startsWith('aerospace'))) {
+      life.career.openings = life.career.openings.filter((o: any) => !o.careerId.startsWith('aerospace'))
+      flags.aero_board = 1
+    }
+    return life
+  },
+}
+const MERGED: Record<string, string> = { aero_thermal: 'aero_structures', aero_manufacturing: 'aero_structures', aero_avionics: 'aero_gnc', aero_certification: 'aero_systems', aero_missions: 'aero_test' }
+/** Where everybody at a company we took out works now: the same sort of work, and close to home where we could. */
+const MOVED: Record<string, string> = {
+  L3Harris: 'RTX', 'United Launch Alliance': 'Lockheed Martin', 'BAE Systems': 'Lockheed Martin', Teledyne: 'RTX', Honeywell: 'GE Aerospace', 'Textron Aviation': 'Boeing',
+  'Rocket Lab': 'SpaceX', 'Relativity Space': 'SpaceX', 'Axiom Space': 'SpaceX', 'Stoke Space': 'Blue Origin', 'Sierra Space': 'Blue Origin', 'Intuitive Machines': 'Blue Origin', JPL: 'NASA Ames Research Center', FAA: 'NASA Johnson Space Center',
+}
+/** The five old seats in management, on the seven there are now. */
+const SEAT = [0, 1, 2, 4, 6]
+/** The shared ladder every company used to climb, in years. */
+const OLD_STEPS = [0, 2, 5, 9, 13, 17, 22, 27]
+function newStep(employer: string, careerId: string, level: number): number {
+  const e = employerOf(MOVED[employer] ?? employer)
+  if (careerId === 'aerospace_mgmt') return landAt(e, careerId, SEAT[level] ?? level).level
+  const own = MOVED[employer] ? null : ({ spacex: [0, 1, 2, 2, 3], ge: [0, 1, 2, 3, 4, 6, 7], nasa: [0, 2, 3, 4, 5, 6] } as Record<string, number[]>)[e.id]
+  return own?.[level] ?? (MOVED[employer] ? landAt(e, careerId, OLD_STEPS[level] ?? 0).level : Math.min(level, topStep(e, careerId)))
+}
+/** One job or offer, moved to the new ladders. The pay on it does not change. */
+function moveAero(life: any, o: any) {
+  const nine = /GS-9$/.test(o.title)
+  o.level = nine ? 1 : newStep(o.employer, o.careerId, o.level)
+  o.employer = MOVED[o.employer] ?? o.employer
+  o.pool = `aero_${employerOf(o.employer).kind}`
+  o.title = aeroTitle(life, o.careerId, o.level, o.employer)
 }
 /** Swaps the old made-up names for the real ones. Past lives go through this too, since they are kept as they were. */
 const escape = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -279,6 +348,13 @@ export function upgrade(life: any): Life {
   cityById(life.city)
   clean(life)
   if (first < 3 && !life.dead) refreshOpenings(life)
+  // The job board needs the new companies on it, without giving back applications already used
+  else if (life.memory.flags.aero_board) {
+    const { applied } = life.career
+    if (!life.dead) refreshOpenings(life)
+    life.career.applied = applied
+  }
+  delete life.memory.flags.aero_board
   return life
 }
 

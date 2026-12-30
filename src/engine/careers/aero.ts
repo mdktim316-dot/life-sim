@@ -5,7 +5,7 @@ import { band, big, bump, clamp, fresh, inline, money, news, regret, round, say,
 import { stream, hash, Rng } from '../rng'
 import { currentGpa, collegeDegree, isAero } from '../cond'
 import { atLeast, gpaText, judge as rule, missingLine, must, whole, type Need, type Standing } from '../req'
-import { bestLevel } from '../standing'
+import { bestLevel, entryStanding } from '../standing'
 import { endJob, jobTitle, makeOpening, payBand, takeJob } from '../systems/career'
 
 type Words = Record<string, string>
@@ -22,18 +22,57 @@ export const employerOf = (name: string): AeroEmployer => AERO.employers.find(e 
 const kindOfPool = (pool: string): AeroKind | null => (pool.startsWith('aero_') ? pool.slice(5) as AeroKind : null)
 /** What sort of employer you work for. Null when the job is not in aerospace. */
 export const aeroKind = (life: Life): AeroKind | null => (life.career.job ? kindOfPool(life.career.job.pool) : null)
-/** The last step an employer has on the technical side. */
-export const topStep = (e: AeroEmployer, careerId: string) => (careerId === 'aerospace' ? e.titles.length - 1 : 4)
+/** One step at one employer. level is what a job stores: the place on the technical ladder, or the row of aerospace_mgmt. from is what it takes to stand there, in years or in rows. */
+export interface AeroStep { level: number; title: string | string[]; pay: number[]; years: number; from: number }
+export function stepsOf(e: AeroEmployer, careerId: string): AeroStep[] {
+  if (careerId !== 'aerospace') return e.lead.map(x => ({ level: x.rung, title: x.title, pay: x.pay, years: x.years, from: x.rung }))
+  let from = 0
+  return e.ladder.map((x, level) => ({ level, title: x.title, pay: x.pay, years: x.years, from: (from += level ? e.ladder[level - 1].years : 0) }))
+}
+/** The last step an employer has. */
+export const topStep = (e: AeroEmployer, careerId: string) => stepsOf(e, careerId).at(-1)!.level
+export const stepAt = (e: AeroEmployer, careerId: string, level: number) => stepsOf(e, careerId).find(s => s.level === level)
+/** The next step at the place you work. Null on the last one. */
+export const stepAfter = (e: AeroEmployer, careerId: string, level: number) => stepsOf(e, careerId).find(s => s.level > level) ?? null
+/** What a stranger needs for each row of the plain ladder, in years. Every company's steps are measured against it. */
+const STARTS = careerById('aerospace').levels.map((_, i, all) => all.slice(0, i).reduce((n, l) => n + l.minYears, 0))
+/** The row of rules in jobs.json that goes with a step here. The words differ and so does the count, so it goes by the years. */
+export function ruleRow(e: AeroEmployer, careerId: string, level: number): number {
+  if (careerId !== 'aerospace') return level
+  const from = stepAt(e, careerId, level)?.from ?? 0
+  return Math.max(0, STARTS.findLastIndex(y => y <= from))
+}
+/** What the job you have says you are worth: the years your step takes, plus the ones you have put into it. */
+function jobWorth(life: Life, careerId: string): number | null {
+  const job = life.career.job
+  if (job?.careerId !== careerId) return null
+  const s = stepAt(employerOf(job.employer), careerId, job.level)
+  return !s ? null : careerId === 'aerospace' ? s.from + Math.min(job.yearsAtLevel, s.years - 1) : s.from
+}
+/** Where somebody worth this much stands at another company. */
+export function landAt(e: AeroEmployer, careerId: string, worth: number): AeroStep {
+  const all = stepsOf(e, careerId)
+  return all.findLast(s => s.from <= worth) ?? all[0]
+}
+const worthOfRow = (careerId: string, row: number) => (careerId === 'aerospace' ? STARTS[row] : row)
+/** Your record next to what this step takes. Doing the work already counts, and so does everything the plain ladder asks a stranger for. */
+export function aeroStanding(life: Life, o: { careerId: string; level: number; employer?: string }): Standing {
+  const def = careerById(o.careerId)
+  if (!o.employer) return entryStanding(life, def, o.level)
+  const e = employerOf(o.employer)
+  const mine = jobWorth(life, o.careerId)
+  if (mine !== null && o.level <= landAt(e, o.careerId, mine).level) return rule([must('Experience', true, 'You do this work now', undefined, 'Done it before')])
+  const best = bestLevel(life, def)
+  if (o.level <= landAt(e, o.careerId, worthOfRow(o.careerId, best.level)).level) return best.standing
+  return entryStanding(life, def, ruleRow(e, o.careerId, o.level))
+}
+const oneOf = (life: Life, t: string | string[]) => (Array.isArray(t) ? t[life.career.aero?.chief === 'director' ? 1 : 0] : t)
 /** Nobody has a ladder of their own until they work somewhere, so the plain titles stand in. */
 export function aeroTitle(life: Life, careerId: string, level: number, employer?: string): string {
   const job = life.career.job
   const name = employer ?? (job && isAero(job.careerId) ? job.employer : null)
-  const plain = careerById(careerId).levels[level].title
-  if (!name) return plain
-  const e = employerOf(name)
-  if (careerId === 'aerospace') return e.titles[level] ?? plain
-  const t = e.lead[level]
-  return Array.isArray(t) ? t[life.career.aero?.chief === 'director' ? 1 : 0] : t
+  const step = name ? stepAt(employerOf(name), careerId, level) : null
+  return step ? oneOf(life, step.title) : careerById(careerId).levels[level].title
 }
 export function aeroRow(life: Life, careerId: string, level: number, employer?: string): number[] {
   const job = life.career.job
@@ -41,59 +80,61 @@ export function aeroRow(life: Life, careerId: string, level: number, employer?: 
   if (!name) return careerById(careerId).levels[level].pay
   const e = employerOf(name)
   const kind = AERO.kinds[e.kind]
-  const rows = careerId === 'aerospace' ? e.pay ?? kind.pay : kind.lead
-  // Past the end of somebody's ladder, each step would be about a tenth more
-  const row = rows[Math.min(level, rows.length - 1)].map(p => p * 1.1 ** Math.max(0, level - rows.length + 1))
+  const row = (stepAt(e, careerId, level) ?? landAt(e, careerId, level)).pay
   const cleared = kind.clearPay && life.career.aero?.clear.state === 'held' ? 1 + kind.clearPay : 1
-  return row.map(p => p * cleared * (careerId === 'aerospace_mgmt' && level === 3 && life.career.aero?.chief === 'director' ? 1.04 : 1))
+  return row.map(p => p * cleared * (careerId === 'aerospace_mgmt' && level === CHIEF && life.career.aero?.chief === 'director' ? 1.04 : 1))
 }
-/** What a title means here, next to what you were called before. */
-export function titleNote(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'employer' | 'title'>, old: Pick<Job, 'careerId' | 'level' | 'employer' | 'title'> | null = life.career.job): string {
-  if (o.careerId !== 'aerospace') return ''
+/** The row of the management ladder where one job becomes two. */
+const CHIEF = 4
+/** Why they put you where they put you, in one line. Nothing to say when the company stays the same. */
+export function titleNote(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'employer' | 'title'>, old: Pick<Job, 'careerId' | 'level' | 'employer' | 'title'> & { yearsAtLevel?: number } | null = life.career.job): string {
+  if (!isAero(o.careerId) || old?.employer === o.employer) return ''
   const m = AERO.meaning
-  const e = employerOf(o.employer)
-  const all = e.titles.length
-  const n = o.level + 1
-  const word = n === 1 ? m.words[0] : n === all ? m.words[5] : m.words[n / all <= 0.34 ? 1 : n / all <= 0.55 ? 2 : n / all <= 0.72 ? 3 : 4]
-  const out = [put(m.step, { title: o.title.split(',')[0], n: String(n), all: String(all), word })]
-  const was = old?.careerId === 'aerospace' && old.employer !== o.employer ? old : null
-  if (was) {
-    const by = Math.abs(o.level - was.level)
-    out.push(put(o.level === was.level ? m.same : o.level > was.level ? m.up : m.down, { old: was.title.split(',')[0], from: was.employer, k: by === 1 ? 'one step' : `${NUMBERS[by]} steps` }))
-    if (/Principal/.test(o.title + was.title)) out.push(m.principal)
-    else if (e.id.startsWith('boeing') && /Senior|Lead/.test(o.title)) out.push(m.senior)
-  }
-  return out.join(' ')
+  const all = stepsOf(employerOf(o.employer), o.careerId)
+  const at = all.findIndex(s => s.level === o.level)
+  if (at < 0) return ''
+  const w: Words = { title: o.title.replace(/, .*/, m => (/GS|Level|SES|\d/.test(m) ? m : '')), employer: o.employer, k: String(at + 1), all: String(all.length) }
+  if (o.careerId !== 'aerospace') return put(m.seat, w)
+  if (!at) return put(m.first, w)
+  const from = old?.careerId === 'aerospace' ? stepAt(employerOf(old.employer), 'aerospace', old.level) : null
+  const worth = Math.max(all[at].from, from ? from.from + Math.min(old!.yearsAtLevel ?? 0, from.years - 1) : 0)
+  return put(m.fits, { ...w, n: yearsWord(worth) })
 }
 
-/** Somewhere that has this step. Close to home seven times in ten, when there is anything close to home. */
-function placeFor(life: Life, def: CareerDef, level: number, rng: Rng, kind?: AeroKind) {
+/** What to go by when somebody who hires looks at you. level is a step where you work now, or a row of the plain ladder when you work somewhere else. */
+function worthFor(life: Life, careerId: string, level: number): number {
+  const mine = jobWorth(life, careerId)
+  if (mine === null) return worthOfRow(careerId, level)
+  const job = life.career.job!
+  return level > job.level ? stepAfter(employerOf(job.employer), careerId, job.level)?.from ?? mine : mine
+}
+/** Somebody who is hiring. Close to home seven times in ten, when there is anything close to home. */
+function placeFor(life: Life, def: CareerDef, level: number, rng: Rng, kind?: AeroKind, only?: AeroEmployer) {
   // Nor the one that just let you go
   const last = life.career.history.at(-1)
   const here = life.career.job?.employer ?? (last?.to === life.age ? last.employer : undefined)
-  const fits = (k: AeroKind) => AERO.employers.filter(e => e.kind === k && topStep(e, def.id) >= level && e.name !== here)
-  const pool = kind ? def.pools.find(p => p.pool === `aero_${kind}`)! : rng.weighted(def.pools.filter(p => fits(kindOfPool(p.pool)!).length), p => p.weight)
-  // The only place with a step that high may be the one you just left. Then it is there or nowhere
-  const found = fits(kindOfPool(pool.pool)!)
-  const list = found.length ? found : AERO.employers.filter(e => e.kind === kindOfPool(pool.pool) && topStep(e, def.id) >= level)
+  const pool = def.pools.find(p => p.pool === `aero_${only?.kind ?? kind}`) ?? rng.weighted(def.pools, p => p.weight)
+  const every = AERO.employers.filter(e => e.kind === kindOfPool(pool.pool))
+  // The only one of its type may be the one you just left. Then it is there or nowhere
+  const away = every.filter(e => !here || employerOf(here) !== e || !e.name)
+  const list = only ? [only] : away.length ? away : every
   const near = list.filter(e => e.cities.includes(life.city))
   const e = near.length && rng.chance(0.7) ? rng.pick(near) : rng.pick(list)
   const city = e.cities.includes(life.city) ? life.city : rng.pick(e.cities)
-  return { pool, city, employer: e.centers ? `${e.name} ${e.centers[city]}` : e.name || rng.pick(AERO.startups.filter(s => s !== here)) }
+  return { pool, city, level: landAt(e, def.id, worthFor(life, def.id, level)).level, employer: e.centers ? `${e.name} ${e.centers[city]}` : e.name || rng.pick(AERO.startups.filter(s => s !== here)) }
 }
 export const aeroSpot = placeFor
-/** One opening from every sort of employer, so the choice is about how you want to live. */
+/** Every company in the field, each at the step that fits you there, so picking one is a type and then a name. */
 export function aeroOpenings(life: Life, def: CareerDef, rng: Rng): Opening[] {
   const job = life.career.job
   const same = job?.careerId === def.id
   const best = bestLevel(life, def)
   if (best.standing.status === 'no' && !same) return []
-  const level = same ? Math.max(best.standing.status === 'no' ? 0 : best.level, job!.level) : best.level
-  const kinds = rng.shuffle(Object.keys(AERO.kinds) as AeroKind[]).slice(0, def.id === 'aerospace' ? 5 : 2)
-  return kinds.flatMap(k => {
-    const top = Math.max(...AERO.employers.filter(e => e.kind === k).map(e => topStep(e, def.id)))
-    if (same && top < job!.level) return []
-    return [makeOpening(life, def, Math.min(level, top), rng, null, k)]
+  const mine = same ? jobWorth(life, def.id)! : -1
+  const worth = Math.max(best.standing.status === 'no' ? 0 : worthOfRow(def.id, best.level), mine)
+  return AERO.employers.filter(e => !job || !isAero(job.careerId) || !e.name || employerOf(job.employer) !== e).map(e => {
+    const spot = placeFor(life, def, 0, rng, undefined, e)
+    return makeOpening(life, def, 0, rng, null, undefined, { ...spot, level: landAt(e, def.id, worth).level })
   })
 }
 export const hands = (life: Life) => (life.memory.flags.aero_hands ?? 0) + (life.edu.internships.includes('aerospace') ? 1 : 0)
@@ -115,7 +156,7 @@ export function aeroNeeds(life: Life, o: Pick<Opening, 'careerId' | 'level'> & {
   }
   return out
 }
-const needsClear = (kind: AeroKind, careerId: string, level: number) => AERO.kinds[kind].clear !== null && (careerId === 'aerospace' ? level >= AERO.kinds[kind].clear! : careerId === 'aerospace_mgmt' && level >= 1)
+const needsClear = (kind: AeroKind, careerId: string, level: number) => AERO.kinds[kind].clear !== null && (careerId === 'aerospace' ? level >= AERO.kinds[kind].clear! : careerId === 'aerospace_mgmt' && level >= 2)
 /** The part of a promotion that is about where you work. */
 export function promoNeeds(life: Life, level: number): Need[] {
   const job = life.career.job!
@@ -149,7 +190,10 @@ export function joinAero(life: Life, old: Pick<Job, 'careerId' | 'level' | 'empl
   const a = aeroOf(life)
   const e = employerOf(job.employer)
   const rng = stream(life, 'aerojoin', life.count)
-  if (job.careerId === 'aerospace') a.step = Math.max(a.step, job.level)
+  // The best step you have held, in this company's words
+  const was = old && isAero(old.careerId) ? employerOf(old.employer) : null
+  const before = was && was !== e ? landAt(e, 'aerospace', stepAt(was, 'aerospace', Math.min(a.step, topStep(was, 'aerospace')))!.from).level : Math.min(a.step, topStep(e, 'aerospace'))
+  a.step = job.careerId === 'aerospace' ? Math.max(was ? before : 0, job.level) : before
   if (!quiet) {
     const note = titleNote(life, job, old)
     if (note) say(life, 'work', note)
@@ -439,12 +483,6 @@ export function aeroYear(life: Life) {
       a.step = Math.max(a.step, job!.level)
       a.away = 0
     } else a.away++
-    const e = employerOf(job!.employer)
-    if (e.early && job!.careerId === 'aerospace' && job!.level === 0 && job!.title === e.titles[0]) {
-      job!.title = e.early.title
-      job!.pay = Math.max(job!.pay, Math.round(e.early.pay * (payBand(life, 'aerospace', 0, life.city)[1] / aeroRow(life, 'aerospace', 0)[1])))
-      tell(life, 3, 'good', fresh(life, rng, AERO.lines.early))
-    }
   }
   clearYear(life, a, rng)
   if (a.school) schoolDone(life, a, inIt, rng)
@@ -495,12 +533,19 @@ function missionYear(life: Life, a: Aero, rng: Rng) {
 
 // ---- Moves ----
 export interface Move { id: string; name: string; detail: string; standing: Standing }
-/** Which seat in management your step on the technical side is worth. */
-const leadLevel = (step: number) => (step >= 5 ? 2 : step === 4 ? 1 : 0)
+/** Which seat in management your step on the technical side is worth here. */
+function leadLevel(life: Life): number {
+  const job = life.career.job!
+  const e = employerOf(job.employer)
+  const row = ruleRow(e, 'aerospace', job.level)
+  return landAt(e, 'aerospace_mgmt', row >= 5 ? 2 : row === 4 ? 1 : 0).level
+}
+/** Far enough up that somebody asks about the other ladder. */
+const canLead = (job: Job) => ruleRow(employerOf(job.employer), 'aerospace', job.level) >= 2
 export function leadStanding(life: Life): Standing {
   const m = AERO.moves.lead
   const job = life.career.job!
-  const to = leadLevel(job.level)
+  const to = leadLevel(life)
   return rule([atLeast('Years in aerospace', m.years, life.career.exp.aerospace ?? 0, 0, whole), atLeast('Performance', m.perf, life.career.perf, 0, whole, 'Work Harder raises it every year.'), ...aeroNeeds(life, { careerId: 'aerospace_mgmt', level: to, pool: job.pool }).filter(n => n.label === 'Security clearance')])
 }
 export const classIn = (life: Life) => { const every = AERO.moves.astronaut.every; return (every - ((life.turn + (life.seed % every)) % every)) % every }
@@ -518,7 +563,7 @@ export function aeroMoves(life: Life): Move[] {
   const out: Move[] = []
   const add = (id: string, x: { name: string; detail: string }, needs: Need[]) => out.push({ id, name: x.name, detail: x.detail, standing: rule(needs) })
   const has = (id: string) => life.edu.degrees.some(d => d.schoolType === id)
-  if (job?.careerId === 'aerospace' && job.level >= 2) add('lead', m.lead, leadStanding(life).needs)
+  if (job?.careerId === 'aerospace' && canLead(job)) add('lead', m.lead, leadStanding(life).needs)
   if (job?.careerId === 'aerospace_mgmt') add('bench', m.bench, [])
   if (job && isAero(job.careerId)) {
     const kind = aeroKind(life)!
@@ -589,7 +634,7 @@ export function aeroMove(life: Life, id: string): string | null {
   // Two ladders, and what it costs to change over
   const to: Path = what === 'lead' ? 'aerospace_mgmt' : 'aerospace'
   const top = topStep(employerOf(job.employer), to)
-  const level = to === 'aerospace_mgmt' ? leadLevel(job.level) : clamp(a.step - (a.away >= AERO.moves.bench.away ? 1 : 0), 0, top)
+  const level = to === 'aerospace_mgmt' ? leadLevel(life) : clamp(a.step - (a.away >= AERO.moves.bench.away ? 1 : 0), 0, top)
   const x = to === 'aerospace_mgmt' ? AERO.moves.lead : AERO.moves.bench
   Object.assign(job, { careerId: to, level, yearsAtLevel: 0 })
   delete job.seat
@@ -609,13 +654,13 @@ export function aeroMove(life: Life, id: string): string | null {
 /** Asked once, when both ladders are really open. */
 function forkCard(life: Life, a: Aero) {
   const job = life.career.job
-  if (!job || job.careerId !== 'aerospace' || job.level < 2 || 'aero_fork' in life.memory.flags || leadStanding(life).status !== 'ready' || life.pending.length > 1) return
+  if (!job || job.careerId !== 'aerospace' || !canLead(job) || 'aero_fork' in life.memory.flags || leadStanding(life).status !== 'ready' || life.pending.length > 1) return
   life.memory.flags.aero_fork = life.turn
   const c = AERO.cards.fork as Words
   const e = employerOf(job.employer)
-  const to = leadLevel(job.level)
-  const next = e.titles[job.level + 1]
-  const w: Words = { boss: job.boss.split(' ')[0], top: withArticle(e.titles[e.titles.length - 1]), next: next ? withArticle(next) : 'at another company', lead: withArticle(aeroTitle(life, 'aerospace_mgmt', to)), pay: money(round(Math.max(job.pay * 1.03, band(payBand(life, 'aerospace_mgmt', to, life.city), 0.2)), 1000)) }
+  const to = leadLevel(life)
+  const next = e.ladder[job.level + 1]?.title
+  const w: Words = { boss: job.boss.split(' ')[0], top: withArticle(e.ladder.at(-1)!.title), next: next ? withArticle(next) : 'at another company', lead: withArticle(aeroTitle(life, 'aerospace_mgmt', to)), pay: money(round(Math.max(job.pay * 1.03, band(payBand(life, 'aerospace_mgmt', to, life.city), 0.2)), 1000)) }
   a.step = Math.max(a.step, job.level)
   life.pending.push({ id: uid(life, 'p'), kind: 'aero', title: c.title, text: put(c.text, w), options: ['tech', 'lead', 'later'].map(id => ({ id, label: c[id], detail: put(c[`${id}Note`], w) })), data: { what: 'fork' } })
 }
@@ -623,10 +668,10 @@ function forkCard(life: Life, a: Aero) {
 export function chiefCard(life: Life) {
   const job = life.career.job
   const a = life.career.aero
-  if (!job || !a || job.careerId !== 'aerospace_mgmt' || job.level !== 3 || a.chief) return
+  if (!job || !a || job.careerId !== 'aerospace_mgmt' || job.level !== CHIEF || a.chief) return
   a.chief = 'chief'
   const c = AERO.cards.chief as Words
-  const pair = employerOf(job.employer).lead[3] as string[]
+  const pair = stepAt(employerOf(job.employer), 'aerospace_mgmt', CHIEF)!.title as string[]
   life.pending.push({ id: uid(life, 'p'), kind: 'aero', title: c.title, text: put(c.text, { program: a.program?.name ?? 'next program' }), options: [{ id: 'chief', label: pair[0], detail: c.chiefNote }, { id: 'director', label: pair[1], detail: c.directorNote }], data: { what: 'chief' } })
 }
 export function aeroChoose(life: Life, what: string, option: string): string | null {
@@ -690,10 +735,9 @@ export function aeroFx(life: Life, fx: NonNullable<Fx['aero']>, words: Words, rn
   if (fx.join && job && isAero(job.careerId)) {
     const e = AERO.employers.find(x => x.id === 'startup')!
     say(life, 'choice', `You left ${job.employer} for ${words.startup}.`)
-    const level = Math.min(job.level, topStep(e, job.careerId))
-    const o = makeOpening(life, careerById(job.careerId), level, rng, null, 'startup')
-    const city = e.cities.includes(life.city) ? life.city : rng.pick(e.cities)
-    takeJob(life, { ...o, employer: words.startup, title: aeroTitle(life, job.careerId, level, words.startup), city, pay: round(band(payBand(life, job.careerId, level, city, null, words.startup), 0.45), 250) })
+    const spot = placeFor(life, careerById(job.careerId), job.level, rng, undefined, e)
+    const o = makeOpening(life, careerById(job.careerId), job.level, rng, null, undefined, { ...spot, employer: words.startup })
+    takeJob(life, { ...o, pay: round(band(payBand(life, job.careerId, o.level, o.city, null, words.startup), 0.45), 250) })
   }
 }
 /** Where you could live for it, in words. */

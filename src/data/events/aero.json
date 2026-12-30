@@ -2,21 +2,391 @@
   "source": "tuning",
   "events": [
     {
+      "id": "aero_gust_shelf",
+      "title": "The bump at cruise",
+      "tone": "mixed",
+      "weight": 2,
+      "topic": "aero",
+      "when": {
+        "track": ["aero_aerodynamics"],
+        "aero": {
+          "build": ["aircraft"]
+        }
+      },
+      "terms": ["buffet"],
+      "text": "In the last flight data the {program} shakes a little at its best cruise speed. It is buffet, and it is small. The airline would fly there for eleven hours at a time.",
+      "choices": [
+        {
+          "label": "Reshape the top of the wing where it starts",
+          "detail": "Eight weeks, and new parts",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "You took a sixteenth of an inch off one curve. The shake moved up past any speed they will fly. A flight attendant would never know there was a problem, which is the point.",
+              "fx": {
+                "perf": 5,
+                "aero": {"judge": 5, "health": 6},
+                "stats": {"stress": 5}
+              }
+            },
+            {
+              "p": 0.3,
+              "text": "The shake moved, and so did the fuel burn. You spent eight more weeks getting the fuel back.",
+              "fx": {
+                "aero": {"judge": 3, "health": -3},
+                "stats": {"stress": 7}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Slow the cruise by one percent",
+          "detail": "It is quieter there",
+          "outcomes": [
+            {
+              "text": "The airline did the math on eleven hours and one percent, and asked for money off. It flies smooth, and it is your name on the discount.",
+              "fx": {
+                "perf": -6,
+                "aero": {"judge": 1, "health": 6}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Sit in the last row on the next flight",
+          "detail": "Find out what it feels like",
+          "outcomes": [
+            {
+              "text": "Your coffee had rings in it for four hours. You brought the cup to the meeting, and nobody argued about the eight weeks.",
+              "fx": {
+                "perf": 3,
+                "aero": {"judge": 4, "health": 4}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aero_scale_model",
+      "title": "The small one flew fine",
+      "tone": "mixed",
+      "weight": 2,
+      "topic": "aero",
+      "when": {
+        "track": ["aero_aerodynamics"]
+      },
+      "terms": ["wind tunnel"],
+      "text": "You tested the {noun} in the wind tunnel at one twentieth the size, and it was perfect. {coworker} asks how you know the big one will do the same. Air does not shrink when you shrink the model.",
+      "choices": [
+        {
+          "label": "Pay for a week in the big pressurized tunnel",
+          "detail": "$400,000, and it is booked until fall",
+          "outcomes": [
+            {
+              "p": 0.65,
+              "text": "At full pressure the tail lost a tenth of its bite. You made it bigger on paper, where that costs a pencil.",
+              "fx": {
+                "perf": 6,
+                "aero": {"judge": 5, "health": 8},
+                "stats": {"stress": 4}
+              }
+            },
+            {
+              "p": 0.35,
+              "text": "It matched the small one almost exactly. Somebody upstairs called it a $400,000 yes. You slept fine.",
+              "fx": {
+                "perf": 1,
+                "aero": {"judge": 3, "health": 4}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Correct the numbers the way the books say",
+          "detail": "Most people do",
+          "outcomes": [
+            {
+              "p": 0.6,
+              "text": "The books were right. You wrote down how sure you were, and the first flight landed inside your line.",
+              "fx": {
+                "perf": 3,
+                "aero": {"judge": 2, "health": 3}
+              }
+            },
+            {
+              "p": 0.4,
+              "text": "The books were written about a different shape. The tail was too small, and you found out in the air, with a pilot who was very calm about it.",
+              "fx": {
+                "perf": -5,
+                "aero": {"judge": 2, "health": -10},
+                "stats": {"stress": 7}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aero_old_wing_data",
+      "title": "The report from 1962",
+      "tone": "good",
+      "weight": 2,
+      "topic": "aero",
+      "when": {
+        "track": ["aero_aerodynamics"],
+        "aero": {
+          "stage": ["concept", "design"]
+        }
+      },
+      "terms": ["CFD"],
+      "text": "Three weeks of CFD say your wing shape is new. Then a librarian sends you a scanned report with a coffee ring on it. Somebody tested almost the same wing sixty years ago and wrote, by hand, \"Do not use with flaps.\"",
+      "choices": [
+        {
+          "label": "Run their exact shape and see if you get their answer",
+          "detail": "Two days",
+          "outcomes": [
+            {
+              "text": "You got their answer to three digits. Then you put the flaps down and watched the lift fall off a table. You changed the flaps, and put their names in your report.",
+              "fx": {
+                "perf": 5,
+                "aero": {"judge": 6, "health": 6}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Your wing is a little different. Keep going",
+          "detail": "They had slide rules",
+          "outcomes": [
+            {
+              "p": 0.35,
+              "text": "It was different enough. You never found out what bothered them.",
+              "fx": {
+                "aero": {"judge": 1, "health": 2}
+              }
+            },
+            {
+              "p": 0.65,
+              "text": "It was not different enough. In the review a retired engineer in the second row asked if you had seen a report with a coffee ring on it.",
+              "fx": {
+                "perf": -4,
+                "aero": {"judge": 2, "health": -8},
+                "stats": {"stress": 5}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aero_cold_start_night",
+      "title": "It will not light cold",
+      "tone": "mixed",
+      "weight": 2,
+      "topic": "aero",
+      "when": {
+        "track": ["aero_propulsion"]
+      },
+      "terms": ["purge"],
+      "text": "The engine lights every time in the afternoon. At 5 a.m. it is 20 degrees out, and it has failed twice. {coworker} thinks there is frost in a line, and that a longer purge with dry gas would clear it.",
+      "choices": [
+        {
+          "label": "Cool one line on a bench and look inside",
+          "detail": "Three days",
+          "outcomes": [
+            {
+              "text": "There was a plug of ice the size of a pea, in a corner nobody had drawn. You moved the corner. It lights at 5 a.m. now.",
+              "fx": {
+                "perf": 5,
+                "aero": {"judge": 5, "health": 9},
+                "stats": {"stress": 4}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Try the longer purge tomorrow morning",
+          "detail": "It costs nothing",
+          "outcomes": [
+            {
+              "p": 0.55,
+              "text": "It lit. {coworker} did not say a word, and bought breakfast.",
+              "fx": {
+                "perf": 3,
+                "aero": {"judge": 2, "health": 5}
+              }
+            },
+            {
+              "p": 0.45,
+              "text": "It failed a third time, and now the igniter is wet. You did the bench test on Thursday anyway.",
+              "fx": {
+                "aero": {"judge": 2, "health": -3},
+                "stats": {"stress": 5}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Only run it after lunch",
+          "detail": "It works after lunch",
+          "outcomes": [
+            {
+              "text": "The customer flies at dawn. They reminded you of that, politely, in a meeting with nineteen people in it.",
+              "fx": {
+                "perf": -4,
+                "aero": {"judge": -3, "health": -5}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aero_tank_slosh_pressure",
+      "title": "The tank runs out early",
+      "tone": "mixed",
+      "weight": 2,
+      "topic": "aero",
+      "when": {
+        "track": ["aero_propulsion"]
+      },
+      "terms": ["turbopump"],
+      "text": "There were 300 pounds of fuel left when the engine quit. The last of it swirled like water in a bathtub drain, and the turbopump swallowed gas instead.",
+      "choices": [
+        {
+          "label": "Put a cross of metal over the drain",
+          "detail": "Four pounds, and you test it with water first",
+          "outcomes": [
+            {
+              "text": "You filmed it in a clear plastic tank in the parking lot. No swirl. The next run stopped with eleven pounds left, right where you said.",
+              "fx": {
+                "perf": 6,
+                "aero": {"judge": 5, "health": 7}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Shut it down a little sooner every time",
+          "detail": "Safe, and 300 pounds wasted",
+          "outcomes": [
+            {
+              "text": "The engine never quits early now, because you quit first. The payload team would like their 300 pounds.",
+              "fx": {
+                "perf": -2,
+                "aero": {"judge": 1, "health": 1}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Speed up the pump inlet and pull harder",
+          "detail": "It might clear the gas",
+          "outcomes": [
+            {
+              "p": 0.35,
+              "text": "It cleared it. You do not fully know why, and you wrote that down.",
+              "fx": {
+                "perf": 2,
+                "aero": {"judge": 1, "health": 4}
+              }
+            },
+            {
+              "p": 0.65,
+              "text": "It pulled more gas, faster. The pump screamed for half a second and is now four pieces.",
+              "fx": {
+                "perf": -5,
+                "aero": {"judge": 2, "health": -9},
+                "stats": {"stress": 7}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aero_cooling_hole",
+      "title": "One blocked hole",
+      "tone": "mixed",
+      "weight": 2,
+      "topic": "aero",
+      "when": {
+        "track": ["aero_propulsion"],
+        "aero": {
+          "stage": ["detail", "build", "flight"]
+        }
+      },
+      "terms": ["injector"],
+      "text": "The injector has 800 tiny holes. After cleaning, a technician counts light coming through 799. Behind the dark one, the wall gets no cooling. The run is tomorrow and the spare is in Ohio.",
+      "choices": [
+        {
+          "label": "Clear it tonight, one hole, by hand",
+          "detail": "A wire thinner than a hair",
+          "outcomes": [
+            {
+              "p": 0.7,
+              "text": "It took the technician two hours and a magnifier. A curl of metal came out, smaller than an eyelash. You wrote both names on the log.",
+              "fx": {
+                "perf": 5,
+                "aero": {"judge": 4, "health": 6}
+              }
+            },
+            {
+              "p": 0.3,
+              "text": "The wire broke off inside. You called Ohio at 11 p.m. and lost six days.",
+              "fx": {
+                "aero": {"judge": 2, "health": -3},
+                "stats": {"stress": 6}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Wait for the spare",
+          "detail": "Six days",
+          "outcomes": [
+            {
+              "text": "The spare had 800. You counted them yourself, twice, with a flashlight behind it.",
+              "fx": {
+                "perf": 1,
+                "aero": {"judge": 4, "health": 3}
+              }
+            }
+          ]
+        },
+        {
+          "label": "Run it. It is one hole in 800",
+          "detail": "The margins are good",
+          "outcomes": [
+            {
+              "text": "There is a brown stripe down the wall now, exactly as wide as one hole. The next one would have gone through.",
+              "fx": {
+                "perf": -5,
+                "aero": {"judge": -2, "health": -10},
+                "stats": {"stress": 6}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "aero_tunnel_gap",
       "title": "The tunnel disagrees",
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_aerodynamics"], "aero": {"stage": ["design", "detail"]}},
-      "terms": ["CFD", "wind tunnel", "angle of attack"],
-      "text": "Your CFD said one thing. The wind tunnel says 6 percent less lift at the same angle of attack. The model for the {program} is still warm. {coworker} says, \"One of these is wrong, and the review is in three weeks.\"",
+      "terms": ["wind tunnel"],
+      "text": "Your computer model said one thing. The wind tunnel says 6 percent less lift. The model for the {program} is still warm. {coworker} says, \"One of these is wrong, and the review is in three weeks.\"",
       "choices": [
         {
           "label": "Believe the tunnel and fix the computer model",
           "detail": "Three weeks of late nights",
           "outcomes": [
             {
-              "text": "It was the turbulence model. You had picked the one everybody picks. The new runs landed on top of the tunnel data, and now people bring you theirs to check.",
+              "text": "It was a setting for rough air. You had picked the one everybody picks. The new runs landed on top of the tunnel data, and now people bring you theirs to check.",
               "fx": {"perf": 4, "aero": {"judge": 5, "health": 8}, "stats": {"stress": 6}}
             }
           ]
@@ -57,10 +427,10 @@
       "topic": "aero",
       "when": {"track": ["aero_aerodynamics"], "aero": {"build": ["aircraft"]}},
       "terms": ["drag count"],
-      "text": "Drag on the {program} came in twelve counts high. A drag count is tiny, but the customer pays for range, and twelve of them is 90 miles. Everyone has a favorite place to blame.",
+      "text": "The {program} came in twelve counts high. A drag count is tiny, but the customer pays for range, and twelve of them is 90 miles. Everyone has a favorite place to blame.",
       "choices": [
         {
-          "label": "Build the drag tally, part by part",
+          "label": "Build the tally, part by part",
           "detail": "Slow, and it names names",
           "outcomes": [
             {
@@ -96,12 +466,12 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_aerodynamics"], "aero": {"stage": ["design", "detail", "build"]}},
-      "terms": ["separation", "angle of attack"],
-      "text": "At high angle of attack the flow separates on the outer wing first. That means the {noun} would drop a wing right when the pilot needs it level. In the tunnel you can see the threads of yarn turn around and point the wrong way.",
+      "terms": ["separation"],
+      "text": "When the nose comes up, the air lets go of the outer wing first. That is separation. That means the {noun} would drop a wing right when the pilot needs it level. In the tunnel you can see the threads of yarn turn around and point the wrong way.",
       "choices": [
         {
           "label": "Add small fences and vanes to hold the flow on",
-          "detail": "Cheap, a little drag",
+          "detail": "Cheap, and it costs a little fuel",
           "outcomes": [
             {
               "text": "Six little fins the size of playing cards, and the yarn lay down. Pilots will never know your name, and they will be fine.",
@@ -111,7 +481,7 @@
         },
         {
           "label": "Twist the wing and do it right",
-          "detail": "New tooling, new loads",
+          "detail": "New tooling, and structures starts over",
           "outcomes": [
             {
               "text": "Structures did not speak to you for a month. The wing stalls from the root now, gently, the way the book says.",
@@ -172,7 +542,7 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_aerodynamics"]},
-      "terms": ["CFD", "mesh"],
+      "terms": ["mesh"],
       "text": "{boss} needs a number by Friday. A clean answer takes the cluster two weeks. You could run a rough one with a mesh so coarse you can count the boxes.",
       "choices": [
         {
@@ -271,8 +641,8 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_structures"], "aero": {"stage": ["detail", "build"]}},
-      "terms": ["margin of safety", "negative margin"],
-      "text": "It is 9 at night, and the margin of safety on a bracket came out at minus 0.04. A negative margin means it fails the rules. The drawing was released in March. Forty of them are on a shelf with green tags.",
+      "terms": ["margin of safety"],
+      "text": "It is 9 at night, and the margin of safety on a bracket came out at minus 0.04. Anything below zero fails the rules. The drawing was released in March. Forty of them are on a shelf with green tags.",
       "choices": [
         {
           "label": "Call {bossFirst} tonight",
@@ -285,7 +655,7 @@
           ]
         },
         {
-          "label": "Go back through the loads first",
+          "label": "Go back through the forces first",
           "detail": "You might be too careful",
           "outcomes": [
             {
@@ -295,7 +665,7 @@
             },
             {
               "p": 0.45,
-              "text": "The loads were right. You told {bossFirst} on Wednesday and got asked about Monday.",
+              "text": "The forces were right. You told {bossFirst} on Wednesday and got asked about Monday.",
               "fx": {"perf": -2, "aero": {"judge": 2, "health": 3}, "stats": {"stress": 6}}
             }
           ]
@@ -319,8 +689,8 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_structures"], "aero": {"stage": ["build", "flight", "service"]}},
-      "terms": ["fatigue crack", "fastener hole"],
-      "text": "An inspector sends you a photo of a fatigue crack at a fastener hole. It is 0.08 inches long. Your math says it should not be there for another ten years.",
+      "terms": ["fatigue crack"],
+      "text": "An inspector sends you a photo of a fatigue crack at a bolt hole. It is 0.08 inches long. Your math says it should not be there for another ten years.",
       "choices": [
         {
           "label": "Ground the test article and look at every hole",
@@ -338,7 +708,7 @@
           "outcomes": [
             {
               "p": 0.6,
-              "text": "A cleaner hole and a bigger fastener. You checked it every ten flights for a year, and it stayed quiet.",
+              "text": "A cleaner hole and a bigger bolt. You checked it every ten flights for a year, and it stayed quiet.",
               "fx": {"perf": 4, "aero": {"judge": 3, "health": 3}}
             },
             {
@@ -357,8 +727,8 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_structures"]},
-      "terms": ["delamination", "composite", "ultrasonic"],
-      "text": "Somebody at {supplier} dropped a wrench on a composite panel and said nothing. The paint is perfect. The ultrasonic scan shows a delamination the size of a dinner plate.",
+      "terms": ["delamination"],
+      "text": "Somebody at {supplier} dropped a wrench on a carbon fiber panel and said nothing. The paint is perfect. The scan shows a delamination the size of a dinner plate.",
       "choices": [
         {
           "label": "Scrap the panel",
@@ -405,6 +775,7 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_structures"], "aero": {"stage": ["detail", "build"]}},
+      "terms": ["loads"],
       "text": "The loads team sent an update. The tail of the {program} now carries 11 percent more than the number you designed to. Your drawings went out six weeks ago. The email ends with \"sorry.\"",
       "choices": [
         {
@@ -444,7 +815,7 @@
       "topic": "aero",
       "when": {"track": ["aero_structures"], "aero": {"stage": ["design", "detail"]}},
       "terms": ["margin of safety"],
-      "text": "You are eleven pounds over on the frame. The chief says find it. You could thin the web on a part with a margin of plus 0.09, or change the metal, which costs $300 a pound.",
+      "text": "You are eleven pounds over on the frame. The chief says find it. You could thin the web on a part with a margin of safety of plus 0.09, or change the metal, which costs $300 a pound.",
       "choices": [
         {
           "label": "Spend the money and keep the strength",
@@ -462,10 +833,10 @@
           "outcomes": [
             {
               "p": 0.55,
-              "text": "It passed the static test with a sound like a door closing. Everybody breathed.",
+              "text": "It passed the pull test with a sound like a door closing. Everybody breathed.",
               "fx": {"perf": 6, "aero": {"judge": 2, "health": 2}, "stats": {"stress": 5}}
             },
-            {"p": 0.45, "text": "The loads grew the next spring and the part had nothing left to give.", "fx": {"perf": -4, "aero": {"judge": 1, "health": -9}}}
+            {"p": 0.45, "text": "The forces grew the next spring and the part had nothing left to give.", "fx": {"perf": -4, "aero": {"judge": 1, "health": -9}}}
           ]
         },
         {
@@ -473,7 +844,7 @@
           "detail": "They keep some back",
           "outcomes": [
             {
-              "text": "They had a mass margin for exactly this. You used some of theirs, and you owe somebody a favor.",
+              "text": "They had some set aside for exactly this. You used some of theirs, and you owe somebody a favor.",
               "fx": {"aero": {"health": -2, "judge": 2}, "network": 3, "perf": 2}
             }
           ]
@@ -487,8 +858,8 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_structures"], "aero": {"build": ["aircraft"], "stage": ["build"]}},
-      "terms": ["static test", "limit load"],
-      "text": "Static test. The jacks bend the {program}'s wing up until it looks wrong. It has to hold 150 percent of limit load. At 148 there is a bang you feel in your shoes, and then nothing moves.",
+      "terms": ["limit load"],
+      "text": "The strength test. The jacks bend the {program}'s wing up until it looks wrong. It has to hold 150 percent of limit load. At 148 there is a bang you feel in your shoes, and then nothing moves.",
       "choices": [
         {
           "label": "Stop, and find out what broke before anyone talks",
@@ -514,11 +885,11 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_propulsion"], "aero": {"build": ["rocket", "engine"], "stage": ["detail", "build"]}},
-      "terms": ["combustion instability", "baffles", "injector"],
-      "text": "Combustion instability. On the plot it is one clean line climbing at 2,100 hertz. In the test cell it was a scream, and it took a bite out of the injector in four tenths of a second.",
+      "terms": ["combustion instability"],
+      "text": "Combustion instability. On the plot it is one clean line climbing at 2,100 hertz. In the test cell it was a scream, and it took a bite out of the metal in four tenths of a second.",
       "choices": [
         {
-          "label": "Add baffles and test it at small scale first",
+          "label": "Add dividers and test it at small scale first",
           "detail": "Months, and it is what works",
           "outcomes": [
             {
@@ -528,13 +899,13 @@
           ]
         },
         {
-          "label": "Change the injector pattern and go again",
+          "label": "Change how the fuel sprays in and go again",
           "detail": "Faster, a bit of a guess",
           "outcomes": [
             {"p": 0.45, "text": "The third pattern was quiet. You can explain most of why.", "fx": {"perf": 7, "aero": {"judge": 3, "health": 7}}},
             {
               "p": 0.55,
-              "text": "The third pattern ate the fourth injector. You have a shelf of them now.",
+              "text": "The third pattern ate its fourth plate. You have a shelf of them now.",
               "fx": {"perf": -3, "aero": {"judge": 2, "health": -7, "slip": 1}, "stats": {"stress": 6}}
             }
           ]
@@ -559,7 +930,7 @@
       "topic": "aero",
       "when": {"track": ["aero_propulsion"], "aero": {"build": ["rocket", "engine"]}},
       "terms": ["turbopump"],
-      "text": "After the run you cut open the filter and there is glitter in it. The turbopump bearing is wearing. It finished the test and every number was green.",
+      "text": "After the run you cut open the filter and there is glitter in it. Something inside the turbopump is wearing. It finished the test and every number was green.",
       "choices": [
         {
           "label": "Tear it down before the next run",
@@ -577,7 +948,7 @@
           "outcomes": [
             {
               "p": 0.55,
-              "text": "It ran, and the limit never tripped. You got the data and tore it down after. The bearing was worse than you liked.",
+              "text": "It ran, and the limit never tripped. You got the data and tore it down after. The wear was worse than you liked.",
               "fx": {"perf": 5, "aero": {"judge": 2, "health": 3}, "stats": {"stress": 7}}
             },
             {
@@ -626,11 +997,11 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_propulsion"], "aero": {"build": ["rocket", "craft"], "stage": ["build", "flight"]}},
-      "terms": ["hot fire", "purge", "scrub"],
+      "terms": ["hot fire"],
       "text": "It is 4 a.m., and the hot fire is at 9. A valve is leaking: two bubbles a minute in the soap. The limit is one. There are forty people in the parking lot with donuts.",
       "choices": [
         {
-          "label": "Scrub it and change the valve",
+          "label": "Call it off and change the valve",
           "detail": "Everyone goes home",
           "outcomes": [
             {
@@ -660,7 +1031,7 @@
           "detail": "It is two bubbles",
           "outcomes": [
             {
-              "text": "The test director looked at you for a long second and scrubbed it. \"Probably\" is a word you do not use anymore.",
+              "text": "The test director looked at you for a long second and called it off. \"Probably\" is a word you do not use anymore.",
               "fx": {"perf": -5, "aero": {"judge": 1}, "stats": {"reputation": -3, "stress": 4}}
             }
           ]
@@ -674,8 +1045,8 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_propulsion"], "aero": {"build": ["engine"], "stage": ["build", "service"]}},
-      "terms": ["thermal barrier coating", "borescope"],
-      "text": "The borescope went up the engine and showed you bare metal on six turbine blades. The thermal barrier coating is gone in patches. Without it the blade is running about 200 degrees too hot.",
+      "terms": ["thermal barrier coating"],
+      "text": "A camera on a cable went up the engine and showed you bare metal on six turbine blades. The thermal barrier coating is gone in patches. Without it the blade is running about 200 degrees too hot.",
       "choices": [
         {
           "label": "Pull the engine and section a blade",
@@ -713,11 +1084,11 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_propulsion"], "aero": {"build": ["rocket"], "stage": ["design", "detail", "build"]}},
-      "terms": ["specific impulse", "injector"],
+      "terms": ["specific impulse"],
       "text": "The engine is three seconds short on specific impulse, which is a rocket's gas mileage. Three seconds is 400 pounds of payload on the {program}. Everybody upstairs can do that math.",
       "choices": [
         {
-          "label": "Find it in the injector, a little at a time",
+          "label": "Find it in the spray pattern, a little at a time",
           "detail": "A long winter",
           "outcomes": [
             {
@@ -783,15 +1154,15 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_gnc"]},
-      "terms": ["IMU", "Kalman filter"],
-      "text": "The IMU on the {program} reads a turn that is not happening. It is a quarter of a degree an hour. In a day it would think it was pointed at the wrong part of the sky.",
+      "terms": ["Kalman filter"],
+      "text": "The motion sensor on the {program} reads a turn that is not happening. It is a quarter of a degree an hour. In a day it would think it was pointed at the wrong part of the sky.",
       "choices": [
         {
           "label": "Blend in a second sensor",
-          "detail": "Retune the whole filter",
+          "detail": "Retune the whole Kalman filter",
           "outcomes": [
             {
-              "text": "The Kalman filter learned who to trust and when. You ran 10,000 cases overnight and read the worst fifty with breakfast.",
+              "text": "It learned who to trust and when. You ran 10,000 cases overnight and read the worst fifty with breakfast.",
               "fx": {"perf": 6, "aero": {"judge": 5, "health": 8}}
             }
           ]
@@ -861,7 +1232,7 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_gnc"]},
-      "terms": ["redundancy", "voting logic"],
+      "terms": ["voting logic"],
       "text": "Three sensors measure the same thing. In the last simulation, two agreed and were wrong. The vote threw out the honest one.",
       "choices": [
         {
@@ -884,7 +1255,7 @@
           "detail": "The risk list has room",
           "outcomes": [
             {
-              "text": "It sat on the risk register for a year, turning from green to yellow by itself.",
+              "text": "It sat on the risk list for a year, turning from green to yellow by itself.",
               "fx": {"aero": {"judge": -3, "health": -7}, "stats": {"stress": 5}}
             }
           ]
@@ -898,7 +1269,7 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_gnc"], "aero": {"stage": ["flight", "service"]}},
-      "terms": ["GNC", "telemetry"],
+      "terms": ["telemetry"],
       "text": "First flight data is in. The {program} rolled twice as fast as the simulation said it would for about a second. Everything worked. Nobody but you has noticed.",
       "choices": [
         {
@@ -932,7 +1303,7 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_gnc"], "aero": {"build": ["rocket", "craft"]}},
-      "terms": ["plume", "GNC"],
+      "terms": ["plume"],
       "text": "The {program} comes down perfectly until the last ten feet, and then the engine kicks up dust and the radar goes blind. In the simulation it lands. In the hangar next to the test pad there is a dented one.",
       "choices": [
         {
@@ -980,39 +1351,12 @@
       ]
     },
     {
-      "id": "aero_gnc_board",
-      "title": "A question from the back row",
-      "tone": "mixed",
-      "weight": 2,
-      "topic": "aero",
-      "when": {"track": ["aero_gnc"]},
-      "terms": ["star tracker", "GNC"],
-      "text": "At the review somebody from another center asks what happens if the star tracker sees the moon. You have an answer for the sun. You do not have one for the moon.",
-      "choices": [
-        {
-          "label": "\"I don't know. I'll have it Thursday.\"",
-          "detail": "Out loud, on the record",
-          "outcomes": [
-            {
-              "text": "You had it Wednesday. It ignores the moon now, and the back row sends you a note every so often.",
-              "fx": {"aero": {"judge": 9}, "stats": {"reputation": 9, "stress": 3}, "network": 5}
-            }
-          ]
-        },
-        {
-          "label": "Talk your way through it",
-          "detail": "You are good at that",
-          "outcomes": [{"text": "They let you finish. Then they asked again, slower.", "fx": {"perf": -7, "aero": {"judge": -4}, "stats": {"reputation": -7, "stress": 5}}}]
-        }
-      ]
-    },
-    {
       "id": "aero_hot_box",
       "title": "94 degrees and climbing",
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_thermal"]},
+      "when": {"track": ["aero_structures"]},
       "terms": ["thermal vacuum"],
       "text": "In thermal vacuum, one box on the {program} is running at 94 degrees Celsius. The limit is 85. In a room it would be fine. In a vacuum there is no air to carry the heat away, so it just sits there and cooks.",
       "choices": [
@@ -1060,8 +1404,8 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_thermal"], "aero": {"build": ["craft", "rocket"], "stage": ["design", "detail"]}},
-      "terms": ["heat shield", "waiver"],
+      "when": {"track": ["aero_structures"], "aero": {"build": ["craft", "rocket"], "stage": ["design", "detail"]}},
+      "terms": ["heat shield"],
       "text": "The heat shield on the {program} has to lose a little of itself on the way down. Your math says a third of an inch would be left. The rule wants half. {coworker} asks if a third is not still \"more than zero.\"",
       "choices": [
         {
@@ -1091,8 +1435,8 @@
           ]
         },
         {
-          "label": "Write a waiver for the third of an inch",
-          "detail": "A signed reason",
+          "label": "Ask them to sign off on the third of an inch",
+          "detail": "In writing, with a reason",
           "outcomes": [{"text": "Four people read it. The fourth one would not sign. You were quietly glad.", "fx": {"aero": {"judge": 1, "health": -5}, "stats": {"stress": 5}}}]
         }
       ]
@@ -1103,7 +1447,7 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_thermal"], "aero": {"build": ["craft"], "stage": ["service", "flight"]}},
+      "when": {"track": ["aero_test"], "aero": {"build": ["craft"], "stage": ["service", "flight"]}},
       "terms": ["telemetry"],
       "text": "On orbit, a fuel line heater on the {program} stopped working. The line is at 9 degrees Celsius and dropping a degree an hour. At 2 the fuel freezes. You have a phone, a model and seven hours.",
       "choices": [
@@ -1141,7 +1485,7 @@
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_thermal"], "aero": {"build": ["aircraft", "engine"]}},
+      "when": {"track": ["aero_structures"], "aero": {"build": ["aircraft", "engine"]}},
       "terms": ["thermal expansion"],
       "text": "One side of the bay on the {program} sits at 160 degrees next to a duct, and the other side freezes. The metal wants to be two different lengths. Something in the middle keeps cracking a seal.",
       "choices": [
@@ -1166,71 +1510,13 @@
       ]
     },
     {
-      "id": "aero_model_sensor",
-      "title": "Your model or the sensor",
-      "tone": "bad",
-      "weight": 2,
-      "topic": "aero",
-      "when": {"track": ["aero_thermal"]},
-      "terms": ["thermocouple"],
-      "text": "One temperature sensor reads 40 degrees lower than your model. Every other sensor agrees with you within 2. The easy answer is a bad sensor.",
-      "choices": [
-        {
-          "label": "Prove it is the sensor before you say so",
-          "detail": "Heat it by itself",
-          "outcomes": [
-            {
-              "text": "It was fine. There was an air gap where there should have been grease. Your model had a perfect joint in it, and nobody builds those.",
-              "fx": {"aero": {"judge": 7, "health": 7}, "perf": 3}
-            }
-          ]
-        },
-        {
-          "label": "Cross it out",
-          "detail": "Everyone has bad sensors",
-          "outcomes": [
-            {
-              "text": "You crossed it out in blue pen. It was the only one telling the truth.",
-              "fx": {"aero": {"judge": -4, "health": -9}, "stats": {"stress": 4}, "perf": -2}
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "aero_battery_cold",
-      "title": "Batteries before breakfast",
-      "tone": "mixed",
-      "weight": 2,
-      "topic": "aero",
-      "when": {"track": ["aero_thermal"]},
-      "text": "The batteries like to live between 10 and 30 degrees. The best radiator for summer makes them freeze in the long shadow season. You can design for one or the other, or pay for a moving part.",
-      "choices": [
-        {
-          "label": "Pay for the louvers",
-          "detail": "Tiny blinds that open by themselves",
-          "outcomes": [
-            {
-              "text": "No motor, just a coil that curls when it warms up. It is the simplest thing you ever designed and the one you are proudest of.",
-              "fx": {"aero": {"judge": 8, "health": 10}, "stats": {"happiness": 3}}
-            }
-          ]
-        },
-        {
-          "label": "Size it for the cold and live with a warm summer",
-          "detail": "No moving parts",
-          "outcomes": [{"text": "It runs at 29.5 every July. You check it every July.", "fx": {"perf": 6, "aero": {"judge": 5, "health": 5}}}]
-        }
-      ]
-    },
-    {
       "id": "aero_ten_thousand",
       "title": "Once in 10,000 runs",
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_avionics"]},
-      "terms": ["race condition", "watchdog"],
+      "when": {"track": ["aero_gnc"]},
+      "terms": ["race condition"],
       "text": "The flight software hangs for 40 milliseconds. It happened once in 10,000 runs, on a Sunday, on one machine. {coworker} reran it all week and it never came back.",
       "choices": [
         {
@@ -1244,17 +1530,17 @@
           ]
         },
         {
-          "label": "Add a watchdog that restarts it",
+          "label": "Add a timer that restarts it",
           "detail": "It treats the symptom",
           "outcomes": [
             {
               "p": 0.6,
-              "text": "The watchdog has never had to bark. You wrote down that you do not know why it hung.",
+              "text": "The timer has never had to go off. You wrote down that you do not know why it hung.",
               "fx": {"perf": 4, "aero": {"judge": 2, "health": 3}}
             },
             {
               "p": 0.4,
-              "text": "It barked in the middle of a review demo. Then you went and found the bug.",
+              "text": "It went off in the middle of a review demo. Then you went and found the bug.",
               "fx": {"perf": -4, "aero": {"judge": 2, "health": -4}, "stats": {"stress": 5}}
             }
           ]
@@ -1272,7 +1558,7 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_avionics"], "aero": {"build": ["craft", "rocket"]}},
+      "when": {"track": ["aero_gnc"], "aero": {"build": ["craft", "rocket"]}},
       "terms": ["single event upset"],
       "text": "The {program} reported a battery at 65,000 volts. It is a single event upset: one particle from the sun went through one chip and flipped one bit. The battery is fine. The computer believed it.",
       "choices": [
@@ -1304,8 +1590,8 @@
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_avionics"], "aero": {"stage": ["flight", "build"]}},
-      "terms": ["code freeze", "regression test"],
+      "when": {"track": ["aero_gnc"], "aero": {"stage": ["flight", "build"]}},
+      "terms": ["code freeze"],
       "text": "It is nine days before {program} flies, and there is a code freeze. {coworker} found a real bug. It only matters if a sensor fails in the first minute. The fix is one line.",
       "choices": [
         {
@@ -1324,7 +1610,7 @@
           "outcomes": [
             {
               "p": 0.6,
-              "text": "The regression tests came back clean at 5 a.m. on day eight. You slept in a chair.",
+              "text": "Every test came back clean at 5 a.m. on day eight. You slept in a chair.",
               "fx": {"perf": 6, "aero": {"judge": 4, "health": 6}, "stats": {"stress": 9}}
             },
             {
@@ -1352,8 +1638,8 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_avionics"]},
-      "terms": ["pinout", "hardware in the loop"],
+      "when": {"track": ["aero_gnc"]},
+      "terms": ["pinout"],
       "text": "You plugged two boxes together for the first time, and one of them started to smell. Pin 14 is power on your drawing and ground on theirs.",
       "choices": [
         {
@@ -1379,43 +1665,13 @@
       ]
     },
     {
-      "id": "aero_box_late",
-      "title": "The box is not coming",
-      "tone": "bad",
-      "weight": 2,
-      "topic": "aero",
-      "when": {"track": ["aero_avionics"]},
-      "terms": ["trade study"],
-      "text": "The flight computer for the {program} is eight months late from {supplier}. They sent a photo of an empty tray. You could switch to a slower computer that you can hold in your hand today.",
-      "choices": [
-        {
-          "label": "Switch, and make the code fit",
-          "detail": "Lean code, long weeks",
-          "outcomes": [
-            {
-              "text": "You threw out half of what you thought you needed. It turned out nobody missed it.",
-              "fx": {"perf": 6, "aero": {"judge": 5, "health": 7}, "stats": {"stress": 7}}
-            }
-          ]
-        },
-        {
-          "label": "Wait, and test on borrowed hardware",
-          "detail": "Keep the good one",
-          "outcomes": [
-            {"p": 0.5, "text": "It came in month seven. Everything else was ready, because you had not stopped.", "fx": {"perf": 4, "aero": {"health": 5, "judge": 2}}},
-            {"p": 0.5, "text": "It came in month eleven with a different chip.", "fx": {"aero": {"health": -9, "slip": 1}, "stats": {"stress": 6}}}
-          ]
-        }
-      ]
-    },
-    {
       "id": "aero_ai_offer",
       "title": "Somebody wants to use a neural net",
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_avionics"]},
-      "terms": ["verification", "Monte Carlo"],
+      "when": {"track": ["aero_gnc"]},
+      "terms": ["verification"],
       "text": "A young engineer has a landing program that learned by itself. It beats yours in the simulator. Nobody can say why it does what it does, and you have to certify it.",
       "choices": [
         {
@@ -1451,9 +1707,9 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_avionics"], "aero": {"build": ["craft"], "stage": ["service"]}},
+      "when": {"track": ["aero_gnc"], "aero": {"build": ["craft"], "stage": ["service"]}},
       "terms": ["ground station"],
-      "text": "The {program} is up there with a memory leak. In 31 hours it fills up and restarts, and a restart in the wrong place loses the antenna. You have one pass over the ground station tonight to send a fix.",
+      "text": "The {program} is up there with a memory leak. In 31 hours it fills up and restarts, and a restart in the wrong place loses the antenna. It crosses the ground station once tonight, and that is your chance to send a fix.",
       "choices": [
         {
           "label": "Send a small patch that only clears the memory",
@@ -1665,8 +1921,8 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_systems"], "aero": {"stage": ["build", "flight"]}},
-      "terms": ["requirement", "verification"],
-      "text": "Before the {program} can fly you have to show verification for 1,400 requirements. Tonight 1,388 are closed. The last twelve are the ones people were avoiding.",
+      "terms": ["verification"],
+      "text": "Before the {program} can fly you have to show verification for 1,400 promises to the customer. Tonight 1,388 are closed. The last twelve are the ones people were avoiding.",
       "choices": [
         {
           "label": "Close them one at a time, with proof",
@@ -1807,7 +2063,7 @@
       "weight": 2,
       "topic": "aero",
       "when": {"track": ["aero_test"], "aero": {"stage": ["build", "flight"]}},
-      "terms": ["go or no-go", "redundancy"],
+      "terms": ["go or no-go"],
       "text": "Go or no-go. Eleven people have said go. Your gauge is one point over the limit, and it has been drifting all morning. The room waits for your word.",
       "choices": [
         {
@@ -1893,7 +2149,7 @@
       "text": "\"You have something hanging,\" says the pilot of the chase plane. It is a panel under the {program}, flapping on two screws. The test pilot asks you what you want.",
       "choices": [
         {
-          "label": "Slow down, gear down, come home on the long runway",
+          "label": "Slow down, gear down, come home on the long strip",
           "detail": "The careful way",
           "outcomes": [
             {
@@ -1952,8 +2208,8 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_manufacturing"], "aero": {"stage": ["build", "service"]}},
-      "terms": ["material review board", "use as is"],
+      "when": {"track": ["aero_structures"], "aero": {"stage": ["build", "service"]}},
+      "terms": ["material review board"],
       "text": "A machined part for the {program} came out six thousandths of an inch too thin. That is two sheets of paper. It is on the table at the material review board with a red tag, and it took eleven weeks to make.",
       "choices": [
         {
@@ -1962,7 +2218,7 @@
           "outcomes": [
             {
               "p": 0.65,
-              "text": "It holds, with a margin of plus 0.12. You signed \"use as is\" with four pages behind it.",
+              "text": "It holds, with a margin of plus 0.12. You signed it off with four pages behind it.",
               "fx": {"perf": 6, "aero": {"judge": 5, "health": 6}}
             },
             {
@@ -1995,8 +2251,8 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_manufacturing"]},
-      "terms": ["heat treat", "nonconforming"],
+      "when": {"track": ["aero_structures"]},
+      "terms": ["heat treat"],
       "text": "A clerk at {supplier} calls you, and not your buyer. An oven ran 40 degrees low for three weeks. Eleven hundred brackets went through it with good paperwork. She thinks some of them are yours. \"Nobody here is going to tell you,\" she says.",
       "choices": [
         {
@@ -2043,7 +2299,7 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_manufacturing"], "aero": {"stage": ["build", "flight", "service"]}},
+      "when": {"track": ["aero_structures"], "aero": {"stage": ["build", "flight", "service"]}},
       "terms": ["foreign object debris"],
       "text": "It is the end of the shift, and there is an empty outline in the toolbox where a small wrench should be. That is foreign object debris until somebody finds it. The {program} is closed up and ready to roll.",
       "choices": [
@@ -2072,42 +2328,12 @@
       ]
     },
     {
-      "id": "aero_rate",
-      "title": "Two a week short",
-      "tone": "bad",
-      "weight": 2,
-      "topic": "aero",
-      "when": {"track": ["aero_manufacturing"]},
-      "terms": ["takt time"],
-      "text": "The line is supposed to finish ten a week, and it is finishing eight. Upstairs wants more people. You watched for three days, and people are not the problem. They walk 200 yards for every rivet gun.",
-      "choices": [
-        {
-          "label": "Move the tools, and time it for a week",
-          "detail": "Boring and cheap",
-          "outcomes": [
-            {
-              "text": "Eleven a week by Christmas, with nobody added and fewer sore knees.",
-              "fx": {"perf": 8, "aero": {"judge": 5, "health": 7}, "stats": {"reputation": 3, "happiness": 2}}
-            }
-          ]
-        },
-        {
-          "label": "Add a night shift",
-          "detail": "What they asked for",
-          "outcomes": [
-            {"p": 0.4, "text": "It got to ten. It cost four times what the carts would have.", "fx": {"perf": 4, "aero": {"health": 3}, "stats": {"stress": 5}}},
-            {"p": 0.6, "text": "The night shift walked 200 yards too.", "fx": {"perf": -4, "aero": {"health": -4}, "stats": {"stress": 5}}}
-          ]
-        }
-      ]
-    },
-    {
       "id": "aero_first_article",
       "title": "The first one off the line",
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_manufacturing"], "aero": {"stage": ["build"]}},
+      "when": {"track": ["aero_structures"], "aero": {"stage": ["build"]}},
       "terms": ["first article inspection"],
       "text": "First article inspection: every dimension on the first part, 340 of them. 337 are perfect. The three that are not are all on the same side.",
       "choices": [
@@ -2137,8 +2363,8 @@
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_manufacturing"], "aero": {"stage": ["design", "detail"]}},
-      "terms": ["additive manufacturing", "material allowables"],
+      "when": {"track": ["aero_structures"], "aero": {"stage": ["design", "detail"]}},
+      "terms": ["additive manufacturing"],
       "text": "There is a new printed metal. It takes a part with 62 pieces and makes it one piece, 30 percent lighter. Nobody has ten years of data on it. You would be the one to start.",
       "choices": [
         {
@@ -2164,7 +2390,7 @@
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_certification"], "aero": {"build": ["aircraft", "engine"]}},
+      "when": {"track": ["aero_systems"], "aero": {"build": ["aircraft", "engine"]}},
       "terms": ["means of compliance"],
       "text": "The FAA specialist for the {program} reads your report on fuel tank vents and says, \"I believe you. Now show me.\" You had planned to prove it by analysis.",
       "choices": [
@@ -2197,51 +2423,13 @@
       ]
     },
     {
-      "id": "aero_test_failed",
-      "title": "The seat came loose",
-      "tone": "bad",
-      "weight": 2,
-      "topic": "aero",
-      "when": {"track": ["aero_certification"], "aero": {"build": ["aircraft"]}},
-      "terms": ["ultimate load"],
-      "text": "In the certification test the seat has to stay put at 16 times the force of gravity. One bolt sheared at 14. The FAA was in the room.",
-      "choices": [
-        {
-          "label": "Fix the bolt, and test it again with them watching",
-          "detail": "Nine weeks",
-          "outcomes": [
-            {
-              "text": "It held at 16 and you took it to 19 for yourself. The inspector wrote down 19.",
-              "fx": {"aero": {"judge": 6, "health": 7, "slip": 1}, "stats": {"reputation": 4}}
-            }
-          ]
-        },
-        {
-          "label": "Ask whether the bolt was a bad one",
-          "detail": "It might be",
-          "outcomes": [
-            {
-              "p": 0.45,
-              "text": "It was: a soft one, from the edge of the lot. You proved it on thirty others, and they let you test again in a week.",
-              "fx": {"perf": 6, "aero": {"judge": 5, "health": 6}}
-            },
-            {
-              "p": 0.55,
-              "text": "It was a perfectly good bolt. The design asked too much of it.",
-              "fx": {"aero": {"judge": 3, "health": -5, "slip": 1}, "stats": {"stress": 4}}
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "aero_weak_argument",
       "title": "Nine pages of maybe",
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_certification"]},
-      "terms": ["engineering judgment", "means of compliance"],
+      "when": {"track": ["aero_systems"]},
+      "terms": ["engineering judgment"],
       "text": "{supplier} makes a valve for the {program}. Their safety report is nine pages, and it says \"engineering judgment\" eleven times and \"tested\" once. Their vice president calls you at home. \"Everybody else signs it,\" he says.",
       "choices": [
         {
@@ -2288,7 +2476,7 @@
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_certification"], "aero": {"stage": ["concept", "design", "detail"]}},
+      "when": {"track": ["aero_systems"], "aero": {"stage": ["concept", "design", "detail"]}},
       "terms": ["issue paper"],
       "text": "The {program} does something no aircraft has done, so there is no rule for it. The FAA sends an issue paper, which is a long polite way of asking what you think the rule should be.",
       "choices": [
@@ -2318,7 +2506,7 @@
       "tone": "good",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_certification"], "exp": {"aerospace": 8}},
+      "when": {"track": ["aero_systems"], "exp": {"aerospace": 8}},
       "terms": ["designee"],
       "text": "The FAA lets some company engineers sign for it on certain things. They are called designees. Your name came up. It means that some days you work for the company and some days you work for the public, at the same desk.",
       "choices": [
@@ -2345,7 +2533,7 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_certification"], "aero": {"build": ["aircraft", "engine"], "stage": ["service"]}},
+      "when": {"track": ["aero_systems"], "aero": {"build": ["aircraft", "engine"], "stage": ["service"]}},
       "terms": ["airworthiness directive"],
       "text": "A hinge on the {program} is wearing faster than you promised. It is not dangerous yet. An airworthiness directive would make every owner in the country look at it within 90 days. The hinge comes from {supplier}, and {supplier} would like it to be a friendly letter.",
       "choices": [
@@ -2378,49 +2566,17 @@
       ]
     },
     {
-      "id": "aero_paper_wall",
-      "title": "The binder",
-      "tone": "good",
-      "weight": 2,
-      "topic": "aero",
-      "when": {"track": ["aero_certification"], "aero": {"stage": ["flight", "build"]}},
-      "terms": ["type certificate"],
-      "text": "Six hundred reports show that the {program} meets every rule. If they line up, there is a type certificate on the other end. {coworker} has not been home for dinner in two weeks.",
-      "choices": [
-        {
-          "label": "Split the last forty with {coworker}",
-          "detail": "You have your own stack",
-          "outcomes": [
-            {
-              "text": "You found a page 9 with two page 8s. It would have cost a month. The two of you got the call standing in the parking lot.",
-              "fx": {"aero": {"judge": 4, "health": 9}, "stats": {"reputation": 4, "stress": 6, "happiness": 4}, "network": 3}
-            }
-          ]
-        },
-        {
-          "label": "Send in what is ready and keep the rest moving",
-          "detail": "One truck at a time",
-          "outcomes": [
-            {
-              "text": "They started on yours the next morning. It went slower than you wanted and faster than anyone remembered.",
-              "fx": {"perf": 6, "aero": {"health": 6}}
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "aero_safe_3am",
       "title": "3:07 a.m.",
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_missions"], "aero": {"build": ["craft"]}},
+      "when": {"track": ["aero_test"], "aero": {"build": ["craft"]}},
       "terms": ["safe mode"],
-      "text": "The phone says SAFE MODE. The {program} got confused, turned its panels to the sun and stopped doing anything clever. It is waiting for you. The next pass is in 50 minutes, and it lasts eight.",
+      "text": "The phone says SAFE MODE. The {program} got confused, turned its panels to the sun and stopped doing anything clever. It is waiting for you. It comes overhead in 50 minutes, for eight.",
       "choices": [
         {
-          "label": "Drive in, and spend the first pass only listening",
+          "label": "Drive in, and spend the first eight minutes only listening",
           "detail": "Do not touch it yet",
           "outcomes": [
             {
@@ -2430,7 +2586,7 @@
           ]
         },
         {
-          "label": "Send the wake up commands on the first pass",
+          "label": "Send the wake up commands right away",
           "detail": "The customer is waiting too",
           "outcomes": [
             {
@@ -2453,9 +2609,9 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_missions"], "aero": {"build": ["craft"]}},
+      "when": {"track": ["aero_test"], "aero": {"build": ["craft"]}},
       "terms": ["ground station"],
-      "text": "The {program} came over the ground station right on time, and you heard nothing. Eight minutes of nothing. It has never missed a pass. {coworker} has already said \"antenna\" three times.",
+      "text": "The {program} came over the ground station right on time, and you heard nothing. Eight minutes of nothing. It has never missed one. {coworker} has already said \"antenna\" three times.",
       "choices": [
         {
           "label": "Check your side first",
@@ -2473,7 +2629,7 @@
           "outcomes": [
             {
               "p": 0.6,
-              "text": "They heard it, faint and turning slowly. You had a plan by the next pass, and the next one had you smiling.",
+              "text": "They heard it, faint and turning slowly. You had a plan by the next time around, and the one after had you smiling.",
               "fx": {"perf": 6, "aero": {"judge": 4, "health": 4}, "network": 2, "stats": {"stress": 6}}
             },
             {
@@ -2491,8 +2647,8 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_missions"], "aero": {"build": ["craft"]}},
-      "terms": ["conjunction", "delta-v"],
+      "when": {"track": ["aero_test"], "aero": {"build": ["craft"]}},
+      "terms": ["conjunction"],
       "text": "A dead satellite is going to pass 200 meters from the {program} tomorrow. The odds of a hit are 1 in 900. You move at 1 in 10,000. Moving uses fuel you were saving for its last two years.",
       "choices": [
         {
@@ -2539,8 +2695,8 @@
       "tone": "bad",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_missions"], "aero": {"build": ["craft"], "stage": ["service"]}},
-      "terms": ["reaction wheel", "redundancy"],
+      "when": {"track": ["aero_test"], "aero": {"build": ["craft"], "stage": ["service"]}},
+      "terms": ["reaction wheel"],
       "text": "The {program} steers with four spinning wheels. One is getting rough. It can fly on three. Nobody has written down how to fly this one on two.",
       "choices": [
         {
@@ -2569,8 +2725,8 @@
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_missions"]},
-      "terms": ["nominal", "telemetry"],
+      "when": {"track": ["aero_test"]},
+      "terms": ["nominal"],
       "text": "The log from the night shift says \"all nominal.\" The plots say that something bumped the temperature by a degree at 2:14 and settled back. You know who was on console. It was a long night.",
       "choices": [
         {
@@ -2601,8 +2757,8 @@
       "tone": "mixed",
       "weight": 2,
       "topic": "aero",
-      "when": {"track": ["aero_missions"], "aero": {"build": ["craft"], "stage": ["service"]}},
-      "terms": ["deorbit", "delta-v"],
+      "when": {"track": ["aero_test"], "aero": {"build": ["craft"], "stage": ["service"]}},
+      "terms": ["deorbit"],
       "text": "The {program} is out of fuel and four years past its planned life. The rules say to bring it down while you still can. The science team wants six more months.",
       "choices": [
         {
@@ -2640,7 +2796,7 @@
       "weight": 3,
       "topic": "aero",
       "when": {"aero": {"gate": true, "stage": ["concept"]}},
-      "terms": ["SRR", "requirement"],
+      "terms": ["requirement"],
       "text": "The system requirements review for the {program} is in a month. The customer has 611 requirements. Two of them can't both be true: they want it to weigh less than a car and carry a truck.",
       "choices": [
         {
@@ -2790,7 +2946,7 @@
       "weight": 3,
       "topic": "aero",
       "when": {"aero": {"gate": true, "stage": ["detail"]}},
-      "terms": ["CDR", "action item"],
+      "terms": ["action item"],
       "text": "The critical design review is the last look before anyone cuts metal. You have nineteen action items open on the {program}. Four of them are yours.",
       "choices": [
         {
@@ -3007,11 +3163,11 @@
       "weight": 4,
       "topic": "aero",
       "when": {"aero": {"gate": true, "stage": ["build"], "build": ["aircraft"]}},
-      "terms": ["static test", "ultimate load"],
+      "terms": ["ultimate load"],
       "text": "Today you pull the wing of the {program} until it holds one and a half times the worst day it will ever have. The tip will move eleven feet. Hundreds of people have found a reason to be in the building.",
       "choices": [
         {
-          "label": "Call the loads out loud, slowly, all the way up",
+          "label": "Call the numbers out loud, slowly, all the way up",
           "detail": "It is your voice on the speaker",
           "outcomes": [
             {
@@ -3073,7 +3229,7 @@
       "weight": 5,
       "topic": "aero",
       "when": {"aero": {"gate": true, "stage": ["flight"], "build": ["rocket", "craft"]}},
-      "terms": ["go or no-go", "flight readiness review"],
+      "terms": ["go or no-go"],
       "text": "Launch day. The {program} is on the pad, and there is a built-in hold at nine minutes. Every console gets asked. When it comes to you, one of your numbers has just done something small and new.",
       "choices": [
         {
@@ -3142,7 +3298,7 @@
       "weight": 4,
       "topic": "aero",
       "when": {"aero": {"gate": true, "stage": ["flight"], "build": ["rocket", "craft"]}},
-      "terms": ["scrub", "max q"],
+      "terms": ["scrub"],
       "text": "The balloons came back, and the wind at 40,000 feet is two knots over the limit you wrote. You wrote it. The whole program is looking for a reason that you were being careful.",
       "choices": [
         {
@@ -3180,8 +3336,8 @@
       "weight": 5,
       "topic": "aero",
       "when": {"aero": {"gate": true, "stage": ["flight"], "build": ["aircraft"]}},
-      "terms": ["chase plane", "test card"],
-      "text": "The {program} is at the end of the runway. There are two pilots in it. One of them asked you last night, over a beer, \"Would you get in it?\"",
+      "terms": ["chase plane"],
+      "text": "The {program} is lined up and ready. There are two pilots in it. One of them asked you last night, over a beer, \"Would you get in it?\"",
       "choices": [
         {
           "label": "\"Yes. And here is what I would watch.\"",
@@ -3283,7 +3439,7 @@
       "scheduled": true,
       "topic": "aero",
       "when": {"aero": {"kind": ["defense", "commercial", "space", "gov", "startup"], "madeup": true}},
-      "terms": ["fishbone", "root cause"],
+      "terms": ["fishbone"],
       "text": "There is a chart on the wall called a fishbone. Every bone is a thing that could have killed the vehicle: 74 of them. You cross them off one at a time. After six weeks, two are left, and one of them is something you signed.",
       "choices": [
         {
@@ -3302,7 +3458,7 @@
           "outcomes": [
             {
               "p": 0.5,
-              "text": "It was the other one. You found the root cause in the video: one frame, one white puff. Then you did yours anyway.",
+              "text": "It was the other one. You found it in the video: one frame, one white puff. Then you did yours anyway.",
               "fx": {"perf": 6, "aero": {"judge": 6, "health": 9}, "stats": {"stress": 5}}
             },
             {
@@ -3329,7 +3485,7 @@
           "detail": "You will learn more than you want to",
           "outcomes": [
             {
-              "text": "74 possible causes, one fishbone chart, and a valve that opened a tenth of a second late. You will never look at a valve in the same way.",
+              "text": "74 possible causes, one very long chart, and a valve that opened a tenth of a second late. You will never look at a valve in the same way.",
               "fx": {"aero": {"judge": 9}, "network": 5, "stats": {"reputation": 4, "stress": 8}}
             }
           ]
@@ -3348,7 +3504,7 @@
       "weight": 1.2,
       "topic": "aero",
       "when": {"aero": {"kind": ["defense", "commercial", "space", "gov", "startup"]}},
-      "terms": ["max q", "root cause"],
+      "terms": ["max q"],
       "text": "A small rocket from {startup} broke up at 38 seconds. It had the same kind of tank strut as the {program}. Same drawing style, different supplier. {coworker} says, \"Not ours.\"",
       "choices": [
         {
@@ -3543,8 +3699,8 @@
       "weight": 1.4,
       "topic": "aero",
       "when": {"aero": {"kind": ["defense", "space", "commercial", "startup"]}},
-      "terms": ["proposal", "fixed price"],
-      "text": "You are pricing a proposal. Your honest number is $84 million. {coworker} hears that {startup} is going to bid 60, which can't be done, and everyone in the room knows it.",
+      "terms": ["fixed price"],
+      "text": "You are pricing a bid. Your honest number is $84 million. {coworker} hears that {startup} is going to bid 60, which can't be done, and everyone in the room knows it.",
       "choices": [
         {
           "label": "Bid 84 and explain every dollar",
@@ -3730,7 +3886,7 @@
       "weight": 2,
       "topic": "aero",
       "when": {"aero": {"kind": ["commercial"], "build": ["engine"], "stage": ["service"]}},
-      "terms": ["ETOPS", "borescope"],
+      "terms": ["ETOPS"],
       "text": "One of your engines shut itself down over the ocean. The crew flew two hours on the other one and landed without any fuss, which is exactly what everybody designed for. Now it is on your floor in pieces.",
       "choices": [
         {

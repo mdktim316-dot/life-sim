@@ -317,11 +317,14 @@ const index = <T extends { id: string }>(list: T[]) => {
 }
 /** Aerospace: who hires, what they call you, the programs, the clearance and the words. */
 export interface AeroEmployer {
-  check?: string
-  id: string; name: string; kind: AeroKind; types: AeroBuild[]; cities: string[]; titles: string[]; lead: (string | string[])[]; pay?: number[][]; centers?: Record<string, string>
-  early?: { title: string; pay: number }; pace?: number[]; stock?: { share: number; open: boolean }
+  check?: string; more?: string[]; unsure?: string[]; source: string
+  id: string; name: string; kind: AeroKind; types: AeroBuild[]; cities: string[]; centers?: Record<string, string>
+  ladder: { title: string; years: number; pay: number[] }[]
+  /** rung is the matching row of aerospace_mgmt. A company can skip one. */
+  lead: { rung: number; title: string | string[]; years: number; pay: number[] }[]
+  pace?: number[]; stock?: { share: number; open: boolean }
 }
-export interface AeroKindDef { check?: string; name: string; short: string; blurb: string; hours: number; stress: number; layoff: number; clear: number | null; clearPay: number; pace: number[]; gpa: number | null; hands?: boolean; madeup?: boolean; pay: number[][]; lead: number[][] }
+export interface AeroKindDef { check?: string; name: string; short: string; blurb: string; hours: number; stress: number; layoff: number; clear: number | null; clearPay: number; pace: number[]; gpa: number | null; hands?: boolean; madeup?: boolean }
 /** One way to coach. edge is how much better you do, build lasts, swing makes years wilder, talent pays off with a strong roster and weak with a thin one. */
 export interface CoachOption { id: string; name: string; detail: string; edge?: number; build?: number; swing?: number; talent?: number; weak?: number; seat?: number }
 export interface CoachPath { side: 'offense' | 'defense' | 'special' | 'big'; titles: (string | null)[] }

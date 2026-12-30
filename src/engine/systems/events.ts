@@ -472,7 +472,7 @@ function aeroMoment(life: Life, before: Map<string, number>): boolean {
   if (!rng.chance(AERO.moments.odds)) return false
   const space = job.careerId === 'astronaut'
   // Somebody three levels up hears about the bracket. They do not draw it
-  const upstairs = job.careerId === 'aerospace_mgmt' && job.level >= 3
+  const upstairs = job.careerId === 'aerospace_mgmt' && job.level >= 4
   const open = EVENTS.filter(e => e.topic === FLIGHT && !e.scheduled && inThisLife(life, e) && life.memory.seen[e.id] === undefined && (!space || e.when.aero?.path === 'space') && !(upstairs && e.when.track) && meets(life, e.when))
   if (!open.length) return false
   const gate = open.filter(e => e.when.aero?.gate)

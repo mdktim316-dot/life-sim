@@ -1,7 +1,10 @@
-import { useState } from 'react'
-import type { Life } from '../../engine'
-import { AERO } from '../../engine/data'
-import { CLEAR_WORDS, JUDGE_TIP, aeroKind, aeroMoves, aeroRow, aeroTitle, buildOf, clearStanding, employerOf, gateName, gateOdds, ladderEnd, paceOf, stageOf, stockOpen, topStep, type Move } from '../../engine/careers/aero'
+import { useState, type ReactNode } from 'react'
+import type { Life, Opening } from '../../engine'
+import type { AeroKind } from '../../engine/types'
+import { AERO, careerById, cityById, type AeroEmployer } from '../../engine/data'
+import { openingStanding } from '../../engine/systems/career'
+import { JobSheet } from './JobsScreen'
+import { CLEAR_WORDS, JUDGE_TIP, aeroKind, aeroMoves, aeroRow, buildOf, clearStanding, employerOf, gateName, gateOdds, ladderEnd, paceOf, stageOf, stepsOf, stockOpen, type Move } from '../../engine/careers/aero'
 import { Bar, Details, MenuRow, Needs, Page, Row, Section, Sheet, Status, Sure } from '../parts'
 import { icons } from '../icons'
 import { money, plural, short } from '../format'
@@ -85,14 +88,13 @@ function MoveSheet({ m, onClose }: { m: Move; onClose: () => void }) {
     </Sheet>
   )
 }
-/** This employer's own titles, both ladders, with the step you are on. */
+/** This employer's own titles, on the ladder you are climbing. */
 function Steps({ life, note }: { life: Life; note: string | null }) {
   const job = life.career.job!
   const e = employerOf(job.employer)
-  const path = job.careerId === 'aerospace_mgmt' ? 'aerospace_mgmt' : 'aerospace'
   return (
-    <Section title={`Titles at ${job.employer}`} aside={path === 'aerospace' ? 'Technical' : 'Management'}>
-      {Array.from({ length: topStep(e, path) + 1 }, (_, i) => <Row key={i} label={i === job.level ? <b className="youhere">{job.title}</b> : aeroTitle(life, path, i, job.employer)} value={pay(aeroRow(life, path, i, job.employer))} />)}
+    <Section title={`Titles at ${job.employer}`} aside={job.careerId === 'aerospace' ? 'Technical' : 'Management'}>
+      {stepsOf(e, job.careerId).map(s => <Row key={s.level} label={s.level === job.level ? <b className="youhere">{job.title}</b> : [s.title].flat().join(' or ')} value={pay(aeroRow(life, job.careerId, s.level, job.employer))} />)}
       {note && <p className="note">{note}</p>}
     </Section>
   )
@@ -110,24 +112,49 @@ export function Words() {
     </Details>
   )
 }
-/** Titles and pay at any employer in the field, because the same word means different things at different ones. */
-export function EmployerLadders({ life, path }: { life: Life; path: 'aerospace' | 'aerospace_mgmt' }) {
-  const mine = life.career.job && employerOf(life.career.job.employer)
-  const [id, setId] = useState(mine && life.career.job!.careerId.startsWith('aerospace') ? mine.id : AERO.employers[0].id)
-  const e = AERO.employers.find(x => x.id === id)!
-  const k = AERO.kinds[e.kind]
-  const name = (x: typeof e) => x.name || 'A startup'
+const nameOf = (e: AeroEmployer) => e.name || 'A rocket startup'
+const TYPES = ['space', 'defense', 'commercial', 'gov', 'startup'] as AeroKind[]
+const typeIcon: Record<AeroKind, ReactNode> = { space: icons.rocket, defense: icons.badge, commercial: icons.plane, gov: icons.bank, startup: icons.flame }
+/** Two taps to a company: the type of work, then the name. pick draws what the second tap opens. */
+export function TypeThenCompany({ of = AERO.employers, value, row }: { of?: AeroEmployer[]; value?: (all: AeroEmployer[]) => string; row: (e: AeroEmployer, name: string) => ReactNode }) {
+  const [type, setType] = useState<AeroKind | null>(null)
+  const inType = (k: AeroKind) => of.filter(e => e.kind === k)
+  if (!type) return (
+    <Section title="1. Pick a type">
+      <nav className="menulist flat">{TYPES.filter(k => inType(k).length).map(k => <MenuRow key={k} icon={typeIcon[k]} title={AERO.kinds[k].short} right={value?.(inType(k))} note={k === 'startup' ? 'Made-up companies, small and risky' : inType(k).map(nameOf).join(', ')} onClick={() => setType(k)} />)}</nav>
+    </Section>
+  )
   return (
-    <Section title="At each employer">
-      <label className="field"><span>Titles differ from one building to the next</span><select aria-label="Employer" value={id} onChange={x => setId(x.target.value)}>
-        {(Object.keys(AERO.kinds) as (keyof typeof AERO.kinds)[]).map(x => <optgroup key={x} label={AERO.kinds[x].name}>{AERO.employers.filter(y => y.kind === x).map(y => <option key={y.id} value={y.id}>{name(y)}</option>)}</optgroup>)}
-      </select></label>
-      <p className="note">{k.blurb}</p>
-      {Array.from({ length: topStep(e, path) + 1 }, (_, i) => <Row key={i} label={aeroTitle(life, path, i, e.name)} value={pay(aeroRow(life, path, i, e.name))} />)}
-      {path === 'aerospace' && <p className="note">{e.kind === 'defense' ? AERO.meaning.principal : e.id === 'boeing' ? AERO.meaning.senior : ''}</p>}
+    <Section title="2. Pick a company" aside={AERO.kinds[type].short}>
+      <p className="note">{AERO.kinds[type].blurb}</p>
+      <nav className="menulist flat">{inType(type).map(e => row(e, nameOf(e)))}</nav>
+      <button className="link" onClick={() => setType(null)}>Pick a different type</button>
     </Section>
   )
 }
+/** This year's aerospace openings, a type first and then a company, each at the step that fits you there. */
+export function AeroJobs({ life, path }: { life: Life; path: string }) {
+  const [pick, setPick] = useState<Opening | null>(null)
+  const list = life.career.openings.filter(o => o.careerId === path && o.via !== 'recruiter')
+  const at = (e: AeroEmployer) => list.find(o => employerOf(o.employer) === e)
+  const best = (all: AeroEmployer[]) => `Up to ${short(Math.max(...all.map(e => at(e)!.pay)))}`
+  return (
+    <Page title={careerById(path).name} aside={list.length ? `${list.length} companies` : undefined}>
+      {!list.length ? <p className="note pad">None of these companies has an opening for you this year.</p> : (
+        <TypeThenCompany of={AERO.employers.filter(at)} value={best} row={e => {
+          const o = at(e)!
+          const s = openingStanding(life, o)
+          return <MenuRow key={o.id} dim={s.status === 'no' || o.status === 'rejected'} title={o.employer} right={money(o.pay)} note={<>{o.title}, {cityById(o.city).name}{o.status === 'rejected' ? <> <Status s={s} word="Passed on you" /></> : s.status !== 'ready' ? <> <Status s={s} /></> : null}</>} onClick={() => setPick(o)} />
+        }} />
+      )}
+      {pick && <JobSheet life={life} o={pick} onClose={() => setPick(null)} />}
+    </Page>
+  )
+}
+/** Every company's ladder is one more tap away, and only one is ever on the page. */
+export const OtherLadders = ({ path, now }: { path: string; now?: AeroEmployer }) => (
+  <TypeThenCompany of={AERO.employers.filter(e => e !== now)} row={(e, name) => <MenuRow key={e.id} title={name} note={`${stepsOf(e, path).length} steps`} onClick={() => open('ladder', `${path}:${e.id}`)} />} />
+)
 export const AeroRow = ({ life, onClick }: { life: Life; onClick: () => void }) => {
   const a = life.career.aero!
   const p = a.program

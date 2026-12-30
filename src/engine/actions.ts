@@ -10,7 +10,7 @@ import { missingLine } from './req'
 import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSchool, gedStanding, pickMajor, schoolStanding, startAt, takeSat, testAhead } from './systems/school'
 import { leaveHighSchool, resolveFirstCar, startCareer } from './systems/child'
 import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring'
-import { askPromotion, askRaise, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveBossOffer, resolveInterview, resolveOffer, resolveStar, sitDown, takeJob } from './systems/career'
+import { askPromotion, askRaise, companyCard, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveBossOffer, resolveInterview, resolveOffer, resolveStar, sitDown, takeJob } from './systems/career'
 import { setIntern } from './systems/intern'
 import { bigJob, type Sitting } from './systems/interview'
 import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, setKeep, setStaff, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
@@ -717,6 +717,8 @@ function choosePath(life: Life, option: string): string | null {
 }
 function graduateChoice(life: Life, option: string, offers: Opening[]): string | null {
   if (option.startsWith('job')) takeJob(life, offers[Number(option.slice(3))])
+  else if (option.startsWith('type:')) companyCard(life, option.slice(5), offers)
+  else if (option === 'back') graduationCard(life)
   else if (option.startsWith('seat:')) return beginSchool(life, option.slice(5))
   else if (option.startsWith('apply:')) {
     const error = applyTo(life, option.slice(6))
