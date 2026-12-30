@@ -107,7 +107,7 @@ describe('every save in one file', () => {
     expect(all.life).toEqual(life)
     expect(all.past).toEqual([over])
     expect(unpackAll(packAll(null, [over])).life).toBeNull()
-    expect(unpackAll(pack(life))).toEqual({ life, past: [] })
+    expect(unpackAll(pack(life))).toEqual({ life, past: [], damaged: [] })
     // An older game reads the life in progress from the same file
     expect(unpack(packAll(life, [over]))).toEqual(life)
   })

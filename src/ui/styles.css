@@ -363,6 +363,7 @@ q { quotes: none; display: block; font-size: 14.5px; line-height: 1.4; color: #d
 .title main > p { font-size: 18px; color: var(--soft); }
 .menu { display: grid; gap: 10px; padding: 22px 0 10px; }
 .menu button { text-align: left; }
+.kept { display: grid; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-left: 4px solid var(--road); border-radius: 12px; text-align: left; } .kept b { font-weight: 600; } .kept p { margin: 4px 0 8px; font-size: 15px; line-height: 1.35; color: var(--soft); }
 .extras { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 12px; margin-top: 4px; flex: none; }
 .extras button { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: center; min-height: 60px; padding: 8px 12px; font-weight: 600; line-height: 1.25; }
 .extras button:nth-child(even) { border-left: 1px solid var(--line); } .extras button:nth-child(n+3) { border-top: 1px solid var(--line); }

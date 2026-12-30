@@ -5,9 +5,9 @@ import { newLife, step, type Action, type Big, type Life, type Setup } from '../
 import { refusal, resultOf, settingLine, type Result } from '../engine/result'
 import { findListing } from '../engine/systems/dealers'
 import { findHome } from '../engine/systems/homes'
-import { clearCurrent, deletePast as dropPast, loadCurrent, loadPast, saveCurrent, savePast } from '../save/db'
+import { addKept, clearCurrent, deletePast as dropPast, dropKept, keepCurrent, loadCurrent, loadKept, loadPast, saveCurrent, savePast, type Kept } from '../save/db'
 import { TIPS, choiceTip, loadTips, pointsAt, saveTips, tipFor, type Tips } from './tips'
-import { packAll, readPast, toPast, unpackAll, type PastLife } from '../save/format'
+import { packAll, toPast, unpackAll, upgrade, whoIs, type PastLife } from '../save/format'
 import { cardOf, sayAction, sayError, sayPage, type Crash } from './broken'
 import { keepPlates } from './Plates'
 import { ALL, type Filter, type SortKey } from './records'
@@ -35,9 +35,11 @@ interface State { route: Route; behind: Route[]; stack: Page[]; life: Life | nul
   beat: number
   /** Something broke, and the card about it is showing */
   crash: Crash | null
+  /** Lives that would not open, kept as they were found, and finished ones that are damaged */
+  kept: Kept[]; badPast: unknown[]
 }
 
-let state: State = { route: 'loading', crash: null, behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, tips: { on: false, seen: [], last: null }, lives: { by: 'score', up: false, only: ALL }, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
+let state: State = { route: 'loading', crash: null, kept: [], badPast: [], behind: [], stack: [], life: null, past: [], viewing: null, toast: null, storage: true, tips: { on: false, seen: [], last: null }, lives: { by: 'score', up: false, only: ALL }, pop: null, result: null, news: null, due: [], from: 0, telling: false, beat: 0 }
 const listeners = new Set<() => void>()
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch }
@@ -62,19 +64,49 @@ function cameBack() { try { const yes = sessionStorage.getItem(BACK) === '1'; se
 export async function boot() {
   let life: Life | null = null
   let past: PastLife[] = []
+  let badPast: unknown[] = []
+  let kept: Kept[] = []
   let problem: string | null = null
-  try {
-    life = await loadCurrent()
-    past = readPast(await loadPast())
-  } catch (e) {
-    problem = e instanceof Error ? e.message : 'Your saves could not be opened.'
-  }
-  const tips = loadTips(!life && !past.length && !problem)
+  // One at a time, so a life that will not open never hides the ones that do
+  const attempt = async (work: () => Promise<void>) => { try { await work() } catch (e) { problem ??= e instanceof Error ? e.message : 'Your saves could not be opened.' } }
+  await attempt(async () => { life = await loadCurrent() })
+  await attempt(async () => { ({ past, bad: badPast } = await loadPast()) })
+  await attempt(async () => { kept = await loadKept() })
+  const mine = life as Life | null
+  const tips = loadTips(!mine && !past.length && !kept.length && !problem)
   saveTips(tips)
   // The art page has no button. It opens from the address, for checking drawings
-  set({ route: location.hash === '#art' ? 'art' : cameBack() && life ? 'play' : 'title', life, past, tips, storage: !problem, from: life?.log.length ?? 0 })
+  set({ route: location.hash === '#art' ? 'art' : cameBack() && mine ? 'play' : 'title', life, past, badPast, kept, tips, storage: !problem, from: mine?.log.length ?? 0 })
   if (problem) toast(problem)
   navigator.storage?.persist?.().catch(() => {})
+}
+
+// ---- Lives that would not open ----
+const lookKept = () => loadKept().then(kept => set({ kept }))
+/** The main screen broke while this life was open, so it is kept if another one takes its place */
+const SHAKY = 'odometer-shaky'
+const shaky = () => { try { return localStorage.getItem(SHAKY) } catch { return null } }
+const setShaky = (id: string | null) => { try { if (id) localStorage.setItem(SHAKY, id); else localStorage.removeItem(SHAKY) } catch { /* Private browsing. Nothing is being kept anyway. */ } }
+/** Puts a life in the one slot. A life that has been breaking the game is copied to the side first. */
+function settleIn(life: Life) {
+  const old = state.life
+  const keep = old && !old.dead && shaky() === old.id
+  setShaky(null)
+  queue(() => (keep ? keepCurrent('It kept breaking the main screen.', life).then(lookKept) : saveCurrent(life)))
+}
+/** It opens again, usually after an update. A life in progress trades places with it, so neither one is lost. */
+export function reopen(k: Kept) {
+  let life: Life
+  try { life = upgrade(structuredClone(k.raw)) } catch (e) { return toast(e instanceof Error ? e.message : 'It still does not open.') }
+  const busy = !!state.life && !state.life.dead
+  set({ life, route: 'play', behind: [], stack: [], pop: null, result: null, news: null, due: [], from: life.log.length, telling: false, beat: state.beat + 1 })
+  setShaky(null)
+  queue(() => (busy ? keepCurrent(SWAPPED, life) : saveCurrent(life)).then(() => dropKept(k.key)).then(lookKept))
+}
+const SWAPPED = 'You opened another life in its place.'
+export function forget(k: Kept) {
+  queue(() => dropKept(k.key).then(lookKept))
+  toast(`${whoIs(k.raw)} is deleted.`)
 }
 
 let toastTimer = 0
@@ -112,6 +144,7 @@ export function broke(e: unknown) {
   const card = route !== 'play' ? null : result ? 'result card' : news !== null ? 'news card' : pop ? 'pop-up' : stack.length ? null : cardOf(life)
   const crash = { page: sayPage(route, stack, card), action: sayAction(trying ?? life?.history?.at(-1)), error: sayError(e), again: tried && (route === 'title' || route === 'play' && !stack.length) }
   trying = null
+  if (route === 'play' && life && !stack.length) setShaky(life.id)
   set({ crash })
 }
 /** A tap or a timer that breaks leaves the page up and does nothing, which is just as stuck. Only our own code counts, not a browser extension. */
@@ -120,7 +153,7 @@ const calm = () => ({ crash: null, behind: [], stack: [], viewing: null, toast: 
 export const toMain = () => { tried = true; set({ ...calm(), route: 'play' }) }
 export const toTitle = () => set({ ...calm(), route: 'title' })
 /** Everything on this device in one file: the life in progress and every finished one. */
-export const allSaves = () => packAll(state.life, state.past)
+export const allSaves = () => packAll(state.life, state.past, [...state.kept.map(k => k.raw), ...state.badPast])
 
 const settled = () => !state.result && !state.life?.pending.length && !state.telling
 /** Everything the player does goes through here. A decision answers with a pop-up, a setting with one line at the bottom. */
@@ -219,8 +252,8 @@ function sawEvents(life: Life | null) {
 export function begin(setup: Setup, seed = newSeed()) {
   sawEvents(state.life)
   const life = newLife({ ...setup, homesSeen: homesSeen(), eventsSeen: eventsSeen() }, seed)
+  settleIn(life)
   set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], from: 0, telling: true, beat: state.beat + 1 })
-  queue(() => saveCurrent(life))
 }
 export const go = (route: Route) => set({ route, behind: [] })
 export const visit = (route: Side) => set({ route, behind: [...state.behind, state.route] })
@@ -266,9 +299,11 @@ export function importLife(text: string) {
       for (const p of more) queue(() => savePast(p))
     }
     const extra = more.length === 1 ? '1 past life' : `${more.length} past lives`
+    if (file.damaged.length) queue(() => Promise.all(file.damaged.map(raw => addKept(raw, 'It came with a file you imported.'))).then(lookKept))
+    if (!life && file.damaged.length) return toast(`Added ${more.length ? `${extra} and ` : ''}${file.damaged.length === 1 ? 'a life' : `${file.damaged.length} lives`} that may not open.`)
     if (!life) return toast(more.length ? `Added ${extra}.` : 'Those lives are already here.')
+    settleIn(life)
     set({ life, route: 'play', stack: [], pop: null, result: null, news: null, due: [], from: life.log.length, telling: false, beat: state.beat + 1 })
-    queue(() => saveCurrent(life))
     toast(`Loaded ${life.first} ${life.last}, ${life.age}${more.length ? `, and ${extra}` : ''}.`)
   } catch (e) {
     toast(e instanceof Error ? e.message : 'That file could not be read.')

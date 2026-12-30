@@ -19,12 +19,10 @@ https://mdktim316-dot.github.io/life-sim/ , version 0.6. Everything through Phas
 - **Aerospace review.** A real engineer still has to go through `docs/AERO-REVIEW.md`. Least sure: pay above the middle levels, titles at BAE and Teledyne, the astronaut odds.
 - **Special careers** other than pro athlete still say Later: actor, musician, content creator, author, politician.
 - **Never tried on a real phone:** the share menu for feedback, and the saves export through it.
-- **A save that can't be opened** at all gives a message on the title screen, and starting a new life would write over it. It should be offered as an export first.
 - `NEEDS_CHECKING.md` lists 732 numbers that are estimates or not confirmed.
 
 ## Next, if asked
 
 1. Fix what the aerospace tester and the feedback reports turn up.
-2. Offer the raw file when a save can't be opened.
-3. Car photos, or the next special career.
-4. From the original plan: Easy and Hard, a sound switch, an accessibility pass.
+2. Car photos, or the next special career.
+3. From the original plan: Easy and Hard, a sound switch, an accessibility pass.

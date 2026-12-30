@@ -12,9 +12,11 @@ import { Challenges, platesFrom, weekly } from './Plates'
 import { money } from './format'
 import { iconOf, icons } from './icons'
 import { MenuRow, Section, Sure, Toggle } from './parts'
-import { ImportButton, exportLife } from './screens/ProfileScreen'
+import { ImportButton, exportBad, exportLife, exportRaw } from './screens/ProfileScreen'
 import { VERSION, builtOn } from './update'
-import { go, leave, switchTips, tipsAgain, useGame, visit } from './store'
+import { whoIs } from '../save/format'
+import type { Kept } from '../save/db'
+import { forget, go, leave, reopen, switchTips, tipsAgain, useGame, visit } from './store'
 
 /** A page off the title screen, with one way back. */
 export const Stand = ({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) => (
@@ -37,10 +39,30 @@ const Scene = () => (
   </svg>
 )
 
+/** Lives that would not open. They stay exactly as they were found until the player says otherwise. */
+function KeptLives({ list, busy }: { list: Kept[]; busy: string | null }) {
+  const [drop, setDrop] = useState<Kept | null>(null)
+  const [swap, setSwap] = useState<Kept | null>(null)
+  if (!list.length) return null
+  return (
+    <section className="kept" aria-label="Lives set aside">
+      {list.map(k => (
+        <div key={k.key}>
+          <b>{safely(() => whoIs(k.raw), 'A life')} {k.opens ? 'can be opened' : "can't be opened"}</b>
+          <p>{k.opens ? 'It was set aside and nothing in it has changed.' : `${k.why} It is kept as it was, and a new life never touches it. An update may be able to open it.`}</p>
+          <span className="chips">{k.opens && <button onClick={() => (busy ? setSwap(k) : reopen(k))}>Open it</button>}<button onClick={() => exportRaw(k.raw)}>Export a copy</button><button onClick={() => setDrop(k)}>Delete</button></span>
+        </div>
+      ))}
+      {drop && <Sure title="Delete this copy?" yes="Delete" text="This is the only copy unless you exported it. It can't be undone." onYes={() => forget(drop)} onClose={() => setDrop(null)} />}
+      {swap && <Sure title="Trade places?" yes="Open it" text={`${busy} is set aside here, unchanged, and you can come back to it the same way.`} onYes={() => reopen(swap)} onClose={() => setSwap(null)} />}
+    </section>
+  )
+}
+
 /** This page is the way out when a life is broken, so nothing about that life can take it down. */
 const safely = <T,>(f: () => T, or: T): T => { try { return f() } catch { return or } }
 export function Title() {
-  const { life, past, tips } = useGame()
+  const { life, past, tips, kept } = useGame()
   const [ask, setAsk] = useState(false)
   const [dare, setDare] = useState(false)
   const plates = useMemo(() => safely(() => platesFrom(past).size, 0), [past])
@@ -53,6 +75,7 @@ export function Title() {
         <h1>Odometer</h1>
         <p>Careers, money and cars, one year at a time.</p>
         <div className="menu">
+          <KeptLives list={kept} busy={playing ? `${life.first}, ${life.age},` : null} />
           {playing && <button className="go" onClick={() => go('play')}>Continue as {life.first}, {life.age}<small>{safely(() => `${where(life)}, ${money(netWorth(life))}`, 'Saved')}</small></button>}
           <button className={playing ? 'ghost' : 'go'} onClick={() => (playing ? setAsk(true) : go('setup'))}>New life{!playing && <small>Start at birth. Everything else is up to you</small>}</button>
           <button className="ghost" onClick={() => setDare(true)}>This week's challenge<small>{weekly().name}. {weekly().text}</small></button>
@@ -95,13 +118,15 @@ export function AboutScreen() {
 }
 
 export function SettingsScreen() {
-  const { life, storage, tips } = useGame()
+  const { life, storage, tips, kept, badPast } = useGame()
   const [tell, setTell] = useState(false)
   return (
     <Stand title="Settings">
       <Section title="Saves">
         <p className="note">{storage ? 'Saved on this device after every tap. An export is a copy you can keep, or move to another phone or laptop.' : 'This browser is blocking storage, so nothing is being saved. Export a copy before you close the page.'}</p>
         <div className="actions"><ImportButton />{life && <button className="ghost" onClick={() => exportLife(life)}>Export {life.first}, {life.age}</button>}</div>
+        {badPast.length > 0 && <><p className="note gapup">{badPast.length === 1 ? 'One finished life is' : `${badPast.length} finished lives are`} damaged and can't be shown. Nothing was deleted, and you can keep a copy.</p><button className="ghost gapup" onClick={() => exportBad(badPast)}>Export what is damaged</button></>}
+        <div className="gapup"><KeptLives list={kept} busy={life && !life.dead ? `${life.first}, ${life.age},` : null} /></div>
       </Section>
       <Section title="Tips">
         <Toggle label="Tips while I play" note="One short tip a year, the first time each thing matters" on={tips.on} onSet={switchTips} />

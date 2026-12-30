@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Life, Stats } from '../../engine'
 import { FAMILY, cityById } from '../../engine/data'
-import { pack } from '../../save/format'
+import { pack, packAll, packRaw, whoIs } from '../../save/format'
 import { Bar, Page, Row, Section, Sure } from '../parts'
 import { GENDER, plural } from '../format'
 import { PLATES } from '../../engine/plates'
@@ -45,6 +45,9 @@ export function ProfileScreen({ life }: { life: Life }) {
 export function exportLife(life: Life) {
   hand(`${life.first}-${life.last}-age-${life.age}.json`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-'), pack(life))
 }
+/** A life that will not open, as it was found. */
+export const exportRaw = (raw: unknown) => hand(`damaged-${whoIs(raw)}.json`.toLowerCase().replace(/[^a-z0-9.-]+/g, '-'), packRaw(raw))
+export const exportBad = (list: unknown[]) => hand('damaged-past-lives.json', packAll(null, [], list))
 /** Every life on this device, in one file that Import can read. */
 export const exportSaves = () => hand('odometer-saves.json', allSaves())
 function hand(name: string, text: string) {

@@ -212,7 +212,16 @@ export function upgrade(life: any): Life {
 export const pack = (life: Life): string => JSON.stringify({ app: 'life-sim', version: SAVE_VERSION, life } satisfies SaveFile)
 
 /** Everything on a device in one file. An older game opens it too, and reads the life in progress. */
-export const packAll = (life: Life | null, past: PastLife[]): string => JSON.stringify({ app: 'life-sim', version: SAVE_VERSION, life, past })
+export const packAll = (life: Life | null, past: PastLife[], damaged: unknown[] = []): string => JSON.stringify({ app: 'life-sim', version: SAVE_VERSION, life, past, ...(damaged.length ? { damaged } : {}) })
+/** A life that will not open, exactly as it was found. Import can try it again after an update. */
+export const packRaw = (raw: unknown): string => JSON.stringify({ app: 'life-sim', version: Number((raw as any)?.saveVersion) || 0, life: raw ?? null })
+/** Who a damaged life was, from whatever is still there */
+export function whoIs(raw: any): string {
+  const name = [raw?.first, raw?.last].filter(x => typeof x === 'string' && x).join(' ') || 'A life with no name'
+  return Number.isFinite(raw?.age) ? `${name}, ${raw.age}` : name
+}
+/** Has everything the record book reads */
+export const goodPast = (p: any): p is PastLife => typeof p?.id === 'string' && !!p.summary && Array.isArray(p.snapshots) && Array.isArray(p.life?.log)
 
 function parse(text: string): any {
   let file: any
@@ -226,10 +235,14 @@ function parse(text: string): any {
 }
 export const unpack = (text: string): Life => upgrade(parse(text).life)
 /** Reads a single life or a whole device. A finished life that is missing parts is left out, so it can't break the record book. */
-export function unpackAll(text: string): { life: Life | null; past: PastLife[] } {
+export function unpackAll(text: string): { life: Life | null; past: PastLife[]; damaged: unknown[] } {
   const file = parse(text)
-  const past = readPast((Array.isArray(file.past) ? file.past : []).filter((p: any) => typeof p?.id === 'string' && p.summary && Array.isArray(p.snapshots) && Array.isArray(p.life?.log)))
-  return { life: file.life || !past.length ? upgrade(file.life) : null, past }
+  const past = readPast((Array.isArray(file.past) ? file.past : []).filter(goodPast))
+  const damaged = Array.isArray(file.damaged) ? file.damaged.filter((x: any) => x && typeof x === 'object') : []
+  // Alone, a life that will not open is an error. Next to others, it is set aside and the rest still come in
+  if (!past.length && !damaged.length) return { life: upgrade(file.life), past, damaged }
+  if (!file.life) return { life: null, past, damaged }
+  try { return { life: upgrade(structuredClone(file.life)), past, damaged } } catch { return { life: null, past, damaged: [file.life, ...damaged] } }
 }
 
 export function toPast(life: Life): PastLife {

@@ -49,6 +49,13 @@ BitLife is the model for the speed of the menus only. The look, writing and icon
 - A crash report adds the page, the last action and the error, and needs no note.
 - **Export my saves** is one file with the life in progress and every finished one. Import reads it, adds the past lives you don't have, and still reads a file with one life.
 
+## Lives that can't be opened
+
+- A life in progress that will not open is copied to its own place, untouched, before anything else is allowed in its slot. The title screen and Settings show it with Export a copy and Delete, and New life works next to it.
+- It is tried again every time the game opens, so an update that fixes it brings back an Open it button. A life in progress trades places with it.
+- A life that opens but breaks the main screen is kept the same way when another one takes its place. A damaged finished life stays where it is and can be exported from Settings.
+- If the copy can't be made, nothing is saved over the old one.
+
 ## Versions and saves
 
 - The first part of the version is in `package.json`. The last part is the number of the publish, so it goes up by itself. About shows it with the date of the build, and a build on a laptop says "test". The game asks for `version.json` when it opens and when you come back, downloads in the background, then shows "Update ready". It never reloads without a tap, and the bar works on the crash card too.
@@ -62,4 +69,5 @@ BitLife is the model for the speed of the menus only. The look, writing and icon
 - **News:** write the line with `tell`, call `news(life, id, words)`, and give the id a stamp, title and drawing in `news.json`. Good milestones use `big`. Keep it to things a person would call somebody about.
 - **Tip:** a row in `tips` in `guide.json`, with the age it can start at and `when`. All of them together have to read in under a minute.
 - **Feedback and crashes:** `report.ts` writes the report, `broken.ts` says where and what broke, `Crash.tsx` is the card. `broke` in `store.ts` is the one way in. `life.picks` is the last three choices, kept by `perform`.
+- **Damaged saves:** `src/save/db.ts`. Nothing writes to the slot until `known` says what is in it. Kept ones sit in the same store under `kept|`. `tests/kept.test.ts` runs the real database code.
 - **Save:** see `CLAUDE.md`.
