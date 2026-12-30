@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Life } from '../../engine'
-import { CPA, EXAMS, LADDERS, LICENSES, MALPRACTICE, careerById, majorById, programName, specialtyById } from '../../engine/data'
+import { CPA, EXAMS, LADDERS, MALPRACTICE, careerById, specialtyById } from '../../engine/data'
 import { effortOf, effortOptions, payBand, payTop, perfTarget, reviewWord } from '../../engine/systems/career'
 import { onFastTrack, promotionStanding, raiseStanding } from '../../engine/standing'
 import { canSitCpa, choicePassed, cpaDone, cpaStanding, cpaStatus, examsComplete } from '../../engine/careers/accounting'
@@ -14,9 +14,8 @@ import { placesWord, runWord } from '../../engine/firms'
 import { INTERVIEWS, trackById } from '../../engine/data'
 import { bigStep } from '../../engine/systems/interview'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
-import { eduName, money, plural, signed } from '../format'
+import { money, plural, signed } from '../format'
 import { icons } from '../icons'
-import { internName } from '../school'
 import { AeroRow } from './AeroScreen'
 import { CoachRow } from './CoachScreen'
 import { act, open } from '../store'
@@ -48,6 +47,7 @@ export function WorkScreen({ life }: { life: Life }) {
         {up && <MenuRow icon={icons.ladder} title="Ask for a promotion" note={<>To {up.title}. <Status s={up.standing} word={askedUp ? 'You asked this year' : up.standing.status !== 'ready' ? undefined : up.seat && up.seat.odds < 1 ? `${Math.round(up.seat.odds * 100)}% this year` : 'It is yours'} /></>} onClick={() => (up.standing.status === 'ready' && !up.seat ? act({ t: 'askPromotion' }) : setAsk('promotion'))} />}
         {job && !setPay && raise && <MenuRow icon={icons.loan} title="Ask for a raise" note={<Status s={raise} word={life.memory.flags.asked_raise === life.turn ? 'You asked this year' : raise.status === 'ready' ? 'Ask and get one' : undefined} />} onClick={() => (raise.status === 'ready' ? act({ t: 'askRaise' }) : setAsk('raise'))} />}
         {job && familyFor(life) && <MenuRow icon={icons.tag} title={familyFor(life)!.word.replace(/^[a-z]/, c => c.toUpperCase())} note={trackNote(life)} onClick={() => open('track')} />}
+        <MenuRow icon={icons.star} title="My Resume" note="School, every job, licenses and awards on one page" onClick={() => open('resume')} />
         {job && LADDERS[job.careerId] && <MenuRow icon={icons.tower} title={firm ? 'How big it can get' : 'Where this can go'} note={firm ? 'What each size pays, and how many places it takes' : 'The whole ladder, pay and what each step asks for'} onClick={() => open('ladder', job.careerId)} />}
       </nav>
       {onPath(life, 'accounting') && canSitCpa(life) && !cpaDone(life) && <CpaPanel life={life} />}
@@ -55,13 +55,6 @@ export function WorkScreen({ life }: { life: Life }) {
         <p className="note">You sit for {e.name} again when you age up. {career.tries[e.id] ? `You have failed it ${career.tries[e.id] === 1 ? 'once' : `${career.tries[e.id]} times`}, and each try goes better.` : ''} {e.tip}</p>
         <Needs s={examStanding(life, e)} />
       </Section>)}
-      <Details label="Your record">
-        <Row label="Education" value={edu.k12 ? 'In school' : eduName(life)} />
-        {edu.degrees.map((d, i) => <Row key={i} label={d.schoolName} note={`${d.major ? majorById(d.major).name : programName(d.schoolType)}, ${d.gpa.toFixed(2)} GPA`} value={`Age ${d.age}`} />)}
-        {career.licenses.map(l => <Row key={l} label="License" value={LICENSES[l]} />)}
-        {edu.internships.map(i => <Row key={i} label="Internship" value={internName(i)} />)}
-        {[...career.history].reverse().map((h, i) => <Row key={i} label={h.title} note={`${h.employer}. ${h.why}`} value={h.from === h.to ? `${h.from}` : `${h.from} to ${h.to}`} />)}
-      </Details>
       <div className="exits">
         {canRetire && <button className="ghost" onClick={() => setAsk('retire')}>Retire</button>}
         {job && !resident(life) && <button className="link danger" onClick={() => (firm ? open('sellfirm') : setAsk('quit'))}>{firm ? 'Sell the business' : 'Quit this job'}</button>}

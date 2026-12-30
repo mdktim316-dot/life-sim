@@ -361,6 +361,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | renovations[barn] | Our estimate for a six-car outbuilding. | tuning |
 | renovations[pool] | Our estimate for an in-ground pool. | tuning |
 
+## internships.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | NACE puts the average for a college intern near $23.35 an hour, computer science near $24.76 and engineering near $23.87. A 2025 posting for an investment banking summer analyst prorates $110,000 a year. The spread around those by field and employer is our estimate. | [link](https://naceweb.org/job-market/compensation/average-hourly-wage-for-interns-exceeds-23-dollars) |
+
 ## jobs.json
 
 | Where | What to check | Source |

@@ -14,6 +14,8 @@ import people from '../data/people.json'
 import family from '../data/family.json'
 import loveFile from '../data/love.json'
 import meetFile from '../data/meet.json'
+import internshipsFile from '../data/internships.json'
+import resumeFile from '../data/resume.json'
 import interviewsFile from '../data/interviews.json'
 import economyFile from '../data/economy.json'
 import clubsFile from '../data/clubs.json'
@@ -185,6 +187,9 @@ type LoveFile = Omit<typeof loveFile, 'traits' | 'work' | 'rings' | 'weddings' |
 export const LOVE = loveFile as unknown as LoveFile
 export interface MeetChoice { label: string; as: 'ask' | 'friend' | 'pass'; likes?: string[]; text: string; no?: string }
 export interface MeetScene { id: string; place: string; alone?: true; when: Cond; who: string[]; title: string; text: string; choices: MeetChoice[] }
+export interface InternKind { id: string; kind: string; title: string; pool: string; majors: string[]; near: string[]; open?: boolean; pay: [number, number]; hours: number; weeks: number; gpa: number; network: number; helps: string[]; cities?: string[]; did: string }
+export const INTERNSHIPS = internshipsFile as unknown as Omit<typeof internshipsFile, 'list'> & { list: InternKind[] }
+export const RESUME = resumeFile
 /** Question, the right answer, two wrong ones, and one line of why */
 export type Question = [string, string, string, string, string]
 export const INTERVIEWS = interviewsFile as unknown as Omit<typeof interviewsFile, 'easy' | 'hard' | 'field'> & { easy: Question[]; hard: Question[]; field: Record<string, Question[]> }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Hours, Life, Study } from '../../engine'
 import { EDUCATION, LICENSES, MAJORS, SCHOOLS, SPECIALTIES, SPORTS, sportPos, balance, clubById, gradProgram, majorById, programName } from '../../engine/data'
 import { canChooseStudy, canStudyMcat, canTakeSat, clubCost, clubsOpen, costQuote, gedStanding, gradeTarget, internStanding, mcatEstimate, offersOpen, satEstimate, schoolBlock, schoolChoices, schoolsFor, testAhead, testEstimate, testInfo, tutorDeal, yearsLeft, type College } from '../../engine/systems/school'
+import { internPick } from '../../engine/systems/intern'
 import { gradeName, letter } from '../../engine/systems/child'
 import { freeHours, type Plan } from '../../engine/systems/time'
 import { boardsEstimate, specialtyStanding } from '../../engine/careers/medicine'
@@ -13,12 +14,12 @@ import { examAhead, examScore, examStanding } from '../../engine/careers/license
 import { aim, onPath } from '../../engine/paths'
 import { Bar, Compare, Details, Efforts, MenuRow, Needs, Page, Row, Section, Sheet, Status, Sure, Toggle, needText } from '../parts'
 import { icons } from '../icons'
-import { internName, internsFor, nextStep, partOf, type Step } from '../school'
-import { eduName, inline, money, plural, short, signed } from '../format'
+import { nextStep, partOf, type Step } from '../school'
+import { eduName, money, plural, short, signed } from '../format'
 import { act, open } from '../store'
 
 const anLetter = (gpa: number) => `${/^[AF]/.test(letter(gpa)) ? 'an' : 'a'} ${letter(gpa)}`
-type Panel = 'clubs' | 'sat' | 'paying' | 'major' | 'intern' | null
+type Panel = 'clubs' | 'sat' | 'paying' | 'major' | null
 /** School as a hub: how it is going, what you are part of and one next step, then a row for everything else. */
 export function SchoolScreen({ life }: { life: Life }) {
   const [leaving, setLeaving] = useState(false)
@@ -36,6 +37,7 @@ export function SchoolScreen({ life }: { life: Life }) {
   const go = (s: Step) => { if (s.act) act(s.act); else if (s.page) open(s.page, s.arg); else if (s.panel) setPanel(s.panel) }
   const mate = roomieOf(life)
   const s = now?.level === 'bachelor' ? internStanding(life) : null
+  const pick = s && internPick(life)
   return (
     <Page title="School">
       {k && (
@@ -71,7 +73,7 @@ export function SchoolScreen({ life }: { life: Life }) {
           {mate && <MenuRow icon={icons.home} title={`Roommate: ${mate.name.split(' ')[0]}`} note={mate.rel >= 70 ? 'You two get along' : mate.rel >= 45 ? 'It is fine most days' : 'It is tense in there'} onClick={() => open('person', mate.id)} />}
           {k?.stage === 'high' && life.age >= 15 && <MenuRow icon={icons.book} title="SAT" note={edu.sat ? `Best score ${edu.sat}` : `Heading for about ${satEstimate(life)}`} tag={canTakeSat(life) ? undefined : 'Open now'} onClick={() => setPanel('sat')} />}
           {now?.level === 'bachelor' && <MenuRow icon={icons.cap} title={major ? `Major: ${major.name}` : 'Choose a major'} note={major ? `Pays about ${short(major.early)} early on, then ${short(major.mid)}` : 'It decides which jobs open first'} onClick={() => setPanel('major')} />}
-          {s && <MenuRow icon={icons.career} title={`Internship: ${inline(internName(edu.internTarget))}`} note={edu.internships.includes(edu.internTarget) ? 'You have this one' : <Status s={s} word={s.status === 'ready' ? 'On track for this summer' : undefined} />} onClick={() => setPanel('intern')} />}
+          {s && <MenuRow icon={icons.career} title="Internships" note={pick ? <>{pick.t.title}, {pick.company}. <Status s={s} word={s.status === 'ready' ? 'On track for this summer' : undefined} /></> : 'See what is on the board'} onClick={() => open('interns')} />}
           {offers.length > 0
             ? <MenuRow icon={icons.school} title="Pick a school" note={`${plural(offers.length, 'school')} said yes`} onClick={() => open('colleges')} />
             : choices.length > 0 && (!k || k.stage === 'high') && <MenuRow icon={icons.school} title={k ? 'After high school' : now ? 'What comes next' : 'Look at schools'} note={`${choices.filter(c => c.standing.status === 'ready').length} of ${choices.length} would take you today`} onClick={() => open('education')} tag={life.age === 17 && k ? 'Open now' : undefined} />}
@@ -91,7 +93,6 @@ export function SchoolScreen({ life }: { life: Life }) {
       {panel === 'sat' && <SatSheet life={life} onClose={() => setPanel(null)} />}
       {panel === 'paying' && now && <PayingSheet life={life} onClose={() => setPanel(null)} />}
       {panel === 'major' && now && <MajorSheet life={life} onClose={() => setPanel(null)} />}
-      {panel === 'intern' && now && <InternSheet life={life} onClose={() => setPanel(null)} />}
     </Page>
   )
 }
@@ -160,23 +161,6 @@ function MajorSheet({ life, onClose }: { life: Life; onClose: () => void }) {
     <Sheet title="Major" onClose={onClose}>
       <label className="field"><span>You can change it, but some credits stop counting later on</span><select id="change-major" value={now.major ?? ''} onChange={e => act({ t: 'changeMajor', major: e.target.value })}>{!now.major && <option value="">Undecided</option>}{MAJORS.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></label>
       {major && <Row label="What it pays" note="Middle pay early on, then mid-career" value={`${short(major.early)}, then ${short(major.mid)}`} />}
-    </Sheet>
-  )
-}
-function InternSheet({ life, onClose }: { life: Life; onClose: () => void }) {
-  const { edu } = life
-  return (
-    <Sheet title="Internship to aim for" onClose={onClose}>
-      <p className="note">One try every summer from sophomore year.</p>
-      <div className="list pick1" role="radiogroup" aria-label="Internship">
-        {internsFor(life).map(([id, label, detail]) => (
-          <button key={id} role="radio" aria-checked={edu.internTarget === id} onClick={() => act({ t: 'internTarget', value: id })}>
-            <span>{label}<small>{detail}</small></span>
-            <b>{edu.internships.includes(id) ? 'Done' : <Status s={internStanding(life, id)} />}</b>
-          </button>
-        ))}
-      </div>
-      {!edu.internships.includes(edu.internTarget) && <Needs s={internStanding(life)} />}
     </Sheet>
   )
 }

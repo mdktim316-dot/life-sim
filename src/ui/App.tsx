@@ -41,6 +41,8 @@ import { FirmScreen } from './screens/FirmScreen'
 import { BooksScreen, SellFirmScreen } from './screens/BooksScreen'
 import { WorkScreen } from './screens/WorkScreen'
 import { fullTitle } from '../engine/systems/tracks'
+import { ResumeScreen } from './screens/ResumeScreen'
+import { InternScreen } from './screens/InternScreen'
 import { TrackScreen } from './screens/TrackScreen'
 import { JobsScreen } from './screens/JobsScreen'
 import { LadderScreen, LaddersScreen } from './screens/LadderScreen'
@@ -219,6 +221,8 @@ function Opened({ life, page }: { life: Life; page: Page }) {
     case 'education': return <EducationScreen life={life} />
     case 'colleges': return <CollegesScreen life={life} kind={page.arg} />
     case 'work': return playing(life) ? <ProScreen life={life} /> : <WorkScreen life={life} />
+    case 'resume': return <ResumeScreen life={life} />
+    case 'interns': return <InternScreen life={life} />
     case 'track': return <TrackScreen life={life} />
     case 'jobs': return <JobsScreen life={life} />
     case 'ladders': return <LaddersScreen life={life} />

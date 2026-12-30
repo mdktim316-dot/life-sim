@@ -1,7 +1,7 @@
 import { apart, stakes } from './stakes'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, meetFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
+import { coachFile, aeroFile, purseFile, prosFile, sportsFile, socialFile, guideFile, heirsFile, firmsFile, carPhotosFile, platesFile, newsFile, phrasesFile, activitiesFile, carArtFile, homeArtFile, paintsFile, collegesFile, namesFile, carsFile, catalogFile, dealersFile, citiesFile, clubsFile, habitsFile, tracksFile, rentalsFile, effortGroup, familyFile, loveFile, meetFile, internshipsFile, resumeFile, interviewsFile, economyFile, eventFile, homesFile, jobsFile, majorsFile, pathsFile, resultsFile, taxesFile, walkSources } from './schema'
 
 export const ROOT = join(import.meta.dirname, '..')
 const DATA = join(ROOT, 'src/data')
@@ -145,6 +145,22 @@ export function checkAll(): { errors: string[]; notes: { file: string; path: str
       if (/\{employer\}/.test(words) && !s.when.employed) errors.push(`meet.json ${s.id}: names an employer without employed`)
       for (const [, w] of words.matchAll(/\{(\w+)\}/g)) if (!/^(name|first|friend|employer|city|they|them|their)$/i.test(w)) errors.push(`meet.json ${s.id}: unknown word {${w}}`)
     }
+  }
+  shape('internships.json', internshipsFile, files['internships.json'])
+  shape('resume.json', resumeFile, files['resume.json'])
+  {
+    const careers = new Set(files['jobs.json'].careers.map((c: any) => c.id)), majors = files['majors.json'].majors.map((m: any) => m.id), pools = new Set([...Object.keys(files['names.json'].employers), 'aero', 'university']), towns = new Set(files['cities.json'].cities.map((c: any) => c.id))
+    for (const id of careers) if (!files['resume.json'].jobs[id as string]) errors.push(`resume.json: no line for ${id}`)
+    for (const p of files['paths.json'].partTime.list) if (!files['resume.json'].parts[p.id]) errors.push(`resume.json: no line for the ${p.id} job`)
+    const list = files['internships.json'].list
+    for (const t of list) {
+      for (const id of t.helps) if (!careers.has(id)) errors.push(`internships.json ${t.id}: unknown career ${id}`)
+      for (const m of [...t.majors, ...t.near]) if (!majors.includes(m)) errors.push(`internships.json ${t.id}: unknown major ${m}`)
+      for (const c of t.cities ?? []) if (!towns.has(c)) errors.push(`internships.json ${t.id}: unknown city ${c}`)
+      if (!pools.has(t.pool)) errors.push(`internships.json ${t.id}: unknown employers ${t.pool}`)
+      if (!t.majors.length && !t.open) errors.push(`internships.json ${t.id}: fits nobody`)
+    }
+    for (const m of majors) if (list.filter((t: any) => t.majors.includes(m)).length < 2) errors.push(`internships.json: ${m} needs two of its own`)
   }
   shape('interviews.json', interviewsFile, files['interviews.json'])
   {

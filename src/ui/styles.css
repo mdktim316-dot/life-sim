@@ -671,3 +671,10 @@ button.wide { width: 100%; margin-top: 10px; }
 .books dd { flex: none; margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .books .total { border-bottom: 2px solid var(--soft); } .books .total dt, .books .total dd { font-weight: 700; } .books .total dt small { font-weight: 400; }
 .books .good { color: var(--good); } .books .bad { color: var(--bad); }
+
+/* The resume: paper, one column, no boxes */
+.cvhead { padding: 4px 0 14px; border-bottom: 2px solid var(--road); } .cvhead h1 { font-size: 30px; line-height: 1.1; margin: 0; } .cvhead p { margin: 4px 0 0; font-size: 17px; } .cvhead small { color: var(--soft); font-size: 15px; }
+.cv { padding: 18px 0 2px; } .cv h2 { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--road); margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+.cv article { padding: 8px 0 12px; } .cv article > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .cv b { font-size: 17px; font-weight: 600; } .cv i { font-style: normal; font-size: 14.5px; color: var(--soft); white-space: nowrap; } .cv span { display: block; font-size: 16px; } .cv em { font-style: normal; font-size: 13.5px; color: var(--road); margin-left: 8px; } .cv p { margin: 3px 0 0; font-size: 15.5px; line-height: 1.4; color: var(--soft); } .cv small { display: block; margin-top: 3px; font-size: 14.5px; color: var(--soft); }
+.list.interns button { align-items: center; } .list.interns b { text-align: right; } .list.interns b small { display: block; font-weight: 400; } .list.interns button[aria-current] { border-color: var(--road); }
+.sortby { margin-top: 12px; }

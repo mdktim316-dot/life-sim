@@ -5,6 +5,7 @@ import type { Action, Big, Life, Person, Place, StatKey } from './types'
 import { inline, invested, money, netWorth, sum, totalDebt, withArticle } from './util'
 import { currentGpa } from './cond'
 import { atLeast, whole, type Need, type Standing } from './req'
+import { internLabel } from './systems/intern'
 import { entryStanding, promotionStanding, raiseStanding } from './standing'
 import { bossOf, bossStanding, firmOf, habitCost, mineOf, proceeds, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf, teamOf } from './firms'
 import { planOptions } from './careers/coach'
@@ -480,7 +481,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'agent': return action.id === 'self' ? say('agentSelf') : say('agent', { label: PROS.agents.find(x => x.id === action.id)!.name, fee: `${(rulesOf(b.sport.pro!.league).fee[action.id] * 100).toFixed(1).replace('.0', '')}%` })
     case 'adviser': return say(action.id === 'none' ? 'adviserNone' : action.id === 'planner' ? 'adviserPlanner' : action.id === 'seller' ? 'adviserSeller' : 'adviserFriend')
     case 'stayOn': return say(action.value ? 'stayOn' : 'stayOff')
-    case 'internTarget': return say('internTarget', { label: { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in', aerospace: 'an aerospace internship', coop: 'an aerospace co-op' }[action.value] ?? 'an internship in your field' })
+    case 'internTarget': return say('internTarget', { label: internLabel(b, action.value) ?? { banking: 'a banking internship', accounting: 'an accounting internship', finance: 'a finance internship', teaching: 'a classroom to student teach in', aerospace: 'an aerospace internship', coop: 'an aerospace co-op' }[action.value] ?? 'an internship in your field' })
     case 'raise': { const p = b.people.find(x => x.id === action.who); return p ? say('raise', { who: firstName(p), label: { easy: 'an easygoing hand', steady: 'a steady hand', push: 'a push' }[action.value] }) : null }
     case 'studyTest': return action.value ? say('studyTestOn', { label: testInfo(action.value as 'lsat').name }) : say('studyTestOff')
     case 'studyMcat': return action.value ? say('studyTestOn', { label: 'MCAT' }) : say('studyTestOff')

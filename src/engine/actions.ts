@@ -11,6 +11,7 @@ import { applyTo, canChooseStudy, canStudyMcat, clubsOpen, findSchool, finishSch
 import { leaveHighSchool, resolveFirstCar, startCareer } from './systems/child'
 import { callRecruiter, partStanding, setPart, startNow } from './systems/hiring'
 import { askPromotion, askRaise, contractLeft, endJob, graduationCard, offerCard, openingStanding, refreshOpenings, resolveBossOffer, resolveInterview, resolveOffer, resolveStar, sitDown, takeJob } from './systems/career'
+import { setIntern } from './systems/intern'
 import { bigJob, type Sitting } from './systems/interview'
 import { askBids, bringIn, drawOut, handOver, hireBoss, openPlaces, setKeep, setStaff, pushBid, resolveCall, setHabit, takeBid } from './systems/firm'
 import { resolvePartner } from './careers/accounting'
@@ -185,8 +186,7 @@ function run(life: Life, action: Action): string | null {
     case 'sat':
       return takeSat(life)
     case 'internTarget':
-      life.edu.internTarget = action.value
-      return null
+      return setIntern(life, action.value)
     case 'premed':
       if (action.value && life.age < 14) return 'You can choose this from 14.'
       if (action.value && !life.edu.current && collegeDegree(life) && !life.edu.premed) {

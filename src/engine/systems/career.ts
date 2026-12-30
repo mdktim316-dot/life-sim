@@ -1,6 +1,6 @@
 import {
   AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
-  BUSINESS, LOANS, INTERVIEWS, gradProgram, type CareerDef, type LevelDef, FIRMS,
+  BUSINESS, LOANS, INTERVIEWS, INTERNSHIPS, gradProgram, type CareerDef, type LevelDef, FIRMS,
 } from '../data'
 import { placeMood } from './rentals'
 import type { AeroKind, Effort, Job, Life, Opening, PendingOption } from '../types'
@@ -10,6 +10,8 @@ import { collegeDegree, currentGpa, isAero, isResident, meets } from '../cond'
 import { judge, missingLine, must, type Need, type Standing } from '../req'
 import { stageOf, suited } from '../ladder'
 import { bestLevel, entryStanding, heldLevel, onFastTrack, promotionStanding, raiseStanding } from '../standing'
+import { endPart } from './hiring'
+import { helpedBy } from './intern'
 import { askNext, bigStep, fill, markOf, starCard, type Sitting } from './interview'
 import { costQuote, gradSchools, offersOpen, schoolBlock, schoolStanding, colleges } from './school'
 import { schoolFits } from '../paths'
@@ -94,13 +96,17 @@ export const brandOf = (life: Life, def: CareerDef) => def.brand!.replace('{firs
 export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng, specialty: string | null = null, kind?: AeroKind): Opening {
   if (isCoach(def.id)) return anyOpening(life, level, rng)
   const spot = isAero(def.id) ? aeroSpot(life, def, level, rng, kind) : null
-  const pool = spot ? spot.pool : def.levels[level].pool ? { pool: def.levels[level].pool!, weight: 1, shift: 0, stress: 0 } : rng.weighted(def.pools, p => p.weight)
+  // A summer that points straight at this job pays more, and sometimes the same company calls
+  const helped = life.career.expYears < 2 ? helpedBy(life, def.id) : undefined
+  const knew = helped && !spot ? def.pools.find(p => p.pool === INTERNSHIPS.list.find(t => t.id === helped.id)?.pool) : undefined
+  const called = !!knew && rng.chance(INTERNSHIPS.known)
+  const pool = spot ? spot.pool : called ? knew : def.levels[level].pool ? { pool: def.levels[level].pool!, weight: 1, shift: 0, stress: 0 } : rng.weighted(def.pools, p => p.weight)
   const city = spot ? spot.city : def.onlyCities && !def.onlyCities.includes(life.city) ? rng.pick(def.onlyCities) : life.city
   const pay = payBand(life, def.id, level, city, specialty, spot?.employer)
   const { career, edu } = life
   const fresh = career.expYears < 2
   const eco = balance(life).economy.phases[life.world.phase]
-  let quality = fresh ? (currentGpa(life) - 3.2) * 0.14 + (edu.internships.length ? 0.06 : -0.04) : (career.perf - 50) * 0.006 + (life.stats.reputation - 50) * 0.003
+  let quality = fresh ? (currentGpa(life) - 3.2) * 0.14 + (helped ? INTERNSHIPS.edge : edu.internships.length ? 0.06 : -0.04) : (career.perf - 50) * 0.006 + (life.stats.reputation - 50) * 0.003
   // A slow economy, a record or a long gap costs you money, not the job
   const mood = fieldMood(life, def.group)
   quality += (eco.hire * mood.hire - 1) * 0.12 - ('record' in life.memory.flags ? 0.12 : 0) - Math.min(0.12, Math.max(0, career.unemployedYears - 1) * 0.03)
@@ -108,7 +114,7 @@ export function makeOpening(life: Life, def: CareerDef, level: number, rng: Rng,
   const current = career.job
   if (current && careerById(current.careerId).group === def.group && !def.selfEmployed) amount = Math.max(amount, Math.min(current.pay * rng.range(1.03, 1.14), pay[2] * 1.06))
   return {
-    id: uid(life, 'o'), careerId: def.id, level, title: jobTitle(life, def.id, level, specialty, 0, spot?.employer), employer: spot ? spot.employer : def.brand ? brandOf(life, def) : employerName(pool.pool, city, rng),
+    id: uid(life, 'o'), careerId: def.id, level, title: jobTitle(life, def.id, level, specialty, 0, spot?.employer), employer: spot ? spot.employer : called ? helped!.company : def.brand ? brandOf(life, def) : employerName(pool.pool, city, rng),
     pool: pool.pool, pay: round(amount, 250), city, stressShift: pool.stress, status: 'open', specialty,
   }
 }
@@ -210,7 +216,7 @@ export function endJob(life: Life, why: string, price?: number) {
     letGo(life, firm.name)
   }
   if (isCoach(job.careerId)) leaveCoach(life)
-  life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why })
+  life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why, city: life.city, level: job.level })
   life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : job.level)
   life.career.job = null
   if (isAero(job.careerId)) leaveAero(life)
@@ -298,8 +304,7 @@ export function takeJob(life: Life, o: Pick<Opening, 'careerId' | 'level' | 'tit
   life.career.perf = clamp(lerp(life.career.perf, 54, life.career.history.length ? 0.35 : 1), 30, 82)
   life.career.peakPay = Math.max(life.career.peakPay, o.pay)
   // A full-time job ends the part-time one. The other openings stay up until next year
-  delete life.career.partProgress
-  life.career.part = null
+  endPart(life)
   life.edu.hours = 'none'
   life.career.openings = life.career.openings.filter(x => !(x.careerId === o.careerId && x.employer === o.employer && x.level === o.level))
   if (!quiet && def.brand) {

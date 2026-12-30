@@ -364,6 +364,16 @@ export const economyFile = z.strictObject({
 })
 /** Lines that come back every few years */
 export const phrasesFile = z.strictObject({ source: src, ...Object.fromEntries(['raise', 'raiseNo', 'recession', 'recessionKid', 'recessionUpper', 'recovery', 'burnedOut', 'kidsNo', 'cutBack', 'missedPayments'].map(k => [k, z.array(z.string().min(12)).min(3)])) })
+/** Internships by kind, and the lines on a resume */
+export const internshipsFile = z.strictObject({
+  source: src, note: z.string(), check: z.string(), keep: share, best: z.number().int(), near: z.number().int(), open: z.number().int(), network: z.number(), again: z.number(), edge: share, known: share,
+  groups: z.strictObject({ best: z.string(), near: z.string(), open: z.string() }), empty: z.strictObject({ best: z.string(), near: z.string(), open: z.string() }), say: z.strictObject({ got: z.string(), free: z.string(), none: z.string() }),
+  list: z.array(z.strictObject({
+    id: z.string(), kind: z.enum(['field', 'open', 'accounting', 'finance', 'banking', 'teaching', 'aerospace', 'coop']), title: z.string().max(40), pool: z.string(), majors: z.array(z.string()), near: z.array(z.string()), open: z.literal(true).optional(),
+    pay: z.tuple([z.number().min(0), z.number().max(80)]), hours: z.number().int().max(80), weeks: z.number().int().max(30), gpa: z.number().max(4), network: z.number().max(70), helps: strings.min(1), cities: strings.optional(), did: z.string().max(90),
+  })).min(40),
+})
+export const resumeFile = z.strictObject({ source: src, note: z.string(), jobs: z.record(z.string(), z.tuple([z.string().max(90), z.string().max(90)])), parts: z.record(z.string(), z.string().max(90)), extra: z.record(z.string(), z.string().max(90)), old: z.strictObject({ intern: z.string(), none: z.string() }) })
 /** Interview questions: question, right answer, two wrong ones, one line of why */
 const question = z.tuple([z.string().max(110).endsWith('?'), z.string().max(54), z.string().max(64), z.string().max(64), z.string().max(110)])
 export const interviewsFile = z.strictObject({

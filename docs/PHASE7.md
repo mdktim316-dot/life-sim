@@ -99,3 +99,10 @@ Update the topic files and docs/NEXT.md. Leave a short summary: what's live, wha
 - Being held back a year only happens within 3 points of the line, with fewer than two right, and only once per step.
 - The smallest raise with a promotion is 8%, or 10% from the third rung up.
 - The fast track reaches about one in ten lives that always work hard with high stats, and almost nobody else.
+
+**Part 5**
+- One internship a summer, up to three before you graduate. The board changes every year, and the one you picked stays yours to aim for. If you never pick, the best one that would take you is used.
+- Meeting what an internship asks for gets you in. The famous names still want better grades and more people who know you.
+- One that points at your first job adds 12% to the offer, and about a third of the time the same company calls.
+- An old internship finds its company in the life's log when it can. Otherwise the resume says the company was not recorded. Old jobs show no city, because the game never kept it.
+- Pay is by the hour around the NACE averages. The spread by field is ours.

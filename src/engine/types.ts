@@ -71,6 +71,7 @@ export interface Education {
   study: Study; tutor: boolean; club: string | null; hours: Hours; clubYears: number; research: number
   hsGpa: number | null; sat: number | null; satTries: number
   internships: string[]; internTarget: string; network: number
+  interned?: Interned[] // where you interned. Older saves only have the kinds above
   premed: boolean; mcat: number | null; mcatTries: number; studyMcat: boolean
   path: string | null // the professional school you are working toward, apart from medicine
   tests: Record<string, { best: number; tries: number }>; studyTest: string | null // LSAT, GMAT and DAT
@@ -126,7 +127,9 @@ export interface FirmBook {
 export interface FirmBid { id: string; price: number; pushed?: boolean; who?: string }
 /** Extra training after residency: which kind, years to go, and what you made before it. */
 export interface Training { track: string; left: number; pay: number }
-export interface JobRecord { title: string; employer: string; careerId: string; from: number; to: number; lastPay: number; why: string }
+export interface JobRecord { title: string; employer: string; careerId: string; from: number; to: number; lastPay: number; why: string; city?: string; level?: number }
+export interface Interned { id: string; kind: string; title: string; company: string; city: string; age: number; pay: number }
+export interface PartRecord { id: string; employer: string; city: string; from: number; to: number; pay: number }
 export interface Opening {
   id: string; careerId: string; level: number; title: string; employer: string; pool: string
   pay: number; city: string; stressShift: number; status: 'open' | 'rejected'; specialty?: string | null; via?: 'recruiter'
@@ -140,7 +143,8 @@ export interface Career {
   cpa: { passed: Record<string, number>; sections: string[]; study: string; attempts: number; prep: Record<string, number> }
   extraCover: boolean; retired: boolean; retiredAge: number | null; unemployedYears: number
   peakPay: number; masterTries: number; passedOver: number; earnings: number[] // yearly wages for Social Security
-  partProgress?: { employer: string; years: number; extra: number }
+  partProgress?: { employer: string; years: number; extra: number; from?: number }
+  parts?: PartRecord[] // part-time jobs you have left
   best?: { sales: number; places: number; name: string } // the most a business of yours ever did
   room?: string // how the last interview went, for the pop-up after it
   part: string | null // part-time job. edu.hours says how many hours, student or not

@@ -1,6 +1,6 @@
 // What the School page says first: what you are part of, and the one thing most worth doing next.
 import type { Action, Life } from '../engine'
-import { AERO, SPORTS, clubById } from '../engine/data'
+import { SPORTS, clubById } from '../engine/data'
 import { partTime } from '../engine/systems/hiring'
 import { campusYear, currentGpa } from '../engine/cond'
 import { canChooseStudy, canStudyMcat, canTakeSat, clubsOpen, internStanding, offersOpen, testAhead, testInfo } from '../engine/systems/school'
@@ -9,15 +9,7 @@ import { doneThisYear } from '../engine/systems/activities'
 import { gradeStanding, offers } from '../engine/systems/sport'
 import type { PageId } from './store'
 
-/** Every internship you can aim for: what it is and why you would. Aerospace ones only show for the majors they take. */
-const INTERNS = [
-  ['field', 'My field', 'Something close to your major.'], ['aerospace', 'Aerospace', 'A summer at a real program. Hands-on clubs get you there.'], ['coop', 'Co-op', 'Half a year at a time at one employer. You graduate later, and most of them hire you.'],
-  ['accounting', 'Accounting', 'A winter at a firm. Most of them turn into offers.'], ['finance', 'Finance', 'A corporate finance team. Real work, normal hours.'], ['banking', 'Banking', 'The door to Wall Street.'], ['teaching', 'Teaching', 'A semester in a real classroom.'],
-] as const
-export const internName = (id: string) => (id === 'coop' ? 'Aerospace co-op' : INTERNS.find(i => i[0] === id)?.[1] ?? id)
-export const internsFor = (life: Life) => INTERNS.filter(i => (i[0] !== 'aerospace' && i[0] !== 'coop') || AERO.majors.includes(life.edu.current?.major ?? '') || life.edu.internTarget === i[0])
-
-export interface Step { title: string; note: string; act?: Action; page?: PageId; arg?: string; panel?: 'clubs' | 'sat' | 'major' | 'intern' }
+export interface Step { title: string; note: string; act?: Action; page?: PageId; arg?: string; panel?: 'clubs' | 'sat' | 'major' }
 
 export function partOf(life: Life): string[] {
   const { edu } = life
@@ -49,7 +41,7 @@ export function nextStep(life: Life): Step | null {
   if (!edu.club && !life.sport.team && clubsOpen(life).length) return { title: 'Join something', note: 'Clubs bring friends and make applications stronger.', panel: 'clubs' }
   if (now?.level === 'bachelor' && !edu.internships.length && now.credits >= 30) {
     const s = internStanding(life)
-    if (s.status !== 'ready') return { title: 'Get ready for an internship', note: `${s.needs.filter(n => !n.ok).map(n => `${n.label} ${n.need} needed, you have ${n.have}`).join('. ')}.`, panel: 'intern' }
+    if (s.status !== 'ready') return { title: 'Get ready for an internship', note: `${s.needs.filter(n => !n.ok).map(n => `${n.label} ${n.need} needed, you have ${n.have}`).join('. ')}.`, page: 'interns' }
   }
   if (campusYear(life) && !doneThisYear(life, 'c_office') && edu.prof < 60) return { title: 'Go to office hours', note: 'A professor who knows you writes the letter that opens doors.', page: 'social' }
   if (hasScene(life) && edu.pop < 35) return { title: 'Meet more people', note: 'A few small things this year would change who knows you.', page: 'social' }

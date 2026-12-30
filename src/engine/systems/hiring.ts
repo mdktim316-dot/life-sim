@@ -20,7 +20,15 @@ export const partStanding = (life: Life, p: PartTime): Standing => {
 const weeks = (life: Life) => PATHS.partTime.weeks[life.edu.k12 ? 'k12' : life.edu.current ? 'college' : 'adult']
 const progress = PATHS.partTime.progress
 export const hourly = (life: Life, p: PartTime) => p.rate + (life.career.part === p.id ? life.career.partProgress?.extra ?? 0 : 0)
-const newProgress = (life: Life, p: PartTime) => ({ employer: stream(life, `part-${p.id}`).pick(p.places), years: 0, extra: 0 })
+const newProgress = (life: Life, p: PartTime) => ({ employer: stream(life, `part-${p.id}`).pick(p.places), years: 0, extra: 0, from: life.age })
+/** The job is over, and it goes on your record. */
+export function endPart(life: Life) {
+  const p = partTime(life.career.part)
+  const at = life.career.partProgress
+  if (p && at) (life.career.parts ??= []).push({ id: p.id, employer: at.employer, city: life.city, from: at.from ?? Math.max(0, life.age - at.years), to: life.age, pay: hourly(life, p) })
+  delete life.career.partProgress
+  life.career.part = null
+}
 /** What a part-time job pays in a year at these hours, before tax. */
 export function partPay(life: Life, id: string | null = life.career.part, hours: Hours = life.edu.hours): number {
   const p = partTime(id)
@@ -30,8 +38,7 @@ export function setPart(life: Life, id: string | null, hours: Hours): string | n
   const p = partTime(id)
   if (!p || hours === 'none') {
     const had = partTime(life.career.part)
-    delete life.career.partProgress
-    life.career.part = null
+    endPart(life)
     life.edu.hours = 'none'
     if (had) say(life, 'choice', `You gave notice at your part-time job as ${withArticle(had.title)}.`)
     return null
@@ -41,6 +48,7 @@ export function setPart(life: Life, id: string | null, hours: Hours): string | n
   const s = partStanding(life, p)
   if (s.status === 'no') return `${missingLine(s)}.`
   const fresh = life.career.part !== p.id
+  if (fresh) endPart(life)
   life.career.part = p.id
   life.edu.hours = hours
   if (fresh) life.career.partProgress = newProgress(life, p)
@@ -54,8 +62,7 @@ export function partYear(life: Life): number {
   const s = partStanding(life, p)
   // Aged out, graduated off campus or sold the car
   if (s.needs.some(n => !n.ok && ['Age', 'College student', 'Car'].includes(n.label))) {
-    delete life.career.partProgress
-    life.career.part = null
+    endPart(life)
     life.edu.hours = 'none'
     return 0
   }

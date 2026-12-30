@@ -102,7 +102,16 @@ Every career except [aerospace](aerospace.md), [your own business](business.md) 
 - One that pays more starts at 40% of the difference and gets there over two years.
 - Years in the right one can open a job that normally asks for more. The checklist shows it.
 
+## Internships and the resume
+
+- The board has three groups: best fit for your major, related, and open to anyone. Every line has a real company, a city, hourly pay, hours, what it asks for and the jobs it helps you get.
+- Meet what it asks for and it is yours. One each summer, and each is kept in `edu.interned` with its company. `edu.internships` still holds the plain kinds, because job requirements read them.
+- One that helps your first job raises the offer, and sometimes the same company calls.
+- My Resume shows school, then every internship, part-time job and full-time job newest first, then licenses and awards.
+
 ## How to change it
+
+- **Internships:** a row in `internships.json`, the rules in `systems/intern.ts`. Every major needs two of its own. **Resume lines:** `resume.json`, two for each career and one for each part-time job. A new career needs its two lines or the data check stops you. The page is built in `engine/resume.ts`.
 
 - **Interviews:** numbers, words and all 561 questions are in `interviews.json`, the rules in `systems/interview.ts` and `settle` in `systems/career.ts`. `use` says which list a career or group gets, and field jobs use the major. Add questions at the end of a list, because a life remembers them by place.
 - **Career:** a row in `jobs.json` and a ladder in `paths.json`. Rules are requirements a player can see (`src/engine/req.ts`), never a hidden roll. `odds` on a top level sets how often that seat opens. Only write code in `src/engine/careers` if it needs its own rules, like the CPA or the match.
