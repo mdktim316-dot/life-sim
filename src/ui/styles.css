@@ -646,4 +646,3 @@ button.wide { width: 100%; margin-top: 10px; }
 .field textarea { width: 100%; min-height: 104px; padding: 11px 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--night); color: var(--ink); font: inherit; font-size: 17px; line-height: 1.4; resize: vertical; }
 .veil .field textarea { background: #fffefa; border: 1.5px solid #a99d7f; }
 .report { margin: 8px 0 0; font: inherit; font-size: 15px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); user-select: text; -webkit-user-select: text; }
-.sheet > footer > .ghost { flex: 1; }
