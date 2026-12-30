@@ -67,6 +67,7 @@ import firmsFile from '../data/firms.json'
 import staffFile from '../data/staff.json'
 import contactsFile from '../data/contacts.json'
 import partnersFile from '../data/partners.json'
+import equityFile from '../data/equity.json'
 import formsFile from '../data/forms.json'
 import phrasesFile from '../data/phrases.json'
 import type { Money, AeroBuild, AeroKind, Cond, Effort, Firm, FormId, Fx, GameEvent, Habit, Kid, League, Life, Phase, SportId, StatKey, TeamRole, TeamWork, Wealth, Pronoun } from './types'
@@ -230,6 +231,7 @@ export const STAFF = staffFile as unknown as Omit<typeof staffFile, 'kinds' | 's
 }
 export const CONTACTS = contactsFile
 export const PARTNERS = partnersFile
+export const EQUITY = equityFile
 export const FORMS = formsFile as unknown as Omit<typeof formsFile, 'list' | 'cover'> & { list: FormRow[]; cover: { id: NonNullable<Firm['cover']>; label: string; detail: string; pays: number; cost: number }[] }
 export const FIRMS = firmsFile as unknown as Omit<typeof firmsFile, 'kinds' | 'bosses' | 'staff' | 'keep' | 'brand' | 'sale' | 'habits'> & {
   brand: Omit<typeof firmsFile.brand, 'stages'> & { stages: FirmStage[] }; sale: Omit<typeof firmsFile.sale, 'buyers' | 'rep' | 'fee' | 'growthRange'> & { buyers: FirmBuyer[]; rep: [number, number]; fee: [number, number]; growthRange: [number, number] }

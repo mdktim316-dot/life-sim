@@ -9,7 +9,7 @@ import { atLeast, whole, type Need, type Standing } from './req'
 import { internLabel } from './systems/intern'
 import { entryStanding, promotionStanding, raiseStanding } from './standing'
 import { changeStanding } from './forms'
-import { coverOf, formName, formOf, allFirms, S as SEVERAL, viewAs, bossOf, bossStanding, firmOf, habitCost, mineOf, proceeds, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf } from './firms'
+import { partOf, coverOf, formName, formOf, allFirms, S as SEVERAL, viewAs, bossOf, bossStanding, firmOf, habitCost, mineOf, proceeds, handStanding, joinStanding, keeping, kinCut, kindOf, openStanding, placesWord, staffing, takeOf } from './firms'
 import { planOptions } from './careers/coach'
 import { aeroMoves, astronautOdds } from './careers/aero'
 import { effortOf, openingStanding, payTop, perfTarget } from './systems/career'
@@ -109,8 +109,8 @@ export function changesOf(a: Life, b: Life, id?: string): Change[] {
 }
 
 /** The price of a business and everything that came out of it. */
-function saleLines(before: Life, price: number, buyer: string) {
-  const q = proceeds(before, price, FIRMS.sale.buyers.find(b => b.id === buyer)!.part)
+function saleLines(before: Life, price: number, part: number) {
+  const q = proceeds(before, price, part)
   return [{ label: 'The price', amount: q.price }, { label: 'Fees', amount: -q.fee }, { label: 'Taxes', amount: -q.tax }, { label: 'The business loan', amount: -q.debt }, { label: 'You keep', amount: q.keep }].filter(l => l.amount)
 }
 
@@ -175,7 +175,7 @@ function verdict(a: Life, b: Life, action: Action): Verdict | null {
       return yes({ what: action.n === 1 ? `one more ${kind.place}` : `${action.n} more ${kind.places}`, places: placesWord(f), take: money(takeOf(f)), old: money(takeOf(was)), more: `${teamOf(f) - teamOf(was)}` })
     }
     case 'firmBoss': return { key: action.value, tone: 'good', words: { firm: firmOf(b)!.name, take: money(takeOf(firmOf(b)!)), limit: String(bossOf(firmOf(b)!).limit ?? '') } }
-    case 'firmSell': { const bid = firmOf(a)!.bids!.list.find(x => x.id === action.id)!; const f = firmOf(b); return f ? { key: 'part', tone: 'good', words: { firm: f.name, mine: pct(mineOf(f)), take: money(takeOf(f)) }, sale: saleLines(a, bid.price, bid.id) } : { ...yes({ firm: firmOf(a)!.name }), sale: saleLines(a, bid.price, bid.id) } }
+    case 'firmSell': { const bid = firmOf(a)!.bids!.list.find(x => x.id === action.id)!; const f = firmOf(b); return f ? { key: 'part', tone: 'good', words: { firm: f.name, mine: pct(mineOf(f)), take: money(takeOf(f)) }, sale: saleLines(a, bid.price, partOf(bid)) } : { ...yes({ firm: firmOf(a)!.name }), sale: saleLines(a, bid.price, partOf(bid)) } }
     case 'firmForm': return yes({ firm: firmOf(b)!.name, form: `${/^[LS]/.test(formName(firmOf(b)!)) && firmOf(b)!.form !== 'lp' ? 'an' : 'a'} ${formName(firmOf(b)!)}`, line: formOf(firmOf(b)!).line })
     case 'firmDraw': return yes({ amount: money(b.money.cash - a.money.cash), left: money(firmOf(b)!.fund) })
     case 'bringIn': return yes({ name: name(action.who), firm: firmOf(b)!.name, pay: money(b.people.find(p => p.id === action.who)!.work!.pay) })
@@ -409,7 +409,7 @@ function choiceResult(a: Life, b: Life, option: string): Result | null {
     const was = firmOf(a)!
     const now = allFirms(b).find(o => o.job.firm!.id === id)?.job.firm ?? null
     const bid = was.bids?.list.find(x => x.id === card.data?.bid)
-    const sold = option === 'sell' && bid ? { proceeds: saleLines(a, bid.price, bid.id) } : {}
+    const sold = option === 'sell' && bid ? { proceeds: saleLines(a, bid.price, partOf(bid)) } : {}
     return { ...make(CARDS.firmCall[option === 'sell' && now ? 'part' : option], option === 'sell' ? 'good' : 'plain', { firm: was.name, mine: now ? pct(mineOf(now)) : '', take: now ? money(takeOf(now)) : '' }), ...sold }
   }
   if (card.kind === 'keepsake') {
@@ -481,7 +481,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'firmPush': return say('firmPush', { line: b.log.at(-1)!.text })
     case 'firmKeep': { const f = firmOf(b)!; return say(f.keep === 'home' ? 'firmHome' : 'firmKeep', { label: keeping(f).label, share: `${Math.round(keeping(f).share * 100)}%`, amount: money(Math.round(takeOf(f) * keeping(f).share / 1000) * 1000) }) }
     case 'firmCover': { const c = coverOf(firmOf(b)!); return say('firmCover', { label: c.label === 'None' ? 'No' : c.label, detail: c.detail }) }
-    case 'contact': case 'recruit': case 'staffer': case 'firmHands': case 'partnerIn': case 'partnerOut': case 'putIn': return b.log.at(-1)!.text
+    case 'contact': case 'recruit': case 'staffer': case 'firmHands': case 'deal': case 'startFund': case 'raiseFund': case 'partnerIn': case 'partnerOut': case 'putIn': return b.log.at(-1)!.text
     case 'hireCpa': return say('hireCpa', { line: b.log.at(-1)!.text })
     case 'firmMain': return put(SEVERAL.main, { firm: firmOf(b)!.name })
     case 'firmMove': return b.log.at(-1)!.text

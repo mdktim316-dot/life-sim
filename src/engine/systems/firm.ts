@@ -1,16 +1,18 @@
 // Running a business: a year of it, opening more places, hiring somebody to run it, and family coming in.
 import { crewFx, findStaffer, named, shortHanded, teamOf } from '../crew'
-import { PARTNERS, STAFF, BUSINESS, FIRMS, FORMS, LOANS, PEOPLE, TAXES, balance, careerById, type CareerDef } from '../data'
+import { EQUITY, PARTNERS, STAFF, BUSINESS, FIRMS, FORMS, LOANS, PEOPLE, TAXES, balance, careerById, type CareerDef } from '../data'
 import type { Firm, FirmBid, FirmBook, FirmYear, Life, Person } from '../types'
 import { Rng, stream } from '../rng'
 import { missingLine } from '../req'
 import { big, bump, clamp, fresh, inline, lerp, money, netWorth, news, regret, round, say, tell, uid, win, withArticle } from '../util'
-import { FIRM_LOAN, S as SEVERAL, allFirms, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, partsOf, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, loanOf, otherDuties, payOut, formName, formOf, taxedAs, coverOf, tieOf, withFirm, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
+import { FIRM_LOAN, S as SEVERAL, allFirms, bossFor, bossOf, bossStanding, brandOf, brandStep, cutOf, downOf, earnsOf, fillOf, partsOf, partOf, buyerRow, firmOf, gearFloor, gearOf, habitsOf, handStanding, joinStanding, kinCut, kinIn, kinOwners, kinPay, kindOf, levelFor, loanOf, otherDuties, payOut, formName, formOf, taxedAs, coverOf, tieOf, withFirm, mineOf, openCost, openStanding, ownerWork, placesWord, proceeds, rateOf, rushOdds, salesOf, seatOf, splitOf, staffing, stageOf, stockEach, stockOf, takeOf, titleFor, valueOf, wholeOf, yourCost, type FirmPay } from '../firms'
 import { advise, changeCost, changeStanding, claimOdds, cpaDeal, fundsCan, partnerStanding, riskRow, samePick, type FormPick } from '../forms'
 import { charge } from './wallet'
 import { addLoan, monthlyPayment } from './loans'
 import { closeFirm, endJob, partsWord, refreshOpenings, settleSale } from './career'
+import { peFirms } from '../equity'
 import { liftOf } from '../partners'
+import { underTerms } from './equity'
 import { fieldMood } from './economy'
 import { doing, firstName, traitOf } from './people'
 
@@ -403,7 +405,7 @@ export function losePlaces(life: Life, n: number, why = '', size: 1 | 2 = 2) {
 
 // ---- Selling ----
 const SALE = FIRMS.sale
-const buyerOf = (id: string) => SALE.buyers.find(b => b.id === id)!
+const buyerOf = buyerRow
 /** Everybody who could want it today, and roughly what they would pay for their part. */
 function buyersFor(life: Life, f: Firm) {
   const mine = wholeOf(f, life.career.perf) * mineOf(f)
@@ -415,10 +417,11 @@ function buyersFor(life: Life, f: Firm) {
     return (b.most === undefined || mine <= b.most) && (b.least === undefined || profit >= b.least) && (b.places === undefined || f.places >= b.places)
   })
 }
-const bidFor = (life: Life, f: Firm, id: string, rng: Rng): FirmBid => {
-  const b = buyerOf(id)
+const bidFor = (life: Life, f: Firm, id: string, rng: Rng, by?: { name: string; tie?: string }): FirmBid => {
+  const row = buyerOf(id)
+  const b = { ...row, part: by && row.part < 1 ? rng.pick(EQUITY.sale.parts) : row.part }
   const price = wholeOf(f, life.career.perf) * mineOf(f) * b.part * rng.range(b.price[0], b.price[1]) * (b.part < 1 ? formOf(f).raise : 1) + (b.part === 1 ? f.fund : 0)
-  return { id, price: round(price, price > 1000000 ? 10000 : 500), ...(b.kin ? { who: kinIn(life)[0].id } : {}) }
+  return { id, price: round(price, price > 1000000 ? 10000 : 500), ...(b.kin ? { who: kinIn(life)[0].id } : {}), ...(by ? { by: by.name, part: b.part, ...(by.tie ? { tie: by.tie } : {}) } : {}) }
 }
 /** Word gets around that it might be for sale. Once a year, and you can still say no to everybody. */
 export function askBids(life: Life): string | null {
@@ -428,13 +431,19 @@ export function askBids(life: Life): string | null {
   if (!f.years) return 'Nobody buys a business in its first year.'
   const rng = stream(life, 'bids')
   const from = buyersFor(life, f)
-  const list = (from.length ? from.map(b => b.id) : ['rival']).map(id => bidFor(life, f, id, rng)).filter(b => b.price > 0).sort((a, b) => b.price - a.price)
+  const names = peFirms(life)
+  const list = (from.length ? from.map(b => b.id) : ['rival']).flatMap(id => {
+    // Private equity firms bid against each other, each with its own idea of how much to buy
+    if (id === 'equity') return names.slice(0, EQUITY.sale.firms).map(n => bidFor(life, f, `equity:${n.name}`, rng, n))
+    if (id === 'buyout') return [bidFor(life, f, `buyout:${names[EQUITY.sale.firms].name}`, rng, names[EQUITY.sale.firms])]
+    return [bidFor(life, f, id, rng)]
+  }).filter(b => b.price > 0).sort((a, b) => b.price - a.price)
   if (!list.length) return 'Nobody made an offer. There is not enough there yet.'
   f.bids = { turn: life.turn, list }
   say(life, 'work', put(L.bids, { firm: f.name }))
   return null
 }
-const bidWho = (life: Life, b: FirmBid) => { const p = b.who && life.people.find(x => x.id === b.who); return p ? firstName(p) : buyerOf(b.id).name }
+const bidWho = (life: Life, b: FirmBid) => { const p = b.who && life.people.find(x => x.id === b.who); return p ? firstName(p) : b.by ?? buyerOf(b.id).name }
 /** Ask for more. They move, they do not, or they leave. */
 export function pushBid(life: Life, id: string): string | null {
   const f = firmOf(life)
@@ -459,11 +468,11 @@ export function takeBid(life: Life, id: string): string | null {
   const f = firmOf(life)
   const bid = f?.bids?.list.find(b => b.id === id)
   if (!f || !bid) return 'That offer is gone.'
-  const buyer = buyerOf(id)
+  const buyer = { ...buyerOf(id), part: partOf(bid) }
   if (buyer.part === 1) {
     const heir = bid.who ? life.people.find(p => p.id === bid.who) : null
     const theirs: Firm | null = heir ? structuredClone(f) : null
-    endJob(life, bid.who ? `Sold it to ${bidWho(life, bid)}` : 'Sold it', bid.price)
+    endJob(life, bid.who ? `Sold it to ${bidWho(life, bid)}` : 'Sold it', bid.price, bidWho(life, bid))
     if (heir && theirs) {
       for (const k of ['bids', 'open', 'books'] as const) delete theirs[k]
       theirs.fund = 0
@@ -478,6 +487,7 @@ export function takeBid(life: Life, id: string): string | null {
   settleSale(life, q)
   f.mine = Math.round(mineOf(f) * (1 - buyer.part) * 1000) / 1000
   delete f.bids
+  if (id.startsWith('equity')) underTerms(life, f, bid.by ?? buyer.name)
   sync(life)
   tell(life, 1, 'good', put(L.soldPart, { firm: f.name, part: `${Math.round(buyer.part * 100)}%`, price: money(q.price), parts: partsWord(q), keep: money(q.keep) }))
   win(life, `Sold ${Math.round(buyer.part * 100)}% of ${f.name} for ${money(q.price)}`, q.price > 1000000 ? 88 : 50)
@@ -490,22 +500,23 @@ function callYear(life: Life, rng: Rng) {
   const C = SALE.calls
   // One phone call a year is plenty, however many you own
   if (life.pending.some(p => p.kind === 'firmCall')) return
-  if (valueOf(f, life.career.perf) < C.from || life.turn - (f.called ?? -99) < C.gap || f.years < 3) return
+  if (f.pe || valueOf(f, life.career.perf) < C.from || life.turn - (f.called ?? -99) < C.gap || f.years < 3) return
   if (!rng.chance(C.odds + FIRMS.brand.stages.indexOf(stageOf(f)) * C.stage)) return
   const from = buyersFor(life, f).filter(b => b.id in L.call)
   if (!from.length) return
   f.called = life.turn
-  f.bids = { turn: life.turn, list: [bidFor(life, f, rng.pick(from).id, rng)] }
+  const id = rng.pick(from).id, who = peFirms(life)[0]
+  f.bids = { turn: life.turn, list: [id === 'equity' || id === 'buyout' ? bidFor(life, f, `${id}:${who.name}`, rng, who) : bidFor(life, f, id, rng)] }
   callCard(life, f, f.bids.list[0])
 }
 function callCard(life: Life, f: Firm, bid: FirmBid) {
-  const b = buyerOf(bid.id)
+  const b = { ...buyerOf(bid.id), name: bid.by ?? buyerOf(bid.id).name, part: partOf(bid) }
   const q = proceeds(life, bid.price, b.part)
   const C = L.call
   const man = `${PEOPLE.first.he[(f.called ?? 0) % PEOPLE.first.he.length]} ${PEOPLE.last[(life.turn * 7) % PEOPLE.last.length]}`
   life.pending.push({
     id: uid(life, 'p'), kind: 'firmCall', title: put(C.title, { firm: f.name }),
-    text: bid.pushed ? put(C.again, { who: b.name, price: money(bid.price) }) : put((C as Record<string, string>)[bid.id], { firm: f.name, place: kindOf(f.careerId).place, price: money(bid.price), part: `${Math.round(b.part * 100)}%`, man }),
+    text: bid.pushed ? put(C.again, { who: b.name, price: money(bid.price) }) : put((C as Record<string, string>)[bid.id.split(':')[0]], { firm: f.name, place: kindOf(f.careerId).place, price: money(bid.price), part: `${Math.round(b.part * 100)}%`, man }),
     options: [
       { id: 'sell', label: put(b.part === 1 ? C.sell : C.sellPart, { price: money(bid.price), part: `${Math.round(b.part * 100)}%` }), detail: put(b.part === 1 ? C.sellNote : C.partNote, { keep: money(q.keep) }) },
       ...(bid.pushed ? [] : [{ id: 'push', label: C.push, detail: C.pushNote }]),
@@ -590,7 +601,7 @@ export function handOver(life: Life, who: string): string | null {
   return null
 }
 export function give(p: Person, f: Firm, debt: number) {
-  for (const k of ['bids', 'open', 'books', 'called', 'crew', 'crewFx', 'turned', 'hands'] as const) delete f[k]
+  for (const k of ['bids', 'open', 'books', 'called', 'crew', 'crewFx', 'turned', 'hands', 'pe'] as const) delete f[k]
   p.kid!.firm!.owns = f
   p.kid!.firm!.debt = Math.round(debt)
   p.work = ownerWork(f)

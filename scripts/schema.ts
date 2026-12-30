@@ -482,6 +482,20 @@ export const loveFile = z.strictObject({
   lines: z.record(z.enum(['firstDate', 'saidNo', 'together', 'yes', 'no', 'drift', 'you', 'argue', 'aired', 'leave', 'grad', 'news', 'childWed', 'bank', 'joy']), z.array(z.string()).min(1)),
 })
 const swing2 = z.tuple([z.string().max(60), z.string().max(60)])
+const txt = z.string().max(220)
+export const equityFile = z.strictObject({
+  ...cited, note: z.string(),
+  deal: z.strictObject({ times: z.tuple([pay, pay]), debt: share, grow: z.number(), luck: z.number(), noise: share, eco: z.record(z.string(), z.number()), pays: share, bust: share, least: pay, most: pay, sell: z.tuple([z.number(), z.number()]), hold: pay, offers: pay, studies: pay }),
+  plans: z.array(z.strictObject({ id: z.enum(['steady', 'grow', 'fix', 'cut']), label: z.string().max(24), detail: z.string().max(120), grow: z.number(), noise: z.number(), times: z.number(), after: z.number().optional() })).length(4),
+  signs: z.strictObject({ good: strings.min(2), fine: strings.min(2), bad: strings.min(2), unknown: z.string() }),
+  work: z.strictObject({ size: z.array(pay).length(3), carry: z.array(share).length(3), bonus: z.tuple([z.number(), z.number()]), usual: z.number(), quiet: pay }),
+  sale: z.strictObject({ firms: pay, parts: z.array(share).min(2), debt: z.number(), rate: share, back: share }),
+  after: z.strictObject({ target: share, slack: share, miss: pay, years: z.tuple([pay, pay]), hit: z.number(), near: z.number(), short: z.number(), wait: pay, mood: z.number() }),
+  own: z.strictObject({ years: pay, sold: pay, rep: pay, put: share, first: z.tuple([pay, pay]), perSale: z.number(), perYear: pay, fee: share, yours: share, pay: z.tuple([pay, pay]), carry: share, team: share, hurdle: z.number(), deals: pay, again: share, grade: z.array(z.tuple([z.number(), z.number()])), leave: share }),
+  names: strings.min(3), titles: z.strictObject({ own: z.string() }), lines: z.record(z.string(), txt),
+  cards: z.strictObject({ pick: z.strictObject({ title: z.string(), text: txt, none: z.string() }), exit: z.record(z.string(), txt) }),
+  tie: z.strictObject({ you: z.string(), them: z.string() }),
+})
 const outCard = z.strictObject({ title: z.string().max(40), text: z.string().max(260) })
 export const partnersFile = z.strictObject({
   ...cited, note: z.string(), shares: z.array(share).min(2), close: pay, least: share, most: pay, lift: z.strictObject({ same: share, other: share }),

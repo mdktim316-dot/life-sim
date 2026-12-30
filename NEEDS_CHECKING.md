@@ -308,6 +308,12 @@ A source of `tuning` means the number is ours, picked for balance, and is not a 
 | --- | --- | --- |
 | whole file | Every number here is ours. The shapes are loosely based on how long housing, tech and credit swings have tended to last, not on any one year. | tuning |
 
+## equity.json
+
+| Where | What to check | Source |
+| --- | --- | --- |
+| whole file | Deal prices, growth, how often a deal goes wrong, what a team is paid from its deals and how fast a buyer replaces somebody are our estimates. Two percent a year and a fifth of the gain is the usual custom. We did not confirm it on a page. Real buyers borrow more than this and pay it back slower. | tuning |
+
 ## firms.json
 
 | Where | What to check | Source |

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { heirSetup, newLife, step, type Firm, type Life, type Person } from '../src/engine'
 import { BUSINESSES, FIRMS, careerById } from '../src/engine/data'
-import { FIRM_LOAN, bossStanding, equityOf, firmFrom, firmOf, firmPay, handStanding, joinStanding, kinIn, kinPay, levelFor, brandOf, growPlan, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, priceParts, proceeds, rushOdds, safePace, salesOf, splitOf, stageOf, successorOf, takeOf, titleFor, valueOf } from '../src/engine/firms'
+import { FIRM_LOAN, bossStanding, equityOf, firmFrom, firmOf, firmPay, handStanding, joinStanding, kinIn, kinPay, levelFor, brandOf, growPlan, partOf, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, priceParts, proceeds, rushOdds, safePace, salesOf, splitOf, stageOf, successorOf, takeOf, titleFor, valueOf } from '../src/engine/firms'
 import { closeBooks, firmYear, losePlaces, sync } from '../src/engine/systems/firm'
 import { balanceSheet, cashFlow, incomeStatement, normalBook, simpleYear } from '../src/engine/books'
 import { heirsOf, summarize } from '../src/engine/systems/score'
@@ -220,7 +220,7 @@ describe('a business you own', () => {
     no(offers, { t: 'firmBids' })
     const list = firmOf(offers)!.bids!.list
     expect(list.length).toBeGreaterThan(1)
-    const bid = list.find(b => FIRMS.sale.buyers.find(x => x.id === b.id)!.part === 1)!
+    const bid = list.find(b => partOf(b) === 1)!
     const q = proceeds(offers, bid.price)
     expect(q.price - q.fee - q.tax - q.debt).toBe(q.keep)
     const sold = go(offers, { t: 'firmSell', id: bid.id })
@@ -232,14 +232,14 @@ describe('a business you own', () => {
   it('lets you ask for more, sell part and stay on', () => {
     const life = owner('dental_practice', { places: 20, boss: 'office', brand: 40 })
     let offers = go(life, { t: 'firmBids' })
-    const equity = firmOf(offers)!.bids!.list.find(b => b.id === 'equity')!
+    const equity = firmOf(offers)!.bids!.list.find(b => b.id.startsWith('equity'))!
     expect(equity).toBeTruthy()
     const pushed = go(offers, { t: 'firmPush', id: 'piece' })
     const after = firmOf(pushed)!.bids!.list.find(b => b.id === 'piece')
     expect(!after || after.pushed).toBe(true)
     if (after) no(pushed, { t: 'firmPush', id: 'piece' })
-    const part = go(offers, { t: 'firmSell', id: 'equity' })
-    expect(mineOf(firmOf(part)!)).toBeCloseTo(0.3, 5)
+    const part = go(offers, { t: 'firmSell', id: equity.id })
+    expect(mineOf(firmOf(part)!)).toBeCloseTo(1 - partOf(equity), 5)
     expect(part.career.job!.pay).toBe(takeOf(firmOf(part)!))
     expect(part.career.job!.pay).toBeLessThan(life.career.job!.pay)
     expect(part.money.cash).toBeGreaterThan(offers.money.cash)
@@ -247,7 +247,7 @@ describe('a business you own', () => {
     let later = part
     for (let i = 0; i < 4 && firmOf(later); i++) { later = step(later, { t: 'age' }).state; while (later.pending.length) later = step(later, later.pending[0].kind === 'firmCall' ? { t: 'choose', option: 'no' } : nextAction(later)).state; check(later) }
     offers = go(part.turn === life.turn ? { ...part, turn: part.turn + 1 } : part, { t: 'firmBids' })
-    expect(firmOf(offers)!.bids!.list.every(b => FIRMS.sale.buyers.find(x => x.id === b.id)!.part === 1)).toBe(true)
+    expect(firmOf(offers)!.bids!.list.every(b => partOf(b) === 1)).toBe(true)
   })
   it('gets a call now and then, and every answer holds up', () => {
     const seen = new Set<string>()

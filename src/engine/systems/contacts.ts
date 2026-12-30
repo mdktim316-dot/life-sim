@@ -5,7 +5,7 @@ import { allFirms, firmOf, mineOf, valueOf } from '../firms'
 import { atLeast, judge, missingLine, must, whole, type Standing } from '../req'
 import { hash, Rng, stream } from '../rng'
 import type { Contact, Firm, Life, Member, Pronoun } from '../types'
-import { bump, clamp, fresh, inline, money, round, say, tell, uid, withArticle } from '../util'
+import { fillIn, bump, clamp, fresh, inline, money, round, say, tell, uid, withArticle } from '../util'
 import { entryStanding } from '../standing'
 import { aeroSpot, isAero } from '../careers/aero'
 import { isCoach } from '../careers/coach'
@@ -14,7 +14,7 @@ import { firstName, them, traitOf } from './people'
 import { sync } from './firm'
 
 const L = C.lines
-const put = (t: string, w: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string) => w[k] ?? k)
+const put = fillIn
 /** Lines of work nobody has a desk next to you in. */
 const alone = (id: string) => !!careerById(id).selfEmployed
 export const crewNow = (life: Life) => life.contacts.filter(c => c.now)
@@ -46,14 +46,16 @@ export function meetCrew(life: Life) {
   const rng = stream(life, 'crew', life.count)
   const now = crewNow(life)
   const boss = now.find(c => c.how === 'boss')
-  if (!boss) {
+  // Nobody is above you in a firm of your own
+  if (job.own) for (const c of now) c.how = 'under'
+  else if (!boss) {
     const old = life.contacts.find(c => c.name === job.boss && c.at === job.employer)
     if (old) Object.assign(old, { now: true, how: 'boss' })
     else life.contacts.push(somebody(life, 'boss', rng, job.boss))
   }
   const want = rng.int(C.team.peers[0], C.team.peers[1])
-  for (let n = now.filter(c => c.how === 'peer').length; n < want; n++) life.contacts.push(somebody(life, 'peer', rng))
-  if (job.level >= C.team.from) for (let n = now.filter(c => c.how === 'under').length; n < C.team.under; n++) life.contacts.push(somebody(life, 'under', rng))
+  if (!job.own) for (let n = now.filter(c => c.how === 'peer').length; n < want; n++) life.contacts.push(somebody(life, 'peer', rng))
+  if (job.level >= C.team.from) for (let n = now.filter(c => c.how === 'under').length; n < (job.own ? 2 : C.team.under); n++) life.contacts.push(somebody(life, 'under', rng))
 }
 /** A real employer that hires for this job. */
 function hirer(life: Life, careerId: string, level: number, rng: Rng): string {

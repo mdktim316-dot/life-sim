@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Life } from '../../engine'
 import { FIRMS, PARTNERS } from '../../engine/data'
 import { balanceSheet, cashFlow, combined, incomeStatement, madeIn, netOf, normalBook, ratios, simpleYear, type BookLine } from '../../engine/books'
-import { allFirms, loanOf, pickFirm, firmOf, growthOf, kindOf, mineOf, placesWord, priceParts, proceeds, runWord, stageOf, valueOf, wholeOf } from '../../engine/firms'
+import { allFirms, buyerRow, loanOf, pickFirm, firmOf, growthOf, kindOf, mineOf, placesWord, priceParts, proceeds, runWord, stageOf, valueOf, wholeOf } from '../../engine/firms'
 import { changesOf } from '../../engine/partners'
 import { NowAfter } from './PartnersScreen'
 import { firstName, kidsOf } from '../../engine/systems/people'
@@ -92,9 +92,9 @@ export function SellFirmScreen({ life: whole, id }: { life: Life; id?: string })
   const things = wholeOf(f, perf) > parts.profit * parts.times * parts.rep * parts.brand * parts.runs * parts.years * parts.growth + 1
   const q = proceeds(life, value)
   const bids = f.bids?.turn === life.turn ? f.bids.list : null
-  const buyer = (id: string) => FIRMS.sale.buyers.find(b => b.id === id)!
+  const buyer = (id: string) => { const row = buyerRow(id), b = bids?.find(x => x.id === id); return { ...row, ...(b?.part ? { part: b.part } : {}) } }
   const bid = who ? bids?.find(b => b.id === who) : null
-  const name = (b: { id: string; who?: string }) => { const p = b.who && life.people.find(x => x.id === b.who); return p ? firstName(p) : buyer(b.id).name }
+  const name = (b: { id: string; who?: string }) => { const p = b.who && life.people.find(x => x.id === b.who); return p ? firstName(p) : bids?.find(x => x.id === b.id)?.by ?? buyer(b.id).name }
   const heirs = kidsOf(life).some(p => p.kid?.firm && !p.kid.firm.owns)
   return (
     <Page title="Sell the business">
@@ -132,13 +132,14 @@ export function SellFirmScreen({ life: whole, id }: { life: Life; id?: string })
         return (
           <Sheet strip="green" title={name(bid)} onClose={() => setWho(null)} foot={<><button className="ghost" disabled={!!bid.pushed} onClick={() => { act({ t: 'firmPush', id: bid.id, firm: f.id }); setWho(null) }}>{bid.pushed ? 'Final offer' : 'Ask for more'}</button><button className="go" onClick={() => { setWho(null); if (act({ t: 'firmSell', id: bid.id, firm: f.id }) && b.part === 1) back() }}>{b.part < 1 ? `Sell ${Math.round(b.part * 100)}%` : 'Sell it'}</button></>}>
             <p className="note">{b.detail}</p>
+            {bid.tie && <p className="note">{bid.tie}.</p>}
             <Row label="Their price" note={b.part < 1 ? `For ${Math.round(b.part * 100)}% of it` : 'For all of it'} value={money(x.price)} />
             <Row label="Fees" value={`-${money(x.fee)}`} />
             <Row label="Taxes" value={`-${money(x.tax)}`} />
             {x.debt > 0 && <Row label="The business loan" value={`-${money(x.debt)}`} />}
             <Row label="You keep" value={money(x.keep)} tone={x.keep > 0 ? 'good' : 'bad'} />
             {b.part < 1 && <NowAfter life={whole} id={f.id} action={{ t: 'firmSell', id: bid.id, firm: f.id }} />}
-            <p className="note">{b.part >= 0.5 && b.part < 1 ? `You stay and run it for a salary, and you still own ${Math.round((1 - b.part) * 100)}%.` : b.part < 1 ? `You still own ${Math.round((1 - b.part) * 100)}% and nobody tells you what to do.` : rest ? 'It leaves your hands. Everything else you own stays yours.' : 'You leave, and you need something else to do.'}{bid.pushed ? '' : ' If you ask for more, they might raise it, hold, or walk away.'}</p>
+            <p className="note">{b.part >= 0.5 && b.part < 1 ? `You stay and run it for a salary, and you still own ${Math.round((1 - b.part) * 100)}%. They put debt on it and set a number to hit. In 4 to 6 years they sell, and your part pays a second time. Miss the number for years and they bring in somebody else.` : b.part < 1 ? `You still own ${Math.round((1 - b.part) * 100)}% and nobody tells you what to do.` : rest ? 'It leaves your hands. Everything else you own stays yours.' : 'You leave, and you need something else to do.'}{bid.pushed ? '' : ' If you ask for more, they might raise it, hold, or walk away.'}</p>
           </Sheet>
         )
       })()}

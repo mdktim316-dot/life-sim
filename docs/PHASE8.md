@@ -109,3 +109,5 @@ A short list in plain language: what is live, what was decided, anything not fin
 **Part 5.** Staff counts per place were lowered for some kinds so pay looks like real pay. First jobs are often part time. A promotion bumps the weakest person in the chair above. The small share you can offer a star is 3%. Family let go remember it (closeness drops 18). Changing the crew this way replaced the old "They offered double" event.
 
 **Part 6.** Up to three partners in a business, and you always keep at least 30% when one joins. An investor calls after the first full year. Partner numbers and what new equipment brings back are our estimates. A partner who leaves angry opens a place nearby and takes some word of mouth along. The yearly card for a business and the one for investments don't count toward the limit on pop-ups.
+
+**Part 7.** The new owners' debt is about one year of profit and gets paid down 20% a year, smaller and faster than real deals, so a normal year stays readable. A new fund is sized from your biggest sale or your years in the business, $25 to $150 million. Deals return about 1.8 times on average, and some lose everything.

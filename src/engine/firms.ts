@@ -1,6 +1,6 @@
 // The math of a business you own: what it sells, what is left for you, and what it takes to make it bigger. Changes nothing.
 import { teamOf } from './crew'
-import { STAFF, BUSINESS, FIRMS, FORMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
+import { STAFF, BUSINESS, FIRMS, EQUITY, FORMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
 import type { Firm, Life, Loan, Owned, Person, PersonWork, FirmParts } from './types'
 import { atLeast, judge, must, whole, type Need, type Standing } from './req'
 import { monthlyPayment } from './systems/loans'
@@ -110,7 +110,9 @@ export const formName = (f: Pick<Firm, 'form' | 'asS'>) => (formOf(f).id === 'll
 export const formFee = (f: Pick<Firm, 'form' | 'asS'>) => formOf(f).fee + (formOf(f).id === 'llc' && f.asS ? FORMS.sTax.fee : 0)
 export const coverOf = (f: Firm) => FORMS.cover.find(c => c.id === (f.cover ?? 'basic'))!
 /** Filings and insurance past what a plain LLC with basic insurance pays, which the running costs already hold. */
-export const extraOf = (f: Firm) => formFee(f) - formOf({}).fee + (coverOf(f).cost ? salesOf(f) * coverOf(f).cost : 0)
+/** Interest and payback on the debt a private equity owner put on it. */
+export const peCost = (f: Firm) => (f.pe ? f.pe.debt * (EQUITY.sale.rate + EQUITY.sale.back) : 0)
+export const extraOf = (f: Firm) => peCost(f) + formFee(f) - formOf({}).fee + (coverOf(f).cost ? salesOf(f) * coverOf(f).cost : 0)
 /** A fair salary for the owner of a corporation. The rest of the year comes home another way. */
 export const wageOf = (f: Firm, take = takeOf(f)) => Math.round(Math.min(take, Math.max(FORMS.wage.least, Math.min(FORMS.wage.most, take * FORMS.wage[f.boss]))))
 /** Where your part of a year goes. salary owes payroll tax, dist is taxed like income without it, div is a dividend. tax is what the business pays, and stay is what is left inside after that. */
@@ -214,6 +216,8 @@ export function growthOf(f: Firm): number {
 export function priceParts(f: Firm, perf: number) {
   const k = kindOf(f.careerId)
   const [low, high] = SALE.growthRange
+  // Debt that is almost paid off does not make it worth less
+  f = f.pe ? { ...f, pe: undefined } : f
   return {
     profit: Math.max(0, takeOf({ ...f, mine: 1 })),
     times: k.times[0] + (k.times[1] - k.times[0]) * sizeOf(takeOf({ ...f, mine: 1 })),
@@ -414,3 +418,7 @@ export function withManager(careerId: string, pay: number) {
   f.base = pay * pay / Math.max(1, takeOf(f))
   return takeOf({ ...f, boss: 'manager' })
 }
+
+/** A buyer's row, for a bid that carries the name of the firm behind it. */
+export const buyerRow = (id: string) => SALE.buyers.find(b => b.id === id.split(':')[0])!
+export const partOf = (b: { id: string; part?: number }) => b.part ?? buyerRow(b.id).part

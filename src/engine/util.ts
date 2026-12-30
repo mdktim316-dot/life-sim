@@ -1,3 +1,4 @@
+import { keptValue, stakeInFund } from './equity'
 import { AERO, NEWS, cityById } from './data'
 import { allFirms, valueOf } from './firms'
 import type { Rng } from './rng'
@@ -41,6 +42,8 @@ export function news(life: Life, id: string, words: Record<string, string> = {},
   life.log[at].big = { kind: 'news', id, head: head[0].toUpperCase() + head.slice(1), ...art, ...(more ? { more } : {}) }
 }
 const KEEP = /^(IT|HR|OB-GYN|VP|CPA|UX|ICU|English|M&A|SALT|SEC|SWAT|K-9|II|III|IV|V|I|GS-\d+|FV-[A-Z]|SES|NASA|GNC|Edison)$/
+/** Fills in a line of text. A word that starts a sentence in the line gets its capital, and names inside it are left alone. */
+export const fillIn = (t: string, w: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string, at: number) => { const x = w[k] ?? k; return at === 0 || /[.!?] $/.test(t.slice(0, at)) ? x.replace(/^[a-z]/, c => c.toUpperCase()) : x })
 /** Job titles mid-sentence: lowercase, except the parts that are always capitals. */
 export const inline = (title: string) => title.split(' ').map(w => (KEEP.test(w.replace(/,$/, '')) ? w : w.toLowerCase())).join(' ')
 /** "an 84", "a 91" */
@@ -75,7 +78,7 @@ export const homeDebt = (life: Life) => sum(life.money.loans.filter(l => l.kind 
 export const firmValue = (life: Life) => allFirms(life).reduce((n, o) => n + valueOf(o.job.firm!, o.perf), life.holding?.cash ?? 0)
 /** Stock you could sell tomorrow. Shares in a company nobody trades are only paper, so they don't count. */
 export const stockValue = (life: Life) => sum((life.career.aero?.stock ?? []).filter(s => AERO.employers.find(e => e.name === s.employer)?.stock?.open).map(s => s.value))
-export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) + firmValue(life) + stockValue(life) - totalDebt(life)
+export const netWorth = (life: Life) => life.money.cash + invested(life) + carsValue(life) + homesValue(life) + firmValue(life) + stakeInFund(life) + keptValue(life) + stockValue(life) - totalDebt(life)
 export const relAverage = (life: Life) => {
   // The people you live with count for more than the ones you see at Thanksgiving, and an ex does not count at all
   const alive = life.people.filter(p => p.alive && p.role !== 'ex')

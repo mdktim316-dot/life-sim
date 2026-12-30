@@ -5,13 +5,13 @@ import { matePrice, mates, mateStanding, outPrice, putPlan, spendMost, spendStan
 import { missingLine } from '../req'
 import { stream } from '../rng'
 import type { Firm, Life, Owner } from '../types'
-import { bump, clamp, money, say, tell, uid } from '../util'
+import { fillIn, bump, clamp, money, say, tell, uid } from '../util'
 import { monthlyPayment } from './loans'
 import { recruit } from './contacts'
 import { borrow, ledger, sync } from './firm'
 
 const [L, K] = [P.lines, P.cards]
-const put = (t: string, w: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string) => w[k] ?? k).replace(/(^|[.] )([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase())
+const put = fillIn
 const pct = (n: number) => `${Math.round(n * 1000) / 10}%`
 const near = (n: number) => Math.round(n * 10000) / 10000
 const first = (o: { name: string }) => o.name.split(' ')[0]

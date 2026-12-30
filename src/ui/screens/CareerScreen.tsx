@@ -1,3 +1,4 @@
+import { fundStanding } from '../../engine/equity'
 import { workNote } from './PeopleScreen'
 import type { Life } from '../../engine'
 import { fullTitle } from '../../engine/systems/tracks'
@@ -49,6 +50,7 @@ export function CareerScreen({ life }: { life: Life }) {
         {life.sport.pro && !job?.careerId.startsWith('pro_') && <MenuRow icon={icons.ball} title={life.sport.pro.at === 'done' ? 'Playing Days' : 'My Pro Career'} note={proWord(life)} onClick={() => open('pro')} />}
         {!student && age < 16 && <MenuRow dim icon={icons.book} title="My School" note="Kindergarten starts at 5" onClick={() => open('school')} />}
         {road && age >= 16 && <MenuRow icon={icons.book} title={road} note="What you need to get in" tag="Your path" onClick={() => open('school')} />}
+        {(life.fund || job?.careerId === 'private_equity' || fundStanding(life).needs[1].ok) && <MenuRow icon={icons.bank} title={life.fund?.own ? life.fund.at : 'Private Equity'} note={life.fund ? life.fund.own ? 'Your firm, and the companies it owns' : 'The deals you bring in and look after' : 'You could raise a fund of your own'} onClick={() => open('fund')} />}
         {life.contacts.length > 0 && <MenuRow icon={icons.people} title="People from Work" note={workNote(life)} onClick={() => open('contacts')} />}
         {(age >= 18 || career.history.length > 0 || (career.parts?.length ?? 0) > 0 || !!career.part) && <MenuRow icon={icons.star} title="My Resume" note="School, work and awards on one page" onClick={() => open('resume')} />}
         <MenuRow icon={icons.cap} title="Education" note={student || age < 5 ? 'College, grad school, trades and the rest' : eduName(life)} tag={offersOpen(life).length ? 'Accepted' : age === 17 && k ? 'Apply' : undefined} onClick={() => open('education')} />

@@ -97,6 +97,8 @@ export interface Job {
   seat?: { tries: number; won: boolean }
   /** Your own business, when that is the job. pay is then what a normal year brings you */
   firm?: Firm
+  /** Your own private equity firm. Nobody can let you go from it */
+  own?: true
 }
 /** A business and how it is run. firms.json holds the rules. */
 export interface Firm {
@@ -126,6 +128,8 @@ export interface Firm {
   formed?: number; leftS?: number
   cover?: 'none' | 'basic' | 'full'
   owners?: Owner[]
+  /** Sold most of it to a private equity firm: what it earned then, the debt they put on it, bad years in a row, and when they sell */
+  pe?: { by: string; since: number; from: number; debt: number; due: number; missed: number }
   /** Your own money put in over the years, and the turn you last fixed it up or advertised */
   put?: { total: number; fix?: number; name?: number }
   crew?: Member[]; crewFx?: { boost: number; extra: number }
@@ -148,6 +152,15 @@ export interface Member {
   /** Years as one of the best with nobody noticing, and the turn you last sat down with them */
   passed?: number; talked?: number; worked?: string
 }
+/** A company a fund owns, or could buy. luck is what is really in the books, and known is whether you looked. */
+export interface FundDeal { id: string; name: string; careerId: string; since: number; equity: number; debt: number; profit: number; was?: number; times: number; luck: number; known?: true; plan: 'steady' | 'grow' | 'fix' | 'cut'; lead?: string; skill?: number; by?: string }
+/** The deals you look after at a private equity firm, or a firm of your own. total is every fund raised, put is your money in it, and paid is waiting for this year's paycheck. */
+export interface Fund {
+  own?: true; at: string; n?: number; size: number; total: number; left: number; since: number; deals: FundDeal[]; done: { name: string; careerId: string; paid: number; got: number; years: number; age: number }[]
+  offers?: FundDeal[]; studied?: number; bought?: number; last?: number; asked?: number; put?: number; carried?: number; paid?: number
+}
+/** A business that is not yours any more. share and worth are only there while you still own a piece. */
+export interface Sold { name: string; careerId: string; places: number; to: string; turn: number; price: number; share?: number; worth?: number; due?: number }
 /** Somebody you work with or used to. now is only while you share an employer. */
 export interface Contact {
   id: string; name: string; pronoun: Pronoun; age: number; rel: number; trait: string; skill: number; happy: number
@@ -184,7 +197,7 @@ export interface FirmBook {
   moved?: number // cash in from your other businesses, less cash sent to them
   parts?: FirmParts
 }
-export interface FirmBid { id: string; price: number; pushed?: boolean; who?: string }
+export interface FirmBid { id: string; price: number; pushed?: boolean; who?: string; by?: string; part?: number; tie?: string }
 /** Extra training after residency: which kind, years to go, and what you made before it. */
 export interface Training { track: string; left: number; pay: number }
 export interface JobRecord { title: string; employer: string; careerId: string; from: number; to: number; lastPay: number; why: string; city?: string; level?: number }
@@ -361,7 +374,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'interview' | 'bossOffer' | 'star' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'staff' | 'owner' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
+  id: string; why?: string; kind: 'strain' | 'interview' | 'bossOffer' | 'star' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'firmCall' | 'staff' | 'owner' | 'deal' | 'peExit' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
   title: string; text: string; options: PendingOption[]; eventId?: string; step?: string; said?: { ok: boolean; text: string }; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {
@@ -417,7 +430,7 @@ export interface Life {
   edu: Education; career: Career; money: Money; garage: Car[]; pastCars: CarRecord[]; homes: Home[]; pastHomes: HomeRecord[]; lot: LotState; place: Place | null; nest: Nest | null
   people: Person[]; love: Love; world: World; memory: Memory; pending: Pending[]; log: LogEntry[]; snapshots: Snapshot[]
   /** Businesses you own besides the one that is your job */
-  firms: Owned[]; holding?: Holding
+  firms: Owned[]; holding?: Holding; fund?: Fund; sold?: Sold[]
   /** People you work with or used to */
   contacts: Contact[]
   /** Kinds of business a CPA has gone through with you before opening one, by turn */
@@ -503,6 +516,9 @@ export type Action =
   | { t: 'firmMove'; from: string; to: string; amount: number }
   | { t: 'grow'; n: number; pay: 'cash' | 'loan'; firm?: string }
   | { t: 'firmBoss'; value: Firm['boss']; firm?: string }
+  | { t: 'deal'; act: 'study' | 'buy' | 'plan' | 'lead' | 'sell'; id: string; value?: string }
+  | { t: 'startFund'; name?: string }
+  | { t: 'raiseFund' }
   | { t: 'partnerIn'; who: string; share: number; runs: 'you' | 'both'; out: 'fair' | 'slow' | 'shake'; firm?: string }
   | { t: 'partnerOut'; who: string; firm?: string }
   | { t: 'putIn'; how: 'fix' | 'name' | 'loan' | 'save'; amount: number; firm?: string }

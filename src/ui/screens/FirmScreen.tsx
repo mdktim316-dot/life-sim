@@ -2,8 +2,9 @@ import { shortHanded, teamOf } from '../../engine/crew'
 import { useState } from 'react'
 import type { Action, Firm, Life } from '../../engine'
 import { netOf } from '../../engine/books'
+import { earnedFor, targetOf } from '../../engine/systems/equity'
 import { attention } from '../../engine/systems/firm'
-import { FIRMS, LADDERS, careerById } from '../../engine/data'
+import { EQUITY, FIRMS, LADDERS, careerById } from '../../engine/data'
 import { exposed } from '../../engine/forms'
 import { formName, S as SEVERAL, awayFrom, allFirms, loanOf, pickFirm, tieOf, bossCost, bossOf, bossStanding, brandOf, crowded, firmOf, growPlan, habitCost, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, mineOf, mostOpen, nextStage, openCost, openStanding, placesFor, placesWord, runWord, safePace, stageOf, takeOf, viewAs, valueOf, type FirmPay } from '../../engine/firms'
 import { doing, firstName, kidsOf } from '../../engine/systems/people'
@@ -61,6 +62,11 @@ export function FirmScreen({ life: whole, id }: { life: Life; id?: string }) {
       <Row label="You take home" note={f.last ? `A normal year. Last year: ${money(f.last.take)}` : 'A normal year, before taxes'} value={money(takeOf(f))} />
       {f.last && <Row label="Sales last year" note={HOW[f.last.how]} value={money(f.last.sales)} />}
       {mineOf(f) < 1 && <Row label="Your share" note={f.owners?.length ? `${f.owners.map(o => o.name).join(' and ')} ${f.owners.length === 1 ? 'owns' : 'own'} the rest` : 'Investors own the rest'} value={`${Math.round(mineOf(f) * 100)}%`} />}
+      {f.pe && <Section title={`Owned with ${f.pe.by}`} aside={`${plural(Math.max(0, f.pe.due - life.turn), 'year')} until they sell`}>
+        <Row label="The number to hit" note="What it should earn this year, before their debt" value={money(targetOf(life, f))} />
+        <Row label="On pace for" note={f.pe.missed ? `Behind ${plural(f.pe.missed, 'year')} in a row. After ${EQUITY.after.miss + 1} they bring in somebody else` : 'Hit it and your part is worth more when they sell'} value={money(earnedFor(f))} tone={earnedFor(f) >= targetOf(life, f) ? 'good' : 'bad'} />
+        <Row label="Debt they put on it" note="The business pays it down every year" value={money(f.pe.debt)} />
+      </Section>}
       <nav className="menulist flat">
         <MenuRow icon={icons.book} title="The books" note="Where the money goes, and the three statements" onClick={() => open('books', f.id)} />
         <MenuRow icon={icons.gavel} title="What it would sell for" note={f.years < 3 ? 'It grows for the first three years' : loan ? `You owe ${money(loan.balance)} on it` : 'See the price and who would buy'} right={short(valueOf(f, life.career.perf))} onClick={() => open('sellfirm', f.id)} />

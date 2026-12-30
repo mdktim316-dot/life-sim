@@ -1,5 +1,6 @@
 import { meetCrew } from './contacts'
 import { lostPartners } from './partners'
+import { dealBonus, dealsYear, ownYear, shut } from './equity'
 import {
   AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
   BUSINESS, LOANS, INTERVIEWS, INTERNSHIPS, gradProgram, type CareerDef, type LevelDef, FIRMS, FORMS,
@@ -216,7 +217,7 @@ export function refreshOpenings(life: Life) {
 }
 
 const AWAY = ['Moved on', 'Back to school', 'Retired', 'Quit']
-export function endJob(life: Life, why: string, price?: number) {
+export function endJob(life: Life, why: string, price?: number, soldTo?: string) {
   const job = life.career.job
   if (!job) return
   const firm = job.firm
@@ -224,13 +225,14 @@ export function endJob(life: Life, why: string, price?: number) {
   if (AWAY.includes(why) && price === undefined && stepAway(life, why)) return
   if (firm) keepBooks(life, firm)
   if (firm) {
-    sellFirm(life, why, price)
+    sellFirm(life, why, price, soldTo)
     letGo(life, firm.name)
   }
   if (isCoach(job.careerId)) leaveCoach(life)
   life.career.history.push({ title: fullTitle(life), employer: job.employer, careerId: job.careerId, from: job.startAge, to: life.age, lastPay: Math.round(job.pay), why, city: life.city, level: job.level })
   life.memory.flags[`held_${job.careerId}`] = Math.max(heldLevel(life, job.careerId), job.careerId === 'medicine' ? Math.min(job.level, 1) || -1 : careerById(job.careerId).levels[job.level].special === 'partner' ? job.level - 1 : isAero(job.careerId) ? ruleRow(employerOf(job.employer), job.careerId, job.level) : job.level)
   life.career.job = null
+  if (life.fund && job.careerId === 'private_equity') shut(life)
   if (isAero(job.careerId)) leaveAero(life)
   for (const f of ['star', 'star_full', 'promised', 'promo_no']) delete life.memory.flags[f]
   if (job.careerId.startsWith('military')) {
@@ -267,12 +269,13 @@ function keepBooks(life: Life, f: Firm) {
   const h = life.holding
   if (h && f.books?.length) h.gone = [...(h.gone ?? []), { name: f.name, books: structuredClone(f.books) }].slice(-6)
 }
-function sellFirm(life: Life, why: string, price = firmOf(life) ? valueOf(firmOf(life)!, life.career.perf) : 0) {
+function sellFirm(life: Life, why: string, price = firmOf(life) ? valueOf(firmOf(life)!, life.career.perf) : 0, soldTo?: string) {
   const job = life.career.job!
   if (!job.firm || why === 'Closed' || why.startsWith('Handed')) return
   if (price < 1) return void tell(life, 4, 'info', `You closed ${job.employer}. There was not enough there yet for anyone to buy.`)
   const q = proceeds(life, price)
   settleSale(life, q)
+  life.sold = [...(life.sold ?? []), { name: job.employer, careerId: job.careerId, places: job.firm.places, to: soldTo ?? '', turn: life.turn, price: Math.round(price) }].slice(-8)
   tell(life, 2, 'good', FIRMS.lines.sold.replace('{firm}', job.employer).replace('{price}', money(q.price)).replace('{parts}', partsWord(q)).replace('{keep}', money(q.keep)))
   win(life, `Sold ${job.employer} for ${money(q.price)}`, price > 1000000 ? 90 : price > 200000 ? 55 : 25)
 }
@@ -485,6 +488,8 @@ export function workYear(life: Life): WorkYear {
     return year
   }
 
+  if (job.own) return ownYear(life)
+
   // This year's pay
   let salary = job.pay * (1 + effort.pay)
   let bonus = 0
@@ -495,13 +500,16 @@ export function workYear(life: Life): WorkYear {
   }
   if (lv.bonus) {
     const rank = clamp((career.perf - 38) / 42 + rng.normal(0, 0.14), 0, 1)
-    const share = lerp(lv.bonus[0], lv.bonus[1], rank) * eco.bonus * (0.5 + mood.raise / 2) * season
+    const share = lerp(lv.bonus[0], lv.bonus[1], rank) * eco.bonus * (0.5 + mood.raise / 2) * season * (job.careerId === 'private_equity' ? dealBonus(life) : 1)
     bonus = round(job.pay * share, 1000)
     const bucket = rank > 0.68 ? 'in the top group' : rank > 0.32 ? 'in the middle group' : 'in the bottom group'
     const deals = ['banking', 'consulting', 'sales'].includes(def.group)
     tell(life, 4, rank > 0.68 ? 'good' : rank > 0.32 ? 'work' : 'bad', `Your ${def.group === 'sales' ? 'commission' : 'bonus'} was ${money(bonus)}, ${bucket}${!deals ? '' : life.world.phase === 'recession' ? ' in a bad year for deals' : life.world.phase === 'boom' ? ' in a hot market' : ''}.`)
     if (bonus > 400000) win(life, `A ${money(bonus)} bonus`, 70)
   } else if (career.perf >= 68 && !['retail', 'trade', 'teaching', 'medicine', 'police', 'fire', 'military', 'nursing', 'property', 'food'].includes(def.group)) bonus = round(job.pay * 0.04, 100)
+
+  // The gain on a sale is paid out with the bonus
+  if (job.careerId === 'private_equity') bonus += dealsYear(life)
 
   const fellow = fellowYear(life)
   if (fellow !== null) return { salary: fellow, bonus: 0, other: 0 }

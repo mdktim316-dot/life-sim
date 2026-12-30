@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { step, type Life } from '../src/engine'
 import { FIRMS, careerById } from '../src/engine/data'
 import { balanceSheet, combined, drewIn, incomeStatement, netOf } from '../src/engine/books'
-import { S, allFirms, homeOf, loanOf, takeOf, tieOf, viewAs } from '../src/engine/firms'
+import { partOf, S, allFirms, homeOf, loanOf, takeOf, tieOf, viewAs } from '../src/engine/firms'
 import { resultOf } from '../src/engine/result'
 import { sync } from '../src/engine/systems/firm'
 import { budget } from '../src/engine/systems/budget'
@@ -69,7 +69,7 @@ describe('more than one business', () => {
     expect(loanOf(life, side)!.id).not.toBe(mainLoan)
     // Sell one and the other stays, with its own loan
     life = go(life, { t: 'firmBids', firm: b })
-    const bid = viewAs(life, b).career.job!.firm!.bids!.list.find(x => FIRMS.sale.buyers.find(y => y.id === x.id)!.part === 1)
+    const bid = viewAs(life, b).career.job!.firm!.bids!.list.find(x => partOf(x) === 1)
     if (bid) {
       const sold = go(life, { t: 'firmSell', id: bid.id, firm: b })
       expect(ids(sold)).toEqual([a])

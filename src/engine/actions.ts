@@ -1,4 +1,5 @@
 import { decideCare } from './systems/careTalk'
+import { dealAct, raiseFund, resolveDeal, resolveExit, startFund } from './systems/equity'
 import { partnerIn, partnerOut, putIn, resolveOwner } from './systems/partners'
 import { decideRetire } from './systems/retireTalk'
 import { HEIRS, LOANS, PART_TIME, SCHOOLS, SPORTS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
@@ -83,7 +84,7 @@ export function perform(life: Life, action: Action): string | null {
 /** Every raise and every cut gets its own line, whatever caused it. */
 function payLine(life: Life, was: Job | null) {
   const job = life.career.job
-  if (!job || !was || life.dead || careerById(job.careerId).anywhere || careerById(job.careerId).selfEmployed || careerById(was.careerId).selfEmployed) return
+  if (!job || !was || life.dead || job.own || careerById(job.careerId).anywhere || careerById(job.careerId).selfEmployed || careerById(was.careerId).selfEmployed) return
   const change = job.pay / was.pay - 1
   if (Math.round(job.pay) === Math.round(was.pay) || Math.abs(change) < 0.0005) return
   const size = Math.abs(change)
@@ -357,6 +358,9 @@ function run(life: Life, action: Action): string | null {
     case 'firmCover': return setCover(life, action.value)
     case 'hireCpa': return hireCpa(life, action.careerId)
     case 'contact': return contactAct(life, action.act, action.who)
+    case 'deal': return dealAct(life, action.act, action.id, action.value)
+    case 'startFund': return playing(life) ? UNDER : startFund(life, action.name)
+    case 'raiseFund': return raiseFund(life)
     case 'partnerIn': return partnerIn(life, action.who, action.share, action.runs, action.out)
     case 'partnerOut': return partnerOut(life, action.who)
     case 'putIn': return putIn(life, action.how, action.amount)
@@ -655,6 +659,12 @@ function choose(life: Life, option: string): string | null {
       break
     case 'staff':
       resolveStaff(life, option, data)
+      break
+    case 'deal':
+      resolveDeal(life, option)
+      break
+    case 'peExit':
+      resolveExit(life, option, data)
       break
     case 'owner':
       resolveOwner(life, option, data)

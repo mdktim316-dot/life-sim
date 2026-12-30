@@ -25,6 +25,7 @@
     "inv_big": { "stamp": "Investments", "tone": "good", "title": "A good year for your money", "art": "coin" },
     "inv_steady": { "stamp": "Investments", "tone": "plain", "title": "Your money this year", "art": "coin" },
     "inv_slow": { "stamp": "Investments", "tone": "bad", "title": "A bad year for your money", "art": "coin" },
+    "peReplaced": { "stamp": "Replaced", "tone": "bad", "title": "Somebody else runs {firm} now", "art": "box" },
     "hot": { "stamp": "It caught on", "tone": "good", "title": "Everybody wants {firm}", "art": "star", "next": ["firm", "Open more"] },
     "shaken": { "stamp": "Closed", "tone": "bad", "title": "You closed {n} at once", "art": "box" },
     "kinGone": { "stamp": "Closed", "tone": "bad", "title": "{name} lost the family business", "art": "box" },
