@@ -131,6 +131,7 @@ export const firmsFile = z.strictObject({
   staff: z.array(z.strictObject({ id: z.enum(['lean', 'right', 'extra']), label: z.string().max(20), detail: z.string().max(90), take: pay, people: pay, rep: n, stress: n })).length(3),
   keep: z.array(z.strictObject({ id: z.enum(['home', 'some', 'most']), label: z.string().max(20), detail: z.string().max(90), share })).length(3),
   bosses: z.array(z.strictObject({ id: z.enum(['you', 'manager', 'office']), name: z.string(), need: z.string(), limit: n.int().nullable(), detail: z.string().max(130), share, least: n, settle: n.int(), people: n, rep: n, stress: n, hours: n })).length(3),
+  runs: z.strictObject({ note: z.string(), title: z.string(), words: z.array(z.strictObject({ from: z.number(), word: z.string().max(16) })).min(2), effort: z.record(z.enum(['low', 'mid', 'high']), z.string().max(130)) }),
   keepLeast: z.strictObject({ note: z.string(), amount: pay }), draw: z.strictObject({ note: z.string(), tax: share }), cushion: z.strictObject({ note: z.string(), years: pay }),
   kin: z.strictObject({ ...cited, note: z.string(), close: n, hand: n, years: n, age: n, retire: n, pay: share, least: pay, most: pay, raise: share, cut: share, grow: share, drive: share, slip: share, slump: share, step: share, debt: share }),
   shelves: z.array(z.strictObject({ name: z.string().max(40), kinds: z.array(z.string()).min(1) })),
@@ -350,6 +351,8 @@ export const economyFile = z.strictObject({
 export const phrasesFile = z.strictObject({ source: src, ...Object.fromEntries(['raise', 'raiseNo', 'recession', 'recessionKid', 'recessionUpper', 'recovery', 'burnedOut', 'kidsNo', 'cutBack', 'missedPayments'].map(k => [k, z.array(z.string().min(12)).min(3)])) })
 export const loveFile = z.strictObject({
   source: src, note: z.string(),
+  retire: z.strictObject({ note: z.string(), ask: z.number(), from: z.number(), to: z.number(), drive: z.number(), last: z.number(), lead: z.number().int().max(5), more: z.array(z.number().int()).min(1), agree: z.number(), early: z.number(), late: z.number(), yours: z.number(), drift: z.number().int(),
+    title: z.string(), soon: z.array(z.string()).min(2), ahead: z.array(z.string()).min(2), budget: z.string(), options: z.record(z.enum(['now', 'plan', 'more', 'you']), z.string()), details: z.record(z.enum(['now', 'in', 'you']), z.string()), said: z.record(z.enum(['now', 'plan', 'more', 'you']), z.string()), done: z.array(z.string()).min(2), doneOut: z.string(), gone: z.string() }),
   career: z.looseObject({ raiseChance: share, slumpChance: share, raiseLow: share, raiseHigh: share, talkChance: share, schoolAge: z.number(), relief: z.number(), bond: z.number() }),
   traits: z.array(z.strictObject({ id: z.string(), name: z.string(), line: z.string(), likes: z.enum(['happiness', 'discipline', 'smarts', 'health', 'reputation', 'looks']), habit: three, kids: three, drive: share, calm: z.number() })).min(8),
   likes: z.record(z.string(), z.string()), wants: z.strictObject({ yes: z.string(), open: z.string(), no: z.string() }),

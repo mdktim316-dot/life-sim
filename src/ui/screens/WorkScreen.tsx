@@ -10,7 +10,7 @@ import { tradeStanding } from '../../engine/careers/trade'
 import { freeHours } from '../../engine/systems/time'
 import { bandPosition, firmValue } from '../../engine/util'
 import { familyFor, fullTitle, trackOf, trackStanding, trackYears, tracksFor } from '../../engine/systems/tracks'
-import { placesWord } from '../../engine/firms'
+import { placesWord, runWord } from '../../engine/firms'
 import { trackById } from '../../engine/data'
 import { Bar, Details, Efforts, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure, Toggle } from '../parts'
 import { eduName, money, plural, signed } from '../format'
@@ -46,7 +46,7 @@ export function WorkScreen({ life }: { life: Life }) {
         {up && <MenuRow icon={icons.ladder} title="Ask for a promotion" note={<>To {up.title}. <Status s={up.standing} word={askedUp ? 'You asked this year' : up.standing.status !== 'ready' ? undefined : up.seat && up.seat.odds < 1 ? `${Math.round(up.seat.odds * 100)}% this year` : 'It is yours'} /></>} onClick={() => (up.standing.status === 'ready' && !up.seat ? act({ t: 'askPromotion' }) : setAsk('promotion'))} />}
         {job && !setPay && raise && <MenuRow icon={icons.loan} title="Ask for a raise" note={<Status s={raise} word={life.memory.flags.asked_raise === life.turn ? 'You asked this year' : raise.status === 'ready' ? 'Ask and get one' : undefined} />} onClick={() => (raise.status === 'ready' ? act({ t: 'askRaise' }) : setAsk('raise'))} />}
         {job && familyFor(life) && <MenuRow icon={icons.tag} title={familyFor(life)!.word.replace(/^[a-z]/, c => c.toUpperCase())} note={trackNote(life)} onClick={() => open('track')} />}
-        {job && LADDERS[job.careerId] && <MenuRow icon={icons.tower} title="Where this can go" note="The whole ladder, pay and what each step asks for" onClick={() => open('ladder', job.careerId)} />}
+        {job && LADDERS[job.careerId] && <MenuRow icon={icons.tower} title={firm ? 'How big it can get' : 'Where this can go'} note={firm ? 'What each size pays, and how many places it takes' : 'The whole ladder, pay and what each step asks for'} onClick={() => open('ladder', job.careerId)} />}
       </nav>
       {onPath(life, 'accounting') && canSitCpa(life) && !cpaDone(life) && <CpaPanel life={life} />}
       {!career.retired && !student && EXAMS.filter(e => canSit(life, e)).map(e => <Section key={e.id} title={e.name.replace(/^[a-z]/, c => c.toUpperCase())} aside={<Status s={examStanding(life, e)} />}>
@@ -100,14 +100,14 @@ function JobNow({ life }: { life: Life }) {
         <small>{job.employer.replace(/^[a-z]/, c => c.toUpperCase())}{def.selfEmployed && job.employer !== 'your own business' ? ', your own business' : ''}</small>
         <strong>{fullTitle(life)}</strong>
         <span className="muted">{money(job.pay)} a year. {job.years ? `${plural(job.years, 'year')} here.` : 'Just started.'}</span>
-        <div className="meter wide"><span>Performance</span><Bar value={life.career.perf} tone={life.career.perf < 30 ? 'low' : 'own'} /><b>{reviewWord(life.career.perf)}</b></div>
+        <div className="meter wide"><span>{job.firm ? 'How it runs' : 'Performance'}</span><Bar value={life.career.perf} tone={life.career.perf < 30 ? 'low' : 'own'} /><b>{job.firm ? runWord(life.career.perf) : reviewWord(life.career.perf)}</b></div>
       </div>
       <Section title="How hard you work">
         <Efforts label={effort.title} value={life.career.effort} onPick={value => act({ t: 'effort', value })} options={effort.options.map(o => ({ id: o.id, label: o.label, big: String(o.hours), under: 'hours a week' }))} />
         <p className="note">{now?.detail}</p>
         <Details>
           <div className="readout">
-            <div className="meter wide"><span>Performance</span><Bar value={life.career.perf} tone={life.career.perf < 30 ? 'low' : 'own'} /><b>{Math.round(life.career.perf)}, to {Math.round(perfTarget(life))}</b></div>
+            <div className="meter wide"><span>{job.firm ? 'How it runs' : 'Performance'}</span><Bar value={life.career.perf} tone={life.career.perf < 30 ? 'low' : 'own'} /><b>{Math.round(life.career.perf)}, to {Math.round(perfTarget(life))}</b></div>
             <div className="meter wide"><span>Stress</span><Bar value={Math.max(0, (now?.stress ?? 0) + 12)} max={30} tone={(now?.stress ?? 0) > 8 ? 'low' : 'plain'} /><b>{signed(now?.stress ?? 0)} this year</b></div>
             <div className="meter wide"><span>Free time</span><Bar value={freeHours(life)} max={50} tone="own" /><b>{freeHours(life)} h a week</b></div>
             {!def.selfEmployed && band[2] > band[0] && <div className="meter wide"><span>Pay range</span><Bar value={bandPosition(band, job.pay)} max={1} tone="own" /><b>{money(band[0])} to {money(band[2])}</b></div>}

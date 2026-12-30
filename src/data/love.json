@@ -1,6 +1,20 @@
 {
   "source": "tuning",
   "note": "People, dating, marriage, divorce and kids. Dollar amounts carry their own sources. Everything about how people feel is our own.",
+  "retire": {
+    "note": "Your husband or wife brings it up somewhere from 0 to lead years ahead, and you settle on a year together. from and to are the ages they have in mind, and a driven one works up to drive years longer. last is the oldest anyone works. early and late are what pushing them off their own plan does to how close you are, for each year. yours is what leaving it to them does.",
+    "ask": 54, "from": 59, "to": 69, "drive": 4, "last": 75, "lead": 5, "more": [2, 3], "agree": 4, "early": -1, "late": -3, "yours": 3, "drift": 2,
+    "title": "{name} is thinking about retiring",
+    "soon": ["{name} waits until the dishes are done. “I think this is my last year. What do you think?”", "{name} closes the laptop and leaves it closed. “I’m {age}. I could stop now. Could we?”"],
+    "ahead": ["{name} has a number written on an envelope. “{years} more, and then I want to be done. Would we be okay?”", "On the drive home {name} says it out loud for the first time. “I keep thinking about {then}. As the year I stop working.”", "“I went to a retirement party today,” {name} says. “I spent all of it doing the math. What about {years} from now?”"],
+    "budget": "That is {pay} a year. Without it, your yearly free cash would go from {now} to {free}.",
+    "options": { "now": "Retire this year", "plan": "Stop at {at}, like you want", "more": "Could you work until {at}?", "you": "It’s your call" },
+    "details": { "now": "The paychecks stop now", "in": "{years} from now", "you": "You will hear when it happens" },
+    "said": { "now": "I told {name} not to wait.", "plan": "{name} and I settled on {at}.", "more": "I asked {name} to work until {at}.", "you": "I told {name} to pick the day." },
+    "done": ["{name} retired at {age} as {job}. The first Monday was strange for both of us.", "{name} turned in the badge at {age} and came home with a plant and a card everybody signed. No more work as {job}.", "{name} worked the last day at {age}, as {job}. The alarm still went off the next morning."],
+    "doneOut": "{name} stopped looking for work and called it retirement, at {age}.",
+    "gone": " That was {pay} a year."
+  },
   "career": {
     "raiseChance": 0.62, "slumpChance": 0.22, "raiseLow": 0.015, "raiseHigh": 0.045,
     "talkChance": 0.32, "schoolAge": 5, "bond": 3, "relief": 3,

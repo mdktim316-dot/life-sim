@@ -13,6 +13,7 @@ import { MenuRow, Page } from '../parts'
 import { icons } from '../icons'
 import { eduName } from '../format'
 import { open } from '../store'
+import { runWord } from '../../engine/firms'
 import { firmLine } from './FirmScreen'
 
 /** Everything to do with learning and earning, one line each. The rows never move, so your thumb learns them. */
@@ -35,7 +36,7 @@ export function CareerScreen({ life }: { life: Life }) {
     <Page title={student || age < 14 ? 'School' : 'Career'}>
       <nav className="menulist">
         {student && <MenuRow icon={icons.book} title="My School" note={k ? `${gradeName(age)}${k.gpaYears && k.stage !== 'elementary' ? `, ${highSchoolGpa(life).toFixed(2)} GPA` : ''}` : `${now!.schoolName}${now!.gpaYears ? `, ${currentGpa(life).toFixed(2)} GPA` : ''}`} onClick={() => open('school')} />}
-        {(job || !student) && age >= 16 && <MenuRow icon={icons.career} title="My Job" note={job && playing(life) ? proWord(life) : job ? `${fullTitle(life)}. ${reviewWord(career.perf)}` : career.retired ? 'Retired' : 'Out of work'} onClick={() => open('work')} />}
+        {(job || !student) && age >= 16 && <MenuRow icon={icons.career} title="My Job" note={job && playing(life) ? proWord(life) : job ? `${fullTitle(life)}. ${job.firm ? runWord(career.perf) : reviewWord(career.perf)}` : career.retired ? 'Retired' : 'Out of work'} onClick={() => open('work')} />}
         {life.sport.pro && !job?.careerId.startsWith('pro_') && <MenuRow icon={icons.ball} title={life.sport.pro.at === 'done' ? 'Playing Days' : 'My Pro Career'} note={proWord(life)} onClick={() => open('pro')} />}
         {firm && <MenuRow icon={icons.box} title="My Business" note={firmLine(life)} onClick={() => open('firm')} />}
         {!student && age < 16 && <MenuRow dim icon={icons.book} title="My School" note="Kindergarten starts at 5" onClick={() => open('school')} />}

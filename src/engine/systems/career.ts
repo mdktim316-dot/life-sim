@@ -1,6 +1,6 @@
 import {
   AERO, PHRASES, STATE_SCHOOLS, EFFORTS, LADDERS, NAMES, SCHOOL_EDGE, knownFor, PATHS, PEOPLE, PICKABLE, PROMOTION, RESIDENT_PAY, SPECIALTIES, balance, careerById, cityById, majorById, schoolType, specialtyById,
-  BUSINESS, LOANS, gradProgram, type CareerDef, type LevelDef,
+  BUSINESS, LOANS, gradProgram, type CareerDef, type LevelDef, FIRMS,
 } from '../data'
 import { placeMood } from './rentals'
 import type { AeroKind, Effort, Job, Life, Opening, PendingOption } from '../types'
@@ -26,7 +26,9 @@ import { aeroKind, aeroNeeds, aeroOpenings, aeroPerf, aeroRow, aeroSpot, aeroTit
 import { FIRM_LOAN, firmPay } from '../firms'
 import { fellowYear, fullTitle, keepTrack, trackCount, trackOf, trackPay, trackSeason } from './tracks'
 
-export const effortOptions = (careerId: string) => EFFORTS[careerById(careerId).effort]
+/** An owner has the same hours to give, in an owner's words. */
+const OWN_EFFORTS = Object.fromEntries(Object.entries(EFFORTS).map(([id, e]) => [id, { title: FIRMS.runs.title, options: e.options.map(o => ({ ...o, detail: (FIRMS.runs.effort as Record<string, string>)[o.id] ?? o.detail })) }]))
+export const effortOptions = (careerId: string) => { const def = careerById(careerId); return (def.selfEmployed ? OWN_EFFORTS : EFFORTS)[def.effort] }
 export const effortOf = (life: Life) => {
   const job = life.career.job
   return job ? effortOptions(job.careerId).options.find(o => o.id === life.career.effort)! : null

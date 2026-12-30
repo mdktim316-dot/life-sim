@@ -7,6 +7,7 @@ import { addLoan } from './loans'
 import { placeMood } from './rentals'
 import { fieldMood } from './economy'
 import { kinYear } from './firm'
+import { mateStops } from './retireTalk'
 
 export const firstName = (p: Pick<Person, 'name'>) => p.name.split(' ')[0]
 export const traitOf = (p: Pick<Person, 'trait'>): Trait => LOVE.traits.find(t => t.id === p.trait) ?? LOVE.traits[0]
@@ -47,7 +48,7 @@ export function doing(p: Person): string {
   if (p.age < 5) return 'Not in school yet'
   if (p.kid?.school) return `Student at ${p.kid.school.name}`
   if (p.age < 18) return p.age < 6 ? 'In kindergarten' : `In ${['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][Math.min(11, p.age - 6)]} grade`
-  return p.age >= 64 || (p.age >= 60 && !p.was) ? 'Retired' : p.work === null ? 'Between jobs' : 'Still figuring it out'
+  return p.age >= 64 || (p.age >= 60 && !p.was) || (p.age >= LOVE.retire.ask && p.work === null && !p.was) ? 'Retired' : p.work === null ? 'Between jobs' : 'Still figuring it out'
 }
 
 /** One of the lines in love.json with the blanks filled in. */
@@ -162,6 +163,7 @@ export function ownYear(life: Life, p: Person, rng: Rng) {
 }
 /** A promotion, a layoff, a new job or the end of one. */
 function jobYear(life: Life, p: Person, rng: Rng, name: string, drive: number, home: boolean) {
+  if (home && mateStops(life, p)) return
   if (!p.work) {
     if (p.kid?.retiredAt) return
     if (p.was && p.age < 64 && rng.chance(0.7)) {
@@ -172,14 +174,13 @@ function jobYear(life: Life, p: Person, rng: Rng, name: string, drive: number, h
     return
   }
   const def = careerById(p.work.careerId)
-  if (p.age >= 66 || (p.age >= 62 && rng.chance(0.2))) {
+  if (!home && (p.age >= 66 || (p.age >= 62 && rng.chance(0.2)))) {
     if (p.kid) {
       p.was = p.work
       p.kid.retiredAt = p.age
     }
     p.work = null
-    if (home) tell(life, 2, 'info', `${name} retired. The first Monday was strange for both of us.`)
-    else if (['mother', 'father'].includes(p.role)) say(life, 'people', `Your ${p.role} retired after a cake in a conference room.`)
+    if (['mother', 'father'].includes(p.role)) say(life, 'people', `Your ${p.role} retired after a cake in a conference room.`)
     return
   }
   if (!def.selfEmployed && rng.chance((life.world.phase === 'recession' ? 0.045 : 0.01) * fieldMood(life, def.group).layoff)) {

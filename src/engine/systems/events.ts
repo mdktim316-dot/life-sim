@@ -394,7 +394,7 @@ function storiesFor(life: Life): string[] {
 }
 
 /** Events with a boss in them make no sense to somebody who works for themselves. */
-const BOSSY = new Set(EVENTS.filter(e => /\{boss(First)?\}/.test(JSON.stringify(e))).map(e => e.id))
+const BOSSY = new Set(EVENTS.filter(e => /\{boss(First)?\}|your boss\b/.test(JSON.stringify(e))).map(e => e.id))
 const ownBoss = (life: Life) => !!life.career.job && !!careerById(life.career.job.careerId).selfEmployed
 /** A resident is never talked out of the training by a card. Anything that could cost the job waits until it is done. */
 const COSTS_JOB = new Set(EVENTS.filter(e => /"losejob"/.test(JSON.stringify(e))).map(e => e.id))

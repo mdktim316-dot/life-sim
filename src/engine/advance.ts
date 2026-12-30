@@ -1,5 +1,6 @@
 import { kinMoney } from './systems/firm'
 import { careTalk } from './systems/careTalk'
+import { retireTalk } from './systems/retireTalk'
 import { fitYear, fixTeam } from './systems/sport'
 import { afterYear, fixPro } from './systems/pro'
 import { helperYear } from './systems/purse'
@@ -89,6 +90,7 @@ export function advanceYear(life: Life) {
   nestYear(life)
   offerTracks(life)
   careTalk(life)
+  retireTalk(life)
   partOffer(life)
   eventsYear(life)
   if (!life.career.job) life.pending = life.pending.filter(p => p.kind !== 'partner')

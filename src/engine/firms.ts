@@ -2,7 +2,6 @@
 import { BUSINESS, FIRMS, LICENSES, LOANS, careerById, type CareerDef, type FirmKind } from './data'
 import type { Firm, Life, Person, PersonWork } from './types'
 import { atLeast, judge, must, whole, type Need, type Standing } from './req'
-import { condNeeds } from './standing'
 import { monthlyPayment } from './systems/loans'
 import { clamp, money, round } from './util'
 
@@ -95,10 +94,7 @@ export const firmLoanCost = (amount: number) => monthlyPayment(amount, LOANS.pra
 /** What it takes to open n more. Everything on the list is something you can do something about. */
 export function openStanding(life: Life, n: number, pay: FirmPay): Standing {
   const f = firmOf(life)!
-  const def = careerById(f.careerId)
   const o = FIRMS.open
-  const level = levelFor(def, f.places)
-  const next = levelFor(def, f.places + n)
   const boss = FIRMS.bosses.find(b => b.limit === null || b.limit >= f.places + n)!
   const mine = bossOf(f)
   const down = downOf(f, n, pay)
@@ -106,9 +102,7 @@ export function openStanding(life: Life, n: number, pay: FirmPay): Standing {
   const needs: Need[] = []
   if (f.places === 1) needs.push(atLeast('Years open', o.wait, f.years, 0, whole, 'One place has to work before two can.'))
   needs.push(atLeast('Word of mouth', FIRMS.rep.need, f.rep, 0, whole, 'More people, better people and a slower pace raise it.'))
-  needs.push(atLeast('Performance', def.levels[level].ready ?? 60, life.career.perf, 0, whole, 'Work Harder raises it every year.'))
   if (mine.limit !== null && mine.limit < f.places + n) needs.push(must('Who runs it', false, mine.name, `Past ${mine.limit}, somebody else has to run the day to day.`, boss.need))
-  for (let l = level + 1; l <= next; l++) for (const need of condNeeds(life, def.levels[l].needs ?? {})) if (!needs.some(x => x.label === need.label && x.need === need.need)) needs.push({ ...need, close: false })
   needs.push(atLeast(pay === 'cash' ? 'The money' : 'Your part of the money', down, f.fund + life.money.cash, 0, money, f.fund ? `${money(f.fund)} of it is in the business already.` : 'Your cash, or what you saved in the business.'))
   if (loan > 0) {
     needs.push(atLeast('Credit score', o.credit, life.credit, 0, whole, 'Paying everything on time raises it.'))
@@ -117,6 +111,8 @@ export function openStanding(life: Life, n: number, pay: FirmPay): Standing {
   }
   return judge(needs)
 }
+/** An owner gets no review. This is how the place runs, from the same number a boss would grade. */
+export const runWord = (perf: number) => FIRMS.runs.words.find(w => perf >= w.from)!.word
 /** Hiring someone to run it has to leave you something. */
 export function bossStanding(life: Life, id: Firm['boss']): Standing {
   const f = firmOf(life)!

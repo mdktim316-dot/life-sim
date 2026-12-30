@@ -265,6 +265,11 @@
     "partner": { "stamp": "Signed", "title": "You are a partner", "why": "You own a piece of the firm now. Your pay moves with how it does." },
     "exam": { "yes": { "stamp": "Passed", "title": "You passed the exam", "why": "The hours and the practice tests did it." }, "no": { "stamp": "Not passed", "title": "You did not pass", "why": "Every try counts toward the next one." } },
     "car": { "stamp": "Yours", "title": "Your first car", "why": "Your grades, your record and how close you are to your parents decided what they offered." },
+    "retireTalk": {
+      "now": { "stamp": "Retired", "title": "{name} is done working" },
+      "later": { "stamp": "Agreed", "title": "{name} retires at {age}", "why": "You will hear when the day comes." },
+      "you": { "stamp": "Agreed", "title": "{name} will pick the day", "why": "You will hear when it comes." }
+    },
     "careTalk": {
       "listen": { "stamp": "Family", "title": "A chance to talk" },
       "numbers": { "stamp": "Family", "title": "A plan for one income" },
@@ -295,6 +300,7 @@
     "lifestyleShort": "{label} it is. That is {free} a year more than you make.",
     "effortIdle": "You will bring that to your next job.",
     "partNone": "No part-time hours this year.",
+    "effortOwner": "{label}: {hours} hours a week. How well the place runs is heading for {perf}.",
     "effort": "{label}: {hours} hours a week. Your performance is heading for {perf}.",
     "firmStaff": "{label}: {staff} people, and a normal year of {take} for you.",
     "firmKeep": "{label}. About {amount} a year stays in the business.",

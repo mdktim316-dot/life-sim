@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { Firm, Life } from '../../engine'
 import { FIRMS, careerById } from '../../engine/data'
-import { FIRM_LOAN, bossCost, bossOf, bossStanding, downOf, firmLoanCost, firmOf, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, openCost, openStanding, paceLeft, placesFor, placesWord, settleLeft, takeOf, teamOf, type FirmPay } from '../../engine/firms'
-import { reviewWord } from '../../engine/systems/career'
+import { FIRM_LOAN, bossCost, bossOf, bossStanding, downOf, firmLoanCost, firmOf, handStanding, joinStanding, kinIn, kinPay, kindOf, levelFor, openCost, openStanding, paceLeft, placesFor, placesWord, runWord, settleLeft, takeOf, teamOf, type FirmPay } from '../../engine/firms'
 import { doing, firstName, kidsOf } from '../../engine/systems/people'
 import { firmValue, inline } from '../../engine/util'
 import { AmountSheet, Bar, MenuRow, Needs, Page, Pick, Row, Section, Sheet, Status, Sure } from '../parts'
@@ -50,7 +49,7 @@ export function FirmScreen({ life }: { life: Life }) {
       <Section title="Grow">
         <nav className="menulist flat">
           <MenuRow icon={icons.plus} title={kind.verb} note={wait ? `The newest one needs ${wait === 1 ? 'another year' : `${wait} more years`} to settle in` : !most ? 'You opened all you can this year' : <>{most > 1 ? `Up to ${most} this year. ` : ''}<Status s={best} word={best.status === 'ready' ? 'You are ready' : undefined} /></>} right={short(kind.cost)} onClick={() => setSheet('grow')} />
-          <MenuRow icon={icons.career} title="How hard you work" note={`Performance: ${reviewWord(life.career.perf).toLowerCase()}`} onClick={() => open('work')} />
+          <MenuRow icon={icons.career} title="How hard you work" note={`How it runs: ${runWord(life.career.perf).toLowerCase()}`} onClick={() => open('work')} />
         </nav>
         <p className="note">{next ? `At ${at} ${kind.places} you become ${/^[aeiou]/i.test(next.title) ? 'an' : 'a'} ${inline(next.title)}.` : at ? `At ${at} ${kind.places} the whole country knows the name.` : 'The whole country knows the name.'} There is no top.</p>
       </Section>

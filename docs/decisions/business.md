@@ -10,9 +10,10 @@
 
 - **Sales are what customers pay. Take-home is what is left for you.** Your pay always comes from the business: what one place makes, how many places, word of mouth, staff and who runs it. Events, luck and the economy move one of those.
 - **No ceiling.** Every place adds pay at any size, and the last step on each ladder says "and up". Big ones are rare because of the price of the next place, one opening at a time, a year or two to settle in (one more for a dealership), word of mouth that gets harder to keep, places that close, and now and then a year that takes back a fifth to a half of a chain.
-- **Opening another place** has a checklist and always works once you meet it: word of mouth of 58, your performance, the money, somebody to run it past 3 places and a head office past 12. Pay in full or put 30% down. All business borrowing is one loan.
+- **An owner has no boss.** No promotions, raises or reviews, and nothing about them on any page. The number that grades an employee shows as how the place runs, from Like clockwork to Coming apart. It moves word of mouth, a good or slow year and the odds of closing, and never decides whether you may grow.
+- **Opening another place** is your call. The checklist is only what it really takes: word of mouth of 58, the money, somebody to run it past 3 places and a head office past 12. Pay in full or put 30% down. All business borrowing is one loan.
 - **Catching on.** From three places up, a business people love has up to a 3% chance a year. For four years it can open four times as many. Most giants come from that.
-- Your title follows its size: 1, 3, 8 and 14 places, then a national name at 40. It is a promotion the first time only.
+- Your title follows its size: 1, 3, 8 and 14 places, then a national name at 40. The first time, a card says the business grew.
 - **Three settings:** your people (lean, full, the best), who runs it (you, a manager, a head office) and profits (take it home, save some, save most). Saved money pays for the next place, gets you through a bad year, and can come out any time with 25% to taxes.
 
 ## Losing it, selling it, handing it on
@@ -30,7 +31,7 @@
 
 ## How to change it
 
-- A career with `selfEmployed`, `startCost`, `brand` and `sale` in `jobs.json`, plus a row in `kinds` and a place on a shelf in `firms.json`. `levels` in `jobs.json` are only titles, needs and the first year's pay. After that it comes from `src/engine/firms.ts` (the math) and `src/engine/systems/firm.ts` (the year, openings, family).
+- A career with `selfEmployed`, `startCost`, `brand` and `sale` in `jobs.json`, plus a row in `kinds` and a place on a shelf in `firms.json`. `levels` in `jobs.json` are only titles and the first year's pay, so no `needs` or `ready` on them. The owner's words are `runs` in `firms.json`. After that it comes from `src/engine/firms.ts` (the math) and `src/engine/systems/firm.ts` (the year, openings, family).
 - Never set `job.pay` for an owner. Change the business, then `sync`, or use `repay`.
 - Owner events are in `events/owner.json` and use `places`, `kin` and the `firm` effect.
 - Keep big ones rare with `firms.json` and check with `npx tsx sim/firms.ts 40 all hard`.

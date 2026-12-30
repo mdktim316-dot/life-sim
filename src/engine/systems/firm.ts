@@ -82,7 +82,7 @@ function stepUp(life: Life, was: string, pays: number) {
   f.most = Math.max(f.most, f.places)
   if (job.title === was || titleFor(careerById(f.careerId), f.most) === before) return
   tell(life, 2, 'good', put(L.level, { firm: job.employer, title: withArticle(job.title), pay: money(job.pay) }))
-  big(life, { kind: 'promotion', head: job.title, sub: job.employer, from: Math.round(pays), to: Math.round(job.pay) })
+  big(life, { kind: 'grown', head: job.title, sub: job.employer, from: Math.round(pays), to: Math.round(job.pay) })
   win(life, `Became ${withArticle(job.title)}`, 30 + job.level * 12)
   bump(life, 'reputation', 5)
 }

@@ -19,7 +19,7 @@ export type LogKind = 'good' | 'bad' | 'info' | 'money' | 'work' | 'school' | 'c
 
 /** A moment big enough to stop for: it pops up first, then stays in the log. */
 /** Something worth stopping for. `news` is what happens to you: it waits for a tap, its words are in news.json under `id`, and `more` counts the log lines after it that belong to the same story. */
-export interface Big { kind: 'news' | 'promotion' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license' | 'birth' | 'wedding'; id?: string; more?: number; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number }
+export interface Big { kind: 'news' | 'promotion' | 'grown' | 'job' | 'graduation' | 'car' | 'home' | 'milestone' | 'license' | 'birth' | 'wedding'; id?: string; more?: number; head: string; sub?: string; art?: string; color?: string; look?: number[]; city?: string; garage?: number; from?: number; to?: number }
 export interface LogEntry { proceeds?: { label: string; amount: number }[]; age: number; kind: LogKind; text: string; title?: string; pick?: string; fx?: string[]; big?: Big; rank?: number
   /** The old choice behind it, without the "Because": "you stopped servicing the car at 31" */
   why?: string }
@@ -266,7 +266,7 @@ export interface Memory {
 }
 export interface PendingOption { id: string; label: string; detail?: string; disabled?: string }
 export interface Pending {
-  id: string; why?: string; kind: 'strain' | 'careTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
+  id: string; why?: string; kind: 'strain' | 'careTalk' | 'retireTalk' | 'nest' | 'track' | 'event' | 'offer' | 'graduate' | 'school' | 'rank' | 'partner' | 'master' | 'attending' | 'path' | 'major' | 'firstcar' | 'keepsake' | 'firm' | 'draft' | 'market' | 'afterball' | 'meet' | 'commit' | 'warn' | 'kids' | 'split' | 'baby' | 'college' | 'aero' | 'coach'
   title: string; text: string; options: PendingOption[]; eventId?: string; ctx?: Record<string, string>; data?: Record<string, unknown>
 }
 export interface Snapshot {

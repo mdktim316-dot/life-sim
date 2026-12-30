@@ -1,4 +1,5 @@
 import { decideCare } from './systems/careTalk'
+import { decideRetire } from './systems/retireTalk'
 import { HEIRS, LOANS, PART_TIME, SCHOOLS, SPORTS, TAXES, balance, carName, careerById, cityById, clubById, gradProgram, majorById } from './data'
 import type { Action, Life, Opening, Job } from './types'
 import { advanceYear, clean, retire } from './advance'
@@ -575,6 +576,9 @@ function choose(life: Life, option: string): string | null {
       break
     case 'careTalk':
       decideCare(life, option, data)
+      break
+    case 'retireTalk':
+      decideRetire(life, option, data)
       break
     case 'event':
       resolveEvent(life, card.eventId!, option, card.ctx ?? {})

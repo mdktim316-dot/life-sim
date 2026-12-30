@@ -14,6 +14,8 @@ https://mdktim316-dot.github.io/life-sim/ , version 0.7. Everything through Phas
 - Damaged saves are kept, exported and never written over.
 - Aerospace with each employer's own ladder.
 - Family, wills and playing on as your kid.
+- Owners have no boss: no promotions or reviews, and growing takes only word of mouth, time, money and somebody to run it.
+- A spouse talks to you before retiring, and a card says when they do.
 - Best lives, 56 plates, 20 weekly challenges, tips.
 - Update bar, Send feedback and the "Something broke" card.
 

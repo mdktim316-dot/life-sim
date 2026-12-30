@@ -336,6 +336,7 @@ function choiceResult(a: Life, b: Life, option: string): Result {
   // What came of it says more than "decided"
   const item = base.big?.kind === 'news' ? NEWS.items[base.big.id ?? ''] : undefined
   const make = (w: Words, tone: Tone, words: Record<string, string> = {}): Result => ({ ...base, tone, stamp: w.stamp, title: put(w.title, words), ...(w.why ? { why: put(w.why, words) } : {}), ...(w.stay ? { stay: w.stay } : {}) })
+  if (card.kind === 'retireTalk') return make(CARDS.retireTalk[option === '0' ? 'now' : option === 'you' ? 'you' : 'later'], item ? item.tone : 'plain', { name: String(card.data!.name), age: String(Number(card.data!.age) + (Number(option) || 0)) })
   if (card.kind === 'careTalk') return make(CARDS.careTalk[option], 'plain')
   if (card.kind === 'event') {
     const said = lines.find(e => e.pick)
@@ -433,7 +434,7 @@ export function settingLine(b: Life, action: Action): string | null {
   const say = (key: string, words: Record<string, string> = {}) => put(s[key], words)
   const gpa = () => gradeTarget(b).toFixed(2)
   switch (action.t) {
-    case 'effort': { const e = effortOf(b); return e ? say('effort', { label: e.label, hours: String(e.hours), perf: whole(perfTarget(b)) }) : say('effortIdle') }
+    case 'effort': { const e = effortOf(b); return e ? say(b.career.job!.firm ? 'effortOwner' : 'effort', { label: e.label, hours: String(e.hours), perf: whole(perfTarget(b)) }) : say('effortIdle') }
     case 'firmStaff': { const f = firmOf(b)!; return say('firmStaff', { label: staffing(f).label, take: money(takeOf(f)), staff: String(teamOf(f)) }) }
     case 'firmKeep': { const f = firmOf(b)!; return say(f.keep === 'home' ? 'firmHome' : 'firmKeep', { label: keeping(f).label, share: `${Math.round(keeping(f).share * 100)}%`, amount: money(Math.round(takeOf(f) * keeping(f).share / 1000) * 1000) }) }
     case 'study': return say('study', { label: { slack: 'Slacking off', coast: 'Coasting', hard: 'Studying hard' }[action.value], gpa: gpa() })

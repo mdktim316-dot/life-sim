@@ -26,6 +26,7 @@
     "grandchild": { "stamp": "Grandparent", "tone": "good", "title": "Meet {name}", "art": "baby" },
     "kidGrad": { "stamp": "Graduated", "tone": "good", "title": "{name} graduated", "art": "cap" },
     "kidOut": { "stamp": "Dropped out", "tone": "bad", "title": "{name} left school", "art": "letter" },
+    "mateRetired": { "stamp": "Retired", "tone": "good", "title": "{name} retired", "art": "star" },
     "mateLaidOff": { "stamp": "Laid off", "tone": "bad", "title": "{name} lost a job", "art": "box" },
     "hurtPro": { "stamp": "Hurt", "tone": "bad", "title": "You have {name}", "art": "broken", "next": ["pro", "See your player page"] },
     "lastGame": { "stamp": "Last game", "tone": "bad", "title": "The doctors told you to stop", "art": "broken" },

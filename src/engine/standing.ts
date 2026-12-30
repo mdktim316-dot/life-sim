@@ -49,7 +49,7 @@ export function condNeeds(life: Life, c: Cond): Need[] {
   for (const [id, n] of Object.entries(c.trackYears ?? {})) out.push(atLeast(`Years in ${inline(trackById(id).name)}`, n, career.trackYears[id] ?? 0, 0, whole))
   if (c.expYears !== undefined) out.push(atLeast('Years of work', c.expYears, career.expYears, 0, whole))
   for (const l of c.license ?? []) out.push(must(LICENSES[l], career.licenses.includes(l), career.licenses.includes(l) ? 'Yes' : 'No', HOW[l]))
-  if (c.perf) out.push(atLeast('Performance', c.perf[0], career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'))
+  if (c.perf) out.push(atLeast(career.job?.firm ? 'How well yours runs' : 'Performance', c.perf[0], career.perf, PROMOTION.close, whole, 'Work Harder raises it every year.'))
   if (c.car) out.push(must('Car', !!life.garage.length, life.garage.length ? 'Yes' : 'No', 'Cars are under Activities, then Shopping.'))
   if (c.carCondition && life.garage[0]) out.push(atLeast('Car condition', c.carCondition[0], life.garage[0].condition, 0, whole, 'Fix it up or drive something newer.'))
   if (c.aero?.judge) out.push(atLeast('Engineering judgment', c.aero.judge[0], career.aero?.judge ?? 0, 0, whole, JUDGE_TIP))

@@ -17,6 +17,7 @@
 - **Work costs you at home.** Working harder every year with no time for a spouse gets a warning around 32 closeness and the papers under 18. In the sim about a third of marriages with no time in them end, against almost none that get a dinner now and then.
 - **Divorce** has three ways out: give, mediate, court. With no prenup, what you built since the wedding is split. With one, each keeps what they earned. Ten years and a big pay gap brings alimony. Custody goes to whoever asks if they are close to the kids, and support follows New York's percentages everywhere.
 - Employed spouses get raises of 1.5 to 4.5% inside their pay band, at 62% a year, or 22% in a recession.
+- **A spouse never just stops working.** Each has an age in mind, from 59 to about 73, and brings it up 0 to 5 years ahead, different in every life. The card shows your free cash with and without that paycheck. You settle on this year, their year or a few more, or leave it to them. Asking for longer costs closeness. A card tells you the day it happens.
 - Romance stays off the page. No scene goes further than dinner.
 
 ## Kids
@@ -41,4 +42,5 @@
 ## How to change it
 
 - Personalities, dating, weddings, divorce and kids are in `love.json`. Things to do with someone are `people` in `activities.json`, with `roles` and, for kids, `kidAge`. Log lines about two people say "we" where they mean both.
+- Spouse retirement is `retire` in `love.json` and `systems/retireTalk.ts`. The ages sit in `memory.flags`, so the save did not change shape.
 - Playing on is `heirs.json` and `src/engine/heir.ts`. Everything the next life needs travels in `setup.from`, so the same setup and seed give the same life. A new career works by itself if its rules name the license it needs. Add its major to `majors` if a kid could hold it.
