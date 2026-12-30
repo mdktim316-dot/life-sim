@@ -1,4 +1,5 @@
 // The title screen and the pages off it: About and Settings.
+import { LOOKS, look, setLook, type Look } from './look'
 import { useMemo, useState, type ReactNode } from 'react'
 import guide from '../data/guide.json'
 import { PLATES } from '../engine/plates'
@@ -11,7 +12,7 @@ import { Feedback } from './Feedback'
 import { Challenges, platesFrom, weekly } from './Plates'
 import { money } from './format'
 import { iconOf, icons } from './icons'
-import { MenuRow, Section, Sure, Toggle } from './parts'
+import { MenuRow, Pick, Section, Sure, Toggle } from './parts'
 import { ImportButton, exportBad, exportLife, exportRaw } from './screens/ProfileScreen'
 import { VERSION, builtOn } from './update'
 import { whoIs } from '../save/format'
@@ -29,13 +30,13 @@ export const Stand = ({ title, aside, children }: { title: string; aside?: React
 /** Hills at dusk behind the title. The road stays pinned to the bottom however tall the screen is. */
 const Scene = () => (
   <svg className="scene" viewBox="0 0 390 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#12302a" /><stop offset=".75" stopColor="#3f7a5c" /></linearGradient></defs>
+    <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--dusk-top)" /><stop offset=".75" stopColor="var(--dusk-low)" /></linearGradient></defs>
     <rect x="-200" y="-400" width="800" height="720" fill="url(#dusk)" />
-    <circle cx="292" cy="128" r="46" fill="#ffd34d" />
-    <path d="M-200 236C-120 176-60 170 10 196c50-54 96-66 150-22 40-34 80-34 124 6 44-24 90-24 146 12l170 40v90h-800Z" fill="#2c5d49" />
-    <path d="M-200 262c90-50 170-52 250-18 70-36 140-30 200 2 60-26 130-24 200 6l150 20v50h-800Z" fill="#1d4437" />
-    <rect x="-200" y="262" width="800" height="60" fill="#0b0f0e" />
-    <path d="M-190 306h790" stroke="#ffd34d" strokeWidth="5" strokeDasharray="46 38" />
+    <circle cx="292" cy="128" r="46" fill="var(--sun)" />
+    <path d="M-200 236C-120 176-60 170 10 196c50-54 96-66 150-22 40-34 80-34 124 6 44-24 90-24 146 12l170 40v90h-800Z" fill="var(--hill-far)" />
+    <path d="M-200 262c90-50 170-52 250-18 70-36 140-30 200 2 60-26 130-24 200 6l150 20v50h-800Z" fill="var(--hill-near)" />
+    <rect x="-200" y="262" width="800" height="60" fill="var(--tarmac)" />
+    <path d="M-190 306h790" stroke="var(--sun)" strokeWidth="5" strokeDasharray="46 38" />
   </svg>
 )
 
@@ -83,7 +84,7 @@ export function Title() {
         <nav className="extras" aria-label="More">
           <button onClick={() => visit('lives')}>{icons.crown}<span>Best lives<small>{past.length ? `${past.length === 1 ? '1 life' : `${past.length} lives`}, best ${best}` : 'None yet'}</small></span></button>
           <button onClick={() => visit('plates')}>{icons.medal}<span>Plates<small>{plates} of {PLATES.length}</small></span></button>
-          <button onClick={() => visit('settings')}>{icons.gear}<span>Settings<small>Saves, tips, feedback</small></span></button>
+          <button onClick={() => visit('settings')}>{icons.gear}<span>Settings<small>Look, saves, tips</small></span></button>
           <button onClick={() => visit('about')}>{icons.book}<span>About<small>Version {VERSION}</small></span></button>
           <Toggle label="Tips while I play" on={tips.on} onSet={switchTips} />
         </nav>
@@ -120,8 +121,12 @@ export function AboutScreen() {
 export function SettingsScreen() {
   const { life, storage, tips, kept, badPast } = useGame()
   const [tell, setTell] = useState(false)
+  const [now, setNow] = useState<Look>(look)
   return (
     <Stand title="Settings">
+      <Section title="Appearance">
+        <Pick label="Appearance" value={now} onPick={v => { setLook(v); setNow(v) }} options={LOOKS} />
+      </Section>
       <Section title="Saves">
         <p className="note">{storage ? 'Saved on this device after every tap. An export is a copy you can keep, or move to another phone or laptop.' : 'This browser is blocking storage, so nothing is being saved. Export a copy before you close the page.'}</p>
         <div className="actions"><ImportButton />{life && <button className="ghost" onClick={() => exportLife(life)}>Export {life.first}, {life.age}</button>}</div>

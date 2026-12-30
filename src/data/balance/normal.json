@@ -27,6 +27,7 @@
   },
   "leak": { "source": "tuning", "base": 0.42, "perDiscipline": 0.004, "min": 0.03 },
   "cushion": { "source": "tuning", "none": 1, "thin": 3 },
+  "afford": { "source": "tuning", "note": "How the game judges if you can afford something. small is a yearly shortfall nobody needs to hear about. growth is what invested savings make a year after inflation, on the careful side. most is as far as it looks, old is the age it has to reach, and under soon years the warning is red. benefitKept is what taxes leave of Social Security.", "small": 500, "growth": 0.03, "most": 60, "old": 95, "soon": 5, "benefitKept": 0.88 },
   "transit": { "source": "tuning", "cityCost": 1400, "noCarCost": 2600, "noCarHappy": -5, "noCarPerf": -4 },
   "healthInsurance": {
     "source": "tuning",

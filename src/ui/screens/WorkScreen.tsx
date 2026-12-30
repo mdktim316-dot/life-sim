@@ -18,6 +18,7 @@ import { money, plural, signed } from '../format'
 import { icons } from '../icons'
 import { AeroRow } from './AeroScreen'
 import { CoachRow } from './CoachScreen'
+import { FreeAfter } from '../Budget'
 import { act, open } from '../store'
 
 const resident = (life: Life) => life.career.job?.careerId === 'medicine' && life.career.job.level === 0
@@ -66,7 +67,10 @@ export function WorkScreen({ life }: { life: Life }) {
       </Sheet>}
       {ask === 'raise' && raise && <Sheet strip="green" title="Ask for a raise" onClose={() => setAsk(null)} foot={<button className="go" disabled={raise.status === 'no'} onClick={() => { act({ t: 'askRaise' }); setAsk(null) }}>{raise.status === 'no' ? 'Not ready yet' : 'Ask anyway'}</button>}><Needs s={raise} /></Sheet>}
       {ask === 'quit' && <Sure title="Quit your job?" yes="Quit" text={`You walk away from ${money(job?.pay ?? 0)} a year with nothing lined up. If you want something better, you can apply while you still have this one.`} onYes={() => act({ t: 'quitJob' })} onClose={() => setAsk(null)} />}
-      {ask === 'retire' && <Sure title={`Retire at ${life.age}?`} yes="Retire" text={`Your savings and any Social Security or pension have to carry you from here. You spent about ${money((life.money.sheet?.living ?? 0) + (life.money.sheet?.housing ?? 0) + (life.money.sheet?.cars ?? 0))} last year.`} onYes={() => act({ t: 'retire' })} onClose={() => setAsk(null)} />}
+      {ask === 'retire' && <Sheet title={`Retire at ${life.age}?`} onClose={() => setAsk(null)} foot={<><button className="ghost" onClick={() => setAsk(null)}>Never mind</button><button className="go" onClick={() => { act({ t: 'retire' }); setAsk(null) }}>Retire</button></>}>
+        <p className="note">Your savings and any Social Security or pension have to carry you from here.</p>
+        <FreeAfter life={life} action={{ t: 'retire' }} />
+      </Sheet>}
     </Page>
   )
 }

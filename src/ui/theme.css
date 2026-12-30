@@ -1,0 +1,42 @@
+/* Every color in the game lives here. styles.css only ever uses the names, and tests/look.test.ts checks both sets.
+   Gold is for words only where it can be read: --road is gold you read, --sun is gold you fill with.
+   Green means good news or money going up. Red means bad news or danger. Anything else that needs a color is blue (--own). */
+:root, :root[data-look=dark] {
+  color-scheme: dark;
+  --ground: #0d1526; --panel: #182540; --raised: #213154; --line: #2b3a5a; --edge: #4d6291; --night: #0a101e;
+  --ink: #f5f2e9; --mid: #d5dae6; --soft: #a9b4c9; --road: #ecbd52; --own: #7fa8ea; --owe: #ff8f80;
+  --good: #7fd9a8; --bad: #ff9f94;
+  --sun: #ecbd52; --sun-top: #f4cd74; --sun-low: #c4942d; --on-sun: #1a1403; --on-owe: #2a0a06;
+  --wash: 255 255 255; --picked: #2b3f69; --press: #2b3f69; --flip: #0d1526; --on-own: #0a1a33;
+  --miss: #63303a; --on-miss: #ffdcd6; --care: #423a1f; --on-care: #ffe9ad; --alarm: #4d2530; --calm: #1f3357; --on-calm: #dbe6fb;
+  --veil: rgb(3 7 15 / .74); --shade: rgb(2 5 12 / .55); --lift: 0 1px 0 rgb(255 255 255 / .03) inset; --drop: 0 22px 60px rgb(0 0 0 / .6);
+  --strip-gold: #ecbd52; --strip-red: #f0877a; --strip-blue: #7fa8ea; --strip-green: #6fd3a0;
+  --tone-gold: #f2cc73; --tone-red: #ffa99c; --tone-blue: #a9c6f5; --tone-green: #8fe3b4;
+  --t-happy: #ecbd52; --t-health: #f2806e; --t-smarts: #6bb4ea; --t-looks: #c79af0;
+  --behind-top: #33507f; --behind: #24395f; --behind-floor: #1a2946; --glow: rgb(236 189 82 / .5); --ring: rgb(236 189 82 / .22);
+  --dusk-top: #111d38; --dusk-low: #3d5a8c; --hill-far: #2a416b; --hill-near: #1b2d4f; --tarmac: #080c16;
+  --update: #dbe6fb; --on-update: #14304f; --update-go: #1f5698;
+}
+:root[data-look=light] {
+  color-scheme: light;
+  --ground: #f7f4ec; --panel: #ffffff; --raised: #f1ede2; --line: #ddd7c8; --edge: #8b94a8; --night: #f1ede2;
+  --ink: #14203a; --mid: #333f58; --soft: #5a6478; --road: #7d5a0c; --own: #2f5d9e; --owe: #c5402f;
+  --good: #1c7a4c; --bad: #b03324;
+  --sun: #e3ae3a; --sun-top: #ebbd57; --sun-low: #b88618; --on-sun: #1f1700; --on-owe: #ffffff;
+  --wash: 20 32 58; --picked: #fbf3dc; --press: #e8e2d3; --flip: #ffffff; --on-own: #ffffff;
+  --miss: #f6d9d3; --on-miss: #7a2015; --care: #fbefcb; --on-care: #5b4204; --alarm: #f9deda; --calm: #e4ecf8; --on-calm: #1d3a66;
+  --veil: rgb(20 32 58 / .5); --shade: rgb(20 32 58 / .16); --lift: 0 1px 2px rgb(20 32 58 / .06); --drop: 0 18px 50px rgb(20 32 58 / .3);
+  --strip-gold: #e3ae3a; --strip-red: #c5402f; --strip-blue: #2f5d9e; --strip-green: #1c7a4c;
+  --tone-gold: #7d5a0c; --tone-red: #b03324; --tone-blue: #2f5d9e; --tone-green: #1c7a4c;
+  --t-happy: #c08a12; --t-health: #cf4b38; --t-smarts: #2b7bb5; --t-looks: #8a55bd;
+  --behind-top: #cfdcf0; --behind: #dfe7f3; --behind-floor: #c3cde0; --glow: rgb(227 174 58 / .55); --ring: rgb(227 174 58 / .3);
+  --dusk-top: #dfe7f3; --dusk-low: #f4dca4; --hill-far: #a9bad8; --hill-near: #7f95bd; --tarmac: #2a3552;
+  --update: #14304f; --on-update: #ffffff; --update-go: #2f5d9e;
+}
+/* The same in both: license plates are stamped steel, and a cardboard box is brown in any light */
+:root {
+  --bone: #fbf9f0; --bone-low: #dcd9cb; --bolt: #8d8b80; --dial: #0a101e; --dial-ink: #f5f2e9;
+  --plate: #1d4f8c; --plate-sports: #0f6470; --plate-money: #1f6b45; --plate-cars: #a5281f; --plate-home: #8a4f12; --plate-people: #7a2f78; --plate-life: #23262b;
+  --card: #a97a48; --card-lid: #c39259; --card-tape: #7a5630; --coin: #d9a521; --face-ink: #10182a;
+  --hue-0: #8fa9d8; --hue-1: #d59a76; --hue-2: #c7a94f; --hue-3: #b487a8; --hue-4: #79b3c4; --hue-5: #cf8a8a; --hue-6: #a3a0d6; --hue-7: #b9b07a;
+}

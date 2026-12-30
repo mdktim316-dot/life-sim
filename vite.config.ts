@@ -22,8 +22,8 @@ export default defineConfig({
         name: 'Odometer',
         short_name: 'Odometer',
         description: 'A life simulator about careers, money and cars.',
-        theme_color: '#0e1f1a',
-        background_color: '#0e1f1a',
+        theme_color: '#0d1526',
+        background_color: '#0d1526',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

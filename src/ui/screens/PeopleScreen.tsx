@@ -15,11 +15,11 @@ import { act, back, open } from '../store'
 
 export const bond = (n: number) => (n >= 78 ? 'Very close' : n >= 58 ? 'Close' : n >= 38 ? 'Fine' : n >= 20 ? 'Distant' : 'Barely speaking')
 const pct = (n: number) => `${Math.round(n * 100)}%`
-const HUES = ['#7fae8f', '#c98d6a', '#8aa3c9', '#c7a94f', '#b487a8', '#79b3b0', '#c77f7f', '#9aa86a']
+const HUES = 8
 /** A circle with an initial, always the same color for the same person. */
 export const Face = ({ p, big }: { p: { name: string }; big?: boolean }) => {
   const n = [...p.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
-  return <i className={big ? 'face big' : 'face'} style={{ background: HUES[n % HUES.length] }} aria-hidden="true">{p.name[0]}</i>
+  return <i className={big ? 'face big' : 'face'} style={{ background: `var(--hue-${n % HUES})` }} aria-hidden="true">{p.name[0]}</i>
 }
 const kin = (p: Person, of: Person) => (p.role === 'childlaw' ? `${of.alive ? 'Married to' : 'Was married to'} ${firstName(of)}` : `${firstName(of)}'s ${p.pronoun === 'she' ? 'daughter' : p.pronoun === 'he' ? 'son' : 'child'}`)
 const PersonRow = ({ p, note, of }: { p: Person; note?: string; of?: Person }) => (

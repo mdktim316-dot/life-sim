@@ -24,15 +24,15 @@ function Tree({ x, y = 110, h, kind, dim = 0 }: { x: number; y?: number; h: numb
 }
 /** The place behind the house. A mountain in Denver, a grain elevator in Wichita, towers in New York. */
 function Backdrop({ back, seed }: { back: string; seed: number }): ReactNode {
-  const far = '#2f5f54', near = '#24504a'
+  const far = '#33496f', near = '#283b5e'
   const pick = (i: number) => chance(seed, i, 3)
   switch (back) {
-    case 'mountains': return <><path d="M-4 110V82L18 58l16 14 22-30 20 24 14-12 24 28 22-34 26 30 18-20 24 26 20-14 16 16v28Z" fill="#48707a" /><path d="M56 42l-9 12 6-2 4 4 5-5 5 3ZM136 48l-8 12 6-2 5 4 4-4 4 1ZM18 58l-6 7 5-1 3 3 4-3 1 0Z" fill="#dfe9e8" opacity=".85" /><path d="M-4 110V92q30-12 62-3t64-2 60 0 62 3v20Z" fill={near} /></>
-    case 'plains': return <><path d="M-4 110V97q60-4 124-1t124-1v15Z" fill={far} /><g fill="#3d6a5c">{pick(1) < 0.5 ? <path d="M22 98V74h5v-5h7v5h5v24ZM41 98V80h6v18Z" /> : <path d="M206 98l2-18h-3q-3-10 7-12 10 2 7 12h-3l2 18h-1.500l-2-16h-5l-2 16Z" />}</g><path d="M-4 110v-9q80-5 248 0v9Z" fill={near} /></>
+    case 'mountains': return <><path d="M-4 110V82L18 58l16 14 22-30 20 24 14-12 24 28 22-34 26 30 18-20 24 26 20-14 16 16v28Z" fill="#4a628c" /><path d="M56 42l-9 12 6-2 4 4 5-5 5 3ZM136 48l-8 12 6-2 5 4 4-4 4 1ZM18 58l-6 7 5-1 3 3 4-3 1 0Z" fill="#dfe9e8" opacity=".85" /><path d="M-4 110V92q30-12 62-3t64-2 60 0 62 3v20Z" fill={near} /></>
+    case 'plains': return <><path d="M-4 110V97q60-4 124-1t124-1v15Z" fill={far} /><g fill="#3f5780">{pick(1) < 0.5 ? <path d="M22 98V74h5v-5h7v5h5v24ZM41 98V80h6v18Z" /> : <path d="M206 98l2-18h-3q-3-10 7-12 10 2 7 12h-3l2 18h-1.500l-2-16h-5l-2 16Z" />}</g><path d="M-4 110v-9q80-5 248 0v9Z" fill={near} /></>
     case 'pines': return <><path d="M-4 110V88q50-8 110-2t138-3v27Z" fill={far} />{Array.from({ length: 26 }, (_, i) => { const x = i * 10 - 4, h = 14 + pick(i) * 14; return <path key={i} d={`M${x} ${104 - h}l5 ${h}h-10Z`} fill={near} /> })}<path d="M-4 110v-9h248v9Z" fill={near} /></>
-    case 'hills': return <><path d="M-4 110V90q40-16 84-4 40-14 80 0 40-10 84 2v22Z" fill={far} /><path d="M-4 110V99q60-8 124-2t124-1v14Z" fill={near} />{[12, 60, 178, 226].map((x, i) => <ellipse key={x} cx={x} cy={97} rx={9 + pick(i) * 4} ry="4.500" fill="#1f463d" />)}</>
-    case 'bay': return <><path d="M-4 110V86q30-18 62-6 26-20 60-4 34-16 62-2 34-12 64 4v32Z" fill={far} />{Array.from({ length: 26 }, (_, i) => <rect key={i} x={i * 9.6 + pick(i) * 3} y={91 + pick(i + 40) * 9} width="4.500" height="4" fill={pick(i + 9) < 0.5 ? '#6c8f86' : '#86a196'} opacity=".6" />)}<path d="M-4 110v-9q90-6 248 0v9Z" fill={near} /></>
-    case 'skyline': return <>{Array.from({ length: 19 }, (_, i) => { const h = 16 + pick(i) * 44, w = 10 + pick(i + 30) * 6; return <g key={i}><path d={`M${i * 13 - 6} 110v${-h}h${w}v${h}Z`} fill={i % 2 ? '#2f5a5a' : '#28504f'} />{Array.from({ length: 5 }, (_, j) => pick(i * 7 + j) < 0.5 && <rect key={j} x={i * 13 - 4 + (j % 2) * 5} y={114 - h + j * 7} width="1.600" height="2" fill="#ffd98a" opacity=".55" />)}</g> })}<path d="M-4 110v-7h248v7Z" fill="#21474380" /></>
+    case 'hills': return <><path d="M-4 110V90q40-16 84-4 40-14 80 0 40-10 84 2v22Z" fill={far} /><path d="M-4 110V99q60-8 124-2t124-1v14Z" fill={near} />{[12, 60, 178, 226].map((x, i) => <ellipse key={x} cx={x} cy={97} rx={9 + pick(i) * 4} ry="4.500" fill="#22345a" />)}</>
+    case 'bay': return <><path d="M-4 110V86q30-18 62-6 26-20 60-4 34-16 62-2 34-12 64 4v32Z" fill={far} />{Array.from({ length: 26 }, (_, i) => <rect key={i} x={i * 9.6 + pick(i) * 3} y={91 + pick(i + 40) * 9} width="4.500" height="4" fill={pick(i + 9) < 0.5 ? '#6f85ab' : '#8a9dc0'} opacity=".6" />)}<path d="M-4 110v-9q90-6 248 0v9Z" fill={near} /></>
+    case 'skyline': return <>{Array.from({ length: 19 }, (_, i) => { const h = 16 + pick(i) * 44, w = 10 + pick(i + 30) * 6; return <g key={i}><path d={`M${i * 13 - 6} 110v${-h}h${w}v${h}Z`} fill={i % 2 ? '#34496f' : '#2b3f64'} />{Array.from({ length: 5 }, (_, j) => pick(i * 7 + j) < 0.5 && <rect key={j} x={i * 13 - 4 + (j % 2) * 5} y={114 - h + j * 7} width="1.600" height="2" fill="#ffd98a" opacity=".55" />)}</g> })}<path d="M-4 110v-7h248v7Z" fill="#22345a80" /></>
     default: return <><path d="M-4 110V90q26-9 52-3 24-10 56-2 30-9 60 0 34-8 80 2v23Z" fill={far} />{Array.from({ length: 17 }, (_, i) => <circle key={i} cx={i * 15 + pick(i) * 5} cy={101 - pick(i + 5) * 4} r={7 + pick(i + 11) * 4} fill={near} />)}</>
   }
 }
@@ -89,7 +89,7 @@ export const HomeArt = memo(function HomeArt({ typeId, color, look = [0, 0, 0, 0
   const [t1, t2] = region.trees
   const yard = kind.yard
   const mood = Math.floor(chance(seed, 9, 9) * 3)
-  const sky = [['#1c4a46', '#5d9a80'], ['#24485a', '#8fb0a0'], ['#2c4550', '#d9a26a']][mood]
+  const sky = [['#1c3560', '#6f8fc4'], ['#243c66', '#9fb4d8'], ['#2c3f63', '#d9a96a']][mood]
   const wild = condition < 48
   const grass = yard === 'dry' ? '#b8a676' : yard === 'lot' ? mix(region.grass, 0.12) : wild ? mix(region.grass, -0.12) : region.grass
   const street = yard === 'street'

@@ -20,6 +20,7 @@ import { clinicView, planView } from './systems/kids'
 import { appeal, around } from './systems/love'
 import { loanWord } from './systems/loans'
 import { rentCost } from './systems/money'
+import { afford } from './systems/afford'
 import { budget, freeCash, ownsBudget } from './systems/budget'
 import { activityCost } from './systems/activities'
 import { crowdOf, popTarget } from './systems/social'
@@ -469,7 +470,7 @@ export function settingLine(b: Life, action: Action): string | null {
     case 'study': return say('study', { label: { slack: 'Slacking off', coast: 'Coasting', hard: 'Studying hard' }[action.value], gpa: gpa() })
     case 'tutor': return say(action.value ? 'tutorOn' : 'tutorOff', { gpa: gpa() })
     case 'partJob': case 'hours': return b.career.part ? say('partHours', { hours: String(balance(b).school.jobHours[b.edu.hours]), pay: money(partPay(b)) }) : say('partNone')
-    case 'lifestyle': { const free = freeCash(b); return say(free < 0 ? 'lifestyleShort' : 'lifestyle', { label: action.value === 'star' ? 'The star life' : cap(action.value), free: money(Math.abs(free)) }) }
+    case 'lifestyle': { const free = freeCash(b); return say(free >= 0 ? 'lifestyle' : afford(b).level === 'calm' ? 'lifestyleSaved' : 'lifestyleShort', { label: action.value === 'star' ? 'The star life' : cap(action.value), free: money(Math.abs(free)) }) }
     case 'club': return action.value ? say('clubOn', { label: inline(clubById(action.value).name), hours: String(clubById(action.value).hours) }) : say('clubOff')
     case 'crowd': return say('crowd', { label: inline(crowdOf(b)?.name ?? ''), pop: whole(popTarget(b)) })
     case 'teamWork': if (active(b)) return say('proWork', { label: SPORTS.work.find(w => w.id === action.value)!.name, skill: whole(proNext(b)) }); return say('teamWork', { label: SPORTS.work.find(w => w.id === action.value)!.name, hours: String(teamHours(b)), skill: whole(skillNext(b)), gpa: gpa() })

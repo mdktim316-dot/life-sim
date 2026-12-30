@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Action, Life, Lifestyle } from '../engine'
-import { PURSE, balance } from '../engine/data'
+import { PURSE, TAXES, balance } from '../engine/data'
+import { advice, afford, type Afford } from '../engine/systems/afford'
 import { canLive, helperOf, helperStanding, runway } from '../engine/systems/purse'
 import { budget, cushion, freeCash, lifestyleCost, type Budget } from '../engine/systems/budget'
 import { preview } from '../engine/trial'
@@ -93,28 +94,56 @@ export function YearAhead({ life }: { life: Life }) {
         {b.income.map(([k, v]) => <div key={k} className="in"><dt>{k}</dt><dd>{money(v)}</dd></div>)}
         {LINES.filter(([k]) => Math.abs(b[k] as number) >= 1 || always.includes(k)).map(([k, name]) => { const v = b[k] as number; return <div key={k}><dt>{label(k, name)}</dt><dd>{v < -0.5 ? `+${money(-v)}` : v < 1 ? money(0) : `-${money(v)}`}</dd></div> })}
       </dl>
-      <div className="free"><span>Free cash left</span><strong className={b.free < 0 ? 'bad' : 'good'}>{money(now)}</strong></div>
-      <p className="note">{b.free < 0 ? 'You spend more than you make. The rest comes out of savings, then goes on a card.' : 'This is what lands in the bank by your next birthday.'} {life.career.job ? 'Bonuses and repairs are not in here.' : 'Repairs are not in here.'}</p>
+      <div className="free"><span>Free cash left</span><strong className={b.free >= 0 ? 'good' : afford(life, b).level === 'soon' ? 'bad' : ''}>{money(now)}</strong></div>
+      {b.free < 0 && <AffordNote life={life} a={afford(life, b)} b={b} frugal={life.lifestyle === 'frugal' ? undefined : budget({ ...life, lifestyle: 'frugal' }).free} />}
+      <p className="note">{b.free < 0 ? 'The difference comes out of savings.' : 'This is what lands in the bank by your next birthday.'} {life.career.job ? 'Bonuses and repairs are not in here.' : 'Repairs are not in here.'}</p>
       <Details label="What is in each number"><Parts b={b} /></Details>
     </section>
   )
 }
 export const Parts = ({ b }: { b: Budget }) => <>{b.parts.map(p => <div key={p.name}><h3>{p.name}</h3>{p.lines.map(([k, v]) => <Row key={k} label={k} note={k === 'Impulse buys' ? 'Things nobody planned. Better discipline shrinks this.' : undefined} value={money(v)} />)}</div>)}</>
 
-/** Free cash now and after a deal, in the same words everywhere. */
+/** The honest answer about money: calm when savings cover it, yellow when they do for a while, red when they won't. Nothing when income does. */
+export function AffordNote({ life, a, b, deal, frugal }: { life: Life; a: Afford; b: Budget; deal?: boolean; frugal?: number }) {
+  const say = advice(life, a, b, { deal, frugal })
+  if (!say) return null
+  const parts = ([['Cash', a.cash], ['Investments, after tax', a.stocks], ['Retirement money you can reach', a.retire], [`Retirement money, from ${TAXES.retirement.penaltyFreeAge}`, a.later]] as const).filter(p => p[1] >= 1)
+  const paper = ([['Your home, after the mortgage', a.home], ['Your business', a.firm]] as const).filter(p => p[1] >= 1)
+  const lasts = say.level === 'calm' ? 1 : Math.min(1, (a.years ?? 60) / Math.max(1, 95 - life.age))
+  return (
+    <div className={`afford ${say.level}`}>
+      <b>{say.head}</b>
+      <p>{say.text}</p>
+      <span className="lasts" aria-hidden="true"><i style={{ width: `${Math.max(2, lasts * 100)}%` }} /></span>
+      <small className="ends"><span>Now, {life.age}</span><span>{say.level === 'calm' ? 'All your life' : `Money lasts to ${a.age}`}</span></small>
+      {say.fix && <p>{say.fix}</p>}
+      <details><summary>What that counts</summary>
+        <Row label="Everything coming in" note="Pay, business, rent, spouse, pension, Social Security" value={`${money(a.income)} a year`} />
+        {parts.map(p => <Row key={p[0]} label={p[0]} value={money(p[1])} />)}
+        {paper.map(p => <Row key={p[0]} label={p[0]} note="Wealth, but not money you can spend" value={money(p[1])} />)}
+      </details>
+    </div>
+  )
+}
+/** What it costs today, what it adds to every year, and whether that works, in the same words everywhere. */
 export function FreeAfter({ life, action, guess }: { life: Life; action: Action; guess?: number }) {
   const was = freeCash(life)
   const p = preview(life, action)
   const free = guess ?? p?.budget.free
   if (free === undefined) return null
-  const cash = p && guess === undefined ? p.cash : undefined
+  const b = p && guess === undefined ? p.budget : budget(life)
+  const a = p && guess === undefined ? p.afford : afford(life, b, free)
+  const spent = p && guess === undefined ? life.money.cash - p.cash : 0
   // The first thing to try when the numbers don't work
   const frugal = free < 0 && guess === undefined && life.lifestyle !== 'frugal' ? preview({ ...life, lifestyle: 'frugal' }, action)?.budget.free : undefined
+  const more = was - free
   return (
     <>
-      <Row label="Free cash left" note={`${money(was)} a year now`} value={`${money(free)} a year`} tone={free < 0 ? 'bad' : free >= was ? 'good' : undefined} />
-      {free < 0 && <p className="warn">You would spend more than you make every year.{frugal !== undefined && (frugal >= 0 ? ` Living frugally would turn that into ${money(frugal)} left.` : ' Even living frugally would not cover it.')}</p>}
-      {cash !== undefined && cash < life.money.cash && <Cushion life={life} cash={cash} bills={p!.budget.bills} quiet />}
+      {spent >= 1 && <Row label="Out of your cash today" note={`Leaves ${money(p!.cash)}`} value={money(spent)} />}
+      {Math.abs(more) >= 1 && <Row label={more > 0 ? 'Adds to every year' : 'Saves you every year'} value={money(Math.abs(more))} tone={more > 0 ? undefined : 'good'} />}
+      <Row label="Free cash left" note={`${money(was)} a year now`} value={`${money(free)} a year`} tone={a.level === 'soon' ? 'bad' : free >= was && free > 0 ? 'good' : undefined} />
+      <AffordNote life={p?.life ?? life} a={a} b={b} deal frugal={frugal} />
+      {spent > 0 && a.level === 'fine' && <Cushion life={life} cash={a.cash + a.stocks} bills={b.bills} quiet />}
     </>
   )
 }

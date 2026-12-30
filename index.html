@@ -3,7 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0e1f1a" />
+    <meta name="theme-color" content="#0d1526" />
+    <!-- The colors are picked before anything is drawn, so the wrong one never flashes. look.ts keeps it current -->
+    <script>
+      (function () {
+        var look
+        try { look = localStorage.getItem('odometer-look') } catch (e) { /* Private browsing. It follows the phone. */ }
+        if (look !== 'dark' && look !== 'light') look = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+        document.documentElement.dataset.look = look
+        document.querySelector('meta[name=theme-color]').content = look === 'light' ? '#f7f4ec' : '#0d1526'
+      })()
+    </script>
+    <style>html { background: #0d1526; } html[data-look=light] { background: #f7f4ec; }</style>
     <meta name="description" content="A life simulator about careers, money and cars. One more year." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />

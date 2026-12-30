@@ -31,3 +31,5 @@ export const nextAction = (life: Life): Action =>
 export function sit(life: Life, answer: 'yes' | 'a' | 'skip' = 'skip') {
   for (let i = 0; life.pending[0]?.kind === 'interview' && i < 3; i++) { const e = perform(life, { t: 'choose', option: answer }); if (e) throw new Error(e) }
 }
+/** A private student loan of this size, already being paid back. */
+export const newLoan = (balance: number): Life['money']['loans'][number] => ({ id: 'ln1', kind: 'private', name: 'Private student loan', original: balance, balance, rate: 0.08, months: 120, monthsLeft: 120, payment: balance * 0.0121, interestPaid: 0, status: 'repay', missed: 0 })

@@ -3,6 +3,7 @@ import { LOVE } from '../data'
 import { stream } from '../rng'
 import type { Life } from '../types'
 import { bump, clamp, money, say, uid } from '../util'
+import { afford } from './afford'
 import { freeCash } from './budget'
 import { custodyShare, firstName, kidsBill, littleOnes, spouseOf } from './people'
 
@@ -19,7 +20,7 @@ export function careTalk(life: Life) {
   const home = { ...life, people: life.people.map(p => p === mate ? { ...p, work: null } : p) }
   const years = C.schoolAge - kid.age
   const words = { name: firstName(mate), kid: firstName(kid), pay: money(mate.work.pay), care: money(kidsBill(life).care - kidsBill(home).care), now: money(freeCash(life)), then: money(freeCash(home)) }
-  const data = { key, years, name: words.name, kid: words.kid, budget: fill(C.budget, words), short: freeCash(home) < 0 }
+  const data = { key, years, name: words.name, kid: words.kid, budget: fill(C.budget, words), short: ['some', 'soon'].includes(afford(home).level) }
   life.pending.push({
     id: uid(life, 'p'), kind: 'careTalk', title: C.title,
     text: fill(again ? C.again : C.ask, words), data,

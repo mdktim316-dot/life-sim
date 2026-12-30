@@ -2,7 +2,7 @@ import { active } from '../../engine/systems/pro'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Life, LogEntry } from '../../engine'
 import { canSitCpa, cpaDone, examsComplete } from '../../engine/careers/accounting'
-import { freeCash } from '../../engine/systems/budget'
+import { afford } from '../../engine/systems/afford'
 import { matchTerms } from '../../engine/systems/money'
 import { canStudyMcat, testAhead, testInfo } from '../../engine/systems/school'
 import { icons } from '../icons'
@@ -45,7 +45,11 @@ function nudges(life: Life): { text: string; page: PageId; arg?: string }[] {
   if (broken) out.push({ text: `The ${broken.name.replace(/^The /, '')} needs a repair`, page: 'house', arg: broken.id })
   const match = matchTerms(life)
   if (career.job && match.rate > 0 && m.save.k401 < match.upTo - 0.001) out.push({ text: 'You are leaving part of your 401(k) match behind', page: 'invest' })
-  if ((career.job || career.retired) && !edu.current && freeCash(life) < -500) out.push({ text: 'You spend more than you make', page: 'assets' })
+  if ((career.job || career.retired) && !edu.current) {
+    const a = afford(life)
+    if (a.level === 'soon') out.push({ text: a.years ? `Your money runs out in about ${a.years} year${a.years === 1 ? '' : 's'}` : 'You spend more than you make, with nothing to cover it', page: 'assets' })
+    else if (a.level === 'some') out.push({ text: `You are living on savings. They last until about ${a.age}`, page: 'assets' })
+  }
   if (m.card > 2500 && m.cash > m.card) out.push({ text: 'You could pay off your credit card', page: 'loans' })
   return out.slice(0, 2)
 }

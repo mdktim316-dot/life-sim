@@ -330,6 +330,7 @@
   "settings": {
     "lifestyle": "{label} it is. That leaves {free} free cash a year.",
     "lifestyleShort": "{label} it is. That is {free} a year more than you make.",
+    "lifestyleSaved": "{label} it is. That is {free} a year more than you make, and your savings cover it.",
     "effortIdle": "You will bring that to your next job.",
     "partNone": "No part-time hours this year.",
     "effortOwner": "{label}: {hours} hours a week. How well the place runs is heading for {perf}.",
